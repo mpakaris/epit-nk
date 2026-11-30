@@ -27,11 +27,16 @@ function SheetRow({ icon, label, suffix, href, onClick, danger }) {
   return <button onClick={onClick} style={style}>{content}</button>;
 }
 
-export function CreateSheet({ activePod, onClose }) {
+export function CreateSheet({ activePod, onClose, onNavigate, onInvoice, onDiary }) {
   const t = useTranslations('mobilePods');
-  const { isDemoMode } = useApp();
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
   const { bg, fg } = activePod?.colors || { bg: '#15181E', fg: '#FFFFFF' };
+
+  const ITEMS = [
+    { key: 'survey',  onTap: onNavigate ? () => onNavigate('/felmeres/uj')  : null, label: t('newSurvey'),   icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg> },
+    { key: 'quote',   onTap: onNavigate ? () => onNavigate('/ajanlatok/uj') : null, label: t('newQuote'),    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg> },
+    { key: 'diary',   onTap: onDiary,                                                label: t('newDiary'),    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4h12v16H6zM9 8h6M9 12h6"/></svg> },
+    { key: 'invoice', onTap: onInvoice,                                              label: t('snapInvoice'), icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> },
+  ];
 
   return (
     <div role="dialog" aria-label={t('newElement')} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `12px 20px calc(36px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -43,23 +48,45 @@ export function CreateSheet({ activePod, onClose }) {
         )}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-        {[
-          { key: 'survey',  href: p('/felmeres/uj'),   label: t('newSurvey'),  icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg> },
-          { key: 'quote',   href: p('/ajanlatok/uj'), label: t('newQuote'),   icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg> },
-          { key: 'diary',   href: null,                label: t('newDiary'),   icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4h12v16H6zM9 8h6M9 12h6"/></svg> },
-          { key: 'invoice', href: null,                label: t('snapInvoice'),icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> },
-        ].map(({ key, href, label, icon }) => (
-          <Link
+        {ITEMS.map(({ key, onTap, label, icon }) => (
+          <button
             key={key}
-            href={href || '#'}
-            onClick={href ? onClose : (e) => { e.preventDefault(); onClose?.(); }}
-            style={{ minHeight: 96, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'space-between', padding: '14px 16px', fontSize: 16, fontWeight: 700, textDecoration: 'none' }}
+            type="button"
+            onClick={() => onTap ? onTap() : onClose?.()}
+            style={{ minHeight: 96, border: 0, borderRadius: 24, background: '#EFEDE6', color: onTap ? 'var(--m-ink)' : 'var(--m-ink-2)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'space-between', padding: '14px 16px', fontSize: 16, fontWeight: 700, cursor: onTap ? 'pointer' : 'default', width: '100%', textAlign: 'left', opacity: onTap ? 1 : 0.5 }}
           >
-            <span style={{ width: 44, height: 44, borderRadius: 22, background: bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</span>
+            <span style={{ width: 44, height: 44, borderRadius: 22, background: onTap ? bg : '#C8C4BC', color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</span>
             {label}
-          </Link>
+          </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function ProjectPickerSheet({ title, projects, onSelect, onClose }) {
+  const t = useTranslations('mobilePods');
+  return (
+    <div role="dialog" aria-label={title} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `12px 20px calc(28px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 10, maxHeight: '70vh', overflowY: 'auto' }}>
+      <SheetHandle />
+      <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, marginBottom: 4 }}>{title}</span>
+      {projects.map(proj => (
+        <button
+          key={proj.id}
+          type="button"
+          onClick={() => { onClose(); onSelect(proj); }}
+          style={{ minHeight: 60, border: 0, borderRadius: 20, background: '#fff', color: 'var(--m-ink)', padding: '0 16px', display: 'flex', alignItems: 'center', fontSize: 16, fontWeight: 600, cursor: 'pointer', textAlign: 'left', width: '100%', boxShadow: 'inset 0 1px 0 #fff, 0 8px 16px -10px rgba(0,0,0,0.3)' }}
+        >
+          {proj.name}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={onClose}
+        style={{ minHeight: 56, border: 0, borderRadius: 28, background: 'rgba(14,17,22,0.08)', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}
+      >
+        {t('cancel')}
+      </button>
     </div>
   );
 }
