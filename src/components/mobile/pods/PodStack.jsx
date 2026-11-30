@@ -30,6 +30,8 @@ function docIcon(type) {
 }
 
 function DocRow({ doc, chipBg, chipFg, onClick }) {
+  const badgeBg = doc.locked ? '#FEF3C7' : '#F0F0F2';
+  const badgeFg = doc.locked ? '#92400E' : '#2B3038';
   return (
     <button
       onClick={onClick}
@@ -47,12 +49,15 @@ function DocRow({ doc, chipBg, chipFg, onClick }) {
         {docIcon(doc.type)}
       </span>
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{doc.title}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: 5 }}>
+          {doc.locked && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
+          {doc.title}
+        </span>
         <span style={{ fontSize: 13, color: '#4A4F57', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{doc.sub}</span>
       </span>
       <span style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
         {doc.amount && <span style={{ fontSize: 13, fontWeight: 700 }}>{doc.amount}</span>}
-        <span style={{ padding: '2px 8px', borderRadius: 10, background: '#F0F0F2', color: '#2B3038', fontSize: 12, fontWeight: 700 }}>{doc.status}</span>
+        <span style={{ padding: '2px 8px', borderRadius: 10, background: badgeBg, color: badgeFg, fontSize: 12, fontWeight: 700 }}>{doc.status}</span>
       </span>
     </button>
   );
@@ -92,13 +97,20 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
     const client = (clients || []).find(c => c.id === item.client_id);
     const title = item.title || item.name || '—';
     const sub = client?.name ? `${client.name}` : item.location || '';
+    const locked = !!(item.is_read_only || item.locked_reason);
     let status = '';
-    if (type === 'survey') status = item.status === 'done' ? t('statusDone') : item.status === 'reopened' ? t('statusReopened') : t('statusActive');
-    else if (type === 'quote') status = t(`quoteStatus.${item.status || 'draft'}`);
-    else status = item.done_at || item.closed_at ? t('statusDone') : t('statusActive');
+    if (locked) {
+      status = t('locked');
+    } else if (type === 'survey') {
+      status = item.status === 'done' ? t('statusDone') : item.status === 'reopened' ? t('statusReopened') : t('statusActive');
+    } else if (type === 'quote') {
+      status = t(`quoteStatus.${item.status || 'draft'}`);
+    } else {
+      status = item.done_at || item.closed_at ? t('statusDone') : t('statusActive');
+    }
     const amount = item.total_amount ? formatMoney(item.total_amount, userCurrency) : '';
     const href = p(`/${CAT_META[type].route}/${item.id}`);
-    return { title, sub, status, amount, type, href };
+    return { title, sub, status, amount, type, href, locked };
   };
 
   return (
@@ -254,7 +266,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                     style={{ minHeight: 44, padding: '0 14px 0 8px', borderRadius: 22, background: 'var(--m-card)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', border: 0, color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 4, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
                   >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-                    {backLabel}
+                    {t('backTo')}
                   </button>
                   {ws.canCreate !== false && (
                     <button
