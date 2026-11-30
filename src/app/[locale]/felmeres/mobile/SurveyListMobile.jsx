@@ -39,7 +39,7 @@ const PHOTO_GRADS = [
   'linear-gradient(135deg,#D3C8CF,#A593A0)',
 ];
 
-function SurveyCard({ survey, client, isTeam, onOpen, onMore }) {
+function SurveyCard({ survey, client, isTeam, onOpen, onMore, isLocked }) {
   const t = useTranslations('mobilePods');
   const st = surveyStatus(survey);
   const sc = STATUS_COLORS[st] || STATUS_COLORS.active;
@@ -74,7 +74,7 @@ function SurveyCard({ survey, client, isTeam, onOpen, onMore }) {
       {/* Card body — tap opens the survey */}
       <button onClick={onOpen} style={{ width: '100%', boxSizing: 'border-box', padding: '14px 64px 14px 16px', border: 0, background: 'transparent', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8, minHeight: 84, cursor: 'pointer' }}>
         <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: 6 }}>
-          {survey.is_read_only && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.8 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
+          {(survey.is_read_only || isLocked) && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.8 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
           {survey.title}
         </span>
         <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -330,7 +330,7 @@ function SurveyListMobileInner() {
   const anySheet = sheet || actionSurvey;
 
   if (!dataReady) return (
-    <div className="pod-screen" style={{ minHeight: '100dvh', background: 'var(--m-canvas)', padding: '108px 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="pod-screen" style={{ minHeight: '100dvh', background: 'var(--m-canvas)', padding: 'calc(env(safe-area-inset-top) + 66px) 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
       {[1, 0.75].map((_, i) => (
         <div key={i} style={{ borderRadius: 28, overflow: 'hidden' }}>
           <div style={{ height: 64, background: 'rgba(14,17,22,0.1)', animation: 'pulse 1.5s ease-in-out infinite' }} />
@@ -356,8 +356,7 @@ function SurveyListMobileInner() {
         onMenu={() => setSheet('menu')}
       />
 
-      {/* Scroll body — paddingTop matches PageHeader height (100px) + 8px gap */}
-      <div style={{ padding: '108px 16px 170px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top) + 66px) 16px 170px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
         {/* Offline banner */}
         {!online && (
@@ -421,7 +420,7 @@ function SurveyListMobileInner() {
                 const pendingReq = (outgoingTransfers || []).find(r => r.document_id === survey.id);
                 const surveyWithMeta = { ...survey, _pendingTransfer: !!pendingReq, _pendingTo: pendingReq?.target_collective_name || '' };
                 return (
-                  <SurveyCard key={survey.id} survey={surveyWithMeta} client={client} isTeam={!ws.isPersonal}
+                  <SurveyCard key={survey.id} survey={surveyWithMeta} client={client} isTeam={!ws.isPersonal} isLocked={ws.status === 'frozen'}
                     onOpen={() => router.push(p(`/felmeres/${survey.id}`))}
                     onMore={() => setActionSurvey({ survey: surveyWithMeta, isOwner, canTransfer: ws.isPersonal && isOwner && !pendingReq && !isDemoMode, hasPending: !!pendingReq, mode: 'action' })}
                   />

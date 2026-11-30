@@ -52,7 +52,7 @@ function ProjectSkeleton() {
 }
 
 // ─── Project card ─────────────────────────────────────────────────────────────
-function ProjectCard({ project, client, spent, quoteTotal, hasPending, pendingToName, t, userCurrency, onOpen, onMore }) {
+function ProjectCard({ project, client, spent, quoteTotal, hasPending, pendingToName, t, userCurrency, onOpen, onMore, isLocked }) {
   const st = projectStatusStyle(project.status, t);
   const isClosed = project.status === 'closed' || project.status === 'expired';
   const progress = quoteTotal > 0 ? Math.min(1, spent / quoteTotal) : null;
@@ -66,7 +66,7 @@ function ProjectCard({ project, client, spent, quoteTotal, hasPending, pendingTo
         style={{ width: '100%', boxSizing: 'border-box', padding: '14px 64px 12px 16px', border: 0, background: 'transparent', color: 'var(--m-ink)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 5, minHeight: 88, cursor: 'pointer' }}
       >
         <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: 6 }}>
-          {project.is_read_only && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.8 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
+          {(project.is_read_only || isLocked) && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.8 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
           {project.name}
         </span>
         <span style={{ fontSize: 14, fontWeight: 600, color: '#4A4F57', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -306,8 +306,7 @@ function ProjectsListMobileInner() {
         onNotifications={() => setActiveSheet('notif')}
       />
 
-      {/* paddingTop 108px clears the 100px PageHeader */}
-      <div style={{ padding: '108px 16px 190px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top) + 66px) 16px 190px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
         {!isOnline && (
           <div style={{ padding: '10px 16px', borderRadius: 20, background: '#B71C1C', color: '#fff', fontSize: 14, fontWeight: 700, textAlign: 'center' }}>
@@ -382,7 +381,7 @@ function ProjectsListMobileInner() {
                       const client  = clients.find(c => c.id === project.client_id);
                       const pending = outgoingTransfers.find(r => r.document_id === project.id);
                       return (
-                        <ProjectCard key={project.id} project={project} client={client} spent={getSpent(project)} quoteTotal={getQuoteTotal(project)} hasPending={!!pending} pendingToName={pending?.collective_name || ''} t={t} userCurrency={userCurrency} onOpen={() => router.push(p(`/projektek/${project.id}`))} onMore={() => openMore(project)} />
+                        <ProjectCard key={project.id} project={project} client={client} spent={getSpent(project)} quoteTotal={getQuoteTotal(project)} hasPending={!!pending} pendingToName={pending?.collective_name || ''} t={t} userCurrency={userCurrency} onOpen={() => router.push(p(`/projektek/${project.id}`))} onMore={() => openMore(project)} isLocked={isFrozen} />
                       );
                     })}
                   </div>
