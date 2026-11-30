@@ -8,6 +8,7 @@ import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import PageSpinner from '@/components/PageSpinner';
 import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
+import BottomSheet from '@/components/mobile/BottomSheet';
 import AudioRecorder from '@/components/AudioRecorder';
 import DrawingPad from '@/components/DrawingPad';
 import useOnline from '@/hooks/useOnline';
@@ -157,7 +158,9 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, onDims,
   const allMedia = entry.media || [];
   const photoImgCount = allMedia.filter(m => m.mime_type?.startsWith('image/')).length;
   const atPhotoLimit  = !isEffectivePremium(currentUser || {}) && photoImgCount >= 3;
-  const photoInputRef = useRef(null);
+  const photoInputRef  = useRef(null);
+  const galleryRef     = useRef(null);
+  const [showPicker, setShowPicker] = useState(false);
 
   const w = entry.width_m, l = entry.length_m, h = entry.height_m;
   const dimsLabel = w && l
@@ -248,7 +251,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, onDims,
               </button>
               {(enqueue || onAddMedia) && (
                 <button type="button"
-                  onClick={() => onAddMedia ? onAddMedia() : (!atPhotoLimit && photoInputRef.current?.click())}
+                  onClick={() => onAddMedia ? onAddMedia() : (!atPhotoLimit && setShowPicker(true))}
                   disabled={!onAddMedia && atPhotoLimit}
                   style={{ height: 34, border: '1.5px dashed #C9C5BA', borderRadius: 10, background: 'transparent', color: (!onAddMedia && atPhotoLimit) ? '#A0A0A0' : '#5A5F68', fontSize: 12, fontWeight: 700, cursor: (!onAddMedia && atPhotoLimit) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: (!onAddMedia && atPhotoLimit) ? 0.6 : 1 }}>
                   {!((!onAddMedia) && atPhotoLimit) && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>}
@@ -260,6 +263,20 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, onDims,
                 e.target.value = '';
                 if (raw.length && enqueue) enqueue(raw, { surveyId, entryId: entry.id, mediaType: 'photo' });
               }} />
+              <input ref={galleryRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }} onChange={e => {
+                const raw = Array.from(e.target.files || []);
+                e.target.value = '';
+                if (raw.length && enqueue) enqueue(raw, { surveyId, entryId: entry.id, mediaType: 'photo' });
+              }} />
+              <BottomSheet
+                isOpen={showPicker}
+                onClose={() => setShowPicker(false)}
+                title={tM('roomPhotoVideo')}
+                actions={[
+                  { icon: ({ size, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>, label: tM('fromGallery'), onClick: () => galleryRef.current?.click() },
+                  { icon: ({ size, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>, label: tM('takePhoto'), onClick: () => photoInputRef.current?.click() },
+                ]}
+              />
             </div>
 
             {/* Drawings col */}
@@ -556,7 +573,9 @@ function SurveyDetailMobileInner() {
   const [roomMediaSheet,  setRoomMediaSheet]  = useState(null);  // entry ID whose media sheet is open
   const [roomSketchSheet, setRoomSketchSheet] = useState(null);  // entry ID whose sketch sheet is open
   const [sketchEntryId,   setSketchEntryId]   = useState(null);  // null = survey-level, entryId = section-level
-  const roomMediaInputRef = useRef(null);
+  const roomMediaInputRef  = useRef(null);
+  const roomGalleryRef     = useRef(null);
+  const [showRoomMediaPicker, setShowRoomMediaPicker] = useState(false);
   const [previewSketch,   setPreviewSketch]   = useState(null);  // drawing object to preview (read-only)
   const [editingSketch,   setEditingSketch]   = useState(null);  // drawing object being edited
   const [alertMsg,        setAlertMsg]        = useState('');
@@ -1247,7 +1266,7 @@ function SurveyDetailMobileInner() {
               </div>
               {showMemberActions && (
                 <>
-                  <button type="button" onClick={() => { if (guardReadOnly()) return; roomMediaInputRef.current?.click(); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
+                  <button type="button" onClick={() => { if (guardReadOnly()) return; setShowRoomMediaPicker(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
                     {tM('roomPhotoVideo')}
                   </button>
                   <input ref={roomMediaInputRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }} onChange={e => {
@@ -1255,6 +1274,20 @@ function SurveyDetailMobileInner() {
                     e.target.value = '';
                     if (raw.length && enqueue) enqueue(raw, { surveyId: id, entryId: roomMediaSheet, mediaType: 'photo' });
                   }} />
+                  <input ref={roomGalleryRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }} onChange={e => {
+                    const raw = Array.from(e.target.files || []);
+                    e.target.value = '';
+                    if (raw.length && enqueue) enqueue(raw, { surveyId: id, entryId: roomMediaSheet, mediaType: 'photo' });
+                  }} />
+                  <BottomSheet
+                    isOpen={showRoomMediaPicker}
+                    onClose={() => setShowRoomMediaPicker(false)}
+                    title={tM('roomPhotoVideo')}
+                    actions={[
+                      { icon: ({ size, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>, label: tM('fromGallery'), onClick: () => roomGalleryRef.current?.click() },
+                      { icon: ({ size, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>, label: tM('takePhoto'), onClick: () => roomMediaInputRef.current?.click() },
+                    ]}
+                  />
                 </>
               )}
             </div>

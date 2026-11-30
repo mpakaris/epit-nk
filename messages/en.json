@@ -3113,6 +3113,8 @@
     "roomAiSuggest": "AI suggest",
     "roomAddItem": "Add item",
     "roomPhotoVideo": "Photo / video",
+    "fromGallery": "From gallery",
+    "takePhoto": "Camera",
     "roomPhotoLimitBtn": "Max 3 photos (Basic)",
     "roomSketch": "Sketch",
     "roomEditAction": "Edit",

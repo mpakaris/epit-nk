@@ -29,10 +29,10 @@ import { LANDING_I18N } from '@/lib/landingI18n';
 
 // ─── Design tokens (mirror globals.css) ─────────────────────────────────────
 const T = {
-  accent:        '#2563eb',
-  accentHover:   '#1d4ed8',
-  accentLight:   '#eff6ff',
-  accentBorder:  '#bfdbfe',
+  accent:        '#0A7F72',
+  accentHover:   '#09706A',
+  accentLight:   '#E8F5F3',
+  accentBorder:  '#A8D8D4',
   successBg:     '#ecfdf5',
   successBorder: '#a7f3d0',
   successText:   '#065f46',
@@ -45,8 +45,8 @@ const T = {
   bgSubtle:      '#f1f5f9',
   bgCard:        '#ffffff',
   navy:          '#0f172a',
-  purple:        '#7c3aed',
-  purpleLight:   '#ede9fe',
+  purple:        '#0A7F72',
+  purpleLight:   '#E8F5F3',
   font:          "'Plus Jakarta Sans', system-ui, sans-serif",
   mono:          "'JetBrains Mono', monospace",
 };
@@ -119,7 +119,7 @@ function SurveyPreview({ locale = 'hu' }) {
       {/* Top bar */}
       <div style={{ background: T.bgCard, borderBottom: `1px solid ${T.border}`, padding: '10px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div>
-          <div style={{ fontSize: 10, color: T.textMuted, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>{P.label}</div>
+          <div style={{ fontSize: 10, color: T.textMuted, fontWeight: 700, marginBottom: 2 }}>{P.label}</div>
           <h1 style={{ fontSize: '1rem', fontWeight: 800, color: T.textPrimary, margin: 0 }}>{P.title}</h1>
         </div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0.3rem 0.7rem', borderRadius: 8, background: T.accent, color: '#fff', fontSize: '0.72rem', fontWeight: 700 }}>
@@ -165,7 +165,7 @@ function OfferPreview({ locale = 'hu' }) {
       {/* Top bar */}
       <div style={{ background: T.bgCard, borderBottom: `1px solid ${T.border}`, padding: '10px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div>
-          <div style={{ fontSize: 10, color: T.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>{P.label}</div>
+          <div style={{ fontSize: 10, color: T.accent, fontWeight: 700, marginBottom: 2 }}>{P.label}</div>
           <h1 style={{ fontSize: '1rem', fontWeight: 800, color: T.textPrimary, margin: 0 }}>{P.title}</h1>
         </div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0.3rem 0.7rem', borderRadius: 8, background: T.accent, color: '#fff', fontSize: '0.72rem', fontWeight: 700 }}>
@@ -189,7 +189,7 @@ function OfferPreview({ locale = 'hu' }) {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 52px 68px 72px', gap: 0 }}>
               {P.colHeaders.map((h) => (
-                <div key={h} style={{ padding: '4px 8px', fontSize: '0.6rem', fontWeight: 700, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: `1px solid ${T.border}` }}>{h}</div>
+                <div key={h} style={{ padding: '4px 8px', fontSize: '0.6rem', fontWeight: 700, color: T.textMuted, borderBottom: `1px solid ${T.border}` }}>{h}</div>
               ))}
               {sec.items.map((it) => (
                 <React.Fragment key={it.desc}>
@@ -256,7 +256,7 @@ function WebsitePreview({ locale = 'hu' }) {
             <div style={{ fontSize: '0.62rem', color: T.textLight, marginTop: 2 }}>{P.credential}</div>
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
-            {['⭐ 4.9','32 projekt'].map(b => (
+            {['4.9','32 projekt'].map(b => (
               <span key={b} style={{ fontSize: '0.6rem', fontWeight: 700, background: 'rgba(255,255,255,0.1)', color: '#fff', padding: '2px 7px', borderRadius: 999 }}>{b}</span>
             ))}
           </div>
@@ -264,7 +264,7 @@ function WebsitePreview({ locale = 'hu' }) {
 
         {/* Services */}
         <div style={{ width: '100%', padding: '10px 12px' }}>
-          <div style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: T.textMuted, marginBottom: 6 }}>{P.servicesLabel}</div>
+          <div style={{ fontSize: '0.62rem', fontWeight: 700, color: T.textMuted, marginBottom: 6 }}>{P.servicesLabel}</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 5 }}>
             {services.map(s => (
               <div key={s} style={{ background: T.bgSubtle, border: `1px solid ${T.border}`, borderRadius: 6, padding: '4px 6px', fontSize: '0.58rem', fontWeight: 600, color: T.textPrimary, textAlign: 'center' }}>{s}</div>
@@ -274,10 +274,10 @@ function WebsitePreview({ locale = 'hu' }) {
 
         {/* Photo strip */}
         <div style={{ width: '100%', padding: '0 12px 10px' }}>
-          <div style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: T.textMuted, marginBottom: 6 }}>{P.refsLabel}</div>
+          <div style={{ fontSize: '0.62rem', fontWeight: 700, color: T.textMuted, marginBottom: 6 }}>{P.refsLabel}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
-            {['#bfdbfe','#ddd6fe','#bbf7d0','#fed7aa','#fecaca','#e0f2fe'].map((bg, i) => (
-              <div key={i} style={{ aspectRatio: '1', borderRadius: 6, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {Array.from({length: 6}, (_, i) => (
+              <div key={i} style={{ aspectRatio: '1', borderRadius: 6, background: '#E8E6E0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Camera size={12} color={T.textLight} />
               </div>
             ))}
@@ -304,7 +304,7 @@ function ClientPortalPreview({ locale = 'hu' }) {
       {/* Top bar */}
       <div style={{ background: T.bgCard, borderBottom: `1px solid ${T.border}`, padding: '10px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div>
-          <div style={{ fontSize: 10, color: T.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>{P.label}</div>
+          <div style={{ fontSize: 10, color: T.accent, fontWeight: 700, marginBottom: 2 }}>{P.label}</div>
           <h1 style={{ fontSize: '1rem', fontWeight: 800, color: T.textPrimary, margin: 0 }}>{P.title}</h1>
         </div>
         <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: 999, background: '#fef3c7', color: '#92400e', border: '1px solid #fde68a' }}>{P.status}</span>
@@ -313,7 +313,7 @@ function ClientPortalPreview({ locale = 'hu' }) {
       <div style={{ flex: 1, padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'hidden' }}>
         {/* Progress */}
         <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 10, padding: '0.85rem' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: T.textMuted, marginBottom: 10 }}>{P.projectStatus}</div>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: T.textMuted, marginBottom: 10 }}>{P.projectStatus}</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
             {P.timeline.map((step, i) => {
               const isActive = step.active;
@@ -336,10 +336,10 @@ function ClientPortalPreview({ locale = 'hu' }) {
 
         {/* Photo strip */}
         <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 10, padding: '0.75rem' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: T.textMuted, marginBottom: 8 }}>{P.recentPhotos}</div>
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, color: T.textMuted, marginBottom: 8 }}>{P.recentPhotos}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
-            {['#bfdbfe','#ddd6fe','#bbf7d0','#fed7aa'].map((bg, i) => (
-              <div key={i} style={{ aspectRatio: '1', borderRadius: 7, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {Array.from({length: 4}, (_, i) => (
+              <div key={i} style={{ aspectRatio: '1', borderRadius: 7, background: '#E8E6E0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Camera size={13} color={T.textLight} />
               </div>
             ))}
@@ -373,7 +373,7 @@ function FeatureRow({ staticData, i18nItem, comingSoonLabel, registerBtn, demoBt
   const textCol = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', justifyContent: 'center' }}>
       <div>
-        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: T.accent, textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block', marginBottom: '0.6rem' }}>{overline}</span>
+        <span style={{ fontSize: '0.72rem', fontWeight: 600, color: T.accent, display: 'block', marginBottom: '0.6rem' }}>{overline}</span>
         <h3 style={{ fontSize: 'clamp(1.2rem,2.5vw,1.6rem)', fontWeight: 800, color: T.textPrimary, letterSpacing: '-0.03em', lineHeight: 1.2, margin: 0 }}>
           {title}
         </h3>
@@ -391,8 +391,8 @@ function FeatureRow({ staticData, i18nItem, comingSoonLabel, registerBtn, demoBt
           </li>
         ))}
         {collectiveBullet && (
-          <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: '0.875rem', color: T.purple, fontWeight: 600, padding: '0.5rem 0.75rem', background: T.purpleLight, borderRadius: 8, border: '1px solid #ddd6fe', marginTop: '0.25rem' }}>
-            <Users size={15} color={T.purple} style={{ flexShrink: 0, marginTop: 2 }} /> {collectiveBullet}
+          <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: '0.875rem', color: T.accent, fontWeight: 600, padding: '0.5rem 0.75rem', background: T.accentLight, borderRadius: 8, border: `1px solid ${T.accentBorder}`, marginTop: '0.25rem' }}>
+            <Users size={15} color={T.accent} style={{ flexShrink: 0, marginTop: 2 }} /> {collectiveBullet}
           </li>
         )}
       </ul>
@@ -450,10 +450,7 @@ export default function FeatureShowcase({ onRegister, locale = 'hu' }) {
       <div style={{ maxWidth: 1152, margin: '0 auto', padding: '0 1.25rem' }}>
         {/* Section header */}
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.2rem 0.75rem', borderRadius: 999, background: T.accentLight, border: `1px solid ${T.accentBorder}`, color: T.accent, fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-            {tf.sectionPill}
-          </span>
-          <h2 style={{ fontSize: 'clamp(1.5rem,3vw,2rem)', fontWeight: 800, color: T.textPrimary, letterSpacing: '-0.03em', margin: '0 0 0.5rem', fontFamily: T.font }}>
+          <h2 style={{ fontSize: 'clamp(1.5rem,3vw,2rem)', fontWeight: 700, color: T.textPrimary, letterSpacing: '-0.03em', margin: '0 0 0.5rem', fontFamily: T.font }}>
             {tf.sectionHeading}
           </h2>
           <p style={{ color: T.textSecondary, fontSize: '0.9rem', maxWidth: 540, margin: '0 auto', fontFamily: T.font }}>
