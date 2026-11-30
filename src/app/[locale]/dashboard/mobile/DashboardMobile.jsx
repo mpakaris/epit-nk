@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatMoney } from '@/lib/constants';
@@ -12,8 +13,12 @@ import PageHeader from '@/components/mobile/pods/PageHeader';
 import Dock from '@/components/mobile/pods/Dock';
 import WeekCalendar from '@/components/mobile/pods/WeekCalendar';
 import PodStack from '@/components/mobile/pods/PodStack';
-import { CreateSheet, NotifSheet, /* MessagesSheet, */ MenuSheet, DaySheet } from '@/components/mobile/pods/Sheets';
+import { CreateSheet, NotifSheet, /* MessagesSheet, */ MenuSheet, DaySheet, ProjectPickerSheet } from '@/components/mobile/pods/Sheets';
+import { AlertModal } from '@/components/Modal';
 import { MobileWorkspaceNotActivatedBanner } from '@/components/mobile/WorkspaceStatusBanners';
+import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
+import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
+import { isEffectivePremium } from '@/lib/subscriptionLimits';
 
 // ─── Shared card shadow for white cards on dark body ──────────────────────────
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
@@ -280,7 +285,7 @@ const IcoActivity = (
 // MESSAGING DISABLED — restore when messaging is re-introduced
 // function relativeTime(isoStr, locale = 'hu') { ... }
 
-export default function DashboardMobile({ currentUser }) {
+function DashboardMobileInner({ currentUser }) {
   const tPods = useTranslations('mobilePods');
   const tDash = useTranslations('dashboard');
   const router = useRouter();
@@ -290,14 +295,21 @@ export default function DashboardMobile({ currentUser }) {
     activeCollectiveId, setActiveContext,
     isDemoMode, userCurrency,
     loading, dataReady,
+    currentUser: appUser,
   } = useApp();
+  const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
+  const premium    = isEffectivePremium(appUser || {});
+  const isFrozen   = activeColl?.status === 'frozen';
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
   const fmt = (n) => formatMoney(n, userCurrency);
 
-  const [sheet, setSheet] = useState(null); // 'create' | 'notifications' | 'messages' | 'menu' | 'day' | 'inv' | 'tr'
+  const [sheet, setSheet] = useState(null); // 'create'|'notifications'|'menu'|'day'|'inv'|'tr'|'pick-project'
   const [dayData, setDayData] = useState({ date: null, events: [] });
+  const [pickTarget, setPickTarget]   = useState(null); // 'invoice' | 'diary'
+  const [alertModal, setAlertModal]   = useState(null); // { title, message } | null
+  const [compact,    setCompact]      = useState(false);
 
   // MESSAGING DISABLED — restore when messaging is re-introduced
   // const [msgCount,   setMsgCount]   = useState(0);
@@ -313,6 +325,12 @@ export default function DashboardMobile({ currentUser }) {
   // In-app notifications
   const [notifList,    setNotifList]    = useState([]);
   const [notifUnread,  setNotifUnread]  = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => setCompact(window.scrollY > 48);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (isDemoMode) return;
@@ -472,15 +490,59 @@ export default function DashboardMobile({ currentUser }) {
     setSheet('day');
   };
 
-  const handleCreateIn = (wsId, cat) => {
+  const guardedNavigate = useCallback((rawPath) => {
+    setSheet(null);
+    if (isFrozen) { openContactOwner(); return; }
+    if (!premium) { openUpgrade(); return; }
+    router.push(isDemoMode ? `/demo${rawPath}` : rawPath);
+  }, [isFrozen, premium, openContactOwner, openUpgrade, isDemoMode, router]);
+
+  // Active projects eligible for invoice/diary creation.
+  // Basic users: restricted to the seed project (the free starter project).
+  // Premium/Trial: all non-closed projects.
+  const activeProjects = (projects || []).filter(pr => {
+    if (pr.done_at || pr.closed_at || pr.status === 'closed' || pr.status === 'expired') return false;
+    if (!premium && !pr.is_seed) return false;
+    return true;
+  });
+
+  const handleProjectPick = useCallback((project, target) => {
+    const route = target === 'invoice'
+      ? `/projektek/${project.id}/feltoltes`
+      : `/projektek/${project.id}/naplo/uj`;
+    router.push(isDemoMode ? `/demo${route}` : route);
+    setPickTarget(null);
+  }, [isDemoMode, router]);
+
+  const makeDocumentHandler = useCallback((target) => () => {
+    setSheet(null);
+    if (activeColl?.status === 'not_activated') {
+      setAlertModal({ title: tPods('activationRequiredCreate'), message: tPods('activationRequiredCreateMsg') });
+      return;
+    }
+    if (activeProjects.length === 0) {
+      setAlertModal({ title: tPods('noActiveProjectsCreate'), message: tPods('noActiveProjectsCreateMsg') });
+      return;
+    }
+    if (activeProjects.length === 1) {
+      handleProjectPick(activeProjects[0], target);
+      return;
+    }
+    setPickTarget(target);
+    setSheet('pick-project');
+  }, [activeColl, activeProjects, handleProjectPick, tPods]);
+
+  const handleSnapInvoice = useMemo(() => makeDocumentHandler('invoice'), [makeDocumentHandler]);
+  const handleDiaryTap    = useMemo(() => makeDocumentHandler('diary'),   [makeDocumentHandler]);
+
+  const handleCreateIn = useCallback((wsId, cat) => {
     const routes = { survey: '/felmeres/uj', quote: '/ajanlatok/uj', project: '/projektek/uj' };
     if (cat && routes[cat]) {
-      setSheet(null);
-      router.push(p(routes[cat]));
+      guardedNavigate(routes[cat]);
     } else {
       setSheet('create');
     }
-  };
+  }, [guardedNavigate]);
 
   const online = useOnline();
 
@@ -508,17 +570,18 @@ export default function DashboardMobile({ currentUser }) {
   // ── Main render ─────────────────────────────────────────────────────────────
   return (
     <div className="pod-screen" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas)', overflowX: 'hidden' }}>
-      {/* Fixed top header */}
+      {/* Top header */}
       <PageHeader
         onMessages={() => setSheet('messages')}
         onNotifications={() => setSheet('notifications')}
         onMenu={() => setSheet('menu')}
         msgCount={0}
         notifCount={notifUnread}
+        compact={compact}
       />
 
-      {/* Scrollable body: starts below header (108px), ends above dock (190px) */}
-      <div style={{ padding: '108px 16px 190px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* Scrollable body */}
+      <div style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 190px', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
         {activeColl?.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
 
@@ -625,6 +688,27 @@ export default function DashboardMobile({ currentUser }) {
           onCreateIn={handleCreateIn}
           userCurrency={userCurrency}
         />
+
+        {/* Quick-link tiles */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 8 }}>
+          {[
+            { key: 'collectives', label: tPods('myCollectives'), path: '/kollektivak', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/></svg> },
+            { key: 'templates',   label: tPods('templates'),     path: '/sablonok',   icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> },
+            { key: 'website',     label: tPods('myWebsite'),     path: '/weboldalam', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> },
+            { key: 'calendar',    label: tPods('calendar'),      path: '/naptar',     icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> },
+            { key: 'profile',     label: tPods('myProfile'),     path: '/profil',     icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> },
+            { key: 'sub',         label: tPods('subscription'),  path: '/elofizetes', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> },
+          ].map(({ key, label, path, icon }) => (
+            <Link key={key} href={p(path)} style={{ textDecoration: 'none' }}>
+              <div style={{ background: '#fff', borderRadius: 22, padding: '14px 10px 12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, boxShadow: CARD_SHADOW, minHeight: 88 }}>
+                <div style={{ width: 44, height: 44, borderRadius: 15, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--m-ink)', flexShrink: 0 }}>
+                  {icon}
+                </div>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--m-ink)', textAlign: 'center', lineHeight: 1.25 }}>{label}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* Bottom scrim */}
@@ -652,6 +736,17 @@ export default function DashboardMobile({ currentUser }) {
         <CreateSheet
           activePod={{ name: activePod?.name, colors: activeColors }}
           onClose={() => setSheet(null)}
+          onNavigate={guardedNavigate}
+          onInvoice={handleSnapInvoice}
+          onDiary={handleDiaryTap}
+        />
+      )}
+      {sheet === 'pick-project' && (
+        <ProjectPickerSheet
+          title={tPods('projectPickerTitle')}
+          projects={activeProjects}
+          onSelect={(proj) => handleProjectPick(proj, pickTarget)}
+          onClose={() => { setSheet(null); setPickTarget(null); }}
         />
       )}
       {sheet === 'notifications' && (
@@ -702,6 +797,21 @@ export default function DashboardMobile({ currentUser }) {
           t={tDash}
         />
       )}
+      <AlertModal
+        isOpen={!!alertModal}
+        onClose={() => setAlertModal(null)}
+        variant="warning"
+        title={alertModal?.title}
+        message={alertModal?.message}
+      />
     </div>
+  );
+}
+
+export default function DashboardMobile(props) {
+  return (
+    <ReadOnlyUpgradeMobileProvider>
+      <DashboardMobileInner {...props} />
+    </ReadOnlyUpgradeMobileProvider>
   );
 }

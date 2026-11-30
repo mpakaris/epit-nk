@@ -5,6 +5,9 @@ import { useTranslations } from 'next-intl';
 import { Link as LocaleLink, usePathname, useRouter } from '@/navigation';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
+import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
+import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import {
   Ruler, Euro, Plus, Folder, Contact,
   FolderKanban, BookUser, LayoutGrid,
@@ -16,6 +19,9 @@ const HIDDEN_PREFIXES = [
   '/naplo/', '/portal',
 ];
 
+// Paths that belong to a collective workspace and should be blocked when frozen
+const COLLECTIVE_DOC_PATHS = ['/felmeres/uj', '/ajanlatok/uj', '/projektek/uj'];
+
 function getActiveKey(pathname) {
   if (pathname.startsWith('/felmeres'))  return 'felmeres';
   if (pathname.startsWith('/ajanlatok')) return 'ajanlatok';
@@ -24,21 +30,25 @@ function getActiveKey(pathname) {
   return null;
 }
 
-export default function FloatingNav() {
+function FloatingNavInner() {
   const pathname = usePathname();
   const router   = useRouter();
-  const { currentUser, isSuperAdmin, impersonating, isDemoMode } = useApp();
-  const t        = useTranslations('mobile.floatingNav');
+  const {
+    currentUser, isSuperAdmin, impersonating, isDemoMode,
+    collectives, activeCollectiveId,
+  } = useApp();
+  const t         = useTranslations('mobile.floatingNav');
   const navPrefix = isDemoMode ? '/demo' : '';
+  const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
 
   const AppLink = isDemoMode ? Link : LocaleLink;
 
   const NAV_ITEMS = [
-    { key: 'felmeres', label: t('navSurveys'),  icon: Ruler,   path: '/felmeres' },
-    { key: 'ajanlatok', label: t('navQuotes'),   icon: Euro,    path: '/ajanlatok' },
+    { key: 'felmeres',  label: t('navSurveys'),  icon: Ruler,   path: '/felmeres' },
+    { key: 'ajanlatok', label: t('navQuotes'),    icon: Euro,    path: '/ajanlatok' },
     null, // center + placeholder
-    { key: 'projektek', label: t('navProjects'), icon: Folder,  path: '/projektek' },
-    { key: 'ugyfelek',  label: t('navClients'),  icon: Contact, path: '/ugyfelek' },
+    { key: 'projektek', label: t('navProjects'),  icon: Folder,  path: '/projektek' },
+    { key: 'ugyfelek',  label: t('navClients'),   icon: Contact, path: '/ugyfelek' },
   ];
 
   const CREATE_ACTIONS = [
@@ -48,13 +58,31 @@ export default function FloatingNav() {
     { label: t('newClient'),  path: '/ugyfelek/uj',  icon: BookUser },
   ];
 
-  const [expanded, setExpanded]   = useState(false);
+  const [expanded, setExpanded]     = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
 
   const hidden =
     !currentUser ||
     (isSuperAdmin && !impersonating) ||
     HIDDEN_PREFIXES.some(p => pathname.startsWith(p));
+
+  const activeColl      = (collectives || []).find(c => c.collective_id === activeCollectiveId);
+  const isFrozen        = activeColl?.status === 'frozen';
+  const premium         = isEffectivePremium(currentUser || {});
+  const blockedByTier   = !premium;
+
+  const LIMIT_BY_PATH = {
+    '/felmeres/uj':  blockedByTier,
+    '/ajanlatok/uj': blockedByTier,
+    '/projektek/uj': blockedByTier,
+  };
+
+  function navigateTo(path) {
+    setCreateOpen(false);
+    if (isFrozen && COLLECTIVE_DOC_PATHS.includes(path)) { openContactOwner(); return; }
+    if (LIMIT_BY_PATH[path]) { openUpgrade(); return; }
+    router.push(isDemoMode ? navPrefix + path : path);
+  }
 
   useEffect(() => {
     const onScroll = () => setExpanded(false);
@@ -84,14 +112,7 @@ export default function FloatingNav() {
   const handlePlus = () => {
     if (activeItem) {
       const action = CREATE_ACTIONS.find(a => a.path.startsWith(activeItem.path));
-      if (action) {
-        if (isDemoMode) {
-          router.push(navPrefix + action.path);
-        } else {
-          router.push(action.path);
-        }
-        return;
-      }
+      if (action) { navigateTo(action.path); return; }
     }
     setCreateOpen(true);
   };
@@ -178,14 +199,7 @@ export default function FloatingNav() {
                 <button
                   key={action.path}
                   type="button"
-                  onClick={() => {
-                    setCreateOpen(false);
-                    if (isDemoMode) {
-                      router.push(navPrefix + action.path);
-                    } else {
-                      router.push(action.path);
-                    }
-                  }}
+                  onClick={() => navigateTo(action.path)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 14,
                     width: '100%', minHeight: 56, padding: '0 20px',
@@ -208,5 +222,13 @@ export default function FloatingNav() {
         </>
       )}
     </>
+  );
+}
+
+export default function FloatingNav() {
+  return (
+    <ReadOnlyUpgradeMobileProvider>
+      <FloatingNavInner />
+    </ReadOnlyUpgradeMobileProvider>
   );
 }
