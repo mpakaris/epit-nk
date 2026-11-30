@@ -98,6 +98,31 @@ export const LANDING_I18N = {
         },
       ],
     },
+    testimonials: {
+      heading: 'Amit a szakemberek mondanak',
+      items: [
+        {
+          name: 'Alex', job: 'Festő-mázoló', feature: 'Felmérés',
+          quote: 'Régen minden felmérés egy papírcetlin végzett. Most az ügyfél még jelen van, és már elküldtem az összes adatot. Semmi sem veszik el.',
+        },
+        {
+          name: 'Martin', job: 'Villanyszerelő', feature: 'Árajánlat',
+          quote: 'Excelben csináltam az ajánlatokat, és folyton féltem, hogy elvétem a számolást. Most egy gombnyomással kész van, és profi is néz ki.',
+        },
+        {
+          name: 'David', job: 'Általános kivitelező', feature: 'Projektek',
+          quote: 'Három projekten dolgozom egyszerre. Az OkosSzaki nélkül fogalmam sem lenne, melyiken mennyit kerestem. Most pontosan látom.',
+        },
+        {
+          name: 'Thomas', job: 'Burkoló', feature: 'Weboldal',
+          quote: 'Nem vagyok IT-es, de tíz perc alatt volt weboldalam. Az ügyfeleim szerint nagyon profi. Én csak feltöltöttem a képeimet.',
+        },
+        {
+          name: 'Markus', job: 'Ács', feature: 'Ügyfélportál',
+          quote: 'Az ügyfelektől most nem jönnek a napi "hol tartasz?" kérdések. Maguktól követik a portálon. Nekem is, nekik is jobb.',
+        },
+      ],
+    },
     cookie: {
       text:    'Ez a weboldal kizárólag a működéshez szükséges sütiket használ (munkamenet-azonosítás). Harmadik feles nyomkövető vagy hirdetési sütiket nem alkalmazunk.',
       link:    'Adatkezelési Tájékoztató',
@@ -268,6 +293,31 @@ export const LANDING_I18N = {
         },
       ],
     },
+    testimonials: {
+      heading: 'Das sagen Handwerker',
+      items: [
+        {
+          name: 'Alex', job: 'Maler', feature: 'Aufmaß',
+          quote: 'Früher gingen die Aufmaße auf Zetteln verloren. Jetzt schicke ich alles ab, während der Kunde noch da ist.',
+        },
+        {
+          name: 'Martin', job: 'Elektriker', feature: 'Angebot',
+          quote: 'Früher habe ich Angebote in Excel erstellt und ständig Rechenfehler befürchtet. Jetzt ist es in Minuten fertig und sieht professionell aus.',
+        },
+        {
+          name: 'David', job: 'Generalunternehmer', feature: 'Projekte',
+          quote: 'Ich arbeite gleichzeitig an drei Projekten. Ohne OkosSzaki hätte ich keinen Überblick, was ich womit verdiene. Jetzt sehe ich alles genau.',
+        },
+        {
+          name: 'Thomas', job: 'Fliesenleger', feature: 'Website',
+          quote: 'Ich bin kein IT-Experte, aber in zehn Minuten hatte ich eine Website. Meine Kunden sagen, sie sieht sehr professionell aus. Ich habe nur meine Fotos hochgeladen.',
+        },
+        {
+          name: 'Markus', job: 'Zimmermann', feature: 'Kundenportal',
+          quote: 'Meine Kunden fragen nicht mehr täglich nach dem Stand. Sie verfolgen es selbst im Portal. Für alle besser.',
+        },
+      ],
+    },
     cookie: {
       text:    'Diese Website verwendet ausschließlich technisch notwendige Cookies (Sitzungsidentifikation). Wir verwenden keine Tracking- oder Werbe-Cookies von Drittanbietern.',
       link:    'Datenschutzerklärung',
@@ -435,6 +485,31 @@ export const LANDING_I18N = {
           desc: 'No more "How far along are you?" calls. Your client tracks the project on their own portal, approves the quote, and sees photos and the payment schedule.',
           bullets: ['Real-time project status for the client', 'Quote approval and payment milestones', 'Share diary entries and photos'],
           collectiveBullet: 'The client sees all participants and their work',
+        },
+      ],
+    },
+    testimonials: {
+      heading: 'What tradespeople say',
+      items: [
+        {
+          name: 'Alex', job: 'Painter', feature: 'Survey',
+          quote: 'Measurements used to end up on scraps of paper. Now I send everything off while the client is still standing there.',
+        },
+        {
+          name: 'Martin', job: 'Electrician', feature: 'Quote',
+          quote: "I used to do quotes in Excel and always worried about miscalculations. Now it's done in minutes and looks professional.",
+        },
+        {
+          name: 'David', job: 'General contractor', feature: 'Projects',
+          quote: "I'm running three jobs at once. Without OkosSzaki I'd have no idea what I'm making on each. Now I see it clearly.",
+        },
+        {
+          name: 'Thomas', job: 'Tiler', feature: 'Website',
+          quote: "I'm no IT expert, but I had a website in ten minutes. My clients say it looks very professional. I just uploaded my photos.",
+        },
+        {
+          name: 'Markus', job: 'Carpenter', feature: 'Client portal',
+          quote: "Clients no longer call every day asking for updates. They follow the progress themselves in the portal. Better for everyone.",
         },
       ],
     },

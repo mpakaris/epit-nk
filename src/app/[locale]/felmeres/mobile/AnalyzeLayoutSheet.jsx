@@ -126,16 +126,11 @@ export default function AnalyzeLayoutSheet({ surveyId, existingEntries = [], onC
   const [error,    setError]    = useState('');
   const [creating, setCreating] = useState(false);
 
-  const fileRef = useRef(null);
+  const fileRef    = useRef(null);
+  const galleryRef = useRef(null);
   const previewObjRef = useRef(null);
 
   const existingNames = new Set(existingEntries.map(e => e.name.trim().toLowerCase()));
-
-  // Auto-open file picker immediately
-  useEffect(() => {
-    const timer = setTimeout(() => fileRef.current?.click(), 60);
-    return () => clearTimeout(timer);
-  }, []);
 
   // Cleanup blob URL
   useEffect(() => {
@@ -233,18 +228,26 @@ export default function AnalyzeLayoutSheet({ surveyId, existingEntries = [], onC
 
   return (
     <>
-      {/* Hidden file input — auto-triggered on mount */}
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        style={{ display: 'none' }}
-        onChange={handleFileChange}
-      />
+      {/* Hidden inputs — camera and gallery */}
+      <input ref={fileRef}    type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handleFileChange} />
+      <input ref={galleryRef} type="file" accept="image/*"                       style={{ display: 'none' }} onChange={handleFileChange} />
 
-      {/* ── PICK: file picker opening, nothing shown yet ── */}
-      {step === 'pick' && null}
+      {/* ── PICK: choose gallery or camera ── */}
+      {step === 'pick' && (
+        <>
+          <span style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8', flexShrink: 0 }} />
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{tS('addLayout')}</span>
+          <button type="button" onClick={() => galleryRef.current?.click()} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            {tM('fromGallery')}
+          </button>
+          <button type="button" onClick={() => fileRef.current?.click()} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            {tM('takePhoto')}
+          </button>
+          <button type="button" onClick={onClose} style={{ minHeight: 52, border: 0, borderRadius: 28, background: 'transparent', color: '#5A5F68', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{tc('cancel')}</button>
+        </>
+      )}
 
       {/* ── UPLOADING ── */}
       {step === 'uploading' && (

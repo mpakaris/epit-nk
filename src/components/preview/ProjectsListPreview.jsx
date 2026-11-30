@@ -10,9 +10,9 @@ import { LANDING_I18N } from '@/lib/landingI18n';
 
 // ─── tokens (mirrors globals.css) ───────────────────────────────────────────
 const T = {
-  accent:         '#2563eb',
-  accentLight:    '#eff6ff',
-  accentBorder:   '#bfdbfe',
+  accent:         '#0A7F72',
+  accentLight:    '#E8F5F3',
+  accentBorder:   '#A8D8D4',
   successBg:      '#ecfdf5',
   successBorder:  '#a7f3d0',
   successText:    '#065f46',
@@ -80,7 +80,7 @@ function ProjectCard({ project, statLabels, addBtn, settledLabel }) {
             { label: statLabels.invoices, value: `${project.invoices} db`, color: T.textSecondary },
           ].map(({ label, value, color }) => (
             <div key={label}>
-              <div style={{ fontSize:'0.58rem', color:T.textMuted, textTransform:'uppercase', fontWeight:700, letterSpacing:'0.04em' }}>{label}</div>
+              <div style={{ fontSize:'0.58rem', color:T.textMuted, fontWeight:600 }}>{label}</div>
               <div style={{ fontWeight:800, fontSize:'0.72rem', color, fontFamily:T.mono, marginTop:'0.1rem' }}>{value}</div>
             </div>
           ))}
@@ -154,7 +154,7 @@ export default function ProjectsListPreview({ locale = 'hu' }) {
           <div style={{ width:52, background:T.bgCard, borderRight:`1px solid ${T.border}`, display:'flex', flexDirection:'column', alignItems:'center', paddingTop:16, gap:4, flexShrink:0 }}>
             {/* Logo */}
             <div style={{ width:28, height:28, borderRadius:8, background:T.navy, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:12 }}>
-              <Hammer size={13} color='#bfdbfe' />
+              <Hammer size={13} color='#A8D8D4' />
             </div>
             {NAV_ICONS.map((Icon, i) => (
               <div key={i} title={P.nav[i]} style={{ width:36, height:36, borderRadius:9, display:'flex', alignItems:'center', justifyContent:'center', background: i === 0 ? T.accentLight : 'transparent', color: i === 0 ? T.accent : T.textMuted, cursor:'default' }}>

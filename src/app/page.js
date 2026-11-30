@@ -10,11 +10,12 @@ import { LANDING_I18N } from '@/lib/landingI18n';
 import { Check, ArrowRight, Hammer, ChevronDown, Menu, X, Globe } from 'lucide-react';
 import ProjectsListPreview from '@/components/preview/ProjectsListPreview';
 import FeatureShowcase from '@/components/preview/FeatureShowcase';
+import TestimonialsCarousel from '@/components/TestimonialsCarousel';
 
 const CSS = `
   .lp-root {
     position: fixed; inset: 0; overflow-y: auto;
-    background: #f5f5f7; z-index: 9999;
+    background: #F5F3EE; z-index: 9999;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     color: #1d1d1f; -webkit-font-smoothing: antialiased;
   }
@@ -74,8 +75,8 @@ const CSS = `
   }
   .lp-btn:active { transform: scale(0.97); transition-duration: 80ms; }
   .lp-btn-sm { padding: 10px 18px; font-size: 14px; }
-  .lp-btn-primary { background: #2563EB; color: #fff; }
-  .lp-btn-primary:hover { background: #1d4ed8; box-shadow: 0 4px 18px rgba(37,99,235,0.35); }
+  .lp-btn-primary { background: #0A7F72; color: #fff; }
+  .lp-btn-primary:hover { background: #09706A; box-shadow: 0 4px 18px rgba(10,127,114,0.35); }
   .lp-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
   .lp-btn-ghost:hover { background: rgba(255,255,255,0.18); }
   .lp-btn-dark { background: #1d1d1f; color: #fff; }
@@ -106,17 +107,9 @@ const CSS = `
 
   /* ── Hero ── */
   .lp-hero {
-    background: #000; padding: 96px 24px 112px;
+    background: #000; padding: 152px 24px 112px;
+    margin-top: -56px;
     text-align: center; position: relative; overflow: hidden;
-  }
-  .lp-hero::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse 80% 50% at 50% -5%,
-      rgba(37,99,235,0.2) 0%, transparent 68%);
-  }
-  .lp-hero::after {
-    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
   }
   .lp-hero-content { position: relative; z-index: 1; }
 
@@ -126,7 +119,7 @@ const CSS = `
     font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   }
   .lp-pill-dark { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.65); border: 1px solid rgba(255,255,255,0.12); }
-  .lp-pill-blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+  .lp-pill-blue { background: #E8F5F3; color: #0A7F72; border: 1px solid #A8D8D4; }
 
   .lp-display {
     font-family: 'Bricolage Grotesque', sans-serif;
@@ -160,7 +153,7 @@ const CSS = `
   .lp-section { padding: 80px 0; }
   .lp-section-sm { padding: 56px 0; }
   .lp-section-white { background: #fff; }
-  .lp-section-gray  { background: #f5f5f7; }
+  .lp-section-gray  { background: #F5F3EE; }
   .lp-section-dark  { background: #1d1d1f; color: #fff; }
   .lp-section-black { background: #000; color: #fff; }
   .lp-section-header { text-align: center; margin-bottom: 52px; }
@@ -177,16 +170,10 @@ const CSS = `
     border: 1px solid rgba(0,0,0,0.08);
     box-shadow: 0 2px 12px rgba(0,0,0,0.04);
     display: flex; flex-direction: column; gap: 24px; position: relative;
-    transition: transform 220ms cubic-bezier(0.25,1,0.5,1), box-shadow 220ms ease;
+    transition: box-shadow 220ms ease;
   }
-  .lp-price-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(0,0,0,0.1); }
-  .lp-price-card.featured { border: 2px solid #2563EB; }
-  .lp-price-featured-badge {
-    position: absolute; top: -13px; right: 24px;
-    background: #2563EB; color: #fff;
-    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    padding: 3px 12px; border-radius: 980px;
-  }
+  .lp-price-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .lp-price-card.featured { background: #F5F3EE; }
   .lp-price-items { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
   .lp-price-item { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: #6e6e73; font-weight: 500; }
 
@@ -197,7 +184,7 @@ const CSS = `
     border: 1px solid rgba(0,0,0,0.08); overflow: hidden;
     transition: border-color 0.2s ease;
   }
-  .lp-faq-item.open { border-color: rgba(37,99,235,0.3); }
+  .lp-faq-item.open { border-color: rgba(10,127,114,0.3); }
   .lp-faq-trigger {
     width: 100%; padding: 20px 24px;
     text-align: left; display: flex; justify-content: space-between; align-items: center;
@@ -239,11 +226,11 @@ const CSS = `
   }
 
   /* ── Scroll reveal ── */
-  .lp-reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.25,1,0.5,1); }
-  .lp-reveal.visible { opacity: 1; transform: none; }
-  .lp-reveal-d1 { transition-delay: 0.08s; }
-  .lp-reveal-d2 { transition-delay: 0.16s; }
-  .lp-reveal-d3 { transition-delay: 0.24s; }
+  .lp-reveal { }
+  .lp-reveal.visible { }
+  .lp-reveal-d1 { }
+  .lp-reveal-d2 { }
+  .lp-reveal-d3 { }
 
   /* ── Responsive utilities ── */
   @media(min-width:768px){ .lp-show-mobile { display: none !important; } }
@@ -410,25 +397,13 @@ export default function HomePage() {
         {/* ── HERO ── */}
         <section className="lp-hero">
           <div className="lp-hero-content">
-            <div style={{ marginBottom: 24 }}>
-              <span className="lp-pill lp-pill-dark"><Hammer size={11} /> {T.hero.pill}</span>
-            </div>
-
             <h1 className="lp-display" style={{ maxWidth: 760, margin: '0 auto 24px' }}>
               {T.hero.headline}
             </h1>
 
-            <p style={{ fontSize: 'clamp(1rem,1.8vw,1.1rem)', color: 'rgba(255,255,255,0.6)', lineHeight: 1.68, margin: '0 auto 32px', maxWidth: 520, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif" }}>
+            <p style={{ fontSize: 'clamp(1rem,1.8vw,1.1rem)', color: 'rgba(255,255,255,0.6)', lineHeight: 1.68, margin: '0 auto 40px', maxWidth: 520, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif" }}>
               {T.hero.subtitle}
             </p>
-
-            <div className="lp-trust-row" style={{ marginBottom: 32 }}>
-              {[T.hero.trust1, T.hero.trust2, T.hero.trust3].map(item => (
-                <span key={item} className="lp-trust-item">
-                  <Check size={14} color="#60a5fa" /> {item}
-                </span>
-              ))}
-            </div>
 
             <div className="lp-cta-row" style={{ marginBottom: 20 }}>
               <button onClick={openRegister} className="lp-btn lp-btn-primary">
@@ -458,11 +433,13 @@ export default function HomePage() {
           <FeatureShowcase onRegister={openRegister} locale={locale} />
         </div>
 
+        {/* ── TESTIMONIALS ── */}
+        <TestimonialsCarousel locale={locale} />
+
         {/* ── PRICING ── */}
         <section id="pricing" className="lp-section lp-section-gray">
           <div className="lp-container">
             <div className="lp-section-header lp-reveal">
-              <span className="lp-pill lp-pill-blue" style={{ marginBottom: 16 }}>{T.pricing.pill}</span>
               <h2 className="lp-h2" style={{ marginBottom: 8 }}>{T.pricing.headline}</h2>
               <p style={{ color: '#6e6e73', fontSize: 15, margin: 0 }}>{T.pricing.subtitle}</p>
             </div>
@@ -481,7 +458,7 @@ export default function HomePage() {
                   </div>
                   <ul className="lp-price-items">
                     {T.pricing.freeItems.map(f => (
-                      <li key={f} className="lp-price-item"><Check size={14} color="#2563EB" style={{ flexShrink: 0, marginTop: 1 }} /> {f}</li>
+                      <li key={f} className="lp-price-item"><Check size={14} color="#0A7F72" style={{ flexShrink: 0, marginTop: 1 }} /> {f}</li>
                     ))}
                   </ul>
                 </div>
@@ -490,7 +467,6 @@ export default function HomePage() {
 
               {/* Premium */}
               <div className="lp-price-card featured lp-reveal lp-reveal-d2">
-                <div className="lp-price-featured-badge">{T.pricing.recommended}</div>
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <h3 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontWeight: 800, fontSize: '1.05rem', color: '#1d1d1f', margin: 0, letterSpacing: '-0.02em' }}>{T.pricing.premiumName}</h3>
@@ -502,7 +478,7 @@ export default function HomePage() {
                   </div>
                   <ul className="lp-price-items">
                     {T.pricing.premiumItems.map(f => (
-                      <li key={f} className="lp-price-item"><Check size={14} color="#2563EB" style={{ flexShrink: 0, marginTop: 1 }} /> {f}</li>
+                      <li key={f} className="lp-price-item"><Check size={14} color="#0A7F72" style={{ flexShrink: 0, marginTop: 1 }} /> {f}</li>
                     ))}
                   </ul>
                 </div>
@@ -516,7 +492,6 @@ export default function HomePage() {
         <section id="faq" className="lp-section lp-section-white">
           <div className="lp-container" style={{ maxWidth: 720 }}>
             <div className="lp-section-header lp-reveal">
-              <span className="lp-pill lp-pill-blue" style={{ marginBottom: 16 }}>{T.faq.pill}</span>
               <h2 className="lp-h2">{T.faq.headline}</h2>
             </div>
 
@@ -548,10 +523,7 @@ export default function HomePage() {
               <h2 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontWeight: 800, fontSize: 'clamp(1.8rem,4vw,2.75rem)', letterSpacing: '-0.04em', margin: '0 0 16px', lineHeight: 1.05, color: '#fff' }}>
                 {T.cta.headline}
               </h2>
-              <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.5)', maxWidth: 440, margin: '0 auto 28px', lineHeight: 1.65 }}>
-                {T.cta.subtitle}
-              </p>
-              <button onClick={openRegister} className="lp-btn lp-btn-primary" style={{ fontSize: 16, padding: '15px 32px' }}>
+              <button onClick={openRegister} className="lp-btn lp-btn-primary" style={{ fontSize: 16, padding: '15px 32px', marginBottom: 28 }}>
                 {T.cta.btn} <ArrowRight size={16} />
               </button>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.3)', margin: '16px 0 0' }}>{T.cta.note}</p>
@@ -562,7 +534,7 @@ export default function HomePage() {
         {/* ── FOOTER ── */}
         <footer style={{ background: '#050507', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 28, height: 28, borderRadius: 8, background: '#1d1d1f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Hammer size={13} color="#fff" />
             </div>
             <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontWeight: 800, fontSize: '0.9rem', color: '#fff', letterSpacing: '-0.02em' }}>OkosSzaki</span>
