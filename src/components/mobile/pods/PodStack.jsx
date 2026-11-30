@@ -82,6 +82,12 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
     project: { label: t('projects'), pluralLabel: t('projects'), newLabel: t('newProject'), route: 'projektek' },
   };
 
+  const DOC_COLOR = {
+    survey:  '#0A7F72',
+    quote:   '#6D3FD1',
+    project: '#1F2A3C',
+  };
+
   const fmtDoc = (item, type, wsId, clients) => {
     const client = (clients || []).find(c => c.id === item.client_id);
     const title = item.title || item.name || '—';
@@ -225,13 +231,13 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                         <button
                           key={type}
                           onClick={() => { setCat(type); setView('cat'); }}
-                          style={{ minHeight: 100, padding: '14px 8px', borderRadius: 22, background: 'var(--m-card)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', border: 0, color: 'var(--m-ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+                          style={{ minHeight: 100, padding: '14px 8px', borderRadius: 22, background: DOC_COLOR[type], boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', border: 0, color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
                         >
-                          <span style={{ width: 42, height: 42, borderRadius: 14, background: '#F1F1F3', color: '#1A1D23', boxShadow: 'inset 0 0 0 1px rgba(14,17,22,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <span style={{ width: 42, height: 42, borderRadius: 14, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             {docIcon(type)}
                           </span>
-                          <span>{CAT_META[type].label}</span>
-                          <span style={{ fontSize: 18, fontWeight: 800 }}>{count}</span>
+                          <span style={{ opacity: 0.85 }}>{CAT_META[type].label}</span>
+                          <span style={{ fontSize: 22, fontWeight: 800 }}>{count}</span>
                         </button>
                       );
                     })}
@@ -274,8 +280,8 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                   <DocRow
                     key={idx}
                     doc={doc}
-                    chipBg="#F1F1F3"
-                    chipFg="#1A1D23"
+                    chipBg={DOC_COLOR[doc.type] ? `${DOC_COLOR[doc.type]}28` : '#F1F1F3'}
+                    chipFg={DOC_COLOR[doc.type] || '#1A1D23'}
                     onClick={() => router.push(doc.href)}
                   />
                 ))}
