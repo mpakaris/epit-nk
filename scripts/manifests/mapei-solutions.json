@@ -1,0 +1,1356 @@
+{
+  "collected_at": "2026-12-01T15:15:39.335Z",
+  "solutions": [
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-ker%C3%A1mia-burkolat-fektet%C3%A9s%C3%A9re-v%C3%ADzszigetel%C5%91-elv%C3%A1laszt%C3%B3-reped%C3%A9s%C3%A1thidal%C3%B3-lemezre-k%C3%BClt%C3%A9rben",
+      "slug": "rendszer-kerámia-burkolat-fektetésére-vízszigetelő-elválasztó-repedésáthidaló-lemezre-kültérben",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-kerámia-burkolat-fektetésére-vízszigetelő-elválasztó-repedésáthidaló-lemezre-kültérben.md",
+      "title": "Kerámia burkolat fektetése vízszigetelő, elválasztó, repedésáthidaló lemezre kültérben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/akrilgyanta-b%C3%A1zis%C3%BA-ker%C3%A9kp%C3%A1r%C3%BAt-gyalog%C3%BAt-%C3%A9s-egy%C3%A9b-v%C3%A1rosi-fel%C3%BCletek",
+      "slug": "akrilgyanta-bázisú-kerékpárút-gyalogút-és-egyéb-városi-felületek",
+      "scraped": true,
+      "local_file": "solutions/solution_akrilgyanta-bázisú-kerékpárút-gyalogút-és-egyéb-városi-felületek.md",
+      "title": "Akrilgyanta bázisú kerékpárút gyalogút és egyéb városi felületek"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/helysz%C3%ADnen-felvitt-poliurea-membr%C3%A1n-h%C3%ADdp%C3%A1lya-lemezek-szigetel%C3%A9s%C3%A9hez",
+      "slug": "helyszínen-felvitt-poliurea-membrán-hídpálya-lemezek-szigeteléséhez",
+      "scraped": true,
+      "local_file": "solutions/solution_helyszínen-felvitt-poliurea-membrán-hídpálya-lemezek-szigeteléséhez.md",
+      "title": "Helyszínen felvitt poliurea membrán hídpálya lemezek szigeteléséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-nagym%C3%A9ret%C5%B1-burkol%C3%B3lapok-fektet%C3%A9s%C3%A9re-homlokzati-sz%C3%A1lcement-lemezekre",
+      "slug": "rendszer-nagyméretű-burkolólapok-fektetésére-homlokzati-szálcement-lemezekre",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-nagyméretű-burkolólapok-fektetésére-homlokzati-szálcement-lemezekre.md",
+      "title": "Rendszer nagyméretű burkolólapok fektetésére homlokzati szálcement lemezekre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/visszabonthat%C3%B3-k%C3%BCl--%C3%A9s-belt%C3%A9ri-m%C5%B1gyanta-teniszp%C3%A1lya-mapecoat-tns-remove",
+      "slug": "visszabontható-kül--és-beltéri-műgyanta-teniszpálya-mapecoat-tns-remove",
+      "scraped": true,
+      "local_file": "solutions/solution_visszabontható-kül--és-beltéri-műgyanta-teniszpálya-mapecoat-tns-remove.md",
+      "title": "Visszabontható kül- és beltéri műgyanta teniszpálya: Mapecoat TNS Remove"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/v%C3%ADzt%C3%A1roz%C3%B3k-fel%C3%BAj%C3%ADt%C3%A1sa-pu-bevonatszigetel%C3%A9ssel",
+      "slug": "víztározók-felújítása-pu-bevonatszigeteléssel",
+      "scraped": true,
+      "local_file": "solutions/solution_víztározók-felújítása-pu-bevonatszigeteléssel.md",
+      "title": "Víztározók felújítása PU bevonatszigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/hidak-%C3%A9s-fel%C3%BClj%C3%A1r%C3%B3k-szigetel%C3%A9se-bitumenes-lemezzel",
+      "slug": "hidak-és-felüljárók-szigetelése-bitumenes-lemezzel",
+      "scraped": true,
+      "local_file": "solutions/solution_hidak-és-felüljárók-szigetelése-bitumenes-lemezzel.md",
+      "title": "Hidak és felüljárók szigetelése bitumenes lemezzel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/viztarozo-szigetelese-szintetikus-lemezzel",
+      "slug": "viztarozo-szigetelese-szintetikus-lemezzel",
+      "scraped": true,
+      "local_file": "solutions/solution_viztarozo-szigetelese-szintetikus-lemezzel.md",
+      "title": "Víztározó szigetelése szintetikus lemezzel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/alag%C3%BAtszigetel%C3%A9s-pvc-p-lemezzel",
+      "slug": "alagútszigetelés-pvc-p-lemezzel",
+      "scraped": true,
+      "local_file": "solutions/solution_alagútszigetelés-pvc-p-lemezzel.md",
+      "title": "Alagútszigetelés PVC-P lemezzel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/al%C3%A9p%C3%ADtm%C3%A9ny-szigetel%C3%A9s-v%C3%A1kuumtechnol%C3%B3gi%C3%A1val",
+      "slug": "alépítmény-szigetelés-vákuumtechnológiával",
+      "scraped": true,
+      "local_file": "solutions/solution_alépítmény-szigetelés-vákuumtechnológiával.md",
+      "title": "Alépítmény szigetelés vákuumtechnológiával"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/m%C3%A9lyalapoz%C3%A1si-szigetel%C3%A9sek-szintetikus-lemezzel",
+      "slug": "mélyalapozási-szigetelések-szintetikus-lemezzel",
+      "scraped": true,
+      "local_file": "solutions/solution_mélyalapozási-szigetelések-szintetikus-lemezzel.md",
+      "title": "Mélyalapozási szigetelések szintetikus lemezzel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/bels%C5%91-oldali-al%C3%A9p%C3%ADtm%C3%A9ny-szigetel%C3%A9s-rugalmas-bevonatszigetel%C3%A9ssel-%C3%A9s-bentonit-lemezzel",
+      "slug": "belső-oldali-alépítmény-szigetelés-rugalmas-bevonatszigeteléssel-és-bentonit-lemezzel",
+      "scraped": true,
+      "local_file": "solutions/solution_belső-oldali-alépítmény-szigetelés-rugalmas-bevonatszigeteléssel-és-bentonit-lemezzel.md",
+      "title": "Belső oldali alépítmény szigetelés rugalmas bevonatszigeteléssel és bentonit lemezzel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/al%C3%A9p%C3%ADtm%C3%A9ny-szigetel%C3%A9s-rugalmas-bevonatszigetel%C3%A9ssel-%C3%A9s-bentonitos-szigetel%C5%91lemezzel",
+      "slug": "alépítmény-szigetelés-rugalmas-bevonatszigeteléssel-és-bentonitos-szigetelőlemezzel",
+      "scraped": true,
+      "local_file": "solutions/solution_alépítmény-szigetelés-rugalmas-bevonatszigeteléssel-és-bentonitos-szigetelőlemezzel.md",
+      "title": "Alépítmény szigetelés rugalmas bevonatszigeteléssel és bentonitos szigetelőlemezzel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/al%C3%A9p%C3%ADtm%C3%A9ny-szigetel%C3%A9s-bitumenes-bevonatszigetel%C3%A9ssel",
+      "slug": "alépítmény-szigetelés-bitumenes-bevonatszigeteléssel",
+      "scraped": true,
+      "local_file": "solutions/solution_alépítmény-szigetelés-bitumenes-bevonatszigeteléssel.md",
+      "title": "Alépítmény szigetelés bitumenes bevonatszigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/al%C3%A9p%C3%ADtm%C3%A9nyi-szigetel%C3%A9s-%C3%B6ntapad%C3%B3-bitumenes-lemezzel",
+      "slug": "alépítményi-szigetelés-öntapadó-bitumenes-lemezzel",
+      "scraped": true,
+      "local_file": "solutions/solution_alépítményi-szigetelés-öntapadó-bitumenes-lemezzel.md",
+      "title": "Alépítményi szigetelés öntapadó bitumenes lemezzel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/terasztet%C5%91-fel%C3%BAj%C3%ADt%C3%A1sa-pu-bevonatszigetel%C3%A9ssel",
+      "slug": "terasztető-felújítása-pu-bevonatszigeteléssel",
+      "scraped": true,
+      "local_file": "solutions/solution_terasztető-felújítása-pu-bevonatszigeteléssel.md",
+      "title": "Terasztető felújítása PU bevonatszigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/lapostet%C5%91-fel%C3%BAj%C3%ADt%C3%A1sa-pu-bevonatszigetel%C3%A9ssel",
+      "slug": "lapostető-felújítása-pu-bevonatszigeteléssel",
+      "scraped": true,
+      "local_file": "solutions/solution_lapostető-felújítása-pu-bevonatszigeteléssel.md",
+      "title": "Lapostető felújítása PU bevonatszigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/f%C3%A9nyvisszaver%C5%91-fpo-tpo-szigetel%C5%91lemez-napelemes-rendszerhez",
+      "slug": "fényvisszaverő-fpo-tpo-szigetelőlemez-napelemes-rendszerhez",
+      "scraped": true,
+      "local_file": "solutions/solution_fényvisszaverő-fpo-tpo-szigetelőlemez-napelemes-rendszerhez.md",
+      "title": "Fényvisszaverő FPO/TPO szigetelőlemez napelemes rendszerhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/laposteto-felujitasa-fpo-tpo-lemezzel-forditott-retegrend",
+      "slug": "laposteto-felujitasa-fpo-tpo-lemezzel-forditott-retegrend",
+      "scraped": true,
+      "local_file": "solutions/solution_laposteto-felujitasa-fpo-tpo-lemezzel-forditott-retegrend.md",
+      "title": "Lapostető felújítása FPO/TPO lemezzel, fordított rétegrend"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/lapostet%C5%91-fel%C3%BAj%C3%ADt%C3%A1sa-bitumenes-lemezzel-egyenes-r%C3%A9tegrend",
+      "slug": "lapostető-felújítása-bitumenes-lemezzel-egyenes-rétegrend",
+      "scraped": true,
+      "local_file": "solutions/solution_lapostető-felújítása-bitumenes-lemezzel-egyenes-rétegrend.md",
+      "title": "Lapostető felújítása bitumenes lemezzel, egyenes rétegrend"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/lapostet%C5%91-szigetel%C3%A9s-pu-bevonatszigetel%C3%A9ssel",
+      "slug": "lapostető-szigetelés-pu-bevonatszigeteléssel",
+      "scraped": true,
+      "local_file": "solutions/solution_lapostető-szigetelés-pu-bevonatszigeteléssel.md",
+      "title": "Lapostető szigetelés PU bevonatszigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/lapostet%C5%91-szigetel%C3%A9s-%C3%B6ntapad%C3%B3-bitumenes-lemezzel",
+      "slug": "lapostető-szigetelés-öntapadó-bitumenes-lemezzel",
+      "scraped": true,
+      "local_file": "solutions/solution_lapostető-szigetelés-öntapadó-bitumenes-lemezzel.md",
+      "title": "Lapostető szigetelés öntapadó bitumenes lemezzel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/zoldteto-rendszer-bitumenes-lemezes-szigetelessel",
+      "slug": "zoldteto-rendszer-bitumenes-lemezes-szigetelessel",
+      "scraped": true,
+      "local_file": "solutions/solution_zoldteto-rendszer-bitumenes-lemezes-szigetelessel.md",
+      "title": "Zöldtető rendszer bitumenes lemezes szigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/z%C3%B6ldtet%C5%91-rendszer-szintetikus-lemezes-szigetel%C3%A9ssel",
+      "slug": "zöldtető-rendszer-szintetikus-lemezes-szigeteléssel",
+      "scraped": true,
+      "local_file": "solutions/solution_zöldtető-rendszer-szintetikus-lemezes-szigeteléssel.md",
+      "title": "Zöldtető rendszer szintetikus lemezes szigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-eps-plus-(8-15)",
+      "slug": "mapetherm-eps-plus-(8-15)",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-eps-plus-(8-15).md",
+      "title": "Mapetherm Eps Plus (8cm + 15cm)"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/termeszetes-kolapok-fektetese-gipszkartonra",
+      "slug": "termeszetes-kolapok-fektetese-gipszkartonra",
+      "scraped": true,
+      "local_file": "solutions/solution_termeszetes-kolapok-fektetese-gipszkartonra.md",
+      "title": "Természetes kőlapok fektetése gipszkartonra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-pir-hoszigetelo-rendszer",
+      "slug": "mapetherm-pir-hoszigetelo-rendszer",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-pir-hoszigetelo-rendszer.md",
+      "title": "Mapetherm PIR hőszigetelő rendszer"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-premium---asvanyi-hoszigetelo-rendszer-premium-szinvakolattal",
+      "slug": "mapetherm-premium---asvanyi-hoszigetelo-rendszer-premium-szinvakolattal",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-premium---asvanyi-hoszigetelo-rendszer-premium-szinvakolattal.md",
+      "title": "Mapetherm Premium - Ásványi hőszigetelő rendszer prémium színvakolattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-mineral---asvanyi-hoszigetelo-rendszer",
+      "slug": "mapetherm-mineral---asvanyi-hoszigetelo-rendszer",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-mineral---asvanyi-hoszigetelo-rendszer.md",
+      "title": "Mapetherm Mineral - Ásványi hőszigetelő rendszer"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-comfort---grafitos-homlokzati-hoszigetelo-rendszer",
+      "slug": "mapetherm-comfort---grafitos-homlokzati-hoszigetelo-rendszer",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-comfort---grafitos-homlokzati-hoszigetelo-rendszer.md",
+      "title": "Mapetherm Komfort - Grafitos homlokzati hőszigetelő rendszer"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-slim-ceramic-system",
+      "slug": "mapetherm-slim-ceramic-system",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-slim-ceramic-system.md",
+      "title": "Mapetherm Slim Ceramic System"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-klinker-system",
+      "slug": "mapetherm-klinker-system",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-klinker-system.md",
+      "title": "Mapetherm Klinker System"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/dekorativ-fal-festes-es-fa-padlo-fektetese-lepeshangszigetelo-rendszerre",
+      "slug": "dekorativ-fal-festes-es-fa-padlo-fektetese-lepeshangszigetelo-rendszerre",
+      "scraped": true,
+      "local_file": "solutions/solution_dekorativ-fal-festes-es-fa-padlo-fektetese-lepeshangszigetelo-rendszerre.md",
+      "title": "Dekoratív fal festés és fa padló fektetése lépéshangszigetelő rendszerre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/EC1-plus-rendszer-linoleum-padloburkolat-fektetesehez",
+      "slug": "EC1-plus-rendszer-linoleum-padloburkolat-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_EC1-plus-rendszer-linoleum-padloburkolat-fektetesehez.md",
+      "title": "EC1 Plus rendszer linoleum padlóburkolat fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-rendszer-falazatok-konszolidalasra-megerositett-szerkezeti-vakolattal-vizszintes-szerkezetekhez-mikro-betonna",
+      "slug": "teljes-rendszer-falazatok-konszolidalasra-megerositett-szerkezeti-vakolattal-vizszintes-szerkezetekhez-mikro-betonna",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-rendszer-falazatok-konszolidalasra-megerositett-szerkezeti-vakolattal-vizszintes-szerkezetekh.md",
+      "title": "Falazatok megerősítése szerkezeti vakolattal és vízszintes szerkezetek megerősítése mikrobetonnal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-meglevo-keramia-burkolatra-szeizmikus-aktivit%C3%A1s-elleni-vedelemmel",
+      "slug": "gyors-rendszer-meglevo-keramia-burkolatra-szeizmikus-aktivitás-elleni-vedelemmel",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-meglevo-keramia-burkolatra-szeizmikus-aktivitás-elleni-vedelemmel.md",
+      "title": "Gyors rendszer meglévő kerámia burkolatra szeizmikus aktivitás elleni védelemmel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-keramia-burkolat-fektetesehez-a-meglevo-dilatacios-kialakitas-kovetese-nelkul",
+      "slug": "rendszer-keramia-burkolat-fektetesehez-a-meglevo-dilatacios-kialakitas-kovetese-nelkul",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-keramia-burkolat-fektetesehez-a-meglevo-dilatacios-kialakitas-kovetese-nelkul.md",
+      "title": "Rendszer kerámia burkolat fektetéséhez a meglévő dilatációs kialakítás követése nélkül"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/szort-hibrid-poliurea-vizszigeteles-zoldtetohoz",
+      "slug": "szort-hibrid-poliurea-vizszigeteles-zoldtetohoz",
+      "scraped": true,
+      "local_file": "solutions/solution_szort-hibrid-poliurea-vizszigeteles-zoldtetohoz.md",
+      "title": "Szórt hibrid poliurea vízszigetelés zöldtetőhöz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-modul-PVC-burkolat-fektetesere-nedves-egyenetlen-aljzatra",
+      "slug": "rendszer-modul-PVC-burkolat-fektetesere-nedves-egyenetlen-aljzatra",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-modul-PVC-burkolat-fektetesere-nedves-egyenetlen-aljzatra.md",
+      "title": "Modul PVC burkolat fektetésére nedves egyenetlen aljzatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyanta-padlo-alkalmazasa-konyhakban",
+      "slug": "gyanta-padlo-alkalmazasa-konyhakban",
+      "scraped": true,
+      "local_file": "solutions/solution_gyanta-padlo-alkalmazasa-konyhakban.md",
+      "title": "Gyanta padló alkalmazása konyhákban"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-LVT-padloburkolat-fektetesehez",
+      "slug": "gyors-rendszer-LVT-padloburkolat-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-LVT-padloburkolat-fektetesehez.md",
+      "title": "Gyors megoldás LVT (design PVC) padlóburkolat fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/Dekorativ-fali-bevonat-nagy-esztetikai-erteku-gyantapadlo-kesz%C3%ADtese-belterben",
+      "slug": "Dekorativ-fali-bevonat-nagy-esztetikai-erteku-gyantapadlo-keszítese-belterben",
+      "scraped": true,
+      "local_file": "solutions/solution_Dekorativ-fali-bevonat-nagy-esztetikai-erteku-gyantapadlo-keszítese-belterben.md",
+      "title": "Dekoratív fali bevonat és nagy esztétikai értékű gyantapadló készítése beltérben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-vasbeton-lelatok-vizszigetelesere-szort-hibrid-poliurea-membrannal",
+      "slug": "rendszer-vasbeton-lelatok-vizszigetelesere-szort-hibrid-poliurea-membrannal",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-vasbeton-lelatok-vizszigetelesere-szort-hibrid-poliurea-membrannal.md",
+      "title": "Vasbeton lelátók vízszigetelése szórt hibrid poliuretan membránnal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/tobbretegu-akrilgyantaalapu-rendszer-onalloan-szalerositesu-pvc-szonyeggel",
+      "slug": "tobbretegu-akrilgyantaalapu-rendszer-onalloan-szalerositesu-pvc-szonyeggel",
+      "scraped": true,
+      "local_file": "solutions/solution_tobbretegu-akrilgyantaalapu-rendszer-onalloan-szalerositesu-pvc-szonyeggel.md",
+      "title": "Többrétegű, akrilgyantaalapú rendszer önállóan szálerősítésű pvc-szőnyeggel a profi beltéri és kültéri teniszpályák számára, valamint játszófelület ideiglenes sporteseményekhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/beton-padlok-javitasa-sinek-rogzitese-darupalyakhoz",
+      "slug": "beton-padlok-javitasa-sinek-rogzitese-darupalyakhoz",
+      "scraped": true,
+      "local_file": "solutions/solution_beton-padlok-javitasa-sinek-rogzitese-darupalyakhoz.md",
+      "title": "Beton padlók javítása és sínek rögzítése  darupályákhoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-kereskedelmi-padlo-felujitasara-javitasara",
+      "slug": "gyors-rendszer-kereskedelmi-padlo-felujitasara-javitasara",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-kereskedelmi-padlo-felujitasara-javitasara.md",
+      "title": "Gyors rendszer kereskedelmi padló felújítására vagy javítására"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-nagymeretu-termeszetes-kolapok-homlokzatra-fektetesehez",
+      "slug": "rendszer-nagymeretu-termeszetes-kolapok-homlokzatra-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-nagymeretu-termeszetes-kolapok-homlokzatra-fektetesehez.md",
+      "title": "Nagyméretű természetes kőlapok fektetése homlokzatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-meglevo-bitumenes-vizszigetelesu-lapostetok-felujitasara-hibrid-poliurea-szigetelessel",
+      "slug": "rendszer-meglevo-bitumenes-vizszigetelesu-lapostetok-felujitasara-hibrid-poliurea-szigetelessel",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-meglevo-bitumenes-vizszigetelesu-lapostetok-felujitasara-hibrid-poliurea-szigetelessel.md",
+      "title": "Meglévő bitumenes vízszigetelésű lapostetők felújítása hibrid poliurea szigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/Rendszer-eltavolithato-keramia-padloburkolat-kialakitasahoz-meglevo-padloburkolat-apolasahoz",
+      "slug": "Rendszer-eltavolithato-keramia-padloburkolat-kialakitasahoz-meglevo-padloburkolat-apolasahoz",
+      "scraped": true,
+      "local_file": "solutions/solution_Rendszer-eltavolithato-keramia-padloburkolat-kialakitasahoz-meglevo-padloburkolat-apolasahoz.md",
+      "title": "Rendszer eltávolítható kerámia padlóburkolat kialakításához és meglévő padlóburkolat ápolásához"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vizszigeteles-keramiaburkolat-fektetese-teraszokon-lepeshang-elleni-szigetelorendszerrel",
+      "slug": "vizszigeteles-keramiaburkolat-fektetese-teraszokon-lepeshang-elleni-szigetelorendszerrel",
+      "scraped": true,
+      "local_file": "solutions/solution_vizszigeteles-keramiaburkolat-fektetese-teraszokon-lepeshang-elleni-szigetelorendszerrel.md",
+      "title": "Vízszigetelés és kerámiaburkolat fektetése teraszokon lépéshang elleni szigetelőrendszerrel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/nagymeretu-vekony-keramia-burkolat-ragasztasa-homlokzatra-porfir-kockako-terburkolat-epitese",
+      "slug": "nagymeretu-vekony-keramia-burkolat-ragasztasa-homlokzatra-porfir-kockako-terburkolat-epitese",
+      "scraped": true,
+      "local_file": "solutions/solution_nagymeretu-vekony-keramia-burkolat-ragasztasa-homlokzatra-porfir-kockako-terburkolat-epitese.md",
+      "title": "Nagyméretű vékony kerámia burkolat ragasztása homlokzatra és porfír kockakő térburkolat építése"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-nagy-vizelvezeto-bunkerekhez-golfpalyakhoz",
+      "slug": "rendszer-nagy-vizelvezeto-bunkerekhez-golfpalyakhoz",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-nagy-vizelvezeto-bunkerekhez-golfpalyakhoz.md",
+      "title": "Rendszer nagy vízelvezető bunkerekhez és golfpályákhoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-VAGA-rendszer-lakoterek-padloihoz-falaihoz",
+      "slug": "teljes-VAGA-rendszer-lakoterek-padloihoz-falaihoz",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-VAGA-rendszer-lakoterek-padloihoz-falaihoz.md",
+      "title": "Teljes VAGA rendszer lakóterek padlóihoz és falaihoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-vizszigeteleshez-keramiaburkolat-fektetesehez-teraszokon-lapostetokon-meglevo-burkolatra-termeszetes-kovek-fektetesere-homlokzatra",
+      "slug": "rendszer-vizszigeteleshez-keramiaburkolat-fektetesehez-teraszokon-lapostetokon-meglevo-burkolatra-termeszetes-kovek-fektetesere-homlokzatra",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-vizszigeteleshez-keramiaburkolat-fektetesehez-teraszokon-lapostetokon-meglevo-burkolatra-te.md",
+      "title": "Vízszigetelés és kerámiaburkolat fektetés teraszokon és lapos tetőkön meglévő burkolatra és természetes kövek fektetésére homlokzatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/LVT-burkolat-fektetese-tornatermekben",
+      "slug": "LVT-burkolat-fektetese-tornatermekben",
+      "scraped": true,
+      "local_file": "solutions/solution_LVT-burkolat-fektetese-tornatermekben.md",
+      "title": "LVT (“Luxury Vinyl Tiles”) burkolat fektetése edzőtermekben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-vekony-porcelanlapokhoz-padlofutesre",
+      "slug": "rendszer-vekony-porcelanlapokhoz-padlofutesre",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-vekony-porcelanlapokhoz-padlofutesre.md",
+      "title": "Vékony porcelánlapok fektetése padlófűtésre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/tartos-rendszer-vasbeton-elemek-szerkezeti-javitasara-vedelmere-rugalmas-bevonattal",
+      "slug": "tartos-rendszer-vasbeton-elemek-szerkezeti-javitasara-vedelmere-rugalmas-bevonattal",
+      "scraped": true,
+      "local_file": "solutions/solution_tartos-rendszer-vasbeton-elemek-szerkezeti-javitasara-vedelmere-rugalmas-bevonattal.md",
+      "title": "Vasbeton elemek szerkezeti javítása és védelme rugalmas bevonattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-nedvessegre-erzekeny-termeszetes-kolapok-fektetesehez",
+      "slug": "gyors-rendszer-nedvessegre-erzekeny-termeszetes-kolapok-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-nedvessegre-erzekeny-termeszetes-kolapok-fektetesehez.md",
+      "title": "Gyors megoldás nedvességre érzékeny természetes kőlapok fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-lapok-fektetesere-jarmufogralomnak-kitett-padlofeluletre",
+      "slug": "rendszer-lapok-fektetesere-jarmufogralomnak-kitett-padlofeluletre",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-lapok-fektetesere-jarmufogralomnak-kitett-padlofeluletre.md",
+      "title": "Lapok fektetése járműforgalomnak kitett padlófelületre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/fast-track-rendszer-leragasztott-LVT-burkolat-fektetesehez",
+      "slug": "fast-track-rendszer-leragasztott-LVT-burkolat-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_fast-track-rendszer-leragasztott-LVT-burkolat-fektetesehez.md",
+      "title": "“Fast track” rétegrend leragasztott LVT (“Luxury Vinyl Tiles”) burkolat fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/poliuretan-cement-nagy-terhelhetosegu-iparipadlo-rendszer",
+      "slug": "poliuretan-cement-nagy-terhelhetosegu-iparipadlo-rendszer",
+      "scraped": true,
+      "local_file": "solutions/solution_poliuretan-cement-nagy-terhelhetosegu-iparipadlo-rendszer.md",
+      "title": "Poliuretán-cement nagy terhelhetőségű iparipadló rendszer"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vasbeton-korlatok-javitasa-csatlakozasok-autopalyan",
+      "slug": "vasbeton-korlatok-javitasa-csatlakozasok-autopalyan",
+      "scraped": true,
+      "local_file": "solutions/solution_vasbeton-korlatok-javitasa-csatlakozasok-autopalyan.md",
+      "title": "Vasbeton korlátok javítása és csatlakozások autópályán"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-rendszer-alagutak-epitesehez",
+      "slug": "teljes-rendszer-alagutak-epitesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-rendszer-alagutak-epitesehez.md",
+      "title": "Alagutak építése"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-termeszetes-ko-lapok-fektetesere",
+      "slug": "gyors-rendszer-termeszetes-ko-lapok-fektetesere",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-termeszetes-ko-lapok-fektetesere.md",
+      "title": "Gyors megoldás természetes kő lapok fektetésére"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-termeszetes-kovek-fektetesere-nedves-kornyezetben",
+      "slug": "rendszer-termeszetes-kovek-fektetesere-nedves-kornyezetben",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-termeszetes-kovek-fektetesere-nedves-kornyezetben.md",
+      "title": "Természetes kövek fektetése nedves környezetben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-keramia-burkolat-fektetesere-vzszigetelesre-teraszon-tortenelmi-epuletek-megerositesere-cementmentes-rendszerrel",
+      "slug": "gyors-rendszer-keramia-burkolat-fektetesere-vzszigetelesre-teraszon-tortenelmi-epuletek-megerositesere-cementmentes-rendszerrel",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-keramia-burkolat-fektetesere-vzszigetelesre-teraszon-tortenelmi-epuletek-megerositese.md",
+      "title": "Gyors rendszer kerámia burkolat fektetésére és vízszigetelésre teraszon és történelmi épületek megerősítésére cementmentes rendszerrel és vízlepergető fedővakolattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-regi-nyitott-tetoterasz-vizszigetelesenek-helyreallitasara",
+      "slug": "rendszer-regi-nyitott-tetoterasz-vizszigetelesenek-helyreallitasara",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-regi-nyitott-tetoterasz-vizszigetelesenek-helyreallitasara.md",
+      "title": "Régi nyitott tetőterasz vízszigetelésének helyreállítása"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/uj-alepitmenyi-szerkezet-vizszigetelese",
+      "slug": "uj-alepitmenyi-szerkezet-vizszigetelese",
+      "scraped": true,
+      "local_file": "solutions/solution_uj-alepitmenyi-szerkezet-vizszigetelese.md",
+      "title": "Új alépítményi szerkezet vízszigetelése"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-termeszetes-kovek-fektetesere",
+      "slug": "rendszer-termeszetes-kovek-fektetesere",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-termeszetes-kovek-fektetesere.md",
+      "title": "Természetes kövek fektetése nedves környezetben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/Fodemgerendak-megerositese",
+      "slug": "Fodemgerendak-megerositese",
+      "scraped": true,
+      "local_file": "solutions/solution_Fodemgerendak-megerositese.md",
+      "title": "Kerámia béléstestes födém megerősítés"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/dekorativ-falfestes-onterulo-padloburkolat",
+      "slug": "dekorativ-falfestes-onterulo-padloburkolat",
+      "scraped": true,
+      "local_file": "solutions/solution_dekorativ-falfestes-onterulo-padloburkolat.md",
+      "title": "Dekoratív falfestés és önterülő padlóburkolat"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/poliuretan-cement-padlorendszer-csuszasmentes-nagy-szilardsagu-nagy-vegyi-ellenallo-kepessegu-ipari-padlok-keszitesehez",
+      "slug": "poliuretan-cement-padlorendszer-csuszasmentes-nagy-szilardsagu-nagy-vegyi-ellenallo-kepessegu-ipari-padlok-keszitesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_poliuretan-cement-padlorendszer-csuszasmentes-nagy-szilardsagu-nagy-vegyi-ellenallo-kepessegu-ipari-.md",
+      "title": "Poliuretán-cement padlórendszer csúszásmentes, nagy szilárdságú, nagy vegyi ellenálló képességű ipari padlók készítéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/Hoszigetelo-rendszer",
+      "slug": "Hoszigetelo-rendszer",
+      "scraped": true,
+      "local_file": "solutions/solution_Hoszigetelo-rendszer.md",
+      "title": "Hőszigetelő rendszer"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/nagyon-gyors-hangszigetelo-rendszer-mozaikfa-telepitesehez",
+      "slug": "nagyon-gyors-hangszigetelo-rendszer-mozaikfa-telepitesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_nagyon-gyors-hangszigetelo-rendszer-mozaikfa-telepitesehez.md",
+      "title": "Nagyon gyors hangszigetelő rendszer parketta telepítéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/keramia-es-mikrocement-padloburkolat-magas-esztetikai-ertekkel",
+      "slug": "keramia-es-mikrocement-padloburkolat-magas-esztetikai-ertekkel",
+      "scraped": true,
+      "local_file": "solutions/solution_keramia-es-mikrocement-padloburkolat-magas-esztetikai-ertekkel.md",
+      "title": "Kerámia és mikrocement padlóburkolat magas esztétikai értékkel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-mufu-fektetesehez-labdarugo-palyara",
+      "slug": "rendszer-mufu-fektetesehez-labdarugo-palyara",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-mufu-fektetesehez-labdarugo-palyara.md",
+      "title": "Rendszer műfű fektetéséhez labdarúgó pályára"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/paraatereszto-vakolat-uj-falazatra-egeszsegesebb-komfortosabb-kornyezetert",
+      "slug": "paraatereszto-vakolat-uj-falazatra-egeszsegesebb-komfortosabb-kornyezetert",
+      "scraped": true,
+      "local_file": "solutions/solution_paraatereszto-vakolat-uj-falazatra-egeszsegesebb-komfortosabb-kornyezetert.md",
+      "title": "Páraáteresztő vakolat új falazatra, egészségesebb és komfortosabb környezetért"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/leragasztott-lvt-burkolat-beepitese-meglevo-keramiapadlora",
+      "slug": "leragasztott-lvt-burkolat-beepitese-meglevo-keramiapadlora",
+      "scraped": true,
+      "local_file": "solutions/solution_leragasztott-lvt-burkolat-beepitese-meglevo-keramiapadlora.md",
+      "title": "Leragasztott LVT (“Luxury Vinyl Tiles”) burkolat beépítése meglévő kerámiapadlóra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-klinkerlapok-falra",
+      "slug": "rendszer-klinkerlapok-falra",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-klinkerlapok-falra.md",
+      "title": "Klinkerlapok falra és  porcelán kerámia lapok ragasztása meglévő padlóra., planicrete link hiányzik"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/alagut-teljes-felujitasa",
+      "slug": "alagut-teljes-felujitasa",
+      "scraped": true,
+      "local_file": "solutions/solution_alagut-teljes-felujitasa.md",
+      "title": "Alagút teljes felújítása"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/epoxi-alapu-padlorendszer-erosen-karosodott-padlok-javit%C3%A1sara",
+      "slug": "epoxi-alapu-padlorendszer-erosen-karosodott-padlok-javitásara",
+      "scraped": true,
+      "local_file": "solutions/solution_epoxi-alapu-padlorendszer-erosen-karosodott-padlok-javitásara.md",
+      "title": "Epoxi alapú padlórendszer erősen károsodott padlók javítására"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/helyszinen-szort-valodi-poliurea-vizszigeteles-uszomedencekhez",
+      "slug": "helyszinen-szort-valodi-poliurea-vizszigeteles-uszomedencekhez",
+      "scraped": true,
+      "local_file": "solutions/solution_helyszinen-szort-valodi-poliurea-vizszigeteles-uszomedencekhez.md",
+      "title": "Helyszínen szórt poliurea vízszigetelés úszómedencékhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/kornyezetbarat-rendszer-padloszonyeg-beepitesehez-meglevo-ragasztomaradvanyos-terrazo-burkolatra",
+      "slug": "kornyezetbarat-rendszer-padloszonyeg-beepitesehez-meglevo-ragasztomaradvanyos-terrazo-burkolatra",
+      "scraped": true,
+      "local_file": "solutions/solution_kornyezetbarat-rendszer-padloszonyeg-beepitesehez-meglevo-ragasztomaradvanyos-terrazo-burkolatra.md",
+      "title": "Környezetbarát rétegrend padlószőnyeg beépítéséhez meglévő ragasztómaradványos terrazo burkolatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-szerkezeti-megerositeshez-bazalt-szalakkal",
+      "slug": "rendszer-szerkezeti-megerositeshez-bazalt-szalakkal",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-szerkezeti-megerositeshez-bazalt-szalakkal.md",
+      "title": "Rendszer szerkezeti megerősítéshez bazalt szálakkal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/dekorativ-falfestes-nagy-esztetikai-erteku-padlo-keszitese-belterben",
+      "slug": "dekorativ-falfestes-nagy-esztetikai-erteku-padlo-keszitese-belterben",
+      "scraped": true,
+      "local_file": "solutions/solution_dekorativ-falfestes-nagy-esztetikai-erteku-padlo-keszitese-belterben.md",
+      "title": "Dekoratív falfestés és nagy esztétikai értékű padló készítése beltérben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/ipari-epulet-javitasa-feluj%C3%ADtasa-gyors-megoldasok-utkarbantartashoz",
+      "slug": "ipari-epulet-javitasa-felujítasa-gyors-megoldasok-utkarbantartashoz",
+      "scraped": true,
+      "local_file": "solutions/solution_ipari-epulet-javitasa-felujítasa-gyors-megoldasok-utkarbantartashoz.md",
+      "title": "Ipari épület javítása és felújítása. Gyors megoldások útkarbantartáshoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-keramia-lapok-fektetesere-nagy-vegyi-igenybevetelnek-kitett-kornyezetben",
+      "slug": "rendszer-keramia-lapok-fektetesere-nagy-vegyi-igenybevetelnek-kitett-kornyezetben",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-keramia-lapok-fektetesere-nagy-vegyi-igenybevetelnek-kitett-kornyezetben.md",
+      "title": "Rendszer kerámia lapok fektetésére nagy vegyi igénybevételnek kitett környezetben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-keramia-lapok-fektetesehez-nagy-terhelesnek-kitett-kornyezetben",
+      "slug": "rendszer-keramia-lapok-fektetesehez-nagy-terhelesnek-kitett-kornyezetben",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-keramia-lapok-fektetesehez-nagy-terhelesnek-kitett-kornyezetben.md",
+      "title": "Kerámia lapok fektetése nagy terhelésnek kitett környezetben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/kornyezetbarat-rendszer-keramia-lapok-fektetesehez-futott-esztricheken",
+      "slug": "kornyezetbarat-rendszer-keramia-lapok-fektetesehez-futott-esztricheken",
+      "scraped": true,
+      "local_file": "solutions/solution_kornyezetbarat-rendszer-keramia-lapok-fektetesehez-futott-esztricheken.md",
+      "title": "Környezetbarát megoldás kerámia lapok fektetéséhez fűtött esztricheken"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-vizszigeteleshez-regi-burkolattal-atfedesehez-keramia-burkolattal-zuhanyfulkekben-furdokben-oltozokben",
+      "slug": "rendszer-vizszigeteleshez-regi-burkolattal-atfedesehez-keramia-burkolattal-zuhanyfulkekben-furdokben-oltozokben",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-vizszigeteleshez-regi-burkolattal-atfedesehez-keramia-burkolattal-zuhanyfulkekben-furdokben.md",
+      "title": "Rendszer vízszigeteléshez és régi burkolattal átfedéséhez kerámia burkolattal zuhanyfülkékben, fürdőkben és öltözőkben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/kornyezetbarat-rendszer-porcelan-keramia-lapok-fektetesere-meglevo-padloburkolatra",
+      "slug": "kornyezetbarat-rendszer-porcelan-keramia-lapok-fektetesere-meglevo-padloburkolatra",
+      "scraped": true,
+      "local_file": "solutions/solution_kornyezetbarat-rendszer-porcelan-keramia-lapok-fektetesere-meglevo-padloburkolatra.md",
+      "title": "Környezetbarát rendszer porcelán kerámia lapok fektetésére meglévő padlóburkolatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapefloor-parking-system-id",
+      "slug": "mapefloor-parking-system-id",
+      "scraped": true,
+      "local_file": "solutions/solution_mapefloor-parking-system-id.md",
+      "title": "Mapefloor Parking System ID"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/leragasztott-lvt-(-luxury-vinyl-tiles-)-burkolat-beepitese-es-fugazasa",
+      "slug": "leragasztott-lvt-(-luxury-vinyl-tiles-)-burkolat-beepitese-es-fugazasa",
+      "scraped": true,
+      "local_file": "solutions/solution_leragasztott-lvt-(-luxury-vinyl-tiles-)-burkolat-beepitese-es-fugazasa.md",
+      "title": "Leragasztott LVT (“Luxury Vinyl Tiles”) burkolat beépítése és fugázása"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-rendszer-felszivodo-nedvesseg-altal-karositott-falazatok-javitasara-termeszetes-ko-fektetesere",
+      "slug": "teljes-rendszer-felszivodo-nedvesseg-altal-karositott-falazatok-javitasara-termeszetes-ko-fektetesere",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-rendszer-felszivodo-nedvesseg-altal-karositott-falazatok-javitasara-termeszetes-ko-fekteteser.md",
+      "title": "Felszívódó nedvesség által károsított falazatok javítása és természetes kő fektetése"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/Teljes-rendszer-paraatereszto-vakolashoz-meglevo-falazaton-koburkolat-hezagolasahoz",
+      "slug": "Teljes-rendszer-paraatereszto-vakolashoz-meglevo-falazaton-koburkolat-hezagolasahoz",
+      "scraped": true,
+      "local_file": "solutions/solution_Teljes-rendszer-paraatereszto-vakolashoz-meglevo-falazaton-koburkolat-hezagolasahoz.md",
+      "title": "Teljes rendszer páraáteresztő vakoláshoz  meglévő falazaton és kőburkolat hézagolásához"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/uj-vasbeton-szerkezetu-alapok-vizszigetelese-nyitott-munkagodorben-ideiglenes-megtamasztassal-talajviz-eseten",
+      "slug": "uj-vasbeton-szerkezetu-alapok-vizszigetelese-nyitott-munkagodorben-ideiglenes-megtamasztassal-talajviz-eseten",
+      "scraped": true,
+      "local_file": "solutions/solution_uj-vasbeton-szerkezetu-alapok-vizszigetelese-nyitott-munkagodorben-ideiglenes-megtamasztassal-talajv.md",
+      "title": "Új vasbeton szerkezetű alapok vízszigetelése nyitott munkagödörben ideiglenes megtámasztással talajvíz esetén"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-karosodott-hoszigetelo-rendszer-javitasara-karbantartasara",
+      "slug": "gyors-rendszer-karosodott-hoszigetelo-rendszer-javitasara-karbantartasara",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-karosodott-hoszigetelo-rendszer-javitasara-karbantartasara.md",
+      "title": "Gyors rendszer a károsodott hőszigetelő rendszer javítására és karbantartására"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vizszigetelo-rendszer-uvegmozaik-beepitesehez-uszomedencekben-wellness-letesitmenyekben",
+      "slug": "vizszigetelo-rendszer-uvegmozaik-beepitesehez-uszomedencekben-wellness-letesitmenyekben",
+      "scraped": true,
+      "local_file": "solutions/solution_vizszigetelo-rendszer-uvegmozaik-beepitesehez-uszomedencekben-wellness-letesitmenyekben.md",
+      "title": "Vízszigetelő rendszer üvegmozaik beépítéséhez úszómedencékben és wellness létesítményekben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-fa-padloburkolat-fektetesere-meglevo-aljzatra",
+      "slug": "rendszer-fa-padloburkolat-fektetesere-meglevo-aljzatra",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-fa-padloburkolat-fektetesere-meglevo-aljzatra.md",
+      "title": "Fa padlóburkolat fektetése meglévő aljzatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vizesbazisu-fixalo-ragaszto-modulszonyegekhez",
+      "slug": "vizesbazisu-fixalo-ragaszto-modulszonyegekhez",
+      "scraped": true,
+      "local_file": "solutions/solution_vizesbazisu-fixalo-ragaszto-modulszonyegekhez.md",
+      "title": "Vízesbázisú fixáló ragasztó modulszőnyegekhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/polyurea-membran-helyszinen-alkalmazva-altal%C3%A1nos-viz%C3%A9pitesi-munkak-vizszigetel%C3%A9sere",
+      "slug": "polyurea-membran-helyszinen-alkalmazva-altalános-vizépitesi-munkak-vizszigetelésere",
+      "scraped": true,
+      "local_file": "solutions/solution_polyurea-membran-helyszinen-alkalmazva-altalános-vizépitesi-munkak-vizszigetelésere.md",
+      "title": "Polyurea membrán helyszínen alkalmazva általános vízépítési munkák vízszigetelésére"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-rendszer-tegla-dekorativ-falak-beepitesehez-szalerositett-cementes-anyagokba",
+      "slug": "teljes-rendszer-tegla-dekorativ-falak-beepitesehez-szalerositett-cementes-anyagokba",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-rendszer-tegla-dekorativ-falak-beepitesehez-szalerositett-cementes-anyagokba.md",
+      "title": "Teljes rendszer tégla és dekoratív falak beépítéséhez szálerősített cementes anyagokba"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-hangszigetelo-rendszer-fapadlo-fektetesehez",
+      "slug": "gyors-hangszigetelo-rendszer-fapadlo-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-hangszigetelo-rendszer-fapadlo-fektetesehez.md",
+      "title": "Gyors hangszigetelő rendszer fapadló fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapefloor-parking-system-me",
+      "slug": "mapefloor-parking-system-me",
+      "scraped": true,
+      "local_file": "solutions/solution_mapefloor-parking-system-me.md",
+      "title": "Mapefloor Parking System ME"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-rendszer-talajszint-alatti-viznyomasnak-kitett-szerkezetek-felujitasara",
+      "slug": "teljes-rendszer-talajszint-alatti-viznyomasnak-kitett-szerkezetek-felujitasara",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-rendszer-talajszint-alatti-viznyomasnak-kitett-szerkezetek-felujitasara.md",
+      "title": "Talajszint alatti, víznyomásnak kitett szerkezetek felújítása"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/helyszinen-felvitt-poliurea-membran-hidpalya-lemezek-szigetelesehez",
+      "slug": "helyszinen-felvitt-poliurea-membran-hidpalya-lemezek-szigetelesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_helyszinen-felvitt-poliurea-membran-hidpalya-lemezek-szigetelesehez.md",
+      "title": "Hidak és felüljárók szórt poliurea bevonatszigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-tufilc-padloburkolat-fektetesehez-esztrichre",
+      "slug": "rendszer-tufilc-padloburkolat-fektetesehez-esztrichre",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-tufilc-padloburkolat-fektetesehez-esztrichre.md",
+      "title": "Tűfilc és padlóburkolat fektetése esztrichre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/EC1-plus-rendszer-tekercses-hangszigetelo-hab-hatoldalu-PVC-fektetesehez",
+      "slug": "EC1-plus-rendszer-tekercses-hangszigetelo-hab-hatoldalu-PVC-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_EC1-plus-rendszer-tekercses-hangszigetelo-hab-hatoldalu-PVC-fektetesehez.md",
+      "title": "EC1 Plus rendszer tekercses hangszigetelő, hab hátoldalú PVC fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/ipari-szerkezetek-helyszini-eloregyartott-elemekbol",
+      "slug": "ipari-szerkezetek-helyszini-eloregyartott-elemekbol",
+      "scraped": true,
+      "local_file": "solutions/solution_ipari-szerkezetek-helyszini-eloregyartott-elemekbol.md",
+      "title": "Ipari szerkezetek helyszíni és előregyártott elemekből"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/nagy-rugalmassagu-tobbretegu-szintetikus-gyanta-rendszer-gumi-granulatum-alatetlemezzel-kul-belteri-tobbcelu-sportpalyakhoz",
+      "slug": "nagy-rugalmassagu-tobbretegu-szintetikus-gyanta-rendszer-gumi-granulatum-alatetlemezzel-kul-belteri-tobbcelu-sportpalyakhoz",
+      "scraped": true,
+      "local_file": "solutions/solution_nagy-rugalmassagu-tobbretegu-szintetikus-gyanta-rendszer-gumi-granulatum-alatetlemezzel-kul-belteri-.md",
+      "title": "Nagy rugalmasságú többrétegű szintetikus gyanta rendszer gumi granulátum alátétlemezzel kül-és beltéri többcélú sportpályákhoz: Mapecoat TNS Multisport Comfort"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/viadukt-pillereinek-javitasa-es-vedelme",
+      "slug": "viadukt-pillereinek-javitasa-es-vedelme",
+      "scraped": true,
+      "local_file": "solutions/solution_viadukt-pillereinek-javitasa-es-vedelme.md",
+      "title": "Viadukt pilléreinek javítása és védelme"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-agressziv-vegyi-anyagoknak-kitett-ipari-helyisegek-vizszigetelesehez-epoxigyantaval",
+      "slug": "rendszer-agressziv-vegyi-anyagoknak-kitett-ipari-helyisegek-vizszigetelesehez-epoxigyantaval",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-agressziv-vegyi-anyagoknak-kitett-ipari-helyisegek-vizszigetelesehez-epoxigyantaval.md",
+      "title": "Agresszív vegyi anyagoknak kitett ipari helyiségek vízszigetelése epoxigyantával"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-keramia-lapok-fektetesere-meglevo-fa-padloburkolatra",
+      "slug": "rendszer-keramia-lapok-fektetesere-meglevo-fa-padloburkolatra",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-keramia-lapok-fektetesere-meglevo-fa-padloburkolatra.md",
+      "title": "Rendszer kerámia lapok fektetésére meglévő fa padlóburkolatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/eltavolithato-gyors-rendszer-melegburkolatok-fektetesehez",
+      "slug": "eltavolithato-gyors-rendszer-melegburkolatok-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_eltavolithato-gyors-rendszer-melegburkolatok-fektetesehez.md",
+      "title": "Eltávolítható gyors rétegrend melegburkolatok fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-keramialapok-fektetesehez-alagutakban",
+      "slug": "rendszer-keramialapok-fektetesehez-alagutakban",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-keramialapok-fektetesehez-alagutakban.md",
+      "title": "Kerámialapok fektetése alagutakban"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/EC1-rendszer-PVC-textil-fektetesere-terazzo-lapokra",
+      "slug": "EC1-rendszer-PVC-textil-fektetesere-terazzo-lapokra",
+      "scraped": true,
+      "local_file": "solutions/solution_EC1-rendszer-PVC-textil-fektetesere-terazzo-lapokra.md",
+      "title": "EC1-es rendszer PVC textil fektetésére terazzo lapokra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/epoxigyanta-alapu-padlo-rendszer-ipari-padlokhoz-nagy-kopasallosaggal",
+      "slug": "epoxigyanta-alapu-padlo-rendszer-ipari-padlokhoz-nagy-kopasallosaggal",
+      "scraped": true,
+      "local_file": "solutions/solution_epoxigyanta-alapu-padlo-rendszer-ipari-padlokhoz-nagy-kopasallosaggal.md",
+      "title": "Epoxigyanta alapú padló rendszer ipari padlókhoz nagy kopásállósággal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-rendszer-falazott-szerkezetek-megerositesehez-terszin-alatti-szerkezetek-vizszigetelesehez",
+      "slug": "teljes-rendszer-falazott-szerkezetek-megerositesehez-terszin-alatti-szerkezetek-vizszigetelesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-rendszer-falazott-szerkezetek-megerositesehez-terszin-alatti-szerkezetek-vizszigetelesehez.md",
+      "title": "Falazott szerkezetek megerősítése és térszín alatti szerkezetek vízszigetelése"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vizszigetelo-rendszer-uvegmozaik-fektetesehez-uszomedencekben",
+      "slug": "vizszigetelo-rendszer-uvegmozaik-fektetesehez-uszomedencekben",
+      "scraped": true,
+      "local_file": "solutions/solution_vizszigetelo-rendszer-uvegmozaik-fektetesehez-uszomedencekben.md",
+      "title": "Vízszigetelő rendszer üvegmozaik fektetéséhez úszómedencékben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-tile-system-nagymeretu-vekony-porcelan-lapok-homlokzati-hoszigetelesre-fektetesehez",
+      "slug": "mapetherm-tile-system-nagymeretu-vekony-porcelan-lapok-homlokzati-hoszigetelesre-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-tile-system-nagymeretu-vekony-porcelan-lapok-homlokzati-hoszigetelesre-fektetesehez.md",
+      "title": "Mapetherm Tile System nagyméretű vékony porcelán lapok homlokzati hőszigetelésre fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-megoldas-utkarbantartasi-munkakhoz",
+      "slug": "gyors-megoldas-utkarbantartasi-munkakhoz",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-megoldas-utkarbantartasi-munkakhoz.md",
+      "title": "Gyors megoldás útkarbantartási munkákhoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-keramia-burkolat-fektetesere-hajszalrepedeses-cementes-aljzatokon-beton-falakon",
+      "slug": "rendszer-keramia-burkolat-fektetesere-hajszalrepedeses-cementes-aljzatokon-beton-falakon",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-keramia-burkolat-fektetesere-hajszalrepedeses-cementes-aljzatokon-beton-falakon.md",
+      "title": "Burkolás hajszálrepedéses cementes padlóra és falra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/hang-es-vizszigetelo-rendszer-kialakitasa-keramia-es-uvegmozaik-burkolas-elott-furdoszobakban-es-nedves-kornyezetben",
+      "slug": "hang-es-vizszigetelo-rendszer-kialakitasa-keramia-es-uvegmozaik-burkolas-elott-furdoszobakban-es-nedves-kornyezetben",
+      "scraped": true,
+      "local_file": "solutions/solution_hang-es-vizszigetelo-rendszer-kialakitasa-keramia-es-uvegmozaik-burkolas-elott-furdoszobakban-es-ned.md",
+      "title": "Hang és vízszigetelő rendszer kialakítása kerámia és üvegmozaik burkolás előtt fürdőszobákban és nedves környezetben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-PVC-sport-padloburkolat-fektetesehez-retegelt-lemez-aljzatra",
+      "slug": "rendszer-PVC-sport-padloburkolat-fektetesehez-retegelt-lemez-aljzatra",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-PVC-sport-padloburkolat-fektetesehez-retegelt-lemez-aljzatra.md",
+      "title": "Rendszer PVC sport padlóburkolat fektetéséhez rétegelt lemez aljzatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-vizszigeteleshez-keramiaburkolat-fektet%C3%A9s%C3%A9hez-erkelyeken",
+      "slug": "gyors-rendszer-vizszigeteleshez-keramiaburkolat-fektetéséhez-erkelyeken",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-vizszigeteleshez-keramiaburkolat-fektetéséhez-erkelyeken.md",
+      "title": "Gyors megoldás vízszigeteléshez és kerámiaburkolat fektetéséhez erkélyeken"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vedelmi-rendszer-meglevo-epuletekben-szeizmikus-aktivitas-esetere",
+      "slug": "vedelmi-rendszer-meglevo-epuletekben-szeizmikus-aktivitas-esetere",
+      "scraped": true,
+      "local_file": "solutions/solution_vedelmi-rendszer-meglevo-epuletekben-szeizmikus-aktivitas-esetere.md",
+      "title": "Védelmi rendszer meglévő épületekben szeizmikus aktivitás esetére"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/Rendszer-kulteri-poliuretan-gyanta-alapanyagu-kotoanyaggal-termeszetes-kozuzalekkal-keszult-padloburkolathoz",
+      "slug": "Rendszer-kulteri-poliuretan-gyanta-alapanyagu-kotoanyaggal-termeszetes-kozuzalekkal-keszult-padloburkolathoz",
+      "scraped": true,
+      "local_file": "solutions/solution_Rendszer-kulteri-poliuretan-gyanta-alapanyagu-kotoanyaggal-termeszetes-kozuzalekkal-keszult-padlobur.md",
+      "title": "Kültéri poliuretán gyanta alapanyagú kötőanyaggal és természetes kőzuzalékkal készült padlóburkolat"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/talajszint-alatti-viznyomasnak-kitett-vasbeton-szerkezetek-felujitasa",
+      "slug": "talajszint-alatti-viznyomasnak-kitett-vasbeton-szerkezetek-felujitasa",
+      "scraped": true,
+      "local_file": "solutions/solution_talajszint-alatti-viznyomasnak-kitett-vasbeton-szerkezetek-felujitasa.md",
+      "title": "Talajszint alatti, víznyomásnak kitett vasbeton szerkezetek felújítása"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/Ketoldalas-ragasztoszalag-rugalmas-padloburkolatok-fektetesehez-lepcsokon-labazatokon",
+      "slug": "Ketoldalas-ragasztoszalag-rugalmas-padloburkolatok-fektetesehez-lepcsokon-labazatokon",
+      "scraped": true,
+      "local_file": "solutions/solution_Ketoldalas-ragasztoszalag-rugalmas-padloburkolatok-fektetesehez-lepcsokon-labazatokon.md",
+      "title": "Kétoldalas ragasztószalag rugalmas padlóburkolatok fektetéséhez lépcsőkön és lábazatokon"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/klikkesen-csatlakozo-lvt-beepitese-hangszigetelo-lemezre",
+      "slug": "klikkesen-csatlakozo-lvt-beepitese-hangszigetelo-lemezre",
+      "scraped": true,
+      "local_file": "solutions/solution_klikkesen-csatlakozo-lvt-beepitese-hangszigetelo-lemezre.md",
+      "title": "Klikkesen csatlakozó LVT (“Luxury Vinyl Tiles”) beépítése hangszigetelő lemezre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-rendszer-falazott-epuletek-megerositesere-konszolidalasara",
+      "slug": "teljes-rendszer-falazott-epuletek-megerositesere-konszolidalasara",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-rendszer-falazott-epuletek-megerositesere-konszolidalasara.md",
+      "title": "Falazott épületek megerősítése, konszolidálása"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-vekony-porcelanlapok-fektetesere-padlofutes-rendszerre",
+      "slug": "rendszer-vekony-porcelanlapok-fektetesere-padlofutes-rendszerre",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-vekony-porcelanlapok-fektetesere-padlofutes-rendszerre.md",
+      "title": "Rendszer vékony porcelánlapok fektetésére padlófűtés rendszerre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-falazat-javitasara-es-megerositesere-es-rendszer-keramia-burkolat-fektetesehez-hagyomanyos-futott-aljzaton",
+      "slug": "rendszer-falazat-javitasara-es-megerositesere-es-rendszer-keramia-burkolat-fektetesehez-hagyomanyos-futott-aljzaton",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-falazat-javitasara-es-megerositesere-es-rendszer-keramia-burkolat-fektetesehez-hagyomanyos-.md",
+      "title": "Falazat javítása és megerősítése"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/visszabonthato-szintetikus-gyanta-belteri-teniszpalya",
+      "slug": "visszabonthato-szintetikus-gyanta-belteri-teniszpalya",
+      "scraped": true,
+      "local_file": "solutions/solution_visszabonthato-szintetikus-gyanta-belteri-teniszpalya.md",
+      "title": "Visszabontható szintetikus gyanta beltéri teniszpálya: Mapecoat TNS Remove"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/felszivodo-nedvessegnek-kitett-meglevo-falazat-felujit%C3%A1sa",
+      "slug": "felszivodo-nedvessegnek-kitett-meglevo-falazat-felujitása",
+      "scraped": true,
+      "local_file": "solutions/solution_felszivodo-nedvessegnek-kitett-meglevo-falazat-felujitása.md",
+      "title": "Felszívódó nedvességnek kitett meglévő falazat felújítása"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/poliuretan-cement-padlorendszer-onterulo-sima-nagy-szilardsagu-nagy-vegyi-ellenallo-kepessegu-ipari-padlok-keszitesehez",
+      "slug": "poliuretan-cement-padlorendszer-onterulo-sima-nagy-szilardsagu-nagy-vegyi-ellenallo-kepessegu-ipari-padlok-keszitesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_poliuretan-cement-padlorendszer-onterulo-sima-nagy-szilardsagu-nagy-vegyi-ellenallo-kepessegu-ipari-.md",
+      "title": "Poliuretán-cement padlórendszer, önterülő, sima, nagy szilárdságú nagy vegyi ellenálló képességű ipari padlók készítéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-mufu-fektetesehez-kertekben",
+      "slug": "rendszer-mufu-fektetesehez-kertekben",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-mufu-fektetesehez-kertekben.md",
+      "title": "Rendszer műfű fektetéséhez kertekben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/uj-szerkezetek-vasbeton-alapjainak-vizszigetelese-nyitott-munkagodornel-talajviz-eseten",
+      "slug": "uj-szerkezetek-vasbeton-alapjainak-vizszigetelese-nyitott-munkagodornel-talajviz-eseten",
+      "scraped": true,
+      "local_file": "solutions/solution_uj-szerkezetek-vasbeton-alapjainak-vizszigetelese-nyitott-munkagodornel-talajviz-eseten.md",
+      "title": "Új szerkezetek vasbeton alapjainak vízszigetelése nyitott munkagödörnél talajvíz esetén"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/onterulo-gyorskoto-cementes-padlo-rendszer-nagy-kopasallosaggal",
+      "slug": "onterulo-gyorskoto-cementes-padlo-rendszer-nagy-kopasallosaggal",
+      "scraped": true,
+      "local_file": "solutions/solution_onterulo-gyorskoto-cementes-padlo-rendszer-nagy-kopasallosaggal.md",
+      "title": "Önterülő, gyorskötő, cementes padló rendszer nagy kopásállósággal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/kiborulas-elleni-vedo-rendszer-vazkitolto-falakhoz",
+      "slug": "kiborulas-elleni-vedo-rendszer-vazkitolto-falakhoz",
+      "scraped": true,
+      "local_file": "solutions/solution_kiborulas-elleni-vedo-rendszer-vazkitolto-falakhoz.md",
+      "title": "Kiborulás elleni védő rendszer vázkitöltő falakhoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/teljes-rendszer-mechanikailag-gyenge-falazatok-konszolidalasahoz-megerositett-szerkezeti-vakolattal",
+      "slug": "teljes-rendszer-mechanikailag-gyenge-falazatok-konszolidalasahoz-megerositett-szerkezeti-vakolattal",
+      "scraped": true,
+      "local_file": "solutions/solution_teljes-rendszer-mechanikailag-gyenge-falazatok-konszolidalasahoz-megerositett-szerkezeti-vakolattal.md",
+      "title": "Mechanikailag gyenge falazatok konszolidálása megerősített szerkezeti vakolattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/EC1-plus-rendszer-gumi-padloburkolat-fektetesere-az-aljzat-magas-maradek-nedvessegtartalma-eseten",
+      "slug": "EC1-plus-rendszer-gumi-padloburkolat-fektetesere-az-aljzat-magas-maradek-nedvessegtartalma-eseten",
+      "scraped": true,
+      "local_file": "solutions/solution_EC1-plus-rendszer-gumi-padloburkolat-fektetesere-az-aljzat-magas-maradek-nedvessegtartalma-eseten.md",
+      "title": "EC1 Plus rendszer gumi padlóburkolat fektetésére az aljzat magas maradék nedvességtartalma esetén"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-klikkes-lvt-burkolat-beepitesehez",
+      "slug": "gyors-rendszer-klikkes-lvt-burkolat-beepitesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-klikkes-lvt-burkolat-beepitesehez.md",
+      "title": "Gyors megoldás klikkes LVT (“Luxury Vinyl Tiles”) burkolat beépítéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vedelmi-rendszer-epuletekhez-szeizmikus-aktivitas-esetere",
+      "slug": "vedelmi-rendszer-epuletekhez-szeizmikus-aktivitas-esetere",
+      "scraped": true,
+      "local_file": "solutions/solution_vedelmi-rendszer-epuletekhez-szeizmikus-aktivitas-esetere.md",
+      "title": "Védelmi rendszer épületekhez szeizmikus aktivitás esetére"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/ragaszto-gumi-atletikai-palyaburkolat-fektetesehez",
+      "slug": "ragaszto-gumi-atletikai-palyaburkolat-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_ragaszto-gumi-atletikai-palyaburkolat-fektetesehez.md",
+      "title": "Ragasztó gumi atlétikai pályaburkolat fektetéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/viztarozok-vizszigetelese-az-ivovizzel-erintkezesre-alkalmas-poliurea-bevonattal",
+      "slug": "viztarozok-vizszigetelese-az-ivovizzel-erintkezesre-alkalmas-poliurea-bevonattal",
+      "scraped": true,
+      "local_file": "solutions/solution_viztarozok-vizszigetelese-az-ivovizzel-erintkezesre-alkalmas-poliurea-bevonattal.md",
+      "title": "Víztározók vízszigetelése ivóvízzel érintkezésre alkalmas poliurea bevonattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vizszigetelo-rendszer-hidegburkolat-fektetesehez-furdoszobakban-es-nedves-helyisegekben",
+      "slug": "vizszigetelo-rendszer-hidegburkolat-fektetesehez-furdoszobakban-es-nedves-helyisegekben",
+      "scraped": true,
+      "local_file": "solutions/solution_vizszigetelo-rendszer-hidegburkolat-fektetesehez-furdoszobakban-es-nedves-helyisegekben.md",
+      "title": "Vízszigetelő rendszer hidegburkolat fektetéséhez fürdőszobákban és a nedves helyiségekben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/kozepes-rugalmassagu-tobbretegu-akrilgyantaalapu-rendszer",
+      "slug": "kozepes-rugalmassagu-tobbretegu-akrilgyantaalapu-rendszer",
+      "scraped": true,
+      "local_file": "solutions/solution_kozepes-rugalmassagu-tobbretegu-akrilgyantaalapu-rendszer.md",
+      "title": "Közepes rugalmasságú többrétegű akrilgyantaalapú rendszer professzionális beltéri és kültéri teniszpályákhoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/eltavolithato-hangszigetelo-es-elvalaszto-rendszer-meglevo-padlon",
+      "slug": "eltavolithato-hangszigetelo-es-elvalaszto-rendszer-meglevo-padlon",
+      "scraped": true,
+      "local_file": "solutions/solution_eltavolithato-hangszigetelo-es-elvalaszto-rendszer-meglevo-padlon.md",
+      "title": "Eltávolítható hangszigetelő és elválasztó rendszer meglévő padlón"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/dekorativ-falfestes-es-nagy-esztetikai-erteku-padlo-keszitese-belterben",
+      "slug": "dekorativ-falfestes-es-nagy-esztetikai-erteku-padlo-keszitese-belterben",
+      "scraped": true,
+      "local_file": "solutions/solution_dekorativ-falfestes-es-nagy-esztetikai-erteku-padlo-keszitese-belterben.md",
+      "title": "Dekoratív falfestés és nagy esztétikai értékű padló készítése beltérben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/ontapado-lvt-(-luxury-vinyl-tiles-)-beepitese-szivokepes-porozus-vagy-poros-aljzaton",
+      "slug": "ontapado-lvt-(-luxury-vinyl-tiles-)-beepitese-szivokepes-porozus-vagy-poros-aljzaton",
+      "scraped": true,
+      "local_file": "solutions/solution_ontapado-lvt-(-luxury-vinyl-tiles-)-beepitese-szivokepes-porozus-vagy-poros-aljzaton.md",
+      "title": "Öntapadó LVT (“Luxury Vinyl Tiles”) beépítése szívóképes, porózus vagy poros aljzaton"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-bontas-nelkuli-rendszer-regi-teraszok-vizszigetelesehez",
+      "slug": "gyors-bontas-nelkuli-rendszer-regi-teraszok-vizszigetelesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-bontas-nelkuli-rendszer-regi-teraszok-vizszigetelesehez.md",
+      "title": "Gyors és bontás nélküli megoldás régi teraszok vízszigeteléséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/Poliuretan-cement-nagy-kemia-ellenallo-kepessegu-ipari-padlo-rendszer-a-tejipar-boraszatok-szamara",
+      "slug": "Poliuretan-cement-nagy-kemia-ellenallo-kepessegu-ipari-padlo-rendszer-a-tejipar-boraszatok-szamara",
+      "scraped": true,
+      "local_file": "solutions/solution_Poliuretan-cement-nagy-kemia-ellenallo-kepessegu-ipari-padlo-rendszer-a-tejipar-boraszatok-szamara.md",
+      "title": "Poliuretán-cement nagy kémia ellenálló képességű ipari padló rendszer a tejipar és borászatok számára"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/talajszinti-aljzat-szerkezetek-vizszigetelese-bentonitos-cementes-rendszerekkel",
+      "slug": "talajszinti-aljzat-szerkezetek-vizszigetelese-bentonitos-cementes-rendszerekkel",
+      "scraped": true,
+      "local_file": "solutions/solution_talajszinti-aljzat-szerkezetek-vizszigetelese-bentonitos-cementes-rendszerekkel.md",
+      "title": "Talajszinti aljzat szerkezetek vízszigetelése bentonitos és cementes rendszerekkel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/keramia-belestestes-vasbeton-gerenda-megerositese-hajlitasra",
+      "slug": "keramia-belestestes-vasbeton-gerenda-megerositese-hajlitasra",
+      "scraped": true,
+      "local_file": "solutions/solution_keramia-belestestes-vasbeton-gerenda-megerositese-hajlitasra.md",
+      "title": "Kerámia béléstestes vasbeton gerenda megerősítése hajlításra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/nagy-esztetikai-erteku-gyantapadlo-keszitese-lepeshangszigetelo-rendszerre",
+      "slug": "nagy-esztetikai-erteku-gyantapadlo-keszitese-lepeshangszigetelo-rendszerre",
+      "scraped": true,
+      "local_file": "solutions/solution_nagy-esztetikai-erteku-gyantapadlo-keszitese-lepeshangszigetelo-rendszerre.md",
+      "title": "Nagy esztétikai értékű gyantapadló készítése lépéshang szigetelő rendszerre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-nyitott-keramiaval-burkolt-feluletek-vizszigetelesenek-helyreallitasara",
+      "slug": "rendszer-nyitott-keramiaval-burkolt-feluletek-vizszigetelesenek-helyreallitasara",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-nyitott-keramiaval-burkolt-feluletek-vizszigetelesenek-helyreallitasara.md",
+      "title": "Nyitott kerámiával burkolt felületek vízszigetelésének helyreállítása"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/gyors-rendszer-meglevo-padlok-felujitasara-melegburkolattal",
+      "slug": "gyors-rendszer-meglevo-padlok-felujitasara-melegburkolattal",
+      "scraped": true,
+      "local_file": "solutions/solution_gyors-rendszer-meglevo-padlok-felujitasara-melegburkolattal.md",
+      "title": "Gyors rendszer meglévő padlók felújítására melegburkolattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-keramia-burkolat-fektetesehez-fem-alapfeluletre",
+      "slug": "rendszer-keramia-burkolat-fektetesehez-fem-alapfeluletre",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-keramia-burkolat-fektetesehez-fem-alapfeluletre.md",
+      "title": "Rendszer kerámia burkolat fektetéséhez fém alapfelületre"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/glettvassal-felviheto-felhos-hatasu-dekorativ-cementes-belteri-fal-padlo-es-mennyezet-bevonat",
+      "slug": "glettvassal-felviheto-felhos-hatasu-dekorativ-cementes-belteri-fal-padlo-es-mennyezet-bevonat",
+      "scraped": true,
+      "local_file": "solutions/solution_glettvassal-felviheto-felhos-hatasu-dekorativ-cementes-belteri-fal-padlo-es-mennyezet-bevonat.md",
+      "title": "Glettvassal felvihető felhős hatású dekoratív cementes beltéri fal padló és mennyezet bevonat"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/ontapado-lvt-beepitese-meglevo-fugazott-keramia-burkolatra",
+      "slug": "ontapado-lvt-beepitese-meglevo-fugazott-keramia-burkolatra",
+      "scraped": true,
+      "local_file": "solutions/solution_ontapado-lvt-beepitese-meglevo-fugazott-keramia-burkolatra.md",
+      "title": "Öntapadó LVT (“Luxury Vinyl Tiles”) beépítése meglévő fugázott kerámia burkolatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapefloor-parking-system-he",
+      "slug": "mapefloor-parking-system-he",
+      "scraped": true,
+      "local_file": "solutions/solution_mapefloor-parking-system-he.md",
+      "title": "Mapefloor Parking System HE"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/lepeshangszigetelo-rendszer-termeszetes-kovek-keramia-burkolat-gyors-fektetesehez-dekorativ-falfestesehez",
+      "slug": "lepeshangszigetelo-rendszer-termeszetes-kovek-keramia-burkolat-gyors-fektetesehez-dekorativ-falfestesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_lepeshangszigetelo-rendszer-termeszetes-kovek-keramia-burkolat-gyors-fektetesehez-dekorativ-falfeste.md",
+      "title": "Lépéshangszigetelő rendszer természetes kövek és kerámia burkolat gyors fektetéséhez és dekoratív falfestéséhez"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/hibrid-poliurea-membran-helyszinen-alkalmazva-fem-lapostetok-szigetelesere",
+      "slug": "hibrid-poliurea-membran-helyszinen-alkalmazva-fem-lapostetok-szigetelesere",
+      "scraped": true,
+      "local_file": "solutions/solution_hibrid-poliurea-membran-helyszinen-alkalmazva-fem-lapostetok-szigetelesere.md",
+      "title": "Hibrid poliurea membrán helyszínen alkalmazva fém lapostetők szigetelésére"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-bitumenes-vizszigetelo-reteg-javitasara-regi-lapostetokon-felhasznalasra-kesz-nagy-fenyvisszavero-kepessegu-vizszigetelessel",
+      "slug": "rendszer-bitumenes-vizszigetelo-reteg-javitasara-regi-lapostetokon-felhasznalasra-kesz-nagy-fenyvisszavero-kepessegu-vizszigetelessel",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-bitumenes-vizszigetelo-reteg-javitasara-regi-lapostetokon-felhasznalasra-kesz-nagy-fenyviss.md",
+      "title": "Bitumenes vízszigetelő réteg javítása régi lapos tetőkön felhasználásra kész nagy fényvisszaverő képességű vízszigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-mufuves-footballpalyak-fektetesehez-a-fifa-eloirasainak-megfeleloen",
+      "slug": "rendszer-mufuves-footballpalyak-fektetesehez-a-fifa-eloirasainak-megfeleloen",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-mufuves-footballpalyak-fektetesehez-a-fifa-eloirasainak-megfeleloen.md",
+      "title": "Rendszer műfüves footballpályák fektetéséhez a FIFA előírásainak megfelelően"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/eltavolithato-rendszer-padloburkolashoz",
+      "slug": "eltavolithato-rendszer-padloburkolashoz",
+      "scraped": true,
+      "local_file": "solutions/solution_eltavolithato-rendszer-padloburkolashoz.md",
+      "title": "Eltávolítható rendszer padlóburkoláshoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/hidszerkezet-helyszini-pillerekkel-osszeepitve-elore-gyartott-szerkezetekkel",
+      "slug": "hidszerkezet-helyszini-pillerekkel-osszeepitve-elore-gyartott-szerkezetekkel",
+      "scraped": true,
+      "local_file": "solutions/solution_hidszerkezet-helyszini-pillerekkel-osszeepitve-elore-gyartott-szerkezetekkel.md",
+      "title": "Hídszerkezet helyszíni pillérekkel összeépítve előre gyártott szerkezetekkel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/tartos-rendszer-erkelylemezek-homlokfeluleteinek-javitasahoz-rugalmas-festett-bevonattal",
+      "slug": "tartos-rendszer-erkelylemezek-homlokfeluleteinek-javitasahoz-rugalmas-festett-bevonattal",
+      "scraped": true,
+      "local_file": "solutions/solution_tartos-rendszer-erkelylemezek-homlokfeluleteinek-javitasahoz-rugalmas-festett-bevonattal.md",
+      "title": "Erkélylemezek homlokfelületeinek javítása rugalmas festett bevonattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-meglevo-padlora-burkolashoz-hangszigetelessel",
+      "slug": "rendszer-meglevo-padlora-burkolashoz-hangszigetelessel",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-meglevo-padlora-burkolashoz-hangszigetelessel.md",
+      "title": "Meglévő padlóra burkolás hangszigeteléssel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/nagy-esztetikai-erteku-gyantapadlo-kereskedelmi-kornyezetbe",
+      "slug": "nagy-esztetikai-erteku-gyantapadlo-kereskedelmi-kornyezetbe",
+      "scraped": true,
+      "local_file": "solutions/solution_nagy-esztetikai-erteku-gyantapadlo-kereskedelmi-kornyezetbe.md",
+      "title": "Nagy esztétikai értékű gyantapadló kereskedelmi környezetbe"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapetherm-eps-homlokzati-hoszigetelo-rendszer",
+      "slug": "mapetherm-eps-homlokzati-hoszigetelo-rendszer",
+      "scraped": true,
+      "local_file": "solutions/solution_mapetherm-eps-homlokzati-hoszigetelo-rendszer.md",
+      "title": "Mapetherm Trend - EPS - homlokzati hőszigetelő rendszer"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-vizszigeteleshez-keramiaburkolat-fektetesehez-uj-uszomedencekben",
+      "slug": "rendszer-vizszigeteleshez-keramiaburkolat-fektetesehez-uj-uszomedencekben",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-vizszigeteleshez-keramiaburkolat-fektetesehez-uj-uszomedencekben.md",
+      "title": "Vízszigetelés és kerámiaburkolat fektetés új úszómedencékben"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/EC1-plus-der-blaue-engel-rendszer-PVC-sportburkolat-fektetesehez-tornaterembe",
+      "slug": "EC1-plus-der-blaue-engel-rendszer-PVC-sportburkolat-fektetesehez-tornaterembe",
+      "scraped": true,
+      "local_file": "solutions/solution_EC1-plus-der-blaue-engel-rendszer-PVC-sportburkolat-fektetesehez-tornaterembe.md",
+      "title": "EC1 Plus és \"Der Blaue Engel\" rendszer PVC sportburkolat fektetéséhez tornaterembe"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/furdoszobak-felujitasa-vizszigetelo-rendszerrel-es-uvegmozaik-burkolassal",
+      "slug": "furdoszobak-felujitasa-vizszigetelo-rendszerrel-es-uvegmozaik-burkolassal",
+      "scraped": true,
+      "local_file": "solutions/solution_furdoszobak-felujitasa-vizszigetelo-rendszerrel-es-uvegmozaik-burkolassal.md",
+      "title": "Fürdőszobák felújítása vízszigetelő rendszerrel és üvegmozaik burkolással"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-fodemgerendak-megerositesere",
+      "slug": "rendszer-fodemgerendak-megerositesere",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-fodemgerendak-megerositesere.md",
+      "title": "Rendszer födémgerendák megerősítésére"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/hajszalrepedeses-homlokzat-javitasa-szinvakolattal",
+      "slug": "hajszalrepedeses-homlokzat-javitasa-szinvakolattal",
+      "scraped": true,
+      "local_file": "solutions/solution_hajszalrepedeses-homlokzat-javitasa-szinvakolattal.md",
+      "title": "Hajszálrepedéses homlokzat javítása színvakolattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/lvt-lapok-visszaszedheto-beepitese-alpadlon",
+      "slug": "lvt-lapok-visszaszedheto-beepitese-alpadlon",
+      "scraped": true,
+      "local_file": "solutions/solution_lvt-lapok-visszaszedheto-beepitese-alpadlon.md",
+      "title": "LVT (“Luxury Vinyl Tiles”) lapok visszaszedhető beépítése álpadlón"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/epoxigyanta-padlorendszer-talajszint-alatti-parkolokhoz",
+      "slug": "epoxigyanta-padlorendszer-talajszint-alatti-parkolokhoz",
+      "scraped": true,
+      "local_file": "solutions/solution_epoxigyanta-padlorendszer-talajszint-alatti-parkolokhoz.md",
+      "title": "Epoxigyanta padló rétegrend talajszint alatti parkolókhoz"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/vizszigetelo-rendszer-keramia-burkolatok-fektetesehez-teraszokon-lapostetokon",
+      "slug": "vizszigetelo-rendszer-keramia-burkolatok-fektetesehez-teraszokon-lapostetokon",
+      "scraped": true,
+      "local_file": "solutions/solution_vizszigetelo-rendszer-keramia-burkolatok-fektetesehez-teraszokon-lapostetokon.md",
+      "title": "Vízszigetelő rendszer kerámia burkolatok fektetéséhez teraszokon és lapos tetőkön"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/kis-vastagsagu-marvany-hatasu-cementlapok-beepitese",
+      "slug": "kis-vastagsagu-marvany-hatasu-cementlapok-beepitese",
+      "scraped": true,
+      "local_file": "solutions/solution_kis-vastagsagu-marvany-hatasu-cementlapok-beepitese.md",
+      "title": "Kis vastagságú márvány hatású cementlapok beépítése"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/EC1-der-blaue-engel-minositesu-rendszer-vizlepergeto-bevonattal",
+      "slug": "EC1-der-blaue-engel-minositesu-rendszer-vizlepergeto-bevonattal",
+      "scraped": true,
+      "local_file": "solutions/solution_EC1-der-blaue-engel-minositesu-rendszer-vizlepergeto-bevonattal.md",
+      "title": "EC1 és “Der Blaue Engel”  minősítésű rendszer vízlepergető bevonattal"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/mapefloor-parking-system-rht-rlt",
+      "slug": "mapefloor-parking-system-rht-rlt",
+      "scraped": true,
+      "local_file": "solutions/solution_mapefloor-parking-system-rht-rlt.md",
+      "title": "Mapefloor Parking System RHT/RLT"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/hangszigetelo-rendszer-fapadlo-fektetesehez-futott-esztrichen",
+      "slug": "hangszigetelo-rendszer-fapadlo-fektetesehez-futott-esztrichen",
+      "scraped": true,
+      "local_file": "solutions/solution_hangszigetelo-rendszer-fapadlo-fektetesehez-futott-esztrichen.md",
+      "title": "Hangszigetelő rendszer fapadló fektetéséhez fűtött esztrichen"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/belteri-falfestes-padlo-keszitese-nagy-esztetikai-ertekkel",
+      "slug": "belteri-falfestes-padlo-keszitese-nagy-esztetikai-ertekkel",
+      "scraped": true,
+      "local_file": "solutions/solution_belteri-falfestes-padlo-keszitese-nagy-esztetikai-ertekkel.md",
+      "title": "Beltéri falfestés és padló készítése nagy esztétikai értékkel"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/megoldasok-varosi-kornyezetbe",
+      "slug": "megoldasok-varosi-kornyezetbe",
+      "scraped": true,
+      "local_file": "solutions/solution_megoldasok-varosi-kornyezetbe.md",
+      "title": "Megoldások városi környezetbe"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-alagutak-javitasara-es-vizelvezetesere",
+      "slug": "rendszer-alagutak-javitasara-es-vizelvezetesere",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-alagutak-javitasara-es-vizelvezetesere.md",
+      "title": "Rendszer alagutak javítására és vízelvezetésére"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/tobbretegu-akrilgyanta-rendszer-kul-belteri-teniszpalyakhoz-mapecoat-tns-professional",
+      "slug": "tobbretegu-akrilgyanta-rendszer-kul-belteri-teniszpalyakhoz-mapecoat-tns-professional",
+      "scraped": true,
+      "local_file": "solutions/solution_tobbretegu-akrilgyanta-rendszer-kul-belteri-teniszpalyakhoz-mapecoat-tns-professional.md",
+      "title": "Többrétegű akrilgyanta rendszer kül-és beltéri teniszpályákhoz: Mapecoat TNS Professional"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/hangszigetelo-rendszer-fapadlo-fektetesehez-meglevo-terrazzo-burkolatra",
+      "slug": "hangszigetelo-rendszer-fapadlo-fektetesehez-meglevo-terrazzo-burkolatra",
+      "scraped": true,
+      "local_file": "solutions/solution_hangszigetelo-rendszer-fapadlo-fektetesehez-meglevo-terrazzo-burkolatra.md",
+      "title": "Hangszigetelő rendszer fapadló fektetéséhez meglévő terrazzo burkolatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/hangszigetelo-rendszer-fapadlo-fektetesehez-meglevo-egyenetlen-keramia-padloburkolatra",
+      "slug": "hangszigetelo-rendszer-fapadlo-fektetesehez-meglevo-egyenetlen-keramia-padloburkolatra",
+      "scraped": true,
+      "local_file": "solutions/solution_hangszigetelo-rendszer-fapadlo-fektetesehez-meglevo-egyenetlen-keramia-padloburkolatra.md",
+      "title": "Hangszigetelő rendszer fapadló fektetéséhez meglévő egyenetlen kerámia padlóburkolatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-porfirkockako-es-szabalytalan-koburkolat-fektetesehez",
+      "slug": "rendszer-porfirkockako-es-szabalytalan-koburkolat-fektetesehez",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-porfirkockako-es-szabalytalan-koburkolat-fektetesehez.md",
+      "title": "Porfír kockakő és szabálytalan kőburkolat fektetése"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/PVC-fektetese-regi-keramia-burkolatra",
+      "slug": "PVC-fektetese-regi-keramia-burkolatra",
+      "scraped": true,
+      "local_file": "solutions/solution_PVC-fektetese-regi-keramia-burkolatra.md",
+      "title": "PVC fektetése régi kerámia burkolatra"
+    },
+    {
+      "url": "https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/rendszer-falburkolat-fektetesehez-etkezoben",
+      "slug": "rendszer-falburkolat-fektetesehez-etkezoben",
+      "scraped": true,
+      "local_file": "solutions/solution_rendszer-falburkolat-fektetesehez-etkezoben.md",
+      "title": "Falburkolat fektetése étkezőben"
+    }
+  ]
+}

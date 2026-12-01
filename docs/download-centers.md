@@ -70,44 +70,152 @@ node scripts/dc-status.mjs                   # review before ingesting
 
 ### mapei
 - **Name:** Mapei HU
-- **Base URLs:**
-  - Technical docs: `https://www.mapei.com/hu/hu/eszkozok-es-letoltes/muszaki-dokumentacio`
-  - Solutions: `https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasok`
-- **Language:** Hungarian
-- **CF protected:** No — Firecrawl scrapes cleanly
-- **Document CDN:** `mapeimedia.hu` and `www.mapeimedia.hu` (separate domain)
+- **Language:** Hungarian (documents are HU/EN mixed)
+- **CF protected:** No — `mapei.com` returns 403 on direct curl, but NOT Cloudflare. Firecrawl bypasses it cleanly.
+- **CDN:** `cdnmedia.mapei.com` — **no protection at all**, direct curl works fine
+- **Document viewer CDN:** `mapeimedia.hu` / `www.mapeimedia.hu` — flipbook viewer, see below
+- **Firecrawl rate limit:** Free tier = ~10 requests/minute. Use 6s delay between calls.
+- **PDF null bytes:** Mapei PDFs extracted with pdfplumber often contain null bytes (`\x00`) and lone surrogates. Strip before embedding:
+  ```js
+  content.replace(/\x00/g, '').replace(/[\uD800-\uDFFF]/g, '')
+  ```
+  Already handled in `dc-extract-local.mjs` output but check if re-extracting.
 
-#### Source A — Technical Documentation Center (priority)
+---
+
+#### Source A — Product TDS PDFs via Product Pages (PRIMARY — best quality)
+
+This is the best source. Each product page exposes a direct Hungarian TDS PDF on `cdnmedia.mapei.com`.
+
+**Product list:** 1,128 products at `/termeklista` — URL pagination `?page=2..113` (10/page)
+
+**Product page URL:** `https://www.mapei.com/hu/hu/termekek-es-megoldasok/termeklista/termek-reszletei/{slug}`
+
+**TDS PDF URL pattern on product page:**
+```
+cdnmedia.mapei.com/docs/librariesprovider20/products-documents/1_{code}_{slug}_hu-hu_{hash}.pdf
+```
+- Document number `1_` = Technical Data Sheet (HU) ← **what we want**
+- Document number `2_` = Safety Data Sheet — skip
+- Document number `3_` = Declaration of Performance — skip
+- Hash in URL means you CANNOT guess it — must scrape the product page to get it
+- Once you have the URL → download free with curl from `cdnmedia.mapei.com`
+
+**Product subcategory listing URLs** (use these to collect product slugs by category):
+```
+/termeklista/{line-slug}/{category-slug}/{subcategory-slug}
+```
+Each page shows all products in that subcategory with direct `/termek-reszletei/{slug}` links.
+
+**Residential construction subcategories already scraped** (product slugs collected):
+
+| Subcategory URL suffix | Products collected |
+|---|---|
+| `.../hidegburkolas-.../fugazohabarcsok/cementkotesu-habarcsok` | keracolor-ff-flex, keracolor-gg, keracolor-rustic, keracolor-sf, ultracolor-plus |
+| `.../hidegburkolas-.../ragasztok/c2-cementkotesu-ragasztok` | adesilex-p4/p7/p7-extra/p9/p9-express/p10, kerabond-t-plus, keraflex |
+| `.../hidegburkolas-.../ragasztok/konnyusulyu-ragasztok` | ultralite-s1-flex, ultralite-s2-flex, ultralite-s2-flex-quick |
+| `.../vizszigeteles/.../cementkotesu-rugalmas-bevonatok` | mapelastic-turbo, monolastic, monolastic-turbo |
+| `.../esztrichek-.../padlosimito-vegyuletek/oenteruelo-simito-vegyueletek` | novoplan-220, novoplan-maxi, planitex-basic, planitex-s, ultraplan, ultraplan-contract, ultraplan-ec20 |
+| `.../esztrichek-.../adhezios-promoter-primerek` | eco-prim-grip-plus/t-easy/t-plus/t-pro, planicrete, primer-g, primer-kl |
+
+**Subcategories NOT YET scraped** (high priority for next session):
+
+| Subcategory | Line slug prefix |
+|---|---|
+| `ragasztok/standard-cementkotesu-ragasztok` | hidegburkolas-keramia-es-termeszetes-koburkolatok-beepitese |
+| `ragasztok/specialis-ragasztok` | hidegburkolas-keramia-es-termeszetes-koburkolatok-beepitese |
+| `fugazohabarcsok/epoxi-habarcsok` | hidegburkolas-keramia-es-termeszetes-koburkolatok-beepitese |
+| `furdoszobak-es-nedves-helyisegek/vizszigetelo-membranok` | vizszigeteles |
+| `furdoszobak-es-nedves-helyisegek/felhasznalasra-kesz-termekek` | vizszigeteles |
+| `padlosimito-vegyuletek/vekony-simito-vegyueletek` | esztrichek-es-padloaljzatok-elokeszitese |
+| `simitohabarcsok` | vakolatok-agyazohabarcsok-es-simitohabarcsok |
+| `belteri-festekek` | vedo-es-dekoracios-falbevonatok |
+| `kulso-festekek-es-bevonatok` | vedo-es-dekoracios-falbevonatok |
+
+**Script to add more products** (`/tmp/mapei-tds-download.mjs` — see git history or recreate):
+```
+1. Scrape subcategory URL with Firecrawl → collect termek-reszletei/{slug} links
+2. For each slug, Firecrawl product page → extract 1_*.pdf link from links array
+3. curl download from cdnmedia.mapei.com (free, no auth)
+4. Run dc-extract-local.mjs mapei → pdfplumber extraction
+5. Run dc-embed.mjs mapei → embed new files only (skips already-in-DB)
+```
+
+---
+
+#### Source B — Technical Documentation Center (guides & handbooks)
+
 - **URL:** `https://www.mapei.com/hu/hu/eszkozok-es-letoltes/muszaki-dokumentacio`
-- **Pagination:** URL-based: `?page=2` ... `?page=10` (12 items/page, ~116 total)
-- **Document types:** Kézikönyvek · Műszaki segédletek · Termékinformáció · Választási segédlet
-- **Two file formats:**
-  1. **Direct PDF:** URL ends in `.pdf` on `www.mapeimedia.hu`
-     → Firecrawl `parsers: ['pdf']` extracts text directly
-     → Example: `https://www.mapeimedia.hu/muszaki-dokumentaciok/Termekvalaszto_segedlet_A4_2026_06_hu_web.pdf`
-  2. **HTML flipbook viewer:** URL has no `.pdf` extension on `mapeimedia.hu`
-     → Rendered as HTML5 interactive page-flip viewer
-     → Try appending `.pdf` to get the underlying file: `{url}.pdf`
-     → If that fails, scrape the HTML page — text may be accessible with longer `waitFor`
-     → Example: `https://mapeimedia.hu/muszaki-dokumentaciok/HOMLOKZATI_HOSZIGETELES_FALBEVONATOK_web_approved`
+- **Pagination:** URL-based `?page=1..10` (12 items/page, 117 total)
+- **Already downloaded (7 direct PDFs on cdnmedia.mapei.com):**
+  - `mapei-megoldasok-EN.pdf` — 61-page solutions guide covering all use cases ← very valuable
+  - `termekvalaszto-hideg-melegburkolat.pdf` — product selector for tile/warm floors
+  - `szamitasi-utmutato-hu.pdf` — calculation guide (HU)
+  - `utmutato-ragasztoanyagok-keramia.pdf` — adhesive selection guide
+  - `ultracare-system-hu.pdf`, `tisztitas-karbantartas.pdf`, `mapei-etikai-kodex.pdf`
+- **106 flipbook documents** on `mapeimedia.hu` — NOT downloadable as PDF (HTML5 viewer, no .pdf fallback). Content is inaccessible without vision AI. Skip for now.
+- **Direct PDF pattern on cdnmedia.mapei.com:**
+  `cdnmedia.mapei.com/docs/librariesprovider20/line-technical-documentation-documents/{filename}.pdf`
+
+---
+
+#### Source C — Solution Pages (future, ~350 solutions)
+
+- **URL pattern:** `https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/{slug}`
+- **Content:** Layer-by-layer system descriptions visible in HTML — no ZIP needed
+- **Value:** Each solution page describes a full installation system with numbered layers and product names. Good for RAG.
+- **Status:** ❌ Not started — scrape HTML content directly with Firecrawl, no PDFs needed.
+
+---
+
+**Status:** ✅ Phase 1 complete
+- 40 PDFs in `knowledgebasis/2_Mapei/PDF/`
+- 41 MD files in `knowledgebasis/2_Mapei/`
+- 202 vectors in `knowledge_base` table
+- Manifest: `scripts/manifests/mapei.json`
+
+---
+
+### rigips
+- **Name:** Rigips HU (Saint-Gobain)
+- **Base URL:** `https://www.rigips.hu`
+- **Language:** Hungarian
+- **CF protected:** No — Firecrawl and direct curl both work without issue
+- **Pagination:** URL-based `?page=0..N`, 12 items per page (Drupal 10 Views)
+- **PDF download URLs:** Direct, no auth required
+  - View: `https://www.rigips.hu/dokumentumok/{category}/{filename}.pdf`
+  - Download: `https://www.rigips.hu/dokumentumok%20let%C3%B6lt%C3%A9se/{category}/{filename}.pdf`
+  - Both URLs serve the same file; use the view URL (no URL-encoding issues)
+
+**Three listing pages + item counts:**
+
+| Page | URL | Total items | Pages (12/page) | Category slug |
+|---|---|---|---|---|
+| Műszaki adatlapok | `/muszaki-adatlapok` | 122 | ~11 (`?page=0..10`) | `muszaki-adatlap` |
+| Használati útmutatók | `/hasznalati-utmutatok` | 38 | ~4 (`?page=0..3`) | `hasznalati-utmutato` |
+| Rendszerminősítések | `/rendszerminositesek` | 24 | ~2 (`?page=0..1`) | `rendszerminosites` |
+
+**IMPORTANT — skip LEJÁRT documents:** Any document whose title starts with "LEJÁRT" is an expired certification. Filter these out during discovery — they add noise to RAG.
+
 - **Scraping strategy:**
   ```
-  Firecrawl scrape pages 1–10 (URL pagination, 10 calls) → collect all document URLs
-  For each URL:
-    if .pdf → Firecrawl parsers:['pdf'] → extract text
-    else    → try {url}.pdf first, then scrape HTML with waitFor:3000
+  for each listing page URL:
+    for page in 0..N:
+      scrape {url}?page={page} → extract all [Megtekintés] links ending in .pdf
+  deduplicate, strip LEJÁRT entries → write to manifests/rigips.json
   ```
-- **Status:** 🟡 Discovery in progress (Firecrawl agent running)
-  - Manifests: `scripts/manifests/mapei.json` (pending)
-  - Local folder: `knowledgebasis/2_Mapei/`
+  Simple Firecrawl scrape per page — no JS interaction needed, URL pagination is enough.
 
-#### Source B — Solution Pages (secondary, ~350 solutions)
-- **URL pattern:** `https://www.mapei.com/hu/hu/termekek-es-megoldasok/megoldasaink/megoldas-reszletes-informacioi/{solution-slug}`
-- **Content:** Layer-by-layer system descriptions (HTML, directly extractable) + product lists
-- **Documentation download:** AJAX-triggered ZIP per solution — not scriptable
-- **Strategy:** Scrape the HTML content of each solution page (product layers visible in HTML) — no ZIP needed for RAG
-- **Deduplication:** Many products appear across multiple solutions. Deduplicate by product name after ingestion.
+- **PDF download:** Direct `curl` from `rigips.hu/dokumentumok/...` — no auth, no CF. Fast.
+  ```bash
+  curl -L -o "{filename}.pdf" "https://www.rigips.hu/dokumentumok/{category}/{filename}.pdf"
+  ```
+
+- **Local extraction:** Use `dc-extract-local.mjs rigips` with pdfplumber (Python) — same pipeline as Knauf/Mapei.
+
 - **Status:** ❌ Not started
+  - Discovery script needed: loop `?page=0..N` per listing, extract `.pdf` view links, skip LEJÁRT
+  - Estimated ~180 valid PDFs (122 + 38 + 24 minus ~8 expired rendszerminősítések)
 
 ---
 
@@ -152,7 +260,8 @@ node scripts/dc-status.mjs                   # review before ingesting
 |---|---|---|---|---|
 | knauf | `1_Knauf/` | 447 MD | 1,501 | ✅ Done |
 | mapei | `2_Mapei/` | — | — | 🟡 In progress |
-| baumit | `3_Baumit/` | — | — | ❌ Not started |
+| rigips | `3_Rigips/` | — | — | ❌ Not started — researched, ready to script |
+| baumit | `4_Baumit/` | — | — | ❌ Not started |
 
 ---
 

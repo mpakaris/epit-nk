@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Claude Code local config (may contain secrets)
 .claude/settings.local.json
+
+# Knowledge base source files (data lives in Supabase)
+/knowledgebasis/
+docs/*.pdf

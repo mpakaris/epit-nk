@@ -18,7 +18,7 @@ import { spawn } from 'child_process';
 
 const __dir  = dirname(fileURLToPath(import.meta.url));
 const KB_ROOT    = resolve(__dir, '../knowledgebasis');
-const KB_FOLDERS = { knauf: '1_Knauf', mapei: '2_Mapei', baumit: '3_Baumit' };
+const KB_FOLDERS = { knauf: '1_Knauf', mapei: '2_Mapei', rigips: '3_Rigips', baumit: '4_Baumit', weber: '4_Weber', teka: '5_TEKA', gep: '6_Gep', festes: '7_Festes', vakolat: '8_Vakolat', parketta: '9_Parketta' };
 
 const PYTHON_SCRIPT = `
 import sys, json, pdfplumber, io
@@ -93,15 +93,21 @@ async function extractSource(sourceKey, limit = Infinity) {
     return;
   }
 
+  const skipExisting = args.includes('--skip-existing');
+
   const files = readdirSync(pdfDir)
     .filter(f => /\.pdf$/i.test(f) && !f.startsWith('._'))
     .sort();
 
-  const toProcess = files.slice(0, limit);
+  const filtered = skipExisting
+    ? files.filter(f => !existsSync(resolve(mdDir, `${sanitize(basename(f, extname(f)))}.md`)))
+    : files;
+
+  const toProcess = filtered.slice(0, limit);
 
   console.log(`\n${'─'.repeat(60)}`);
   console.log(`Source:  ${sourceKey}`);
-  console.log(`PDFs:    ${files.length}  →  processing: ${toProcess.length}`);
+  console.log(`PDFs:    ${files.length}  →  processing: ${toProcess.length}${skipExisting ? ` (${files.length - filtered.length} skipped, .md exists)` : ''}`);
   console.log(`Output:  ${mdDir}`);
   console.log();
 
@@ -163,4 +169,5 @@ if (all) {
   console.log('  node scripts/dc-extract-local.mjs knauf');
   console.log('  node scripts/dc-extract-local.mjs --all');
   console.log('  node scripts/dc-extract-local.mjs knauf --limit 5');
+  console.log('  node scripts/dc-extract-local.mjs knauf --skip-existing   (only new PDFs)');
 }

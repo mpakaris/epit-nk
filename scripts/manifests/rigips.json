@@ -1,0 +1,1420 @@
+{
+  "source": "rigips",
+  "discovered_at": "2026-12-01T14:50:30.177Z",
+  "documents": [
+    {
+      "name": "Kültéri javítóvakolat TDS - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "271.83 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-kltri-javtvakolat-2026.pdf",
+      "local_file": "PDF/tds-kltri-javtvakolat-2026.pdf",
+      "downloaded_at": "2026-12-01T14:50:44.120Z"
+    },
+    {
+      "name": "TDS_JokerMaxx_EN_001.pdf",
+      "doc_type": "muszaki-adatlap",
+      "size": "216.08 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-jokermaxx-en-001.pdf",
+      "local_file": "PDF/tds-jokermaxx-en-001.pdf",
+      "downloaded_at": "2026-12-01T14:50:44.589Z"
+    },
+    {
+      "name": "TDS - Rigips Gold csavar - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "161.11 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rigips-gold-csavar-25-s-35-hu.pdf",
+      "local_file": "PDF/tds-rigips-gold-csavar-25-s-35-hu.pdf",
+      "downloaded_at": "2026-12-01T14:50:45.078Z"
+    },
+    {
+      "name": "Rimano Glett XL – műszaki adatlap TDS",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.94 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/sds-rimano-glet-xl-hu.pdf",
+      "local_file": "PDF/sds-rimano-glet-xl-hu.pdf",
+      "downloaded_at": "2026-12-01T14:50:45.866Z"
+    },
+    {
+      "name": "TDS_ProMix Mega 2026",
+      "doc_type": "muszaki-adatlap",
+      "size": "475.48 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-promix-mega-2026.pdf",
+      "local_file": "PDF/tds-promix-mega-2026.pdf",
+      "downloaded_at": "2026-12-01T14:50:46.380Z"
+    },
+    {
+      "name": "TDS - Rigips RigiPrimer - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "295.82 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rigiprimer-2025.pdf",
+      "local_file": "PDF/tds-rigiprimer-2025.pdf",
+      "downloaded_at": "2026-12-01T14:50:46.864Z"
+    },
+    {
+      "name": "TDS - Rigips JokerMaxx - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "206.86 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-jokermaxx-hu-001-3.pdf",
+      "local_file": "PDF/tds-jokermaxx-hu-001-3.pdf",
+      "downloaded_at": "2026-12-01T14:50:47.300Z"
+    },
+    {
+      "name": "TDS - Rigips Rifix HU - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "366.60 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rifix-hu-2025-1-0.pdf",
+      "local_file": "PDF/tds-rifix-hu-2025-1-0.pdf",
+      "downloaded_at": "2026-12-01T14:50:47.811Z"
+    },
+    {
+      "name": "TDS - Rigips Rigitop - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "332.87 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rigitop-2025.pdf",
+      "local_file": "PDF/tds-rigitop-2025.pdf",
+      "downloaded_at": "2026-12-01T14:50:48.315Z"
+    },
+    {
+      "name": "TDS - Rikombi Grund - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "216.96 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rikombi-grund-2025.pdf",
+      "local_file": "PDF/tds-rikombi-grund-2025.pdf",
+      "downloaded_at": "2026-12-01T14:50:48.789Z"
+    },
+    {
+      "name": "Műszaki adatlap - Eurocoustic Tonga 22A",
+      "doc_type": "muszaki-adatlap",
+      "size": "475.45 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tonga22a-mqszaki-adatlap.pdf",
+      "local_file": "PDF/tonga22a-mqszaki-adatlap.pdf",
+      "downloaded_at": "2026-12-01T14:50:49.504Z"
+    },
+    {
+      "name": "TDS - Pendex szigetelő paplan rögzítő - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "179.98 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-pendex-szigetelq-paplan-rgztq-2025.pdf",
+      "local_file": "PDF/tds-pendex-szigetelq-paplan-rgztq-2025.pdf",
+      "downloaded_at": "2026-12-01T14:50:50.077Z"
+    },
+    {
+      "name": "TDS - Hartfix csavar - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "199.98 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-hartfix-csavar-2025.pdf",
+      "local_file": "PDF/tds-hartfix-csavar-2025.pdf",
+      "downloaded_at": "2026-12-01T14:50:50.613Z"
+    },
+    {
+      "name": "TDS - Rifix HU - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "417.41 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rifix-hu-2025-1.pdf",
+      "local_file": "PDF/tds-rifix-hu-2025-1.pdf",
+      "downloaded_at": "2026-12-01T14:50:51.199Z"
+    },
+    {
+      "name": "TDS - Rigitone ReadyMix készlet - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.20 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigitone-readymix-kszlet-mqszaki-adatlap.pdf",
+      "local_file": "PDF/rigitone-readymix-kszlet-mqszaki-adatlap.pdf",
+      "downloaded_at": "2026-12-01T14:50:51.990Z"
+    },
+    {
+      "name": "TDS - Super (műanyag zsákos) - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "378.86 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-super-mqanyag-zskos-hzagolanyag-2025.pdf",
+      "local_file": "PDF/tds-super-mqanyag-zskos-hzagolanyag-2025.pdf",
+      "downloaded_at": "2026-12-01T14:50:52.492Z"
+    },
+    {
+      "name": "TDS - Promix Finish - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "455.32 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/dop-promix-finish-eng.pdf",
+      "local_file": "PDF/dop-promix-finish-eng.pdf",
+      "downloaded_at": "2026-12-01T14:50:53.023Z"
+    },
+    {
+      "name": "TDS - Rigips Standard (RS) - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "163.16 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rs-gipszkarton-2023-1.pdf",
+      "local_file": "PDF/tds-rs-gipszkarton-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:50:53.476Z"
+    },
+    {
+      "name": "TDS - Rigidur szárazpadló - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "172.67 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigidur-szarazpadlo-tds-hu-0.pdf",
+      "local_file": "PDF/rigidur-szarazpadlo-tds-hu-0.pdf",
+      "downloaded_at": "2026-12-01T14:50:54.043Z"
+    },
+    {
+      "name": "TDS - Rigistabil E25 - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.14 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigistabil-e25-mqszaki-adatlap-hu.pdf",
+      "local_file": "PDF/rigistabil-e25-mqszaki-adatlap-hu.pdf",
+      "downloaded_at": "2026-12-01T14:50:54.678Z"
+    },
+    {
+      "name": "TDS - Glasroc F csavar - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "199.72 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-glasroc-f-csavar-2023.pdf",
+      "local_file": "PDF/tds-glasroc-f-csavar-2023.pdf",
+      "downloaded_at": "2026-12-01T14:50:55.120Z"
+    },
+    {
+      "name": "TDS - Promix Joker Roll - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "199.73 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-promix-joker-roll-2024.pdf",
+      "local_file": "PDF/tds-promix-joker-roll-2024.pdf",
+      "downloaded_at": "2026-12-01T14:50:55.645Z"
+    },
+    {
+      "name": "TDS - Rimano Plus T - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "323.77 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rimano-plus-t-2023-hu.pdf",
+      "local_file": "PDF/tds-rimano-plus-t-2023-hu.pdf",
+      "downloaded_at": "2026-12-01T14:50:56.202Z"
+    },
+    {
+      "name": "OWA_Sandila_smart",
+      "doc_type": "muszaki-adatlap",
+      "size": "321.70 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/owa-sandila-smart.pdf",
+      "local_file": "PDF/owa-sandila-smart.pdf",
+      "downloaded_at": "2026-12-01T14:50:56.763Z"
+    },
+    {
+      "name": "TDS - ProMix Joker- Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "266.82 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-promix-joker-2023.pdf",
+      "local_file": "PDF/tds-promix-joker-2023.pdf",
+      "downloaded_at": "2026-12-01T14:50:57.268Z"
+    },
+    {
+      "name": "Műszaki adatlap - CD biztonsági keresztösszekötő",
+      "doc_type": "muszaki-adatlap",
+      "size": "164.48 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/cd-biztonsgi-kereszt-sszektq-hu-001.pdf",
+      "local_file": "PDF/cd-biztonsgi-kereszt-sszektq-hu-001.pdf",
+      "downloaded_at": "2026-12-01T14:50:57.761Z"
+    },
+    {
+      "name": "Gyptone D2 rejtett bordás rendszer_2",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.16 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/gyptone-d2-rejtett-bords-rendszer-2.pdf",
+      "local_file": "PDF/gyptone-d2-rejtett-bords-rendszer-2.pdf",
+      "downloaded_at": "2026-12-01T14:50:58.363Z"
+    },
+    {
+      "name": "GlasrocX_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "218.06 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/glasrocx-tds-hu.pdf",
+      "local_file": "PDF/glasrocx-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:50:58.851Z"
+    },
+    {
+      "name": "GlasrocF_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "121.91 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/glasrocf-tds-hu.pdf",
+      "local_file": "PDF/glasrocf-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:50:59.288Z"
+    },
+    {
+      "name": "GlasrocF_Riflex_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "175.51 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/glasrocf-riflex-tds-hu.pdf",
+      "local_file": "PDF/glasrocf-riflex-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:50:59.759Z"
+    },
+    {
+      "name": "TDS_ClimaTop RF_gipszkarton_2023_0",
+      "doc_type": "muszaki-adatlap",
+      "size": "160.73 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-climatop-rf-gipszkarton-2023-0.pdf",
+      "local_file": "PDF/tds-climatop-rf-gipszkarton-2023-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:00.248Z"
+    },
+    {
+      "name": "TDS_Blue Acoustic RF_gipszkarton_2023_1",
+      "doc_type": "muszaki-adatlap",
+      "size": "161.34 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-blue-acoustic-rf-gipszkarton-2023-1.pdf",
+      "local_file": "PDF/tds-blue-acoustic-rf-gipszkarton-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:00.718Z"
+    },
+    {
+      "name": "TDS_Blue Acoustic RFI_gipszkarton_2023_2",
+      "doc_type": "muszaki-adatlap",
+      "size": "161.40 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-blue-acoustic-rfi-gipszkarton-2023-2.pdf",
+      "local_file": "PDF/tds-blue-acoustic-rfi-gipszkarton-2023-2.pdf",
+      "downloaded_at": "2026-12-01T14:51:01.181Z"
+    },
+    {
+      "name": "TDS_Activ' Air_gipszkarton_2023_1",
+      "doc_type": "muszaki-adatlap",
+      "size": "159.90 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-activ-air-gipszkarton-2023-1.pdf",
+      "local_file": "PDF/tds-activ-air-gipszkarton-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:01.639Z"
+    },
+    {
+      "name": "RigidurH-A1_HU_0",
+      "doc_type": "muszaki-adatlap",
+      "size": "342.90 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigidurh-a1-hu-0.pdf",
+      "local_file": "PDF/rigidurh-a1-hu-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:02.107Z"
+    },
+    {
+      "name": "Rigidur_szarazpadlo_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "126.05 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigidur-szarazpadlo-tds-hu.pdf",
+      "local_file": "PDF/rigidur-szarazpadlo-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:02.567Z"
+    },
+    {
+      "name": "TDS_RB_gipszkarton_2023_2",
+      "doc_type": "muszaki-adatlap",
+      "size": "158.72 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rb-gipszkarton-2023-2.pdf",
+      "local_file": "PDF/tds-rb-gipszkarton-2023-2.pdf",
+      "downloaded_at": "2026-12-01T14:51:03.016Z"
+    },
+    {
+      "name": "TDS_RBI_gipszkarton_2023_1",
+      "doc_type": "muszaki-adatlap",
+      "size": "158.72 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rbi-gipszkarton-2023-1.pdf",
+      "local_file": "PDF/tds-rbi-gipszkarton-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:03.555Z"
+    },
+    {
+      "name": "TDS_RF_gipszkarton_2023_4",
+      "doc_type": "muszaki-adatlap",
+      "size": "293.65 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rf-gipszkarton-2023-4.pdf",
+      "local_file": "PDF/tds-rf-gipszkarton-2023-4.pdf",
+      "downloaded_at": "2026-12-01T14:51:04.079Z"
+    },
+    {
+      "name": "TDS_RFI_gipszkarton_2023_2",
+      "doc_type": "muszaki-adatlap",
+      "size": "242.69 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rfi-gipszkarton-2023-2.pdf",
+      "local_file": "PDF/tds-rfi-gipszkarton-2023-2.pdf",
+      "downloaded_at": "2026-12-01T14:51:04.577Z"
+    },
+    {
+      "name": "GlasrocH",
+      "doc_type": "muszaki-adatlap",
+      "size": "439.56 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/glasroch.pdf",
+      "local_file": "PDF/glasroch.pdf",
+      "downloaded_at": "2026-12-01T14:51:05.232Z"
+    },
+    {
+      "name": "TDS_Energoboard RE_gipszkarton_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "210.20 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-energoboard-re-gipszkarton-2023-1.pdf",
+      "local_file": "PDF/tds-energoboard-re-gipszkarton-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:05.706Z"
+    },
+    {
+      "name": "TDS_Habito_gipszkarton_2023_1",
+      "doc_type": "muszaki-adatlap",
+      "size": "167.28 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-habito-gipszkarton-2023-1.pdf",
+      "local_file": "PDF/tds-habito-gipszkarton-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:06.171Z"
+    },
+    {
+      "name": "TDS_HabitoH_gipszkarton_2023_0",
+      "doc_type": "muszaki-adatlap",
+      "size": "174.67 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-habitoh-gipszkarton-2023-0.pdf",
+      "local_file": "PDF/tds-habitoh-gipszkarton-2023-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:06.647Z"
+    },
+    {
+      "name": "TDS_AquaBead Flex Pro_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "285.97 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-aquabead-flex-pro-2023.pdf",
+      "local_file": "PDF/tds-aquabead-flex-pro-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:07.163Z"
+    },
+    {
+      "name": "TDS_Levelline_2026",
+      "doc_type": "muszaki-adatlap",
+      "size": "561.21 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-levelline-2026.pdf",
+      "local_file": "PDF/tds-levelline-2026.pdf",
+      "downloaded_at": "2026-12-01T14:51:07.666Z"
+    },
+    {
+      "name": "TDS_AquaBead_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "242.91 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-aquabead-2023.pdf",
+      "local_file": "PDF/tds-aquabead-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:08.189Z"
+    },
+    {
+      "name": "TDS - Super T hézagolóanyag - Műszaki adatlap 2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "215.98 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/lejart-dokumentumok/tds-super-t-hzagolanyag-2023-1.pdf",
+      "local_file": "PDF/tds-super-t-hzagolanyag-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:08.772Z"
+    },
+    {
+      "name": "TDS Rifix T - Műszaki adatlap 2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "232.90 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rifix-t-2023-1.pdf",
+      "local_file": "PDF/tds-rifix-t-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:09.356Z"
+    },
+    {
+      "name": "Rimano_PlusA_TDS_HU_04",
+      "doc_type": "muszaki-adatlap",
+      "size": "235.98 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rimano-plusa-tds-hu-04.pdf",
+      "local_file": "PDF/rimano-plusa-tds-hu-04.pdf",
+      "downloaded_at": "2026-12-01T14:51:09.838Z"
+    },
+    {
+      "name": "Rigitone_labdaálló_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "608.65 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigitone-labdall-hu.pdf",
+      "local_file": "PDF/rigitone-labdall-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:10.351Z"
+    },
+    {
+      "name": "Rigiton_TSD_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.20 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigiton-tsd-hu.pdf",
+      "local_file": "PDF/rigiton-tsd-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:11.013Z"
+    },
+    {
+      "name": "TDS_Rimano Glet XL_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "233.01 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rimano-glet-xl-2023.pdf",
+      "local_file": "PDF/tds-rimano-glet-xl-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:11.536Z"
+    },
+    {
+      "name": "Climafit_muszaki-adatlap_02",
+      "doc_type": "muszaki-adatlap",
+      "size": "308.37 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/climafit-muszaki-adatlap-02.pdf",
+      "local_file": "PDF/climafit-muszaki-adatlap-02.pdf",
+      "downloaded_at": "2026-12-01T14:51:12.062Z"
+    },
+    {
+      "name": "TDS_XRay Protection_gipszkarton_2023_1",
+      "doc_type": "muszaki-adatlap",
+      "size": "171.57 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-xray-protection-gipszkarton-2023-1.pdf",
+      "local_file": "PDF/tds-xray-protection-gipszkarton-2023-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:12.501Z"
+    },
+    {
+      "name": "ALU-ECO FLEX_TSD_revíziós nyílás_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "729.06 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/alu-eco-flex-tsd-revzis-nyls-hu.pdf",
+      "local_file": "PDF/alu-eco-flex-tsd-revzis-nyls-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:13.010Z"
+    },
+    {
+      "name": "Beütődübel_HU_002",
+      "doc_type": "muszaki-adatlap",
+      "size": "382.54 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/betqdbel-hu-002.pdf",
+      "local_file": "PDF/betqdbel-hu-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:13.597Z"
+    },
+    {
+      "name": "Beütőék_HU_002",
+      "doc_type": "muszaki-adatlap",
+      "size": "104.44 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/betqk-hu-002.pdf",
+      "local_file": "PDF/betqk-hu-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:14.031Z"
+    },
+    {
+      "name": "Gyorsfüggesztő fémhez_HU_002",
+      "doc_type": "muszaki-adatlap",
+      "size": "400.13 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/gyorsfggesztq-fmhez-hu-002.pdf",
+      "local_file": "PDF/gyorsfggesztq-fmhez-hu-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:14.504Z"
+    },
+    {
+      "name": "Integra_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "183.82 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/integra-tds-hu.pdf",
+      "local_file": "PDF/integra-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:14.971Z"
+    },
+    {
+      "name": "Keresztősszekötő_HU_002",
+      "doc_type": "muszaki-adatlap",
+      "size": "150.65 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/keresztqsszektq-hu-002.pdf",
+      "local_file": "PDF/keresztqsszektq-hu-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:15.437Z"
+    },
+    {
+      "name": "csavar-221_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "269.95 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/csavar-221-hu.pdf",
+      "local_file": "PDF/csavar-221-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:15.880Z"
+    },
+    {
+      "name": "csavar-opel_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "288.34 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/csavar-opel-hu.pdf",
+      "local_file": "PDF/csavar-opel-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:16.335Z"
+    },
+    {
+      "name": "R-CW_100_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "170.01 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/r-cw-100-tds-hu.pdf",
+      "local_file": "PDF/r-cw-100-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:16.787Z"
+    },
+    {
+      "name": "R-CW_50_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "167.72 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/r-cw-50-tds-hu.pdf",
+      "local_file": "PDF/r-cw-50-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:17.248Z"
+    },
+    {
+      "name": "R-CW_75_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "169.96 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/r-cw-75-tds-hu.pdf",
+      "local_file": "PDF/r-cw-75-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:17.847Z"
+    },
+    {
+      "name": "R-UW_100_TDS_HU_0",
+      "doc_type": "muszaki-adatlap",
+      "size": "149.45 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/r-uw-100-tds-hu-0.pdf",
+      "local_file": "PDF/r-uw-100-tds-hu-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:18.313Z"
+    },
+    {
+      "name": "R-UW_50_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "149.30 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/r-uw-50-tds-hu.pdf",
+      "local_file": "PDF/r-uw-50-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:18.795Z"
+    },
+    {
+      "name": "R-UW_75_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "149.37 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/r-uw-75-tds-hu.pdf",
+      "local_file": "PDF/r-uw-75-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:19.232Z"
+    },
+    {
+      "name": "R-CD_60_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "152.57 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/r-cd-60-tds-hu.pdf",
+      "local_file": "PDF/r-cd-60-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:19.738Z"
+    },
+    {
+      "name": "R-UD_30_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "148.02 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/r-ud-30-tds-hu.pdf",
+      "local_file": "PDF/r-ud-30-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:20.174Z"
+    },
+    {
+      "name": "UA100_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "210.43 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/ua100-tds-hu.pdf",
+      "local_file": "PDF/ua100-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:20.646Z"
+    },
+    {
+      "name": "UA50_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "198.53 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/ua50-tds-hu.pdf",
+      "local_file": "PDF/ua50-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:21.292Z"
+    },
+    {
+      "name": "UA75_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "203.52 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/ua75-tds-hu.pdf",
+      "local_file": "PDF/ua75-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:21.747Z"
+    },
+    {
+      "name": "TDS_Rimano 6-30_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "240.20 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rimano-6-30-2023.pdf",
+      "local_file": "PDF/tds-rimano-6-30-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:22.214Z"
+    },
+    {
+      "name": "TDS_Super hézagolóanyag_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "212.76 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-super-hzagolanyag-2023.pdf",
+      "local_file": "PDF/tds-super-hzagolanyag-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:22.686Z"
+    },
+    {
+      "name": "TDS_Kültéri fehér glett_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "223.60 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-kltri-fehr-glett-2023.pdf",
+      "local_file": "PDF/tds-kltri-fehr-glett-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:23.278Z"
+    },
+    {
+      "name": "TDS_Kültéri javító vakolat_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "224.22 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-kltri-javt-vakolat-2023.pdf",
+      "local_file": "PDF/tds-kltri-javt-vakolat-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:23.730Z"
+    },
+    {
+      "name": "Modellgipsz_TDS_HU_03",
+      "doc_type": "muszaki-adatlap",
+      "size": "193.94 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/modellgipsz-tds-hu-03.pdf",
+      "local_file": "PDF/modellgipsz-tds-hu-03.pdf",
+      "downloaded_at": "2026-12-01T14:51:24.243Z"
+    },
+    {
+      "name": "TDS - Modellgipsz T - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "231.89 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-modellgipsz-t-2023.pdf",
+      "local_file": "PDF/tds-modellgipsz-t-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:24.696Z"
+    },
+    {
+      "name": "TDS_ProFinish_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "216.25 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-profinish-2023.pdf",
+      "local_file": "PDF/tds-profinish-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:25.179Z"
+    },
+    {
+      "name": "TDS_ProMix Finish_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "213.58 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/lejart-dokumentumok/tds-promix-finish-2023.pdf",
+      "local_file": "PDF/tds-promix-finish-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:25.626Z"
+    },
+    {
+      "name": "TDS_Rifix_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "211.17 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rifix-2023.pdf",
+      "local_file": "PDF/tds-rifix-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:26.082Z"
+    },
+    {
+      "name": "Rigidur-Natureline_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "111.80 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigidur-natureline-hu.pdf",
+      "local_file": "PDF/rigidur-natureline-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:26.513Z"
+    },
+    {
+      "name": "Rigitone Mix műszaki adatlap-HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.01 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigitone-mix-mqszaki-adatlap-hu.pdf",
+      "local_file": "PDF/rigitone-mix-mqszaki-adatlap-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:27.078Z"
+    },
+    {
+      "name": "TDS_Rikombi Kontakt_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "281.03 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rikombi-kontakt-2023.pdf",
+      "local_file": "PDF/tds-rikombi-kontakt-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:27.621Z"
+    },
+    {
+      "name": "TDS_Rimano 0-3_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "238.07 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rimano-0-3-2023.pdf",
+      "local_file": "PDF/tds-rimano-0-3-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:28.055Z"
+    },
+    {
+      "name": "TDS_Rimano 3-6_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "236.56 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rimano-3-6-2023.pdf",
+      "local_file": "PDF/tds-rimano-3-6-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:28.512Z"
+    },
+    {
+      "name": "TDS_Rimat 150G_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "215.16 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-rimat-150g-2023.pdf",
+      "local_file": "PDF/tds-rimat-150g-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:29.021Z"
+    },
+    {
+      "name": "StukaturgipszM_TDS_HU_03",
+      "doc_type": "muszaki-adatlap",
+      "size": "191.98 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/stukaturgipszm-tds-hu-03.pdf",
+      "local_file": "PDF/stukaturgipszm-tds-hu-03.pdf",
+      "downloaded_at": "2026-12-01T14:51:29.556Z"
+    },
+    {
+      "name": "TDS - Stukatúrgipsz T - Műszaki adatlap",
+      "doc_type": "muszaki-adatlap",
+      "size": "212.29 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-stukatrgipsz-t-2023.pdf",
+      "local_file": "PDF/tds-stukatrgipsz-t-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:30.060Z"
+    },
+    {
+      "name": "VarioH_TDS_02_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "194.85 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/varioh-tds-02-hu.pdf",
+      "local_file": "PDF/varioh-tds-02-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:30.719Z"
+    },
+    {
+      "name": "TDS_Vario hézagolóanyag_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "211.17 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-vario-hzagolanyag-2023.pdf",
+      "local_file": "PDF/tds-vario-hzagolanyag-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:31.207Z"
+    },
+    {
+      "name": "TDS_Élvédősín_2023_0",
+      "doc_type": "muszaki-adatlap",
+      "size": "174.26 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-lvdqsn-2023-0.pdf",
+      "local_file": "PDF/tds-lvdqsn-2023-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:31.819Z"
+    },
+    {
+      "name": "TDS_PVC befogó profil_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "145.26 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-pvc-befog-profil-2023.pdf",
+      "local_file": "PDF/tds-pvc-befog-profil-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:32.442Z"
+    },
+    {
+      "name": "Üvegszövet_TSD_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "253.19 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/vegszvet-tsd-hu.pdf",
+      "local_file": "PDF/vegszvet-tsd-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:32.958Z"
+    },
+    {
+      "name": "TDS_Delko_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "229.87 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tds-delko-2023.pdf",
+      "local_file": "PDF/tds-delko-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:33.509Z"
+    },
+    {
+      "name": "Papir_hezagerosito_TSD_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "548.33 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/papir-hezagerosito-tsd-hu.pdf",
+      "local_file": "PDF/papir-hezagerosito-tsd-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:34.027Z"
+    },
+    {
+      "name": "Rigidur_szarazkiegyenlíto_TDS_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "137.54 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigidur-szarazkiegyenlto-tds-hu.pdf",
+      "local_file": "PDF/rigidur-szarazkiegyenlto-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:34.497Z"
+    },
+    {
+      "name": "Szigetelo-szivacscsik_HU_002",
+      "doc_type": "muszaki-adatlap",
+      "size": "219.40 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/szigetelo-szivacscsik-hu-002.pdf",
+      "local_file": "PDF/szigetelo-szivacscsik-hu-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:34.911Z"
+    },
+    {
+      "name": "Casoprano-Casobianca_TDS_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "267.83 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/casoprano-casobianca-tds-2023.pdf",
+      "local_file": "PDF/casoprano-casobianca-tds-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:35.414Z"
+    },
+    {
+      "name": "Casoprano-Casoroc_TDS_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "191.88 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/casoprano-casoroc-tds-2023.pdf",
+      "local_file": "PDF/casoprano-casoroc-tds-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:35.883Z"
+    },
+    {
+      "name": "Casoprano-Casostar_TDS_2023",
+      "doc_type": "muszaki-adatlap",
+      "size": "205.12 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/casoprano-casostar-tds-2023.pdf",
+      "local_file": "PDF/casoprano-casostar-tds-2023.pdf",
+      "downloaded_at": "2026-12-01T14:51:36.361Z"
+    },
+    {
+      "name": "gyprex_BIO_HU",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.62 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/gyprex-bio-hu.pdf",
+      "local_file": "PDF/gyprex-bio-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:37.182Z"
+    },
+    {
+      "name": "Termékadatlap_Gyptone_Point_80",
+      "doc_type": "muszaki-adatlap",
+      "size": "11.25 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/termkadatlap-gyptone-point-80.pdf",
+      "local_file": "PDF/termkadatlap-gyptone-point-80.pdf",
+      "downloaded_at": "2026-12-01T14:51:39.085Z"
+    },
+    {
+      "name": "Gyptone Xtensiv",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.94 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/gyptone-xtensiv.pdf",
+      "local_file": "PDF/gyptone-xtensiv.pdf",
+      "downloaded_at": "2026-12-01T14:51:39.686Z"
+    },
+    {
+      "name": "OWA_Harmony_smart",
+      "doc_type": "muszaki-adatlap",
+      "size": "223.52 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/owa-harmony-smart.pdf",
+      "local_file": "PDF/owa-harmony-smart.pdf",
+      "downloaded_at": "2026-12-01T14:51:40.221Z"
+    },
+    {
+      "name": "OWA_Finetta_smart",
+      "doc_type": "muszaki-adatlap",
+      "size": "237.72 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/owa-finetta-smart.pdf",
+      "local_file": "PDF/owa-finetta-smart.pdf",
+      "downloaded_at": "2026-12-01T14:51:40.727Z"
+    },
+    {
+      "name": "OWA_Sternbild_smart",
+      "doc_type": "muszaki-adatlap",
+      "size": "216.29 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/owa-sternbild-smart.pdf",
+      "local_file": "PDF/owa-sternbild-smart.pdf",
+      "downloaded_at": "2026-12-01T14:51:41.244Z"
+    },
+    {
+      "name": "Rigips kampós függesztőhuzal_HU_002",
+      "doc_type": "muszaki-adatlap",
+      "size": "156.13 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigips-kamps-fggesztqhuzal-hu-002.pdf",
+      "local_file": "PDF/rigips-kamps-fggesztqhuzal-hu-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:41.711Z"
+    },
+    {
+      "name": "Tartószerk-Quick-Lock-falprofil-24-19_002",
+      "doc_type": "muszaki-adatlap",
+      "size": "407.94 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tartszerk-quick-lock-falprofil-24-19-002.pdf",
+      "local_file": "PDF/tartszerk-quick-lock-falprofil-24-19-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:42.178Z"
+    },
+    {
+      "name": "Gyptone Plank folyosói rendszer",
+      "doc_type": "muszaki-adatlap",
+      "size": "469.70 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/gyptone-plank-folyosi-rendszer.pdf",
+      "local_file": "PDF/gyptone-plank-folyosi-rendszer.pdf",
+      "downloaded_at": "2026-12-01T14:51:42.628Z"
+    },
+    {
+      "name": "Tartószerk-Quick-Lock-15-38",
+      "doc_type": "muszaki-adatlap",
+      "size": "222.94 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tartszerk-quick-lock-15-38.pdf",
+      "local_file": "PDF/tartszerk-quick-lock-15-38.pdf",
+      "downloaded_at": "2026-12-01T14:51:43.104Z"
+    },
+    {
+      "name": "Tartószerk-Quick-Lock-lepcsos-falprofil",
+      "doc_type": "muszaki-adatlap",
+      "size": "371.51 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tartszerk-quick-lock-lepcsos-falprofil-25-15-8-002-0.pdf",
+      "local_file": "PDF/tartszerk-quick-lock-lepcsos-falprofil-25-15-8-002-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:43.673Z"
+    },
+    {
+      "name": "Tartószerk-Quick-Lock-24-38_002",
+      "doc_type": "muszaki-adatlap",
+      "size": "459.34 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/tartszerk-quick-lock-24-38-002.pdf",
+      "local_file": "PDF/tartszerk-quick-lock-24-38-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:44.144Z"
+    },
+    {
+      "name": "Műszaki adatlap – Rigips szemes függesztőhuzal",
+      "doc_type": "muszaki-adatlap",
+      "size": "170.60 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigips-szemes-fggesztqhuzal-hu-002.pdf",
+      "local_file": "PDF/rigips-szemes-fggesztqhuzal-hu-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:44.588Z"
+    },
+    {
+      "name": "MŰSZAKI ADATLAP-Rigips duplarugó",
+      "doc_type": "muszaki-adatlap",
+      "size": "398.03 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/rigips-duplarug-hu-002.pdf",
+      "local_file": "PDF/rigips-duplarug-hu-002.pdf",
+      "downloaded_at": "2026-12-01T14:51:45.056Z"
+    },
+    {
+      "name": "Datasheet-Gyptone-BIG-Quattro-40",
+      "doc_type": "muszaki-adatlap",
+      "size": "4.98 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/datasheet-gyptone-big-quattro-40.pdf",
+      "local_file": "PDF/datasheet-gyptone-big-quattro-40.pdf",
+      "downloaded_at": "2026-12-01T14:51:45.969Z"
+    },
+    {
+      "name": "Datasheet-Gyptone-BIG-Quattro-41-2",
+      "doc_type": "muszaki-adatlap",
+      "size": "4.26 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/datasheet-gyptone-big-quattro-41-2.pdf",
+      "local_file": "PDF/datasheet-gyptone-big-quattro-41-2.pdf",
+      "downloaded_at": "2026-12-01T14:51:46.667Z"
+    },
+    {
+      "name": "MŰSZAKI ADATLAP Quattro 44",
+      "doc_type": "muszaki-adatlap",
+      "size": "5.93 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/datasheet-gyptone-big-quattro-44.pdf",
+      "local_file": "PDF/datasheet-gyptone-big-quattro-44.pdf",
+      "downloaded_at": "2026-12-01T14:51:47.824Z"
+    },
+    {
+      "name": "MŰSZAKI ADATLAP BIG Quattro 71",
+      "doc_type": "muszaki-adatlap",
+      "size": "4.88 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/datasheet-gyptone-big-quattro-71-0.pdf",
+      "local_file": "PDF/datasheet-gyptone-big-quattro-71-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:48.947Z"
+    },
+    {
+      "name": "GYPTONE ACTIV'AIR BIG SIXTO 65 TDS",
+      "doc_type": "muszaki-adatlap",
+      "size": "1.14 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/muszaki-adatlap/gyptone-big-tds-hu.pdf",
+      "local_file": "PDF/gyptone-big-tds-hu.pdf",
+      "downloaded_at": "2026-12-01T14:51:49.420Z"
+    },
+    {
+      "name": "Használati útmutató - Kültéri javítóvakolat",
+      "doc_type": "hasznalati-utmutato",
+      "size": "331.84 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rigips-kltri-javtvakolat-2026.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rigips-kltri-javtvakolat-2026.pdf",
+      "downloaded_at": "2026-12-01T14:51:49.891Z"
+    },
+    {
+      "name": "Használati útmutató - Rigips Glasroc X hézagoló szalag 25 m x 60 mm",
+      "doc_type": "hasznalati-utmutato",
+      "size": "342.82 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rigips-glasroc-x-hzagol-szalag-25-m-x-60-mm-1.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rigips-glasroc-x-hzagol-szalag-25-m-x-60-mm-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:50.526Z"
+    },
+    {
+      "name": "Használati útmutató - Rigips Glasroc X záróprofil",
+      "doc_type": "hasznalati-utmutato",
+      "size": "328.85 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rigips-glasroc-x-zrprofil-2026-01-19.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rigips-glasroc-x-zrprofil-2026-01-19.pdf",
+      "downloaded_at": "2026-12-01T14:51:51.000Z"
+    },
+    {
+      "name": "Használati útmutató - Rigips Rigidur Nature Line szárazpadló ragasztó",
+      "doc_type": "hasznalati-utmutato",
+      "size": "421.77 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rigidur-nature-line-szrazpadl-ragaszt.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rigidur-nature-line-szrazpadl-ragaszt.pdf",
+      "downloaded_at": "2026-12-01T14:51:51.448Z"
+    },
+    {
+      "name": "Rigips rögzítőelemek - használati útmutató",
+      "doc_type": "hasznalati-utmutato",
+      "size": "682.89 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznalati-utmutato-rogzitoelemek-1.pdf",
+      "local_file": "PDF/hasznalati-utmutato-rogzitoelemek-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:52.004Z"
+    },
+    {
+      "name": "Használati útmutató - Rögzítőelemek",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.44 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rgztq-elemek-0.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rgztq-elemek-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:52.752Z"
+    },
+    {
+      "name": "Rigitone - szerelési útmutató",
+      "doc_type": "hasznalati-utmutato",
+      "size": "12.89 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/rigitone-szerelsi-tmutat.pdf",
+      "local_file": "PDF/rigitone-szerelsi-tmutat.pdf",
+      "downloaded_at": "2026-12-01T14:51:54.475Z"
+    },
+    {
+      "name": "Használati útmutató - Rigips Standard (RS)",
+      "doc_type": "hasznalati-utmutato",
+      "size": "613.07 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rs-gipszkarton.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rs-gipszkarton.pdf",
+      "downloaded_at": "2026-12-01T14:51:54.993Z"
+    },
+    {
+      "name": "OWA_használati_útmutató DS_9801_hu",
+      "doc_type": "hasznalati-utmutato",
+      "size": "407.41 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/owa-hasznlati-tmutat-ds-9801-hu-0.pdf",
+      "local_file": "PDF/owa-hasznlati-tmutat-ds-9801-hu-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:55.443Z"
+    },
+    {
+      "name": "Használati útmutató - Rögzítőelemek",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.44 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rgztq-elemek.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rgztq-elemek.pdf",
+      "downloaded_at": "2026-12-01T14:51:56.079Z"
+    },
+    {
+      "name": "Használati útmutató - Gyptone E - Quick Lock",
+      "doc_type": "hasznalati-utmutato",
+      "size": "1.52 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznalati-utmutato-gyptone-e-quick-lock.pdf",
+      "local_file": "PDF/hasznalati-utmutato-gyptone-e-quick-lock.pdf",
+      "downloaded_at": "2026-12-01T14:51:56.667Z"
+    },
+    {
+      "name": "Használati útmutató - Gyptone A - Quick Lock",
+      "doc_type": "hasznalati-utmutato",
+      "size": "1.50 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznalati-utmutato-gyptone-a-quick-lock.pdf",
+      "local_file": "PDF/hasznalati-utmutato-gyptone-a-quick-lock.pdf",
+      "downloaded_at": "2026-12-01T14:51:57.298Z"
+    },
+    {
+      "name": "Gyptone D2 használati útmutató_web",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.13 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/gyptone-d2-hasznlati-tmutat-web-0.pdf",
+      "local_file": "PDF/gyptone-d2-hasznlati-tmutat-web-0.pdf",
+      "downloaded_at": "2026-12-01T14:51:57.960Z"
+    },
+    {
+      "name": "Használati útmutató-Gyptone-Xtensiv_web_0",
+      "doc_type": "hasznalati-utmutato",
+      "size": "1.86 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-gyptone-xtensiv-web-0-1.pdf",
+      "local_file": "PDF/hasznlati-tmutat-gyptone-xtensiv-web-0-1.pdf",
+      "downloaded_at": "2026-12-01T14:51:58.510Z"
+    },
+    {
+      "name": "Használati útmutatók - Rigips Clima Top",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.16 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutatk-rigips-clima-top.pdf",
+      "local_file": "PDF/hasznlati-tmutatk-rigips-clima-top.pdf",
+      "downloaded_at": "2026-12-01T14:51:59.146Z"
+    },
+    {
+      "name": "Használati útmutató - Rigips Blue Acoustic",
+      "doc_type": "hasznalati-utmutato",
+      "size": "396.71 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rigips-blue-acoustic.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rigips-blue-acoustic.pdf",
+      "downloaded_at": "2026-12-01T14:51:59.643Z"
+    },
+    {
+      "name": "Használati útmutató - Rigips Blue Acoustic 2.0",
+      "doc_type": "hasznalati-utmutato",
+      "size": "475.31 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rigips-blue-acoustic-2.0.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rigips-blue-acoustic-2.0.pdf",
+      "downloaded_at": "2026-12-01T14:52:00.198Z"
+    },
+    {
+      "name": "Használati útmutatók - Normál gipszkartonok",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.07 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutatk-norml-gipszkartonok.pdf",
+      "local_file": "PDF/hasznlati-tmutatk-norml-gipszkartonok.pdf",
+      "downloaded_at": "2026-12-01T14:52:00.796Z"
+    },
+    {
+      "name": "Használati útmutatók - Impregnált lapok",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.44 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutatk-impregnlt-lapok.pdf",
+      "local_file": "PDF/hasznlati-tmutatk-impregnlt-lapok.pdf",
+      "downloaded_at": "2026-12-01T14:52:01.545Z"
+    },
+    {
+      "name": "Használati útmutatók - Rigips tűzgátló gipszkartonok",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.17 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutatk-rigips-tqzgtl-gipszkartonok.pdf",
+      "local_file": "PDF/hasznlati-tmutatk-rigips-tqzgtl-gipszkartonok.pdf",
+      "downloaded_at": "2026-12-01T14:52:02.177Z"
+    },
+    {
+      "name": "Használati útmutatók - Rigips tűzgátló, impregnált gipszkartonok",
+      "doc_type": "hasznalati-utmutato",
+      "size": "454.73 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutatk-rigips-tqzgtl-impregnlt-gipszkartonok.pdf",
+      "local_file": "PDF/hasznlati-tmutatk-rigips-tqzgtl-impregnlt-gipszkartonok.pdf",
+      "downloaded_at": "2026-12-01T14:52:02.643Z"
+    },
+    {
+      "name": "Rigips(R) Energoboard használati útmutató 20230427",
+      "doc_type": "hasznalati-utmutato",
+      "size": "240.80 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/rigipsr-energoboard-hasznlati-tmutat-20230427.pdf",
+      "local_file": "PDF/rigipsr-energoboard-hasznlati-tmutat-20230427.pdf",
+      "downloaded_at": "2026-12-01T14:52:03.156Z"
+    },
+    {
+      "name": "Használati útmutató - Habito és Habito Hydro",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.28 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-habito-s-habito-hydro.pdf",
+      "local_file": "PDF/hasznlati-tmutat-habito-s-habito-hydro.pdf",
+      "downloaded_at": "2026-12-01T14:52:03.885Z"
+    },
+    {
+      "name": "Rigitone Mix használati útmutató-HU_0",
+      "doc_type": "hasznalati-utmutato",
+      "size": "4.97 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/rigitone-mix-hasznlati-tmutat-hu-0.pdf",
+      "local_file": "PDF/rigitone-mix-hasznlati-tmutat-hu-0.pdf",
+      "downloaded_at": "2026-12-01T14:52:05.116Z"
+    },
+    {
+      "name": "Rigitone Mix használati útmutató_22.07.04",
+      "doc_type": "hasznalati-utmutato",
+      "size": "1.56 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/rigitone-mix-hasznlati-tmutat-22.07.04-1.pdf",
+      "local_file": "PDF/rigitone-mix-hasznlati-tmutat-22.07.04-1.pdf",
+      "downloaded_at": "2026-12-01T14:52:05.710Z"
+    },
+    {
+      "name": "Használati útmutató - Rögzítőelemek",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.44 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-rgztq-elemek-1.pdf",
+      "local_file": "PDF/hasznlati-tmutat-rgztq-elemek-1.pdf",
+      "downloaded_at": "2026-12-01T14:52:06.393Z"
+    },
+    {
+      "name": "Rigitone Mix használati útmutató_22.07.04",
+      "doc_type": "hasznalati-utmutato",
+      "size": "1.56 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/rigitone-mix-hasznlati-tmutat-22.07.04.pdf",
+      "local_file": "PDF/rigitone-mix-hasznlati-tmutat-22.07.04.pdf",
+      "downloaded_at": "2026-12-01T14:52:06.915Z"
+    },
+    {
+      "name": "Használati útmutatók - Profilok",
+      "doc_type": "hasznalati-utmutato",
+      "size": "5.66 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutatk-profilok.pdf",
+      "local_file": "PDF/hasznlati-tmutatk-profilok.pdf",
+      "downloaded_at": "2026-12-01T14:52:08.249Z"
+    },
+    {
+      "name": "Rigitone Mix használati útmutató-HU_0",
+      "doc_type": "hasznalati-utmutato",
+      "size": "4.64 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/rigitonemix-hasznalati-utmutato-.pdf",
+      "local_file": "PDF/rigitonemix-hasznalati-utmutato-.pdf",
+      "downloaded_at": "2026-12-01T14:52:08.999Z"
+    },
+    {
+      "name": "Rigitone szerelési útmutató",
+      "doc_type": "hasznalati-utmutato",
+      "size": "12.89 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/download-5.pdf",
+      "local_file": "PDF/download-5.pdf",
+      "downloaded_at": "2026-12-01T14:52:10.478Z"
+    },
+    {
+      "name": "Használati útmutató - Casoprano álmennyezeti lapok",
+      "doc_type": "hasznalati-utmutato",
+      "size": "211.54 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-casoprano-lmennyezeti-lapok-.pdf",
+      "local_file": "PDF/hasznlati-tmutat-casoprano-lmennyezeti-lapok-.pdf",
+      "downloaded_at": "2026-12-01T14:52:10.952Z"
+    },
+    {
+      "name": "Gyptone D2 magyar nyelvű szerelési útmutató_0",
+      "doc_type": "hasznalati-utmutato",
+      "size": "7.23 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/gyptone-d2-magyar-nyelvq-szerelsi-tmutat-0.pdf",
+      "local_file": "PDF/gyptone-d2-magyar-nyelvq-szerelsi-tmutat-0.pdf",
+      "downloaded_at": "2026-12-01T14:52:12.335Z"
+    },
+    {
+      "name": "Gyptone D2_telepítési_útmutató_EN",
+      "doc_type": "hasznalati-utmutato",
+      "size": "1.83 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/gyptone-d2-teleptsi-tmutat-en.pdf",
+      "local_file": "PDF/gyptone-d2-teleptsi-tmutat-en.pdf",
+      "downloaded_at": "2026-12-01T14:52:13.162Z"
+    },
+    {
+      "name": "Gyptone D2 használati útmutató_web",
+      "doc_type": "hasznalati-utmutato",
+      "size": "2.13 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/gyptone-d2-hasznlati-tmutat-web.pdf",
+      "local_file": "PDF/gyptone-d2-hasznlati-tmutat-web.pdf",
+      "downloaded_at": "2026-12-01T14:52:13.838Z"
+    },
+    {
+      "name": "Használati útmutató-Gyptone-Xtensiv_web_0",
+      "doc_type": "hasznalati-utmutato",
+      "size": "1.86 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-gyptone-xtensiv-web-0.pdf",
+      "local_file": "PDF/hasznlati-tmutat-gyptone-xtensiv-web-0.pdf",
+      "downloaded_at": "2026-12-01T14:52:14.400Z"
+    },
+    {
+      "name": "OWA_használati_útmutató DS_9801_hu",
+      "doc_type": "hasznalati-utmutato",
+      "size": "407.41 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/owa-hasznlati-tmutat-ds-9801-hu.pdf",
+      "local_file": "PDF/owa-hasznlati-tmutat-ds-9801-hu.pdf",
+      "downloaded_at": "2026-12-01T14:52:15.048Z"
+    },
+    {
+      "name": "Használatii útmutató-Gyptone-Plank-T24",
+      "doc_type": "hasznalati-utmutato",
+      "size": "1.68 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlatii-tmutat-gyptone-plank-t24.pdf",
+      "local_file": "PDF/hasznlatii-tmutat-gyptone-plank-t24.pdf",
+      "downloaded_at": "2026-12-01T14:52:15.551Z"
+    },
+    {
+      "name": "Használati útmutató - Tartozékok 2023",
+      "doc_type": "hasznalati-utmutato",
+      "size": "6.41 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/hasznalati-utmutato/hasznlati-tmutat-tartozkok-2023.pdf",
+      "local_file": "PDF/hasznlati-tmutat-tartozkok-2023.pdf",
+      "downloaded_at": "2026-12-01T14:52:16.560Z"
+    },
+    {
+      "name": "MABISZ_24_érvényes.pdf",
+      "doc_type": "rendszerminosites",
+      "size": "892.90 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/mabisz-2025.pdf",
+      "local_file": "PDF/mabisz-2025.pdf",
+      "downloaded_at": "2026-12-01T14:52:17.097Z"
+    },
+    {
+      "name": "ETA- Rigips válaszfal szerkezetek (2026)",
+      "doc_type": "rendszerminosites",
+      "size": "7.83 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/nf033450-2025-eta-huf.pdf",
+      "local_file": "PDF/nf033450-2025-eta-huf.pdf",
+      "downloaded_at": "2026-12-01T14:52:18.172Z"
+    },
+    {
+      "name": "Rigips önmagában tűzvédő álmennyezetek és vízszintes membránok, valamint tűzvédő álmennyezettel és vízszintes tűzvédő membránnal védett födémszerkezetek",
+      "doc_type": "rendszerminosites",
+      "size": "13.28 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/tmi-1-2018-minta-0.pdf",
+      "local_file": "PDF/tmi-1-2018-minta-0.pdf",
+      "downloaded_at": "2026-12-01T14:52:20.095Z"
+    },
+    {
+      "name": "MABISZ ajánlás - Rigips válaszfalak mechanikai védelemmel",
+      "doc_type": "rendszerminosites",
+      "size": "4.01 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/mabisz-2019.pdf",
+      "local_file": "PDF/mabisz-2019.pdf",
+      "downloaded_at": "2026-12-01T14:52:20.880Z"
+    },
+    {
+      "name": "MABISZ ajánlás - Rigips Habito + RB válaszfalak mechanikai védelemmel",
+      "doc_type": "rendszerminosites",
+      "size": "1.86 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/mabisz-2022.pdf",
+      "local_file": "PDF/mabisz-2022.pdf",
+      "downloaded_at": "2026-12-01T14:52:21.677Z"
+    },
+    {
+      "name": "Glasroc F tűzvédő burkolati rendszerrel védett teherhordó acélgerendák és acélpillérek, valamint a Glasroc F tűzvédő burkolatú álmennyezettel védett acél trapézlemezes födém",
+      "doc_type": "rendszerminosites",
+      "size": "7.34 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/tmi-24-2025-glasroc-f-borts-minta.pdf",
+      "local_file": "PDF/tmi-24-2025-glasroc-f-borts-minta.pdf",
+      "downloaded_at": "2026-12-01T14:52:22.927Z"
+    },
+    {
+      "name": "Gipszkarton és gipszrost lapok felhasználásával kialakított Rigips szerelt válaszfalak, falburkolatok és előtétfalak (NMÉ)",
+      "doc_type": "rendszerminosites",
+      "size": "10.59 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/a-115-2017-0.pdf",
+      "local_file": "PDF/a-115-2017-0.pdf",
+      "downloaded_at": "2026-12-01T14:52:24.796Z"
+    },
+    {
+      "name": "Gipszkarton lapok felhasználásával kialakított Rigips tetőtérbeépítés szerelt térelhatároló szerkezetek (NMÉ)",
+      "doc_type": "rendszerminosites",
+      "size": "3.21 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/a-96-2017-nm-tetqtr-minta-0.pdf",
+      "local_file": "PDF/a-96-2017-nm-tetqtr-minta-0.pdf",
+      "downloaded_at": "2026-12-01T14:52:25.791Z"
+    },
+    {
+      "name": "A-115-2017 - NMÉ Rigips válaszfalak, falburkolatok illetve előtétfalak",
+      "doc_type": "rendszerminosites",
+      "size": "18.16 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/a-115-2017-2023-nm-minta-1.pdf",
+      "local_file": "PDF/a-115-2017-2023-nm-minta-1.pdf",
+      "downloaded_at": "2026-12-01T14:52:27.728Z"
+    },
+    {
+      "name": "A-96-2017 - NMÉ Tetőtér",
+      "doc_type": "rendszerminosites",
+      "size": "3.21 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/a-96-2017-nm-tetqtr-minta.pdf",
+      "local_file": "PDF/a-96-2017-nm-tetqtr-minta.pdf",
+      "downloaded_at": "2026-12-01T14:52:28.537Z"
+    },
+    {
+      "name": "Energoboard NMÉ",
+      "doc_type": "rendszerminosites",
+      "size": "18.07 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/a-115-2017-2023-nm.pdf",
+      "local_file": "PDF/a-115-2017-2023-nm.pdf",
+      "downloaded_at": "2026-12-01T14:52:31.147Z"
+    },
+    {
+      "name": "rendszerminosites_igenylolap2023 pdf",
+      "doc_type": "rendszerminosites",
+      "size": "126.34 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/rendszerminosites-igenylolap2023-0.pdf",
+      "local_file": "PDF/rendszerminosites-igenylolap2023-0.pdf",
+      "downloaded_at": "2026-12-01T14:52:31.595Z"
+    },
+    {
+      "name": "Rigitone_falburkolat",
+      "doc_type": "rendszerminosites",
+      "size": "601.23 KB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/rigitone-falburkolat.pdf",
+      "local_file": "PDF/rigitone-falburkolat.pdf",
+      "downloaded_at": "2026-12-01T14:52:32.098Z"
+    },
+    {
+      "name": "RIGIPS ALAPOZÓK",
+      "doc_type": "rendszerminosites",
+      "size": "2.17 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/download-4.pdf",
+      "local_file": "PDF/download-4.pdf",
+      "downloaded_at": "2026-12-01T14:52:32.840Z"
+    },
+    {
+      "name": "Gyptone D2 rejtett bordás rendszer_2",
+      "doc_type": "rendszerminosites",
+      "size": "1.16 MB",
+      "source_url": "https://www.rigips.hu/dokumentumok/rendszerminosites/gyptone-d2-rejtett-bords-rendszer-2.pdf",
+      "local_file": "PDF/rendszerminosites_gyptone-d2-rejtett-bords-rendszer-2.pdf",
+      "downloaded_at": "2026-12-01T14:52:33.430Z"
+    }
+  ],
+  "category_progress": {
+    "muszaki-adatlap": {
+      "completed": true,
+      "last_page": null
+    },
+    "hasznalati-utmutato": {
+      "completed": true,
+      "last_page": null
+    },
+    "rendszerminosites": {
+      "completed": true,
+      "last_page": null
+    }
+  }
+}
