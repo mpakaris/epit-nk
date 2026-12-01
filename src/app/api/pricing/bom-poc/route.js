@@ -68,40 +68,81 @@ export async function POST(request) {
       return Response.json({ error: 'Failed to parse GPT response', raw: rawContent }, { status: 500 });
     }
 
-    // Step 2: For each item, search the pricing DB (full-text)
-    const enrichedItems = await Promise.all(items.map(async (item) => {
+    // Step 2: Embed all BOM line items in one OpenAI batch call
+    const inputs = items.map(i =>
+      `${i.material} ${i.unit ?? ''}`.trim()
+    );
+
+    let embeddings = null;
+    try {
+      const embedRes = await fetch('https://api.openai.com/v1/embeddings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+        body: JSON.stringify({ model: 'text-embedding-3-small', input: inputs, dimensions: 512 }),
+      });
+      if (embedRes.ok) {
+        const embedJson = await embedRes.json();
+        embeddings = embedJson.data.map(d => d.embedding);
+      }
+    } catch { /* fall through to text search */ }
+
+    // Step 3: For each item, vector search → text search fallback
+    const enrichedItems = await Promise.all(items.map(async (item, idx) => {
       try {
-        const { data: matches } = await admin
-          .from('pricing_products')
-          .select(`
-            id, name, price_brutto, price_netto, price_unit,
-            in_stock, image_url, product_url,
-            pricing_sources!inner(slug, name)
-          `)
-          .textSearch('name_search', item.material.split(' ').slice(0, 3).join(' | '), {
-            type: 'websearch',
-            config: 'simple',
-          })
-          .eq('in_stock', true)
-          .order('price_brutto', { ascending: true })
-          .limit(3);
+        let matches = null;
 
-        const matchList = (matches || []).map(m => ({
-          product_id: m.id,
-          name: m.name,
-          source_name: m.pricing_sources?.name || m.pricing_sources?.slug,
-          price_brutto: m.price_brutto,
-          price_netto: m.price_netto,
-          price_unit: m.price_unit,
-          in_stock: m.in_stock,
-          image_url: m.image_url,
-          product_url: m.product_url,
-        }));
+        // Vector search (semantic — works regardless of exact wording)
+        if (embeddings?.[idx]) {
+          const { data: vecMatches } = await admin.rpc('pricing_vector_search', {
+            query_embedding: embeddings[idx],
+            match_threshold: 0.4,
+            match_count: 3,
+            filter_in_stock: true,
+          });
+          if (vecMatches?.length) {
+            matches = vecMatches.map(m => ({
+              product_id: m.id,
+              name: m.name,
+              source_name: null, // not returned by the RPC — enrich below
+              price_brutto: m.price_brutto,
+              price_netto: m.price_netto,
+              price_unit: m.price_unit,
+              in_stock: m.in_stock,
+              image_url: m.image_url,
+              product_url: m.product_url,
+              similarity: m.similarity,
+            }));
+          }
+        }
 
-        // Estimate line total using cheapest match
+        // Text search fallback (for products not yet embedded)
+        if (!matches?.length) {
+          const ftsQuery = item.material.split(' ').slice(0, 3).join(' OR ');
+          const { data: ftsMatches } = await admin
+            .from('pricing_products')
+            .select('id, name, price_brutto, price_netto, price_unit, in_stock, image_url, product_url, pricing_sources!inner(slug, name)')
+            .textSearch('name_search', ftsQuery, { type: 'websearch', config: 'simple' })
+            .eq('in_stock', true)
+            .order('price_brutto', { ascending: true })
+            .limit(3);
+          if (ftsMatches?.length) {
+            matches = ftsMatches.map(m => ({
+              product_id: m.id,
+              name: m.name,
+              source_name: m.pricing_sources?.name || m.pricing_sources?.slug,
+              price_brutto: m.price_brutto,
+              price_netto: m.price_netto,
+              price_unit: m.price_unit,
+              in_stock: m.in_stock,
+              image_url: m.image_url,
+              product_url: m.product_url,
+            }));
+          }
+        }
+
+        const matchList = matches || [];
         const cheapest = matchList[0];
         const lineTotal = cheapest ? cheapest.price_brutto * item.qty : null;
-
         return { ...item, matches: matchList, line_total: lineTotal };
       } catch {
         return { ...item, matches: [], line_total: null };

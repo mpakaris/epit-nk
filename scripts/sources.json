@@ -1,0 +1,39 @@
+{
+  "knauf": {
+    "name": "Knauf HU",
+    "base_url": "https://knauf.com/hu-HU/tools/download-center",
+    "language": "hu",
+    "cf_protected": true,
+    "parse_strategy": "knauf-table",
+    "doc_types": [
+      {
+        "slug": "product-data-sheet",
+        "label": "Termék adatlap",
+        "url_param": "documentTypes%5B0%5D=product-data-sheet&language%5B0%5D=hu",
+        "estimated_total": 210
+      },
+      {
+        "slug": "catalogue",
+        "label": "Katalógus / Építési rendszer adatlap",
+        "url_param": "documentTypes%5B0%5D=catalogue&language%5B0%5D=hu",
+        "estimated_total": 48
+      }
+    ]
+  },
+  "baumit": {
+    "name": "Baumit HU",
+    "base_url": null,
+    "language": "hu",
+    "cf_protected": null,
+    "parse_strategy": "generic-links",
+    "doc_types": []
+  },
+  "mapei": {
+    "name": "Mapei HU",
+    "base_url": null,
+    "language": "hu",
+    "cf_protected": null,
+    "parse_strategy": "generic-links",
+    "doc_types": []
+  }
+}
