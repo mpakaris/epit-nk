@@ -42,7 +42,7 @@ for (const [n, v] of [['SUPABASE_URL', SUPABASE_URL], ['SUPABASE_KEY', SUPABASE_
 
 const supabase   = createClient(SUPABASE_URL, SUPABASE_KEY);
 const KB_ROOT    = resolve(__dir, '../knowledgebasis');
-const KB_FOLDERS = { knauf: '1_Knauf', mapei: '2_Mapei', baumit: '3_Baumit' };
+const KB_FOLDERS = { knauf: '1_Knauf', mapei: '2_Mapei', 'mapei-solutions': '2_Mapei/solutions', rigips: '3_Rigips', baumit: '4_Baumit', weber: '4_Weber', teka: '5_TEKA', gep: '6_Gep', festes: '7_Festes', vakolat: '8_Vakolat', parketta: '9_Parketta' };
 
 const CHUNK_SIZE    = 6000;  // chars (~1500 tokens)
 const CHUNK_OVERLAP = 400;   // chars overlap between chunks

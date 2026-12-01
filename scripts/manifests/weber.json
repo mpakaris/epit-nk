@@ -1,0 +1,1346 @@
+{
+  "source": "weber",
+  "discovered_at": "2026-12-01T16:05:02.294Z",
+  "documents": [
+    {
+      "name": "TDS_DE26327x_weberXerm_848",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_DE26327x_weberXerm_848.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_DE26327x_weberXerm_848.pdf",
+      "downloaded_at": "2026-12-01T16:09:12.152Z"
+    },
+    {
+      "name": "TDS_CZ02_05_20_webercolor_comfort",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_CZ02_05_20_webercolor_comfort.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_CZ02_05_20_webercolor_comfort.pdf",
+      "downloaded_at": "2026-12-01T16:09:12.790Z"
+    },
+    {
+      "name": "TDS_DE224799_weberTec_824",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_DE224799_weberTec_824.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_DE224799_weberTec_824.pdf",
+      "downloaded_at": "2026-12-01T16:09:13.456Z"
+    },
+    {
+      "name": "TDS__H707_weberprim_balance",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS__H707_weberprim_balance.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS__H707_weberprim_balance.pdf",
+      "downloaded_at": "2026-12-01T16:09:14.093Z"
+    },
+    {
+      "name": "TDS_DE101106_weberTec_829",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_DE101106_weberTec_829.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_DE101106_weberTec_829.pdf",
+      "downloaded_at": "2026-12-01T16:09:14.709Z"
+    },
+    {
+      "name": "TDS_302F-G_weberter_pearl",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_302F-G_weberter_pearl.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_302F-G_weberter_pearl.pdf",
+      "downloaded_at": "2026-12-01T16:09:15.392Z"
+    },
+    {
+      "name": "TDS_P763_webermix_m2_5",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_P763_webermix_m2_5.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_P763_webermix_m2_5.pdf",
+      "downloaded_at": "2026-12-01T16:09:16.011Z"
+    },
+    {
+      "name": "TDS_KBDUO_weberrep_KB_duo",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_KBDUO_weberrep_KB_duo.pdf?cb=0c45b886",
+      "local_file": "PDF/TDS_KBDUO_weberrep_KB_duo.pdf",
+      "downloaded_at": "2026-12-01T16:09:16.658Z"
+    },
+    {
+      "name": "TDS_G660_weberniv_primer",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_G660_weberniv_primer.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_G660_weberniv_primer.pdf",
+      "downloaded_at": "2026-12-01T16:09:17.314Z"
+    },
+    {
+      "name": "TDS_M636_weberniv_rapid",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_M636_weberniv_rapid.pdf?cb=82437529",
+      "local_file": "PDF/TDS_M636_weberniv_rapid.pdf",
+      "downloaded_at": "2026-12-01T16:09:18.048Z"
+    },
+    {
+      "name": "TDS_G650_webercol_primer",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_G650_webercol_primer.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_G650_webercol_primer.pdf",
+      "downloaded_at": "2026-12-01T16:09:18.620Z"
+    },
+    {
+      "name": "TDS_F611__webercol_standard",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F611__webercol_standard.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_F611__webercol_standard.pdf",
+      "downloaded_at": "2026-12-01T16:09:19.233Z"
+    },
+    {
+      "name": "TDS_F601_webercol_profi",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F601_webercol_profi.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_F601_webercol_profi.pdf",
+      "downloaded_at": "2026-12-01T16:09:19.847Z"
+    },
+    {
+      "name": "TDS_F620_webercol_gres",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F620_webercol_gres.pdf?cb=2fa159a7",
+      "local_file": "PDF/TDS_F620_webercol_gres.pdf",
+      "downloaded_at": "2026-12-01T16:09:20.473Z"
+    },
+    {
+      "name": "TDS_F625_webercol_plus_5",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F625_webercol_plus_5.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_F625_webercol_plus_5.pdf",
+      "downloaded_at": "2026-12-01T16:09:21.086Z"
+    },
+    {
+      "name": "TDS_F612_webercol_rapid",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F612_webercol_rapid.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_F612_webercol_rapid.pdf",
+      "downloaded_at": "2026-12-01T16:09:21.753Z"
+    },
+    {
+      "name": "TDS_F677_webercol_promax",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F677_webercol_promax.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_F677_webercol_promax.pdf",
+      "downloaded_at": "2026-12-01T16:09:22.391Z"
+    },
+    {
+      "name": "TDS_F614RO_webercol_marmo_plus",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F614RO_webercol_marmo_plus.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_F614RO_webercol_marmo_plus.pdf",
+      "downloaded_at": "2026-12-01T16:09:22.980Z"
+    },
+    {
+      "name": "TDS_F764_webercol_promax_S1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F764_webercol_promax_S1.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_F764_webercol_promax_S1.pdf",
+      "downloaded_at": "2026-12-01T16:09:23.638Z"
+    },
+    {
+      "name": "TDS_webertherm-elvedok",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-07/TDS_webertherm-elvedok.pdf?cb=a86ce747",
+      "local_file": "PDF/TDS_webertherm-elvedok.pdf",
+      "downloaded_at": "2026-12-01T16:09:24.156Z"
+    },
+    {
+      "name": "TDS_webertherm-egyeb-kiegeszitok",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-07/TDS_webertherm-egyeb-kiegeszitok.pdf?cb=a1b3e06b",
+      "local_file": "PDF/TDS_webertherm-egyeb-kiegeszitok.pdf",
+      "downloaded_at": "2026-12-01T16:09:24.681Z"
+    },
+    {
+      "name": "TDS_webertherm-profilok",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-07/TDS_webertherm-profilok.pdf?cb=745d3972",
+      "local_file": "PDF/TDS_webertherm-profilok.pdf",
+      "downloaded_at": "2026-12-01T16:09:25.202Z"
+    },
+    {
+      "name": "TDS_webertherm-rogzitoelemek",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-07/TDS_webertherm-rogzitoelemek.pdf?cb=da93a969",
+      "local_file": "PDF/TDS_webertherm-rogzitoelemek.pdf",
+      "downloaded_at": "2026-12-01T16:09:25.713Z"
+    },
+    {
+      "name": "TDS_P705_weberKPS_guz",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_P705_weberKPS_guz.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_P705_weberKPS_guz.pdf",
+      "downloaded_at": "2026-12-01T16:09:26.398Z"
+    },
+    {
+      "name": "TDS_141K_weberKPS_141K",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_141K_weberKPS_141K.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_141K_weberKPS_141K.pdf",
+      "downloaded_at": "2026-12-01T16:09:27.036Z"
+    },
+    {
+      "name": "TDS_151G_weberKPS_profi",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_151G_weberKPS_profi.pdf?cb=1f2630e3",
+      "local_file": "PDF/TDS_151G_weberKPS_profi.pdf",
+      "downloaded_at": "2026-12-01T16:09:27.682Z"
+    },
+    {
+      "name": "TDS_430P_webertherm_family",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_430P_webertherm_family.pdf?cb=55ed7668",
+      "local_file": "PDF/TDS_430P_webertherm_family.pdf",
+      "downloaded_at": "2026-12-01T16:09:28.233Z"
+    },
+    {
+      "name": "TDS_R990_weberpas_topDRY",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_R990_weberpas_topDRY.pdf?cb=55ed7668",
+      "local_file": "PDF/TDS_R990_weberpas_topDRY.pdf",
+      "downloaded_at": "2026-12-01T16:09:28.871Z"
+    },
+    {
+      "name": "TDS_F613_webercol_pro_comfort_s1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F613_webercol_pro_comfort_s1.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_F613_webercol_pro_comfort_s1.pdf",
+      "downloaded_at": "2026-12-01T16:09:29.486Z"
+    },
+    {
+      "name": "TDS_R980_weberpas_silicaSOL",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_R980_weberpas_silicaSOL.pdf?cb=55ed7668",
+      "local_file": "PDF/TDS_R980_weberpas_silicaSOL.pdf",
+      "downloaded_at": "2026-12-01T16:09:30.053Z"
+    },
+    {
+      "name": "TDS_P766_webermix_m5",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_P766_webermix_m5.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_P766_webermix_m5.pdf",
+      "downloaded_at": "2026-12-01T16:09:30.587Z"
+    },
+    {
+      "name": "TDS__SPR200_webersan_presto_200",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS__SPR200_webersan_presto_200.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS__SPR200_webersan_presto_200.pdf",
+      "downloaded_at": "2026-12-01T16:09:31.176Z"
+    },
+    {
+      "name": "TDS_F622D_webercol_plus_D",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_F622D_webercol_plus_D.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_F622D_webercol_plus_D.pdf",
+      "downloaded_at": "2026-12-01T16:09:31.868Z"
+    },
+    {
+      "name": "TDS_P765_webermix_therm",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_P765_webermix_therm.pdf?cb=55ed7668",
+      "local_file": "PDF/TDS_P765_webermix_therm.pdf",
+      "downloaded_at": "2026-12-01T16:09:32.435Z"
+    },
+    {
+      "name": "TDS_SIL_webercolor_SIL",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_SIL_webercolor_SIL.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_SIL_webercolor_SIL.pdf",
+      "downloaded_at": "2026-12-01T16:09:33.004Z"
+    },
+    {
+      "name": "TDS_S000_weberter_classic_S",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_S000_weberter_classic_S.pdf?cb=55ed7668",
+      "local_file": "PDF/TDS_S000_weberter_classic_S.pdf",
+      "downloaded_at": "2026-12-01T16:09:33.608Z"
+    },
+    {
+      "name": "TDS_R930__R430_weberpas_aquaSIL",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_R930__R430_weberpas_aquaSIL.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_R930__R430_weberpas_aquaSIL.pdf",
+      "downloaded_at": "2026-12-01T16:09:34.275Z"
+    },
+    {
+      "name": "TDS_900P_weberniv_estrich",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_900P_weberniv_estrich.pdf?cb=55ed7668",
+      "local_file": "PDF/TDS_900P_weberniv_estrich.pdf",
+      "downloaded_at": "2026-12-01T16:09:34.806Z"
+    },
+    {
+      "name": "TDS_R920__weberpas_silicon",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_R920__weberpas_silicon.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_R920__weberpas_silicon.pdf",
+      "downloaded_at": "2026-12-01T16:09:35.380Z"
+    },
+    {
+      "name": "TDS_R910_weberpas_silicate",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_R910_weberpas_silicate.pdf?cb=55ed7668",
+      "local_file": "PDF/TDS_R910_weberpas_silicate.pdf",
+      "downloaded_at": "2026-12-01T16:09:35.921Z"
+    },
+    {
+      "name": "TDS_R972_weberpas_15",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_R972_weberpas_15.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_R972_weberpas_15.pdf",
+      "downloaded_at": "2026-12-01T16:09:36.575Z"
+    },
+    {
+      "name": "TDS_201P_weberKPS_201",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_201P_weberKPS_201.pdf?cb=1f2630e3",
+      "local_file": "PDF/TDS_201P_weberKPS_201.pdf",
+      "downloaded_at": "2026-12-01T16:09:37.261Z"
+    },
+    {
+      "name": "TDS_101P_weberdur_gipsglatter",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_101P_weberdur_gipsglatter.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_101P_weberdur_gipsglatter.pdf",
+      "downloaded_at": "2026-12-01T16:09:38.193Z"
+    },
+    {
+      "name": "EnveoPutz_Premium_silicon_TDS_HU_250424",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2025-05/EnveoPutz_Premium_silicon_TDS_HU_250424.pdf?cb=184af2eb",
+      "local_file": "PDF/EnveoPutz_Premium_silicon_TDS_HU_250424.pdf",
+      "downloaded_at": "2026-12-01T16:09:38.931Z"
+    },
+    {
+      "name": "TDS_231P_weberKPS_231",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_231P_weberKPS_231.pdf?cb=1f2630e3",
+      "local_file": "PDF/TDS_231P_weberKPS_231.pdf",
+      "downloaded_at": "2026-12-01T16:09:39.463Z"
+    },
+    {
+      "name": "TDS_M742_weberKPS_glett",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_M742_weberKPS_glett.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_M742_weberKPS_glett.pdf",
+      "downloaded_at": "2026-12-01T16:09:40.021Z"
+    },
+    {
+      "name": "TDS_659G_webermur_659",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_659G_webermur_659.pdf?cb=1f2630e3",
+      "local_file": "PDF/TDS_659G_webermur_659.pdf",
+      "downloaded_at": "2026-12-01T16:09:40.642Z"
+    },
+    {
+      "name": "TDS_281P_weberKPS_light",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_281P_weberKPS_light.pdf?cb=1f2630e3",
+      "local_file": "PDF/TDS_281P_weberKPS_light.pdf",
+      "downloaded_at": "2026-12-01T16:09:41.243Z"
+    },
+    {
+      "name": "TDS_R605_weberKPS_605",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_R605_weberKPS_605.pdf?cb=1f2630e3",
+      "local_file": "PDF/TDS_R605_weberKPS_605.pdf",
+      "downloaded_at": "2026-12-01T16:09:41.888Z"
+    },
+    {
+      "name": "TDS_DE100230_weberfug_882",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_DE100230_weberfug_882.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_DE100230_weberfug_882.pdf",
+      "downloaded_at": "2026-12-01T16:09:42.895Z"
+    },
+    {
+      "name": "TDS_xG704_weberprim_mozaik",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_xG704_weberprim_mozaik.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_xG704_weberprim_mozaik.pdf",
+      "downloaded_at": "2026-12-01T16:09:43.544Z"
+    },
+    {
+      "name": "TDS_643_webermur_643",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_643_webermur_643.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_643_webermur_643.pdf",
+      "downloaded_at": "2026-12-01T16:09:44.179Z"
+    },
+    {
+      "name": "TDS__297P_weberren_trassic_FP",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS__297P_weberren_trassic_FP.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS__297P_weberren_trassic_FP.pdf",
+      "downloaded_at": "2026-12-01T16:09:44.794Z"
+    },
+    {
+      "name": "TDS_DE263263_weberPrim_807",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_DE263263_weberPrim_807.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_DE263263_weberPrim_807.pdf",
+      "downloaded_at": "2026-12-01T16:09:45.407Z"
+    },
+    {
+      "name": "TDS__H708_weberprim_contact",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS__H708_weberprim_contact.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS__H708_weberprim_contact.pdf",
+      "downloaded_at": "2026-12-01T16:09:45.975Z"
+    },
+    {
+      "name": "TDS_weberKPS_light",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_light.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberKPS_light.pdf",
+      "downloaded_at": "2026-12-01T16:09:46.497Z"
+    },
+    {
+      "name": "TDS_weberrep_752",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberrep_752.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberrep_752.pdf",
+      "downloaded_at": "2026-12-01T16:09:47.234Z"
+    },
+    {
+      "name": "TDS_weberrep_753",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberrep_753.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberrep_753.pdf",
+      "downloaded_at": "2026-12-01T16:09:48.105Z"
+    },
+    {
+      "name": "TDS_weberprim_clean",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberprim_clean.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberprim_clean.pdf",
+      "downloaded_at": "2026-12-01T16:09:48.785Z"
+    },
+    {
+      "name": "TDS_webersan_presto_302",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webersan_presto_302.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_webersan_presto_302.pdf",
+      "downloaded_at": "2026-12-01T16:09:49.489Z"
+    },
+    {
+      "name": "TDS_weberprim_antialga",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberprim_antialga.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_weberprim_antialga.pdf",
+      "downloaded_at": "2026-12-01T16:09:50.205Z"
+    },
+    {
+      "name": "TDS_webermix_hobby",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webermix_hobby.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_webermix_hobby.pdf",
+      "downloaded_at": "2026-12-01T16:09:50.753Z"
+    },
+    {
+      "name": "TDS_weberniv_rapid",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberniv_rapid.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_weberniv_rapid.pdf",
+      "downloaded_at": "2026-12-01T16:09:51.285Z"
+    },
+    {
+      "name": "TDS_webercol_profi",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_profi.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_webercol_profi.pdf",
+      "downloaded_at": "2026-12-01T16:09:51.812Z"
+    },
+    {
+      "name": "TDS_webercol_gres",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_gres.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_webercol_gres.pdf",
+      "downloaded_at": "2026-12-01T16:09:52.378Z"
+    },
+    {
+      "name": "TDS_webercol_plus_5",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_plus_5.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_webercol_plus_5.pdf",
+      "downloaded_at": "2026-12-01T16:09:52.902Z"
+    },
+    {
+      "name": "TDS_webercol_rapid",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_rapid.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_webercol_rapid.pdf",
+      "downloaded_at": "2026-12-01T16:09:53.512Z"
+    },
+    {
+      "name": "TDS_weber.tec_901",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.tec_901.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_weber.tec_901.pdf",
+      "downloaded_at": "2026-12-01T16:09:54.027Z"
+    },
+    {
+      "name": "TDS_weber.tec_922",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.tec_922.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weber.tec_922.pdf",
+      "downloaded_at": "2026-12-01T16:09:54.547Z"
+    },
+    {
+      "name": "TDS_weber.tec_827",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.tec_827.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weber.tec_827.pdf",
+      "downloaded_at": "2026-12-01T16:09:55.155Z"
+    },
+    {
+      "name": "TDS_weber.xerm_848",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.xerm_848.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weber.xerm_848.pdf",
+      "downloaded_at": "2026-12-01T16:09:55.837Z"
+    },
+    {
+      "name": "TDS_weberfug_882",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberfug_882.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weberfug_882.pdf",
+      "downloaded_at": "2026-12-01T16:09:56.439Z"
+    },
+    {
+      "name": "TDS_8601_weberKPS_terralit",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-04/TDS_8601_weberKPS_terralit.pdf?cb=1f2630e3",
+      "local_file": "PDF/TDS_8601_weberKPS_terralit.pdf",
+      "downloaded_at": "2026-12-01T16:09:57.014Z"
+    },
+    {
+      "name": "TDS_weber.floor_4716",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-05/TDS_weber.floor_4716.pdf?cb=0b484c6d",
+      "local_file": "PDF/TDS_weber.floor_4716.pdf",
+      "downloaded_at": "2026-12-01T16:09:57.614Z"
+    },
+    {
+      "name": "weber.tec_904_TDS",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-07/weber.tec_904_TDS.pdf?cb=dd63808f",
+      "local_file": "PDF/weber.tec_904_TDS.pdf",
+      "downloaded_at": "2026-12-01T16:09:58.152Z"
+    },
+    {
+      "name": "TDS_141K_weberKPS%20141_K",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-11/TDS_141K_weberKPS%20141_K.pdf?cb=08a75038",
+      "local_file": "PDF/TDS_141K_weberKPS 141_K.pdf",
+      "downloaded_at": "2026-12-01T16:09:58.769Z"
+    },
+    {
+      "name": "TDS_141K_weberKPS_141_K",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-11/TDS_141K_weberKPS_141_K.pdf?cb=4048bf04",
+      "local_file": "PDF/TDS_141K_weberKPS_141_K.pdf",
+      "downloaded_at": "2026-12-01T16:09:59.288Z"
+    },
+    {
+      "name": "TDS_webermix_M5",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webermix_M5.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_webermix_M5.pdf",
+      "downloaded_at": "2026-12-01T16:09:59.878Z"
+    },
+    {
+      "name": "weberpas_aquaSIL",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-11/weberpas_aquaSIL.pdf?cb=7c66ca98",
+      "local_file": "PDF/weberpas_aquaSIL.pdf",
+      "downloaded_at": "2026-12-01T16:10:00.511Z"
+    },
+    {
+      "name": "TDS_weberniv_estrich",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-10/TDS_weberniv_estrich.pdf?cb=346fd1e6",
+      "local_file": "PDF/TDS_weberniv_estrich.pdf",
+      "downloaded_at": "2026-12-01T16:10:01.240Z"
+    },
+    {
+      "name": "TDS_webertherm_701D",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertherm_701D.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_webertherm_701D.pdf",
+      "downloaded_at": "2026-12-01T16:10:01.892Z"
+    },
+    {
+      "name": "TDS_webertherm_terrafix",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertherm_terrafix.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_webertherm_terrafix.pdf",
+      "downloaded_at": "2026-12-01T16:10:02.521Z"
+    },
+    {
+      "name": "TDS_weberKPS_141K",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_141K.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberKPS_141K.pdf",
+      "downloaded_at": "2026-12-01T16:10:03.095Z"
+    },
+    {
+      "name": "TDS_weberKPS_201",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_201.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberKPS_201.pdf",
+      "downloaded_at": "2026-12-01T16:10:03.653Z"
+    },
+    {
+      "name": "TDS_weberdur_gipsgltter",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberdur_gipsgltter.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberdur_gipsgltter.pdf",
+      "downloaded_at": "2026-12-01T16:10:04.241Z"
+    },
+    {
+      "name": "weber.floor_4095",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-01/weber.floor_4095.pdf?cb=fca57568",
+      "local_file": "PDF/weber.floor_4095.pdf",
+      "downloaded_at": "2026-12-01T16:10:04.884Z"
+    },
+    {
+      "name": "weber.floor_4060",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-01/weber.floor_4060.pdf?cb=fca57568",
+      "local_file": "PDF/weber.floor_4060.pdf",
+      "downloaded_at": "2026-12-01T16:10:05.440Z"
+    },
+    {
+      "name": "TDS_webertherm_family",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertherm_family.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_webertherm_family.pdf",
+      "downloaded_at": "2026-12-01T16:10:06.021Z"
+    },
+    {
+      "name": "TDS_weberKPS_141G",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_141G.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_weberKPS_141G.pdf",
+      "downloaded_at": "2026-12-01T16:10:06.649Z"
+    },
+    {
+      "name": "TDS_G651_webercol_bondprimer",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_G651_webercol_bondprimer.pdf?cb=27ee75bf",
+      "local_file": "PDF/TDS_G651_webercol_bondprimer.pdf",
+      "downloaded_at": "2026-12-01T16:10:07.273Z"
+    },
+    {
+      "name": "TDS_webermur_643",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webermur_643.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_webermur_643.pdf",
+      "downloaded_at": "2026-12-01T16:10:07.957Z"
+    },
+    {
+      "name": "TDS_webermur_659",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webermur_659.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_webermur_659.pdf",
+      "downloaded_at": "2026-12-01T16:10:08.570Z"
+    },
+    {
+      "name": "TDS_weber.prim_807",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.prim_807.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weber.prim_807.pdf",
+      "downloaded_at": "2026-12-01T16:10:09.117Z"
+    },
+    {
+      "name": "TDS_weber.floor_4095",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.floor_4095.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weber.floor_4095.pdf",
+      "downloaded_at": "2026-12-01T16:10:09.680Z"
+    },
+    {
+      "name": "TDS_weber.floor_4060",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.floor_4060.pdf?cb=831c6a1f",
+      "local_file": "PDF/TDS_weber.floor_4060.pdf",
+      "downloaded_at": "2026-12-01T16:10:10.217Z"
+    },
+    {
+      "name": "TDS_weberpas_NEON",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_weberpas_NEON.pdf?cb=0cd70d7e",
+      "local_file": "PDF/TDS_weberpas_NEON.pdf",
+      "downloaded_at": "2026-12-01T16:10:10.944Z"
+    },
+    {
+      "name": "TDS_webercolor_NEON",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-07/TDS_webercolor_NEON.pdf?cb=472e80ee",
+      "local_file": "PDF/TDS_webercolor_NEON.pdf",
+      "downloaded_at": "2026-12-01T16:10:11.704Z"
+    },
+    {
+      "name": "TDS_weberton_NEON",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_weberton_NEON.pdf?cb=0cd70d7e",
+      "local_file": "PDF/TDS_weberton_NEON.pdf",
+      "downloaded_at": "2026-12-01T16:10:12.405Z"
+    },
+    {
+      "name": "TDS_weberKPS_classic_0",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2022-05/TDS_weberKPS_classic_0.pdf?cb=db2628b6",
+      "local_file": "PDF/TDS_weberKPS_classic_0.pdf",
+      "downloaded_at": "2026-12-01T16:10:13.164Z"
+    },
+    {
+      "name": "TDS_141G_weberKPS_141G",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2019-08/TDS_141G_weberKPS_141G.pdf?cb=5205ba90",
+      "local_file": "PDF/TDS_141G_weberKPS_141G.pdf",
+      "downloaded_at": "2026-12-01T16:10:13.718Z"
+    },
+    {
+      "name": "EnveoTherm_Premium_MW_TDS_HU_250424_0",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2025-05/EnveoTherm_Premium_MW_TDS_HU_250424_0.pdf?cb=b99d91c8",
+      "local_file": "PDF/EnveoTherm_Premium_MW_TDS_HU_250424_0.pdf",
+      "downloaded_at": "2026-12-01T16:10:14.360Z"
+    },
+    {
+      "name": "EnveoTherm_Excellent_MW_TDS_HU_250424_0",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2025-05/EnveoTherm_Excellent_MW_TDS_HU_250424_0.pdf?cb=b124a861",
+      "local_file": "PDF/EnveoTherm_Excellent_MW_TDS_HU_250424_0.pdf",
+      "downloaded_at": "2026-12-01T16:10:15.202Z"
+    },
+    {
+      "name": "EnveoTherm_Excellent_TDS_HU_250424_0",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2025-05/EnveoTherm_Excellent_TDS_HU_250424_0.pdf?cb=89b55f7b",
+      "local_file": "PDF/EnveoTherm_Excellent_TDS_HU_250424_0.pdf",
+      "downloaded_at": "2026-12-01T16:10:15.857Z"
+    },
+    {
+      "name": "EnveoTherm_Premium_TDS_HU_250424_0",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2025-05/EnveoTherm_Premium_TDS_HU_250424_0.pdf?cb=ffcec557",
+      "local_file": "PDF/EnveoTherm_Premium_TDS_HU_250424_0.pdf",
+      "downloaded_at": "2026-12-01T16:10:16.636Z"
+    },
+    {
+      "name": "TDS%20webercol%20FLEX%20S1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-09/TDS%20webercol%20FLEX%20S1.pdf?cb=1b43878b",
+      "local_file": "PDF/TDS webercol FLEX S1.pdf",
+      "downloaded_at": "2026-12-01T16:10:17.209Z"
+    },
+    {
+      "name": "TDS_weberpas_mozaik",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-07/TDS_weberpas_mozaik.pdf?cb=c2e0ecc2",
+      "local_file": "PDF/TDS_weberpas_mozaik.pdf",
+      "downloaded_at": "2026-12-01T16:10:17.761Z"
+    },
+    {
+      "name": "TDS_weberpas_topDRY",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberpas_topDRY.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_weberpas_topDRY.pdf",
+      "downloaded_at": "2026-12-01T16:10:18.509Z"
+    },
+    {
+      "name": "TDS_webercol_pro_comfort_S1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_pro_comfort_S1.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_webercol_pro_comfort_S1.pdf",
+      "downloaded_at": "2026-12-01T16:10:19.394Z"
+    },
+    {
+      "name": "webercolor_comfort",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-11/webercolor_comfort.pdf?cb=e6f2e625",
+      "local_file": "PDF/webercolor_comfort.pdf",
+      "downloaded_at": "2026-12-01T16:10:19.974Z"
+    },
+    {
+      "name": "TDS_weberpas_silicaSOL",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberpas_silicaSOL.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_weberpas_silicaSOL.pdf",
+      "downloaded_at": "2026-12-01T16:10:20.655Z"
+    },
+    {
+      "name": "TDS_webersan_presto_200",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webersan_presto_200.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_webersan_presto_200.pdf",
+      "downloaded_at": "2026-12-01T16:10:21.176Z"
+    },
+    {
+      "name": "TDS_weber.tec_824",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.tec_824.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_weber.tec_824.pdf",
+      "downloaded_at": "2026-12-01T16:10:21.756Z"
+    },
+    {
+      "name": "TDS_webercol_plus_D",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_plus_D.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_webercol_plus_D.pdf",
+      "downloaded_at": "2026-12-01T16:10:22.440Z"
+    },
+    {
+      "name": "TDS_weberprim_balance",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberprim_balance.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_weberprim_balance.pdf",
+      "downloaded_at": "2026-12-01T16:10:23.114Z"
+    },
+    {
+      "name": "weberKPS_terralit",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-05/weberKPS_terralit.pdf?cb=c4ce5529",
+      "local_file": "PDF/weberKPS_terralit.pdf",
+      "downloaded_at": "2026-12-01T16:10:23.634Z"
+    },
+    {
+      "name": "TDS_webermix_therm",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webermix_therm.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_webermix_therm.pdf",
+      "downloaded_at": "2026-12-01T16:10:24.203Z"
+    },
+    {
+      "name": "TDS_webertec_829",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertec_829.pdf?cb=85b5b449",
+      "local_file": "PDF/TDS_webertec_829.pdf",
+      "downloaded_at": "2026-12-01T16:10:24.817Z"
+    },
+    {
+      "name": "webercolor_SIL",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-11/webercolor_SIL.pdf?cb=e6f2e625",
+      "local_file": "PDF/webercolor_SIL.pdf",
+      "downloaded_at": "2026-12-01T16:10:25.692Z"
+    },
+    {
+      "name": "TDS_weberter_classic_M",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-10/TDS_weberter_classic_M.pdf?cb=346fd1e6",
+      "local_file": "PDF/TDS_weberter_classic_M.pdf",
+      "downloaded_at": "2026-12-01T16:10:26.436Z"
+    },
+    {
+      "name": "TDS_weberter_classic_S",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-10/TDS_weberter_classic_S.pdf?cb=346fd1e6",
+      "local_file": "PDF/TDS_weberter_classic_S.pdf",
+      "downloaded_at": "2026-12-01T16:10:26.944Z"
+    },
+    {
+      "name": "TDS_weberter_pearl",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-10/TDS_weberter_pearl.pdf?cb=346fd1e6",
+      "local_file": "PDF/TDS_weberter_pearl.pdf",
+      "downloaded_at": "2026-12-01T16:10:27.537Z"
+    },
+    {
+      "name": "TDS_weberniv_estrich_900P",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2025-03/TDS_weberniv_estrich_900P.pdf?cb=eec6a7ba",
+      "local_file": "PDF/TDS_weberniv_estrich_900P.pdf",
+      "downloaded_at": "2026-12-01T16:10:28.396Z"
+    },
+    {
+      "name": "TDS_weberpas_silicon",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberpas_silicon.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberpas_silicon.pdf",
+      "downloaded_at": "2026-12-01T16:10:28.988Z"
+    },
+    {
+      "name": "TDS_weberpas_silicate",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberpas_silicate.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberpas_silicate.pdf",
+      "downloaded_at": "2026-12-01T16:10:29.847Z"
+    },
+    {
+      "name": "weberpas_15",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-05/weberpas_15.pdf?cb=042fbfd5",
+      "local_file": "PDF/weberpas_15.pdf",
+      "downloaded_at": "2026-12-01T16:10:30.521Z"
+    },
+    {
+      "name": "TDS_weberpas_mozaik",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-11/TDS_weberpas_mozaik.pdf?cb=a65ea888",
+      "local_file": "PDF/TDS_weberpas_mozaik.pdf",
+      "downloaded_at": "2026-12-01T16:10:31.060Z"
+    },
+    {
+      "name": "TDS_weberren_trassic_FP",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberren_trassic_FP.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weberren_trassic_FP.pdf",
+      "downloaded_at": "2026-12-01T16:10:31.703Z"
+    },
+    {
+      "name": "weber.prim_801",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-06/weber.prim_801.pdf?cb=3afdd77c",
+      "local_file": "PDF/weber.prim_801.pdf",
+      "downloaded_at": "2026-12-01T16:10:32.323Z"
+    },
+    {
+      "name": "TDS_weber.tec_933",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-06/TDS_weber.tec_933.pdf?cb=90d28e4e",
+      "local_file": "PDF/TDS_weber.tec_933.pdf",
+      "downloaded_at": "2026-12-01T16:10:32.952Z"
+    },
+    {
+      "name": "TDS_weber.tec_934",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-06/TDS_weber.tec_934.pdf?cb=90d28e4e",
+      "local_file": "PDF/TDS_weber.tec_934.pdf",
+      "downloaded_at": "2026-12-01T16:10:33.531Z"
+    },
+    {
+      "name": "TDS_Vertex_G120_aljzaterosto_vegszvethl",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_Vertex_G120_aljzaterosto_vegszvethl.pdf?cb=0cd70d7e",
+      "local_file": "PDF/TDS_Vertex_G120_aljzaterosto_vegszvethl.pdf",
+      "downloaded_at": "2026-12-01T16:10:34.401Z"
+    },
+    {
+      "name": "TDS_weber.tec_Superflex_10",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_weber.tec_Superflex_10.pdf?cb=56eeedba",
+      "local_file": "PDF/TDS_weber.tec_Superflex_10.pdf",
+      "downloaded_at": "2026-12-01T16:10:34.975Z"
+    },
+    {
+      "name": "TDS_Vertex_G96",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_Vertex_G96.pdf?cb=56eeedba",
+      "local_file": "PDF/TDS_Vertex_G96.pdf",
+      "downloaded_at": "2026-12-01T16:10:35.492Z"
+    },
+    {
+      "name": "weber.tec_946",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-06/weber.tec_946.pdf?cb=4299329d",
+      "local_file": "PDF/weber.tec_946.pdf",
+      "downloaded_at": "2026-12-01T16:10:36.117Z"
+    },
+    {
+      "name": "TDS_weberniv_EXTra",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-10/TDS_weberniv_EXTra.pdf?cb=57427ac8",
+      "local_file": "PDF/TDS_weberniv_EXTra.pdf",
+      "downloaded_at": "2026-12-01T16:10:36.762Z"
+    },
+    {
+      "name": "TDS_weberniv_estrich_fiber",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-10/TDS_weberniv_estrich_fiber.pdf?cb=57427ac8",
+      "local_file": "PDF/TDS_weberniv_estrich_fiber.pdf",
+      "downloaded_at": "2026-12-01T16:10:37.326Z"
+    },
+    {
+      "name": "TDS_weberniv_estrich_fiber_900F_EN",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-10/TDS_weberniv_estrich_fiber_900F_EN.pdf?cb=45f33557",
+      "local_file": "PDF/TDS_weberniv_estrich_fiber_900F_EN.pdf",
+      "downloaded_at": "2026-12-01T16:10:37.873Z"
+    },
+    {
+      "name": "TDS_weberKPS_classic_1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2022-05/TDS_weberKPS_classic_1.pdf?cb=5e22ec77",
+      "local_file": "PDF/TDS_weberKPS_classic_1.pdf",
+      "downloaded_at": "2026-12-01T16:10:38.432Z"
+    },
+    {
+      "name": "TDS_weber.xerm_844",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_weber.xerm_844.pdf?cb=0cd70d7e",
+      "local_file": "PDF/TDS_weber.xerm_844.pdf",
+      "downloaded_at": "2026-12-01T16:10:39.010Z"
+    },
+    {
+      "name": "TDS_webercol_FLEX_S1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_webercol_FLEX_S1.pdf?cb=0cd70d7e",
+      "local_file": "PDF/TDS_webercol_FLEX_S1.pdf",
+      "downloaded_at": "2026-12-01T16:10:39.688Z"
+    },
+    {
+      "name": "TDS_weberset_superflex_max2",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_weberset_superflex_max2.pdf?cb=0cd70d7e",
+      "local_file": "PDF/TDS_weberset_superflex_max2.pdf",
+      "downloaded_at": "2026-12-01T16:10:40.308Z"
+    },
+    {
+      "name": "TDS_webersan_evoluzione",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webersan_evoluzione.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_webersan_evoluzione.pdf",
+      "downloaded_at": "2026-12-01T16:10:41.030Z"
+    },
+    {
+      "name": "TDS_webersan_presto_100",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webersan_presto_100.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_webersan_presto_100.pdf",
+      "downloaded_at": "2026-12-01T16:10:41.604Z"
+    },
+    {
+      "name": "TDS_webersan_presto_300",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-04/TDS_webersan_presto_300.pdf?cb=0cd70d7e",
+      "local_file": "PDF/TDS_webersan_presto_300.pdf",
+      "downloaded_at": "2026-12-01T16:10:42.264Z"
+    },
+    {
+      "name": "TDS_webertherm_primer",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertherm_primer.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_webertherm_primer.pdf",
+      "downloaded_at": "2026-12-01T16:10:42.826Z"
+    },
+    {
+      "name": "TDS_weberKPS_primer",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_primer.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberKPS_primer.pdf",
+      "downloaded_at": "2026-12-01T16:10:43.358Z"
+    },
+    {
+      "name": "TDS_webersan_plus_200",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webersan_plus_200.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_webersan_plus_200.pdf",
+      "downloaded_at": "2026-12-01T16:10:43.928Z"
+    },
+    {
+      "name": "TDS_weberprim_fluat",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberprim_fluat.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_weberprim_fluat.pdf",
+      "downloaded_at": "2026-12-01T16:10:44.467Z"
+    },
+    {
+      "name": "TDS_weberprim_contact",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberprim_contact.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_weberprim_contact.pdf",
+      "downloaded_at": "2026-12-01T16:10:45.097Z"
+    },
+    {
+      "name": "TDS_weberniv_profi",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberniv_profi.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_weberniv_profi.pdf",
+      "downloaded_at": "2026-12-01T16:10:45.763Z"
+    },
+    {
+      "name": "TDS_G660_weberniv_primer",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-03/TDS_G660_weberniv_primer.pdf?cb=73bea886",
+      "local_file": "PDF/TDS_G660_weberniv_primer.pdf",
+      "downloaded_at": "2026-12-01T16:10:46.407Z"
+    },
+    {
+      "name": "TDS_G650_webercol_primer",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-03/TDS_G650_webercol_primer.pdf?cb=73bea886",
+      "local_file": "PDF/TDS_G650_webercol_primer.pdf",
+      "downloaded_at": "2026-12-01T16:10:47.039Z"
+    },
+    {
+      "name": "TDS_G651_webercol_bondprimer",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-03/TDS_G651_webercol_bondprimer.pdf?cb=73bea886",
+      "local_file": "PDF/TDS_G651_webercol_bondprimer.pdf",
+      "downloaded_at": "2026-12-01T16:10:47.806Z"
+    },
+    {
+      "name": "TDS_webercol_standard",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_standard.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_webercol_standard.pdf",
+      "downloaded_at": "2026-12-01T16:10:48.549Z"
+    },
+    {
+      "name": "TDS_webercol_promax",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_promax.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_webercol_promax.pdf",
+      "downloaded_at": "2026-12-01T16:10:49.130Z"
+    },
+    {
+      "name": "TDS_weber.tec_Superflex_D2",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.tec_Superflex_D2.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_weber.tec_Superflex_D2.pdf",
+      "downloaded_at": "2026-12-01T16:10:49.761Z"
+    },
+    {
+      "name": "TDS_weber.tec_822",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weber.tec_822.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_weber.tec_822.pdf",
+      "downloaded_at": "2026-12-01T16:10:50.312Z"
+    },
+    {
+      "name": "TDS_F614RO_webercol_marmo_plus_C2TES1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-04/TDS_F614RO_webercol_marmo_plus_C2TES1.pdf?cb=62d147a2",
+      "local_file": "PDF/TDS_F614RO_webercol_marmo_plus_C2TES1.pdf",
+      "downloaded_at": "2026-12-01T16:10:50.970Z"
+    },
+    {
+      "name": "TDS_webercol_promax_S1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webercol_promax_S1.pdf?cb=509d581e",
+      "local_file": "PDF/TDS_webercol_promax_S1.pdf",
+      "downloaded_at": "2026-12-01T16:10:51.561Z"
+    },
+    {
+      "name": "TDS_weberren_renotrass_GP",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberren_renotrass_GP.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weberren_renotrass_GP.pdf",
+      "downloaded_at": "2026-12-01T16:10:52.202Z"
+    },
+    {
+      "name": "TDS_weberprim_mozaik",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberprim_mozaik.pdf?cb=670eef01",
+      "local_file": "PDF/TDS_weberprim_mozaik.pdf",
+      "downloaded_at": "2026-12-01T16:10:52.859Z"
+    },
+    {
+      "name": "TDS_weberpas_marmolit",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2021-10/TDS_weberpas_marmolit.pdf?cb=ec37ce10",
+      "local_file": "PDF/TDS_weberpas_marmolit.pdf",
+      "downloaded_at": "2026-12-01T16:10:53.455Z"
+    },
+    {
+      "name": "TDS_webertherm_461_profi",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertherm_461_profi.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_webertherm_461_profi.pdf",
+      "downloaded_at": "2026-12-01T16:10:53.972Z"
+    },
+    {
+      "name": "TDS_webertherm_multicomfort",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertherm_multicomfort.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_webertherm_multicomfort.pdf",
+      "downloaded_at": "2026-12-01T16:10:54.522Z"
+    },
+    {
+      "name": "TDS_webertherm_mineral",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertherm_mineral.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_webertherm_mineral.pdf",
+      "downloaded_at": "2026-12-01T16:10:55.057Z"
+    },
+    {
+      "name": "TDS_webertherm_prestige",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertherm_prestige.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_webertherm_prestige.pdf",
+      "downloaded_at": "2026-12-01T16:10:55.661Z"
+    },
+    {
+      "name": "TDS_weberton_silicon",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberton_silicon.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberton_silicon.pdf",
+      "downloaded_at": "2026-12-01T16:10:56.305Z"
+    },
+    {
+      "name": "TDS_weberton_silicate",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberton_silicate.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberton_silicate.pdf",
+      "downloaded_at": "2026-12-01T16:10:56.928Z"
+    },
+    {
+      "name": "TDS_weberton_N",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberton_N.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberton_N.pdf",
+      "downloaded_at": "2026-12-01T16:10:57.558Z"
+    },
+    {
+      "name": "TDS_weberton_topDRY",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberton_topDRY.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberton_topDRY.pdf",
+      "downloaded_at": "2026-12-01T16:10:58.172Z"
+    },
+    {
+      "name": "TDS_weberKPS_gz",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_gz.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberKPS_gz.pdf",
+      "downloaded_at": "2026-12-01T16:10:58.760Z"
+    },
+    {
+      "name": "TDS_weberKPS_profi",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_profi.pdf?cb=733cfdf1",
+      "local_file": "PDF/TDS_weberKPS_profi.pdf",
+      "downloaded_at": "2026-12-01T16:10:59.368Z"
+    },
+    {
+      "name": "TDS_weberKPS_231",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_231.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberKPS_231.pdf",
+      "downloaded_at": "2026-12-01T16:11:00.010Z"
+    },
+    {
+      "name": "webermix_M2.5",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-05/webermix_M2.5.pdf?cb=ad377e4e",
+      "local_file": "PDF/webermix_M2.5.pdf",
+      "downloaded_at": "2026-12-01T16:11:00.583Z"
+    },
+    {
+      "name": "TDS_weberKPS_605",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_605.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberKPS_605.pdf",
+      "downloaded_at": "2026-12-01T16:11:01.239Z"
+    },
+    {
+      "name": "TDS_weberKPS_glett",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberKPS_glett.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberKPS_glett.pdf",
+      "downloaded_at": "2026-12-01T16:11:01.794Z"
+    },
+    {
+      "name": "TDS_webermix_prus_1",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-02/TDS_webermix_prus_1.pdf?cb=af272ef0",
+      "local_file": "PDF/TDS_webermix_prus_1.pdf",
+      "downloaded_at": "2026-12-01T16:11:02.532Z"
+    },
+    {
+      "name": "TDS_webertec_brick",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertec_brick.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_webertec_brick.pdf",
+      "downloaded_at": "2026-12-01T16:11:03.108Z"
+    },
+    {
+      "name": "TDS_webertec_glass",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertec_glass.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_webertec_glass.pdf",
+      "downloaded_at": "2026-12-01T16:11:03.917Z"
+    },
+    {
+      "name": "TDS_webertec_baufix",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_webertec_baufix.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_webertec_baufix.pdf",
+      "downloaded_at": "2026-12-01T16:11:04.491Z"
+    },
+    {
+      "name": "TDS_weberrep_KB_duo",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2020-05/TDS_weberrep_KB_duo.pdf?cb=62314e0d",
+      "local_file": "PDF/TDS_weberrep_KB_duo.pdf",
+      "downloaded_at": "2026-12-01T16:11:05.179Z"
+    },
+    {
+      "name": "TDS_weberplan_profi",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-02/TDS_weberplan_profi.pdf?cb=e9fc812f",
+      "local_file": "PDF/TDS_weberplan_profi.pdf",
+      "downloaded_at": "2026-12-01T16:11:05.833Z"
+    },
+    {
+      "name": "TDS_Terkohomok_08",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-10/TDS_Terkohomok_08.pdf?cb=d18c46e3",
+      "local_file": "PDF/TDS_Terkohomok_08.pdf",
+      "downloaded_at": "2026-12-01T16:11:06.360Z"
+    },
+    {
+      "name": "TDS_weber.rep_R4_Duo",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2023-10/TDS_weber.rep_R4_Duo.pdf?cb=ee49f847",
+      "local_file": "PDF/TDS_weber.rep_R4_Duo.pdf",
+      "downloaded_at": "2026-12-01T16:11:07.018Z"
+    },
+    {
+      "name": "Weber_Beamix_333UR_",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2024-02/Weber_Beamix_333UR_.pdf?cb=09b37b7a",
+      "local_file": "PDF/Weber_Beamix_333UR_.pdf",
+      "downloaded_at": "2026-12-01T16:11:07.509Z"
+    },
+    {
+      "name": "TDS_weberfloor_home",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-03/TDS_weberfloor_home.pdf?cb=173b40e7",
+      "local_file": "PDF/TDS_weberfloor_home.pdf",
+      "downloaded_at": "2026-12-01T16:11:08.094Z"
+    },
+    {
+      "name": "TDS_Bitumen_1K",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-05/TDS_Bitumen_1K.pdf?cb=35a31d7b",
+      "local_file": "PDF/TDS_Bitumen_1K.pdf",
+      "downloaded_at": "2026-12-01T16:11:08.830Z"
+    },
+    {
+      "name": "TDS_Bitumen_2K",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-05/TDS_Bitumen_2K.pdf?cb=35a31d7b",
+      "local_file": "PDF/TDS_Bitumen_2K.pdf",
+      "downloaded_at": "2026-12-01T16:11:09.413Z"
+    },
+    {
+      "name": "TDS_weber.sys_981",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-05/TDS_weber.sys_981.pdf?cb=35a31d7b",
+      "local_file": "PDF/TDS_weber.sys_981.pdf",
+      "downloaded_at": "2026-12-01T16:11:09.997Z"
+    },
+    {
+      "name": "Aljzatkiegyenlto_szintezo",
+      "doc_type": "termekadatlap",
+      "source_url": "https://www.hu.weber/files/hu/2026-08/Aljzatkiegyenlto_szintezo.pdf?cb=d28b9506",
+      "local_file": "PDF/Aljzatkiegyenlto_szintezo.pdf",
+      "downloaded_at": "2026-12-01T16:11:10.610Z"
+    }
+  ],
+  "category_progress": {
+    "termekadatlap": {
+      "completed": true,
+      "last_page": null
+    },
+    "alkalmazastechnikai-utmutato": {
+      "completed": true,
+      "last_page": null
+    }
+  }
+}

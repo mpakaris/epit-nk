@@ -331,3 +331,13 @@ Local dev: ngrok required for webhooks. Set `NEXT_PUBLIC_APP_URL` to ngrok URL; 
 **Race condition:** `GET /api/collectives` can double-create inclusive collective under StrictMode — fix is migration 132.
 
 **Pending features:** `admin` role UI · approval workflow · per-project contributor assignment · `/portal` email OTP · `/clients/[id]` still references `entity_id`.
+
+## Knowledge Base / RAG Quality
+
+The RAG search endpoint is at `POST /api/knowledge-base/search` (superadmin only). It uses source-balanced retrieval: top-N chunks per source, merged by similarity.
+
+**If retrieval quality is poor (wrong sources, missing content, generic answers):** the most likely cause is the HNSW `ef_search` setting being too low. With `ef_search=40` (pgvector default), pgvector only examines 40 global candidates before applying the `WHERE source=X` filter — if none of those 40 happen to be from the target source, that source returns zero results even though it has relevant content.
+
+Fix is in `supabase/migrations/173_kb_fix_ef_search.sql`: the `knowledge_base_search` function sets `SET LOCAL hnsw.ef_search = 400` and is defined as `VOLATILE` (required for `SET LOCAL`). If the function is ever recreated as `STABLE`, this bug returns.
+
+See `docs/knowledge-base-sources.md` for the full source inventory and pipeline ops notes.
