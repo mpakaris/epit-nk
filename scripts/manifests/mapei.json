@@ -1,0 +1,1015 @@
+{
+  "source": "mapei",
+  "discovered_at": "2026-12-01T13:30:00.204Z",
+  "total_on_site": 117,
+  "documents": [
+    {
+      "name": "mapei-etikai-kodex",
+      "doc_type": "technical-document-pdf",
+      "source_url": "https://cdnmedia.mapei.com/docs/librariesprovider20/line-technical-documentation-documents/mapei-etikai-kodex.pdf",
+      "is_pdf": true,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "HOMLOKZATI HOSZIGETELES FALBEVONATOK web approved",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/HOMLOKZATI_HOSZIGETELES_FALBEVONATOK_web_approved",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapecoat ACT-hu-2026 web approved",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/Mapecoat_ACT-hu-2026_web_approved",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "XSolar 11 26 HU approved 20261124",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/XSolar_11_26_HU_approved_20261124",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Termekvalaszto segedlet A4 2026 06 hu web",
+      "doc_type": "technical-document-pdf",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Termekvalaszto_segedlet_A4_2026_06_hu_web.pdf",
+      "is_pdf": true,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "MAPEGUARD UM 35 Fektetesi kezikonyv hu 2026 09 25",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/MAPEGUARD_UM_35_Fektetesi_kezikonyv_hu_2026_09_25",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "a vizszigeteles vilaga 2026 HU 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/a_vizszigeteles_vilaga_2026_HU_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Egeszsegugy HU 2026 09 25",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Egeszsegugy_HU_2026_09_25",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "OKTATAS-2026-hu 2026 09 25",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/OKTATAS-2026-hu_2026_09_25",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Adeso Ontapado vizszigetelo lemezek 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Adeso_Ontapado_vizszigetelo_lemezek_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Adeso technologiai innovacio hu 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Adeso_technologiai_innovacio_hu_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "miert-az-adeso",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/miert-az-adeso",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Aquaflex Roof Plus HU Final",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Aquaflex_Roof_Plus_HU_Final",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "leaflet mapelevel easy dvg-hu-web",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/leaflet_mapelevel_easy_dvg-hu-web",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "ECO PRIM T szorolap",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/ECO_PRIM_T_szorolap",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "FOOD HU 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/FOOD_HU_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapecrete-HU 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapecrete-HU_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapeflor parking system hu FINAL LQ Referenciakkal",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapeflor_parking_system_hu_FINAL_LQ_Referenciakkal",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapefloor Comfort System-hu 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapefloor_Comfort_System-hu_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapeplan T B Zoldtetok csapadekviz-szigetelesi rendszere 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapeplan_T_B_Zoldtetok_csapadekviz-szigetelesi_rendszere_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapeplan-pvc-p-kivitelezesi-utmutato",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapeplan-pvc-p-kivitelezesi-utmutato",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapecoat TNS",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapecoat_TNS",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapeguard WP System 2026 HU 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapeguard_WP_System_2026_HU_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapei Antique HU 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapei_Antique_HU_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapei Color Brochure HU-EN 2026 approved 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapei_Color_Brochure_HU-EN_2026_approved_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Melegburkolatos altalanos szorolap WEB",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Melegburkolatos_altalanos_szorolap_WEB",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "PP Level DUO MAXI-HU fin",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/PP_Level_DUO_MAXI-HU_fin",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "MAPEI FUGAZOK 2022",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/MAPEI_FUGAZOK_2022",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "MAPESILENT MAPESONIC hu 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/MAPESILENT_MAPESONIC_hu_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "nonex 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/nonex_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "PP Drain Aqua Brochure HU-EN approved",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/PP_Drain_Aqua_Brochure_HU-EN_approved",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "vekony gres muszaki fuzet hu web",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/vekony_gres_muszaki_fuzet_hu_web",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Trend Color-HU-2026 approved",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Trend_Color-HU-2026_approved",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Ultrabond ECO V4 Evolution",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Ultrabond_ECO_V4_Evolution",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Ragasztok sportburkolatok fektetesehez-HU-GB",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Ragasztok_sportburkolatok_fektetesehez-HU-GB",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Shower System 4",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Shower_System_4",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Szorolap Ultratop System",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Szorolap_Ultratop_System",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Ultratop Loft 24x28 HU EN kieg 20160316",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Ultratop_Loft_24x28_HU_EN_kieg_20160316",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "DECOR Gb HU 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/DECOR_Gb_HU_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "4LVT hu 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/4LVT_hu_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "FESTEKEK MOTORSPORT PALYAKHOZ hu 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/FESTEKEK_MOTORSPORT_PALYAKHOZ_hu_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "hidegburkolas a lakasban hu 2023 web",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/hidegburkolas_a_lakasban_hu_2023_web",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapefloor CPU HU 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapefloor_CPU_HU_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mugyanta bevonatok az elelmiszeripar szamara",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mugyanta_bevonatok_az_elelmiszeripar_szamara",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapeplan-tpo fpo-kivitelezesi-utmutato 2017",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapeplan-tpo_fpo-kivitelezesi-utmutato_2017",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Nagy formatumu keramialapok fektetesenek modszerei 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Nagy_formatumu_keramialapok_fektetesenek_modszerei_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapeplan T M kezikonyv 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Mapeplan_T_M_kezikonyv_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Re-Con Zero Re-Con Zero Evo",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Re-Con_Zero_Re-Con_Zero_Evo",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Rendszerek mugyanta es cementkotesu padlokhoz",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Rendszerek_mugyanta_es_cementkotesu_padlokhoz",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Szerkezeti megerosites termekvalaszto hu 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Szerkezeti_megerosites_termekvalaszto_hu_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Szallitasi program hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Szallitasi_program_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "SZERKEZETI MEGEROSITES-GB-HU-10-2024 FIN web",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/SZERKEZETI_MEGEROSITES-GB-HU-10-2024_FIN_web",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Ultracare System HU 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Ultracare_System_HU_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "termekvalaszto-fuezet-rugalmas-hezagkitoelt-hoez-es-ragasztokhoz",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/termekvalaszto-fuezet-rugalmas-hezagkitoelt-hoez-es-ragasztokhoz",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Utmutato vizszigeteles valasztasahoz 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Utmutato_vizszigeteles_valasztasahoz_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Utmutato nagy formatumu keramialapok lefektetesehez HU 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Utmutato_nagy_formatumu_keramialapok_lefektetesehez_HU_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "UTMUTATo-SZERKEZETI-EROSITESHEZ-HASZNALT-KOMPOZITOK-KIVALASZTASAHOZ 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/UTMUTATo-SZERKEZETI-EROSITESHEZ-HASZNALT-KOMPOZITOK-KIVALASZTASAHOZ_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Vizszigetelesi megoldasok Polyglass 2026 09",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Vizszigetelesi_megoldasok_Polyglass_2026_09",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Szerkezeti megerosites 2026 hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/Szerkezeti_megerosites_2026_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Mapefloor CPU HU 2026 approved",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/Mapefloor_CPU_HU_2026_approved",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "Cerfix Protec Brochure HU-EN 2026 approved",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/Cerfix_Protec_Brochure_HU-EN_2026_approved",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "PP Drain Aqua Brochure HU-EN 2026",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/PP_Drain_Aqua_Brochure_HU-EN_2026",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "pp katalogus hu 2024",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/pp_katalogus_hu_2024",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "education-oktatas-brochure-2025-hu fin web",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/education-oktatas-brochure-2025-hu_fin_web",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "ultracoat-renew fl",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/ultracoat-renew_fl",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "pp level duo maxi-hu kiadvany",
+      "doc_type": "technical-document",
+      "source_url": "https://mapeimedia.hu/muszaki-dokumentaciok/pp_level_duo_maxi-hu_kiadvany",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "B V-Ultrabond ECO V4 Evolution-2023 hu v02",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/B_V-Ultrabond_ECO_V4_Evolution-2023_hu_v02",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapei-termekvalaszto tablazat kemiai dubelekhez",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapei-termekvalaszto_tablazat_kemiai_dubelekhez",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapeguard-board-2022",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapeguard-board-2022",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapeproof al ap 2022 hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapeproof_al_ap_2022_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "tisztitas-karbantartas-hidegburkolatok",
+      "doc_type": "technical-document-pdf",
+      "source_url": "https://cdnmedia.mapei.com/docs/librariesprovider20/line-technical-documentation-documents/tisztitas-karbantartas-hidegburkolatok.pdf",
+      "is_pdf": true,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "kinyomopisztolyok hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/kinyomopisztolyok_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "ultracare system hu",
+      "doc_type": "technical-document-pdf",
+      "source_url": "https://cdnmedia.mapei.com/docs/librariesprovider20/line-technical-documentation-documents/ultracare_system_hu.pdf",
+      "is_pdf": true,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "frp-szamitasi-utmutato",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/frp-szamitasi-utmutato",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "planicrete hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/planicrete_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "planiseal-wr hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/planiseal-wr_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapethene lemezek hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapethene_lemezek_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "szamitasi utmutato hu2020",
+      "doc_type": "technical-document-pdf",
+      "source_url": "https://cdnmedia.mapei.com/docs/librariesprovider20/line-technical-documentation-documents/szamitasi_utmutato_hu2020.pdf",
+      "is_pdf": true,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "szorolap-mapeguard-um35",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/szorolap-mapeguard-um35",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mape-asphalt repair hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mape-asphalt_repair_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapeshield hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapeshield_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "linea purtop hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/linea_purtop_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "planitophpcfloor-hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/planitophpcfloor-hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "dursilite hu-1",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/dursilite_hu-1",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "linea planiseal wr hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/linea_planiseal_wr_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "utmutato-javito-es-simitohabarcsok-valasztasahoz",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/utmutato-javito-es-simitohabarcsok-valasztasahoz",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mesz-thr-muszaki-iranyelv",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mesz-thr-muszaki-iranyelv",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "szorolap-mapeslope",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/szorolap-mapeslope",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "szorolap-idrostop-soft",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/szorolap-idrostop-soft",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "szorolap-aquaflex-roof-premium",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/szorolap-aquaflex-roof-premium",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "polyglass-laposteto-felujitas",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/polyglass-laposteto-felujitas",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "miert-a-reoxthene",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/miert-a-reoxthene",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapeplan-retegrendek",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapeplan-retegrendek",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "hasznalati-es-karbantartasi-utmutato-pvc-p hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/hasznalati-es-karbantartasi-utmutato-pvc-p_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "hasznalati-es-karbantartasi-utmutato-bitumenes-lemezekhez hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/hasznalati-es-karbantartasi-utmutato-bitumenes-lemezekhez_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "polysealant-system",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/polysealant-system",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "polyglass ujlaposteto v2",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/polyglass_ujlaposteto_v2",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "polyglass melyepites v1",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/polyglass_melyepites_v1",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "epiteskemiai termekek",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/epiteskemiai_termekek",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapetop-n-kiadvany",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapetop-n-kiadvany",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "vizszigeteles-a-lakasban",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/vizszigeteles-a-lakasban",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "muszaki-fuzet---fold-alatti-vizszigeteles",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/muszaki-fuzet---fold-alatti-vizszigeteles",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapestop-kit-diffusion",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapestop-kit-diffusion",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapelastic-turbo",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapelastic-turbo",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "silancolor-termekcsalad",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/silancolor-termekcsalad",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapetherm-muszaki-fuzet",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapetherm-muszaki-fuzet",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "hoszigeteles-a-lakasban",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/hoszigeteles-a-lakasban",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapepur",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapepur",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapeflex-pu45-ft hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapeflex-pu45-ft_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "mapeflex-ms-crystal",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/mapeflex-ms-crystal",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "termekek a fapadlok szepsegenek megorzesehez hu",
+      "doc_type": "technical-document",
+      "source_url": "https://www.mapeimedia.hu/muszaki-dokumentaciok/termekek_a_fapadlok_szepsegenek_megorzesehez_hu",
+      "is_pdf": false,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    },
+    {
+      "name": "utmutato-ragasztoanyagok-valasztasahoz-keramia-burkolatokhoz-es-k-anyagokhoz",
+      "doc_type": "technical-document-pdf",
+      "source_url": "https://cdnmedia.mapei.com/docs/librariesprovider20/line-technical-documentation-documents/utmutato-ragasztoanyagok-valasztasahoz-keramia-burkolatokhoz-es-k-anyagokhoz.pdf",
+      "is_pdf": true,
+      "content": null,
+      "downloaded_at": null,
+      "ingested_at": null
+    }
+  ]
+}
