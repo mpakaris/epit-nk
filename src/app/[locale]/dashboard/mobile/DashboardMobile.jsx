@@ -19,6 +19,7 @@ import { MobileWorkspaceNotActivatedBanner } from '@/components/mobile/Workspace
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import Sheet from '@/components/mobile/Sheet';
 
 // ─── Shared card shadow for white cards on dark body ──────────────────────────
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
@@ -193,14 +194,7 @@ function CreateFirstRow({ iconBg, iconColor, icon, title, desc, onClick }) {
 // ─── Invitation / transfer bottom sheet ───────────────────────────────────────
 function InvSheet({ invitations, onGoCollectives, onClose, t }) {
   return (
-    <div className="pod-sheet" role="dialog" aria-label={t('invListTitle')} style={{
-      position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0,
-      boxSizing: 'border-box', padding: '10px 16px 18px',
-      borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)',
-      display: 'flex', flexDirection: 'column', gap: 12,
-      maxHeight: '90%', overflowY: 'auto',
-    }}>
-      <span style={{ alignSelf: 'center', flexShrink: 0, width: 44, height: 5, borderRadius: 3, background: 'var(--m-grab)' }} />
+    <Sheet onClose={onClose} ariaLabel={t('invListTitle')} maxHeight="90%">
       <span style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('invListTitle')}</span>
       {invitations.map((inv, i) => (
         <span key={i} style={{ width: '100%', minHeight: 72, boxSizing: 'border-box', padding: '10px 14px', borderRadius: 22, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 1px 0 rgba(14,17,22,.05),0 12px 22px -18px rgba(14,17,22,.35)' }}>
@@ -215,20 +209,13 @@ function InvSheet({ invitations, onGoCollectives, onClose, t }) {
       ))}
       <button onClick={onGoCollectives} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('openCollectivesBtn')}</button>
       <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-sheet-btn)', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('closeBtn')}</button>
-    </div>
+    </Sheet>
   );
 }
 
 function TransferSheet({ transfers, onGoCollectives, onClose, t }) {
   return (
-    <div className="pod-sheet" role="dialog" aria-label={t('trListTitle')} style={{
-      position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0,
-      boxSizing: 'border-box', padding: '10px 16px 18px',
-      borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)',
-      display: 'flex', flexDirection: 'column', gap: 12,
-      maxHeight: '90%', overflowY: 'auto',
-    }}>
-      <span style={{ alignSelf: 'center', flexShrink: 0, width: 44, height: 5, borderRadius: 3, background: 'var(--m-grab)' }} />
+    <Sheet onClose={onClose} ariaLabel={t('trListTitle')} maxHeight="90%">
       <span style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('trListTitle')}</span>
       {transfers.map((tr, i) => (
         <span key={i} style={{ width: '100%', minHeight: 72, boxSizing: 'border-box', padding: '10px 14px', borderRadius: 22, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 1px 0 rgba(14,17,22,.05),0 12px 22px -18px rgba(14,17,22,.35)' }}>
@@ -243,7 +230,7 @@ function TransferSheet({ transfers, onGoCollectives, onClose, t }) {
       ))}
       <button onClick={onGoCollectives} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('trDecision')}</button>
       <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-sheet-btn)', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('closeBtn')}</button>
-    </div>
+    </Sheet>
   );
 }
 
@@ -721,15 +708,6 @@ function DashboardMobileInner({ currentUser }) {
         activePodName={activePod?.name}
         activeTab="home"
       />
-
-      {/* Sheet scrim */}
-      {sheet && (
-        <button
-          onClick={() => setSheet(null)}
-          aria-label={tPods('close')}
-          style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, padding: 0, background: 'rgba(14,17,22,0.55)', cursor: 'pointer' }}
-        />
-      )}
 
       {/* Sheets */}
       {sheet === 'create' && (

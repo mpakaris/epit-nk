@@ -19,6 +19,7 @@ import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatus
 import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider, ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
+import Sheet from '@/components/mobile/Sheet';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
@@ -80,7 +81,6 @@ function SheetRow({ icon, label, onClick, danger, ibg }) {
 function ConfirmSheet({ title, msg, btn, bg, onConfirm, onClose }) {
   return (
     <>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{title}</span>
       <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: '#4A4F57' }}>{msg}</span>
       <button type="button" onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: bg || '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{btn}</button>
@@ -112,7 +112,6 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
 
   return (
     <>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('metaDrawerTitle')}</span>
         <button type="button" onClick={onClose} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} aria-label="Bezárás">
@@ -443,7 +442,6 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
 
   return (
     <>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('propertyTitle')}</span>
         <button type="button" onClick={onClose} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} aria-label={tc('close')}>
@@ -1083,22 +1081,11 @@ function SurveyDetailMobileInner() {
         </div>
       )}
 
-      {/* ── Scrim ── */}
-      {anySheet && (
-        <button
-          type="button"
-          onClick={() => { setSheet(null); setConfirmOp(null); setAppSheet(null); setAnalyzeSheet(false); setEditRoomEntry(null); setRoomSketchSheet(null); }}
-          aria-label={tc('close')}
-          style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, padding: 0, background: 'rgba(14,17,22,0.5)', cursor: 'pointer' }}
-        />
-      )}
-
       {/* ── Sheets ── */}
 
       {/* Survey context menu */}
       {sheet === 'menu' && (
-        <div role="dialog" aria-label={tM('surveyCtxTitle')} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(18px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-          <span style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={closeSheet} ariaLabel={tM('surveyCtxTitle')} maxHeight="90%">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{survey.title}</span>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{client?.name ? `${client.name} · ` : ''}{tM('surveyMenuSub')}</span>
@@ -1106,44 +1093,42 @@ function SurveyDetailMobileInner() {
           {surveyMenuItems.map((item, i) => (
             <SheetRow key={i} icon={item.icon} label={item.label} onClick={item.onClick} danger={item.danger} />
           ))}
-        </div>
+        </Sheet>
       )}
 
       {/* Meta drawer */}
       {sheet === 'meta' && (
-        <div role="dialog" aria-label={t('metaDrawerTitle')} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(18px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
+        <Sheet onClose={closeSheet} ariaLabel={t('metaDrawerTitle')} maxHeight="90%">
           <MetaSheet survey={survey} clients={clients} onSave={handleMetaSave} onClose={closeSheet} />
-        </div>
+        </Sheet>
       )}
 
       {/* Room menu */}
       {sheet === 'room' && (
-        <div role="dialog" aria-label={tM('roomMenuTitle')} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(18px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-          <span style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={closeSheet} ariaLabel={tM('roomMenuTitle')} maxHeight="90%">
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{activeRoomName}</span>
           {roomMenuItems.map((item, i) => (
             <SheetRow key={i} icon={item.icon} label={item.label} onClick={item.onClick} danger={item.danger} />
           ))}
-        </div>
+        </Sheet>
       )}
 
       {/* Confirm sheet */}
       {sheet === 'confirm' && confirmOp && CONFIRMS[confirmOp] && (
-        <div role="alertdialog" className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(18px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <Sheet onClose={closeSheet} ariaLabel={CONFIRMS[confirmOp].title}>
           <ConfirmSheet {...CONFIRMS[confirmOp]} onClose={closeSheet} />
-        </div>
+        </Sheet>
       )}
 
       {/* Locked options */}
       {sheet === 'locked' && (
-        <div role="dialog" aria-label={t('readOnly')} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(18px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-          <span style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={closeSheet} ariaLabel={t('readOnly')} maxHeight="90%">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{t('readOnly')}</span>
           </div>
           <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.45, color: '#4A4F57' }}>{t('myOptions')}</span>
           <button type="button" onClick={closeSheet} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{tc('close')}</button>
-        </div>
+        </Sheet>
       )}
 
       {/* App-level sheets */}
@@ -1153,15 +1138,14 @@ function SurveyDetailMobileInner() {
 
       {/* Property info sheet */}
       {sheet === 'property' && (
-        <div role="dialog" aria-label={t('propertyTitle')} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '92dvh', overflowY: 'auto' }}>
+        <Sheet onClose={closeSheet} ariaLabel={t('propertyTitle')} maxHeight="92%" gap={14}>
           <PropInfoSheet survey={survey} surveyId={id} canEdit={showOwnerActions && !isCollectiveFrozen} onSave={handlePropSave} onClose={closeSheet} />
-        </div>
+        </Sheet>
       )}
 
       {/* Floor plans gallery sheet */}
       {sheet === 'layouts' && (
-        <div role="dialog" aria-label={tM('propFloorPlansCard', { count: layouts.length })} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '82dvh', overflowY: 'auto' }}>
-          <span style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8', flexShrink: 0 }} />
+        <Sheet onClose={closeSheet} ariaLabel={tM('propFloorPlansCard', { count: layouts.length })} maxHeight="82dvh" gap={14}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{tM('propFloorPlansCard', { count: layouts.length })}</span>
             <button type="button" onClick={closeSheet} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -1188,13 +1172,12 @@ function SurveyDetailMobileInner() {
               {t('addLayout')}
             </button>
           )}
-        </div>
+        </Sheet>
       )}
 
       {/* Sketches gallery sheet */}
       {sheet === 'sketches' && (
-        <div role="dialog" aria-label={tM('propSketchesCard', { count: drawings.filter(d => !d.entry_id).length })} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '82dvh', overflowY: 'auto' }}>
-          <span style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8', flexShrink: 0 }} />
+        <Sheet onClose={closeSheet} ariaLabel={tM('propSketchesCard', { count: drawings.filter(d => !d.entry_id).length })} maxHeight="82dvh" gap={14}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{tM('propSketchesCard', { count: drawings.filter(d => !d.entry_id).length })}</span>
             <button type="button" onClick={closeSheet} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -1221,7 +1204,7 @@ function SurveyDetailMobileInner() {
               {tM('propAddSketch')}
             </button>
           )}
-        </div>
+        </Sheet>
       )}
 
       {/* Room media sheet */}
@@ -1230,10 +1213,7 @@ function SurveyDetailMobileInner() {
         if (!sheetEntry) return null;
         const sheetMedia = sheetEntry.media || [];
         return (
-          <>
-            <button type="button" onClick={() => setRoomMediaSheet(null)} aria-label={tc('close')} style={{ position: 'fixed', inset: 0, zIndex: 48, border: 0, background: 'rgba(14,17,22,0.5)', cursor: 'pointer' }} />
-            <div role="dialog" aria-label={tM('roomPhotoBadge', { count: sheetMedia.length })} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '82dvh', overflowY: 'auto' }}>
-              <span style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8', flexShrink: 0 }} />
+          <Sheet onClose={() => setRoomMediaSheet(null)} ariaLabel={tM('roomPhotoBadge', { count: sheetMedia.length })} maxHeight="82dvh" gap={14}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{sheetEntry.name} · {tM('roomPhotoBadge', { count: sheetMedia.length })}</span>
                 <button type="button" onClick={() => setRoomMediaSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -1290,8 +1270,7 @@ function SurveyDetailMobileInner() {
                   />
                 </>
               )}
-            </div>
-          </>
+          </Sheet>
         );
       })()}
 
@@ -1301,10 +1280,7 @@ function SurveyDetailMobileInner() {
         if (!sketchEntry) return null;
         const entryDrawings = drawings.filter(d => d.entry_id === roomSketchSheet);
         return (
-          <>
-            <button type="button" onClick={() => setRoomSketchSheet(null)} aria-label={tc('close')} style={{ position: 'fixed', inset: 0, zIndex: 48, border: 0, background: 'rgba(14,17,22,0.5)', cursor: 'pointer' }} />
-            <div role="dialog" aria-label={sketchEntry.name} className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '82dvh', overflowY: 'auto' }}>
-              <span style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8', flexShrink: 0 }} />
+          <Sheet onClose={() => setRoomSketchSheet(null)} ariaLabel={sketchEntry.name} maxHeight="82dvh" gap={14}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{sketchEntry.name} · {tM('roomMediaSketches')}</span>
                 <button type="button" onClick={() => setRoomSketchSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -1334,8 +1310,7 @@ function SurveyDetailMobileInner() {
                   {tM('propAddSketch')}
                 </button>
               )}
-            </div>
-          </>
+          </Sheet>
         );
       })()}
 
@@ -1435,12 +1410,7 @@ function SurveyDetailMobileInner() {
 
       {/* Analyze layout sheet */}
       {analyzeSheet && (
-        <div
-          role="dialog"
-          aria-label={t('ctxAddLayout')}
-          className="pod-sheet"
-          style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '92dvh', overflowY: 'auto' }}
-        >
+        <Sheet onClose={() => setAnalyzeSheet(false)} ariaLabel={t('ctxAddLayout')} maxHeight="92%" gap={14}>
           <AnalyzeLayoutSheet
             surveyId={id}
             existingEntries={entries}
@@ -1448,24 +1418,19 @@ function SurveyDetailMobileInner() {
             onClose={() => setAnalyzeSheet(false)}
             createSurveyEntry={createSurveyEntry}
           />
-        </div>
+        </Sheet>
       )}
 
       {/* Room editor sheet */}
       {editRoomEntry && (
-        <div
-          role="dialog"
-          aria-label={editRoomEntry === 'new' ? tM('addRoomDashed') : editRoomEntry.name}
-          className="pod-sheet"
-          style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '92dvh', overflowY: 'auto' }}
-        >
+        <Sheet onClose={() => setEditRoomEntry(null)} ariaLabel={editRoomEntry === 'new' ? tM('addRoomDashed') : editRoomEntry.name} maxHeight="92%" gap={14}>
           <RoomEditorSheet
             entry={editRoomEntry === 'new' ? null : editRoomEntry}
             surveyId={id}
             onClose={() => setEditRoomEntry(null)}
             onCreate={handleAddRoom}
           />
-        </div>
+        </Sheet>
       )}
 
     </div>

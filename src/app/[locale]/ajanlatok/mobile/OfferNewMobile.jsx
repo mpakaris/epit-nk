@@ -17,6 +17,7 @@ import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
 import QuickClientSheet from './QuickClientSheet';
+import Sheet from '@/components/mobile/Sheet';
 
 const VIOLET_DEST = { bg: '#6D3FD1', fg: '#fff', glow: 'rgba(255,255,255,0.10)', glass: 'rgba(255,255,255,0.18)', soft: 'rgba(255,255,255,0.88)', tint: '#EDE7FB', deep: '#1C1038' };
 
@@ -326,10 +327,7 @@ export default function OfferNewMobile() {
 
       {/* Survey picker sheet */}
       {surveySheet && (
-        <>
-          <div onClick={() => setSurveySheet(false)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={t('close')} onKeyDown={e => e.key === 'Enter' && setSurveySheet(false)} />
-          <div role="dialog" aria-label={t('survey')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '88%', overflowY: 'auto' }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setSurveySheet(false)} ariaLabel={t('survey')} maxHeight="88%">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('survey')}</span>
               <button onClick={() => setSurveySheet(false)} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -371,8 +369,7 @@ export default function OfferNewMobile() {
             <button onClick={() => setShowInactive(v => !v)} style={{ minHeight: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
               {showInactive ? t('surveysHideInactive') : t('surveysShowInactive')}
             </button>
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* New client sheet */}

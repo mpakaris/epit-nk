@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
+import Sheet, { SheetHandle } from '@/components/mobile/Sheet';
 import { processMediaFile } from '@/lib/mediaGate';
 import { MAX_DIARY_PHOTOS } from '@/lib/constants';
 import useMobile from '@/hooks/useMobile';
@@ -374,13 +375,10 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess 
   // Mobile: bottom sheet
   if (!isOpen) return null;
   return (
-    <>
-      <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.45)', zIndex: 200 }} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-label={t('ariaLabel')}
-        style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: '#fff', borderRadius: '24px 24px 0 0', zIndex: 201, maxHeight: '92dvh', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 12, paddingBottom: 4, flexShrink: 0 }}>
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: '#e2e8f0' }} />
-        </div>
+    <Sheet isOpen={isOpen} onClose={onClose} ariaLabel={t('ariaLabel')} maxHeight="92dvh" variant="flex" zIndex={201}>
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 4, paddingBottom: 4, flexShrink: 0 }}>
+        <SheetHandle />
+      </div>
         <div style={{ display: 'flex', alignItems: 'center', padding: '6px 16px 12px', flexShrink: 0, borderBottom: '1px solid #f1f5f9', gap: 10 }}>
           <span style={{ flex: 1, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>{t('sheetTitle')}</span>
           <button type="button" onClick={onClose} disabled={submitting}
@@ -430,7 +428,6 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess 
             }
           </button>
         </div>
-      </div>
-    </>
+    </Sheet>
   );
 }

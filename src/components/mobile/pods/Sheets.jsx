@@ -5,10 +5,7 @@ import Link from 'next/link';
 import { useTranslations, useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-
-function SheetHandle() {
-  return <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#CFCBC0' }} />;
-}
+import Sheet from '@/components/mobile/Sheet';
 
 function SheetRow({ icon, label, suffix, href, onClick, danger }) {
   const content = (
@@ -39,8 +36,7 @@ export function CreateSheet({ activePod, onClose, onNavigate, onInvoice, onDiary
   ];
 
   return (
-    <div role="dialog" aria-label={t('newElement')} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `12px 20px calc(36px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <SheetHandle />
+    <Sheet onClose={onClose} ariaLabel={t('newElement')} maxHeight="auto" gap={16}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700 }}>{t('createIn')}</span>
         {activePod && (
@@ -60,15 +56,14 @@ export function CreateSheet({ activePod, onClose, onNavigate, onInvoice, onDiary
           </button>
         ))}
       </div>
-    </div>
+    </Sheet>
   );
 }
 
 export function ProjectPickerSheet({ title, projects, onSelect, onClose }) {
   const t = useTranslations('mobilePods');
   return (
-    <div role="dialog" aria-label={title} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `12px 20px calc(28px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 10, maxHeight: '70vh', overflowY: 'auto' }}>
-      <SheetHandle />
+    <Sheet onClose={onClose} ariaLabel={title} maxHeight="70%">
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, marginBottom: 4 }}>{title}</span>
       {projects.map(proj => (
         <button
@@ -87,7 +82,7 @@ export function ProjectPickerSheet({ title, projects, onSelect, onClose }) {
       >
         {t('cancel')}
       </button>
-    </div>
+    </Sheet>
   );
 }
 
@@ -144,8 +139,7 @@ export function NotifSheet({ notifications = [], onMarkRead, onMarkAllRead, onCl
   };
 
   return (
-    <div role="dialog" aria-label={t('notifications')} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, maxHeight: '78%', boxSizing: 'border-box', overflowY: 'auto', padding: `12px 20px calc(32px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <SheetHandle />
+    <Sheet onClose={onClose} ariaLabel={t('notifications')} maxHeight="78%">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700 }}>{t('notifications')}</span>
         {hasUnread && (
@@ -166,7 +160,6 @@ export function NotifSheet({ notifications = [], onMarkRead, onMarkAllRead, onCl
 
           return (
             <div key={n.id} style={{ borderRadius: 22, overflow: 'hidden', background: isUnread && !isExpanded ? '#FFFFFF' : '#F5F5F5' }}>
-              {/* Collapsed row — tap to expand */}
               <button
                 onClick={() => handleTap(n)}
                 style={{ width: '100%', minHeight: 64, boxSizing: 'border-box', padding: '12px 14px', border: 0, background: 'transparent', color: 'var(--m-ink)', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
@@ -182,7 +175,6 @@ export function NotifSheet({ notifications = [], onMarkRead, onMarkAllRead, onCl
                 </span>
               </button>
 
-              {/* Expanded body */}
               {isExpanded && (
                 <div style={{ padding: '0 14px 14px 36px', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {n.body ? (
@@ -204,15 +196,14 @@ export function NotifSheet({ notifications = [], onMarkRead, onMarkAllRead, onCl
           );
         })}
       </div>
-    </div>
+    </Sheet>
   );
 }
 
 export function MessagesSheet({ threads, loading = false, onClose }) {
   const t = useTranslations('mobilePods');
   return (
-    <div role="dialog" aria-label={t('messages')} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, maxHeight: '78%', boxSizing: 'border-box', overflowY: 'auto', padding: `12px 20px calc(32px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <SheetHandle />
+    <Sheet onClose={onClose} ariaLabel={t('messages')} maxHeight="78%">
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700 }}>{t('messages')}</span>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {loading && (
@@ -239,7 +230,7 @@ export function MessagesSheet({ threads, loading = false, onClose }) {
           </button>
         ))}
       </div>
-    </div>
+    </Sheet>
   );
 }
 
@@ -260,8 +251,7 @@ export function MenuSheet({ profile, subscriptionLabel, onLogout, onClose }) {
   ];
 
   return (
-    <div role="dialog" aria-label={t('menu')} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, maxHeight: '84%', boxSizing: 'border-box', overflowY: 'auto', padding: `12px 20px calc(32px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <SheetHandle />
+    <Sheet onClose={onClose} ariaLabel={t('menu')} maxHeight="84%">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 4px 8px' }}>
         <span style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--m-ink)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700 }}>{initials}</span>
         <span style={{ display: 'flex', flexDirection: 'column' }}>
@@ -292,15 +282,14 @@ export function MenuSheet({ profile, subscriptionLabel, onLogout, onClose }) {
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>
         {t('logout')}
       </button>
-    </div>
+    </Sheet>
   );
 }
 
 export function DaySheet({ events, dayTitle, onClose }) {
   const t = useTranslations('mobilePods');
   return (
-    <div role="dialog" aria-label={t('dailyEvents')} style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, maxHeight: '78%', boxSizing: 'border-box', overflowY: 'auto', padding: `12px 20px calc(32px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <SheetHandle />
+    <Sheet onClose={onClose} ariaLabel={t('dailyEvents')} maxHeight="78%">
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700 }}>{dayTitle}</span>
       {events.length === 0 && (
         <span style={{ fontSize: 15, color: '#5A5F68' }}>{t('noEventsDay')}</span>
@@ -319,6 +308,6 @@ export function DaySheet({ events, dayTitle, onClose }) {
           </div>
         ))}
       </div>
-    </div>
+    </Sheet>
   );
 }

@@ -2,17 +2,16 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { useScrollLock } from '@/hooks/useScrollLock';
+import Sheet from '@/components/mobile/Sheet';
 
-import { Trash2, Copy, PenLine, ExternalLink, X, ArrowUpRight } from 'lucide-react';
+import { Trash2, Copy, PenLine, ExternalLink, ArrowUpRight } from 'lucide-react';
 
 export default function BottomSheet({ isOpen, onClose, title, subtitle, onOpen, onDuplicate, onRename, onTransfer, onDelete, actions }) {
   const t = useTranslations('bottomSheet');
-  useScrollLock(isOpen);
 
   if (!isOpen) return null;
 
-  const Row = ({ icon: Icon, label, color, onClick, danger }) => (
+  const Row = ({ icon: Icon, label, onClick, danger }) => (
     <button
       type="button"
       onClick={() => { onClose(); onClick?.(); }}
@@ -30,24 +29,14 @@ export default function BottomSheet({ isOpen, onClose, title, subtitle, onOpen, 
   );
 
   return (
-    <>
-      <div
-        onClick={onClose}
-        style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.45)', zIndex: 200 }}
-        aria-hidden="true"
-      />
-      <div role="dialog" aria-modal="true" className="bs-panel">
-        {/* Drag handle — hidden on desktop via CSS */}
-        <div className="bs-handle" style={{ display: 'flex', justifyContent: 'center', paddingTop: 12, paddingBottom: 4 }}>
-          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--border-subtle)' }} />
-        </div>
+    <Sheet isOpen={isOpen} onClose={onClose} ariaLabel={title} zIndex={201}>
+      {/* Header */}
+      <div style={{ padding: '0 4px 8px', borderBottom: '1px solid var(--border-subtle)' }}>
+        <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', lineHeight: '22px' }}>{title}</div>
+        {subtitle && <div style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: '20px', marginTop: 2 }}>{subtitle}</div>}
+      </div>
 
-        {/* Header */}
-        <div style={{ padding: '12px 20px 12px', borderBottom: '1px solid var(--border-subtle)' }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)', lineHeight: '22px' }}>{title}</div>
-          {subtitle && <div style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: '20px', marginTop: 2 }}>{subtitle}</div>}
-        </div>
-
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
         {onOpen && <Row icon={ExternalLink} label={t('open')} onClick={onOpen} />}
         {onDuplicate && <Row icon={Copy} label={t('duplicate')} onClick={onDuplicate} />}
         {onRename && <Row icon={PenLine} label={t('rename')} onClick={onRename} />}
@@ -67,6 +56,6 @@ export default function BottomSheet({ isOpen, onClose, title, subtitle, onOpen, 
           </>
         )}
       </div>
-    </>
+    </Sheet>
   );
 }

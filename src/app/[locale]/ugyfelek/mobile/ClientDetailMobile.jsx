@@ -13,6 +13,7 @@ import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate } from '@/lib/constants';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
+import Sheet from '@/components/mobile/Sheet';
 
 const CLIENTS_BG = '#B8456B';
 const CLIENTS_DEEP = '#2A0F1A';
@@ -563,25 +564,19 @@ export default function ClientDetailMobile({ clientId, onClose }) {
       </div>
 
 
-      {/* Scrim for menu / del */}
-      {(mode === 'menu' || mode === 'del') && (
-        <button onClick={() => setMode(null)} aria-label={t('close')} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(0,0,0,0.5)', border: 0, cursor: 'default' }} />
-      )}
 
       {/* Menu sheet */}
       {mode === 'menu' && (
-        <div className="pod-sheet" role="dialog" aria-label={t('actionsLabel')} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50, background: '#EFEDE6', borderRadius: '28px 28px 0 0', padding: '12px 12px 32px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.15)', margin: '0 auto 8px', display: 'block' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('actionsLabel')} gap={8}>
           <p style={{ margin: '0 4px 4px', fontSize: 17, fontWeight: 700, color: 'var(--m-ink)' }}>{client.name}</p>
           <SheetRow icon="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3" label={t('editTitle')} onClick={() => setMode('edit')} />
           <SheetRow icon="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" label={t('deleteTitle')} danger onClick={() => setMode('del')} />
-        </div>
+        </Sheet>
       )}
 
       {/* Delete confirm sheet */}
       {mode === 'del' && (
-        <div className="pod-sheet" role="dialog" aria-label={t('deleteConfirmTitle')} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50, background: '#EFEDE6', borderRadius: '28px 28px 0 0', padding: '12px 12px 32px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.15)', margin: '0 auto 8px', display: 'block' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('deleteConfirmTitle')} gap={8}>
           <p style={{ margin: '0 4px 4px', fontSize: 17, fontWeight: 700, color: 'var(--m-ink)' }}>{t('deleteConfirmTitle')}</p>
           <p style={{ margin: '0 4px 8px', fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.45 }}>
             {t('deleteConfirmMessage', { name: client.name })}
@@ -592,7 +587,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
           <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
             {t('cancel')}
           </button>
-        </div>
+        </Sheet>
       )}
 
       {/* Edit sheet */}

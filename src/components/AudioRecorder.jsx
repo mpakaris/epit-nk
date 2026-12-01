@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react
 import { Mic, MicOff, Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Modal from '@/components/Modal';
+import Sheet from '@/components/mobile/Sheet';
 import useMobile from '@/hooks/useMobile';
 
 const MAX_MS    = 180_000; // 3 minutes
@@ -373,57 +374,32 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
 
       {/* ── Mobile: pod-sheet ── */}
       {isMobile && open && (
-        <>
-          {/* Backdrop */}
-          <div
-            onClick={() => { if (state !== 'processing') setOpen(false); }}
-            style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(14,17,22,0.5)', pointerEvents: 'auto' }}
-          />
-          {/* Sheet */}
-          <div
-            className="pod-sheet"
-            role="dialog"
-            aria-label={title}
-            style={{
-              position: 'fixed', zIndex: 51,
-              left: 0, right: 0, bottom: 0,
-              boxSizing: 'border-box',
-              padding: '10px 20px calc(28px + env(safe-area-inset-bottom))',
-              borderRadius: '32px 32px 0 0',
-              background: 'var(--m-sheet)',
-              display: 'flex', flexDirection: 'column', gap: 16,
-              pointerEvents: 'auto',
-            }}
-          >
-            {/* Drag handle */}
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-
-            {/* Header */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
-                {title}
-              </span>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                disabled={state === 'processing'}
-                aria-label={tc('close')}
-                style={{
-                  width: 44, height: 44, border: 0, borderRadius: 22,
-                  background: '#EFEDE6', color: '#0E1116',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  cursor: state === 'processing' ? 'not-allowed' : 'pointer',
-                  opacity: state === 'processing' ? 0.5 : 1,
-                  flexShrink: 0,
-                }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {recorderBody}
+        <Sheet onClose={() => { if (state !== 'processing') setOpen(false); }} ariaLabel={title} gap={16}>
+          {/* Header */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
+              {title}
+            </span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              disabled={state === 'processing'}
+              aria-label={tc('close')}
+              style={{
+                width: 44, height: 44, border: 0, borderRadius: 22,
+                background: '#EFEDE6', color: '#0E1116',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                cursor: state === 'processing' ? 'not-allowed' : 'pointer',
+                opacity: state === 'processing' ? 0.5 : 1,
+                flexShrink: 0,
+              }}
+            >
+              <X size={18} />
+            </button>
           </div>
-        </>
+
+          {recorderBody}
+        </Sheet>
       )}
 
       {/* ── Desktop: standard modal ── */}

@@ -15,6 +15,7 @@ import PodList from '@/components/mobile/pods/PodList';
 import PageHeader from '@/components/mobile/pods/PageHeader';
 import Dock from '@/components/mobile/pods/Dock';
 import PageSpinner from '@/components/PageSpinner';
+import Sheet from '@/components/mobile/Sheet';
 import {
   Users, Mail, Crown, UserCheck, Ban, UserMinus, Trash2, Loader2,
   Plus, Lock, Zap, ArrowUpRight, AlertCircle, AlertTriangle, X,
@@ -34,19 +35,6 @@ const LIFECYCLE_BADGE = {
   active:        { bg: '#E7F4EC', color: '#14532D', label: 'Aktív' },
 };
 
-// ── Sheet (bottom sheet) ──────────────────────────────────────────────────────
-function Sheet({ open, onClose, children }) {
-  if (!open) return null;
-  return (
-    <>
-      <button onClick={onClose} aria-label="Bezárás" style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, padding: 0, background: 'rgba(14,17,22,.55)', cursor: 'pointer' }} />
-      <div role="dialog" className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `10px 16px calc(env(safe-area-inset-bottom) + 24px)`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #F5F5F5)', display: 'flex', flexDirection: 'column', gap: 10, maxHeight: '86vh', overflowY: 'auto' }}>
-        <span style={{ alignSelf: 'center', flexShrink: 0, width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-        {children}
-      </div>
-    </>
-  );
-}
 
 function SheetRow({ icon, label, onClick, danger, disabled }) {
   return (
@@ -289,7 +277,7 @@ function CollectiveBody({ collective, transfers, colors, currentUser, t, onInvit
       </div>
 
       {/* Context menu sheet */}
-      <Sheet open={menuOpen} onClose={() => setMenuOpen(false)}>
+      <Sheet isOpen={menuOpen} onClose={() => setMenuOpen(false)}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingBottom: 4 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{collective.name}</span>
           <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{t('pageTitle')}</span>
@@ -582,7 +570,7 @@ export default function KollektivakMobile() {
       />
 
       {/* ── Create sheet ── */}
-      <Sheet open={createOpen} onClose={() => setCreateOpen(false)}>
+      <Sheet isOpen={createOpen} onClose={() => setCreateOpen(false)}>
         {isPremium && (
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
             {t('createStep1Title')}
@@ -630,7 +618,7 @@ export default function KollektivakMobile() {
       </Sheet>
 
       {/* ── Invite sheet ── */}
-      <Sheet open={!!inviteCollective} onClose={() => setInviteCollective(null)}>
+      <Sheet isOpen={!!inviteCollective} onClose={() => setInviteCollective(null)}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('inviteTitle')}</span>
         {inviteCollective && <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{inviteCollective.name}</span>}
         {inviteError && (
