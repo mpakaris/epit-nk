@@ -24,6 +24,7 @@ import BottomSheet from '@/components/mobile/BottomSheet';
 import { Paperclip, FileText, Send, Trash2, MoreHorizontal, MessageSquare } from 'lucide-react';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
+import Sheet from '@/components/mobile/Sheet';
 
 const PROJ_BG   = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -1459,10 +1460,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {/* Invoice sheet */}
       {invoiceSheet && (
-        <>
-          <div onClick={() => { setInvoiceSheet(false); setInvoiceItems([]); }} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setInvoiceSheet(false)} />
-          <div role="dialog" aria-label={t('addInvoice')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92%', overflowY: 'auto' }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => { setInvoiceSheet(false); setInvoiceItems([]); }} ariaLabel={t('addInvoice')} maxHeight="92%">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('addInvoice')}</span>
               <CloseBtnDark onClick={() => { setInvoiceSheet(false); setInvoiceItems([]); }} />
@@ -1548,19 +1546,12 @@ function ProjectDetailMobileInner({ projectId }) {
                 </button>
               );
             })()}
-          </div>
-        </>
-      )}
-
-      {/* Overlay backdrop */}
-      {mode && (
-        <div onClick={() => setMode(null)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setMode(null)} />
+        </Sheet>
       )}
 
       {/* Actions menu */}
       {mode === 'menu' && (
-        <div role="dialog" aria-label={t('actionsMenuLabel')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('actionsMenuLabel')} maxHeight="90%">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('myOptions')}</span>
             <CloseBtnDark onClick={() => setMode(null)} />
@@ -1582,15 +1573,12 @@ function ProjectDetailMobileInner({ projectId }) {
               .finally(() => setHistLoading(false));
           }} />
           {(isOwner || isKollektivOwner) && !project?.is_seed && <SheetRowInline icon="trash" label={t('deleteProject')} onClick={() => setMode('delete')} danger />}
-        </div>
+        </Sheet>
       )}
 
       {/* Edit sheet */}
       {mode === 'edit' && (
-        <>
-          <div onClick={() => setMode(null)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setMode(null)} />
-          <div role="dialog" aria-label={t('editProject')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92%', overflowY: 'auto' }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('editProject')} maxHeight="92%">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('editProject')}</span>
               <CloseBtnDark onClick={() => setMode(null)} />
@@ -1637,27 +1625,22 @@ function ProjectDetailMobileInner({ projectId }) {
             >
               {savingEdit ? '…' : t('costTargetSave')}
             </button>
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* Delete confirm */}
       {mode === 'delete' && (
-        <div role="alertdialog" className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('deleteProject')}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deleteProject')}</span>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>{t('deleteConfirm', { name: project.name })}</span>
           <button onClick={handleDeleteProject} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('deleteProject')}</button>
           <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{tProj('cancel')}</button>
-        </div>
+        </Sheet>
       )}
 
       {/* Cost target sheet */}
       {mode === 'costTarget' && (
-        <>
-          <div onClick={() => setMode(null)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setMode(null)} />
-          <div role="dialog" aria-label={t('setCostTarget')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('setCostTarget')}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('setCostTarget')}</span>
               <CloseBtnDark onClick={() => setMode(null)} />
@@ -1677,14 +1660,12 @@ function ProjectDetailMobileInner({ projectId }) {
             <button onClick={handleSaveCostTarget} disabled={!costTargetInput || Number(costTargetInput) <= 0} style={{ height: 60, border: 0, borderRadius: 30, background: costTargetInput && Number(costTargetInput) > 0 ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
               {t('costTargetSave')}
             </button>
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* Status change sheets */}
       {(mode === 'pause' || mode === 'close' || mode === 'reopen' || mode === 'continue') && (
-        <div role="dialog" className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={mode === 'pause' ? t('statusPausedTitle') : mode === 'close' ? t('statusClosedTitle') : mode === 'reopen' ? t('statusReopenTitle') : t('statusContinueTitle')}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
               {mode === 'pause' ? t('statusPausedTitle') : mode === 'close' ? t('statusClosedTitle') : mode === 'reopen' ? t('statusReopenTitle') : t('statusContinueTitle')}
@@ -1708,15 +1689,12 @@ function ProjectDetailMobileInner({ projectId }) {
           >
             {savingStatus ? '…' : t('confirmStatusChange')}
           </button>
-        </div>
+        </Sheet>
       )}
 
       {/* Payment item sheet */}
       {paymentSheet && (
-        <>
-          <div onClick={closePaymentSheet} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && closePaymentSheet()} />
-          <div role="dialog" aria-label={t('addPaymentItem')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={closePaymentSheet} ariaLabel={t('addPaymentItem')} maxHeight="90%">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('addPaymentItem')}</span>
               <CloseBtnDark onClick={closePaymentSheet} />
@@ -1773,8 +1751,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 </button>
               );
             })()}
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* Invoice context menu */}
@@ -1811,10 +1788,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {/* Delete confirmation sheet */}
       {deleteConfirmItem && (
-        <>
-          <div onClick={() => setDeleteConfirmItem(null)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setDeleteConfirmItem(null)} />
-          <div role="dialog" className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setDeleteConfirmItem(null)} ariaLabel={t('deletePaymentItem')}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deletePaymentItem')}</span>
               <CloseBtnDark onClick={() => setDeleteConfirmItem(null)} />
@@ -1824,16 +1798,12 @@ function ProjectDetailMobileInner({ projectId }) {
               {t('deletePaymentItem')}
             </button>
             <button onClick={() => setDeleteConfirmItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{tProj('cancel')}</button>
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* Send invoice sheet */}
       {sendConfirmItem && (
-        <>
-          <div onClick={() => setSendConfirmItem(null)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setSendConfirmItem(null)} />
-          <div role="dialog" aria-label={t('sendInvoice')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setSendConfirmItem(null)} ariaLabel={t('sendInvoice')}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('sendInvoice')}</span>
               <CloseBtnDark onClick={() => setSendConfirmItem(null)} />
@@ -1888,16 +1858,12 @@ function ProjectDetailMobileInner({ projectId }) {
               );
             })()}
             <button onClick={() => setSendConfirmItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{tProj('cancel')}</button>
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* Notes sheet */}
       {noteItem && (
-        <>
-          <div onClick={() => setNoteItem(null)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setNoteItem(null)} />
-          <div role="dialog" aria-label={t('notesSheetTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setNoteItem(null)} ariaLabel={t('notesSheetTitle')}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <div>
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('notesSheetTitle')}</span>
@@ -1920,16 +1886,12 @@ function ProjectDetailMobileInner({ projectId }) {
               </button>
             )}
             <button onClick={() => setNoteItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{tProj('cancel')}</button>
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* Diary add sheet */}
       {diarySheet && (
-        <>
-          <div onClick={() => setDiarySheet(false)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setDiarySheet(false)} />
-          <div role="dialog" aria-label={tDiary('addEntry')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92%', overflowY: 'auto' }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setDiarySheet(false)} ariaLabel={tDiary('addEntry')} maxHeight="92%">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{tDiary('addEntry')}</span>
               <CloseBtnDark onClick={() => setDiarySheet(false)} />
@@ -2053,16 +2015,12 @@ function ProjectDetailMobileInner({ projectId }) {
                 </button>
               );
             })()}
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* Labour add sheet */}
       {labourSheet && (
-        <>
-          <div onClick={() => setLabourSheet(false)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={tProj('cancel')} onKeyDown={e => e.key === 'Enter' && setLabourSheet(false)} />
-          <div role="dialog" aria-label={t('labourSheet')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92%', overflowY: 'auto' }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setLabourSheet(false)} ariaLabel={t('labourSheet')} maxHeight="92%">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('labourSheet')}</span>
               <CloseBtnDark onClick={() => setLabourSheet(false)} />
@@ -2175,8 +2133,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 </button>
               );
             })()}
-          </div>
-        </>
+        </Sheet>
       )}
 
       {mode === 'hist' && (

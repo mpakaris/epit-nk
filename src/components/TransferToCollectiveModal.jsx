@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import Modal from '@/components/Modal';
+import Sheet from '@/components/mobile/Sheet';
 import { useApp } from '@/context/AppContext';
 import useMobile from '@/hooks/useMobile';
 
@@ -273,21 +274,10 @@ export default function TransferToCollectiveModal({ isOpen, onClose, documentTyp
   if (isMobile) {
     if (!isOpen) return null;
     return (
-      <>
-        <div
-          onClick={loading ? undefined : onClose}
-          role="button"
-          tabIndex={0}
-          aria-label={t('close')}
-          onKeyDown={e => e.key === 'Enter' && !loading && onClose()}
-          style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)', border: 0 }}
-        />
-        <div role="dialog" aria-label={stepTitle} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: '10px 16px calc(18px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{stepTitle}</span>
-          <TransferContent {...sharedProps} />
-        </div>
-      </>
+      <Sheet onClose={loading ? undefined : onClose} ariaLabel={stepTitle} maxHeight="90%">
+        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{stepTitle}</span>
+        <TransferContent {...sharedProps} />
+      </Sheet>
     );
   }
 

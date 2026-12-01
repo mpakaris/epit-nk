@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Sheet from '@/components/mobile/Sheet';
 
 export default function QuickClientSheet({ onCreated, onClose, onBack, accentColor = 'var(--m-offer, #6D3FD1)', createClient, zIndex = 50 }) {
   const t = useTranslations('quotes');
@@ -29,8 +30,7 @@ export default function QuickClientSheet({ onCreated, onClose, onBack, accentCol
   const INPUT = { width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0 };
 
   return (
-    <div role="dialog" aria-label={t('newClientTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+    <Sheet onClose={onClose} ariaLabel={t('newClientTitle')} zIndex={zIndex}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <button type="button" onClick={onBack || onClose} aria-label={t('back')} style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
@@ -56,6 +56,6 @@ export default function QuickClientSheet({ onCreated, onClose, onBack, accentCol
       <button type="button" onClick={handleSave} disabled={loading || !canSave} style={{ height: 60, border: 0, borderRadius: 30, background: canSave && !loading ? accentColor : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave && !loading ? 'pointer' : 'default' }}>
         {loading ? '…' : t('clientQuickCreateBtn')}
       </button>
-    </div>
+    </Sheet>
   );
 }

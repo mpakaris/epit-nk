@@ -22,6 +22,7 @@ import DrawingsSection from '@/components/DrawingsSection';
 import { processMediaFile } from '@/lib/mediaGate';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
+import Sheet from '@/components/mobile/Sheet';
 
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
@@ -886,14 +887,10 @@ function OfferDetailMobileInner({ quoteId }) {
       </div>
 
       {/* Sheets */}
-      {(mode || sectionMenuId || sectionEditTarget) && (
-        <div onClick={() => { setMode(null); setSectionMenuId(null); setSectionEditTarget(null); }} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={t('close')} onKeyDown={e => { if (e.key === 'Enter') { setMode(null); setSectionMenuId(null); setSectionEditTarget(null); } }} />
-      )}
 
       {/* Action menu */}
       {mode === 'menu' && (
-        <div role="dialog" aria-label={t('actions')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => { setMode(null); setSectionMenuId(null); setSectionEditTarget(null); }} ariaLabel={t('actions')} maxHeight="90%">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('actions')}</span>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{quote?.title} · {statusLabel}</span>
@@ -914,13 +911,12 @@ function OfferDetailMobileInner({ quoteId }) {
           }} />
           {(isOwner || isKollektivOwner) && !quote?.is_seed && <SheetRowInline icon="trash" label={t('actionDelete')} onClick={() => setMode('delete')} danger />}
           {isMember && <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', padding: '0 4px', lineHeight: 1.4 }}>{t('offerMemberCannotDelete')}</span>}
-        </div>
+        </Sheet>
       )}
 
       {/* Meta edit */}
       {mode === 'meta' && (
-        <div role="dialog" aria-label={t('basicData')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92%', overflowY: 'auto' }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('basicData')} maxHeight="92%">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('basicData')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1037,35 +1033,32 @@ function OfferDetailMobileInner({ quoteId }) {
               </div>
             );
           })()}
-        </div>
+        </Sheet>
       )}
 
       {/* Revert confirm */}
       {mode === 'revert' && (
-        <div role="alertdialog" aria-label={t('statusRevertConfirm', { status: statusLabel })} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('statusRevertConfirm', { status: statusLabel })}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('actionReset')}</span>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>{t('statusRevertConfirm', { status: statusLabel })}</span>
           <button onClick={handleRevert} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('statusRevertYes')}</button>
           <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('statusRevertNo')}</button>
-        </div>
+        </Sheet>
       )}
 
       {/* Delete confirm */}
       {mode === 'delete' && (
-        <div role="alertdialog" aria-label={t('deleteConfirmTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('deleteConfirmTitle')}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deleteConfirmTitle')}</span>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>{t('deleteConfirmMessage', { title: quote?.title || '' })}{isTeam && <strong> {t('offerDeleteTeamNote')}</strong>}</span>
           <button onClick={handleDelete} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('offerDeleteConfirmBtn')}</button>
           <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('cancel')}</button>
-        </div>
+        </Sheet>
       )}
 
       {/* Duplicate */}
       {mode === 'dup' && (
-        <div role="dialog" aria-label={t('duplicateTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('duplicateTitle')}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('duplicateTitle')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1078,7 +1071,7 @@ function OfferDetailMobileInner({ quoteId }) {
           <ToggleRow checked={dupClient} onToggle={() => setDupClient(v => !v)} label={t('duplicateWithClient')} sub={client?.name || t('duplicateNoClient')} />
           <ToggleRow checked={dupSecs} onToggle={() => setDupSecs(v => !v)} label={t('duplicateWithSections')} sub={t('duplicateSectionCount', { sections: sections.length, entries: sections.reduce((a, s) => a + (s.entries?.length || 0), 0) })} />
           <button onClick={handleDuplicate} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('actionCopy')}</button>
-        </div>
+        </Sheet>
       )}
 
 
@@ -1130,8 +1123,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Locked options */}
       {mode === 'locked' && (
-        <div role="dialog" aria-label={t('lockedOptions')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('lockedOptions')}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('lockedOptions')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1144,13 +1136,12 @@ function OfferDetailMobileInner({ quoteId }) {
           {quote?.status === 'accepted' && quote?.project_id && (
             <SheetRowInline icon="folder" label={t('viewProject')} onClick={() => { setMode(null); router.push(p(`/projektek/${quote.project_id}`)); }} />
           )}
-        </div>
+        </Sheet>
       )}
 
       {/* Send email sheet */}
       {mode === 'send' && (
-        <div role="dialog" aria-label={t('sendTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('sendTitle')}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('sendTitle')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1216,7 +1207,7 @@ function OfferDetailMobileInner({ quoteId }) {
             {sendLoading ? t('sendInProgress') : t('actionSend')}
           </button>
           <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('cancel')}</button>
-        </div>
+        </Sheet>
       )}
 
       {/* Accept / Reject — simple status change */}
@@ -1234,8 +1225,7 @@ function OfferDetailMobileInner({ quoteId }) {
           }
         };
         return (
-          <div role="dialog" aria-label={isAccept ? t('actionAccept') : t('actionReject')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+          <Sheet onClose={() => setMode(null)} ariaLabel={isAccept ? t('actionAccept') : t('actionReject')}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
                 {isAccept ? t('actionAccept') : t('actionReject')}
@@ -1247,14 +1237,13 @@ function OfferDetailMobileInner({ quoteId }) {
               {isAccept ? t('actionAccept') : t('actionReject')}
             </button>
             <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{tc('cancel')}</button>
-          </div>
+          </Sheet>
         );
       })()}
 
       {/* Client menu (edit / change / remove) */}
       {mode === 'clientMenu' && client && (
-        <div role="dialog" aria-label={t('clientMenuTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('clientMenuTitle')}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{client.name}</span>
@@ -1264,13 +1253,12 @@ function OfferDetailMobileInner({ quoteId }) {
           </div>
           <SheetRowInline icon="swap" label={t('clientChangeAction')} onClick={() => { setClientSearch(''); setMode('clientPicker'); }} />
           <SheetRowInline icon="trash" label={t('clientRemoveAction')} onClick={() => { setMode(null); handleClientRemove(); }} danger />
-        </div>
+        </Sheet>
       )}
 
       {/* Client picker */}
       {mode === 'clientPicker' && (
-        <div role="dialog" aria-label={t('clientPickerTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '88%', overflowY: 'auto' }}>
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('clientPickerTitle')} maxHeight="88%">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('clientPickerTitle')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1322,7 +1310,7 @@ function OfferDetailMobileInner({ quoteId }) {
             </span>
             {t('clientNewAction')}
           </button>
-        </div>
+        </Sheet>
       )}
 
       {/* Quick client create */}
@@ -1337,7 +1325,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Section create / edit sheet */}
       {sectionEditTarget && (
-        <div role="dialog" aria-label={sectionEditTarget === 'new' ? t('sectionNewTitle') : t('offerEditSection')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
+        <Sheet onClose={() => setSectionEditTarget(null)} ariaLabel={sectionEditTarget === 'new' ? t('sectionNewTitle') : t('offerEditSection')} maxHeight="90%">
           <SectionEditSheet
             isNew={sectionEditTarget === 'new'}
             initial={sectionEditTarget !== 'new' ? sectionEditTarget : null}
@@ -1347,7 +1335,7 @@ function OfferDetailMobileInner({ quoteId }) {
             onClose={() => setSectionEditTarget(null)}
             t={t}
           />
-        </div>
+        </Sheet>
       )}
 
       {/* Section context menu */}
@@ -1358,15 +1346,14 @@ function OfferDetailMobileInner({ quoteId }) {
         const canEditSection  = !isLocked && ((isOwner || isKollektivOwner) || isSectionMine);
         const entryCount      = (menuSec.entries || []).length;
         return (
-          <div role="dialog" aria-label={menuSec.name} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+          <Sheet onClose={() => setSectionMenuId(null)} ariaLabel={menuSec.name}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{menuSec.name}</span>
             <SheetRowInline icon="plus" label={tM('roomAddItem')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); router.push(p(`/ajanlatok/${quoteId}/tetelek/${sectionMenuId}?mode=add`)); }} />
             {canEditSection && <SheetRowInline icon="edit" label={tc('edit')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => handleSectionDelete(sectionMenuId)} danger />}
             <div style={{ height: 1, background: '#EDEBE5', margin: '4px 0' }} />
             <SheetRowInline icon="filetext" label={t('mediaDocumentsTitle')} onClick={() => { setSectionMenuId(null); setSectionMediaCtx({ sectionId: sectionMenuId, mode: 'documents' }); }} />
-          </div>
+          </Sheet>
         );
       })()}
 
@@ -1652,7 +1639,6 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
 
   return (
     <>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
           {isNew ? t('sectionNewTitle') : t('offerEditSection')}

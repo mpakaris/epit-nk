@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
+import Sheet from '@/components/mobile/Sheet';
 
 export default function NewSurveyMobile() {
   const t = useTranslations('mobilePods');
@@ -280,10 +281,7 @@ export default function NewSurveyMobile() {
 
       {/* New client sheet */}
       {clientSheet && (
-        <>
-          <button onClick={() => setClientSheet(false)} aria-label={t('close')} style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, padding: 0, background: 'rgba(14,17,22,0.5)', cursor: 'pointer' }} />
-          <div role="dialog" aria-label={t('newClient')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setClientSheet(false)} ariaLabel={t('newClient')} maxHeight="90%">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1 }}>{t('newClient')}</span>
               <button onClick={() => setClientSheet(false)} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -310,8 +308,7 @@ export default function NewSurveyMobile() {
             <button onClick={handleCreateClient} disabled={clientSaving || !newClientName.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: gdpr && newClientName.trim() ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
               {clientSaving ? '...' : t('createClient')}
             </button>
-          </div>
-        </>
+        </Sheet>
       )}
     </div>
   );

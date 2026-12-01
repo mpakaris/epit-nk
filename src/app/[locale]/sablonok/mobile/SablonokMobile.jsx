@@ -7,6 +7,7 @@ import { useApp } from '@/context/AppContext';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { UNIT_I18N } from '@/lib/constants';
 import UpgradeModal from '@/components/UpgradeModal';
+import Sheet from '@/components/mobile/Sheet';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -281,8 +282,6 @@ function EntrySheet({ initial, onSave, onSaveAndNext, onDelete, onClose, t }) {
 
   return (
     <>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
@@ -436,28 +435,21 @@ function TemplateFormSheet({ mode, template, onSave, onDelete, onClose, onDuplic
   // Show entry sheet on top when editing/adding an entry
   if (entrySheet !== null) {
     return (
-      <>
-        <div onClick={() => setEntrySheet(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(14,17,22,0.5)', zIndex: 410 }} aria-hidden="true" />
-        <div role="dialog" style={{ position: 'fixed', zIndex: 411, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92dvh', overflowY: 'auto' }}>
-          <EntrySheet
-            initial={entrySheet === 'new' ? null : entrySheet}
-            onSave={handleSaveEntry}
-            onSaveAndNext={handleSaveEntryAndNext}
-            onDelete={handleDeleteEntry}
-            onClose={() => setEntrySheet(null)}
-            t={t}
-          />
-        </div>
-      </>
+      <Sheet onClose={() => setEntrySheet(null)} ariaLabel={entrySheet === 'new' ? t('formCreateTitle') : t('formEditTitle')} maxHeight="92%" zIndex={411} gap={12}>
+        <EntrySheet
+          initial={entrySheet === 'new' ? null : entrySheet}
+          onSave={handleSaveEntry}
+          onSaveAndNext={handleSaveEntryAndNext}
+          onDelete={handleDeleteEntry}
+          onClose={() => setEntrySheet(null)}
+          t={t}
+        />
+      </Sheet>
     );
   }
 
   return (
-    <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(14,17,22,0.45)', zIndex: 400 }} aria-hidden="true" />
-      <div role="dialog" style={{ position: 'fixed', zIndex: 401, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92dvh', overflowY: 'auto' }}>
-
-        <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+    <Sheet onClose={onClose} ariaLabel={mode === 'edit' ? t('formEditTitle') : t('formCreateTitle')} maxHeight="92%" zIndex={401} gap={12}>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
@@ -543,8 +535,7 @@ function TemplateFormSheet({ mode, template, onSave, onDelete, onClose, onDuplic
           </div>
         )}
 
-      </div>
-    </>
+    </Sheet>
   );
 }
 

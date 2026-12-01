@@ -8,6 +8,7 @@ import { Lock, Sparkles, AlertTriangle } from 'lucide-react';
 import UpgradeModal from '@/components/UpgradeModal';
 import CollectiveSubscriptionModal from '@/components/CollectiveSubscriptionModal';
 import { useApp } from '@/context/AppContext';
+import Sheet from '@/components/mobile/Sheet';
 
 const Ctx = createContext({ openUpgrade: () => {}, openContactOwner: () => {} });
 
@@ -59,10 +60,7 @@ function UpgradeSheet({ onClose }) {
   const { isDemoMode } = useApp();
   const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
   return (
-    <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 300 }} />
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 301, background: 'var(--m-sheet, #F5F5F5)', borderRadius: '32px 32px 0 0', padding: '8px 20px calc(env(safe-area-inset-bottom, 0px) + 24px)' }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.15)', margin: '0 auto 20px' }} />
+    <Sheet onClose={onClose} ariaLabel={t('readOnlyTitle')} zIndex={300} maxHeight="auto">
         <div style={{ width: 56, height: 56, borderRadius: 18, background: 'linear-gradient(135deg, #1F2A3C, #3A4963)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
           <Lock size={24} color="#fff" aria-hidden="true" />
         </div>
@@ -91,8 +89,7 @@ function UpgradeSheet({ onClose }) {
         <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
           {t('dismiss')}
         </button>
-      </div>
-    </>
+    </Sheet>
   );
 }
 
@@ -101,29 +98,25 @@ function ContactOwnerSheet({ onClose, isOwner }) {
   const { isDemoMode } = useApp();
   const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
   return (
-    <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 300 }} />
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 301, background: 'var(--m-sheet, #F5F5F5)', borderRadius: '32px 32px 0 0', padding: '8px 20px calc(env(safe-area-inset-bottom, 0px) + 24px)' }}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.15)', margin: '0 auto 20px' }} />
-        <div style={{ width: 56, height: 56, borderRadius: 18, background: 'rgba(183,28,28,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-          <Lock size={24} color="#B71C1C" aria-hidden="true" />
-        </div>
-        <h2 style={{ margin: '0 0 10px', fontSize: 20, fontWeight: 800, color: 'var(--m-ink, #0E1116)', letterSpacing: '-0.02em', fontFamily: "'Bricolage Grotesque', sans-serif", textAlign: 'center' }}>
-          {t('title')}
-        </h2>
-        <p style={{ margin: '0 0 20px', fontSize: 15, color: '#5A5F68', lineHeight: 1.6, fontWeight: 500, textAlign: 'center' }}>
-          {isOwner ? t('bodyOwner') : t('bodyContributor')}
-        </p>
-        {isOwner && (
-          <Link href={href} onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: 28, background: '#B71C1C', color: '#fff', fontSize: 16, fontWeight: 800, textDecoration: 'none', marginBottom: 10 }}>
-            {t('cta')}
-          </Link>
-        )}
-        <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-          {t('dismiss')}
-        </button>
+    <Sheet onClose={onClose} ariaLabel={t('title')} zIndex={300} maxHeight="auto">
+      <div style={{ width: 56, height: 56, borderRadius: 18, background: 'rgba(183,28,28,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+        <Lock size={24} color="#B71C1C" aria-hidden="true" />
       </div>
-    </>
+      <h2 style={{ margin: '0 0 10px', fontSize: 20, fontWeight: 800, color: 'var(--m-ink, #0E1116)', letterSpacing: '-0.02em', fontFamily: "'Bricolage Grotesque', sans-serif", textAlign: 'center' }}>
+        {t('title')}
+      </h2>
+      <p style={{ margin: '0 0 20px', fontSize: 15, color: '#5A5F68', lineHeight: 1.6, fontWeight: 500, textAlign: 'center' }}>
+        {isOwner ? t('bodyOwner') : t('bodyContributor')}
+      </p>
+      {isOwner && (
+        <Link href={href} onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: 28, background: '#B71C1C', color: '#fff', fontSize: 16, fontWeight: 800, textDecoration: 'none', marginBottom: 10 }}>
+          {t('cta')}
+        </Link>
+      )}
+      <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+        {t('dismiss')}
+      </button>
+    </Sheet>
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { formatDate, formatMoney } from '@/lib/constants';
+import Sheet from '@/components/mobile/Sheet';
 
 /**
  * Shared history bottom-sheet for offer and project detail mobile views.
@@ -31,21 +32,7 @@ export default function HistorySheet({
   const [expandedId, setExpandedId] = useState(null);
 
   return (
-    <div
-      role="dialog"
-      aria-label={title}
-      className="pod-sheet"
-      style={{
-        position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50,
-        boxSizing: 'border-box',
-        padding: '10px 16px calc(18px + env(safe-area-inset-bottom))',
-        borderRadius: '32px 32px 0 0',
-        background: 'var(--m-sheet, #FBFAF7)',
-        display: 'flex', flexDirection: 'column', gap: 8,
-        maxHeight: '88%', overflowY: 'auto',
-      }}
-    >
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+    <Sheet onClose={onClose} ariaLabel={title} maxHeight="88%" gap={8}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 4 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
           {title}
@@ -112,6 +99,6 @@ export default function HistorySheet({
           </button>
         );
       })}
-    </div>
+    </Sheet>
   );
 }

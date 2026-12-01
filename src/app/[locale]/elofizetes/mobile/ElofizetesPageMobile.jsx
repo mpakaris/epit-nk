@@ -8,6 +8,7 @@ import { useCollectives } from '@/hooks/useCollectives';
 import { useTranslations } from 'next-intl';
 import { Check, Zap, Star, Building2, Clock, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import Sheet from '@/components/mobile/Sheet';
 import { formatDate } from '@/lib/constants';
 import { MenuSheet } from '@/components/mobile/pods/Sheets';
 
@@ -23,26 +24,6 @@ const ChevL = () => (
 const CheckSvg = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10"/></svg>;
 const SpinSvg  = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'epspin 1s linear infinite' }}><path d="M21 12a9 9 0 1 1-18 0"/></svg>;
 
-function Sheet({ open, onClose, title, children, z = 40 }) {
-  if (!open) return null;
-  return (
-    <>
-      <button onClick={onClose} aria-label="Bezárás" style={{ position: 'fixed', inset: 0, zIndex: z, border: 0, padding: 0, background: 'rgba(14,17,22,.5)', cursor: 'pointer' }} />
-      <div style={{ position: 'fixed', zIndex: z + 10, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px 32px', borderRadius: '32px 32px 0 0', background: '#fff', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90vh', overflowY: 'auto' }}>
-        <span style={{ alignSelf: 'center', flexShrink: 0, width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-        {title && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{title}</span>
-            <button onClick={onClose} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
-        )}
-        {children}
-      </div>
-    </>
-  );
-}
 
 function SecLabel({ children }) {
   return <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8A8F98', paddingTop: 4 }}>{children}</span>;
@@ -766,13 +747,17 @@ export default function ElofizetesPageMobile() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
-            <iframe src={collectiveCheckoutUrl} style={{ flex: 1, border: 'none', width: '100%' }} title={tk('activateTitle')} allow="payment" />
+            <iframe src={collectiveCheckoutUrl} style={{ flex: 1, border: 'none', width: '100%' }} ariaLabel={tk('activateTitle')} allow="payment" />
           </div>
         </div>
       )}
 
       {/* ── Activation sheet (tier picker) ──────────────────────────────────── */}
-      <Sheet open={!!activateSheet} onClose={() => !activatingCollective && setActivateSheet(null)} title={tk('activateTitle')} z={60}>
+      <Sheet isOpen={!!activateSheet} onClose={() => !activatingCollective && setActivateSheet(null)} ariaLabel={tk('activateTitle')} zIndex={70}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('activateTitle')}</span>
+          <button onClick=() => !activatingCollective && setActivateSheet(null) style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
         {activateSheet && (() => {
           const TIERS = [
             { code: 's', label: tk('tierS'), price: '4.500 Ft' },
@@ -809,7 +794,11 @@ export default function ElofizetesPageMobile() {
       </Sheet>
 
       {/* ── Change plan sheet ────────────────────────────────────────────────── */}
-      <Sheet open={!!changePlanSheet} onClose={() => !changingPlan && setChangePlanSheet(null)} title={tk('changePlanTitle')} z={60}>
+      <Sheet isOpen={!!changePlanSheet} onClose={() => !changingPlan && setChangePlanSheet(null)} ariaLabel={tk('changePlanTitle')} zIndex={70}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('changePlanTitle')}</span>
+          <button onClick=() => !changingPlan && setChangePlanSheet(null) style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
         {changePlanSheet && (() => {
           const TIERS = [
             { code: 's', label: tk('tierS'), price: '4.500 Ft' },
@@ -851,7 +840,11 @@ export default function ElofizetesPageMobile() {
       </Sheet>
 
       {/* ── Cancel collective sheet ──────────────────────────────────────────── */}
-      <Sheet open={!!cancelColSheet} onClose={() => setCancelColSheet(null)} title={tk('cancelConfirmTitle')} z={60}>
+      <Sheet isOpen={!!cancelColSheet} onClose={() => setCancelColSheet(null)} ariaLabel={tk('cancelConfirmTitle')} zIndex={70}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('cancelConfirmTitle')}</span>
+          <button onClick=() => setCancelColSheet(null) style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
         {cancelColSheet && (
           <>
             <span style={{ fontSize: 14, lineHeight: 1.5, color: '#0E1116' }}>
@@ -884,13 +877,17 @@ export default function ElofizetesPageMobile() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
-            <iframe src={checkoutIframeUrl} style={{ flex: 1, border: 'none', width: '100%' }} title={t('securePayment')} allow="payment" />
+            <iframe src={checkoutIframeUrl} style={{ flex: 1, border: 'none', width: '100%' }} ariaLabel={t('securePayment')} allow="payment" />
           </div>
         </div>
       )}
 
       {/* ── Subscription sub-sheets ─────────────────────────────────────────── */}
-      <Sheet open={subSheet === 'cancelPrem'} onClose={() => setSubSheet(null)} title={tp('premiumCancelTitle')} z={60}>
+      <Sheet isOpen={subSheet === 'cancelPrem'} onClose={() => setSubSheet(null)} ariaLabel={tp('premiumCancelTitle')} zIndex={70}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tp('premiumCancelTitle')}</span>
+          <button onClick=() => setSubSheet(null) style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
         {premiumRenewalAt ? (
           <div style={{ padding: '12px 14px', borderRadius: 14, background: '#FFF7ED', border: '1px solid #FED7AA' }}>
             <span style={{ fontSize: 15, fontWeight: 700, color: '#9A3412', display: 'block', marginBottom: 6 }}>{tp('premiumCancelContentDate', { date: formatDate(premiumRenewalAt) })}</span>
@@ -906,7 +903,11 @@ export default function ElofizetesPageMobile() {
         <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tp('keepSubscriptionBtn')}</button>
       </Sheet>
 
-      <Sheet open={subSheet?.type === 'cancelCol'} onClose={() => setSubSheet(null)} title={tp('cancelCollectiveTitle')} z={60}>
+      <Sheet isOpen={subSheet?.type === 'cancelCol'} onClose={() => setSubSheet(null)} ariaLabel={tp('cancelCollectiveTitle')} zIndex={70}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tp('cancelCollectiveTitle')}</span>
+          <button onClick=() => setSubSheet(null) style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
         {subSheet?.type === 'cancelCol' && (
           <>
             <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{tp('cancelCollectiveConfirmText', { name: subSheet.collective.name })}</span>
@@ -918,7 +919,7 @@ export default function ElofizetesPageMobile() {
         )}
       </Sheet>
 
-      <Sheet open={subSheet === 'ok'} onClose={() => setSubSheet(null)} z={60}>
+      <Sheet isOpen={subSheet === 'ok'} onClose={() => setSubSheet(null)} zIndex={70}>
         {subOkData && (
           <>
             <span style={{ alignSelf: 'center', width: 64, height: 64, borderRadius: 32, background: '#E7F4EC', color: '#14532D', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CheckSvg /></span>
@@ -940,7 +941,11 @@ export default function ElofizetesPageMobile() {
       </Sheet>
 
       {/* ── Resume collective confirmation sheet ─────────────────────────────── */}
-      <Sheet open={!!resumeColSheet} onClose={() => !resumingCollectiveId && setResumeColSheet(null)} title={tk('resumeMenuTitle')} z={70}>
+      <Sheet isOpen={!!resumeColSheet} onClose={() => !resumingCollectiveId && setResumeColSheet(null)} ariaLabel={tk('resumeMenuTitle')} zIndex={80}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('resumeMenuTitle')}</span>
+          <button onClick=() => !resumingCollectiveId && setResumeColSheet(null) style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
         {resumeColSheet && (() => {
           const fmtDate  = iso => iso ? new Date(iso).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }) : null;
           const endDate  = fmtDate(resumeColSheet.periodEnd);
@@ -971,7 +976,11 @@ export default function ElofizetesPageMobile() {
         })()}
       </Sheet>
 
-      <Sheet open={!!subAlertMsg} onClose={() => setSubAlertMsg('')} title={tc('error')} z={80}>
+      <Sheet isOpen={!!subAlertMsg} onClose={() => setSubAlertMsg('')} ariaLabel={tc('error')} zIndex={90}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tc('error')}</span>
+          <button onClick=() => setSubAlertMsg('') style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
         {subAlertMsg && (
           <>
             <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{subAlertMsg}</span>

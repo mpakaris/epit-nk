@@ -11,6 +11,7 @@ import PageHeader from '@/components/mobile/pods/PageHeader';
 import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import useMobile from '@/hooks/useMobile';
 import Modal from '@/components/Modal';
+import Sheet from '@/components/mobile/Sheet';
 
 const FONT         = `-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif`;
 const SLATE        = '#0f172a';
@@ -156,14 +157,10 @@ function MissingSheet({ profile, checklist, navPrefix, quoteId, onClose, onSaved
   }
 
   return (
-    <>
-      <div onClick={() => !saving && onClose()} style={{ position: 'fixed', inset: 0, zIndex: 48, background: 'rgba(14,17,22,0.5)' }} />
-      <div role="dialog" aria-label={t('missingSheetTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, maxHeight: '90%', overflowY: 'auto', boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('missingSheetTitle')}</span>
-        {body}
-      </div>
-    </>
+    <Sheet onClose={() => !saving && onClose()} ariaLabel={t('missingSheetTitle')} maxHeight="90%">
+      <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('missingSheetTitle')}</span>
+      {body}
+    </Sheet>
   );
 }
 
@@ -255,14 +252,10 @@ function ClientSheet({ quote, offerMissing, onClose, onSaved, t, isModal }) {
   }
 
   return (
-    <>
-      <div onClick={() => !saving && onClose()} style={{ position: 'fixed', inset: 0, zIndex: 48, background: 'rgba(14,17,22,0.5)' }} />
-      <div role="dialog" aria-label={t('missingClientTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, maxHeight: '90%', overflowY: 'auto', boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('missingClientTitle')}</span>
-        {body}
-      </div>
-    </>
+    <Sheet onClose={() => !saving && onClose()} ariaLabel={t('missingClientTitle')} maxHeight="90%">
+      <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('missingClientTitle')}</span>
+      {body}
+    </Sheet>
   );
 }
 
@@ -828,10 +821,7 @@ export default function OfferPrintPage() {
 
       {/* ── Missing fields warning sheet ── */}
       {missingWarnSheet && (
-        <>
-          <div onClick={() => setMissingWarnSheet(false)} role="button" tabIndex={0} aria-label={t('close')} onKeyDown={e => e.key === 'Enter' && setMissingWarnSheet(false)} style={{ position: 'fixed', inset: 0, zIndex: 48, background: 'rgba(14,17,22,0.5)', border: 0 }} />
-          <div role="alertdialog" className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 49, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={() => setMissingWarnSheet(false)} ariaLabel={t('warnSheetTitle')}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '4px 0' }}>
               <div style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 22, background: '#FFF1E0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A4200" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -849,8 +839,7 @@ export default function OfferPrintPage() {
             <button onClick={() => { setMissingWarnSheet(false); doDownload(); }} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
               {t('warnSheetSkip')}
             </button>
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* ── Desktop: combined missing-info + download modal ── */}

@@ -11,6 +11,7 @@ import { normalizeHU } from '@/lib/utils';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import useOnline from '@/hooks/useOnline';
+import Sheet from '@/components/mobile/Sheet';
 
 import PageHeader from '@/components/mobile/pods/PageHeader';
 import PodList from '@/components/mobile/pods/PodList';
@@ -108,8 +109,7 @@ function SurveyCard({ survey, client, isTeam, onOpen, onMore, isLocked }) {
 function ActionSheet({ survey, isOwner, canTransfer, hasPending, onOpen, onTransfer, onRevoke, onDelete, onClose }) {
   const t = useTranslations('mobilePods');
   return (
-    <div role="dialog" aria-label={t('openAction')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+    <Sheet onClose={onClose} ariaLabel={t('openAction')} maxHeight="90%">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1 }}>{survey?.title}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{t('surveys', { count: 1 })}</span>
@@ -151,7 +151,7 @@ function ActionSheet({ survey, isOwner, canTransfer, hasPending, onOpen, onTrans
       ) : (
         !survey?.is_seed && <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', padding: '0 4px' }}>{t('deleteOwnerOnly')}</span>
       )}
-    </div>
+    </Sheet>
   );
 }
 
@@ -161,8 +161,7 @@ function TransferSheet({ survey, collectives, onSend, onClose }) {
   const { colors: c } = { colors: PERSONAL_COLOR };
 
   return (
-    <div role="dialog" aria-label={t('transferTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+    <Sheet onClose={onClose} ariaLabel={t('transferTitle')} maxHeight="90%">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1 }}>{t('transferTitle')}</span>
         <button onClick={onClose} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -194,7 +193,7 @@ function TransferSheet({ survey, collectives, onSend, onClose }) {
       <button onClick={() => selected && onSend(selected)} style={{ height: 60, border: 0, borderRadius: 30, background: selected ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: selected ? 'pointer' : 'default' }}>
         {t('sendRequest')}
       </button>
-    </div>
+    </Sheet>
   );
 }
 
@@ -203,8 +202,7 @@ function DeleteSheet({ survey, isTeam, onConfirm, onClose }) {
   const tM = useTranslations('mobilePods');
   const photoCount = (survey?._preview_urls || []).length;
   return (
-    <div role="alertdialog" aria-label={t('deleteConfirmTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+    <Sheet onClose={onClose} ariaLabel={t('deleteConfirmTitle')}>
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700 }}>{t('deleteConfirmTitle')}</span>
       <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45 }}>
         {t('deleteConfirmMessage', { title: survey?.title || '' })}
@@ -217,7 +215,7 @@ function DeleteSheet({ survey, isTeam, onConfirm, onClose }) {
       <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
         {tM('cancel')}
       </button>
-    </div>
+    </Sheet>
   );
 }
 
@@ -448,11 +446,6 @@ function SurveyListMobileInner() {
         activePodName={activeWs?.name}
         activeTab="surveys"
       />
-
-      {/* Scrim */}
-      {anySheet && (
-        <button onClick={() => { setSheet(null); setActionSurvey(null); }} aria-label={t('close')} style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, padding: 0, background: 'rgba(14,17,22,0.5)', cursor: 'pointer' }} />
-      )}
 
       {/* Top-level sheets */}
       {sheet === 'notifications' && <NotifSheet notifications={[]} onClose={() => setSheet(null)} />}

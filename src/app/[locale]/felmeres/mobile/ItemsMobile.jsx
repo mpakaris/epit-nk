@@ -10,6 +10,7 @@ import AudioRecorder from '@/components/AudioRecorder';
 import { UNIT_I18N } from '@/lib/constants';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import PageSpinner from '@/components/PageSpinner';
+import Sheet from '@/components/mobile/Sheet';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#06302C';
@@ -191,7 +192,6 @@ function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, 
 
   return (
     <>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
           {isEdit ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')}
@@ -376,7 +376,6 @@ function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
     const entries = [...(preview.template_entries || [])].sort((a, b) => a.sort_order - b.sort_order);
     return (
       <>
-        <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <button type="button" onClick={() => setPreview(null)} aria-label={tc('back')} style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 22, border: 0, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
@@ -419,8 +418,6 @@ function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
   // ── List mode ──
   return (
     <>
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-
       {/* Header row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
@@ -1006,23 +1003,9 @@ function ItemsMobileInner() {
         </div>
       )}
 
-      {/* ── Scrim ── */}
-      {anySheet && (
-        <button
-          type="button"
-          onClick={closeSheet}
-          aria-label={tc('close')}
-          style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, padding: 0, background: 'rgba(14,17,22,0.5)', cursor: 'pointer' }}
-        />
-      )}
-
       {/* ── Add / Edit sheet ── */}
       {addSheet && (
-        <div
-          role="dialog"
-          aria-label={addSheet.mode === 'edit' ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')}
-          className="pod-sheet" style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92dvh', overflowY: 'auto' }}
-        >
+        <Sheet onClose={closeSheet} ariaLabel={addSheet.mode === 'edit' ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')} maxHeight="92%">
           <ItemSheet
             initial={addSheet.mode === 'edit' ? addSheet.item : null}
             entryId={entryId}
@@ -1034,18 +1017,12 @@ function ItemsMobileInner() {
             tM={tM}
             tc={tc}
           />
-        </div>
+        </Sheet>
       )}
 
       {/* ── Context menu sheet ── */}
       {contextMenu && (
-        <div
-          role="dialog"
-          aria-label={tM('itemsContextMenuTitle')}
-          className="pod-sheet"
-          style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12 }}
-        >
-          <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+        <Sheet onClose={closeSheet} ariaLabel={tM('itemsContextMenuTitle')}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
               {tM('itemsContextMenuTitle')}
@@ -1069,37 +1046,29 @@ function ItemsMobileInner() {
               <path d="M9 18l6-6-6-6"/>
             </svg>
           </button>
-        </div>
+        </Sheet>
       )}
 
       {/* ── Template picker sheet ── */}
       {templatePicker && (
-        <div
-          role="dialog"
-          aria-label={tM('itemsTemplatePickerTitle')}
-          className="pod-sheet"
-          style={{ position: 'fixed', zIndex: 50, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px calc(20px + env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '88dvh', overflowY: 'auto' }}
-        >
+        <Sheet onClose={closeSheet} ariaLabel={tM('itemsTemplatePickerTitle')} maxHeight="88%">
           <TemplatePickerSheet
             onApply={handleApplyTemplateEntries}
             onClose={closeSheet}
             tM={tM}
             tc={tc}
           />
-        </div>
+        </Sheet>
       )}
 
       {/* Coming soon sheet */}
       {comingSoon && (
-        <>
-          <div onClick={() => setComingSoon(false)} style={{ position: 'fixed', inset: 0, zIndex: 44, background: 'rgba(14,17,22,0.5)' }} />
-          <div role="dialog" className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `24px 24px calc(28px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+        <Sheet onClose={() => setComingSoon(false)} ariaLabel={tM('comingSoonTitle')}>
             <span style={{ fontSize: 36 }}>🎙️</span>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116' }}>{tM('comingSoonTitle')}</span>
             <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{tM('comingSoonDictate')}</span>
             <button onClick={() => setComingSoon(false)} style={{ marginTop: 8, height: 56, width: '100%', border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tc('ok')}</button>
-          </div>
-        </>
+        </Sheet>
       )}
 
       <style>{`

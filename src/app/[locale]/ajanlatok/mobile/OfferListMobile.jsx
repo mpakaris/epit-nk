@@ -25,6 +25,7 @@ import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '
 import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
+import Sheet from '@/components/mobile/Sheet';
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_STYLE = {
@@ -119,17 +120,7 @@ function OfferCard({ quote, totalNet, client, t, userCurrency, onOpen, onMore, w
 function ActionSheet({ quote, isOwner, canTransfer, hasPending, onOpen, onPdf, onCopy, onTransfer, onRevoke, onDelete, onClose, t }) {
   const noDelete = !isOwner;
   return (
-    <>
-      <div
-        onClick={onClose}
-        style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)', border: 0 }}
-        role="button"
-        aria-label={t('close')}
-        tabIndex={0}
-        onKeyDown={e => e.key === 'Enter' && onClose()}
-      />
-      <div role="dialog" aria-label={t('moreActions')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '90%', overflowY: 'auto' }}>
-        <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+    <Sheet onClose={onClose} ariaLabel={t('moreActions')} maxHeight="90%">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{quote?.title}</span>
           <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{t('pageTitle')} · {t(`status${(quote?.status||'draft').charAt(0).toUpperCase()+(quote?.status||'draft').slice(1)}`)}</span>
@@ -142,8 +133,7 @@ function ActionSheet({ quote, isOwner, canTransfer, hasPending, onOpen, onPdf, o
         {hasPending && <SheetRow icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/></svg>} label={t('offerRevokeTransfer')} onClick={onRevoke} />}
         {isOwner && !quote?.is_seed && <SheetRow icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>} label={t('actionDelete')} onClick={onDelete} danger />}
         {noDelete && <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', padding: '0 4px', lineHeight: 1.4 }}>{t('offerMemberCannotDelete')}</span>}
-      </div>
-    </>
+    </Sheet>
   );
 }
 
@@ -162,10 +152,7 @@ function SheetRow({ icon, label, onClick, danger }) {
 // ─── Delete confirm sheet ─────────────────────────────────────────────────────
 function DeleteSheet({ quote, isTeam, onConfirm, onClose, t }) {
   return (
-    <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(14,17,22,0.5)' }} role="button" tabIndex={0} aria-label={t('close')} onKeyDown={e => e.key === 'Enter' && onClose()} />
-      <div role="alertdialog" aria-label={t('deleteConfirmTitle')} className="pod-sheet" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 50, boxSizing: 'border-box', padding: `10px 16px calc(18px + env(safe-area-inset-bottom))`, borderRadius: '32px 32px 0 0', background: 'var(--m-sheet, #FBFAF7)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+    <Sheet onClose={onClose} ariaLabel={t('deleteConfirmTitle')}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deleteConfirmTitle')}</span>
         <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>
           {t('deleteConfirmMessage', { title: quote?.title || '' })}
@@ -173,8 +160,7 @@ function DeleteSheet({ quote, isTeam, onConfirm, onClose, t }) {
         </span>
         <button onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('offerDeleteConfirmBtn')}</button>
         <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('cancel')}</button>
-      </div>
-    </>
+    </Sheet>
   );
 }
 

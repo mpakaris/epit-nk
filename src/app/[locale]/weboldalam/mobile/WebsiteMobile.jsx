@@ -9,6 +9,7 @@ import { toSlug } from '@/lib/utils';
 import SectionContentEditor from '../components/SectionContentEditor';
 import ImagePickerModal from '../components/ImagePickerModal';
 import QrModal from '../components/QrModal';
+import Sheet from '@/components/mobile/Sheet';
 
 const HDR  = '#1A3A5C';
 const DEEP = '#121110';
@@ -152,27 +153,6 @@ function MobileSectionCard({ section, isPremium, expanded, onToggleExpand, onCha
   );
 }
 
-// ── Sheet ─────────────────────────────────────────────────────────────────────
-function Sheet({ open, onClose, title, children, z = 40 }) {
-  if (!open) return null;
-  return (
-    <>
-      <button onClick={onClose} aria-label="Bezárás" style={{ position: 'fixed', inset: 0, zIndex: z, border: 0, padding: 0, background: 'rgba(14,17,22,.55)', cursor: 'pointer' }} />
-      <div style={{ position: 'fixed', zIndex: z + 10, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: '10px 16px 32px', borderRadius: '32px 32px 0 0', background: 'var(--m-sheet)', color: 'var(--m-ink)', display: 'flex', flexDirection: 'column', gap: 12, maxHeight: '92vh', overflowY: 'auto' }}>
-        <span style={{ alignSelf: 'center', flexShrink: 0, width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
-        {title && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{title}</span>
-            <button onClick={onClose} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
-        )}
-        {children}
-      </div>
-    </>
-  );
-}
 
 // ── Pod row (NavRow style) ────────────────────────────────────────────────────
 function Pod({ icon, title, subtitle, onClick, accent }) {
@@ -532,7 +512,13 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       </div>
 
       {/* ── Sheet 1: Content ─────────────────────────────────────────────── */}
-      <Sheet open={openSheet === 'content'} onClose={() => setOpenSheet(null)} title={t('tabSections')}>
+      <Sheet isOpen={openSheet === 'content'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabSections')} maxHeight="92%">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('tabSections')}</span>
+          <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
         <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', lineHeight: 1.5 }}>
           {t('sectionsTabDesc')}
         </span>
@@ -552,7 +538,13 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       </Sheet>
 
       {/* ── Sheet 2: Design ──────────────────────────────────────────────── */}
-      <Sheet open={openSheet === 'design'} onClose={() => setOpenSheet(null)} title={t('tabDesign')}>
+      <Sheet isOpen={openSheet === 'design'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabDesign')} maxHeight="92%">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('tabDesign')}</span>
+          <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
 
         {/* Color scheme */}
         <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8A8F98' }}>{t('colorSchemeHeading')}</span>
@@ -635,7 +627,13 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       </Sheet>
 
       {/* ── Sheet 3: Publish / Settings ──────────────────────────────────── */}
-      <Sheet open={openSheet === 'publish'} onClose={() => setOpenSheet(null)} title={t('tabSettings') + ' & ' + t('publishButton')}>
+      <Sheet isOpen={openSheet === 'publish'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabSettings') + ' & ' + t('publishButton')} maxHeight="92%">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('tabSettings') + ' & ' + t('publishButton')}</span>
+          <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
 
         {/* Slug card */}
         <div style={{ background: '#fff', borderRadius: 20, boxShadow: 'inset 0 1px 0 #fff, 0 2px 8px -4px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
@@ -712,7 +710,13 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       </Sheet>
 
       {/* ── Publish warning sheet ─────────────────────────────────────────── */}
-      <Sheet open={showPublishWarning} onClose={() => setShowPublishWarning(false)} title={t('freePlanWarningTitle')} z={60}>
+      <Sheet isOpen={showPublishWarning} onClose={() => setShowPublishWarning(false)} ariaLabel={t('freePlanWarningTitle')} zIndex={60} maxHeight="92%">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('freePlanWarningTitle')}</span>
+          <button onClick={() => setShowPublishWarning(false)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
         <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: '#0E1116' }}>{t('freePlanWarningBody1')}</span>
         <div style={{ padding: '12px 14px', borderRadius: 14, background: '#F5F4F0', fontSize: 14, fontWeight: 600, color: '#0E1116', lineHeight: 1.6 }}>{t('freePlanFreeSections')}</div>
         <span style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.5, color: '#5A5F68' }}>{t('freePlanWarningBody2')}</span>

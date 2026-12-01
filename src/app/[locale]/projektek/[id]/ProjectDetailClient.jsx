@@ -47,6 +47,7 @@ import { WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanne
 import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider } from '@/context/ReadOnlyUpgradeContext';
+import Sheet from '@/components/mobile/Sheet';
 
 
 function ProjectDetailClientInner({
@@ -1744,16 +1745,7 @@ function ProjectDetailClientInner({
 
       {/* Mobile options BottomSheet */}
       {showActionsSheet && (
-        <>
-          <div
-            onClick={() => setShowActionsSheet(false)}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', zIndex: 200 }}
-            aria-hidden="true"
-          />
-          <div role="dialog" aria-modal="true" aria-label={t('actionsMenuLabel')} className="bs-panel" style={{ padding: '0 0 calc(8px + env(safe-area-inset-bottom))' }}>
-            <div className="bs-handle" style={{ display: 'flex', justifyContent: 'center', paddingTop: 12, marginBottom: 4 }}>
-              <div style={{ width: 36, height: 4, borderRadius: 2, background: '#e2e8f0' }} />
-            </div>
+        <Sheet onClose={() => setShowActionsSheet(false)} ariaLabel={t('actionsMenuLabel')} zIndex={201}>
             <div style={{ padding: '0 20px 12px', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
               {t('actionsMenuLabel')}
             </div>
@@ -1801,8 +1793,7 @@ function ProjectDetailClientInner({
                 </button>
               </>
             )}
-          </div>
-        </>
+        </Sheet>
       )}
 
       {/* Mobile floating action button — opens QuickDiarySheet on napló tab, QuickCostSheet otherwise */}

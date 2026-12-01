@@ -189,8 +189,6 @@ export function RoomEditorSheet({ entry, surveyId, onClose, onCreate }) {
 
   return (
     <>
-      {/* Drag handle */}
-      <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
