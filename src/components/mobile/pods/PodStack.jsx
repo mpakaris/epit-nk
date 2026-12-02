@@ -312,6 +312,22 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
                 </button>
               )}
+
+              {/* My Website — only on home view, one per workspace */}
+              {view === 'home' && (
+                <button
+                  onClick={() => router.push(p('/weboldalam'))}
+                  style={{ width: '100%', height: 50, border: 0, borderRadius: 25,
+                    background: 'rgba(255,255,255,0.1)', color: '#fff',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    gap: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+                  </svg>
+                  {t('myWebsite')}
+                </button>
+              )}
             </div>
           </section>
         );
