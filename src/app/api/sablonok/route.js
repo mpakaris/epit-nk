@@ -29,15 +29,18 @@ export async function GET() {
 
   const locale = profile?.locale || 'hu';
 
+  const ENTRY_FIELDS = 'id, sort_order, name, name_i18n, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, section, pricing_product_id, pricing_product_name';
+  const TEMPLATE_FIELDS = `id, trade, trade_i18n, name, name_i18n, description, description_i18n, section_names, sort_order, template_entries(${ENTRY_FIELDS})`;
+
   const { data: platform } = await admin.from('templates')
-    .select('id, trade, trade_i18n, name, name_i18n, description, description_i18n, sort_order, template_entries(id, sort_order, name, name_i18n, entry_type, unit, qty_formula, qty_rate, suggested_price_huf)')
+    .select(TEMPLATE_FIELDS)
     .eq('is_platform', true)
     .order('sort_order');
 
   let userTemplates = [];
   if (isEffectivePremium(profile)) {
     const { data } = await admin.from('templates')
-      .select('id, trade, trade_i18n, name, name_i18n, description, description_i18n, sort_order, template_entries(id, sort_order, name, name_i18n, entry_type, unit, qty_formula, qty_rate, suggested_price_huf)')
+      .select(TEMPLATE_FIELDS)
       .eq('is_platform', false)
       .eq('owner_id', user.id)
       .order('created_at', { ascending: false });
@@ -66,7 +69,7 @@ export async function POST(request) {
   }
 
   const body = await request.json();
-  const { trade, name, description, entries = [] } = body;
+  const { trade, name, description, section_names, entries = [] } = body;
   if (!trade?.trim() || !name?.trim())
     return Response.json({ error: 'A szakma és a sablon neve kötelező.' }, { status: 400 });
 
@@ -76,6 +79,7 @@ export async function POST(request) {
     trade: trade.trim(),
     name: name.trim(),
     description: description?.trim() || null,
+    section_names: section_names ?? null,
     is_platform: false,
   }]).select().single();
 
@@ -92,15 +96,18 @@ export async function POST(request) {
       name: e.name,
       entry_type: e.entry_type,
       unit: e.unit,
-      qty_formula: e.qty_formula || 'area',
+      qty_formula: e.qty_formula || 'fixed',
       qty_rate: e.qty_rate ?? 1,
       suggested_price_huf: e.suggested_price_huf ?? null,
+      section: e.section || 'fo_munka',
+      pricing_product_id: e.pricing_product_id ?? null,
+      pricing_product_name: e.pricing_product_name ?? null,
     }));
     await admin.from('template_entries').insert(rows);
   }
 
   const { data: full } = await admin.from('templates')
-    .select('id, trade, name, description, sort_order, template_entries(*)')
+    .select(`id, trade, name, description, section_names, sort_order, template_entries(id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, section, pricing_product_id, pricing_product_name)`)
     .eq('id', tmpl.id).single();
 
   logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
