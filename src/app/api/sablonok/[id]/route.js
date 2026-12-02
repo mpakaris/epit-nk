@@ -54,7 +54,7 @@ export async function PATCH(request, { params }) {
       template_id: id,
       sort_order: i + 1,
       name: e.name,
-      entry_type: e.entry_type || 'other',
+      entry_type: e.entry_type === 'labor' ? 'labour' : (e.entry_type || 'other'),
       unit: e.unit || '',
       qty_formula: e.qty_formula || 'fixed',
       qty_rate: e.qty_rate ?? 1,
