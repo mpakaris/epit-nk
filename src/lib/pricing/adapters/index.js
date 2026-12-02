@@ -1,9 +1,17 @@
 import { epitoanyagAdapter } from './epitoanyag.js';
+import { bauhausAdapter } from './bauhaus.js';
+import { praktikerAdapter } from './praktiker.js';
+import { kezertuzepAdapter } from './kezertuzep.js';
+import { ujhazAdapter } from './ujhaz.js';
 
 /** All registered adapters, keyed by source slug */
 export const ADAPTERS = {
   epitoanyag: epitoanyagAdapter,
-  // bauhaus, praktiker, etc. — to be built
+  bauhaus: bauhausAdapter,
+  praktiker: praktikerAdapter,
+  kezertuzep: kezertuzepAdapter,
+  ujhaz: ujhazAdapter,
+  // merkapt, anda, etc. — to be built
 };
 
 export function getAdapter(slug) {

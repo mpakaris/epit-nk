@@ -51,23 +51,72 @@ Stock:    Csepel 103 · Szigetszentmiklós 101 · Maglód 55 · Dunakeszi 71
 ```
 Homepage:         https://www.bauhaus.hu
 Category page:    https://www.bauhaus.hu/[category-slug].html          (40 products/page)
-Category page 2:  https://www.bauhaus.hu/[category-slug].html#page=2   (pagination TBC)
+Category page 2:  https://www.bauhaus.hu/[category-slug].html#page=2   (hash pagination — JS, requires waitFor:2000)
 Product page:     https://www.bauhaus.hu/[cat]/[product-slug]/[SKU].html
 ```
 
-### Known construction-relevant category URLs
+**Pagination note (confirmed 2026-12):** `?p=N` query string is IGNORED — pagination is JavaScript hash-based (`#page=N`).
+Bauhaus uses infinite scroll: `#page=2` appends pages 1+2 together (cumulative), not a true page replace.
+Sitemaps are blocked (403 WAF). Subcategory nav links are JavaScript-only (not in HTML).
+**Coverage cap: ~40 products per category URL.** The Elasticsearch API (`elastic.php`) would give full access
+but requires Cloudflare session cookies — not accessible via plain HTTP or Firecrawl.
 
-| Category (HU) | URL |
-|---|---|
-| Csempe és járólap (tiles) | `/padlo-es-fal/csempe-es-jarolap.html` ✅ confirmed |
-| Laminált padló | `/padlo-es-fal/vinyl-padlo-es-laminalt-padlo/laminalt-padlo.html` |
-| Belső ajtók | `/ajto-es-ablak/belteri-ajto.html` |
-| Fűtőkészülékek | `/hutes-es-futes/futokeszulek.html` |
-| Vízszerelés | TBD — `/vizszereles` returned 404, correct slug unknown |
-| Gipszkarton | TBD |
-| Szigetelés | TBD |
+### Bauhaus category URLs used (22 confirmed)
 
-> **TODO before build:** Map remaining category URLs for plumbing, drywall, insulation, electrical.
+See `src/lib/pricing/adapters/bauhaus.js` CATEGORY_CONFIGS for the full list.
+Key sections: epitoanyag-felujitas (construction), padlo-es-fal (tiles/flooring), hutes-es-futes (heating),
+furdoszoba-es-konyha (bathroom), ajto-es-ablak (doors/windows), lampa-es-elektromos-cikk (electrical).
+
+---
+
+### Praktiker.hu — What We Confirmed (2026-12)
+
+**Store profile:** Largest Hungarian DIY/construction chain, 15,732 construction products, 23 stores nationwide.
+
+**Key discovery: Direct REST API — no Firecrawl needed.**
+
+The Next.js SSR page embeds full product data in `__NEXT_DATA__` JSON. The same data comes from a
+public REST API that works with plain `fetch()`:
+
+```
+GET https://api.praktiker.hu/v1/category/items?query=&id=CATEGORY_ID&page=N&perPage=100&orderBy=
+→ 200 OK — JSON: { products: [...], productCount: N, links: { next, last } }
+```
+
+**No authentication, no Firecrawl, no browser rendering needed.**
+
+**Product JSON shape:**
+```json
+{
+  "id": 406520,
+  "name": "Baumit szárazbeton 25 kg",
+  "price": { "price": 2199, "unitPrice": 88, "oldPrice": null },
+  "photos": { "main": "https://webimg.praktiker.hu/...406520_01.png" },
+  "stocks": { "321": true, "322": true, ... },
+  "countStar": { "countStarred": 4.8, "countStar": 20 },
+  "url": "/epites-felujitas/.../p/406520",
+  "productItemUnit": "darab"
+}
+```
+
+**Gotchas:**
+- `price.price` is already a parsed integer (HUF) — no dot-separator parsing needed
+- `productItemUnit` can be a non-string object — guard with `typeof === 'string'`
+- `countStar` shape: `{ countStarred: 4.8, countStar: 20 }` (not `avg`/`count`)
+- `stocks` is `{ storeId: boolean }` — count `true` values for in-stock store count
+- Category IDs are **not sequential** — must be discovered from category portal pages
+  (`/epites-felujitas/cp` → subcategory `href="/path/c/NNN"` links in HTML)
+
+**Rate limiting:**
+- 422 triggered at ~10 req/s (parallel batches). Sequential at 1 req/s is safe.
+- Adapter retries 422/429 with 15s/30s backoff before giving up on a page.
+- Full 118-category run takes ~8–10 minutes, ~400–500 total requests.
+
+**Padlófűtés (underfloor heating):** NOT in Praktiker's catalog. Use Merkapt or Gépész.
+
+**118 confirmed category IDs** — see `src/lib/pricing/adapters/praktiker.js` CATEGORY_CONFIGS.
+Covers all contractor trades: alapozás, vakolás, gipszkarton, szigetelés, festés, burkolás,
+faanyag, rögzítés, villanyszerelés, vízszerelés, fűtés, tető, fürdőszoba, lépcső, klíma, ajtó/ablak.
 
 ---
 
@@ -96,7 +145,7 @@ Product page:     https://www.bauhaus.hu/[cat]/[product-slug]/[SKU].html
 | **celon.hu** | celon.hu | Electrical specialist — switches, sockets, distribution, Panasonic/Schneider/Legrand. Single location. | ✅ confirmed | Category pages (server-rendered, `/[cat]-[id]/[product]-[id].html`) |
 | Daniella Villamosság | daniella.hu | 44 stores, 33 years, electrical specialist. | ❌ login wall | B2B — prices require account login |
 | **villanyonline.hu** | villanyonline.hu | Electrical — distribution boxes, switches, cables. VIKO, Legrand, Schneider. Bruttó + nettó prices. | ✅ confirmed | **3rd-level URLs only** — `/cat-id/subcat-id/subsubcat-id` |
-| Praktiker | praktiker.hu | Largest construction range (15,732 products) — tiles, insulation, doors, windows, cement, drywall, electrical, plumbing, flooring. 23 stores nationwide | ✅ confirmed | Subcategory pages (`waitFor: 3000`, Next.js SSR) |
+| Praktiker | praktiker.hu | Largest construction range (15,732 products) — tiles, insulation, doors, windows, cement, drywall, electrical, plumbing, flooring. 23 stores nationwide | ✅ **adapter built** | **Direct REST API — no Firecrawl.** `api.praktiker.hu/v1/category/items?id=NNN&page=N&perPage=100` |
 | OBI | obi.hu | General DIY + construction — tiles, adhesives, insulation, timber, windows. 15+ stores nationwide | ✅ confirmed | Product pages (server-rendered); category pages need store context |
 
 ### Kézér Tüzép — What We Confirmed (2026-11-30)
