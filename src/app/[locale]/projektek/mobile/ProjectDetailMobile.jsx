@@ -1460,7 +1460,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {/* Invoice sheet */}
       {invoiceSheet && (
-        <Sheet onClose={() => { setInvoiceSheet(false); setInvoiceItems([]); }} ariaLabel={t('addInvoice')} maxHeight="92%">
+        <Sheet onClose={() => { setInvoiceSheet(false); setInvoiceItems([]); }} ariaLabel={t('addInvoice')} maxHeight="90svh">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('addInvoice')}</span>
               <CloseBtnDark onClick={() => { setInvoiceSheet(false); setInvoiceItems([]); }} />
@@ -1551,7 +1551,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {/* Actions menu */}
       {mode === 'menu' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('actionsMenuLabel')} maxHeight="90%">
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('actionsMenuLabel')} maxHeight="88svh">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('myOptions')}</span>
             <CloseBtnDark onClick={() => setMode(null)} />
@@ -1581,7 +1581,7 @@ function ProjectDetailMobileInner({ projectId }) {
         <Sheet
           onClose={() => setMode(null)}
           ariaLabel={t('editProject')}
-          maxHeight="92%"
+          maxHeight="90svh"
           footer={
             <button
               onClick={handleSaveEdit}
@@ -1721,7 +1721,7 @@ function ProjectDetailMobileInner({ projectId }) {
         <Sheet
           onClose={closePaymentSheet}
           ariaLabel={t('addPaymentItem')}
-          maxHeight="90%"
+          maxHeight="88svh"
           footer={
             <button onClick={() => handleAddPayment(false)} disabled={!canSave} style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', width: '100%' }}>
               {savingPayment ? '…' : t('addPaymentItem')}
@@ -1940,7 +1940,7 @@ function ProjectDetailMobileInner({ projectId }) {
         <Sheet
           onClose={() => setDiarySheet(false)}
           ariaLabel={tDiary('addEntry')}
-          maxHeight="92%"
+          maxHeight="90svh"
           footer={
             <button onClick={handleAddDiary} disabled={!canSaveDiary} style={{ height: 60, border: 0, borderRadius: 30, background: canSaveDiary ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSaveDiary ? 'pointer' : 'default', width: '100%' }}>
               {savingDiary ? '…' : tDiary('addEntry')}
@@ -2072,7 +2072,7 @@ function ProjectDetailMobileInner({ projectId }) {
         <Sheet
           onClose={() => setLabourSheet(false)}
           ariaLabel={t('labourSheet')}
-          maxHeight="92%"
+          maxHeight="90svh"
           footer={
             <button onClick={handleAddLabour} disabled={!canSaveLabour} style={{ height: 60, border: 0, borderRadius: 30, background: canSaveLabour ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSaveLabour ? 'pointer' : 'default', width: '100%' }}>
               {savingLabour ? '…' : t('saveLabour')}

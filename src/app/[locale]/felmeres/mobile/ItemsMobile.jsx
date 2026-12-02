@@ -194,7 +194,7 @@ function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, 
     <Sheet
       onClose={onClose}
       ariaLabel={isEdit ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')}
-      maxHeight="92%"
+      maxHeight="90svh"
       footer={
         <>
           <button
@@ -1055,7 +1055,7 @@ function ItemsMobileInner() {
 
       {/* ── Template picker sheet ── */}
       {templatePicker && (
-        <Sheet onClose={closeSheet} ariaLabel={tM('itemsTemplatePickerTitle')} maxHeight="88%">
+        <Sheet onClose={closeSheet} ariaLabel={tM('itemsTemplatePickerTitle')} maxHeight="88svh">
           <TemplatePickerSheet
             onApply={handleApplyTemplateEntries}
             onClose={closeSheet}
