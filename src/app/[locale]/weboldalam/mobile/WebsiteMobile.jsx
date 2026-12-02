@@ -710,7 +710,23 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       </Sheet>
 
       {/* ── Publish warning sheet ─────────────────────────────────────────── */}
-      <Sheet isOpen={showPublishWarning} onClose={() => setShowPublishWarning(false)} ariaLabel={t('freePlanWarningTitle')} zIndex={60} maxHeight="92%">
+      <Sheet
+        isOpen={showPublishWarning}
+        onClose={() => setShowPublishWarning(false)}
+        ariaLabel={t('freePlanWarningTitle')}
+        zIndex={60}
+        maxHeight="92%"
+        footer={
+          <>
+            <button onClick={handlePublish} disabled={publishing}
+              style={{ height: 60, border: 0, borderRadius: 30, background: HDR, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }}>
+              {publishing ? <SpinSvg /> : <GlobeSvg />}{t('publishAnywayButton')}
+            </button>
+            <button onClick={() => setShowPublishWarning(false)}
+              style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('cancel')}</button>
+          </>
+        }
+      >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('freePlanWarningTitle')}</span>
           <button onClick={() => setShowPublishWarning(false)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
@@ -720,12 +736,6 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
         <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: '#0E1116' }}>{t('freePlanWarningBody1')}</span>
         <div style={{ padding: '12px 14px', borderRadius: 14, background: '#F5F4F0', fontSize: 14, fontWeight: 600, color: '#0E1116', lineHeight: 1.6 }}>{t('freePlanFreeSections')}</div>
         <span style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.5, color: '#5A5F68' }}>{t('freePlanWarningBody2')}</span>
-        <button onClick={handlePublish} disabled={publishing}
-          style={{ height: 60, border: 0, borderRadius: 30, background: HDR, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          {publishing ? <SpinSvg /> : <GlobeSvg />}{t('publishAnywayButton')}
-        </button>
-        <button onClick={() => setShowPublishWarning(false)}
-          style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tc('cancel')}</button>
       </Sheet>
     </div>
   );

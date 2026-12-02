@@ -194,7 +194,17 @@ function CreateFirstRow({ iconBg, iconColor, icon, title, desc, onClick }) {
 // ─── Invitation / transfer bottom sheet ───────────────────────────────────────
 function InvSheet({ invitations, onGoCollectives, onClose, t }) {
   return (
-    <Sheet onClose={onClose} ariaLabel={t('invListTitle')} maxHeight="90%">
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('invListTitle')}
+      maxHeight="90%"
+      footer={
+        <>
+          <button onClick={onGoCollectives} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('openCollectivesBtn')}</button>
+          <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-sheet-btn)', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('closeBtn')}</button>
+        </>
+      }
+    >
       <span style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('invListTitle')}</span>
       {invitations.map((inv, i) => (
         <span key={i} style={{ width: '100%', minHeight: 72, boxSizing: 'border-box', padding: '10px 14px', borderRadius: 22, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 1px 0 rgba(14,17,22,.05),0 12px 22px -18px rgba(14,17,22,.35)' }}>
@@ -207,15 +217,23 @@ function InvSheet({ invitations, onGoCollectives, onClose, t }) {
           </span>
         </span>
       ))}
-      <button onClick={onGoCollectives} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('openCollectivesBtn')}</button>
-      <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-sheet-btn)', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('closeBtn')}</button>
     </Sheet>
   );
 }
 
 function TransferSheet({ transfers, onGoCollectives, onClose, t }) {
   return (
-    <Sheet onClose={onClose} ariaLabel={t('trListTitle')} maxHeight="90%">
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('trListTitle')}
+      maxHeight="90%"
+      footer={
+        <>
+          <button onClick={onGoCollectives} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('trDecision')}</button>
+          <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-sheet-btn)', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('closeBtn')}</button>
+        </>
+      }
+    >
       <span style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('trListTitle')}</span>
       {transfers.map((tr, i) => (
         <span key={i} style={{ width: '100%', minHeight: 72, boxSizing: 'border-box', padding: '10px 14px', borderRadius: 22, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 1px 0 rgba(14,17,22,.05),0 12px 22px -18px rgba(14,17,22,.35)' }}>
@@ -228,8 +246,6 @@ function TransferSheet({ transfers, onGoCollectives, onClose, t }) {
           </span>
         </span>
       ))}
-      <button onClick={onGoCollectives} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('trDecision')}</button>
-      <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-sheet-btn)', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('closeBtn')}</button>
     </Sheet>
   );
 }

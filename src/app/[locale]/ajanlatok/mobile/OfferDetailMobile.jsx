@@ -915,8 +915,19 @@ function OfferDetailMobileInner({ quoteId }) {
       )}
 
       {/* Meta edit */}
-      {mode === 'meta' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('basicData')} maxHeight="92%">
+      {mode === 'meta' && (() => {
+        const canSave = !saving && (metaForm.title || '').trim() && (metaForm.valid_until || '').trim();
+        return (
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('basicData')}
+          maxHeight="92%"
+          footer={
+            <button onClick={handleSaveMeta} disabled={!canSave} style={{ display: 'block', width: '100%', height: 60, border: 0, borderRadius: 30, background: canSave ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
+              {saving ? '…' : t('actionSave')}
+            </button>
+          }
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('basicData')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1023,42 +1034,53 @@ function OfferDetailMobileInner({ quoteId }) {
               </>
             );
           })()}
-          {(() => {
-            const canSave = !saving && (metaForm.title || '').trim() && (metaForm.valid_until || '').trim();
-            return (
-              <div style={{ paddingTop: 8, paddingBottom: 4 }}>
-                <button onClick={handleSaveMeta} disabled={!canSave} style={{ display: 'block', width: '100%', height: 60, border: 0, borderRadius: 30, background: canSave ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
-                  {saving ? '…' : t('actionSave')}
-                </button>
-              </div>
-            );
-          })()}
         </Sheet>
-      )}
+        );
+      })()}
 
       {/* Revert confirm */}
       {mode === 'revert' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('statusRevertConfirm', { status: statusLabel })}>
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('statusRevertConfirm', { status: statusLabel })}
+          footer={
+            <>
+              <button onClick={handleRevert} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('statusRevertYes')}</button>
+              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('statusRevertNo')}</button>
+            </>
+          }
+        >
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('actionReset')}</span>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>{t('statusRevertConfirm', { status: statusLabel })}</span>
-          <button onClick={handleRevert} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('statusRevertYes')}</button>
-          <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('statusRevertNo')}</button>
         </Sheet>
       )}
 
       {/* Delete confirm */}
       {mode === 'delete' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('deleteConfirmTitle')}>
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('deleteConfirmTitle')}
+          footer={
+            <>
+              <button onClick={handleDelete} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('offerDeleteConfirmBtn')}</button>
+              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('cancel')}</button>
+            </>
+          }
+        >
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deleteConfirmTitle')}</span>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>{t('deleteConfirmMessage', { title: quote?.title || '' })}{isTeam && <strong> {t('offerDeleteTeamNote')}</strong>}</span>
-          <button onClick={handleDelete} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('offerDeleteConfirmBtn')}</button>
-          <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('cancel')}</button>
         </Sheet>
       )}
 
       {/* Duplicate */}
       {mode === 'dup' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('duplicateTitle')}>
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('duplicateTitle')}
+          footer={
+            <button onClick={handleDuplicate} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('actionCopy')}</button>
+          }
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('duplicateTitle')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1070,7 +1092,6 @@ function OfferDetailMobileInner({ quoteId }) {
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68' }}>{t('duplicateWhat')}</span>
           <ToggleRow checked={dupClient} onToggle={() => setDupClient(v => !v)} label={t('duplicateWithClient')} sub={client?.name || t('duplicateNoClient')} />
           <ToggleRow checked={dupSecs} onToggle={() => setDupSecs(v => !v)} label={t('duplicateWithSections')} sub={t('duplicateSectionCount', { sections: sections.length, entries: sections.reduce((a, s) => a + (s.entries?.length || 0), 0) })} />
-          <button onClick={handleDuplicate} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('actionCopy')}</button>
         </Sheet>
       )}
 
@@ -1141,7 +1162,22 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Send email sheet */}
       {mode === 'send' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('sendTitle')}>
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('sendTitle')}
+          footer={
+            <>
+              <button
+                onClick={handleSend}
+                disabled={sendLoading || !sendEmail.trim()}
+                style={{ height: 60, border: 0, borderRadius: 30, background: sendLoading || !sendEmail.trim() ? '#B9B5AA' : 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: sendLoading || !sendEmail.trim() ? 'default' : 'pointer', width: '100%' }}
+              >
+                {sendLoading ? t('sendInProgress') : t('actionSend')}
+              </button>
+              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('cancel')}</button>
+            </>
+          }
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('sendTitle')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1199,14 +1235,6 @@ function OfferDetailMobileInner({ quoteId }) {
               ))}
             </div>
           )}
-          <button
-            onClick={handleSend}
-            disabled={sendLoading || !sendEmail.trim()}
-            style={{ height: 60, border: 0, borderRadius: 30, background: sendLoading || !sendEmail.trim() ? '#B9B5AA' : 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: sendLoading || !sendEmail.trim() ? 'default' : 'pointer' }}
-          >
-            {sendLoading ? t('sendInProgress') : t('actionSend')}
-          </button>
-          <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('cancel')}</button>
         </Sheet>
       )}
 
@@ -1225,18 +1253,25 @@ function OfferDetailMobileInner({ quoteId }) {
           }
         };
         return (
-          <Sheet onClose={() => setMode(null)} ariaLabel={isAccept ? t('actionAccept') : t('actionReject')}>
+          <Sheet
+            onClose={() => setMode(null)}
+            ariaLabel={isAccept ? t('actionAccept') : t('actionReject')}
+            footer={
+              <>
+                <button onClick={handleChange}
+                  style={{ height: 60, border: 0, borderRadius: 30, background: isAccept ? '#16A34A' : '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+                  {isAccept ? t('actionAccept') : t('actionReject')}
+                </button>
+                <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('cancel')}</button>
+              </>
+            }
+          >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
                 {isAccept ? t('actionAccept') : t('actionReject')}
               </span>
               <CloseBtn onClick={() => setMode(null)} />
             </div>
-            <button onClick={handleChange}
-              style={{ height: 60, border: 0, borderRadius: 30, background: isAccept ? '#16A34A' : '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-              {isAccept ? t('actionAccept') : t('actionReject')}
-            </button>
-            <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{tc('cancel')}</button>
           </Sheet>
         );
       })()}
@@ -1325,17 +1360,15 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Section create / edit sheet */}
       {sectionEditTarget && (
-        <Sheet onClose={() => setSectionEditTarget(null)} ariaLabel={sectionEditTarget === 'new' ? t('sectionNewTitle') : t('offerEditSection')} maxHeight="90%">
-          <SectionEditSheet
-            isNew={sectionEditTarget === 'new'}
-            initial={sectionEditTarget !== 'new' ? sectionEditTarget : null}
-            quoteId={quoteId}
-            readOnly={isCollectiveFrozen || isReadOnly}
-            onSave={async () => { await refreshSections(); setSectionEditTarget(null); }}
-            onClose={() => setSectionEditTarget(null)}
-            t={t}
-          />
-        </Sheet>
+        <SectionEditSheet
+          isNew={sectionEditTarget === 'new'}
+          initial={sectionEditTarget !== 'new' ? sectionEditTarget : null}
+          quoteId={quoteId}
+          readOnly={isCollectiveFrozen || isReadOnly}
+          onSave={async () => { await refreshSections(); setSectionEditTarget(null); }}
+          onClose={() => setSectionEditTarget(null)}
+          t={t}
+        />
       )}
 
       {/* Section context menu */}
@@ -1638,7 +1671,16 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
   };
 
   return (
-    <>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={isNew ? t('sectionNewTitle') : t('offerEditSection')}
+      maxHeight="90%"
+      footer={!readOnly ? (
+        <button onClick={handleSave} disabled={!canSave} style={{ display: 'block', width: '100%', height: 60, border: 0, borderRadius: 30, background: canSave ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
+          {saving ? '…' : t('actionSave')}
+        </button>
+      ) : undefined}
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
           {isNew ? t('sectionNewTitle') : t('offerEditSection')}
@@ -1675,14 +1717,7 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
           <input type="number" inputMode="numeric" min="0" value={doors} onChange={readOnly ? undefined : e => setDoors(e.target.value)} readOnly={readOnly} placeholder="0" style={{ ...FLD, opacity: readOnly ? 0.6 : 1 }} />
         </label>
       </div>
-      {!readOnly && (
-        <div style={{ paddingTop: 4 }}>
-          <button onClick={handleSave} disabled={!canSave} style={{ display: 'block', width: '100%', height: 60, border: 0, borderRadius: 30, background: canSave ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
-            {saving ? '…' : t('actionSave')}
-          </button>
-        </div>
-      )}
-    </>
+    </Sheet>
   );
 }
 

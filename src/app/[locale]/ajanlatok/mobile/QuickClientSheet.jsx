@@ -30,7 +30,16 @@ export default function QuickClientSheet({ onCreated, onClose, onBack, accentCol
   const INPUT = { width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0 };
 
   return (
-    <Sheet onClose={onClose} ariaLabel={t('newClientTitle')} zIndex={zIndex}>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('newClientTitle')}
+      zIndex={zIndex}
+      footer={
+        <button type="button" onClick={handleSave} disabled={loading || !canSave} style={{ height: 60, border: 0, borderRadius: 30, background: canSave && !loading ? accentColor : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave && !loading ? 'pointer' : 'default', width: '100%' }}>
+          {loading ? '…' : t('clientQuickCreateBtn')}
+        </button>
+      }
+    >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <button type="button" onClick={onBack || onClose} aria-label={t('back')} style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
@@ -53,9 +62,6 @@ export default function QuickClientSheet({ onCreated, onClose, onBack, accentCol
         </span>
       </label>
       {error && <span style={{ fontSize: 13, fontWeight: 600, color: '#B71C1C' }}>{error}</span>}
-      <button type="button" onClick={handleSave} disabled={loading || !canSave} style={{ height: 60, border: 0, borderRadius: 30, background: canSave && !loading ? accentColor : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave && !loading ? 'pointer' : 'default' }}>
-        {loading ? '…' : t('clientQuickCreateBtn')}
-      </button>
     </Sheet>
   );
 }

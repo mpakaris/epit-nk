@@ -1578,7 +1578,20 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {/* Edit sheet */}
       {mode === 'edit' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('editProject')} maxHeight="92%">
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('editProject')}
+          maxHeight="92%"
+          footer={
+            <button
+              onClick={handleSaveEdit}
+              disabled={savingEdit || !editForm.name.trim()}
+              style={{ height: 60, border: 0, borderRadius: 30, background: editForm.name.trim() && !savingEdit ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}
+            >
+              {savingEdit ? '…' : t('costTargetSave')}
+            </button>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('editProject')}</span>
               <CloseBtnDark onClick={() => setMode(null)} />
@@ -1617,30 +1630,37 @@ function ProjectDetailMobileInner({ projectId }) {
                 <input type="date" value={editForm.endDate} min={editForm.startDate || undefined} onChange={e => setEditForm(f => ({ ...f, endDate: e.target.value }))} style={{ ...inputStyle, padding: '0 10px' }} />
               </label>
             </div>
-
-            <button
-              onClick={handleSaveEdit}
-              disabled={savingEdit || !editForm.name.trim()}
-              style={{ height: 60, border: 0, borderRadius: 30, background: editForm.name.trim() && !savingEdit ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}
-            >
-              {savingEdit ? '…' : t('costTargetSave')}
-            </button>
         </Sheet>
       )}
 
       {/* Delete confirm */}
       {mode === 'delete' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('deleteProject')}>
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('deleteProject')}
+          footer={
+            <>
+              <button onClick={handleDeleteProject} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('deleteProject')}</button>
+              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tProj('cancel')}</button>
+            </>
+          }
+        >
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deleteProject')}</span>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>{t('deleteConfirm', { name: project.name })}</span>
-          <button onClick={handleDeleteProject} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('deleteProject')}</button>
-          <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{tProj('cancel')}</button>
         </Sheet>
       )}
 
       {/* Cost target sheet */}
       {mode === 'costTarget' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('setCostTarget')}>
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('setCostTarget')}
+          footer={
+            <button onClick={handleSaveCostTarget} disabled={!costTargetInput || Number(costTargetInput) <= 0} style={{ height: 60, border: 0, borderRadius: 30, background: costTargetInput && Number(costTargetInput) > 0 ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+              {t('costTargetSave')}
+            </button>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('setCostTarget')}</span>
               <CloseBtnDark onClick={() => setMode(null)} />
@@ -1657,15 +1677,24 @@ function ProjectDetailMobileInner({ projectId }) {
               />
               <span style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', fontSize: 15, fontWeight: 700, color: '#5A5F68', pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
             </div>
-            <button onClick={handleSaveCostTarget} disabled={!costTargetInput || Number(costTargetInput) <= 0} style={{ height: 60, border: 0, borderRadius: 30, background: costTargetInput && Number(costTargetInput) > 0 ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-              {t('costTargetSave')}
-            </button>
         </Sheet>
       )}
 
       {/* Status change sheets */}
       {(mode === 'pause' || mode === 'close' || mode === 'reopen' || mode === 'continue') && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={mode === 'pause' ? t('statusPausedTitle') : mode === 'close' ? t('statusClosedTitle') : mode === 'reopen' ? t('statusReopenTitle') : t('statusContinueTitle')}>
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={mode === 'pause' ? t('statusPausedTitle') : mode === 'close' ? t('statusClosedTitle') : mode === 'reopen' ? t('statusReopenTitle') : t('statusContinueTitle')}
+          footer={
+            <button
+              onClick={() => handleStatusChange(mode === 'pause' ? 'paused' : mode === 'close' ? 'closed' : mode === 'reopen' ? 'active' : 'active')}
+              disabled={savingStatus || !statusReason.trim()}
+              style={{ height: 60, border: 0, borderRadius: 30, background: savingStatus || !statusReason.trim() ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}
+            >
+              {savingStatus ? '…' : t('confirmStatusChange')}
+            </button>
+          }
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
               {mode === 'pause' ? t('statusPausedTitle') : mode === 'close' ? t('statusClosedTitle') : mode === 'reopen' ? t('statusReopenTitle') : t('statusContinueTitle')}
@@ -1682,19 +1711,23 @@ function ProjectDetailMobileInner({ projectId }) {
             rows={3}
             style={{ width: '100%', boxSizing: 'border-box', height: 88, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)' }}
           />
-          <button
-            onClick={() => handleStatusChange(mode === 'pause' ? 'paused' : mode === 'close' ? 'closed' : mode === 'reopen' ? 'active' : 'active')}
-            disabled={savingStatus || !statusReason.trim()}
-            style={{ height: 60, border: 0, borderRadius: 30, background: savingStatus || !statusReason.trim() ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}
-          >
-            {savingStatus ? '…' : t('confirmStatusChange')}
-          </button>
         </Sheet>
       )}
 
       {/* Payment item sheet */}
-      {paymentSheet && (
-        <Sheet onClose={closePaymentSheet} ariaLabel={t('addPaymentItem')} maxHeight="90%">
+      {paymentSheet && (() => {
+        const canSave = !savingPayment && paymentForm.label.trim() && Number(paymentForm.amount) > 0;
+        return (
+        <Sheet
+          onClose={closePaymentSheet}
+          ariaLabel={t('addPaymentItem')}
+          maxHeight="90%"
+          footer={
+            <button onClick={() => handleAddPayment(false)} disabled={!canSave} style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', width: '100%' }}>
+              {savingPayment ? '…' : t('addPaymentItem')}
+            </button>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('addPaymentItem')}</span>
               <CloseBtnDark onClick={closePaymentSheet} />
@@ -1743,16 +1776,9 @@ function ProjectDetailMobileInner({ projectId }) {
               <textarea value={paymentForm.note} onChange={e => setPaymentForm(f => ({ ...f, note: e.target.value }))} placeholder={t('paymentNotePlaceholder')} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
             </label>
 
-            {(() => {
-              const canSave = !savingPayment && paymentForm.label.trim() && Number(paymentForm.amount) > 0;
-              return (
-                <button onClick={() => handleAddPayment(false)} disabled={!canSave} style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
-                  {savingPayment ? '…' : t('addPaymentItem')}
-                </button>
-              );
-            })()}
         </Sheet>
-      )}
+        );
+      })()}
 
       {/* Invoice context menu */}
       <BottomSheet
@@ -1788,22 +1814,50 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {/* Delete confirmation sheet */}
       {deleteConfirmItem && (
-        <Sheet onClose={() => setDeleteConfirmItem(null)} ariaLabel={t('deletePaymentItem')}>
+        <Sheet
+          onClose={() => setDeleteConfirmItem(null)}
+          ariaLabel={t('deletePaymentItem')}
+          footer={
+            <>
+              <button onClick={() => { handleDeletePaymentItem(deleteConfirmItem.id); setDeleteConfirmItem(null); }} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+                {t('deletePaymentItem')}
+              </button>
+              <button onClick={() => setDeleteConfirmItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tProj('cancel')}</button>
+            </>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deletePaymentItem')}</span>
               <CloseBtnDark onClick={() => setDeleteConfirmItem(null)} />
             </div>
             <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{t('deleteInvoiceConfirmBody')}</span>
-            <button onClick={() => { handleDeletePaymentItem(deleteConfirmItem.id); setDeleteConfirmItem(null); }} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-              {t('deletePaymentItem')}
-            </button>
-            <button onClick={() => setDeleteConfirmItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{tProj('cancel')}</button>
         </Sheet>
       )}
 
       {/* Send invoice sheet */}
-      {sendConfirmItem && (
-        <Sheet onClose={() => setSendConfirmItem(null)} ariaLabel={t('sendInvoice')}>
+      {sendConfirmItem && (() => {
+        const isSendingNow = sendingItemId === sendConfirmItem.id;
+        const canSendNow = !isSendingNow && invoiceSendEmail.trim().includes('@');
+        return (
+        <Sheet
+          onClose={() => setSendConfirmItem(null)}
+          ariaLabel={t('sendInvoice')}
+          footer={
+            <>
+              <button
+                disabled={!canSendNow}
+                onClick={async () => {
+                  await handleSendInvoice(sendConfirmItem.id, invoiceSendEmail.trim());
+                  setSendConfirmItem(null);
+                }}
+                style={{ height: 60, border: 0, borderRadius: 30, background: canSendNow ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSendNow ? 'pointer' : 'default', width: '100%' }}
+              >
+                {isSendingNow ? '…' : t('sendInvoice')}
+              </button>
+              <button onClick={() => setSendConfirmItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tProj('cancel')}</button>
+            </>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('sendInvoice')}</span>
               <CloseBtnDark onClick={() => setSendConfirmItem(null)} />
@@ -1840,30 +1894,26 @@ function ProjectDetailMobileInner({ projectId }) {
               {client?.email ? t('invoiceSendEmailPrefilled') : t('invoiceSendNoEmailHint')}
             </span>
 
-            {/* Send button */}
-            {(() => {
-              const isSending = sendingItemId === sendConfirmItem.id;
-              const canSend = !isSending && invoiceSendEmail.trim().includes('@');
-              return (
-                <button
-                  disabled={!canSend}
-                  onClick={async () => {
-                    await handleSendInvoice(sendConfirmItem.id, invoiceSendEmail.trim());
-                    setSendConfirmItem(null);
-                  }}
-                  style={{ height: 60, border: 0, borderRadius: 30, background: canSend ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSend ? 'pointer' : 'default' }}
-                >
-                  {isSending ? '…' : t('sendInvoice')}
-                </button>
-              );
-            })()}
-            <button onClick={() => setSendConfirmItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{tProj('cancel')}</button>
         </Sheet>
-      )}
+        );
+      })()}
 
       {/* Notes sheet */}
       {noteItem && (
-        <Sheet onClose={() => setNoteItem(null)} ariaLabel={t('notesSheetTitle')}>
+        <Sheet
+          onClose={() => setNoteItem(null)}
+          ariaLabel={t('notesSheetTitle')}
+          footer={
+            <>
+              {!isReadOnly && !isCollectiveFrozen && (
+                <button onClick={handleSaveNote} disabled={savingNote} style={{ height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: savingNote ? 0.6 : 1, width: '100%' }}>
+                  {savingNote ? '…' : t('notesSave')}
+                </button>
+              )}
+              <button onClick={() => setNoteItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tProj('cancel')}</button>
+            </>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <div>
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('notesSheetTitle')}</span>
@@ -1880,18 +1930,23 @@ function ProjectDetailMobileInner({ projectId }) {
               rows={5}
               style={{ width: '100%', boxSizing: 'border-box', minHeight: 120, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0, lineHeight: 1.5 }}
             />
-            {!isReadOnly && !isCollectiveFrozen && (
-              <button onClick={handleSaveNote} disabled={savingNote} style={{ height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: savingNote ? 0.6 : 1 }}>
-                {savingNote ? '…' : t('notesSave')}
-              </button>
-            )}
-            <button onClick={() => setNoteItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{tProj('cancel')}</button>
         </Sheet>
       )}
 
       {/* Diary add sheet */}
-      {diarySheet && (
-        <Sheet onClose={() => setDiarySheet(false)} ariaLabel={tDiary('addEntry')} maxHeight="92%">
+      {diarySheet && (() => {
+        const canSaveDiary = !savingDiary && diaryForm.title.trim();
+        return (
+        <Sheet
+          onClose={() => setDiarySheet(false)}
+          ariaLabel={tDiary('addEntry')}
+          maxHeight="92%"
+          footer={
+            <button onClick={handleAddDiary} disabled={!canSaveDiary} style={{ height: 60, border: 0, borderRadius: 30, background: canSaveDiary ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSaveDiary ? 'pointer' : 'default', width: '100%' }}>
+              {savingDiary ? '…' : tDiary('addEntry')}
+            </button>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{tDiary('addEntry')}</span>
               <CloseBtnDark onClick={() => setDiarySheet(false)} />
@@ -2006,21 +2061,24 @@ function ProjectDetailMobileInner({ projectId }) {
               }} />
             </div>
 
-            {/* Save */}
-            {(() => {
-              const canSave = !savingDiary && diaryForm.title.trim();
-              return (
-                <button onClick={handleAddDiary} disabled={!canSave} style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
-                  {savingDiary ? '…' : tDiary('addEntry')}
-                </button>
-              );
-            })()}
         </Sheet>
-      )}
+        );
+      })()}
 
       {/* Labour add sheet */}
-      {labourSheet && (
-        <Sheet onClose={() => setLabourSheet(false)} ariaLabel={t('labourSheet')} maxHeight="92%">
+      {labourSheet && (() => {
+        const canSaveLabour = !savingLabour && labourForm.work_type.trim() && labourForm.quantity > 0 && labourForm.unit_price;
+        return (
+        <Sheet
+          onClose={() => setLabourSheet(false)}
+          ariaLabel={t('labourSheet')}
+          maxHeight="92%"
+          footer={
+            <button onClick={handleAddLabour} disabled={!canSaveLabour} style={{ height: 60, border: 0, borderRadius: 30, background: canSaveLabour ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSaveLabour ? 'pointer' : 'default', width: '100%' }}>
+              {savingLabour ? '…' : t('saveLabour')}
+            </button>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('labourSheet')}</span>
               <CloseBtnDark onClick={() => setLabourSheet(false)} />
@@ -2124,17 +2182,9 @@ function ProjectDetailMobileInner({ projectId }) {
               </span>
             </button>
 
-            {/* Save */}
-            {(() => {
-              const canSave = !savingLabour && labourForm.work_type.trim() && labourForm.quantity > 0 && labourForm.unit_price;
-              return (
-                <button onClick={handleAddLabour} disabled={!canSave} style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
-                  {savingLabour ? '…' : t('saveLabour')}
-                </button>
-              );
-            })()}
         </Sheet>
-      )}
+        );
+      })()}
 
       {mode === 'hist' && (
         <HistorySheet

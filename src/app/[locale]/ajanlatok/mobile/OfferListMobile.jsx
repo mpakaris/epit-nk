@@ -152,14 +152,21 @@ function SheetRow({ icon, label, onClick, danger }) {
 // ─── Delete confirm sheet ─────────────────────────────────────────────────────
 function DeleteSheet({ quote, isTeam, onConfirm, onClose, t }) {
   return (
-    <Sheet onClose={onClose} ariaLabel={t('deleteConfirmTitle')}>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('deleteConfirmTitle')}
+      footer={
+        <>
+          <button onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('offerDeleteConfirmBtn')}</button>
+          <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('cancel')}</button>
+        </>
+      }
+    >
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deleteConfirmTitle')}</span>
         <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>
           {t('deleteConfirmMessage', { title: quote?.title || '' })}
           {isTeam && <strong> {t('offerDeleteTeamNote')}</strong>}
         </span>
-        <button onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('offerDeleteConfirmBtn')}</button>
-        <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('cancel')}</button>
     </Sheet>
   );
 }

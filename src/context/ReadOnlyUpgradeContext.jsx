@@ -60,7 +60,23 @@ function UpgradeSheet({ onClose }) {
   const { isDemoMode } = useApp();
   const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
   return (
-    <Sheet onClose={onClose} ariaLabel={t('readOnlyTitle')} zIndex={300} maxHeight="auto">
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('readOnlyTitle')}
+      zIndex={300}
+      maxHeight="auto"
+      footer={
+        <>
+          <Link href={href} onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: 28, background: '#1F2A3C', color: '#fff', fontSize: 16, fontWeight: 800, textDecoration: 'none' }}>
+            <Sparkles size={16} aria-hidden="true" />
+            {t('cta')}
+          </Link>
+          <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+            {t('dismiss')}
+          </button>
+        </>
+      }
+    >
         <div style={{ width: 56, height: 56, borderRadius: 18, background: 'linear-gradient(135deg, #1F2A3C, #3A4963)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
           <Lock size={24} color="#fff" aria-hidden="true" />
         </div>
@@ -70,7 +86,7 @@ function UpgradeSheet({ onClose }) {
         <p style={{ margin: '0 0 20px', fontSize: 15, color: '#5A5F68', lineHeight: 1.6, fontWeight: 500, textAlign: 'center' }}>
           {t('readOnlyBody')}
         </p>
-        <div style={{ background: '#EDEBE5', borderRadius: 16, padding: '14px 16px', marginBottom: 16 }}>
+        <div style={{ background: '#EDEBE5', borderRadius: 16, padding: '14px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <Sparkles size={14} color="#1F2A3C" aria-hidden="true" />
             <span style={{ fontSize: 12, fontWeight: 700, color: '#1F2A3C', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('premiumLabel')}</span>
@@ -82,13 +98,6 @@ function UpgradeSheet({ onClose }) {
             </div>
           ))}
         </div>
-        <Link href={href} onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: 28, background: '#1F2A3C', color: '#fff', fontSize: 16, fontWeight: 800, textDecoration: 'none', marginBottom: 10 }}>
-          <Sparkles size={16} aria-hidden="true" />
-          {t('cta')}
-        </Link>
-        <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-          {t('dismiss')}
-        </button>
     </Sheet>
   );
 }
@@ -98,7 +107,24 @@ function ContactOwnerSheet({ onClose, isOwner }) {
   const { isDemoMode } = useApp();
   const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
   return (
-    <Sheet onClose={onClose} ariaLabel={t('title')} zIndex={300} maxHeight="auto">
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('title')}
+      zIndex={300}
+      maxHeight="auto"
+      footer={
+        <>
+          {isOwner && (
+            <Link href={href} onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: 28, background: '#B71C1C', color: '#fff', fontSize: 16, fontWeight: 800, textDecoration: 'none' }}>
+              {t('cta')}
+            </Link>
+          )}
+          <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+            {t('dismiss')}
+          </button>
+        </>
+      }
+    >
       <div style={{ width: 56, height: 56, borderRadius: 18, background: 'rgba(183,28,28,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
         <Lock size={24} color="#B71C1C" aria-hidden="true" />
       </div>
@@ -108,14 +134,6 @@ function ContactOwnerSheet({ onClose, isOwner }) {
       <p style={{ margin: '0 0 20px', fontSize: 15, color: '#5A5F68', lineHeight: 1.6, fontWeight: 500, textAlign: 'center' }}>
         {isOwner ? t('bodyOwner') : t('bodyContributor')}
       </p>
-      {isOwner && (
-        <Link href={href} onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: 28, background: '#B71C1C', color: '#fff', fontSize: 16, fontWeight: 800, textDecoration: 'none', marginBottom: 10 }}>
-          {t('cta')}
-        </Link>
-      )}
-      <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-        {t('dismiss')}
-      </button>
     </Sheet>
   );
 }
