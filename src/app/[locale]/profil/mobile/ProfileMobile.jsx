@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -110,6 +111,7 @@ export default function ProfileMobile() {
 
   // which main sheet is open
   const [openSheet, setOpenSheet] = useState(null);
+  useScrollLock(Boolean(openSheet));
   // null | 'personal' | 'invoice' | 'defaults' | 'terms' | 'subscription' | 'language' | 'security'
 
   const [toast, setToast] = useState('');

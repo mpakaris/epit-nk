@@ -12,6 +12,7 @@ import BottomSheet from '@/components/mobile/BottomSheet';
 import AudioRecorder from '@/components/AudioRecorder';
 import DrawingPad from '@/components/DrawingPad';
 import useOnline from '@/hooks/useOnline';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import AnalyzeLayoutSheet from './AnalyzeLayoutSheet';
 import { RoomEditorSheet } from './RoomEditorMobile';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
@@ -582,6 +583,7 @@ function SurveyDetailMobileInner() {
   const [analyzeSheet,    setAnalyzeSheet]    = useState(false);
   const [editRoomEntry,   setEditRoomEntry]   = useState(null); // entry object to edit in sheet
   const [showSketch,          setShowSketch]          = useState(false);
+  useScrollLock(showSketch);
   const [sketchSaving,        setSketchSaving]        = useState(false);
   const [sketchDirty,         setSketchDirty]         = useState(false);
   const [sketchDiscardConfirm,setSketchDiscardConfirm]= useState(false);
