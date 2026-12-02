@@ -341,7 +341,7 @@ export default function ProjectNewMobile() {
 
       {/* Quote picker sheet */}
       {quoteSheet && (
-        <Sheet onClose={() => setQuoteSheet(false)} ariaLabel={t('quotePickerTitle')} maxHeight="88svh">
+        <Sheet onClose={() => setQuoteSheet(false)} ariaLabel={t('quotePickerTitle')} maxHeight="96svh">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('quotePickerTitle')}</span>
               <button onClick={() => setQuoteSheet(false)} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>

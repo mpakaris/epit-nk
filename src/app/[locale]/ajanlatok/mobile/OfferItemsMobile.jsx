@@ -122,7 +122,7 @@ function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, userCur
     <Sheet
       onClose={onClose}
       ariaLabel={isEdit ? t('entryModalEdit') : t('entryModalAdd')}
-      maxHeight="90svh"
+      maxHeight="94svh"
       footer={
         <>
           <button type="button" onClick={handleSave} disabled={!canSave}

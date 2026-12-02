@@ -127,7 +127,7 @@ function SheetRow({ icon, label, onClick, danger }) {
 // ─── Action sheet ─────────────────────────────────────────────────────────────
 function ActionSheet({ project, canTransfer, hasPending, canDelete, onOpen, onTransfer, onRevoke, onDelete, onClose, t }) {
   return (
-    <Sheet onClose={onClose} ariaLabel={t('openAction')} maxHeight="88svh">
+    <Sheet onClose={onClose} ariaLabel={t('openAction')} maxHeight="96svh">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{project?.name}</span>
         </div>

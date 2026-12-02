@@ -890,7 +890,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Action menu */}
       {mode === 'menu' && (
-        <Sheet onClose={() => { setMode(null); setSectionMenuId(null); setSectionEditTarget(null); }} ariaLabel={t('actions')} maxHeight="88svh">
+        <Sheet onClose={() => { setMode(null); setSectionMenuId(null); setSectionEditTarget(null); }} ariaLabel={t('actions')} maxHeight="96svh">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('actions')}</span>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{quote?.title} · {statusLabel}</span>
@@ -921,7 +921,7 @@ function OfferDetailMobileInner({ quoteId }) {
         <Sheet
           onClose={() => setMode(null)}
           ariaLabel={t('basicData')}
-          maxHeight="90svh"
+          maxHeight="94svh"
           footer={
             <button onClick={handleSaveMeta} disabled={!canSave} style={{ display: 'block', width: '100%', height: 60, border: 0, borderRadius: 30, background: canSave ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
               {saving ? '…' : t('actionSave')}
@@ -1293,7 +1293,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Client picker */}
       {mode === 'clientPicker' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('clientPickerTitle')} maxHeight="88svh">
+        <Sheet onClose={() => setMode(null)} ariaLabel={t('clientPickerTitle')} maxHeight="96svh">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('clientPickerTitle')}</span>
             <CloseBtn onClick={() => setMode(null)} />
@@ -1674,7 +1674,7 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
     <Sheet
       onClose={onClose}
       ariaLabel={isNew ? t('sectionNewTitle') : t('offerEditSection')}
-      maxHeight="88svh"
+      maxHeight="96svh"
       footer={!readOnly ? (
         <button onClick={handleSave} disabled={!canSave} style={{ display: 'block', width: '100%', height: 60, border: 0, borderRadius: 30, background: canSave ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
           {saving ? '…' : t('actionSave')}

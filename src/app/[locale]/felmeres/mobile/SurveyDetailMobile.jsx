@@ -121,7 +121,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
     <Sheet
       onClose={onClose}
       ariaLabel={t('metaDrawerTitle')}
-      maxHeight="88svh"
+      maxHeight="96svh"
       footer={
         <button type="button" onClick={handleSave} disabled={saving || !title.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !title.trim() ? 0.6 : 1, width: '100%' }}>
           {saving ? 'Mentés…' : 'Mentés'}
@@ -457,7 +457,7 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
     <Sheet
       onClose={onClose}
       ariaLabel={t('propertyTitle')}
-      maxHeight="90svh"
+      maxHeight="94svh"
       gap={14}
       footer={
         <button
@@ -1104,7 +1104,7 @@ function SurveyDetailMobileInner() {
 
       {/* Survey context menu */}
       {sheet === 'menu' && (
-        <Sheet onClose={closeSheet} ariaLabel={tM('surveyCtxTitle')} maxHeight="88svh">
+        <Sheet onClose={closeSheet} ariaLabel={tM('surveyCtxTitle')} maxHeight="96svh">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{survey.title}</span>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{client?.name ? `${client.name} · ` : ''}{tM('surveyMenuSub')}</span>
@@ -1122,7 +1122,7 @@ function SurveyDetailMobileInner() {
 
       {/* Room menu */}
       {sheet === 'room' && (
-        <Sheet onClose={closeSheet} ariaLabel={tM('roomMenuTitle')} maxHeight="88svh">
+        <Sheet onClose={closeSheet} ariaLabel={tM('roomMenuTitle')} maxHeight="96svh">
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{activeRoomName}</span>
           {roomMenuItems.map((item, i) => (
             <SheetRow key={i} icon={item.icon} label={item.label} onClick={item.onClick} danger={item.danger} />
@@ -1146,7 +1146,7 @@ function SurveyDetailMobileInner() {
         <Sheet
           onClose={closeSheet}
           ariaLabel={t('readOnly')}
-          maxHeight="88svh"
+          maxHeight="96svh"
           footer={
             <button type="button" onClick={closeSheet} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('close')}</button>
           }
@@ -1455,7 +1455,7 @@ function SurveyDetailMobileInner() {
 
       {/* Analyze layout sheet */}
       {analyzeSheet && (
-        <Sheet onClose={() => setAnalyzeSheet(false)} ariaLabel={t('ctxAddLayout')} maxHeight="90svh" gap={14}>
+        <Sheet onClose={() => setAnalyzeSheet(false)} ariaLabel={t('ctxAddLayout')} maxHeight="94svh" gap={14}>
           <AnalyzeLayoutSheet
             surveyId={id}
             existingEntries={entries}
@@ -1468,7 +1468,7 @@ function SurveyDetailMobileInner() {
 
       {/* Room editor sheet */}
       {editRoomEntry && (
-        <Sheet onClose={() => setEditRoomEntry(null)} ariaLabel={editRoomEntry === 'new' ? tM('addRoomDashed') : editRoomEntry.name} maxHeight="90svh" gap={14}>
+        <Sheet onClose={() => setEditRoomEntry(null)} ariaLabel={editRoomEntry === 'new' ? tM('addRoomDashed') : editRoomEntry.name} maxHeight="94svh" gap={14}>
           <RoomEditorSheet
             entry={editRoomEntry === 'new' ? null : editRoomEntry}
             surveyId={id}

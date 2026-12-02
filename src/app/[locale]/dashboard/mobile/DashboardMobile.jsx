@@ -197,7 +197,7 @@ function InvSheet({ invitations, onGoCollectives, onClose, t }) {
     <Sheet
       onClose={onClose}
       ariaLabel={t('invListTitle')}
-      maxHeight="88svh"
+      maxHeight="96svh"
       footer={
         <>
           <button onClick={onGoCollectives} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('openCollectivesBtn')}</button>
@@ -226,7 +226,7 @@ function TransferSheet({ transfers, onGoCollectives, onClose, t }) {
     <Sheet
       onClose={onClose}
       ariaLabel={t('trListTitle')}
-      maxHeight="88svh"
+      maxHeight="96svh"
       footer={
         <>
           <button onClick={onGoCollectives} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('trDecision')}</button>

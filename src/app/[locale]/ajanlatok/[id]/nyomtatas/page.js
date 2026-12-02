@@ -157,7 +157,7 @@ function MissingSheet({ profile, checklist, navPrefix, quoteId, onClose, onSaved
   }
 
   return (
-    <Sheet onClose={() => !saving && onClose()} ariaLabel={t('missingSheetTitle')} maxHeight="88svh">
+    <Sheet onClose={() => !saving && onClose()} ariaLabel={t('missingSheetTitle')} maxHeight="96svh">
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('missingSheetTitle')}</span>
       {body}
     </Sheet>
@@ -252,7 +252,7 @@ function ClientSheet({ quote, offerMissing, onClose, onSaved, t, isModal }) {
   }
 
   return (
-    <Sheet onClose={() => !saving && onClose()} ariaLabel={t('missingClientTitle')} maxHeight="88svh">
+    <Sheet onClose={() => !saving && onClose()} ariaLabel={t('missingClientTitle')} maxHeight="96svh">
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('missingClientTitle')}</span>
       {body}
     </Sheet>

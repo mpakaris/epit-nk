@@ -41,7 +41,7 @@ export default function Sheet({
   ariaLabel,
   title,
   footer,
-  maxHeight = '88svh',
+  maxHeight = '92svh',
   height,              // optional: fixes the panel at an exact height (overrides content-driven sizing)
   zIndex: zIndexProp,
   gap = 12,
