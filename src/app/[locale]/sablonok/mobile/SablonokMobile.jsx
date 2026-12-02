@@ -9,6 +9,7 @@ import { UNIT_I18N } from '@/lib/constants';
 import { TEMPLATE_SECTIONS, groupEntriesBySections, getSectionName } from '@/lib/templateSections';
 import UpgradeModal from '@/components/UpgradeModal';
 import Sheet from '@/components/mobile/Sheet';
+import { useScrollLock } from '@/hooks/useScrollLock';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -98,6 +99,7 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
   const [duplicating,  setDuplicating]  = useState(false);
   const [openSection,  setOpenSection]  = useState(null); // one at a time
   const locale = useLocale();
+  useScrollLock(Boolean(template));
   if (!template) return null;
 
   const toggleSection = (key) => setOpenSection(prev => prev === key ? null : key);
@@ -683,6 +685,7 @@ function PrimaryBtn({ onClick, disabled, children }) {
 
 function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, onClose, onDuplicate, t }) {
   const locale = useLocale();
+  useScrollLock(true); // always mounted when open; Sheet children handle their own lock too
 
   // Navigation stack — allows back-tracking through the stepper
   const initStep = mode === 'edit' ? 'manual' : 'start';
