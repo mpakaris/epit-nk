@@ -576,17 +576,25 @@ export default function ClientDetailMobile({ clientId, onClose }) {
 
       {/* Delete confirm sheet */}
       {mode === 'del' && (
-        <Sheet onClose={() => setMode(null)} ariaLabel={t('deleteConfirmTitle')} gap={8}>
+        <Sheet
+          onClose={() => setMode(null)}
+          ariaLabel={t('deleteConfirmTitle')}
+          gap={8}
+          footer={
+            <>
+              <button onClick={handleDelete} disabled={deleting} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: deleting ? 'default' : 'pointer', width: '100%' }}>
+                {deleting ? t('deleting') : t('deleteTitle')}
+              </button>
+              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+                {t('cancel')}
+              </button>
+            </>
+          }
+        >
           <p style={{ margin: '0 4px 4px', fontSize: 17, fontWeight: 700, color: 'var(--m-ink)' }}>{t('deleteConfirmTitle')}</p>
           <p style={{ margin: '0 4px 8px', fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.45 }}>
             {t('deleteConfirmMessage', { name: client.name })}
           </p>
-          <button onClick={handleDelete} disabled={deleting} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: deleting ? 'default' : 'pointer' }}>
-            {deleting ? t('deleting') : t('deleteTitle')}
-          </button>
-          <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-            {t('cancel')}
-          </button>
         </Sheet>
       )}
 

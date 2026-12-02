@@ -846,7 +846,20 @@ export default function ProfileMobile() {
       </Sheet>
 
       {/* ── Delete Account Sheet ───────────────────────────────────────── */}
-      <Sheet isOpen={deleteSheet} onClose={() => { setDeleteSheet(false); setDeleteWord(''); }} ariaLabel={t('deleteAccount')} zIndex={70}>
+      <Sheet
+        isOpen={deleteSheet}
+        onClose={() => { setDeleteSheet(false); setDeleteWord(''); }}
+        ariaLabel={t('deleteAccount')}
+        zIndex={70}
+        footer={
+          <>
+            <button onClick={handleDeleteAccount} disabled={deleting || deleteWord.trim() !== 'TÖRLÉS'} style={{ height: 60, border: 0, borderRadius: 30, fontSize: 17, fontWeight: 700, cursor: 'pointer', background: deleteWord.trim() === 'TÖRLÉS' ? '#B71C1C' : '#E5BFBF', color: '#fff', width: '100%' }}>
+              {deleting ? t('deleting') : t('deleteAccountFinal')}
+            </button>
+            <button onClick={() => { setDeleteSheet(false); setDeleteWord(''); }} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('cancel')}</button>
+          </>
+        }
+      >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('deleteAccount')}</span>
           <button onClick={() => { setDeleteSheet(false); setDeleteWord(''); }} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -854,14 +867,23 @@ export default function ProfileMobile() {
         <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{isPremium ? t('dangerWarningPremium') : t('dangerWarningBasic')}</span>
         <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('deleteConfirmPrompt')}</span>
         <FldInput value={deleteWord} onChange={e => setDeleteWord(e.target.value)} placeholder={t('deleteConfirmWord')} />
-        <button onClick={handleDeleteAccount} disabled={deleting || deleteWord.trim() !== 'TÖRLÉS'} style={{ height: 60, border: 0, borderRadius: 30, fontSize: 17, fontWeight: 700, cursor: 'pointer', background: deleteWord.trim() === 'TÖRLÉS' ? '#B71C1C' : '#E5BFBF', color: '#fff' }}>
-          {deleting ? t('deleting') : t('deleteAccountFinal')}
-        </button>
-        <button onClick={() => { setDeleteSheet(false); setDeleteWord(''); }} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tc('cancel')}</button>
       </Sheet>
 
       {/* ── Subscription confirm sub-sheets ───────────────────────────── */}
-      <Sheet isOpen={subSheet === 'cancelPrem'} onClose={() => setSubSheet(null)} ariaLabel={t('premiumCancelTitle')} zIndex={70}>
+      <Sheet
+        isOpen={subSheet === 'cancelPrem'}
+        onClose={() => setSubSheet(null)}
+        ariaLabel={t('premiumCancelTitle')}
+        zIndex={70}
+        footer={
+          <>
+            <button onClick={handleCancelPremium} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+              {subBusy ? t('cancelingBtn') : t('cancelSubscriptionBtn')}
+            </button>
+            <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('keepSubscriptionBtn')}</button>
+          </>
+        }
+      >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('premiumCancelTitle')}</span>
           <button onClick={() => setSubSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -880,29 +902,39 @@ export default function ProfileMobile() {
           <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{t('premiumCancelContent')}</span>
         )}
         <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', lineHeight: 1.5 }}>{t('premiumCanceledResumeHint')}</span>
-        <button onClick={handleCancelPremium} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-          {subBusy ? t('cancelingBtn') : t('cancelSubscriptionBtn')}
-        </button>
-        <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{t('keepSubscriptionBtn')}</button>
       </Sheet>
 
-      <Sheet isOpen={subSheet?.type === 'cancelCol'} onClose={() => setSubSheet(null)} ariaLabel={t('cancelCollectiveTitle')} zIndex={70}>
+      <Sheet
+        isOpen={subSheet?.type === 'cancelCol'}
+        onClose={() => setSubSheet(null)}
+        ariaLabel={t('cancelCollectiveTitle')}
+        zIndex={70}
+        footer={subSheet?.type === 'cancelCol' ? (
+          <>
+            <button onClick={() => handleCancelCollective(subSheet.collective)} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+              {subBusy ? t('cancelingBtn') : t('cancelSubscriptionBtn')}
+            </button>
+            <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('keepSubscriptionBtn')}</button>
+          </>
+        ) : undefined}
+      >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('cancelCollectiveTitle')}</span>
           <button onClick={() => setSubSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
         {subSheet?.type === 'cancelCol' && (
-          <>
-            <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{t('cancelCollectiveConfirmText', { name: subSheet.collective.name })}</span>
-            <button onClick={() => handleCancelCollective(subSheet.collective)} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-              {subBusy ? t('cancelingBtn') : t('cancelSubscriptionBtn')}
-            </button>
-            <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{t('keepSubscriptionBtn')}</button>
-          </>
+          <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{t('cancelCollectiveConfirmText', { name: subSheet.collective.name })}</span>
         )}
       </Sheet>
 
-      <Sheet isOpen={subSheet === 'ok'} onClose={() => setSubSheet(null)} zIndex={70}>
+      <Sheet
+        isOpen={subSheet === 'ok'}
+        onClose={() => setSubSheet(null)}
+        zIndex={70}
+        footer={subOkData ? (
+          <button onClick={() => setSubSheet(null)} style={{ height: 60, border: 0, borderRadius: 30, background: BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('ok')}</button>
+        ) : undefined}
+      >
         {subOkData && (
           <>
             <span style={{ alignSelf: 'center', width: 64, height: 64, borderRadius: 32, background: '#E7F4EC', color: '#14532D', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CheckSvg /></span>
@@ -918,18 +950,22 @@ export default function ProfileMobile() {
                 ))}
               </div>
             )}
-            <button onClick={() => setSubSheet(null)} style={{ height: 60, border: 0, borderRadius: 30, background: BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{t('ok')}</button>
           </>
         )}
       </Sheet>
 
       {/* ── Alert Sheet ────────────────────────────────────────────────── */}
-      <Sheet isOpen={!!alertSheet} onClose={() => setAlertSheet(null)} ariaLabel={alertSheet?.title} zIndex={90}>
+      <Sheet
+        isOpen={!!alertSheet}
+        onClose={() => setAlertSheet(null)}
+        ariaLabel={alertSheet?.title}
+        zIndex={90}
+        footer={alertSheet ? (
+          <button onClick={() => setAlertSheet(null)} style={{ height: 60, border: 0, borderRadius: 30, background: BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('ok')}</button>
+        ) : undefined}
+      >
         {alertSheet && (
-          <>
-            <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{alertSheet.msg}</span>
-            <button onClick={() => setAlertSheet(null)} style={{ height: 60, border: 0, borderRadius: 30, background: BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{tc('ok')}</button>
-          </>
+          <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{alertSheet.msg}</span>
         )}
       </Sheet>
 

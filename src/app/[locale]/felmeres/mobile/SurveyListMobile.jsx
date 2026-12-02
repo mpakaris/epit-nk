@@ -161,7 +161,16 @@ function TransferSheet({ survey, collectives, onSend, onClose }) {
   const { colors: c } = { colors: PERSONAL_COLOR };
 
   return (
-    <Sheet onClose={onClose} ariaLabel={t('transferTitle')} maxHeight="90%">
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('transferTitle')}
+      maxHeight="90%"
+      footer={
+        <button onClick={() => selected && onSend(selected)} style={{ height: 60, border: 0, borderRadius: 30, background: selected ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: selected ? 'pointer' : 'default', width: '100%' }}>
+          {t('sendRequest')}
+        </button>
+      }
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1 }}>{t('transferTitle')}</span>
         <button onClick={onClose} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -190,9 +199,6 @@ function TransferSheet({ survey, collectives, onSend, onClose }) {
           );
         })}
       </div>
-      <button onClick={() => selected && onSend(selected)} style={{ height: 60, border: 0, borderRadius: 30, background: selected ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: selected ? 'pointer' : 'default' }}>
-        {t('sendRequest')}
-      </button>
     </Sheet>
   );
 }
@@ -202,19 +208,26 @@ function DeleteSheet({ survey, isTeam, onConfirm, onClose }) {
   const tM = useTranslations('mobilePods');
   const photoCount = (survey?._preview_urls || []).length;
   return (
-    <Sheet onClose={onClose} ariaLabel={t('deleteConfirmTitle')}>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('deleteConfirmTitle')}
+      footer={
+        <>
+          <button onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+            {t('deleteConfirmTitle')}
+          </button>
+          <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+            {tM('cancel')}
+          </button>
+        </>
+      }
+    >
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700 }}>{t('deleteConfirmTitle')}</span>
       <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45 }}>
         {t('deleteConfirmMessage', { title: survey?.title || '' })}
         {photoCount > 0 && ` ${t('deleteConfirmPhotos', { count: photoCount })}`}
         {isTeam && <b> {t('deleteConfirmExtra')}</b>}
       </span>
-      <button onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-        {t('deleteConfirmTitle')}
-      </button>
-      <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-        {tM('cancel')}
-      </button>
     </Sheet>
   );
 }

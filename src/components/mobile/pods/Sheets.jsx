@@ -63,7 +63,20 @@ export function CreateSheet({ activePod, onClose, onNavigate, onInvoice, onDiary
 export function ProjectPickerSheet({ title, projects, onSelect, onClose }) {
   const t = useTranslations('mobilePods');
   return (
-    <Sheet onClose={onClose} ariaLabel={title} maxHeight="70%">
+    <Sheet
+      onClose={onClose}
+      ariaLabel={title}
+      maxHeight="70%"
+      footer={
+        <button
+          type="button"
+          onClick={onClose}
+          style={{ minHeight: 56, border: 0, borderRadius: 28, background: 'rgba(14,17,22,0.08)', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}
+        >
+          {t('cancel')}
+        </button>
+      }
+    >
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, marginBottom: 4 }}>{title}</span>
       {projects.map(proj => (
         <button
@@ -75,13 +88,6 @@ export function ProjectPickerSheet({ title, projects, onSelect, onClose }) {
           {proj.name}
         </button>
       ))}
-      <button
-        type="button"
-        onClick={onClose}
-        style={{ minHeight: 56, border: 0, borderRadius: 28, background: 'rgba(14,17,22,0.08)', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}
-      >
-        {t('cancel')}
-      </button>
     </Sheet>
   );
 }
@@ -251,7 +257,20 @@ export function MenuSheet({ profile, subscriptionLabel, onLogout, onClose }) {
   ];
 
   return (
-    <Sheet onClose={onClose} ariaLabel={t('menu')} maxHeight="84%">
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('menu')}
+      maxHeight="84%"
+      footer={
+        <button
+          onClick={onLogout}
+          style={{ minHeight: 56, border: '2px solid var(--m-ink)', borderRadius: 28, background: 'transparent', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>
+          {t('logout')}
+        </button>
+      }
+    >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 4px 8px' }}>
         <span style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--m-ink)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700 }}>{initials}</span>
         <span style={{ display: 'flex', flexDirection: 'column' }}>
@@ -275,13 +294,6 @@ export function MenuSheet({ profile, subscriptionLabel, onLogout, onClose }) {
           </Link>
         ))}
       </div>
-      <button
-        onClick={onLogout}
-        style={{ minHeight: 56, border: '2px solid var(--m-ink)', borderRadius: 28, background: 'transparent', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>
-        {t('logout')}
-      </button>
     </Sheet>
   );
 }

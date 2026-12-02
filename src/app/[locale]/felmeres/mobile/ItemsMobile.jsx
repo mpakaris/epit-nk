@@ -191,7 +191,43 @@ function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, 
   const units = UNITS_BY_TYPE[type] || UNITS_BY_TYPE.other;
 
   return (
-    <>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={isEdit ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')}
+      maxHeight="92%"
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || !desc.trim()}
+            style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !desc.trim() ? 0.6 : 1, width: '100%' }}
+          >
+            {saving ? tS('itemsSavingBtn') : isEdit ? tS('itemsModifyBtn') : tS('itemsAddNewBtn')}
+          </button>
+          {!isEdit && (
+            <button
+              type="button"
+              onClick={handleSaveAndNext}
+              disabled={saving || !desc.trim()}
+              style={{ height: 54, border: 0, borderRadius: 27, background: '#F1F1F3', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: saving || !desc.trim() ? 0.5 : 1, width: '100%' }}
+            >
+              {tS('itemsAddAndNext')}
+            </button>
+          )}
+          {isEdit && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleting}
+              style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}
+            >
+              {deleting ? '…' : tS('itemsDeleteBtn')}
+            </button>
+          )}
+        </>
+      }
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
           {isEdit ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')}
@@ -269,37 +305,7 @@ function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, 
         <input style={{ ...FLD, height: 48, fontSize: 15 }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={tS('itemsNotesPlaceholder')} />
       </label>
 
-      {/* Actions */}
-      <button
-        type="button"
-        onClick={handleSave}
-        disabled={saving || !desc.trim()}
-        style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !desc.trim() ? 0.6 : 1 }}
-      >
-        {saving ? tS('itemsSavingBtn') : isEdit ? tS('itemsModifyBtn') : tS('itemsAddNewBtn')}
-      </button>
-      {!isEdit && (
-        <button
-          type="button"
-          onClick={handleSaveAndNext}
-          disabled={saving || !desc.trim()}
-          style={{ height: 54, border: 0, borderRadius: 27, background: '#F1F1F3', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: saving || !desc.trim() ? 0.5 : 1 }}
-        >
-          {tS('itemsAddAndNext')}
-        </button>
-      )}
-
-      {isEdit && (
-        <button
-          type="button"
-          onClick={handleDelete}
-          disabled={deleting}
-          style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
-        >
-          {deleting ? '…' : tS('itemsDeleteBtn')}
-        </button>
-      )}
-    </>
+    </Sheet>
   );
 }
 
@@ -1005,19 +1011,17 @@ function ItemsMobileInner() {
 
       {/* ── Add / Edit sheet ── */}
       {addSheet && (
-        <Sheet onClose={closeSheet} ariaLabel={addSheet.mode === 'edit' ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')} maxHeight="92%">
-          <ItemSheet
-            initial={addSheet.mode === 'edit' ? addSheet.item : null}
-            entryId={entryId}
-            surveyId={surveyId}
-            onSave={handleSaveItem}
-            onDelete={handleDeleteItem}
-            onClose={closeSheet}
-            tS={tS}
-            tM={tM}
-            tc={tc}
-          />
-        </Sheet>
+        <ItemSheet
+          initial={addSheet.mode === 'edit' ? addSheet.item : null}
+          entryId={entryId}
+          surveyId={surveyId}
+          onSave={handleSaveItem}
+          onDelete={handleDeleteItem}
+          onClose={closeSheet}
+          tS={tS}
+          tM={tM}
+          tc={tc}
+        />
       )}
 
       {/* ── Context menu sheet ── */}
@@ -1063,11 +1067,16 @@ function ItemsMobileInner() {
 
       {/* Coming soon sheet */}
       {comingSoon && (
-        <Sheet onClose={() => setComingSoon(false)} ariaLabel={tM('comingSoonTitle')}>
+        <Sheet
+          onClose={() => setComingSoon(false)}
+          ariaLabel={tM('comingSoonTitle')}
+          footer={
+            <button onClick={() => setComingSoon(false)} style={{ height: 56, width: '100%', border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tc('ok')}</button>
+          }
+        >
             <span style={{ fontSize: 36 }}>🎙️</span>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116' }}>{tM('comingSoonTitle')}</span>
             <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{tM('comingSoonDictate')}</span>
-            <button onClick={() => setComingSoon(false)} style={{ marginTop: 8, height: 56, width: '100%', border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tc('ok')}</button>
         </Sheet>
       )}
 

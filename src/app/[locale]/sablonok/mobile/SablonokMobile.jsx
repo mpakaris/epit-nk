@@ -281,7 +281,33 @@ function EntrySheet({ initial, onSave, onSaveAndNext, onDelete, onClose, t }) {
   };
 
   return (
-    <>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={isEdit ? t('formEditTitle') : t('formCreateTitle')}
+      maxHeight="92%"
+      zIndex={411}
+      gap={12}
+      footer={
+        <>
+          <button type="button" onClick={handleSave} disabled={!canSave}
+            style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? HEADER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', width: '100%' }}>
+            {saving ? t('formSaving') : t('formSaveBtn')}
+          </button>
+          {!isEdit && (
+            <button type="button" onClick={handleSaveAndNext} disabled={!canSave}
+              style={{ height: 54, border: 0, borderRadius: 27, background: '#F1F1F3', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', opacity: canSave ? 1 : 0.5, width: '100%' }}>
+              {t('formAddBtn')}
+            </button>
+          )}
+          {isEdit && (
+            <button type="button" onClick={handleDelete} disabled={deleting}
+              style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+              {deleting ? '…' : t('formDeleteEntry')}
+            </button>
+          )}
+        </>
+      }
+    >
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
@@ -362,24 +388,7 @@ function EntrySheet({ initial, onSave, onSaveAndNext, onDelete, onClose, t }) {
         </div>
       </div>
 
-      {/* Save buttons */}
-      <button type="button" onClick={handleSave} disabled={!canSave}
-        style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? HEADER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
-        {saving ? t('formSaving') : isEdit ? t('formSaveBtn') : t('formSaveBtn')}
-      </button>
-      {!isEdit && (
-        <button type="button" onClick={handleSaveAndNext} disabled={!canSave}
-          style={{ height: 54, border: 0, borderRadius: 27, background: '#F1F1F3', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', opacity: canSave ? 1 : 0.5 }}>
-          {t('formAddBtn')}
-        </button>
-      )}
-      {isEdit && (
-        <button type="button" onClick={handleDelete} disabled={deleting}
-          style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
-          {deleting ? '…' : t('formDeleteEntry')}
-        </button>
-      )}
-    </>
+    </Sheet>
   );
 }
 
@@ -435,21 +444,31 @@ function TemplateFormSheet({ mode, template, onSave, onDelete, onClose, onDuplic
   // Show entry sheet on top when editing/adding an entry
   if (entrySheet !== null) {
     return (
-      <Sheet onClose={() => setEntrySheet(null)} ariaLabel={entrySheet === 'new' ? t('formCreateTitle') : t('formEditTitle')} maxHeight="92%" zIndex={411} gap={12}>
-        <EntrySheet
-          initial={entrySheet === 'new' ? null : entrySheet}
-          onSave={handleSaveEntry}
-          onSaveAndNext={handleSaveEntryAndNext}
-          onDelete={handleDeleteEntry}
-          onClose={() => setEntrySheet(null)}
-          t={t}
-        />
-      </Sheet>
+      <EntrySheet
+        initial={entrySheet === 'new' ? null : entrySheet}
+        onSave={handleSaveEntry}
+        onSaveAndNext={handleSaveEntryAndNext}
+        onDelete={handleDeleteEntry}
+        onClose={() => setEntrySheet(null)}
+        t={t}
+      />
     );
   }
 
   return (
-    <Sheet onClose={onClose} ariaLabel={mode === 'edit' ? t('formEditTitle') : t('formCreateTitle')} maxHeight="92%" zIndex={401} gap={12}>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={mode === 'edit' ? t('formEditTitle') : t('formCreateTitle')}
+      maxHeight="92%"
+      zIndex={401}
+      gap={12}
+      footer={
+        <button type="button" onClick={handleSaveTemplate} disabled={saving || !title.trim()}
+          style={{ height: 60, border: 0, borderRadius: 30, background: title.trim() ? HEADER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: title.trim() ? 'pointer' : 'default', opacity: saving ? 0.6 : 1, width: '100%' }}>
+          {saving ? t('formSaving') : t('formSaveBtn')}
+        </button>
+      }
+    >
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
@@ -497,12 +516,6 @@ function TemplateFormSheet({ mode, template, onSave, onDelete, onClose, onDuplic
           style={{ height: 56, border: `1.5px dashed ${title.trim() ? '#D5D2C8' : '#ECEAE4'}`, borderRadius: 18, background: 'transparent', color: title.trim() ? '#5A5F68' : '#C0BDB8', fontSize: 15, fontWeight: 700, cursor: title.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           {t('formEntriesTitle')}
-        </button>
-
-        {/* Save template */}
-        <button type="button" onClick={handleSaveTemplate} disabled={saving || !title.trim()}
-          style={{ height: 60, border: 0, borderRadius: 30, background: title.trim() ? HEADER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: title.trim() ? 'pointer' : 'default', opacity: saving ? 0.6 : 1 }}>
-          {saving ? t('formSaving') : t('formSaveBtn')}
         </button>
 
         {/* Duplicate + Delete */}

@@ -83,8 +83,15 @@ function ConfirmSheet({ title, msg, btn, bg, onConfirm, onClose }) {
     <>
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{title}</span>
       <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: '#4A4F57' }}>{msg}</span>
-      <button type="button" onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: bg || '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{btn}</button>
-      <button type="button" onClick={onClose}   style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>Mégse</button>
+    </>
+  );
+}
+
+function ConfirmSheetButtons({ btn, bg, onConfirm, onClose }) {
+  return (
+    <>
+      <button type="button" onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: bg || '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{btn}</button>
+      <button type="button" onClick={onClose}   style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>Mégse</button>
     </>
   );
 }
@@ -111,7 +118,16 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
   };
 
   return (
-    <>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('metaDrawerTitle')}
+      maxHeight="90%"
+      footer={
+        <button type="button" onClick={handleSave} disabled={saving || !title.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !title.trim() ? 0.6 : 1, width: '100%' }}>
+          {saving ? 'Mentés…' : 'Mentés'}
+        </button>
+      }
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('metaDrawerTitle')}</span>
         <button type="button" onClick={onClose} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} aria-label="Bezárás">
@@ -143,10 +159,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
         <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('metaNotesLabel')}</span>
         <textarea style={{ ...FLD, height: 92, padding: '12px 16px', resize: 'none' }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('metaNotesPlaceholder')} />
       </label>
-      <button type="button" onClick={handleSave} disabled={saving || !title.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !title.trim() ? 0.6 : 1 }}>
-        {saving ? 'Mentés…' : 'Mentés'}
-      </button>
-    </>
+    </Sheet>
   );
 }
 
@@ -441,7 +454,22 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
   const LBL = { fontSize: 13, fontWeight: 700, color: '#0E1116', marginBottom: 4, display: 'block' };
 
   return (
-    <>
+    <Sheet
+      onClose={onClose}
+      ariaLabel={t('propertyTitle')}
+      maxHeight="92%"
+      gap={14}
+      footer={
+        <button
+          type="button"
+          onClick={() => saveAll().then(() => onClose())}
+          disabled={saving || aiStatus === 'filling' || aiStatus === 'saving'}
+          style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || aiStatus === 'filling' || aiStatus === 'saving' ? 0.6 : 1, width: '100%' }}
+        >
+          {saving ? tc('saving') : tc('save')}
+        </button>
+      }
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('propertyTitle')}</span>
         <button type="button" onClick={onClose} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} aria-label={tc('close')}>
@@ -516,17 +544,8 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
         </>
       )}
 
-      <button
-        type="button"
-        onClick={() => saveAll().then(() => onClose())}
-        disabled={saving || aiStatus === 'filling' || aiStatus === 'saving'}
-        style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || aiStatus === 'filling' || aiStatus === 'saving' ? 0.6 : 1 }}
-      >
-        {saving ? tc('saving') : tc('save')}
-      </button>
-
       <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-    </>
+    </Sheet>
   );
 }
 
@@ -1098,9 +1117,7 @@ function SurveyDetailMobileInner() {
 
       {/* Meta drawer */}
       {sheet === 'meta' && (
-        <Sheet onClose={closeSheet} ariaLabel={t('metaDrawerTitle')} maxHeight="90%">
-          <MetaSheet survey={survey} clients={clients} onSave={handleMetaSave} onClose={closeSheet} />
-        </Sheet>
+        <MetaSheet survey={survey} clients={clients} onSave={handleMetaSave} onClose={closeSheet} />
       )}
 
       {/* Room menu */}
@@ -1115,19 +1132,29 @@ function SurveyDetailMobileInner() {
 
       {/* Confirm sheet */}
       {sheet === 'confirm' && confirmOp && CONFIRMS[confirmOp] && (
-        <Sheet onClose={closeSheet} ariaLabel={CONFIRMS[confirmOp].title}>
+        <Sheet
+          onClose={closeSheet}
+          ariaLabel={CONFIRMS[confirmOp].title}
+          footer={<ConfirmSheetButtons {...CONFIRMS[confirmOp]} onClose={closeSheet} />}
+        >
           <ConfirmSheet {...CONFIRMS[confirmOp]} onClose={closeSheet} />
         </Sheet>
       )}
 
       {/* Locked options */}
       {sheet === 'locked' && (
-        <Sheet onClose={closeSheet} ariaLabel={t('readOnly')} maxHeight="90%">
+        <Sheet
+          onClose={closeSheet}
+          ariaLabel={t('readOnly')}
+          maxHeight="90%"
+          footer={
+            <button type="button" onClick={closeSheet} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('close')}</button>
+          }
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{t('readOnly')}</span>
           </div>
           <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.45, color: '#4A4F57' }}>{t('myOptions')}</span>
-          <button type="button" onClick={closeSheet} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>{tc('close')}</button>
         </Sheet>
       )}
 
@@ -1138,14 +1165,23 @@ function SurveyDetailMobileInner() {
 
       {/* Property info sheet */}
       {sheet === 'property' && (
-        <Sheet onClose={closeSheet} ariaLabel={t('propertyTitle')} maxHeight="92%" gap={14}>
-          <PropInfoSheet survey={survey} surveyId={id} canEdit={showOwnerActions && !isCollectiveFrozen} onSave={handlePropSave} onClose={closeSheet} />
-        </Sheet>
+        <PropInfoSheet survey={survey} surveyId={id} canEdit={showOwnerActions && !isCollectiveFrozen} onSave={handlePropSave} onClose={closeSheet} />
       )}
 
       {/* Floor plans gallery sheet */}
       {sheet === 'layouts' && (
-        <Sheet onClose={closeSheet} ariaLabel={tM('propFloorPlansCard', { count: layouts.length })} maxHeight="82dvh" gap={14}>
+        <Sheet
+          onClose={closeSheet}
+          ariaLabel={tM('propFloorPlansCard', { count: layouts.length })}
+          maxHeight="82dvh"
+          gap={14}
+          footer={showOwnerActions ? (
+            <button type="button" onClick={() => { if (guardReadOnly()) return; closeSheet(); setAnalyzeSheet(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              {t('addLayout')}
+            </button>
+          ) : undefined}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{tM('propFloorPlansCard', { count: layouts.length })}</span>
             <button type="button" onClick={closeSheet} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -1166,18 +1202,23 @@ function SurveyDetailMobileInner() {
               </div>
             ))}
           </div>
-          {showOwnerActions && (
-            <button type="button" onClick={() => { if (guardReadOnly()) return; closeSheet(); setAnalyzeSheet(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              {t('addLayout')}
-            </button>
-          )}
         </Sheet>
       )}
 
       {/* Sketches gallery sheet */}
       {sheet === 'sketches' && (
-        <Sheet onClose={closeSheet} ariaLabel={tM('propSketchesCard', { count: drawings.filter(d => !d.entry_id).length })} maxHeight="82dvh" gap={14}>
+        <Sheet
+          onClose={closeSheet}
+          ariaLabel={tM('propSketchesCard', { count: drawings.filter(d => !d.entry_id).length })}
+          maxHeight="82dvh"
+          gap={14}
+          footer={showOwnerActions ? (
+            <button type="button" onClick={() => { if (guardReadOnly()) return; closeSheet(); setSketchEntryId(null); setShowSketch(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              {tM('propAddSketch')}
+            </button>
+          ) : undefined}
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{tM('propSketchesCard', { count: drawings.filter(d => !d.entry_id).length })}</span>
             <button type="button" onClick={closeSheet} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -1198,12 +1239,6 @@ function SurveyDetailMobileInner() {
               </div>
             ))}
           </div>
-          {showOwnerActions && (
-            <button type="button" onClick={() => { if (guardReadOnly()) return; closeSheet(); setSketchEntryId(null); setShowSketch(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              {tM('propAddSketch')}
-            </button>
-          )}
         </Sheet>
       )}
 
@@ -1213,7 +1248,38 @@ function SurveyDetailMobileInner() {
         if (!sheetEntry) return null;
         const sheetMedia = sheetEntry.media || [];
         return (
-          <Sheet onClose={() => setRoomMediaSheet(null)} ariaLabel={tM('roomPhotoBadge', { count: sheetMedia.length })} maxHeight="82dvh" gap={14}>
+          <Sheet
+            onClose={() => setRoomMediaSheet(null)}
+            ariaLabel={tM('roomPhotoBadge', { count: sheetMedia.length })}
+            maxHeight="82dvh"
+            gap={14}
+            footer={showMemberActions ? (
+              <>
+                <button type="button" onClick={() => { if (guardReadOnly()) return; setShowRoomMediaPicker(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+                  {tM('roomPhotoVideo')}
+                </button>
+                <input ref={roomMediaInputRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }} onChange={e => {
+                  const raw = Array.from(e.target.files || []);
+                  e.target.value = '';
+                  if (raw.length && enqueue) enqueue(raw, { surveyId: id, entryId: roomMediaSheet, mediaType: 'photo' });
+                }} />
+                <input ref={roomGalleryRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }} onChange={e => {
+                  const raw = Array.from(e.target.files || []);
+                  e.target.value = '';
+                  if (raw.length && enqueue) enqueue(raw, { surveyId: id, entryId: roomMediaSheet, mediaType: 'photo' });
+                }} />
+                <BottomSheet
+                  isOpen={showRoomMediaPicker}
+                  onClose={() => setShowRoomMediaPicker(false)}
+                  title={tM('roomPhotoVideo')}
+                  actions={[
+                    { icon: ({ size, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>, label: tM('fromGallery'), onClick: () => roomGalleryRef.current?.click() },
+                    { icon: ({ size, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>, label: tM('takePhoto'), onClick: () => roomMediaInputRef.current?.click() },
+                  ]}
+                />
+              </>
+            ) : undefined}
+          >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{sheetEntry.name} · {tM('roomPhotoBadge', { count: sheetMedia.length })}</span>
                 <button type="button" onClick={() => setRoomMediaSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -1244,32 +1310,6 @@ function SurveyDetailMobileInner() {
                 );
                 })}
               </div>
-              {showMemberActions && (
-                <>
-                  <button type="button" onClick={() => { if (guardReadOnly()) return; setShowRoomMediaPicker(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
-                    {tM('roomPhotoVideo')}
-                  </button>
-                  <input ref={roomMediaInputRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }} onChange={e => {
-                    const raw = Array.from(e.target.files || []);
-                    e.target.value = '';
-                    if (raw.length && enqueue) enqueue(raw, { surveyId: id, entryId: roomMediaSheet, mediaType: 'photo' });
-                  }} />
-                  <input ref={roomGalleryRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }} onChange={e => {
-                    const raw = Array.from(e.target.files || []);
-                    e.target.value = '';
-                    if (raw.length && enqueue) enqueue(raw, { surveyId: id, entryId: roomMediaSheet, mediaType: 'photo' });
-                  }} />
-                  <BottomSheet
-                    isOpen={showRoomMediaPicker}
-                    onClose={() => setShowRoomMediaPicker(false)}
-                    title={tM('roomPhotoVideo')}
-                    actions={[
-                      { icon: ({ size, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>, label: tM('fromGallery'), onClick: () => roomGalleryRef.current?.click() },
-                      { icon: ({ size, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>, label: tM('takePhoto'), onClick: () => roomMediaInputRef.current?.click() },
-                    ]}
-                  />
-                </>
-              )}
           </Sheet>
         );
       })()}
@@ -1280,7 +1320,18 @@ function SurveyDetailMobileInner() {
         if (!sketchEntry) return null;
         const entryDrawings = drawings.filter(d => d.entry_id === roomSketchSheet);
         return (
-          <Sheet onClose={() => setRoomSketchSheet(null)} ariaLabel={sketchEntry.name} maxHeight="82dvh" gap={14}>
+          <Sheet
+            onClose={() => setRoomSketchSheet(null)}
+            ariaLabel={sketchEntry.name}
+            maxHeight="82dvh"
+            gap={14}
+            footer={showMemberActions ? (
+              <button type="button" onClick={() => { if (guardReadOnly()) return; setRoomSketchSheet(null); setSketchEntryId(roomSketchSheet); setEditingSketch(null); setShowSketch(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                {tM('propAddSketch')}
+              </button>
+            ) : undefined}
+          >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{sketchEntry.name} · {tM('roomMediaSketches')}</span>
                 <button type="button" onClick={() => setRoomSketchSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -1304,12 +1355,6 @@ function SurveyDetailMobileInner() {
                   </div>
                 ))}
               </div>
-              {showMemberActions && (
-                <button type="button" onClick={() => { if (guardReadOnly()) return; setRoomSketchSheet(null); setSketchEntryId(roomSketchSheet); setEditingSketch(null); setShowSketch(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                  {tM('propAddSketch')}
-                </button>
-              )}
           </Sheet>
         );
       })()}

@@ -281,7 +281,16 @@ export default function NewSurveyMobile() {
 
       {/* New client sheet */}
       {clientSheet && (
-        <Sheet onClose={() => setClientSheet(false)} ariaLabel={t('newClient')} maxHeight="90%">
+        <Sheet
+          onClose={() => setClientSheet(false)}
+          ariaLabel={t('newClient')}
+          maxHeight="90%"
+          footer={
+            <button onClick={handleCreateClient} disabled={clientSaving || !newClientName.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: gdpr && newClientName.trim() ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+              {clientSaving ? '...' : t('createClient')}
+            </button>
+          }
+        >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1 }}>{t('newClient')}</span>
               <button onClick={() => setClientSheet(false)} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
@@ -304,9 +313,6 @@ export default function NewSurveyMobile() {
                 {gdpr && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>}
               </span>
               <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.35 }}>{t('gdprText')}</span>
-            </button>
-            <button onClick={handleCreateClient} disabled={clientSaving || !newClientName.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: gdpr && newClientName.trim() ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-              {clientSaving ? '...' : t('createClient')}
             </button>
         </Sheet>
       )}

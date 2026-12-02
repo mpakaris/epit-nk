@@ -17,27 +17,22 @@ export function SheetHandle() {
  *
  * Owns: blurred backdrop, position:fixed anchor, --m-sheet background,
  * border-radius, SheetHandle pill, useScrollLock, safe-area padding.
- * Tap outside (backdrop click) always closes — improvement #4.
  *
- * Usage — parent controls mounting:
- *   {open && <Sheet onClose={...} ariaLabel="...">…content…</Sheet>}
+ * Props:
+ *   isOpen      — when provided, Sheet controls its own visibility
+ *   onClose     — called by backdrop tap and (when title set) the X button
+ *   ariaLabel   — accessible label for the dialog
+ *   title       — renders a sticky handle + title + X bar; children scroll below
+ *   footer      — ReactNode rendered in a sticky footer outside the scroll area.
+ *                 Use for primary action buttons (Save, Submit, Cancel) so they
+ *                 are NEVER squashed or scrolled away regardless of content length.
+ *   maxHeight   — CSS max-height on the panel (default '88%')
+ *   zIndex      — explicit z-index; auto-stacks via SheetDepthContext if omitted
+ *   gap         — gap between children in the scroll area (default 12)
+ *   variant     — 'default' (overflow-y auto) | 'flex' (children own layout)
  *
- * Usage — component owns open state:
- *   <Sheet isOpen={open} onClose={...} ariaLabel="...">…content…</Sheet>
- *
- * Variants:
- *   default   — overflow-y: auto on the container; gap + padding applied
- *   flex      — overflow hidden, display flex column; child manages scroll
- *               (QuickCostSheet, QuickDiarySheet — fixed header/footer)
- *
- * Sticky title header (improvement #3):
- *   Pass `title` prop — renders a sticky handle + title + X button above
- *   scrollable children. The flex layout is handled automatically.
- *
- * Z-index stacking (improvement #2):
- *   Sheets rendered inside other Sheet children get a higher z-index via
- *   SheetDepthContext. Pass explicit `zIndex` to override (e.g. upgrade
- *   sheets that must always appear on top use zIndex={300}).
+ * Z-index stacking: Sheets inside other Sheet children get depth+1 × 50.
+ * Upgrade/system sheets that must always be on top use explicit zIndex={300}.
  */
 export default function Sheet({
   isOpen,
@@ -45,6 +40,7 @@ export default function Sheet({
   children,
   ariaLabel,
   title,
+  footer,
   maxHeight = '88%',
   zIndex: zIndexProp,
   gap = 12,
@@ -58,7 +54,12 @@ export default function Sheet({
   if (!mounted) return null;
 
   const hasTitleHeader = Boolean(title);
+  const hasFooter      = Boolean(footer);
   const isFlexVariant  = variant === 'flex' && !hasTitleHeader;
+
+  // Any sheet that has a title or footer uses the flex column structure
+  // so the header and footer are always sticky and content scrolls between them.
+  const useFlexLayout = hasTitleHeader || hasFooter;
 
   const backdrop = (
     <div
@@ -87,8 +88,8 @@ export default function Sheet({
     <SheetDepthContext.Provider value={depth + 1}>
       {backdrop}
 
-      {/* ── Titled variant — sticky handle + title bar, children scroll ── */}
-      {hasTitleHeader && (
+      {/* ── Titled / footer variant — sticky header, scrollable content, sticky footer ── */}
+      {useFlexLayout && (
         <div
           role="dialog"
           aria-modal="true"
@@ -96,32 +97,42 @@ export default function Sheet({
           style={{ ...panelBase, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
         >
           {/* Sticky header */}
-          <div style={{ flexShrink: 0, padding: '10px 16px 14px' }}>
+          <div style={{ flexShrink: 0, padding: hasTitleHeader ? '10px 16px 14px' : '10px 16px 0' }}>
             <SheetHandle />
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
-              <span style={{ flex: 1, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
-                {title}
-              </span>
-              {onClose && (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Bezárás"
-                  style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                </button>
-              )}
-            </div>
+            {hasTitleHeader && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+                <span style={{ flex: 1, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
+                  {title}
+                </span>
+                {onClose && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Bezárás"
+                    style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
+
           {/* Scrollable content */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: `0 16px calc(20px + env(safe-area-inset-bottom))`, display: 'flex', flexDirection: 'column', gap }}>
+          <div style={{ flex: 1, overflowY: 'auto', padding: `0 16px ${hasFooter ? '12px' : `calc(20px + env(safe-area-inset-bottom))`}`, display: 'flex', flexDirection: 'column', gap }}>
             {children}
           </div>
+
+          {/* Sticky footer — primary action buttons never squash or scroll away */}
+          {hasFooter && (
+            <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10, padding: `12px 16px calc(16px + env(safe-area-inset-bottom))` }}>
+              {footer}
+            </div>
+          )}
         </div>
       )}
 
-      {/* ── Flex variant — no handle, children manage full layout ── */}
+      {/* ── Flex variant — no handle, children own the full layout ── */}
       {isFlexVariant && (
         <div
           role="dialog"
@@ -134,7 +145,7 @@ export default function Sheet({
       )}
 
       {/* ── Default variant — handle + gap layout + overflow-y auto ── */}
-      {!hasTitleHeader && !isFlexVariant && (
+      {!useFlexLayout && !isFlexVariant && (
         <div
           role="dialog"
           aria-modal="true"
