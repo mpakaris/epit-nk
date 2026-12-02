@@ -237,9 +237,16 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
   const [unit,          setUnit]          = useState(initial?.unit || 'm²');
   const [unitPrice,     setUnitPrice]     = useState(initial?.suggested_price_huf != null ? String(initial.suggested_price_huf) : '');
   const [section,       setSection]       = useState(initial?.section || defaultSection);
-  const [saving,        setSaving]        = useState(false);
-  const [deleting,      setDeleting]      = useState(false);
-  const [showPriceInfo, setShowPriceInfo] = useState(false);
+  const [saving,           setSaving]           = useState(false);
+  const [deleting,         setDeleting]         = useState(false);
+  const [linkedProductId,  setLinkedProductId]  = useState(initial?.pricing_product_id  || null);
+  const [linkedProductName,setLinkedProductName]= useState(initial?.pricing_product_name || null);
+  const [showProductPicker,setShowProductPicker]= useState(false);
+  const [productQuery,     setProductQuery]     = useState('');
+  const [productResults,   setProductResults]   = useState([]);
+  const [productSearching, setProductSearching] = useState(false);
+  const [filterSources,    setFilterSources]    = useState([]); // empty = show all
+  const [availableSources, setAvailableSources] = useState([]); // derived once per result-set, never cleared during re-search
 
   const amount  = Math.round((qty || 0) * (parseFloat(unitPrice) || 0));
   const canSave = !saving && desc.trim().length > 0;
@@ -248,7 +255,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
     if (!canSave) return;
     setSaving(true);
     try {
-      await onSave({ name: desc.trim(), entry_type: type, qty_rate: qty || 1, unit, suggested_price_huf: parseFloat(unitPrice) || null, section });
+      await onSave({ name: desc.trim(), entry_type: type, qty_rate: qty || 1, unit, suggested_price_huf: parseFloat(unitPrice) || null, section, pricing_product_id: linkedProductId || null, pricing_product_name: linkedProductName || null });
       onClose();
     } catch {}
     setSaving(false);
@@ -258,8 +265,8 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
     if (!canSave) return;
     setSaving(true);
     try {
-      await onSaveAndNext({ name: desc.trim(), entry_type: type, qty_rate: qty || 1, unit, suggested_price_huf: parseFloat(unitPrice) || null, section });
-      setDesc(''); setQty(1); setUnitPrice('');
+      await onSaveAndNext({ name: desc.trim(), entry_type: type, qty_rate: qty || 1, unit, suggested_price_huf: parseFloat(unitPrice) || null, section, pricing_product_id: linkedProductId || null, pricing_product_name: linkedProductName || null });
+      setDesc(''); setQty(1); setUnitPrice(''); setLinkedProductId(null); setLinkedProductName(null);
     } catch {}
     setSaving(false);
   };
@@ -315,7 +322,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
           const on = type === tp;
           return (
             <button key={tp} type="button" onClick={() => setType(tp)}
-              style={{ height: 44, border: `1.5px solid ${on ? m.dark : m.border}`, borderRadius: 22, background: on ? m.dark : m.bg, color: on ? '#fff' : m.fg, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+              style={{ height: 44, border: 0, borderRadius: 22, background: on ? m.dark : '#fff', color: on ? '#fff' : '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
               {t(ENTRY_TYPE_LABEL_KEY[tp])}
             </button>
           );
@@ -394,22 +401,191 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
         </div>
       </div>
 
-      {/* Product search stub — material only */}
+      {/* Product picker — material only */}
       {type === 'material' && (
-        <div>
-          <button type="button" onClick={() => setShowPriceInfo(v => !v)}
-            style={{ display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 16px', border: '1.5px solid #D5D2C8', borderRadius: 22, background: '#fff', color: '#5A5F68', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
-            </svg>
-            {t('searchProductBtn')}
-          </button>
-          {showPriceInfo && (
-            <p style={{ margin: '8px 0 0', fontSize: 13, color: '#5A5F68', background: '#F7F5EF', borderRadius: 12, padding: '10px 14px', lineHeight: 1.5 }}>
-              {t('searchProductComingSoon')}
-            </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {linkedProductId ? (
+            <div style={{ background: '#EEF2FF', borderRadius: 14, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#3B5BDB', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>{t('productLinkedLabel')}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#1E3A5F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{linkedProductName}</div>
+              </div>
+              {/* Swap — open picker to find alternative (keeps current link until new one selected) */}
+              <button type="button"
+                onClick={() => {
+                  const q = desc.trim();
+                  setProductQuery(q);
+                  setProductResults([]);
+                  setFilterSources([]);
+                  setShowProductPicker(true);
+                  if (q.length >= 2) {
+                    setProductSearching(true);
+                    fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+                      .then(r => r.json()).then(d => {
+                    const prods = d.products || [];
+                    setProductResults(prods);
+                    const srcs = [...new Map(prods.filter(p => p.pricing_sources?.slug).map(p => [p.pricing_sources.slug, p.pricing_sources.name])).entries()].map(([slug, name]) => ({ slug, name }));
+                    if (srcs.length >= 2) setAvailableSources(srcs);
+                  })
+                      .catch(() => {}).finally(() => setProductSearching(false));
+                  }
+                }}
+                style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+                title="Csere">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3B5BDB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                </svg>
+              </button>
+              {/* Remove — clears the link entirely */}
+              <button type="button" onClick={() => { setLinkedProductId(null); setLinkedProductName(null); }}
+                style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+                title={t('productUnlink')}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B71C1C" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => {
+                const q = desc.trim();
+                setProductQuery(q);
+                setProductResults([]);
+                setFilterSources([]);
+                setShowProductPicker(true);
+                // auto-search with item name on open
+                if (q.length >= 2) {
+                  setProductSearching(true);
+                  fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+                    .then(r => r.json()).then(d => {
+                    const prods = d.products || [];
+                    setProductResults(prods);
+                    const srcs = [...new Map(prods.filter(p => p.pricing_sources?.slug).map(p => [p.pricing_sources.slug, p.pricing_sources.name])).entries()].map(([slug, name]) => ({ slug, name }));
+                    if (srcs.length >= 2) setAvailableSources(srcs);
+                  })
+                    .catch(() => {}).finally(() => setProductSearching(false));
+                }
+              }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, padding: '0 16px', border: '1.5px solid #D5D2C8', borderRadius: 22, background: '#fff', color: '#5A5F68', fontSize: 14, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              {t('searchProductBtn')}
+            </button>
           )}
         </div>
+      )}
+
+      {/* Product picker sheet — height (not maxHeight) locks panel size regardless of content */}
+      {showProductPicker && (
+        <Sheet
+          title={t('productPickerTitle')}
+          onClose={() => setShowProductPicker(false)}
+          height="92%"
+          maxHeight="92%"
+          zIndex={420}
+          gap={12}
+        >
+          <style>{`@keyframes shimmer { 0%{opacity:.45} 60%{opacity:1} 100%{opacity:.45} }`}</style>
+
+          {/* Sticky search input + chips — stays pinned to top while results scroll */}
+          <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet, #F5F5F5)', paddingBottom: 4, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <input
+              autoFocus
+              value={productQuery}
+              onChange={async e => {
+                const q = e.target.value;
+                setProductQuery(q);
+                if (q.trim().length < 2) { setProductResults([]); setAvailableSources([]); setFilterSources([]); return; }
+                setProductSearching(true);
+                try {
+                  const res = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
+                  const data = await res.json();
+                  const prods = data.products || [];
+                  setProductResults(prods);
+                  const srcs = [...new Map(prods.filter(p => p.pricing_sources?.slug).map(p => [p.pricing_sources.slug, p.pricing_sources.name])).entries()].map(([slug, name]) => ({ slug, name }));
+                  if (srcs.length >= 2) setAvailableSources(srcs);
+                } catch {}
+                setProductSearching(false);
+              }}
+              placeholder={t('productPickerPlaceholder')}
+              style={{ ...FLD, fontSize: 15 }}
+            />
+
+            {/* Store filter chips — stable: derived once per result-set, not on every render */}
+            {availableSources.length >= 2 && (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button type="button" onClick={() => setFilterSources([])}
+                  style={{ height: 30, padding: '0 12px', border: 0, borderRadius: 15, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                    background: filterSources.length === 0 ? '#0E1116' : '#F1F1F3',
+                    color:      filterSources.length === 0 ? '#fff' : '#5A5F68' }}>
+                  Mind
+                </button>
+                {availableSources.map(s => (
+                  <button key={s.slug} type="button" onClick={() => setFilterSources(prev =>
+                    prev.includes(s.slug) ? prev.filter(x => x !== s.slug) : [...prev, s.slug]
+                  )}
+                    style={{ height: 30, padding: '0 12px', border: 0, borderRadius: 15, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                      background: filterSources.includes(s.slug) ? '#0E1116' : '#F1F1F3',
+                      color:      filterSources.includes(s.slug) ? '#fff' : '#5A5F68' }}>
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Skeleton cards — shown whenever there are no real results (initial, searching, or empty) */}
+          {productResults.length === 0 && [0,1,2,3,4,5,6].map(i => (
+            <div key={i} style={{ display: 'flex', borderRadius: 16, overflow: 'hidden', background: '#fff', boxShadow: '0 2px 8px -3px rgba(0,0,0,0.1)', flexShrink: 0, animation: `shimmer 1.6s ease-in-out ${i*0.12}s infinite` }}>
+              <div style={{ width: 68, minHeight: 68, background: '#EDEBE5', flexShrink: 0 }} />
+              <div style={{ flex: 1, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 7, justifyContent: 'center' }}>
+                <div style={{ height: 11, borderRadius: 6, background: '#EDEBE5', width: `${55 + (i * 7) % 30}%` }} />
+                <div style={{ height: 9, borderRadius: 5, background: '#F1F1F3', width: `${35 + (i * 11) % 25}%` }} />
+              </div>
+              <div style={{ width: 60, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 5, justifyContent: 'center', alignItems: 'flex-end' }}>
+                <div style={{ height: 11, borderRadius: 6, background: '#EDEBE5', width: 44 }} />
+                <div style={{ height: 9, borderRadius: 5, background: '#F1F1F3', width: 28 }} />
+              </div>
+            </div>
+          ))}
+
+          {!productSearching && productQuery.length >= 2 && productResults.length === 0 && (
+            <div style={{ fontSize: 13, color: '#8A8F97', flexShrink: 0, textAlign: 'center', padding: '8px 0' }}>{t('productPickerEmpty')}</div>
+          )}
+
+          {!productSearching && (filterSources.length > 0 ? productResults.filter(p => filterSources.includes(p.pricing_sources?.slug)) : productResults).map(p => {
+            const selectProduct = () => {
+              setLinkedProductId(p.id);
+              setLinkedProductName(`${p.name}${p.brand ? ` (${p.brand})` : ''}`);
+              if (p.price_brutto) setUnitPrice(String(p.price_brutto));
+              setShowProductPicker(false);
+            };
+            return (
+              <div key={p.id} style={{ display: 'flex', borderRadius: 16, overflow: 'hidden', background: '#fff', boxShadow: '0 2px 8px -3px rgba(0,0,0,0.18)', flexShrink: 0 }}>
+                {p.image_url ? (
+                  <a href={p.product_url || '#'} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+                    style={{ width: 68, flexShrink: 0, display: 'flex', alignItems: 'stretch', textDecoration: 'none' }}>
+                    <img src={p.image_url} alt={p.name} style={{ width: 68, height: '100%', minHeight: 68, objectFit: 'cover', display: 'block' }} />
+                  </a>
+                ) : (
+                  <div style={{ width: 68, minHeight: 68, flexShrink: 0, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8l-2 4h12z"/></svg>
+                  </div>
+                )}
+                <button type="button" onClick={selectProduct}
+                  style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', background: 'transparent', border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.3 }}>{p.name}</div>
+                    {p.brand && <div style={{ fontSize: 11, color: '#8A8F97', marginTop: 2 }}>{p.brand}</div>}
+                    {p.pricing_sources?.name && <div style={{ fontSize: 10, color: '#B0ADA6', marginTop: 2 }}>{p.pricing_sources.name}</div>}
+                  </div>
+                  {p.price_brutto != null && (
+                    <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                      <div style={{ fontSize: 13, fontWeight: 800, color: '#0E1116', whiteSpace: 'nowrap' }}>{Number(p.price_brutto).toLocaleString('hu-HU')} Ft</div>
+                      <div style={{ fontSize: 10, color: '#8A8F97', whiteSpace: 'nowrap' }}>/{p.price_unit || 'db'}</div>
+                    </div>
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </Sheet>
       )}
     </Sheet>
   );
@@ -466,6 +642,17 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     [...(template?.template_entries || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   );
 
+  // Dirty check — only relevant in edit mode
+  const entrySnapshot = (arr) => arr.map(e =>
+    `${e.name}|${e.entry_type}|${e.unit}|${e.qty_rate}|${e.suggested_price_huf ?? ''}|${e.section ?? ''}|${e.pricing_product_id ?? ''}`
+  ).join(';');
+  const isDirty = mode !== 'edit' || (
+    name !== (template?.name || '') ||
+    trade !== (template?.trade || '') ||
+    JSON.stringify(sectionNamesCustom) !== JSON.stringify(template?.section_names || {}) ||
+    entrySnapshot(entries) !== entrySnapshot([...(template?.template_entries || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)))
+  );
+
   // Manual step — section expand state
   const [expandedSection, setExpandedSection] = useState('fo_munka');
 
@@ -476,6 +663,12 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   const [renamingSection, setRenamingSection] = useState(null);
   const [renameValue,     setRenameValue]     = useState('');
 
+  // Which path was chosen at start (determines where 'name' step leads)
+  const [targetMethod, setTargetMethod] = useState('manual');
+
+  // AI preview — which section pod is expanded
+  const [expandedPreviewSection, setExpandedPreviewSection] = useState(null);
+
   // Save/delete state
   const [saving,      setSaving]      = useState(false);
   const [deleting,    setDeleting]    = useState(false);
@@ -483,12 +676,16 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   const [duplicating, setDuplicating] = useState(false);
   const [error,       setError]       = useState('');
 
-  // AI stub state
-  const [aiContext,   setAiContext]   = useState('');
-  const [aiTriggered, setAiTriggered] = useState(false);
+  // AI generation state
+  const [aiContext,    setAiContext]    = useState('');
+  const [aiHourlyRate, setAiHourlyRate] = useState(10000);
+  const [aiPhase,      setAiPhase]     = useState('idle'); // idle | analyzing | questions | generating | preview | error
+  const [aiQuestions,  setAiQuestions] = useState([]);
+  const [aiAnswers,    setAiAnswers]   = useState({});
+  const [aiResult,     setAiResult]    = useState(null);
+  const [aiError,      setAiError]     = useState('');
+  const [aiLoadingMsg, setAiLoadingMsg] = useState(0); // cycles 0-2 during generating
 
-  // AI check offer (shown after editing in manual mode)
-  const [aiCheckDone, setAiCheckDone] = useState(false);
 
   // Computed grouped entries
   const grouped = groupEntriesBySections(entries, { section_names: sectionNamesCustom }, locale);
@@ -576,36 +773,49 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   // ─── STEP: start ────────────────────────────────────────────────────────────
 
   if (step === 'start') {
+    const startCard = (icon, accent, title, desc, onClick) => (
+      <button type="button" onClick={onClick}
+        style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '20px', borderRadius: 22, border: '1.5px solid #E8E5DF', background: '#fff', cursor: 'pointer', textAlign: 'left', boxShadow: '0 6px 20px -8px rgba(0,0,0,0.25)', width: '100%' }}>
+        <div style={{ width: 52, height: 52, borderRadius: 26, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          {icon}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{title}</div>
+          <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 3, lineHeight: 1.4 }}>{desc}</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    );
+
     return (
-      <Sheet onClose={onClose} ariaLabel={t('stepNewTitle')} maxHeight="88%" zIndex={401} gap={16}>
+      <Sheet onClose={onClose} ariaLabel={t('stepNewTitle')} maxHeight="88%" zIndex={401} gap={14}>
         <StepHeader title={t('stepNewTitle')} hasBack={false} onBack={goBack} onClose={onClose} />
 
-        {/* Choice: empty */}
-        <button type="button" onClick={() => goTo('name')}
-          style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '20px 20px', borderRadius: 22, border: '1.5px solid #E8E5DF', background: '#fff', cursor: 'pointer', textAlign: 'left', boxShadow: '0 6px 20px -8px rgba(0,0,0,0.25)', width: '100%' }}>
-          <div style={{ width: 48, height: 48, borderRadius: 24, background: HEADER_BG, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{t('startEmpty')}</div>
-            <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 2 }}>{t('startEmptyDesc')}</div>
-          </div>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
+        {/* Option 1: Empty — manual */}
+        {startCard(
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>,
+          HEADER_BG,
+          t('startEmpty'),
+          t('startEmptyDesc'),
+          () => { setTargetMethod('manual'); goTo('name'); }
+        )}
 
-        {/* Choice: from default */}
-        {platform.length > 0 && (
-          <button type="button" onClick={() => goTo('pick-default')}
-            style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '20px 20px', borderRadius: 22, border: '1.5px solid #E8E5DF', background: '#fff', cursor: 'pointer', textAlign: 'left', boxShadow: '0 6px 20px -8px rgba(0,0,0,0.25)', width: '100%' }}>
-            <div style={{ width: 48, height: 48, borderRadius: 24, background: '#C4860A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{t('startFromDefault')}</div>
-              <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 2 }}>{t('startFromDefaultDesc')}</div>
-            </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
+        {/* Option 2: Empty — AI fills */}
+        {startCard(
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l1.6 4.8H18l-3.6 2.8 1.4 4.4L12 11.6 8.2 14l1.4-4.4L6 6.8h4.4z"/><circle cx="12" cy="20" r="1.5" fill="#fff" stroke="none"/></svg>,
+          '#1E3A5F',
+          t('startAi'),
+          t('startAiDesc'),
+          () => { setTargetMethod('ai'); goTo('name'); }
+        )}
+
+        {/* Option 3: From platform default */}
+        {platform.length > 0 && startCard(
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>,
+          '#C4860A',
+          t('startFromDefault'),
+          t('startFromDefaultDesc'),
+          () => { setTargetMethod('manual'); goTo('pick-default'); }
         )}
       </Sheet>
     );
@@ -687,7 +897,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
 
     return (
       <Sheet onClose={onClose} ariaLabel={t('stepNameTitle')} maxHeight="92%" zIndex={401} gap={16}
-        footer={<PrimaryBtn onClick={() => goTo('method')} disabled={!name.trim()}>{t('nextBtn')}</PrimaryBtn>}>
+        footer={<PrimaryBtn onClick={() => goTo(targetMethod)} disabled={!name.trim() && targetMethod !== 'ai'}>{t('nextBtn')}</PrimaryBtn>}>
         <StepHeader title={t('stepNameTitle')} hasBack onBack={goBack} onClose={onClose} />
 
         {/* Template name */}
@@ -738,97 +948,331 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     );
   }
 
-  // ─── STEP: method ───────────────────────────────────────────────────────────
 
-  if (step === 'method') {
-    const methodCard = (icon, title, desc, onClick, accent) => (
-      <button type="button" onClick={onClick}
-        style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '20px', borderRadius: 22, border: '1.5px solid #E8E5DF', background: '#fff', cursor: 'pointer', textAlign: 'left', boxShadow: '0 6px 20px -8px rgba(0,0,0,0.25)', width: '100%' }}>
-        <div style={{ width: 52, height: 52, borderRadius: 26, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          {icon}
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{title}</div>
-          <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 3, lineHeight: 1.4 }}>{desc}</div>
-        </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
-    );
-
-    return (
-      <Sheet onClose={onClose} ariaLabel={t('stepMethodTitle')} maxHeight="88%" zIndex={401} gap={16}>
-        <StepHeader title={t('stepMethodTitle')} hasBack onBack={goBack} onClose={onClose} />
-
-        {methodCard(
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l1.6 4.8H18l-3.6 2.8 1.4 4.4L12 11.6 8.2 14l1.4-4.4L6 6.8h4.4z"/></svg>,
-          t('methodAi'), t('methodAiDesc'),
-          () => goTo('ai'), '#1E3A5F'
-        )}
-
-        {methodCard(
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
-          t('methodManual'), t('methodManualDesc'),
-          () => goTo('manual'), HEADER_BG
-        )}
-      </Sheet>
-    );
-  }
-
-  // ─── STEP: ai (stub) ────────────────────────────────────────────────────────
+  // ─── STEP: ai ───────────────────────────────────────────────────────────────
 
   if (step === 'ai') {
-    return (
-      <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92%" zIndex={401} gap={16}
-        footer={
-          !aiTriggered
-            ? <PrimaryBtn onClick={() => setAiTriggered(true)}>{t('aiGenerateBtn')}</PrimaryBtn>
-            : null
-        }>
-        <StepHeader title={t('stepAiTitle')} hasBack onBack={goBack} onClose={onClose} />
+    const LOADING_MSGS = [t('aiLoadingMsg1'), t('aiLoadingMsg2'), t('aiLoadingMsg3')];
 
-        {!aiTriggered ? (
-          <>
-            {/* Brief info banner */}
-            <div style={{ background: '#EEF2FF', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-              <span style={{ fontSize: 20, flexShrink: 0 }}>✦</span>
-              <p style={{ margin: 0, fontSize: 14, color: '#1E3A5F', lineHeight: 1.5 }}>
-                {t('methodAiDesc')}
-              </p>
-            </div>
+    const handleAnalyze = async () => {
+      if (!aiContext.trim()) return;
+      setAiPhase('analyzing');
+      setAiError('');
+      try {
+        const res = await fetch('/api/sablonok/ai-generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ description: aiContext, work_type: trade || undefined, phase: 'analyze', locale, hourly_rate: aiHourlyRate }),
+        });
+        if (!res.ok) { const { error } = await res.json().catch(() => ({})); throw new Error(error || t('aiError')); }
+        const data = await res.json();
+        if (data.status === 'needs_clarification' && data.questions?.length) {
+          setAiQuestions(data.questions);
+          setAiAnswers({});
+          setAiPhase('questions');
+        } else {
+          await handleGenerate({});
+        }
+      } catch (e) { setAiError(e.message || t('aiError')); setAiPhase('error'); }
+    };
 
-            {/* Summary of chosen name + trade */}
-            <div style={{ background: '#F7F5EF', borderRadius: 16, padding: '14px 16px' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#8A8F97', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>{t('stepNameTitle')}</div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116' }}>{name}</div>
-              {trade && <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 2 }}>{trade}</div>}
-            </div>
+    const handleGenerate = async (overrideAnswers) => {
+      const answers = overrideAnswers ?? aiAnswers;
+      setAiPhase('generating');
+      setAiError('');
+      let msgTick = 0;
+      const msgInterval = setInterval(() => { msgTick = (msgTick + 1) % 3; setAiLoadingMsg(msgTick); }, 3000);
+      try {
+        const res = await fetch('/api/sablonok/ai-generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ description: aiContext, work_type: trade || undefined, phase: 'generate', answers, locale, hourly_rate: aiHourlyRate }),
+        });
+        if (!res.ok) { const { error } = await res.json().catch(() => ({})); throw new Error(error || t('aiError')); }
+        const data = await res.json();
+        setAiResult(data);
+        setAiPhase('preview');
+      } catch (e) { setAiError(e.message || t('aiError')); setAiPhase('error'); }
+      finally { clearInterval(msgInterval); }
+    };
 
-            {/* Optional context input */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('aiContextLabel')}</span>
-              <textarea
-                value={aiContext}
-                onChange={e => setAiContext(e.target.value)}
-                placeholder={t('aiContextPlaceholder')}
-                rows={3}
-                style={{ ...FLD, height: 'auto', padding: '14px 16px', resize: 'none', lineHeight: 1.5 }}
-              />
-            </label>
+    const handleUseResult = () => {
+      if (!aiResult) return;
+      const SK = ['bontas','terulet_elokezes','aljzat_elokezes','fo_munka','takaritas','befejezas'];
+      const newEntries = SK.flatMap((k, si) =>
+        (aiResult.sections[k] ?? []).map((entry, ei) => ({
+          ...entry,
+          id:         `local-${si}-${ei}-${Date.now()}`,
+          section:    k,
+          sort_order: si * 100 + ei,
+        }))
+      );
+      setEntries(newEntries);
+      if (!name.trim() && aiResult.template_name) setName(aiResult.template_name);
+      goTo('manual');
+    };
 
-          </>
-        ) : (
-          /* "coming soon" state */
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '32px 16px', gap: 12, textAlign: 'center' }}>
-            <div style={{ width: 64, height: 64, borderRadius: 32, background: '#EEF2FF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28 }}>
-              ✦
-            </div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: '#0E1116' }}>{t('aiComingSoon')}</div>
-            <p style={{ margin: 0, fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>{t('aiComingSoonDesc')}</p>
+    // ── idle / input ──
+    if (aiPhase === 'idle' || aiPhase === 'error') {
+      return (
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92%" zIndex={401} gap={16}
+          footer={<PrimaryBtn onClick={handleAnalyze} disabled={!aiContext.trim()}>{t('aiAnalyzeBtn')}</PrimaryBtn>}>
+          <StepHeader title={t('stepAiTitle')} hasBack onBack={goBack} onClose={onClose} />
+
+          <div style={{ background: '#EEF2FF', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <span style={{ fontSize: 20, flexShrink: 0 }}>✦</span>
+            <p style={{ margin: 0, fontSize: 14, color: '#1E3A5F', lineHeight: 1.5 }}>{t('methodAiDesc')}</p>
           </div>
-        )}
-      </Sheet>
-    );
+
+          <div style={{ background: '#F7F5EF', borderRadius: 16, padding: '14px 16px' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#8A8F97', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>{t('stepNameTitle')}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116' }}>{name}</div>
+            {trade && <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 2 }}>{trade}</div>}
+          </div>
+
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('aiDescriptionLabel')}</span>
+            <textarea
+              value={aiContext}
+              onChange={e => setAiContext(e.target.value)}
+              placeholder={t('aiDescriptionPlaceholder')}
+              rows={4}
+              style={{ ...FLD, height: 'auto', padding: '14px 16px', resize: 'none', lineHeight: 1.5, fontSize: 14 }}
+            />
+          </label>
+
+          {/* Hourly rate reference */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#F7F5EF', borderRadius: 14, padding: '10px 14px' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#5A5F68', marginBottom: 2 }}>{t('aiHourlyRateLabel')}</div>
+              <div style={{ fontSize: 11, color: '#8A8F97', lineHeight: 1.4 }}>{t('aiHourlyRateHint')}</div>
+            </div>
+            <div style={{ position: 'relative', flexShrink: 0 }}>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={aiHourlyRate}
+                onFocus={e => e.target.select()}
+                onChange={e => {
+                  const raw = e.target.value.replace(/\D/g, '');
+                  setAiHourlyRate(raw === '' ? '' : Number(raw));
+                }}
+                onBlur={e => {
+                  const v = parseInt(e.target.value) || 10000;
+                  setAiHourlyRate(Math.max(1000, v));
+                }}
+                style={{ width: 110, height: 40, borderRadius: 10, border: '1.5px solid #D5D2C8', background: '#fff', fontSize: 15, fontWeight: 700, color: '#0E1116', paddingLeft: 10, paddingRight: 34, outline: 'none', fontFamily: 'inherit' }}
+              />
+              <span style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: '#8A8F97', pointerEvents: 'none' }}>Ft/h</span>
+            </div>
+          </div>
+
+          {aiPhase === 'error' && (
+            <div style={{ background: '#FDECEC', borderRadius: 12, padding: '12px 14px', fontSize: 13, fontWeight: 600, color: '#B71C1C' }}>{aiError}</div>
+          )}
+        </Sheet>
+      );
+    }
+
+    // ── analyzing / generating — loading ──
+    if (aiPhase === 'analyzing' || aiPhase === 'generating') {
+      return (
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92%" zIndex={401} gap={16}>
+          <StepHeader title={t('stepAiTitle')} hasBack={false} onClose={onClose} />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 16px 24px', gap: 20, textAlign: 'center' }}>
+            <div style={{ width: 72, height: 72, borderRadius: 36, background: '#EEF2FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="12" stroke="#3B5BDB" strokeWidth="2.5" strokeDasharray="60 20"
+                  style={{ transformOrigin: '50% 50%', animation: 'spin 1.2s linear infinite' }} />
+              </svg>
+            </div>
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: '#0E1116', marginBottom: 6 }}>
+                {aiPhase === 'analyzing' ? t('aiAnalyzing') : LOADING_MSGS[aiLoadingMsg]}
+              </div>
+              {aiPhase === 'generating' && (
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 8 }}>
+                  {[0,1,2].map(i => (
+                    <div key={i} style={{ width: 8, height: 8, borderRadius: 4, background: i === aiLoadingMsg ? '#3B5BDB' : '#D0D5DD', transition: 'background 0.3s' }} />
+                  ))}
+                </div>
+              )}
+            </div>
+            <div style={{ background: '#FFF8E6', borderRadius: 14, padding: '12px 16px', display: 'flex', gap: 10, alignItems: 'flex-start', textAlign: 'left' }}>
+              <span style={{ fontSize: 16, flexShrink: 0 }}>⚠</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#7A5500', lineHeight: 1.5 }}>{t('aiLoadingWarning')}</span>
+            </div>
+          </div>
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        </Sheet>
+      );
+    }
+
+    // ── questions ──
+    if (aiPhase === 'questions') {
+      const allAnswered = aiQuestions.every(q => aiAnswers[q.key] !== undefined);
+      return (
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92%" zIndex={401} gap={16}
+          footer={<PrimaryBtn onClick={() => handleGenerate(aiAnswers)} disabled={!allAnswered}>{t('aiContinueBtn')}</PrimaryBtn>}>
+          <StepHeader title={t('stepAiTitle')} hasBack onBack={() => setAiPhase('idle')} onClose={onClose} />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ fontSize: 17, fontWeight: 800, color: '#0E1116' }}>{t('aiQuestionsTitle')}</div>
+            <p style={{ margin: 0, fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>{t('aiQuestionsSubtitle')}</p>
+          </div>
+
+          {aiQuestions.map(q => (
+            <div key={q.key} style={{ background: '#F7F5EF', borderRadius: 16, padding: '16px' }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', marginBottom: 12 }}>
+                {q.text && q.text.includes(' ') ? q.text : q.text.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())}
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {(q.options?.length ? q.options : [t('aiYes'), t('aiNo')]).slice(0, 5).map(opt => {
+                  const selected = aiAnswers[q.key] === opt;
+                  return (
+                    <button key={opt} type="button"
+                      onClick={() => setAiAnswers(prev => ({ ...prev, [q.key]: opt }))}
+                      style={{ padding: '10px 18px', borderRadius: 22, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 700,
+                        background: selected ? '#0E1116' : '#fff', color: selected ? '#fff' : '#0E1116',
+                        boxShadow: selected ? 'none' : '0 1px 3px rgba(0,0,0,0.12)', transition: 'all 0.15s' }}>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </Sheet>
+      );
+    }
+
+    // ── preview ──
+    if (aiPhase === 'preview' && aiResult) {
+      const SK = ['bontas','terulet_elokezes','aljzat_elokezes','fo_munka','takaritas','befejezas'];
+      const SEC_COLORS = Object.fromEntries(TEMPLATE_SECTIONS.map(s => [s.key, s.color]));
+      const SECTION_LABELS = { bontas: t('sectionBontas'), terulet_elokezes: t('sectionTeruletElokezes'),
+        aljzat_elokezes: t('sectionAljzatElokezes'), fo_munka: t('sectionFoMunka'),
+        takaritas: t('sectionTakaritas'), befejezas: t('sectionBefejezas') };
+      const TYPE_LABELS = { labor: t('typeLabour'), labour: t('typeLabour'), material: t('typeMaterial'), other: t('typeOther') };
+      const totalItems = SK.reduce((s, k) => s + (aiResult.sections[k]?.length ?? 0), 0);
+      const nonEmpty   = SK.filter(k => (aiResult.sections[k]?.length ?? 0) > 0);
+
+      return (
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="96%" zIndex={401} gap={12}
+          footer={
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" onClick={() => { setAiPhase('idle'); setAiResult(null); setExpandedPreviewSection(null); }}
+                style={{ flex: 1, height: 52, borderRadius: 14, border: '2px solid #E5E7EB', background: '#fff',
+                  fontSize: 15, fontWeight: 700, color: '#0E1116', cursor: 'pointer' }}>
+                {t('aiRetryBtn')}
+              </button>
+              <button type="button" onClick={handleUseResult}
+                style={{ flex: 1, height: 52, borderRadius: 14, border: 0, background: HEADER_BG,
+                  fontSize: 15, fontWeight: 700, color: '#fff', cursor: 'pointer' }}>
+                {t('aiUseBtn')}
+              </button>
+            </div>
+          }>
+          <StepHeader title={t('stepAiTitle')} hasBack={false} onClose={onClose} />
+
+          {/* flexShrink:0 wrapper prevents flex compression — forces the scroll area to actually scroll */}
+          <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+            {/* Draft info banner */}
+            <div style={{ background: '#F0FDF4', borderRadius: 14, padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <div style={{ width: 28, height: 28, borderRadius: 14, background: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: '#15803D', marginBottom: 2 }}>{t('aiPreviewTitle')}</div>
+                <div style={{ fontSize: 13, color: '#166534', lineHeight: 1.5 }}>{t('aiPreviewDraftInfo')}</div>
+              </div>
+            </div>
+
+            {/* Summary line */}
+            <div style={{ fontSize: 13, color: '#5A5F68', textAlign: 'center' }}>
+              {nonEmpty.length} {t('aiPreviewSections')} · {totalItems} {t('aiPreviewItems')}
+            </div>
+
+            {/* Section pods */}
+            {SK.map(k => {
+              const items  = aiResult.sections[k] ?? [];
+              const color  = SEC_COLORS[k];
+              const isOpen = expandedPreviewSection === k;
+              if (items.length === 0) return null;
+              return (
+                <div key={k} style={{ borderRadius: 18, overflow: 'hidden', boxShadow: '0 2px 10px -4px rgba(0,0,0,0.3)' }}>
+                  {/* Pod header */}
+                  <button type="button" onClick={() => setExpandedPreviewSection(isOpen ? null : k)}
+                    style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px',
+                      background: color, border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                    <span style={{ width: 8, height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.5)', flexShrink: 0 }} aria-hidden="true" />
+                    <span style={{ flex: 1, fontSize: 14, fontWeight: 800, color: '#fff' }}>{SECTION_LABELS[k]}</span>
+                    <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: 'rgba(255,255,255,0.18)', color: '#fff',
+                      fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>{items.length}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2.5" strokeLinecap="round"
+                      style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                  </button>
+                  {/* Pod body */}
+                  {isOpen && (
+                    <div style={{ background: '#fff' }}>
+                      {items.map((entry, i) => {
+                        const hasPrice = entry.suggested_price_huf != null;
+                        const hasQty   = entry.qty_rate != null && entry.unit;
+                        const sum      = hasPrice && hasQty ? Math.round(entry.qty_rate * entry.suggested_price_huf) : null;
+                        return (
+                          <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '11px 16px',
+                            borderTop: i > 0 ? '1px solid #F0F0F0' : 'none' }}>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {entry.name}
+                              </div>
+                              {entry.pricing_product_name && (
+                                <div style={{ fontSize: 11, color: '#9CA3AF', marginTop: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {entry.pricing_product_name}
+                                </div>
+                              )}
+                              <div style={{ display: 'flex', gap: 5, marginTop: 4, alignItems: 'center' }}>
+                                <span style={{ height: 18, padding: '0 7px', borderRadius: 9, background: '#F1F1F3', fontSize: 11, fontWeight: 700, color: '#5A5F68', display: 'inline-flex', alignItems: 'center' }}>
+                                  {TYPE_LABELS[entry.entry_type] ?? entry.entry_type}
+                                </span>
+                                {hasQty && (
+                                  <span style={{ fontSize: 11, fontWeight: 600, color: '#9CA3AF' }}>
+                                    {entry.qty_rate} {entry.unit}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            {hasPrice && (
+                              <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                                <div style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap' }}>
+                                  {Number(entry.suggested_price_huf).toLocaleString('hu-HU')} Ft/{entry.unit ?? 'db'}
+                                </div>
+                                {sum != null && (
+                                  <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', whiteSpace: 'nowrap', marginTop: 2 }}>
+                                    {t('formEntryTotal')}: {sum.toLocaleString('hu-HU')} Ft
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Sheet>
+      );
+    }
+
+    return null;
   }
+
 
   // ─── STEP: manual — section pods editor ─────────────────────────────────────
 
@@ -839,35 +1283,54 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       {error && (
         <div style={{ background: '#FDECEC', borderRadius: 12, padding: '10px 14px', fontSize: 13, fontWeight: 600, color: '#B71C1C' }}>{error}</div>
       )}
-      <PrimaryBtn onClick={handleSave} disabled={saving || !name.trim()}>
-        {saving ? t('formSaving') : t('formSaveTemplateBtn')}
-      </PrimaryBtn>
-      {mode === 'edit' && !confirmDel && onDuplicate && (
+      {isDirty && (
+        <PrimaryBtn onClick={handleSave} disabled={saving || !name.trim()}>
+          {saving ? t('formSaving') : t('formSaveTemplateBtn')}
+        </PrimaryBtn>
+      )}
+      {mode === 'edit' && onDuplicate && (
         <button type="button" onClick={handleDuplicate} disabled={duplicating}
           style={{ height: 54, border: 0, borderRadius: 27, background: '#E8E5DF', color: '#15181E', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: duplicating ? 0.6 : 1 }}>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           {duplicating ? '…' : t('duplicateBtn')}
         </button>
       )}
-      {mode === 'edit' && !confirmDel && (
+      {mode === 'edit' && (
         <button type="button" onClick={() => setConfirmDel(true)}
           style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
           {t('formDeleteTemplateBtn')}
         </button>
       )}
-      {mode === 'edit' && confirmDel && (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', background: '#FDECEC', borderRadius: 16, padding: '12px 14px' }}>
-          <span style={{ flex: 1, fontSize: 14, fontWeight: 700, color: '#B71C1C' }}>{t('formDeleteConfirm')}</span>
-          <button type="button" onClick={() => setConfirmDel(false)} style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 18, background: '#fff', color: '#0E1116', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{t('closeBtn')}</button>
-          <button type="button" onClick={handleDelete} disabled={deleting} style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 18, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-            {deleting ? '…' : t('formDeleteEntry')}
-          </button>
-        </div>
-      )}
     </div>
   );
 
   return (
+    <>
+    {confirmDel && (
+      <Sheet
+        onClose={() => setConfirmDel(false)}
+        ariaLabel={t('formDeleteTemplateBtn')}
+        maxHeight="auto"
+        zIndex={402}
+        footer={
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" onClick={() => setConfirmDel(false)}
+              style={{ flex: 1, height: 54, border: '2px solid #E5E7EB', borderRadius: 14, background: '#fff', fontSize: 15, fontWeight: 700, color: '#0E1116', cursor: 'pointer' }}>
+              {t('closeBtn')}
+            </button>
+            <button type="button" onClick={handleDelete} disabled={deleting}
+              style={{ flex: 1, height: 54, border: 0, borderRadius: 14, background: '#B71C1C', fontSize: 15, fontWeight: 700, color: '#fff', cursor: deleting ? 'default' : 'pointer', opacity: deleting ? 0.6 : 1 }}>
+              {deleting ? '…' : t('formDeleteTemplateBtn')}
+            </button>
+          </div>
+        }
+      >
+        <div style={{ padding: '8px 4px 4px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontSize: 18, fontWeight: 800, color: '#0E1116' }}>{t('formDeleteTemplateBtn')}</div>
+          <p style={{ margin: 0, fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('formDeleteConfirm')}</p>
+        </div>
+      </Sheet>
+    )}
     <Sheet
       onClose={onClose}
       ariaLabel={mode === 'edit' ? t('formEditTitle') : t('formCreateTitle')}
@@ -878,6 +1341,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     >
       {/* Header area */}
       <div style={{ padding: '0 16px 14px' }}>
+        {/* Row 1 — title + close */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {mode === 'create' && (
             <button type="button" onClick={goBack}
@@ -885,25 +1349,24 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
           )}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {name || (mode === 'edit' ? t('formEditTitle') : t('formCreateTitle'))}
-            </div>
-            {trade && (
-              <div style={{ display: 'inline-flex', alignItems: 'center', marginTop: 4 }}>
-                <span style={{ height: 22, padding: '0 10px', borderRadius: 11, background: (TRADE_COLOR[trade] || TRADE_COLOR['általános']).bg, color: '#fff', fontSize: 11, fontWeight: 700 }}>
-                  {trade}
-                </span>
-              </div>
-            )}
+          <div style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: '#0E1116', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {name || (mode === 'edit' ? t('formEditTitle') : t('formCreateTitle'))}
           </div>
-          <span style={{ height: 26, padding: '0 10px', borderRadius: 13, background: '#F1F1F3', color: '#5A5F68', fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
-            {t('sectionEntries', { count: totalEntries })}
-          </span>
           <button type="button" onClick={onClose}
             style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
+        </div>
+        {/* Row 2 — trade chip + items chip */}
+        <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+          {trade && (
+            <span style={{ height: 22, padding: '0 10px', borderRadius: 11, background: (TRADE_COLOR[trade] || TRADE_COLOR['általános']).bg, color: '#fff', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+              {TRADE_I18N_KEY[trade] ? t(TRADE_I18N_KEY[trade]) : trade}
+            </span>
+          )}
+          <span style={{ height: 22, padding: '0 10px', borderRadius: 11, background: '#F1F1F3', color: '#5A5F68', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+            {t('sectionEntries', { count: totalEntries })}
+          </span>
         </div>
       </div>
 
@@ -979,19 +1442,31 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                   )}
 
                   {sectionEntries.map((entry, idx) => {
-                    const m = TYPE_META_FORM[entry.entry_type] || TYPE_META_FORM.other;
+                    const m       = TYPE_META_FORM[entry.entry_type] || TYPE_META_FORM.other;
+                    const typeKey = entry.entry_type === 'labour' ? 'typeLabour' : entry.entry_type === 'material' ? 'typeMaterial' : 'typeOther';
+                    const hasPrice = entry.suggested_price_huf != null;
+                    const hasQty   = entry.qty_rate != null && entry.unit;
                     return (
                       <button key={entry.id || idx} type="button" onClick={() => openEntryEdit(entry)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', width: '100%', background: 'transparent', border: 0, borderTop: idx > 0 ? '1px solid rgba(0,0,0,0.07)' : 'none', cursor: 'pointer', textAlign: 'left' }}>
-                        <span style={{ width: 8, height: 8, borderRadius: 4, background: m.fg, flexShrink: 0 }} aria-hidden="true" />
-                        <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.name}</span>
-                        {entry.qty_rate != null && entry.unit && (
-                          <span style={{ fontSize: 13, color: '#5A5F68', flexShrink: 0 }}>{entry.qty_rate} {entry.unit}</span>
-                        )}
-                        {entry.suggested_price_huf != null && (
-                          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 15, color: '#0E1116', flexShrink: 0 }}>
-                            {Number(entry.suggested_price_huf).toLocaleString('hu-HU')} Ft
-                          </span>
+                        style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '11px 16px', width: '100%', background: 'transparent', border: 0, borderTop: idx > 0 ? '1px solid rgba(0,0,0,0.07)' : 'none', cursor: 'pointer', textAlign: 'left' }}>
+                        <span style={{ width: 8, height: 8, borderRadius: 4, background: m.fg, flexShrink: 0, marginTop: 5 }} aria-hidden="true" />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.name}</div>
+                          <div style={{ display: 'flex', gap: 5, marginTop: 3, alignItems: 'center' }}>
+                            <span style={{ height: 17, padding: '0 6px', borderRadius: 8, background: m.bg, color: m.fg, fontSize: 10, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                              {t(typeKey)}
+                            </span>
+                            {hasQty && (
+                              <span style={{ fontSize: 11, color: '#8A8F97', fontWeight: 600 }}>{entry.qty_rate} {entry.unit}</span>
+                            )}
+                          </div>
+                        </div>
+                        {hasPrice && (
+                          <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                            <div style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 14, color: '#0E1116', whiteSpace: 'nowrap' }}>
+                              {Number(entry.suggested_price_huf).toLocaleString('hu-HU')} Ft/{entry.unit ?? 'db'}
+                            </div>
+                          </div>
                         )}
                       </button>
                     );
@@ -1009,31 +1484,9 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
           );
         })}
 
-        {/* AI check offer — shown after entries exist and not yet triggered */}
-        {totalEntries > 0 && !aiCheckDone && (
-          <div style={{ background: '#EEF2FF', borderRadius: 20, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 18, flexShrink: 0 }}>✦</span>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: '#1E3A5F' }}>{t('aiCheckOffer')}</div>
-                <div style={{ fontSize: 13, color: '#3A5080', marginTop: 2, lineHeight: 1.4 }}>{t('aiCheckOfferDesc')}</div>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" onClick={() => setAiCheckDone(true)}
-                style={{ flex: 1, height: 40, border: 0, borderRadius: 20, background: '#1E3A5F', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                {t('aiCheckBtn')}
-              </button>
-              <button type="button" onClick={() => setAiCheckDone(true)}
-                style={{ height: 40, padding: '0 16px', border: '1.5px solid #C0CCE0', borderRadius: 20, background: 'transparent', color: '#3A5080', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                {t('aiCheckSkip')}
-              </button>
-            </div>
-            {/* After tapping check button — stub response */}
-          </div>
-        )}
       </div>
     </Sheet>
+    </>
   );
 }
 

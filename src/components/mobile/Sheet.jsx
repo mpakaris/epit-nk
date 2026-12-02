@@ -8,7 +8,7 @@ const SheetDepthContext = createContext(0);
 
 export function SheetHandle() {
   return (
-    <div style={{ alignSelf: 'center', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8', flexShrink: 0 }} />
+    <div style={{ margin: '0 auto', width: 44, height: 5, borderRadius: 3, background: '#D5D2C8', flexShrink: 0 }} />
   );
 }
 
@@ -42,6 +42,7 @@ export default function Sheet({
   title,
   footer,
   maxHeight = '88%',
+  height,              // optional: fixes the panel at an exact height (overrides content-driven sizing)
   zIndex: zIndexProp,
   gap = 12,
   variant = 'default', // 'default' | 'flex'
@@ -82,6 +83,7 @@ export default function Sheet({
     borderRadius: 'var(--m-r-sheet, 32px 32px 0 0)',
     background: 'var(--m-sheet, #F5F5F5)',
     maxHeight,
+    ...(height ? { height } : {}),
   };
 
   return (

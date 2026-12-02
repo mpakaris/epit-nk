@@ -9,12 +9,12 @@
  */
 
 export const TEMPLATE_SECTIONS = [
-  { key: 'bontas',           labelKey: 'sectionBontas',          color: '#6B1A0A', fg: '#fff' },
-  { key: 'terulet_elokezes', labelKey: 'sectionTeruletElokezes', color: '#44413B', fg: '#fff' },
-  { key: 'aljzat_elokezes',  labelKey: 'sectionAljzatElokezes',  color: '#162850', fg: '#fff' },
-  { key: 'fo_munka',         labelKey: 'sectionFoMunka',         color: '#0A2254', fg: '#fff' },
-  { key: 'takaritas',        labelKey: 'sectionTakaritas',       color: '#0A3C14', fg: '#fff' },
-  { key: 'befejezas',        labelKey: 'sectionBefejezas',       color: '#1E1E1E', fg: '#fff' },
+  { key: 'bontas',           labelKey: 'sectionBontas',          color: '#9B2219', fg: '#fff' },
+  { key: 'terulet_elokezes', labelKey: 'sectionTeruletElokezes', color: '#7A5920', fg: '#fff' },
+  { key: 'aljzat_elokezes',  labelKey: 'sectionAljzatElokezes',  color: '#1565C0', fg: '#fff' },
+  { key: 'fo_munka',         labelKey: 'sectionFoMunka',         color: '#1A237E', fg: '#fff' },
+  { key: 'takaritas',        labelKey: 'sectionTakaritas',       color: '#1B6B3A', fg: '#fff' },
+  { key: 'befejezas',        labelKey: 'sectionBefejezas',       color: '#37474F', fg: '#fff' },
 ];
 
 export const SECTION_KEYS = TEMPLATE_SECTIONS.map(s => s.key);
