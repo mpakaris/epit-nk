@@ -1825,7 +1825,8 @@ export default function SablonokMobile() {
       </div>
 
       {/* Scroll container */}
-      <div ref={scrollRef} style={{ overflowY: 'auto', maxHeight: '100dvh', paddingBottom: 40 }}>
+      <div ref={scrollRef} style={{ overflowY: 'auto', maxHeight: '100dvh', background: 'var(--m-canvas)',
+        paddingBottom: 'calc(env(safe-area-inset-bottom) + 32px)' }}>
 
         {/* Full header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 0', paddingTop: 'max(18px, env(safe-area-inset-top))', borderRadius: '0 0 32px 32px', background: HEADER_BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 10 }}>
