@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { useScrollLock } from '@/hooks/useScrollLock';
 
 // Tracks nesting depth so each inner Sheet gets a higher z-index automatically.
@@ -52,6 +52,21 @@ export default function Sheet({
 
   const mounted = isOpen !== undefined ? isOpen : true;
   useScrollLock(mounted);
+
+  // Track visual viewport height so sheets shrink when the keyboard opens.
+  // iOS keyboard reduces window.visualViewport.height; svh/dvh don't adapt to it.
+  // --vvh stays on :root so stacked sheets all benefit without re-registering.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () =>
+      document.documentElement.style.setProperty('--vvh', `${vv.height}px`);
+    vv.addEventListener('resize', update);
+    update();
+    return () => vv.removeEventListener('resize', update);
+  }, []);
+
   if (!mounted) return null;
 
   const hasTitleHeader = Boolean(title);
@@ -82,8 +97,8 @@ export default function Sheet({
     zIndex,
     borderRadius: 'var(--m-r-sheet, 32px 32px 0 0)',
     background: 'var(--m-sheet, #F5F5F5)',
-    maxHeight,
-    ...(height ? { height } : {}),
+    maxHeight: `min(${maxHeight}, var(--vvh, ${maxHeight}))`,
+    ...(height ? { height: `min(${height}, var(--vvh, ${height}))` } : {}),
   };
 
   return (
