@@ -10,6 +10,10 @@ import {
 
 const SOURCES = [
   { slug: 'epitoanyag', name: 'Építőanyag.hu' },
+  { slug: 'bauhaus',    name: 'Bauhaus.hu' },
+  { slug: 'praktiker',  name: 'Praktiker.hu' },
+  { slug: 'kezertuzep', name: 'Kézér Tüzép' },
+  { slug: 'ujhaz',     name: 'újHÁZ Centrum' },
 ];
 
 const CATEGORIES = [
@@ -21,6 +25,7 @@ const CATEGORIES = [
   { slug: 'burkolat', name: 'Tiles / Flooring' },
   { slug: 'faanyag', name: 'Timber' },
   { slug: 'acel', name: 'Steel' },
+  { slug: 'omlesztett', name: 'Bulk (Aggregates)' },
   { slug: 'festek', name: 'Paint' },
   { slug: 'vakolat', name: 'Plaster / Render' },
   { slug: 'ragaszto', name: 'Adhesive' },

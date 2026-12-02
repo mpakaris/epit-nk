@@ -457,19 +457,19 @@ export async function embedNewProducts(options?: { limit?: number }) {
 
 | Component | Status | Notes |
 |---|---|---|
-| Migration 169 | ⬜ pending apply | Apply in Supabase SQL Editor first |
-| base.ts | ⬜ | |
-| normalize.ts | ⬜ | |
-| epitoanyag.ts | ⬜ | |
-| runner.ts | ⬜ | |
-| embed.ts | ⬜ | |
-| /api/pricing/scrape | ⬜ | |
-| bauhaus.ts | ⬜ | |
-| praktiker.ts | ⬜ | |
-| merkapt.ts | ⬜ | |
-| anda.ts | ⬜ | |
+| Migration 169 | ✅ applied | |
+| base.js | ✅ | |
+| normalize.js | ✅ | |
+| epitoanyag.js | ✅ | 227 products scraped; uses Firecrawl; JS infinite scroll |
+| runner.js | ✅ | |
+| embed.js | ✅ | |
+| /api/pricing/scrape | ✅ | |
+| /api/pricing/products | ✅ | |
+| /api/pricing/bom | ✅ (poc) | |
+| /superadmin/pricing-db UI | ✅ | |
+| bauhaus.js | ✅ | 22 URLs × ~40 products; infinite scroll cap; sitemaps 403-blocked; Elasticsearch API needs Cloudflare cookies |
+| praktiker.js | ✅ | Direct REST API — no Firecrawl; `perPage=100`; 118 confirmed category IDs; retry on 422; ~8min full run |
+| merkapt.js | ⬜ | Next — heating/HVAC/sanitary specialist; covers padlófűtés gap |
+| anda.js | ⬜ | |
 | remaining adapters | ⬜ | |
-| /api/pricing/products | ⬜ | |
-| /api/pricing/search | ⬜ | |
-| /api/pricing/bom | ⬜ | |
-| /superadmin/pricing-poc UI | ⬜ | |
+| /api/pricing/search | ⬜ vector | Semantic search route |

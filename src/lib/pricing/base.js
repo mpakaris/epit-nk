@@ -23,21 +23,23 @@ export function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
 
-/** Extract <meta property="X" content="..."> or <meta name="X" content="..."> */
+/** Extract <meta property/name/itemprop="X" content="..."> */
 export function getMeta(html, key) {
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const r1 = new RegExp(`<meta[^>]+(?:property|name)=["']${escaped}["'][^>]+content=["']([^"']+)["']`, 'i');
-  const r2 = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escaped}["']`, 'i');
+  const r1 = new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${escaped}["'][^>]+content=["']([^"']+)["']`, 'i');
+  const r2 = new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name|itemprop)=["']${escaped}["']`, 'i');
   const m1 = html.match(r1);
   if (m1) return decodeHtmlEntities(m1[1]);
   const m2 = html.match(r2);
   return m2 ? decodeHtmlEntities(m2[1]) : null;
 }
 
-/** Parse "2 190" or "2.190" → 2190 (HUF uses space as thousands separator) */
+/** Parse "2 190" or "2.190" or "5 089,99" → integer HUF (HUF uses space as thousands separator, comma as decimal) */
 export function parseHuf(raw) {
   if (!raw) return null;
-  const cleaned = String(raw).replace(/\s/g, '').replace(/\./g, '').replace(/,/g, '').replace(/[^\d]/g, '');
+  // Strip decimal part first (comma = decimal in HU, e.g. "5 089,99" → "5 089")
+  const withoutDecimals = String(raw).replace(/,\d+$/, '');
+  const cleaned = withoutDecimals.replace(/\s/g, '').replace(/\./g, '').replace(/[^\d]/g, '');
   const n = parseInt(cleaned, 10);
   return isNaN(n) ? null : n;
 }
