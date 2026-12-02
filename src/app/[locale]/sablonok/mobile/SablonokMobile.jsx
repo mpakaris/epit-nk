@@ -110,7 +110,7 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(14,17,22,0.55)', zIndex: 400, backdropFilter: 'blur(2px)' }} />
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401, background: '#fff', borderRadius: '28px 28px 0 0', boxShadow: '0 -4px 32px rgba(0,0,0,0.22)', height: '88vh', maxHeight: '88vh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401, background: '#fff', borderRadius: '28px 28px 0 0', boxShadow: '0 -4px 32px rgba(0,0,0,0.22)', height: '88svh', maxHeight: '88svh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0 4px' }}>
           <div style={{ width: 40, height: 4, borderRadius: 2, background: '#E2E8F0' }} />
         </div>
@@ -330,7 +330,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
     <Sheet
       onClose={onClose}
       ariaLabel={isEdit ? t('formEditTitle') : t('formCreateTitle')}
-      maxHeight="92%"
+      maxHeight="90svh"
       zIndex={411}
       gap={12}
       footer={
@@ -526,7 +526,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
           title={t('productPickerTitle')}
           onClose={() => setShowProductPicker(false)}
           height="92%"
-          maxHeight="92%"
+          maxHeight="90svh"
           zIndex={420}
           gap={12}
         >
@@ -842,7 +842,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     );
 
     return (
-      <Sheet onClose={onClose} ariaLabel={t('stepNewTitle')} maxHeight="88%" zIndex={401} gap={14}>
+      <Sheet onClose={onClose} ariaLabel={t('stepNewTitle')} maxHeight="88svh" zIndex={401} gap={14}>
         <StepHeader title={t('stepNewTitle')} hasBack={false} onBack={goBack} onClose={onClose} />
 
         {/* Option 1: Empty — manual */}
@@ -905,7 +905,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
         {/* Panel — explicit height:95dvh so flex:1 scroll child gets a concrete size */}
         <div role="dialog" aria-modal="true" aria-label={t('pickDefaultTitle')}
           style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 401,
-            height: '95dvh', display: 'flex', flexDirection: 'column',
+            height: '88svh', display: 'flex', flexDirection: 'column',
             background: 'var(--m-sheet, #F5F5F5)',
             borderRadius: 'var(--m-r-sheet, 32px 32px 0 0)' }}>
           {/* Handle */}
@@ -1079,7 +1079,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     const activeTrade = TRADE_ORDER.includes(trade) ? trade : null;
 
     return (
-      <Sheet onClose={onClose} ariaLabel={t('stepNameTitle')} maxHeight="92%" zIndex={401} gap={16}
+      <Sheet onClose={onClose} ariaLabel={t('stepNameTitle')} maxHeight="90svh" zIndex={401} gap={16}
         footer={<PrimaryBtn onClick={() => goTo(targetMethod)} disabled={!name.trim() && targetMethod !== 'ai'}>{t('nextBtn')}</PrimaryBtn>}>
         <StepHeader title={t('stepNameTitle')} hasBack onBack={goBack} onClose={onClose} />
 
@@ -1198,7 +1198,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     // ── idle / input ──
     if (aiPhase === 'idle' || aiPhase === 'error') {
       return (
-        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92%" zIndex={401} gap={16}
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="90svh" zIndex={401} gap={16}
           footer={<PrimaryBtn onClick={handleAnalyze} disabled={!aiContext.trim()}>{t('aiAnalyzeBtn')}</PrimaryBtn>}>
           <StepHeader title={t('stepAiTitle')} hasBack onBack={goBack} onClose={onClose} />
 
@@ -1260,7 +1260,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     // ── analyzing / generating — loading ──
     if (aiPhase === 'analyzing' || aiPhase === 'generating') {
       return (
-        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92%" zIndex={401} gap={16}>
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="90svh" zIndex={401} gap={16}>
           <StepHeader title={t('stepAiTitle')} hasBack={false} onClose={onClose} />
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 16px 24px', gap: 20, textAlign: 'center' }}>
             <div style={{ width: 72, height: 72, borderRadius: 36, background: '#EEF2FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1295,7 +1295,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     if (aiPhase === 'questions') {
       const allAnswered = aiQuestions.every(q => aiAnswers[q.key] !== undefined);
       return (
-        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92%" zIndex={401} gap={16}
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="90svh" zIndex={401} gap={16}
           footer={<PrimaryBtn onClick={() => handleGenerate(aiAnswers)} disabled={!allAnswered}>{t('aiContinueBtn')}</PrimaryBtn>}>
           <StepHeader title={t('stepAiTitle')} hasBack onBack={() => setAiPhase('idle')} onClose={onClose} />
 
@@ -1341,7 +1341,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       const nonEmpty   = SK.filter(k => (aiResult.sections[k]?.length ?? 0) > 0);
 
       return (
-        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="96%" zIndex={401} gap={12}
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92svh" zIndex={401} gap={12}
           footer={
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" onClick={() => { setAiPhase('idle'); setAiResult(null); setExpandedPreviewSection(null); }}
@@ -1517,7 +1517,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     <Sheet
       onClose={onClose}
       ariaLabel={mode === 'edit' ? t('formEditTitle') : t('formCreateTitle')}
-      maxHeight="95%"
+      maxHeight="92svh"
       zIndex={401}
       gap={0}
       footer={manualFooter}

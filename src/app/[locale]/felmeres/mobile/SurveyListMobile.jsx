@@ -109,7 +109,7 @@ function SurveyCard({ survey, client, isTeam, onOpen, onMore, isLocked }) {
 function ActionSheet({ survey, isOwner, canTransfer, hasPending, onOpen, onTransfer, onRevoke, onDelete, onClose }) {
   const t = useTranslations('mobilePods');
   return (
-    <Sheet onClose={onClose} ariaLabel={t('openAction')} maxHeight="90%">
+    <Sheet onClose={onClose} ariaLabel={t('openAction')} maxHeight="88svh">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1 }}>{survey?.title}</span>
         <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{t('surveys', { count: 1 })}</span>
@@ -164,7 +164,7 @@ function TransferSheet({ survey, collectives, onSend, onClose }) {
     <Sheet
       onClose={onClose}
       ariaLabel={t('transferTitle')}
-      maxHeight="90%"
+      maxHeight="88svh"
       footer={
         <button onClick={() => selected && onSend(selected)} style={{ height: 60, border: 0, borderRadius: 30, background: selected ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: selected ? 'pointer' : 'default', width: '100%' }}>
           {t('sendRequest')}

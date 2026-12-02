@@ -512,7 +512,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       </div>
 
       {/* ── Sheet 1: Content ─────────────────────────────────────────────── */}
-      <Sheet isOpen={openSheet === 'content'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabSections')} maxHeight="92%">
+      <Sheet isOpen={openSheet === 'content'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabSections')} maxHeight="90svh">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('tabSections')}</span>
           <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
@@ -538,7 +538,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       </Sheet>
 
       {/* ── Sheet 2: Design ──────────────────────────────────────────────── */}
-      <Sheet isOpen={openSheet === 'design'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabDesign')} maxHeight="92%">
+      <Sheet isOpen={openSheet === 'design'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabDesign')} maxHeight="90svh">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('tabDesign')}</span>
           <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
@@ -627,7 +627,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       </Sheet>
 
       {/* ── Sheet 3: Publish / Settings ──────────────────────────────────── */}
-      <Sheet isOpen={openSheet === 'publish'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabSettings') + ' & ' + t('publishButton')} maxHeight="92%">
+      <Sheet isOpen={openSheet === 'publish'} onClose={() => setOpenSheet(null)} ariaLabel={t('tabSettings') + ' & ' + t('publishButton')} maxHeight="90svh">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('tabSettings') + ' & ' + t('publishButton')}</span>
           <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
@@ -715,7 +715,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
         onClose={() => setShowPublishWarning(false)}
         ariaLabel={t('freePlanWarningTitle')}
         zIndex={60}
-        maxHeight="92%"
+        maxHeight="90svh"
         footer={
           <>
             <button onClick={handlePublish} disabled={publishing}

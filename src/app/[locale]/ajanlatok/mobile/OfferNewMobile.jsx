@@ -327,7 +327,7 @@ export default function OfferNewMobile() {
 
       {/* Survey picker sheet */}
       {surveySheet && (
-        <Sheet onClose={() => setSurveySheet(false)} ariaLabel={t('survey')} maxHeight="88%">
+        <Sheet onClose={() => setSurveySheet(false)} ariaLabel={t('survey')} maxHeight="88svh">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('survey')}</span>
               <button onClick={() => setSurveySheet(false)} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
