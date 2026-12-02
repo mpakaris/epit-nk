@@ -120,7 +120,7 @@ function OfferCard({ quote, totalNet, client, t, userCurrency, onOpen, onMore, w
 function ActionSheet({ quote, isOwner, canTransfer, hasPending, onOpen, onPdf, onCopy, onTransfer, onRevoke, onDelete, onClose, t }) {
   const noDelete = !isOwner;
   return (
-    <Sheet onClose={onClose} ariaLabel={t('moreActions')} maxHeight="88svh">
+    <Sheet onClose={onClose} ariaLabel={t('moreActions')} maxHeight="96svh">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{quote?.title}</span>
           <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{t('pageTitle')} · {t(`status${(quote?.status||'draft').charAt(0).toUpperCase()+(quote?.status||'draft').slice(1)}`)}</span>

@@ -110,35 +110,43 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(14,17,22,0.55)', zIndex: 400, backdropFilter: 'blur(2px)' }} />
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401, background: '#fff', borderRadius: '28px 28px 0 0', boxShadow: '0 -4px 32px rgba(0,0,0,0.22)', height: '88svh', maxHeight: '88svh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0 4px' }}>
-          <div style={{ width: 40, height: 4, borderRadius: 2, background: '#E2E8F0' }} />
-        </div>
-        <div style={{ padding: '8px 20px 16px', borderBottom: '1px solid #F1F5F9' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', height: 22, padding: '0 10px', borderRadius: 11, background: tc.bg, color: tc.fg, fontSize: 11, fontWeight: 700, marginBottom: 8 }}>
-                {template.trade}
-              </span>
-              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, lineHeight: 1.2, color: '#0E1116' }}>{template.name}</h2>
-              {template.description && (
-                <p style={{ margin: '6px 0 0', fontSize: 13, color: '#5A5F68', lineHeight: 1.4 }}>{template.description}</p>
-              )}
-              <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-                <span style={{ height: 24, padding: '0 10px', borderRadius: 12, background: '#0D336E', color: '#D0E6FF', fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
-                  {t('labourEntries', { count: totalLabour })}
-                </span>
-                <span style={{ height: 24, padding: '0 10px', borderRadius: 12, background: '#1A4E28', color: '#D4F0DC', fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
-                  {t('materialEntries', { count: totalMaterial })}
-                </span>
-              </div>
-            </div>
-            <button onClick={onClose} aria-label={t('closeBtn')} style={{ width: 36, height: 36, borderRadius: 18, border: 0, background: '#F1F5F9', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401, background: '#fff', borderRadius: '28px 28px 0 0', boxShadow: '0 -4px 32px rgba(0,0,0,0.22)', height: '92svh', maxHeight: '92svh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        {/* Sticky header — handle + title + close only */}
+        <div style={{ flexShrink: 0, padding: '10px 16px 12px', borderBottom: '1px solid #F1F5F9' }}>
+          <div style={{ width: 40, height: 4, borderRadius: 2, background: '#E2E8F0', margin: '0 auto 12px' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <h2 style={{ flex: 1, margin: 0, fontSize: 18, fontWeight: 800, lineHeight: 1.2, color: '#0E1116',
+              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {template.name}
+            </h2>
+            <button onClick={onClose} aria-label={t('closeBtn')}
+              style={{ width: 36, height: 36, borderRadius: 18, border: 0, background: '#F1F5F9', color: '#5A5F68',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
           </div>
         </div>
+        {/* Scrollable body — trade badge, description, counts, section pods */}
         <div className="scroll-y-hidden" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '12px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ flexShrink: 0, paddingBottom: 4 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', height: 22, padding: '0 10px', borderRadius: 11,
+              background: tc.bg, color: tc.fg, fontSize: 11, fontWeight: 700, marginBottom: 8 }}>
+              {template.trade}
+            </span>
+            {template.description && (
+              <p style={{ margin: '0 0 10px', fontSize: 13, color: '#5A5F68', lineHeight: 1.4 }}>{template.description}</p>
+            )}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ height: 24, padding: '0 10px', borderRadius: 12, background: '#0D336E', color: '#D0E6FF',
+                fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                {t('labourEntries', { count: totalLabour })}
+              </span>
+              <span style={{ height: 24, padding: '0 10px', borderRadius: 12, background: '#1A4E28', color: '#D4F0DC',
+                fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                {t('materialEntries', { count: totalMaterial })}
+              </span>
+            </div>
+          </div>
           {sectionGroups.map((sg) => {
             const secDef  = TEMPLATE_SECTIONS.find(s => s.key === sg.key);
             const color   = secDef?.color ?? '#888';
@@ -330,7 +338,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
     <Sheet
       onClose={onClose}
       ariaLabel={isEdit ? t('formEditTitle') : t('formCreateTitle')}
-      maxHeight="90svh"
+      maxHeight="94svh"
       zIndex={411}
       gap={12}
       footer={
@@ -526,7 +534,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
           title={t('productPickerTitle')}
           onClose={() => setShowProductPicker(false)}
           height="92%"
-          maxHeight="90svh"
+          maxHeight="94svh"
           zIndex={420}
           gap={12}
         >
@@ -842,7 +850,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     );
 
     return (
-      <Sheet onClose={onClose} ariaLabel={t('stepNewTitle')} maxHeight="88svh" zIndex={401} gap={14}>
+      <Sheet onClose={onClose} ariaLabel={t('stepNewTitle')} maxHeight="96svh" zIndex={401} gap={14}>
         <StepHeader title={t('stepNewTitle')} hasBack={false} onBack={goBack} onClose={onClose} />
 
         {/* Option 1: Empty — manual */}
@@ -905,7 +913,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
         {/* Panel — explicit height:95dvh so flex:1 scroll child gets a concrete size */}
         <div role="dialog" aria-modal="true" aria-label={t('pickDefaultTitle')}
           style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 401,
-            height: '88svh', display: 'flex', flexDirection: 'column',
+            height: '96svh', display: 'flex', flexDirection: 'column',
             background: 'var(--m-sheet, #F5F5F5)',
             borderRadius: 'var(--m-r-sheet, 32px 32px 0 0)' }}>
           {/* Handle */}
@@ -1079,7 +1087,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     const activeTrade = TRADE_ORDER.includes(trade) ? trade : null;
 
     return (
-      <Sheet onClose={onClose} ariaLabel={t('stepNameTitle')} maxHeight="90svh" zIndex={401} gap={16}
+      <Sheet onClose={onClose} ariaLabel={t('stepNameTitle')} maxHeight="94svh" zIndex={401} gap={16}
         footer={<PrimaryBtn onClick={() => goTo(targetMethod)} disabled={!name.trim() && targetMethod !== 'ai'}>{t('nextBtn')}</PrimaryBtn>}>
         <StepHeader title={t('stepNameTitle')} hasBack onBack={goBack} onClose={onClose} />
 
@@ -1198,7 +1206,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     // ── idle / input ──
     if (aiPhase === 'idle' || aiPhase === 'error') {
       return (
-        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="90svh" zIndex={401} gap={16}
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="94svh" zIndex={401} gap={16}
           footer={<PrimaryBtn onClick={handleAnalyze} disabled={!aiContext.trim()}>{t('aiAnalyzeBtn')}</PrimaryBtn>}>
           <StepHeader title={t('stepAiTitle')} hasBack onBack={goBack} onClose={onClose} />
 
@@ -1260,7 +1268,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     // ── analyzing / generating — loading ──
     if (aiPhase === 'analyzing' || aiPhase === 'generating') {
       return (
-        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="90svh" zIndex={401} gap={16}>
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="94svh" zIndex={401} gap={16}>
           <StepHeader title={t('stepAiTitle')} hasBack={false} onClose={onClose} />
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 16px 24px', gap: 20, textAlign: 'center' }}>
             <div style={{ width: 72, height: 72, borderRadius: 36, background: '#EEF2FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1295,7 +1303,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     if (aiPhase === 'questions') {
       const allAnswered = aiQuestions.every(q => aiAnswers[q.key] !== undefined);
       return (
-        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="90svh" zIndex={401} gap={16}
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="94svh" zIndex={401} gap={16}
           footer={<PrimaryBtn onClick={() => handleGenerate(aiAnswers)} disabled={!allAnswered}>{t('aiContinueBtn')}</PrimaryBtn>}>
           <StepHeader title={t('stepAiTitle')} hasBack onBack={() => setAiPhase('idle')} onClose={onClose} />
 
@@ -1341,7 +1349,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       const nonEmpty   = SK.filter(k => (aiResult.sections[k]?.length ?? 0) > 0);
 
       return (
-        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="92svh" zIndex={401} gap={12}
+        <Sheet onClose={onClose} ariaLabel={t('stepAiTitle')} maxHeight="96svh" zIndex={401} gap={12}
           footer={
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" onClick={() => { setAiPhase('idle'); setAiResult(null); setExpandedPreviewSection(null); }}
@@ -1517,7 +1525,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     <Sheet
       onClose={onClose}
       ariaLabel={mode === 'edit' ? t('formEditTitle') : t('formCreateTitle')}
-      maxHeight="92svh"
+      maxHeight="96svh"
       zIndex={401}
       gap={0}
       footer={manualFooter}

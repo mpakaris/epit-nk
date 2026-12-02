@@ -284,7 +284,7 @@ export default function NewSurveyMobile() {
         <Sheet
           onClose={() => setClientSheet(false)}
           ariaLabel={t('newClient')}
-          maxHeight="88svh"
+          maxHeight="96svh"
           footer={
             <button onClick={handleCreateClient} disabled={clientSaving || !newClientName.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: gdpr && newClientName.trim() ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
               {clientSaving ? '...' : t('createClient')}
