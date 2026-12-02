@@ -2904,6 +2904,7 @@
     "aiCheckSkip": "Skip",
     "renameSectionPlaceholder": "Section name",
     "nameDescriptiveHint": "Be descriptive! E.g. »Painting – 3-room flat« or »Laminate flooring – 45 m²«",
+    "useAsTemplateBtn": "Use as Template",
     "entryCreateTitle": "New Item",
     "entryEditTitle": "Edit Item"
   },

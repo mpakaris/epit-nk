@@ -2904,6 +2904,7 @@
     "aiCheckSkip": "Überspringen",
     "renameSectionPlaceholder": "Abschnittsname",
     "nameDescriptiveHint": "Sei beschreibend! Z.B. »Streichen – 3-Zimmer-Wohnung« oder »Laminat verlegen – 45 m²«",
+    "useAsTemplateBtn": "Als Vorlage verwenden",
     "entryCreateTitle": "Neue Position",
     "entryEditTitle": "Position bearbeiten"
   },

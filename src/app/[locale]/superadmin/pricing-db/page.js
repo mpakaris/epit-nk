@@ -13,7 +13,10 @@ const SOURCES = [
   { slug: 'bauhaus',    name: 'Bauhaus.hu' },
   { slug: 'praktiker',  name: 'Praktiker.hu' },
   { slug: 'kezertuzep', name: 'Kézér Tüzép' },
-  { slug: 'ujhaz',     name: 'újHÁZ Centrum' },
+  { slug: 'ujhaz',          name: 'újHÁZ Centrum' },
+  { slug: 'marteam',        name: 'Már-Team Tüzép' },
+  { slug: 'gepesz',         name: 'Gépész Webáruház' },
+  { slug: 'aversepitoanyag', name: 'Avers Építőanyag' },
 ];
 
 const CATEGORIES = [
@@ -149,6 +152,7 @@ export default function PricingDbPage() {
   const [productsLoading, setProductsLoading] = useState(true);
   const [searchQ, setSearchQ] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
+  const [filterSource, setFilterSource] = useState('');
   const [filterInStock, setFilterInStock] = useState(false);
 
   const [bomQuery, setBomQuery] = useState('');
@@ -172,6 +176,7 @@ export default function PricingDbPage() {
     try {
       const params = new URLSearchParams({ page, limit: 24 });
       if (filterCategory) params.set('category', filterCategory);
+      if (filterSource) params.set('source', filterSource);
       if (filterInStock) params.set('in_stock', 'true');
       if (searchQ.trim()) params.set('q', searchQ.trim());
       const res = await fetch(`/api/pricing/products?${params}`);
@@ -184,7 +189,7 @@ export default function PricingDbPage() {
     } finally {
       setProductsLoading(false);
     }
-  }, [filterCategory, filterInStock, searchQ]);
+  }, [filterCategory, filterSource, filterInStock, searchQ]);
 
   // Refresh helpers called from event handlers (not effects)
   const refreshRuns = useCallback(async () => {
@@ -466,6 +471,14 @@ export default function PricingDbPage() {
                 style={{ height: 36, padding: '0 12px 0 30px', borderRadius: 18, border: '1px solid #E0DDD8', fontSize: 13, width: 190, outline: 'none' }}
               />
             </div>
+            <select
+              value={filterSource}
+              onChange={e => { setFilterSource(e.target.value); setTimeout(() => refreshProducts(1), 0); }}
+              style={{ height: 36, padding: '0 10px', borderRadius: 18, border: '1px solid #E0DDD8', fontSize: 13 }}
+            >
+              <option value="">All sources</option>
+              {SOURCES.map(s => <option key={s.slug} value={s.slug}>{s.name}</option>)}
+            </select>
             <select
               value={filterCategory}
               onChange={e => { setFilterCategory(e.target.value); setTimeout(() => refreshProducts(1), 0); }}

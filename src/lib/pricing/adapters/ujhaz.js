@@ -197,16 +197,9 @@ export async function* scrapeUjhaz(options = {}) {
 
     const subcatUrls = extractSubcategoryUrls(topData.markdown ?? '');
     console.log(`[ujhaz] ${topCat.label}: ${subcatUrls.length} subcategories`);
-
-    // Also try products directly on the top-level page (some categories may list products there)
-    const topProducts = extractProducts(topData.markdown ?? '', topCat.label);
-    for (const p of topProducts) {
-      if (total >= maxProducts) break;
-      if (seenSkus.has(p.external_id)) continue;
-      seenSkus.add(p.external_id);
-      total++;
-      yield p;
-    }
+    // Top-level pages contain a site-wide featured product carousel that appears on every
+    // category page — extracting products here would create duplicates across all runs.
+    // Products come only from subcategory pages.
 
     await sleep(7000);
 
@@ -238,10 +231,14 @@ export async function* scrapeUjhaz(options = {}) {
         console.log(`[ujhaz] #${total} "${p.name}" — ${p.price_brutto} Ft/${p.price_unit}`);
       }
 
-      subcatsScraped++;
-      onSubcatDone?.();
       await sleep(7000);
     }
+
+    // Signal one top-level category done — advance cursor by 1 in TOP_CATEGORIES,
+    // not by subcategory count. This keeps the offset aligned with categoryCount=8
+    // so each run starts at a distinct top-level category.
+    subcatsScraped++;
+    onSubcatDone?.();
   }
 
   console.log(`[ujhaz] done — ${total} products from ${subcatsScraped} subcategory pages`);

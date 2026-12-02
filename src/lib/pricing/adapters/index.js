@@ -3,6 +3,9 @@ import { bauhausAdapter } from './bauhaus.js';
 import { praktikerAdapter } from './praktiker.js';
 import { kezertuzepAdapter } from './kezertuzep.js';
 import { ujhazAdapter } from './ujhaz.js';
+import { marteamAdapter } from './marteam.js';
+import { gepeszAdapter } from './gepesz.js';
+import { aversAdapter } from './avers.js';
 
 /** All registered adapters, keyed by source slug */
 export const ADAPTERS = {
@@ -11,6 +14,9 @@ export const ADAPTERS = {
   praktiker: praktikerAdapter,
   kezertuzep: kezertuzepAdapter,
   ujhaz: ujhazAdapter,
+  marteam: marteamAdapter,
+  gepesz: gepeszAdapter,
+  aversepitoanyag: aversAdapter,
   // merkapt, anda, etc. — to be built
 };
 

@@ -5,7 +5,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 
-const SKIP_CATEGORIES = new Set(['egyeb', 'kertepites']);
+const SKIP_CATEGORIES = new Set(); // embed everything — all data is construction-specific
 const BATCH_SIZE = 100;
 const EMBED_LIMIT = 500;
 
@@ -21,7 +21,6 @@ export async function embedNewProducts(options = {}) {
     .from('pricing_products')
     .select('id, name, brand, category, description')
     .is('embedding', null)
-    .not('category', 'in', `(${[...SKIP_CATEGORIES].join(',')})`)
     .limit(limit);
 
   if (error) throw new Error(error.message);

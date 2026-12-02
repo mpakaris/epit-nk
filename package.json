@@ -10,7 +10,16 @@
     "test": "node tests/seed.js && vitest run",
     "test:watch": "node tests/seed.js && vitest",
     "test:seed": "node tests/seed.js",
-    "test:gc": "node tests/gc.js"
+    "test:gc": "node tests/gc.js",
+    "scrape": "node scripts/scrape-pricing.mjs",
+    "scrape:praktiker": "node scripts/scrape-pricing.mjs --source praktiker",
+    "scrape:kezertuzep": "node scripts/scrape-pricing.mjs --source kezertuzep",
+    "scrape:ujhaz": "node scripts/scrape-pricing.mjs --source ujhaz",
+    "scrape:marteam": "node scripts/scrape-pricing.mjs --source marteam",
+    "scrape:gepesz": "node scripts/scrape-pricing.mjs --source gepesz",
+    "scrape:avers": "node scripts/scrape-pricing.mjs --source aversepitoanyag",
+    "embed:pricing": "node scripts/embed-pricing.mjs",
+    "embed:pricing:dry": "node scripts/embed-pricing.mjs --dry-run"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1147.0",
