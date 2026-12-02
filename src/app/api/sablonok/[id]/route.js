@@ -30,7 +30,7 @@ export async function PATCH(request, { params }) {
     return Response.json({ error: 'Nem található vagy nincs jogosultságod.' }, { status: 404 });
 
   const body = await request.json();
-  const { name, trade, description, entries = [] } = body;
+  const { name, trade, description, section_names, entries = [] } = body;
   if (!name?.trim())
     return Response.json({ error: 'A sablon neve kötelező.' }, { status: 400 });
 
@@ -38,6 +38,7 @@ export async function PATCH(request, { params }) {
     name: name.trim(),
     trade: (trade || 'általános').trim(),
     description: description?.trim() || null,
+    section_names: section_names ?? null,
   }).eq('id', id);
 
   if (updErr) {
@@ -55,15 +56,18 @@ export async function PATCH(request, { params }) {
       name: e.name,
       entry_type: e.entry_type || 'other',
       unit: e.unit || '',
-      qty_formula: 'fixed',
-      qty_rate: 1,
+      qty_formula: e.qty_formula || 'fixed',
+      qty_rate: e.qty_rate ?? 1,
       suggested_price_huf: e.suggested_price_huf ?? null,
+      section: e.section || 'fo_munka',
+      pricing_product_id: e.pricing_product_id ?? null,
+      pricing_product_name: e.pricing_product_name ?? null,
     }));
     await admin.from('template_entries').insert(rows);
   }
 
   const { data: full } = await admin.from('templates')
-    .select('id, trade, name, description, sort_order, template_entries(*)')
+    .select('id, trade, name, description, section_names, sort_order, template_entries(id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, section, pricing_product_id, pricing_product_name)')
     .eq('id', id).single();
 
   logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
