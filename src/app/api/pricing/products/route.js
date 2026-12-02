@@ -36,7 +36,24 @@ export async function GET(request) {
     if (category) query = query.eq('category', category);
     if (source) query = query.eq('pricing_sources.slug', source);
     if (inStock === 'true') query = query.eq('in_stock', true);
-    if (q) query = query.textSearch('name_search', q, { type: 'plain', config: 'simple' });
+    if (q) {
+      // imatch = PostgreSQL ~* (case-insensitive regex, partial match anywhere in string)
+      // Expand each word to match accented and unaccented Hungarian vowels simultaneously:
+      //   user types "kazan"  → pattern k[aá]z[aá]n → matches "kazán" in DB ✓
+      //   user types "kazán"  → same pattern          → also matches ✓
+      //   user types "vizmeleg" → v[ií]zm[eé]l[eé]g  → matches "vízmelegítő" ✓
+      const words = q.trim().split(/\s+/).filter(w => w.length >= 2);
+      for (const word of words) {
+        const p = word
+          .replace(/[.+*?^${}()|[\]\\]/g, '\\$&') // escape regex special chars
+          .replace(/[aá]/gi, '[aá]')
+          .replace(/[eé]/gi, '[eé]')
+          .replace(/[ií]/gi, '[ií]')
+          .replace(/[oóöő]/gi, '[oóöő]')
+          .replace(/[uúüű]/gi, '[uúüű]');
+        query = query.filter('name', 'imatch', p);
+      }
+    }
 
     query = query
       .order('scraped_at', { ascending: false })

@@ -2904,6 +2904,7 @@
     "aiCheckSkip": "Kihagyom",
     "renameSectionPlaceholder": "Szekció neve",
     "nameDescriptiveHint": "Legyen leíró! Pl. »Festés – 3 szobás lakás« vagy »Laminált padló lerakás – 45 m²«",
+    "useAsTemplateBtn": "Sablon használata",
     "entryCreateTitle": "Új tétel",
     "entryEditTitle": "Tétel szerkesztése"
   },

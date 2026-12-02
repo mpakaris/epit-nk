@@ -9,7 +9,7 @@ function resolveTemplates(templates, locale) {
     trade_key:   tmpl.trade,                                       // HU key — used for colour lookup in UI
     trade:       tmpl.trade_i18n?.[locale]       || tmpl.trade,
     name:        tmpl.name_i18n?.[locale]        || tmpl.name,
-    description: tmpl.description_i18n?.[locale] || tmpl.description,
+    description: tmpl.description_i18n?.[locale] || (locale === 'hu' ? tmpl.description : null),
     template_entries: (tmpl.template_entries || []).map(e => ({
       ...e,
       name: e.name_i18n?.[locale] || e.name,

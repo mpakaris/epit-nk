@@ -59,15 +59,20 @@ const TRADE_I18N_KEY = {
 };
 
 const TRADE_COLOR = {
-  'burkoló':        { bg: '#6B2D0A', fg: '#fff' },
-  'festő':          { bg: '#4A1A6B', fg: '#fff' },
-  'gipszkartonos':  { bg: '#162850', fg: '#fff' },
-  'kőműves':        { bg: '#6B1A0A', fg: '#fff' },
-  'vízszerelő':     { bg: '#0A2254', fg: '#fff' },
-  'villanyszerelő': { bg: '#54380A', fg: '#fff' },
-  'ács':            { bg: '#0A3C14', fg: '#fff' },
-  'általános':      { bg: '#1E1E1E', fg: '#fff' },
+  'burkoló':        { bg: '#C2410C', fg: '#fff' },  // orange-700
+  'festő':          { bg: '#7E22CE', fg: '#fff' },  // purple-700
+  'gipszkartonos':  { bg: '#1D4ED8', fg: '#fff' },  // blue-700
+  'kőműves':        { bg: '#B91C1C', fg: '#fff' },  // red-700
+  'vízszerelő':     { bg: '#0369A1', fg: '#fff' },  // sky-700
+  'villanyszerelő': { bg: '#B45309', fg: '#fff' },  // amber-700
+  'ács':            { bg: '#15803D', fg: '#fff' },  // green-700
+  'általános':      { bg: '#374151', fg: '#fff' },  // gray-700
 };
+
+function sectionTint(hex, alpha = 0.1) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
 
 const HEADER_BG = '#15181E';
 const FLD = {
@@ -90,17 +95,22 @@ const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'h', 'nap', 'm³'
 // ─── TemplateDetailSheet ─────────────────────────────────────────────────────
 
 function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
-  const [duplicating, setDuplicating] = useState(false);
+  const [duplicating,  setDuplicating]  = useState(false);
+  const [openSection,  setOpenSection]  = useState(null); // one at a time
+  const locale = useLocale();
   if (!template) return null;
+
+  const toggleSection = (key) => setOpenSection(prev => prev === key ? null : key);
   const entries = [...(template.template_entries || [])].sort((a, b) => a.sort_order - b.sort_order);
   const totalMaterial = entries.filter(e => e.entry_type === 'material').length;
   const totalLabour   = entries.filter(e => e.entry_type === 'labour').length;
   const tc = TRADE_COLOR[template.trade_key || template.trade] || TRADE_COLOR['általános'];
+  const sectionGroups = groupEntriesBySections(entries, template, locale).filter(sg => sg.entries.length > 0);
 
   return (
     <>
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(14,17,22,0.55)', zIndex: 400, backdropFilter: 'blur(2px)' }} />
-      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401, background: '#fff', borderRadius: '28px 28px 0 0', boxShadow: '0 -4px 32px rgba(0,0,0,0.22)', maxHeight: '88vh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 401, background: '#fff', borderRadius: '28px 28px 0 0', boxShadow: '0 -4px 32px rgba(0,0,0,0.22)', height: '88vh', maxHeight: '88vh', display: 'flex', flexDirection: 'column', paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0 4px' }}>
           <div style={{ width: 40, height: 4, borderRadius: 2, background: '#E2E8F0' }} />
         </div>
@@ -128,41 +138,80 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
             </button>
           </div>
         </div>
-        <div style={{ flex: 1, overflowY: 'auto', padding: '12px 0 8px' }}>
-          {entries.map((entry, idx) => {
-            const ec = ENTRY_TYPE_COLOR[entry.entry_type] || ENTRY_TYPE_COLOR.other;
-            const fc = FORMULA_COLOR[entry.qty_formula] || FORMULA_COLOR.fixed;
+        <div className="scroll-y-hidden" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '12px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {sectionGroups.map((sg) => {
+            const secDef  = TEMPLATE_SECTIONS.find(s => s.key === sg.key);
+            const color   = secDef?.color ?? '#888';
+            const isOpen  = openSection === sg.key;
             return (
-              <div key={entry.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 20px', borderBottom: idx < entries.length - 1 ? '1px solid #F8FAFC' : 'none' }}>
-                <span style={{ width: 24, height: 24, borderRadius: 12, background: '#F1F5F9', color: '#5A5F68', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{idx + 1}</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', lineHeight: 1.3 }}>{entry.name}</div>
-                  <div style={{ display: 'flex', gap: 5, marginTop: 5, flexWrap: 'wrap' }}>
-                    <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: ec.bg, color: ec.fg, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
-                      {t(ENTRY_TYPE_TKEY[entry.entry_type] || 'entryTypeOther')}
-                    </span>
-                    <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: fc.bg, color: fc.fg, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
-                      {entry.qty_formula === 'fixed'
-                        ? `${entry.qty_rate} ${entry.unit}`
-                        : `${entry.qty_rate} ${entry.unit}/${t(FORMULA_TKEY[entry.qty_formula] || 'formulaArea')}`}
-                    </span>
+              <div key={sg.key} style={{ borderRadius: 16, overflow: 'hidden', flexShrink: 0,
+                boxShadow: '0 2px 8px -4px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.06)' }}>
+                {/* Pod header */}
+                <button type="button" onClick={() => toggleSection(sg.key)}
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10,
+                    padding: '0 14px', height: 48, background: sectionTint(color, 0.09),
+                    border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                  <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flexShrink: 0 }} aria-hidden="true" />
+                  <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{sg.name}</span>
+                  <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: sectionTint(color, 0.15),
+                    color: color, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                    {sg.entries.length}
+                  </span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round"
+                    style={{ transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+                    <path d="M9 18l6-6-6-6"/>
+                  </svg>
+                </button>
+                {/* Pod body */}
+                {isOpen && (
+                  <div style={{ background: '#fff' }}>
+                    {sg.entries.map((entry, ei) => {
+                      const ec = ENTRY_TYPE_COLOR[entry.entry_type] || ENTRY_TYPE_COLOR.other;
+                      const fc = FORMULA_COLOR[entry.qty_formula] || FORMULA_COLOR.fixed;
+                      return (
+                        <div key={entry.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 16px',
+                          borderTop: ei === 0 ? `1px solid ${sectionTint(color, 0.15)}` : '1px solid #F5F3EE' }}>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', lineHeight: 1.3 }}>{entry.name}</div>
+                            <div style={{ display: 'flex', gap: 5, marginTop: 4, flexWrap: 'wrap' }}>
+                              <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: ec.bg, color: ec.fg,
+                                fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                                {t(ENTRY_TYPE_TKEY[entry.entry_type] || 'entryTypeOther')}
+                              </span>
+                              <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: fc.bg, color: fc.fg,
+                                fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                                {entry.qty_formula === 'fixed'
+                                  ? `${entry.qty_rate} ${entry.unit}`
+                                  : `${entry.qty_rate} ${entry.unit}/${t(FORMULA_TKEY[entry.qty_formula] || 'formulaArea')}`}
+                              </span>
+                            </div>
+                          </div>
+                          <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                            {entry.suggested_price_huf != null ? (
+                              <>
+                                <div style={{ fontSize: 13, fontWeight: 800, color: '#0E1116', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>
+                                  {entry.suggested_price_huf.toLocaleString('hu-HU')} Ft
+                                </div>
+                                <div style={{ fontSize: 11, color: '#5A5F68', marginTop: 1 }}>/ {entry.unit}</div>
+                              </>
+                            ) : (
+                              <span style={{ fontSize: 12, color: '#94A3B8', fontStyle: 'italic' }}>{t('ownPrice')}</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
-                <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  {entry.suggested_price_huf != null ? (
-                    <>
-                      <div style={{ fontSize: 13, fontWeight: 800, color: '#0E1116', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>
-                        {entry.suggested_price_huf.toLocaleString('hu-HU')} Ft
-                      </div>
-                      <div style={{ fontSize: 11, color: '#5A5F68', marginTop: 1 }}>/ {entry.unit}</div>
-                    </>
-                  ) : (
-                    <span style={{ fontSize: 12, color: '#94A3B8', fontStyle: 'italic' }}>{t('ownPrice')}</span>
-                  )}
-                </div>
+                )}
               </div>
             );
           })}
+          {sectionGroups.length === 0 && (
+            <div style={{ padding: '20px', fontSize: 13, color: '#8A8F97', textAlign: 'center' }}>
+              {t('aiPreviewEmpty')}
+            </div>
+          )}
+          <div style={{ height: 20, flexShrink: 0 }} />
         </div>
         {onDuplicate && (
           <div style={{ padding: '8px 20px 12px', flexShrink: 0, borderTop: '1px solid #F1F5F9' }}>
@@ -666,6 +715,11 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   // Which path was chosen at start (determines where 'name' step leads)
   const [targetMethod, setTargetMethod] = useState('manual');
 
+  // pick-default step — which trade pod is open, which template is expanded, which section open
+  const [openTradePod,        setOpenTradePod]        = useState(null);
+  const [openTemplate,        setOpenTemplate]        = useState(null); // template id
+  const [openPreviewSection,  setOpenPreviewSection]  = useState(null); // section key
+
   // AI preview — which section pod is expanded
   const [expandedPreviewSection, setExpandedPreviewSection] = useState(null);
 
@@ -824,7 +878,6 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   // ─── STEP: pick-default ─────────────────────────────────────────────────────
 
   if (step === 'pick-default') {
-    // Group platform templates by trade
     const groups = {};
     for (const tmpl of platform) {
       const key = tmpl.trade_key || tmpl.trade;
@@ -844,49 +897,179 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     };
 
     return (
-      <Sheet onClose={onClose} ariaLabel={t('pickDefaultTitle')} maxHeight="95%" zIndex={401} gap={0}>
-        {/* Sticky header */}
-        <div style={{ position: 'sticky', top: 0, background: 'var(--m-sheet, #F5F5F5)', zIndex: 2, padding: '0 16px 12px', borderBottom: '1px solid rgba(0,0,0,0.07)' }}>
-          <StepHeader title={t('pickDefaultTitle')} hasBack onBack={goBack} onClose={onClose} />
-        </div>
-
-        <div style={{ padding: '12px 14px 24px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <>
+        {/* Backdrop */}
+        <div onClick={onClose} aria-hidden="true"
+          style={{ position: 'fixed', inset: 0, zIndex: 400,
+            background: 'rgba(13,15,19,.45)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }} />
+        {/* Panel — explicit height:95dvh so flex:1 scroll child gets a concrete size */}
+        <div role="dialog" aria-modal="true" aria-label={t('pickDefaultTitle')}
+          style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 401,
+            height: '95dvh', display: 'flex', flexDirection: 'column',
+            background: 'var(--m-sheet, #F5F5F5)',
+            borderRadius: 'var(--m-r-sheet, 32px 32px 0 0)' }}>
+          {/* Handle */}
+          <div style={{ flexShrink: 0, padding: '10px 0 0', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ width: 44, height: 5, borderRadius: 3, background: '#D5D2C8' }} />
+          </div>
+          {/* Sticky header */}
+          <div style={{ flexShrink: 0, padding: '8px 16px 12px' }}>
+            <StepHeader title={t('pickDefaultTitle')} hasBack onBack={goBack} onClose={onClose} />
+          </div>
+          {/* Scrollable body */}
+          <div className="scroll-y-hidden" style={{ flex: 1, minHeight: 0, overflowY: 'auto',
+            padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {orderedTrades.map(key => {
-            const tc = TRADE_COLOR[key] || TRADE_COLOR['általános'];
+            const tc     = TRADE_COLOR[key] || TRADE_COLOR['általános'];
+            const isOpen = openTradePod === key;
             return (
-              <div key={key}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 4, background: tc.bg, flexShrink: 0 }} aria-hidden="true" />
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68', textTransform: 'capitalize' }}>{groups[key].label}</span>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  {groups[key].items.map((tmpl, idx) => {
-                    const nLabour = (tmpl.template_entries || []).filter(e => e.entry_type === 'labour').length;
-                    const nMat    = (tmpl.template_entries || []).filter(e => e.entry_type === 'material').length;
-                    return (
-                      <button key={tmpl.id} type="button" onClick={() => pickTemplate(tmpl)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: '#fff', border: 0, borderRadius: 16, cursor: 'pointer', textAlign: 'left', boxShadow: '0 2px 8px -4px rgba(0,0,0,0.3)' }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tmpl.name}</div>
-                          <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
-                            <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: '#0D336E', color: '#D0E6FF', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
-                              {t('labourCount', { count: nLabour })}
+              <div key={key} style={{ borderRadius: 20, boxShadow: '0 4px 16px rgba(0,0,0,0.22)', overflow: 'hidden', flexShrink: 0 }}>
+                {/* Pod header */}
+                <button type="button"
+                  onClick={() => { setOpenTradePod(isOpen ? null : key); setOpenTemplate(null); }}
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', height: 56,
+                    background: tc.bg, border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                  <span style={{ width: 10, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.3)', flexShrink: 0 }} aria-hidden="true" />
+                  <span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-0.01em' }}>
+                    {groups[key].label}
+                  </span>
+                  <span style={{ height: 22, padding: '0 9px', borderRadius: 11, background: 'rgba(255,255,255,0.18)', color: '#fff', fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                    {groups[key].items.length}
+                  </span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+                    style={{ color: 'rgba(255,255,255,0.7)', transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+                    <path d="M9 18l6-6-6-6"/>
+                  </svg>
+                </button>
+
+                {/* Pod body — template rows */}
+                {isOpen && (
+                  <div style={{ background: '#F7F5EF' }}>
+                    {groups[key].items.map((tmpl, idx) => {
+                      const sortedEntries = [...(tmpl.template_entries || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+                      const nEntries      = sortedEntries.length;
+                      const isExpanded    = openTemplate === tmpl.id;
+                      return (
+                        <div key={tmpl.id} style={{
+                          borderTop: isExpanded ? 'none' : (idx > 0 ? '1px solid rgba(0,0,0,0.07)' : 'none'),
+                          ...(isExpanded ? {
+                            margin: '6px 8px',
+                            borderRadius: 16,
+                            background: '#fff',
+                            boxShadow: `0 0 0 2px ${tc.bg}, 0 4px 16px -6px rgba(0,0,0,0.18)`,
+                            overflow: 'hidden',
+                          } : {}),
+                        }}>
+                          {/* Template row header — tap to expand */}
+                          <button type="button"
+                            onClick={() => { setOpenTemplate(isExpanded ? null : tmpl.id); setOpenPreviewSection(null); }}
+                            style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', width: '100%',
+                              background: 'transparent', border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {tmpl.name}
+                              </div>
+                              {tmpl.description && (
+                                <div style={{ fontSize: 12, color: '#8A8F97', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                  {tmpl.description}
+                                </div>
+                              )}
+                            </div>
+                            <span style={{ fontSize: 12, fontWeight: 700, color: isExpanded ? tc.bg : '#8A8F97', flexShrink: 0, whiteSpace: 'nowrap' }}>
+                              {nEntries} {t('aiPreviewItemsShort')}
                             </span>
-                            <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: '#1A4E28', color: '#D4F0DC', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
-                              {t('materialCount', { count: nMat })}
-                            </span>
-                          </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={isExpanded ? tc.bg : '#C0BDB8'} strokeWidth="2.4" strokeLinecap="round"
+                              style={{ transform: isExpanded ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+                              <path d="M9 18l6-6-6-6"/>
+                            </svg>
+                          </button>
+
+                          {/* Expanded: section pods + use button */}
+                          {isExpanded && (() => {
+                            const sectionGroups = groupEntriesBySections(sortedEntries, tmpl, locale)
+                              .filter(sg => sg.entries.length > 0);
+                            return (
+                              <div style={{ background: '#F5F4F0', borderTop: '1px solid rgba(0,0,0,0.06)',
+                                padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                                {sectionGroups.length === 0 && (
+                                  <div style={{ padding: '10px', fontSize: 13, color: '#8A8F97' }}>
+                                    {t('aiPreviewEmpty')}
+                                  </div>
+                                )}
+                                {sectionGroups.map((sg) => {
+                                  const secDef  = TEMPLATE_SECTIONS.find(s => s.key === sg.key);
+                                  const color   = secDef?.color ?? '#888';
+                                  const isSecOpen = openPreviewSection === sg.key;
+                                  return (
+                                    <div key={sg.key} style={{ borderRadius: 12, overflow: 'hidden',
+                                      boxShadow: '0 1px 4px rgba(0,0,0,0.1)', flexShrink: 0 }}>
+                                      {/* Section pod header */}
+                                      <button type="button"
+                                        onClick={() => setOpenPreviewSection(prev => prev === sg.key ? null : sg.key)}
+                                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8,
+                                          padding: '0 12px', height: 42,
+                                          background: sectionTint(color, 0.09),
+                                          border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                                        <span style={{ width: 7, height: 7, borderRadius: 4, background: color, flexShrink: 0 }} aria-hidden="true" />
+                                        <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: '#0E1116' }}>{sg.name}</span>
+                                        <span style={{ height: 18, padding: '0 7px', borderRadius: 9,
+                                          background: sectionTint(color, 0.15), color: color,
+                                          fontSize: 10, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                                          {sg.entries.length}
+                                        </span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round"
+                                          style={{ transform: isSecOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+                                          <path d="M9 18l6-6-6-6"/>
+                                        </svg>
+                                      </button>
+                                      {/* Section pod body */}
+                                      {isSecOpen && (
+                                        <div style={{ background: '#fff' }}>
+                                          {sg.entries.map((entry, ei) => {
+                                            const ec = ENTRY_TYPE_COLOR[entry.entry_type] || ENTRY_TYPE_COLOR.other;
+                                            return (
+                                              <div key={entry.id ?? ei} style={{ display: 'flex', alignItems: 'center', gap: 8,
+                                                padding: '8px 12px',
+                                                borderTop: ei === 0 ? `1px solid ${sectionTint(color, 0.15)}` : '1px solid #F5F3EE' }}>
+                                                <span style={{ height: 18, padding: '0 6px', borderRadius: 9, background: ec.bg, color: ec.fg,
+                                                  fontSize: 10, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                                                  {t(ENTRY_TYPE_TKEY[entry.entry_type] || 'entryTypeOther')}
+                                                </span>
+                                                <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: '#0E1116',
+                                                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                  {entry.name}
+                                                </span>
+                                              </div>
+                                            );
+                                          })}
+                                        </div>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                                {/* Use as template button */}
+                                <button type="button" onClick={() => pickTemplate(tmpl)}
+                                  style={{ width: '100%', height: 48, borderRadius: 24, background: tc.bg, color: '#fff',
+                                    border: 0, fontSize: 15, fontWeight: 700, cursor: 'pointer', letterSpacing: '-0.01em',
+                                    marginTop: 8, marginBottom: 4, flexShrink: 0 }}>
+                                  {t('useAsTemplateBtn')}
+                                </button>
+                              </div>
+                            );
+                          })()}
                         </div>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-                      </button>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             );
           })}
+          {/* Trailing spacer — keeps last pod clear of safe-area edge */}
+          <div style={{ height: 'calc(20px + env(safe-area-inset-bottom))', flexShrink: 0 }} />
         </div>
-      </Sheet>
+        </div>
+      </>
     );
   }
 
