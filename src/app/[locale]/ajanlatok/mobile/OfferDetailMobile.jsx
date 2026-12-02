@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate } from '@/lib/constants';
 import useOnline from '@/hooks/useOnline';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import { AlertModal, ConfirmModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
@@ -132,6 +133,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const [docMediaMode,    setDocMediaMode]    = useState(null); // null | 'images' | 'documents' | 'drawings'
   const [sectionMediaCtx, setSectionMediaCtx] = useState(null); // null | { sectionId, mode }
   const [lightboxCtx,     setLightboxCtx]     = useState(null); // null | { items, idx }
+  useScrollLock(Boolean(docMediaMode) || Boolean(lightboxCtx));
   const [mediaUploading,  setMediaUploading]  = useState(false);
   const [mediaDeleting,   setMediaDeleting]   = useState(null);
   const mediaFileRef = useRef(null);

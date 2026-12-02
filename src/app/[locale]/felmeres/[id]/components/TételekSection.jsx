@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import useMobile from '@/hooks/useMobile';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import AudioRecorder from '@/components/AudioRecorder';
 import ErrorBanner from '@/components/ErrorBanner';
 
@@ -174,6 +175,7 @@ export default function TételekSection({ surveyId, entry, canAdd, canEditAll = 
   const suggestions = items.filter(i => !i.is_confirmed);
 
   const [open, setOpen]         = useState(false);
+  useScrollLock(open);
   const [drawer, setDrawer]     = useState(null);
   const [generating, setGenerating]   = useState(false);
   const [genError, setGenError]       = useState('');
