@@ -34,6 +34,12 @@ async function gpt(messages, maxTokens = 1200, temperature = 0.2) {
   });
   if (!res.ok) throw new Error(`GPT call failed: ${res.status}`);
   const data = await res.json();
+  // Accumulate token usage for cost monitoring
+  if (data.usage) {
+    gpt._tokens = gpt._tokens ?? { in: 0, out: 0 };
+    gpt._tokens.in  += data.usage.prompt_tokens     ?? 0;
+    gpt._tokens.out += data.usage.completion_tokens ?? 0;
+  }
   return JSON.parse(data.choices[0].message.content);
 }
 
@@ -170,7 +176,7 @@ Return ONLY valid JSON:
   "template_name": "Template name in ${lang}",
   "sections": { "bontas": [], "terulet_elokezes": [], "aljzat_elokezes": [], "fo_munka": [], "takaritas": [], "befejezas": [] }
 }`,
-  }], 1200, 0.2);
+  }], 1600, 0.15);
 
   return ensureSections(result);
 }
@@ -325,6 +331,9 @@ Válaszolj KIZÁRÓLAG JSON-ban:
 // ── Route handler ─────────────────────────────────────────────────────────────
 
 export async function POST(request) {
+  // Reset per-request token counter
+  gpt._tokens = { in: 0, out: 0 };
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
@@ -395,7 +404,7 @@ Return ONLY JSON (no other text):
       entityId: null, userId: user.id, userName: user.email,
       action: 'AI_TEMPLATE_ANALYZE', targetType: 'template', targetId: null,
       targetName: description.slice(0, 100),
-      details: { work_type, phase: 'analyze', status: result.status, questions: result.questions?.length ?? 0 },
+      details: { work_type, phase: 'analyze', status: result.status, questions: result.questions?.length ?? 0, tokens_in: gpt._tokens.in, tokens_out: gpt._tokens.out, tokens_total: gpt._tokens.in + gpt._tokens.out },
     });
 
     return Response.json({ status: result.status ?? 'ready', questions: result.questions ?? [] });
@@ -418,7 +427,7 @@ Return ONLY JSON (no other text):
       entityId: null, userId: user.id, userName: user.email,
       action: 'AI_TEMPLATE_GENERATE', targetType: 'template', targetId: null,
       targetName: description.slice(0, 100),
-      details: { work_type, phase: 'generate', total_entries: totalEntries, sources: l2.sources.length },
+      details: { work_type, phase: 'generate', total_entries: totalEntries, sources: l2.sources.length, tokens_in: gpt._tokens.in, tokens_out: gpt._tokens.out, tokens_total: gpt._tokens.in + gpt._tokens.out },
     });
 
     return Response.json({
