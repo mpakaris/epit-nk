@@ -251,7 +251,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
       </div>{/* end sticky header */}
 
       {/* Scrollable content */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '0 16px calc(24px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="scroll-y-hidden" style={{ flex: 1, minHeight: 0, padding: '0 16px calc(24px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
       {/* No-dimensions warning — shown after apply, blocks further browsing until dismissed */}
       {noDimsWarning && (
