@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
+import { groupEntriesBySections, TEMPLATE_SECTIONS } from '@/lib/templateSections';
 import { formatMoney } from '@/lib/constants';
 import Sheet from '@/components/mobile/Sheet';
 import { TYPE_META } from './OfferItemsMobile';
@@ -24,6 +25,8 @@ const TRADE_COLOR = {
 };
 const tradeColor = (key) => TRADE_COLOR[key] || TRADE_COLOR['általános'];
 
+const SECTION_COLOR = Object.fromEntries(TEMPLATE_SECTIONS.map(s => [s.key, s.color]));
+
 function EntryLine({ entry, userCurrency }) {
   const m = TYPE_META[entry.entry_type] || TYPE_META.other;
   const amount = Math.round((entry.qty_rate ?? 1) * (entry.suggested_price_huf ?? 0));
@@ -42,10 +45,14 @@ function EntryLine({ entry, userCurrency }) {
   );
 }
 
-function TemplateCard({ template, initialEntryCount, onApply, applying, tM }) {
+function TemplateCard({ template, locale, initialEntryCount, onApply, applying, tM }) {
   const [confirming, setConfirming] = useState(false);
   const userCurrency = 'Ft';
   const entryCount = (template.template_entries || []).length;
+  const sections = useMemo(
+    () => groupEntriesBySections(template.template_entries || [], template, locale).filter(s => s.entries.length > 0),
+    [template, locale]
+  );
 
   const handleApply = () => {
     if (initialEntryCount === 0) {
@@ -65,14 +72,18 @@ function TemplateCard({ template, initialEntryCount, onApply, applying, tM }) {
           </span>
         </div>
         <div style={{ marginBottom: 10 }}>
-          {(template.template_entries || []).slice(0, 6).map(e => (
-            <EntryLine key={e.id} entry={e} userCurrency={userCurrency} />
-          ))}
-          {entryCount > 6 && (
-            <div style={{ padding: '6px 0', fontSize: 12, color: '#8A8F97', fontWeight: 600 }}>
-              +{entryCount - 6} tétel…
+          {sections.map(sec => (
+            <div key={sec.key}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 0 3px', borderTop: '1px solid #EDEBE5' }}>
+                <span style={{ width: 7, height: 7, borderRadius: 4, background: SECTION_COLOR[sec.key] || '#374151', flexShrink: 0 }} />
+                <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#5A5F68', flex: 1 }}>{sec.name}</span>
+                <span style={{ fontSize: 11, color: '#B0ADA6', fontWeight: 600 }}>{sec.entries.length}</span>
+              </div>
+              {sec.entries.map(e => (
+                <EntryLine key={e.id} entry={e} userCurrency={userCurrency} />
+              ))}
             </div>
-          )}
+          ))}
         </div>
       </div>
 
@@ -119,7 +130,7 @@ function TemplateCard({ template, initialEntryCount, onApply, applying, tM }) {
   );
 }
 
-function TradePod({ tradeKey, label, templates, isOpen, onToggle, initialEntryCount, onApply, applying, tM }) {
+function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initialEntryCount, onApply, applying, tM }) {
   const color = tradeColor(tradeKey);
   return (
     <div style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 4px 10px -6px rgba(14,17,22,0.12)', flexShrink: 0 }}>
@@ -142,6 +153,7 @@ function TradePod({ tradeKey, label, templates, isOpen, onToggle, initialEntryCo
               <TemplateCard
                 key={tmpl.id}
                 template={tmpl}
+                locale={locale}
                 initialEntryCount={initialEntryCount}
                 onApply={onApply}
                 applying={applying}
@@ -157,6 +169,7 @@ function TradePod({ tradeKey, label, templates, isOpen, onToggle, initialEntryCo
 
 export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, onClose, onApplied }) {
   const tM = useTranslations('mobilePods');
+  const locale = useLocale();
   const { isDemoMode, userCurrency, currentUser } = useApp();
   const router = useRouter();
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -293,6 +306,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
           templates={g.templates}
           isOpen={openTrade === g.key}
           onToggle={() => setOpenTrade(prev => prev === g.key ? null : g.key)}
+          locale={locale}
           initialEntryCount={initialEntryCount}
           onApply={handleApply}
           applying={applying}
@@ -330,6 +344,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
               templates={g.templates}
               isOpen={openTrade === g.key}
               onToggle={() => setOpenTrade(prev => prev === g.key ? null : g.key)}
+              locale={locale}
               initialEntryCount={initialEntryCount}
               onApply={handleApply}
               applying={applying}
