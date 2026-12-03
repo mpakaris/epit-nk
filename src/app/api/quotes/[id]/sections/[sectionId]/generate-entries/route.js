@@ -45,10 +45,13 @@ export async function POST(request, { params }) {
   if (!section) return Response.json({ error: 'Szekció nem található' }, { status: 404 });
 
   const { transcript } = await request.json();
-  if (!transcript?.trim()) return Response.json({ error: 'Nincs szöveg' }, { status: 400 });
+  if (!transcript?.trim()) return Response.json({ error: 'No transcript' }, { status: 400 });
 
   const apiKey = process.env.OPEN_AI_OCR_KEY;
-  if (!apiKey) return Response.json({ error: 'AI konfigurációs hiba' }, { status: 500 });
+  if (!apiKey) return Response.json({ error: 'AI not configured' }, { status: 500 });
+
+  const locale = request.cookies.get('NEXT_LOCALE')?.value || 'hu';
+  const LANG = { hu: 'Hungarian', de: 'German', en: 'English' }[locale] ?? 'Hungarian';
 
   // Load user's catalogue for price lookup
   const collectiveId = profile.active_collective_id;
@@ -81,7 +84,7 @@ export async function POST(request, { params }) {
         ).join('\n')
     : '';
 
-  const systemPrompt = `Te egy tapasztalt magyar építőipari szakember asszisztense vagy. Pontos, tömör JSON-t adsz vissza, semmi mást.`;
+  const systemPrompt = `You are an assistant for experienced construction tradespeople. Return precise, concise JSON only — nothing else. All text fields in the JSON must be written in ${LANG}.`;
 
   const userPrompt = `Szekció: "${section.name}"${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
 
@@ -94,7 +97,7 @@ Feladatod:
 2. Minden egyes munkafázishoz és anyaghoz hozz létre egy-egy árajánlat-tételt.
 3. Ha a méretek adottak, számítsd ki a mennyiségeket (pl. csempézés → padlóterület m², festés → falfelület m²).
 4. Ha az árkatalógusban szerepel az adott tétel, HASZNÁLD ANNAK árát. Ha nincs, hagyd a unit_price-t null-on.
-5. Magyar szaknyelven írj.
+5. Write all output text in ${LANG} using professional construction terminology.
 
 entry_type szabályok:
 - "material" = anyag, alapanyag → mennyiség × egységár

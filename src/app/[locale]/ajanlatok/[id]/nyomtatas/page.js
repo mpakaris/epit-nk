@@ -395,6 +395,8 @@ export default function OfferPrintPage() {
 
   const isMobile = useMobile();
   const [profile,           setProfile]          = useState(isDemoMode ? DEMO_PROFILE_PRINT : null);
+  const [freshEntries,      setFreshEntries]      = useState(null);
+  const [freshSections,     setFreshSections]     = useState(null);
   const [downloading,       setDownloading]       = useState(false);
   const [showMissingModal,  setShowMissingModal]  = useState(false);
   const [missingSheet,      setMissingSheet]      = useState(false);
@@ -447,6 +449,19 @@ export default function OfferPrintPage() {
   }, [isDemoMode]);
 
   useEffect(() => {
+    if (isDemoMode) return;
+    fetch(`/api/quotes/${id}/sections`)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data) return;
+        const sectioned = (data.sections || []).flatMap(s => s.entries || []);
+        const unsectioned = data.unsectionedEntries || [];
+        setFreshEntries([...sectioned, ...unsectioned]);
+        setFreshSections((data.sections || []).map(({ entries: _e, ...s }) => s));
+      });
+  }, [id, isDemoMode]);
+
+  useEffect(() => {
     if (!quotes.length) return;
     const q = quotes.find(q => q.id === id);
     if (!q) return;
@@ -480,11 +495,10 @@ export default function OfferPrintPage() {
   if (!quote) return <div style={{ padding: '2rem', fontFamily: FONT }}>{t('notFound')}</div>;
 
   const client   = clients.find(c => c.id === quote.client_id) || null;
-  const sections = quoteSections.filter(s => s.quote_id === id).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  const sections = (freshSections ?? quoteSections.filter(s => s.quote_id === id)).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   const ENTRY_TYPE_ORDER = { material: 0, labour: 1, transport: 2, equipment: 3, other: 4 };
-  const allEntries = quoteEntries
-    .filter(e => e.quote_id === id)
-    .sort((a, b) => (ENTRY_TYPE_ORDER[a.entry_type] ?? 4) - (ENTRY_TYPE_ORDER[b.entry_type] ?? 4));
+  const baseEntries = freshEntries ?? quoteEntries.filter(e => e.quote_id === id);
+  const allEntries = [...baseEntries].sort((a, b) => (ENTRY_TYPE_ORDER[a.entry_type] ?? 4) - (ENTRY_TYPE_ORDER[b.entry_type] ?? 4));
 
   const netTotal   = allEntries.reduce((s, e) => s + Number(e.amount_huf || 0), 0);
   const taxRate    = Number(quote.tax_percent ?? 27);
@@ -556,16 +570,28 @@ export default function OfferPrintPage() {
         />
       )}
 
-      {/* ── Scrollable content ── */}
-      <div style={{ padding: isMobile ? '108px 16px 100px' : '24px 24px 48px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-
-        {/* Mobile back link */}
-        {isMobile && (
-          <button type="button" className="no-print" onClick={() => router.back()} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 0, padding: 0, cursor: 'pointer', color: 'var(--m-ink-2, #5A5F68)', alignSelf: 'flex-start' }}>
+      {/* ── Mobile sticky sub-header: back + small download ── */}
+      {isMobile && (
+        <div className="no-print" style={{
+          position: 'fixed', top: 'calc(env(safe-area-inset-top) + 56px)', left: 0, right: 0, zIndex: 20,
+          height: 48, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px',
+          background: 'rgba(237,235,229,0.88)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+        }}>
+          <button type="button" onClick={() => router.back()} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 0, padding: 0, cursor: 'pointer', color: '#0E1116' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-            <span style={{ fontSize: 14, fontWeight: 600 }}>Preview</span>
+            <span style={{ fontSize: 14, fontWeight: 700 }}>{t('backToEdit')}</span>
           </button>
-        )}
+          <button type="button" onClick={handleDownload} disabled={downloading} aria-label={t('downloadPdf')} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: '#0f172a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: downloading ? 'wait' : 'pointer', flexShrink: 0 }}>
+            {downloading
+              ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className="animate-spin"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            }
+          </button>
+        </div>
+      )}
+
+      {/* ── Scrollable content ── */}
+      <div style={{ padding: isMobile ? 'calc(env(safe-area-inset-top) + 120px) 16px 110px' : '24px 24px 48px', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
         {/* Missing fields strips (mobile only — desktop uses toolbar chips) */}
         {isMobile && !isDemoMode && profileMissing.length > 0 && (
@@ -808,16 +834,18 @@ export default function OfferPrintPage() {
 
       </div>{/* end scroll area */}
 
-      {/* ── Fixed download bar (mobile only) ── */}
-      {isMobile && <div className="no-print" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 20, padding: `12px 16px calc(16px + env(safe-area-inset-bottom))`, background: 'var(--m-canvas, #EDEBE5)' }}>
-        <button type="button" onClick={handleDownload} disabled={downloading} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#0f172a', color: '#fff', fontSize: 17, fontWeight: 700, cursor: downloading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 6px 20px rgba(15,23,42,0.35)' }}>
-          {downloading
-            ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className="animate-spin"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-            : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-          }
-          {downloading ? t('generating') : t('downloadPdf')}
-        </button>
-      </div>}
+      {/* ── Floating download bar (mobile only) ── */}
+      {isMobile && (
+        <div className="no-print" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 20, padding: `32px 16px calc(20px + env(safe-area-inset-bottom))`, background: 'linear-gradient(to top, #EDEBE5 55%, rgba(237,235,229,0))', pointerEvents: 'none' }}>
+          <button type="button" onClick={handleDownload} disabled={downloading} style={{ pointerEvents: 'auto', width: '100%', height: 60, border: 0, borderRadius: 30, background: '#0f172a', color: '#fff', fontSize: 17, fontWeight: 700, cursor: downloading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 8px 28px rgba(15,23,42,0.45)' }}>
+            {downloading
+              ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className="animate-spin"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            }
+            {downloading ? t('generating') : t('downloadPdf')}
+          </button>
+        </div>
+      )}
 
       {/* ── Missing fields warning sheet ── */}
       {missingWarnSheet && (
