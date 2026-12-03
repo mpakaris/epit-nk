@@ -3,6 +3,28 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
+function calcQty(entry, sec) {
+  const w = parseFloat(sec.width_m)  || 0;
+  const l = parseFloat(sec.length_m) || 0;
+  const h = parseFloat(sec.height_m) || 0;
+  const wins  = (sec.window_count || 0) * 1.5;
+  const doors = (sec.door_count   || 0) * 2.0;
+  const hasDims = w > 0 && l > 0;
+
+  switch (entry.qty_formula) {
+    case 'area':
+      return hasDims ? Math.round(w * l * 100) / 100 : (entry.qty_rate ?? 1);
+    case 'perimeter':
+      return hasDims ? Math.round(2 * (w + l) * 100) / 100 : (entry.qty_rate ?? 1);
+    case 'wall_area':
+      return (hasDims && h > 0)
+        ? Math.max(0, Math.round((2 * (w + l) * h - wins - doors) * 100) / 100)
+        : (entry.qty_rate ?? 1);
+    default: // 'fixed' or null
+      return entry.qty_rate ?? 1;
+  }
+}
+
 export async function POST(request, { params }) {
   const { id: quoteId, sectionId } = await params;
 
@@ -39,11 +61,18 @@ export async function POST(request, { params }) {
   if (!template_id) return Response.json({ error: 'template_id kötelező' }, { status: 400 });
   if (mode !== 'replace' && mode !== 'append') return Response.json({ error: 'mode: replace|append' }, { status: 400 });
 
-  // Fetch the template with entries
+  // Fetch template entries (include qty_formula for dimension cross-reference)
   const { data: template } = await admin.from('templates')
-    .select('id, name, template_entries(id, sort_order, name, entry_type, unit, qty_rate, suggested_price_huf, pricing_product_id, pricing_product_name)')
+    .select('id, name, template_entries(id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, pricing_product_id, pricing_product_name)')
     .eq('id', template_id).single();
   if (!template) return Response.json({ error: 'Sablon nem található' }, { status: 404 });
+
+  // Fetch section dimensions for quantity cross-reference
+  const { data: section } = await admin.from('quote_sections')
+    .select('width_m, length_m, height_m, window_count, door_count')
+    .eq('id', sectionId).single();
+
+  const hasDimensions = !!(section && parseFloat(section.width_m) > 0 && parseFloat(section.length_m) > 0);
 
   if (mode === 'replace') {
     await admin.from('quote_entries').delete().eq('section_id', sectionId).eq('quote_id', quoteId);
@@ -51,19 +80,22 @@ export async function POST(request, { params }) {
 
   const rows = (template.template_entries || [])
     .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-    .map(e => ({
-      quote_id:              quoteId,
-      section_id:            sectionId,
-      user_id:               user.id,
-      entry_type:            e.entry_type || 'other',
-      work_description:      e.name,
-      quantity:              e.qty_rate ?? 1,
-      unit:                  e.unit || null,
-      unit_price:            e.suggested_price_huf || null,
-      amount_huf:            Math.round((e.qty_rate ?? 1) * (e.suggested_price_huf ?? 0)),
-      pricing_product_id:    e.pricing_product_id   || null,
-      pricing_product_name:  e.pricing_product_name || null,
-    }));
+    .map(e => {
+      const qty = calcQty(e, section || {});
+      return {
+        quote_id:              quoteId,
+        section_id:            sectionId,
+        user_id:               user.id,
+        entry_type:            e.entry_type || 'other',
+        work_description:      e.name,
+        quantity:              qty,
+        unit:                  e.unit || null,
+        unit_price:            e.suggested_price_huf || null,
+        amount_huf:            Math.round(qty * (e.suggested_price_huf ?? 0)),
+        pricing_product_id:    e.pricing_product_id   || null,
+        pricing_product_name:  e.pricing_product_name || null,
+      };
+    });
 
   if (rows.length > 0) {
     const { error: insertErr } = await admin.from('quote_entries').insert(rows);
@@ -74,8 +106,8 @@ export async function POST(request, { params }) {
     entityId: quote.collective_id || user.id, userId: user.id,
     userName: profile?.display_name || user.email,
     action: 'template.applied', targetType: 'quote', targetId: quoteId,
-    details: { template_id, template_name: template.name, section_id: sectionId, mode, entries_inserted: rows.length },
+    details: { template_id, template_name: template.name, section_id: sectionId, mode, entries_inserted: rows.length, has_dimensions: hasDimensions },
   });
 
-  return Response.json({ ok: true, inserted: rows.length });
+  return Response.json({ ok: true, inserted: rows.length, hasDimensions });
 }

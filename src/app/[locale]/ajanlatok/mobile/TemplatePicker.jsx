@@ -165,8 +165,9 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   const [tab,       setTab]       = useState('platform');
   const [data,      setData]      = useState({ platform: [], user: [] });
   const [loading,   setLoading]   = useState(true);
-  const [applying,  setApplying]  = useState(false);
-  const [alertMsg,  setAlertMsg]  = useState(null);
+  const [applying,     setApplying]     = useState(false);
+  const [alertMsg,     setAlertMsg]     = useState(null);
+  const [noDimsWarning,setNoDimsWarning]= useState(false);
 
   useEffect(() => {
     fetch('/api/sablonok')
@@ -203,8 +204,13 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
         setAlertMsg(error || 'Hiba történt. Kérjük, próbáld újra.');
         return;
       }
+      const { hasDimensions } = await res.json();
       await onApplied();
-      onClose();
+      if (hasDimensions === false) {
+        setNoDimsWarning(true); // show warning, user dismisses to close
+      } else {
+        onClose();
+      }
     } catch {
       setAlertMsg('Hiba történt. Kérjük, próbáld újra.');
     } finally {
@@ -243,19 +249,39 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
         </div>
       </div>
 
-      {alertMsg && (
+      {/* No-dimensions warning — shown after apply, blocks further browsing until dismissed */}
+      {noDimsWarning && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 4px', alignItems: 'center', textAlign: 'center' }}>
+          <div style={{ width: 56, height: 56, borderRadius: 28, background: '#FFF1E0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          </div>
+          <div>
+            <div style={{ fontSize: 17, fontWeight: 700, color: '#0E1116', marginBottom: 6 }}>{tM('templateNoDimsTitle')}</div>
+            <div style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>{tM('templateNoDimsBody')}</div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{ height: 52, padding: '0 32px', border: 0, borderRadius: 26, background: '#0E1116', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
+          >
+            {tM('templateNoDimsOk')}
+          </button>
+        </div>
+      )}
+
+      {alertMsg && !noDimsWarning && (
         <div style={{ padding: '10px 14px', borderRadius: 14, background: '#FDECEC', color: '#B71C1C', fontSize: 14, fontWeight: 600 }}>
           {alertMsg}
         </div>
       )}
 
       {/* Loading skeletons */}
-      {loading && [0,1,2].map(i => (
+      {!noDimsWarning && loading && [0,1,2].map(i => (
         <div key={i} style={{ height: 56, borderRadius: 20, background: 'rgba(255,255,255,0.08)', animation: 'pulse 1.4s infinite' }} />
       ))}
 
       {/* Platform / User tab content */}
-      {!loading && tab === 'platform' && grouped.map(g => (
+      {!noDimsWarning && !loading && tab === 'platform' && grouped.map(g => (
         <TradePod
           key={g.key}
           tradeKey={g.key}
@@ -268,7 +294,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
         />
       ))}
 
-      {!loading && tab === 'user' && (
+      {!noDimsWarning && !loading && tab === 'user' && (
         grouped.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '32px 16px', textAlign: 'center' }}>
             <div style={{ width: 64, height: 64, borderRadius: 32, background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
