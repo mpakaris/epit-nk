@@ -3239,6 +3239,7 @@
     "templateApplying": "Alkalmazás...",
     "templateExistingItems": "{count} meglévő tétel van a szakaszban",
     "templateCancel": "Mégse",
+    "dictateGenerated": "{count} tétel elkészült",
     "templateNoDimsTitle": "Tételek átvéve!",
     "templateNoDimsBody": "A sablon tételeit áttettük a szakaszba. Mivel a szakaszhoz még nem adtál meg méreteket, az alapértelmezett mennyiségeket használtuk — nézd át a tételeket, és igazítsd a mennyiségeket és árakat a valós méretekhez.",
     "templateNoDimsOk": "Megnézem",
