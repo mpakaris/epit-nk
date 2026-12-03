@@ -175,8 +175,8 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
         </>
       }
     >
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* Header — sticky so it stays visible while content scrolls */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet, #F5F5F5)', paddingBottom: 8, marginBottom: -4, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
           {isEdit ? t('entryModalEdit') : t('entryModalAdd')}
         </span>
