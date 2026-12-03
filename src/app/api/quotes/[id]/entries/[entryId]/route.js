@@ -48,7 +48,7 @@ export async function PATCH(request, { params }) {
   if (statusBlocked) return statusBlocked;
 
   const fields = await request.json();
-  const allowed = ['work_description', 'quantity', 'unit', 'unit_price', 'amount_huf', 'notes', 'entry_type', 'section_id'];
+  const allowed = ['work_description', 'quantity', 'unit', 'unit_price', 'amount_huf', 'notes', 'entry_type', 'section_id', 'pricing_product_id', 'pricing_product_name'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
 

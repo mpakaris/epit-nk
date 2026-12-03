@@ -41,6 +41,11 @@ export function EntryRow({ entry, onEdit, userCurrency }) {
             {entry.quantity} {entry.unit} × {formatMoney(entry.unit_price, userCurrency)}
           </div>
         )}
+        {entry.pricing_product_name && (
+          <div style={{ fontSize: 11, color: '#3B5BDB', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            🔗 {entry.pricing_product_name}
+          </div>
+        )}
         {entry.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 1 }}>{entry.notes}</div>}
       </div>
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.01em', fontSize: 16, color: '#0E1116', flexShrink: 0 }}>
@@ -53,36 +58,59 @@ export function EntryRow({ entry, onEdit, userCurrency }) {
 // ─── Item sheet ─────────────────────────────────────────────────────────────────
 export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, userCurrency }) {
   const isEdit = !!initial?.id;
-  const [type,       setType]       = useState(() => initial?.entry_type || 'material');
-  const [desc,       setDesc]       = useState(() => initial?.work_description || '');
-  const [qty,       setQty]       = useState(() => initial?.quantity  != null ? initial.quantity  : 1);
-  const [unit,      setUnit]      = useState(() => initial?.unit || DEFAULT_UNIT);
-  const [unitPrice, setUnitPrice] = useState(() => initial?.unit_price != null ? String(initial.unit_price) : '');
-  const [notes,     setNotes]     = useState(() => initial?.notes || '');
-  const [saving,    setSaving]    = useState(false);
-  const [deleting,  setDeleting]  = useState(false);
+  const [type,              setType]              = useState(() => initial?.entry_type || 'material');
+  const [desc,              setDesc]              = useState(() => initial?.work_description || '');
+  const [qty,               setQty]               = useState(() => initial?.quantity  != null ? initial.quantity  : 1);
+  const [unit,              setUnit]              = useState(() => initial?.unit || DEFAULT_UNIT);
+  const [unitPrice,         setUnitPrice]         = useState(() => initial?.unit_price != null ? String(initial.unit_price) : '');
+  const [notes,             setNotes]             = useState(() => initial?.notes || '');
+  const [saving,            setSaving]            = useState(false);
+  const [deleting,          setDeleting]          = useState(false);
+  const [linkedProductId,   setLinkedProductId]   = useState(() => initial?.pricing_product_id   || null);
+  const [linkedProductName, setLinkedProductName] = useState(() => initial?.pricing_product_name || null);
+  const [showProductPicker, setShowProductPicker] = useState(false);
+  const [productQuery,      setProductQuery]      = useState('');
+  const [productResults,    setProductResults]    = useState([]);
+  const [productSearching,  setProductSearching]  = useState(false);
+  const [filterSources,     setFilterSources]     = useState([]);
+  const [availableSources,  setAvailableSources]  = useState([]);
 
   const amount = Math.round((qty || 0) * (parseFloat(unitPrice) || 0));
 
-  const handleTypeChange = (tp) => { setType(tp); };
+  const openPicker = () => {
+    const q = desc.trim();
+    setProductQuery(q);
+    setProductResults([]);
+    setFilterSources([]);
+    setShowProductPicker(true);
+    if (q.length >= 2) {
+      setProductSearching(true);
+      fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+        .then(r => r.json()).then(d => {
+          const prods = d.products || [];
+          setProductResults(prods);
+          const srcs = [...new Map(prods.filter(p => p.pricing_sources?.slug).map(p => [p.pricing_sources.slug, p.pricing_sources.name])).entries()].map(([slug, name]) => ({ slug, name }));
+          if (srcs.length >= 2) setAvailableSources(srcs);
+        }).catch(() => {}).finally(() => setProductSearching(false));
+    }
+  };
 
   const buildFields = () => ({
-    entry_type:       type,
-    work_description: desc.trim(),
-    quantity:         qty || null,
-    unit:             unit || null,
-    unit_price:       parseFloat(unitPrice) || null,
-    amount_huf:       amount,
-    notes:            notes.trim() || null,
+    entry_type:            type,
+    work_description:      desc.trim(),
+    quantity:              qty || null,
+    unit:                  unit || null,
+    unit_price:            parseFloat(unitPrice) || null,
+    amount_huf:            amount,
+    notes:                 notes.trim() || null,
+    pricing_product_id:    linkedProductId   || null,
+    pricing_product_name:  linkedProductName || null,
   });
 
   const handleSave = async () => {
     if (!desc.trim() || amount <= 0) return;
     setSaving(true);
-    try {
-      await onSave(buildFields());
-      onClose();
-    } catch {}
+    try { await onSave(buildFields()); onClose(); } catch {}
     setSaving(false);
   };
 
@@ -91,10 +119,8 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
     setSaving(true);
     try {
       await onSave(buildFields());
-      setDesc('');
-      setQty(1);
-      setUnitPrice('');
-      setNotes('');
+      setDesc(''); setQty(1); setUnitPrice(''); setNotes('');
+      setLinkedProductId(null); setLinkedProductName(null);
     } catch {}
     setSaving(false);
   };
@@ -144,6 +170,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
         </>
       }
     >
+      {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
           {isEdit ? t('entryModalEdit') : t('entryModalAdd')}
@@ -153,14 +180,14 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
         </button>
       </div>
 
-      {/* Type grid 3+2 */}
+      {/* Type chips — white inactive, dark active, no border */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
         {TYPE_ORDER.map(tp => {
-          const m = TYPE_META[tp] || TYPE_META.other;
+          const m  = TYPE_META[tp] || TYPE_META.other;
           const on = type === tp;
           return (
-            <button key={tp} type="button" onClick={() => handleTypeChange(tp)}
-              style={{ height: 44, border: `1.5px solid ${on ? m.dark : m.border}`, borderRadius: 22, background: on ? m.dark : m.bg, color: on ? '#fff' : m.fg, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+            <button key={tp} type="button" onClick={() => setType(tp)}
+              style={{ height: 44, border: 0, borderRadius: 22, background: on ? m.dark : '#fff', color: on ? '#fff' : '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', boxShadow: on ? 'none' : '0 1px 3px rgba(0,0,0,0.08)' }}>
               {TYPE_LABELS[tp]}
             </button>
           );
@@ -203,16 +230,14 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
         </div>
       </div>
 
-      {/* Unit price + Total — 2-col */}
+      {/* Unit price + Total */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('entryUnitPrice')}</span>
           <div style={{ position: 'relative' }}>
             <input type="number" inputMode="numeric" min="0" value={unitPrice} onChange={e => setUnitPrice(e.target.value)} placeholder="0"
               style={{ ...FLD, paddingRight: 42 }} />
-            <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: '#8A8F97', pointerEvents: 'none' }}>
-              {userCurrency}
-            </span>
+            <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: '#8A8F97', pointerEvents: 'none' }}>{userCurrency}</span>
           </div>
         </label>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -221,12 +246,40 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: amount > 0 ? 18 : 15, fontWeight: 700, letterSpacing: '-0.02em', color: amount > 0 ? OFFER_BG : '#B0ADA6', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {amount > 0 ? amount.toLocaleString('hu-HU') : '0'}
             </span>
-            <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: amount > 0 ? OFFER_INK : '#B0ADA6', pointerEvents: 'none' }}>
-              {userCurrency}
-            </span>
+            <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: amount > 0 ? OFFER_INK : '#B0ADA6', pointerEvents: 'none' }}>{userCurrency}</span>
           </div>
         </div>
       </div>
+
+      {/* Product search — material only */}
+      {type === 'material' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {linkedProductId ? (
+            <div style={{ background: '#EEF2FF', borderRadius: 14, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#3B5BDB', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>{t('entryProductLinked')}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#1E3A5F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{linkedProductName}</div>
+              </div>
+              <button type="button" onClick={openPicker}
+                style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3B5BDB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                </svg>
+              </button>
+              <button type="button" onClick={() => { setLinkedProductId(null); setLinkedProductName(null); }}
+                style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B71C1C" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={openPicker}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, border: '1.5px solid #D5D2C8', borderRadius: 22, background: '#fff', color: '#5A5F68', fontSize: 14, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              {t('entrySearchProduct')}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Notes */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -234,6 +287,109 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
         <input style={{ ...FLD, height: 48, fontSize: 15 }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={tS('itemsNotesPlaceholder')} />
       </label>
 
+      {/* Product picker sheet */}
+      {showProductPicker && (
+        <Sheet
+          title={t('entryProductPickerTitle')}
+          onClose={() => setShowProductPicker(false)}
+          height="92%"
+          maxHeight="94svh"
+          gap={12}
+        >
+          <style>{`@keyframes shimmer{0%{opacity:.45}60%{opacity:1}100%{opacity:.45}}`}</style>
+          <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet,#F5F5F5)', paddingBottom: 4, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <input
+              autoFocus
+              value={productQuery}
+              onChange={async e => {
+                const q = e.target.value;
+                setProductQuery(q);
+                if (q.trim().length < 2) { setProductResults([]); setAvailableSources([]); setFilterSources([]); return; }
+                setProductSearching(true);
+                try {
+                  const res = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
+                  const data = await res.json();
+                  const prods = data.products || [];
+                  setProductResults(prods);
+                  const srcs = [...new Map(prods.filter(p => p.pricing_sources?.slug).map(p => [p.pricing_sources.slug, p.pricing_sources.name])).entries()].map(([slug, name]) => ({ slug, name }));
+                  if (srcs.length >= 2) setAvailableSources(srcs);
+                } catch {}
+                setProductSearching(false);
+              }}
+              placeholder={t('entryProductPickerPlaceholder')}
+              style={{ ...FLD, fontSize: 15 }}
+            />
+            {availableSources.length >= 2 && (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button type="button" onClick={() => setFilterSources([])}
+                  style={{ height: 30, padding: '0 12px', border: 0, borderRadius: 15, fontSize: 12, fontWeight: 700, cursor: 'pointer', background: filterSources.length === 0 ? '#0E1116' : '#F1F1F3', color: filterSources.length === 0 ? '#fff' : '#5A5F68' }}>
+                  Mind
+                </button>
+                {availableSources.map(s => (
+                  <button key={s.slug} type="button" onClick={() => setFilterSources(prev => prev.includes(s.slug) ? prev.filter(x => x !== s.slug) : [...prev, s.slug])}
+                    style={{ height: 30, padding: '0 12px', border: 0, borderRadius: 15, fontSize: 12, fontWeight: 700, cursor: 'pointer', background: filterSources.includes(s.slug) ? '#0E1116' : '#F1F1F3', color: filterSources.includes(s.slug) ? '#fff' : '#5A5F68' }}>
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {productResults.length === 0 && [0,1,2,3,4,5].map(i => (
+            <div key={i} style={{ display: 'flex', borderRadius: 16, overflow: 'hidden', background: '#fff', boxShadow: '0 2px 8px -3px rgba(0,0,0,0.1)', flexShrink: 0, animation: `shimmer 1.6s ease-in-out ${i*0.12}s infinite` }}>
+              <div style={{ width: 68, minHeight: 68, background: '#EDEBE5', flexShrink: 0 }} />
+              <div style={{ flex: 1, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 7, justifyContent: 'center' }}>
+                <div style={{ height: 11, borderRadius: 6, background: '#EDEBE5', width: `${55+(i*7)%30}%` }} />
+                <div style={{ height: 9,  borderRadius: 5, background: '#F1F1F3', width: `${35+(i*11)%25}%` }} />
+              </div>
+              <div style={{ width: 60, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 5, justifyContent: 'center', alignItems: 'flex-end' }}>
+                <div style={{ height: 11, borderRadius: 6, background: '#EDEBE5', width: 44 }} />
+                <div style={{ height: 9,  borderRadius: 5, background: '#F1F1F3', width: 28 }} />
+              </div>
+            </div>
+          ))}
+
+          {!productSearching && productQuery.length >= 2 && productResults.length === 0 && (
+            <div style={{ fontSize: 13, color: '#8A8F97', flexShrink: 0, textAlign: 'center', padding: '8px 0' }}>{t('entryProductPickerEmpty')}</div>
+          )}
+
+          {!productSearching && (filterSources.length > 0 ? productResults.filter(p => filterSources.includes(p.pricing_sources?.slug)) : productResults).map(p => (
+            <div key={p.id} style={{ display: 'flex', borderRadius: 16, overflow: 'hidden', background: '#fff', boxShadow: '0 2px 8px -3px rgba(0,0,0,0.18)', flexShrink: 0 }}>
+              {p.image_url ? (
+                <a href={p.product_url || '#'} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+                  style={{ width: 68, flexShrink: 0, display: 'flex', alignItems: 'stretch', textDecoration: 'none' }}>
+                  <img src={p.image_url} alt={p.name} style={{ width: 68, height: '100%', minHeight: 68, objectFit: 'cover', display: 'block' }} />
+                </a>
+              ) : (
+                <div style={{ width: 68, minHeight: 68, flexShrink: 0, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8l-2 4h12z"/></svg>
+                </div>
+              )}
+              <button type="button"
+                onClick={() => {
+                  setLinkedProductId(p.id);
+                  setLinkedProductName(`${p.name}${p.brand ? ` (${p.brand})` : ''}`);
+                  if (p.price_brutto) setUnitPrice(String(p.price_brutto));
+                  if (!desc.trim()) setDesc(p.name);
+                  setShowProductPicker(false);
+                }}
+                style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', background: 'transparent', border: 0, cursor: 'pointer', textAlign: 'left' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.3 }}>{p.name}</div>
+                  {p.brand && <div style={{ fontSize: 11, color: '#8A8F97', marginTop: 2 }}>{p.brand}</div>}
+                  {p.pricing_sources?.name && <div style={{ fontSize: 10, color: '#B0ADA6', marginTop: 2 }}>{p.pricing_sources.name}</div>}
+                </div>
+                {p.price_brutto != null && (
+                  <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: '#0E1116', whiteSpace: 'nowrap' }}>{Number(p.price_brutto).toLocaleString('hu-HU')} Ft</div>
+                    <div style={{ fontSize: 10, color: '#8A8F97', whiteSpace: 'nowrap' }}>/{p.price_unit || 'db'}</div>
+                  </div>
+                )}
+              </button>
+            </div>
+          ))}
+        </Sheet>
+      )}
     </Sheet>
   );
 }

@@ -49,8 +49,10 @@ export async function POST(request, { params }) {
     unit_price:       body.unit_price       != null ? Number(body.unit_price) : null,
     amount_huf:       Number(body.amount_huf),
     notes:            body.notes            || '',
-    section_id:       body.section_id       || null,
-    created_by_name:  body.created_by_name  || null,
+    section_id:            body.section_id            || null,
+    created_by_name:       body.created_by_name       || null,
+    pricing_product_id:    body.pricing_product_id    || null,
+    pricing_product_name:  body.pricing_product_name  || null,
   }]).select().single();
 
   if (error) return Response.json({ error: error.message }, { status: 500 });
