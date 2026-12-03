@@ -24,6 +24,7 @@ import { processMediaFile } from '@/lib/mediaGate';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
+import { EntryRow, OfferItemSheet, TYPE_META } from './OfferItemsMobile';
 
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
@@ -73,6 +74,7 @@ function EntryTile({ entry, userCurrency }) {
 function OfferDetailMobileInner({ quoteId }) {
   const t  = useTranslations('quotes');
   const tM = useTranslations('mobilePods');
+  const tS = useTranslations('surveyDetail');
   const tc = useTranslations('common');
   const router = useRouter();
   const isOnline = useOnline();
@@ -123,6 +125,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const toggleInfoPod = (key) => setOpenInfoPods(prev => ({ summary: false, client: false, details: false, [key]: !prev[key] }));
   const [openPods,         setOpenPods]         = useState({ general: false, sections: true, terms: false });
   const togglePod = (key) => setOpenPods(prev => ({ general: false, sections: false, terms: false, [key]: !prev[key] }));
+  const [itemSheet,         setItemSheet]         = useState(null); // null | { sectionId, entry: object|null }
   const [sectionEditTarget, setSectionEditTarget] = useState(null); // null | 'new' | section obj
   const [metaForm, setMetaForm] = useState({});
   const [dupTitle, setDupTitle] = useState('');
@@ -252,6 +255,33 @@ function OfferDetailMobileInner({ quoteId }) {
     const wins = (sec.window_count || 0) * 1.4, doors = (sec.door_count || 0) * 1.9;
     return s + 2 * (w + l) * h - wins - doors;
   }, 0), [sections]);
+
+  const handleEntrySave = useCallback(async (sectionId, entryId, fields) => {
+    if (guardReadOnly()) return;
+    const url   = entryId ? `/api/quotes/${quoteId}/entries/${entryId}` : `/api/quotes/${quoteId}/entries`;
+    const method = entryId ? 'PATCH' : 'POST';
+    const body   = entryId ? fields : { ...fields, section_id: sectionId };
+    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) {
+      const { absorbed, error } = await handleResponse(res);
+      if (absorbed) return;
+      setAlertModal({ open: true, message: error || t('errorUnknown') });
+      throw new Error(error);
+    }
+    await refreshSections();
+  }, [quoteId, guardReadOnly, handleResponse, refreshSections, t]);
+
+  const handleEntryDelete = useCallback(async (entryId) => {
+    if (guardReadOnly()) return;
+    const res = await fetch(`/api/quotes/${quoteId}/entries/${entryId}`, { method: 'DELETE' });
+    if (!res.ok) {
+      const { absorbed, error } = await handleResponse(res);
+      if (absorbed) return;
+      setAlertModal({ open: true, message: error || t('errorUnknown') });
+      throw new Error(error);
+    }
+    await refreshSections();
+  }, [quoteId, guardReadOnly, handleResponse, refreshSections, t]);
 
   const handleSaveMeta = async () => {
     if (guardReadOnly()) return;
@@ -761,7 +791,8 @@ function OfferDetailMobileInner({ quoteId }) {
                       isOpen={!!openSections[sec.id]}
                       onToggle={() => setOpenSections(prev => ({ ...prev, [sec.id]: !prev[sec.id] }))}
                       onMore={() => setSectionMenuId(sec.id)}
-                      onItems={() => router.push(p(`/ajanlatok/${quoteId}/tetelek/${sec.id}`))}
+                      onAddEntry={() => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry: null }); }}
+                      onEditEntry={(entry) => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
                       onDims={() => setSectionEditTarget(sec)}
                       canEdit={canEdit}
                       isLocked={isLocked}
@@ -855,6 +886,20 @@ function OfferDetailMobileInner({ quoteId }) {
 
         </div>
       </div>
+
+      {/* Entry add / edit sheet */}
+      {itemSheet && (
+        <OfferItemSheet
+          initial={itemSheet.entry}
+          onSave={async (fields) => handleEntrySave(itemSheet.sectionId, itemSheet.entry?.id || null, fields)}
+          onDelete={itemSheet.entry?.id ? async () => handleEntryDelete(itemSheet.entry.id) : undefined}
+          onClose={() => setItemSheet(null)}
+          t={t}
+          tS={tS}
+          tc={tc}
+          userCurrency={userCurrency}
+        />
+      )}
 
       {/* Sticky action bar — 3 buttons: Actions · Send · Preview */}
       <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: 'linear-gradient(to top, #121110 65%, rgba(0,0,0,0))', display: 'flex', gap: 10 }}>
@@ -1743,7 +1788,7 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
 }
 
 // ─── OfferRoomCard ────────────────────────────────────────────────────────────
-function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onItems, onDims, canEdit, isLocked, userCurrency, tM,
+function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEditEntry, onDims, canEdit, isLocked, userCurrency, tM,
   sectionMedia = [], sectionDrawings = [], onMediaOpen, onSketchOpen, onAddSketch, onUploadMedia, onBeforeUpload }) {
   const tSD = useTranslations('surveyDetail');
   const photoInputRef = useRef(null);
@@ -1873,14 +1918,34 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onItems, onDims, 
 
           </div>
 
-          {/* Action buttons */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <button type="button" onClick={onItems} style={{ minHeight: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-              {tM('roomItemsBtn', { count: entryCount })}
-            </button>
-            <button type="button" onClick={onDims} style={{ minHeight: 52, border: 0, borderRadius: 26, background: '#F1F1F3', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-              {tM('roomDimsBtn')}
-            </button>
+          {/* Entries inline list */}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
+                {tM('roomItemsBadge', { count: entryCount })}
+              </span>
+              <button type="button" onClick={onDims} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#F1F1F3', color: '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                {tM('roomDimsBtn')}
+              </button>
+            </div>
+            {entryCount === 0 ? (
+              <div style={{ padding: '10px 0 6px', fontSize: 13, color: '#B0ADA6', fontWeight: 600 }}>
+                {/* empty — add button below is enough */}
+              </div>
+            ) : (
+              <div style={{ borderRadius: 14, background: '#F7F5EF', overflow: 'hidden', padding: '0 10px' }}>
+                {(sec.entries || []).map(entry => (
+                  <EntryRow key={entry.id} entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
+                ))}
+              </div>
+            )}
+            {canEdit && !isLocked && (
+              <button type="button" onClick={onAddEntry}
+                style={{ width: '100%', height: 44, marginTop: 6, border: '1.5px dashed #C9C5BA', borderRadius: 14, background: 'transparent', color: '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                {tM('roomAddItem')}
+              </button>
+            )}
           </div>
           {hasArea && (
             <div style={{ padding: '10px 12px', borderRadius: 18, background: '#F7F6F2', display: 'flex', flexDirection: 'column', gap: 2 }}>
