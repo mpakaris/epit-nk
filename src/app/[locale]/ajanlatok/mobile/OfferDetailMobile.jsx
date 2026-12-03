@@ -915,23 +915,19 @@ function OfferDetailMobileInner({ quoteId }) {
         />
       )}
 
-      {/* Sticky action bar — 3 buttons: Actions · Send · Preview */}
+      {/* Sticky action bar — Preview (flex:1) · Send (flex:2) */}
       <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: 'linear-gradient(to top, #121110 65%, rgba(0,0,0,0))', display: 'flex', gap: 10 }}>
-        {/* Actions */}
-        <button aria-label={t('actions')} onClick={() => setMode('menu')} style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+        {/* Preview — left, narrower */}
+        <button aria-label={t('actionPreview')} onClick={() => router.push(p(`/ajanlatok/${quoteId}/nyomtatas`))}
+          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#fff', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zM14 2v6h6M4 13h16M8 17h8"/></svg>
+          {t('actionPreview')}
         </button>
-        {/* Send */}
+        {/* Send — right, wider */}
         <button aria-label={quote?.status === 'sent' ? t('actionResend') : t('actionSend')} onClick={() => { if (guardReadOnly()) return; openSendSheet(); }} disabled={!(isOwner || isKollektivOwner) || isLocked}
-          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: (isOwner || isKollektivOwner) && !isLocked ? 'var(--m-offer, #6D3FD1)' : 'rgba(255,255,255,0.15)', color: '#fff', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: (isOwner || isKollektivOwner) && !isLocked ? 'pointer' : 'default', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}>
+          style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: (isOwner || isKollektivOwner) && !isLocked ? 'var(--m-offer, #6D3FD1)' : 'rgba(255,255,255,0.15)', color: '#fff', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: (isOwner || isKollektivOwner) && !isLocked ? 'pointer' : 'default', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
           {quote?.status === 'sent' ? t('actionResend') : t('actionSend')}
-        </button>
-        {/* Preview */}
-        <button aria-label={t('actionPreview')} onClick={() => router.push(p(`/ajanlatok/${quoteId}/nyomtatas`))}
-          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#fff', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)' }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zM14 2v6h6M4 13h16M8 17h8"/></svg>
-          {t('actionPreview')}
         </button>
       </div>
 
