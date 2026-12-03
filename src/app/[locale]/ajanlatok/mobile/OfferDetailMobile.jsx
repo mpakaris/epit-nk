@@ -842,6 +842,7 @@ function OfferDetailMobileInner({ quoteId }) {
                       onAddEntry={() => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry: null }); }}
                       onEditEntry={(entry) => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
                       onUseTemplate={() => { if (guardReadOnly()) return; setTemplatePicker({ sectionId: sec.id, entryCount: (sec.entries || []).length }); }}
+                      onDictate={() => { if (guardReadOnly()) return; setDictateSection({ sectionId: sec.id, sectionName: sec.name, hasEntries: (sec.entries || []).length > 0 }); setDictateAudioTrig(n => n + 1); }}
                       onDims={() => setSectionEditTarget(sec)}
                       canEdit={canEdit}
                       isLocked={isLocked}
@@ -1928,7 +1929,7 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
 }
 
 // ─── OfferRoomCard ────────────────────────────────────────────────────────────
-function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEditEntry, onUseTemplate, onDims, canEdit, isLocked, userCurrency, tM,
+function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEditEntry, onUseTemplate, onDictate, onDims, canEdit, isLocked, userCurrency, tM,
   sectionMedia = [], sectionDrawings = [], onMediaOpen, onSketchOpen, onAddSketch, onUploadMedia, onBeforeUpload }) {
   const tSD = useTranslations('surveyDetail');
   const photoInputRef = useRef(null);
@@ -2066,10 +2067,16 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
                 {tM('roomItemsBadge', { count: entryCount })}
               </span>
               {canEdit && !isLocked && (
-                <button type="button" onClick={onUseTemplate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
-                  {tM('roomUseTemplate')}
-                </button>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button type="button" onClick={onDictate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zM4.5 11.5A7.5 7.5 0 0012 19a7.5 7.5 0 007.5-7.5M12 19v4M8 23h8"/></svg>
+                    {tM('roomDictate')}
+                  </button>
+                  <button type="button" onClick={onUseTemplate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
+                    {tM('roomUseTemplate')}
+                  </button>
+                </div>
               )}
             </div>
             {entryCount === 0 ? (
