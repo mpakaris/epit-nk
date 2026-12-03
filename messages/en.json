@@ -3237,6 +3237,8 @@
     "templateCreateFirst": "Create first template",
     "templateDimsMenu": "Edit dimensions",
     "templateApplying": "Applying...",
+    "templateExistingItems": "{count} existing items in this section",
+    "templateCancel": "Cancel",
     "templateNoDimsTitle": "No dimensions found",
     "templateNoDimsBody": "No dimensions were set for this section, so we used the template's default quantities. You can adjust them.",
     "templateNoDimsOk": "Got it",
