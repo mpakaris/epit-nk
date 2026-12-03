@@ -1,0 +1,310 @@
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useApp } from '@/context/AppContext';
+import { formatMoney } from '@/lib/constants';
+import Sheet from '@/components/mobile/Sheet';
+import { TYPE_META } from './OfferItemsMobile';
+
+const TRADE_ORDER = [
+  'burkoló','festő','gipszkartonos','kőműves',
+  'vízszerelő','villanyszerelő','ács','általános',
+];
+const TRADE_COLOR = {
+  'burkoló':        '#C2410C',
+  'festő':          '#7E22CE',
+  'gipszkartonos':  '#1D4ED8',
+  'kőműves':        '#B91C1C',
+  'vízszerelő':     '#0369A1',
+  'villanyszerelő': '#B45309',
+  'ács':            '#15803D',
+  'általános':      '#374151',
+};
+const tradeColor = (key) => TRADE_COLOR[key] || TRADE_COLOR['általános'];
+
+function EntryLine({ entry, userCurrency }) {
+  const m = TYPE_META[entry.entry_type] || TYPE_META.other;
+  const amount = Math.round((entry.qty_rate ?? 1) * (entry.suggested_price_huf ?? 0));
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderTop: '1px solid #ECEAE4' }}>
+      <span style={{ width: 7, height: 7, borderRadius: 4, background: m.fg, flexShrink: 0 }} />
+      <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {entry.name}
+      </span>
+      {amount > 0 && (
+        <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68', flexShrink: 0 }}>
+          {formatMoney(amount, userCurrency)}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function TemplateCard({ template, initialEntryCount, onApply, applying, tM }) {
+  const [confirming, setConfirming] = useState(false);
+  const userCurrency = 'Ft';
+  const entryCount = (template.template_entries || []).length;
+
+  const handleApply = () => {
+    if (initialEntryCount === 0) {
+      onApply(template.id, 'append');
+    } else {
+      setConfirming(true);
+    }
+  };
+
+  return (
+    <div style={{ borderRadius: 20, background: '#fff', overflow: 'hidden', boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 6px 14px -8px rgba(14,17,22,0.18)' }}>
+      <div style={{ padding: '12px 14px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', flex: 1 }}>{template.name}</span>
+          <span style={{ fontSize: 11, fontWeight: 700, color: '#8A8F97', flexShrink: 0, paddingTop: 2 }}>
+            {tM('roomItemsBadge', { count: entryCount })}
+          </span>
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          {(template.template_entries || []).slice(0, 6).map(e => (
+            <EntryLine key={e.id} entry={e} userCurrency={userCurrency} />
+          ))}
+          {entryCount > 6 && (
+            <div style={{ padding: '6px 0', fontSize: 12, color: '#8A8F97', fontWeight: 600 }}>
+              +{entryCount - 6} tétel…
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {!confirming ? (
+          <button
+            type="button"
+            onClick={handleApply}
+            disabled={applying}
+            style={{ width: '100%', height: 44, border: 0, borderRadius: 22, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: applying ? 'default' : 'pointer', opacity: applying ? 0.6 : 1 }}
+          >
+            {applying ? tM('templateApplying') : tM('templateApplyBtn')}
+          </button>
+        ) : (
+          <>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', textAlign: 'center', paddingBottom: 2 }}>
+              {initialEntryCount} meglévő tétel van a szakaszban
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => { setConfirming(false); onApply(template.id, 'append'); }}
+                disabled={applying}
+                style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+              >
+                {tM('templateAppend')}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setConfirming(false); onApply(template.id, 'replace'); }}
+                disabled={applying}
+                style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#FDECEC', color: '#B71C1C', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+              >
+                {tM('templateReplace')}
+              </button>
+            </div>
+            <button type="button" onClick={() => setConfirming(false)} style={{ background: 'none', border: 0, fontSize: 12, color: '#8A8F97', cursor: 'pointer', paddingTop: 2 }}>
+              Mégse
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TradePod({ tradeKey, label, templates, initialEntryCount, onApply, applying, tM }) {
+  const [open, setOpen] = useState(false);
+  const color = tradeColor(tradeKey);
+  return (
+    <div style={{ borderRadius: 20, overflow: 'hidden', background: 'rgba(255,255,255,0.08)' }}>
+      <button
+        type="button"
+        onClick={() => setOpen(v => !v)}
+        style={{ width: '100%', minHeight: 52, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
+      >
+        <span style={{ width: 10, height: 10, borderRadius: 5, background: color, flexShrink: 0 }} />
+        <span style={{ fontSize: 14, fontWeight: 700, color: '#fff', flex: 1 }}>{label}</span>
+        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', fontWeight: 600 }}>{templates.length}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div className={`pod-anim${open ? ' open' : ''}`}>
+        <div>
+          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {templates.map(tmpl => (
+              <TemplateCard
+                key={tmpl.id}
+                template={tmpl}
+                initialEntryCount={initialEntryCount}
+                onApply={onApply}
+                applying={applying}
+                tM={tM}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, onClose, onApplied }) {
+  const tM = useTranslations('mobilePods');
+  const { isDemoMode, userCurrency, currentUser } = useApp();
+  const router = useRouter();
+  const navPrefix = isDemoMode ? '/demo' : '';
+
+  const [tab,       setTab]       = useState('platform');
+  const [data,      setData]      = useState({ platform: [], user: [] });
+  const [loading,   setLoading]   = useState(true);
+  const [applying,  setApplying]  = useState(false);
+  const [alertMsg,  setAlertMsg]  = useState(null);
+
+  useEffect(() => {
+    fetch('/api/sablonok')
+      .then(r => r.ok ? r.json() : { platform: [], user: [] })
+      .then(d => setData({ platform: d.platform || [], user: d.user || [] }))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const grouped = useMemo(() => {
+    const list = tab === 'platform' ? data.platform : data.user;
+    const groups = {};
+    for (const tmpl of list) {
+      const key = tmpl.trade_key || tmpl.trade || 'általános';
+      if (!groups[key]) groups[key] = { key, label: tmpl.trade, templates: [] };
+      groups[key].templates.push(tmpl);
+    }
+    return TRADE_ORDER
+      .filter(k => groups[k])
+      .concat(Object.keys(groups).filter(k => !TRADE_ORDER.includes(k)))
+      .map(k => groups[k]);
+  }, [tab, data]);
+
+  const handleApply = async (templateId, mode) => {
+    setApplying(true);
+    try {
+      const res = await fetch(`/api/quotes/${quoteId}/sections/${sectionId}/apply-template`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ template_id: templateId, mode }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        setAlertMsg(error || 'Hiba történt. Kérjük, próbáld újra.');
+        return;
+      }
+      await onApplied();
+      onClose();
+    } catch {
+      setAlertMsg('Hiba történt. Kérjük, próbáld újra.');
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const TAB_STYLE = (active) => ({
+    flex: 1, height: 38, border: 0, borderRadius: 19,
+    background: active ? '#fff' : 'transparent',
+    color: active ? '#0E1116' : 'rgba(255,255,255,0.5)',
+    fontSize: 13, fontWeight: 700, cursor: 'pointer',
+    transition: 'background 0.15s, color 0.15s',
+  });
+
+  return (
+    <Sheet onClose={onClose} ariaLabel={tM('templatePickerTitle')} maxHeight="94svh">
+
+      {/* Sticky header: title + tabs */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet, #F5F5F5)', paddingBottom: 12, marginBottom: -4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
+            {tM('templatePickerTitle')}
+          </span>
+          <button type="button" onClick={onClose} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div style={{ display: 'flex', background: 'rgba(0,0,0,0.08)', borderRadius: 22, padding: 3, gap: 2 }}>
+          <button type="button" style={TAB_STYLE(tab === 'platform')} onClick={() => setTab('platform')}>
+            {tM('templateTabDefault')}
+          </button>
+          <button type="button" style={TAB_STYLE(tab === 'user')} onClick={() => setTab('user')}>
+            {tM('templateTabMy')}
+          </button>
+        </div>
+      </div>
+
+      {alertMsg && (
+        <div style={{ padding: '10px 14px', borderRadius: 14, background: '#FDECEC', color: '#B71C1C', fontSize: 14, fontWeight: 600 }}>
+          {alertMsg}
+        </div>
+      )}
+
+      {/* Loading skeletons */}
+      {loading && [0,1,2].map(i => (
+        <div key={i} style={{ height: 56, borderRadius: 20, background: 'rgba(255,255,255,0.08)', animation: 'pulse 1.4s infinite' }} />
+      ))}
+
+      {/* Platform / User tab content */}
+      {!loading && tab === 'platform' && grouped.map(g => (
+        <TradePod
+          key={g.key}
+          tradeKey={g.key}
+          label={g.label}
+          templates={g.templates}
+          initialEntryCount={initialEntryCount}
+          onApply={handleApply}
+          applying={applying}
+          tM={tM}
+        />
+      ))}
+
+      {!loading && tab === 'user' && (
+        grouped.length === 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '32px 16px', textAlign: 'center' }}>
+            <div style={{ width: 64, height: 64, borderRadius: 32, background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
+            </div>
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#fff', marginBottom: 6 }}>{tM('templateEmptyMy')}</div>
+              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', lineHeight: 1.5 }}>
+                Készíts saját sablonokat a leggyakoribb munkáidhoz, hogy gyorsan feltölthesd az ajánlataid.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => { onClose(); router.push(`${navPrefix}/sablonok`); }}
+              style={{ height: 52, padding: '0 24px', border: 0, borderRadius: 26, background: '#fff', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}
+            >
+              {tM('templateCreateFirst')}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        ) : (
+          grouped.map(g => (
+            <TradePod
+              key={g.key}
+              tradeKey={g.key}
+              label={g.label}
+              templates={g.templates}
+              initialEntryCount={initialEntryCount}
+              onApply={handleApply}
+              applying={applying}
+              tM={tM}
+            />
+          ))
+        )
+      )}
+
+    </Sheet>
+  );
+}

@@ -25,6 +25,7 @@ import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
 import { EntryRow, OfferItemSheet, TYPE_META } from './OfferItemsMobile';
+import TemplatePicker from './TemplatePicker';
 
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
@@ -126,6 +127,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const [openPods,         setOpenPods]         = useState({ general: false, sections: true, terms: false });
   const togglePod = (key) => setOpenPods(prev => ({ general: false, sections: false, terms: false, [key]: !prev[key] }));
   const [itemSheet,         setItemSheet]         = useState(null); // null | { sectionId, entry: object|null }
+  const [templatePicker,   setTemplatePicker]    = useState(null); // null | { sectionId, entryCount }
   const [sectionEditTarget, setSectionEditTarget] = useState(null); // null | 'new' | section obj
   const [metaForm, setMetaForm] = useState({});
   const [dupTitle, setDupTitle] = useState('');
@@ -793,6 +795,7 @@ function OfferDetailMobileInner({ quoteId }) {
                       onMore={() => setSectionMenuId(sec.id)}
                       onAddEntry={() => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry: null }); }}
                       onEditEntry={(entry) => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
+                      onUseTemplate={() => { if (guardReadOnly()) return; setTemplatePicker({ sectionId: sec.id, entryCount: (sec.entries || []).length }); }}
                       onDims={() => setSectionEditTarget(sec)}
                       canEdit={canEdit}
                       isLocked={isLocked}
@@ -886,6 +889,17 @@ function OfferDetailMobileInner({ quoteId }) {
 
         </div>
       </div>
+
+      {/* Template picker sheet */}
+      {templatePicker && (
+        <TemplatePicker
+          quoteId={quoteId}
+          sectionId={templatePicker.sectionId}
+          initialEntryCount={templatePicker.entryCount}
+          onClose={() => setTemplatePicker(null)}
+          onApplied={refreshSections}
+        />
+      )}
 
       {/* Entry add / edit sheet */}
       {itemSheet && (
@@ -1416,7 +1430,8 @@ function OfferDetailMobileInner({ quoteId }) {
         return (
           <Sheet onClose={() => setSectionMenuId(null)} ariaLabel={menuSec.name}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{menuSec.name}</span>
-            <SheetRowInline icon="plus" label={tM('roomAddItem')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); router.push(p(`/ajanlatok/${quoteId}/tetelek/${sectionMenuId}?mode=add`)); }} />
+            <SheetRowInline icon="plus" label={tM('roomAddItem')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setItemSheet({ sectionId: sectionMenuId, entry: null }); }} />
+            {canEditSection && <SheetRowInline icon="dims" label={tM('templateDimsMenu')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="edit" label={tc('edit')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => handleSectionDelete(sectionMenuId)} danger />}
             <div style={{ height: 1, background: '#EDEBE5', margin: '4px 0' }} />
@@ -1792,7 +1807,7 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
 }
 
 // ─── OfferRoomCard ────────────────────────────────────────────────────────────
-function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEditEntry, onDims, canEdit, isLocked, userCurrency, tM,
+function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEditEntry, onUseTemplate, onDims, canEdit, isLocked, userCurrency, tM,
   sectionMedia = [], sectionDrawings = [], onMediaOpen, onSketchOpen, onAddSketch, onUploadMedia, onBeforeUpload }) {
   const tSD = useTranslations('surveyDetail');
   const photoInputRef = useRef(null);
@@ -1929,9 +1944,12 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
               <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
                 {tM('roomItemsBadge', { count: entryCount })}
               </span>
-              <button type="button" onClick={onDims} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#F1F1F3', color: '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-                {tM('roomDimsBtn')}
-              </button>
+              {canEdit && !isLocked && (
+                <button type="button" onClick={onUseTemplate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
+                  {tM('roomUseTemplate')}
+                </button>
+              )}
             </div>
             {entryCount === 0 ? (
               <div style={{ padding: '10px 0 6px', fontSize: 13, color: '#B0ADA6', fontWeight: 600 }}>
