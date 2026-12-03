@@ -353,27 +353,39 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
         >
           <style>{`@keyframes shimmer{0%{opacity:.45}60%{opacity:1}100%{opacity:.45}}`}</style>
           <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet,#F5F5F5)', paddingBottom: 4, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input
-              autoFocus
-              value={productQuery}
-              onChange={async e => {
-                const q = e.target.value;
-                setProductQuery(q);
-                if (q.trim().length < 2) { setProductResults([]); setAvailableSources([]); setFilterSources([]); return; }
-                setProductSearching(true);
-                try {
-                  const res = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
-                  const data = await res.json();
-                  const prods = data.products || [];
-                  setProductResults(prods);
-                  const srcs = [...new Map(prods.filter(p => p.pricing_sources?.slug).map(p => [p.pricing_sources.slug, p.pricing_sources.name])).entries()].map(([slug, name]) => ({ slug, name }));
-                  if (srcs.length >= 2) setAvailableSources(srcs);
-                } catch {}
-                setProductSearching(false);
-              }}
-              placeholder={t('entryProductPickerPlaceholder')}
-              style={{ ...FLD, fontSize: 15 }}
-            />
+            <div style={{ position: 'relative' }}>
+              <input
+                autoFocus
+                value={productQuery}
+                onChange={async e => {
+                  const q = e.target.value;
+                  setProductQuery(q);
+                  if (q.trim().length < 2) { setProductResults([]); setAvailableSources([]); setFilterSources([]); return; }
+                  setProductSearching(true);
+                  try {
+                    const res = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
+                    const data = await res.json();
+                    const prods = data.products || [];
+                    setProductResults(prods);
+                    const srcs = [...new Map(prods.filter(p => p.pricing_sources?.slug).map(p => [p.pricing_sources.slug, p.pricing_sources.name])).entries()].map(([slug, name]) => ({ slug, name }));
+                    if (srcs.length >= 2) setAvailableSources(srcs);
+                  } catch {}
+                  setProductSearching(false);
+                }}
+                placeholder={t('entryProductPickerPlaceholder')}
+                style={{ ...FLD, fontSize: 15, paddingRight: productQuery ? 48 : 16 }}
+              />
+              {productQuery.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => { setProductQuery(''); setProductResults([]); setAvailableSources([]); setFilterSources([]); }}
+                  aria-label="Törlés"
+                  style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', width: 32, height: 32, border: 0, borderRadius: 16, background: '#EDEBE5', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              )}
+            </div>
             {availableSources.length >= 2 && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button type="button" onClick={() => setFilterSources([])}
