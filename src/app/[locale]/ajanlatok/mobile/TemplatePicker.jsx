@@ -227,10 +227,11 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   });
 
   return (
-    <Sheet onClose={onClose} ariaLabel={tM('templatePickerTitle')} maxHeight="94svh">
+    <Sheet onClose={onClose} ariaLabel={tM('templatePickerTitle')} maxHeight="94svh" variant="flex">
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
 
       {/* Sticky header: title + tabs */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet, #F5F5F5)', paddingBottom: 12, marginBottom: -4 }}>
+      <div style={{ flexShrink: 0, padding: '10px 16px 12px', background: 'var(--m-sheet, #F5F5F5)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
             {tM('templatePickerTitle')}
@@ -247,7 +248,10 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
             {tM('templateTabMy')}
           </button>
         </div>
-      </div>
+      </div>{/* end sticky header */}
+
+      {/* Scrollable content */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '0 16px calc(24px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
       {/* No-dimensions warning — shown after apply, blocks further browsing until dismissed */}
       {noDimsWarning && (
@@ -331,6 +335,8 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
         )
       )}
 
+      </div>{/* end scrollable content */}
+      </div>{/* end flex wrapper */}
     </Sheet>
   );
 }
