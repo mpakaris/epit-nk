@@ -99,7 +99,11 @@ function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, o
                   <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', textAlign: 'center', marginBottom: 8 }}>
                     {tM('templateExistingItems', { count: initialEntryCount })}
                   </div>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <button type="button" onClick={() => setConfirming(false)} aria-label={tM('templateCancel')}
+                      style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#EDEBE5', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
                     <button type="button" onClick={() => { setConfirming(false); onApply(template.id, 'append'); }} disabled={applying}
                       style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#fff', color: '#0E1116', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                       {tM('templateAppend')}
@@ -109,10 +113,6 @@ function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, o
                       {tM('templateReplace')}
                     </button>
                   </div>
-                  <button type="button" onClick={() => setConfirming(false)}
-                    style={{ width: '100%', background: 'none', border: 0, fontSize: 12, color: '#8A8F97', cursor: 'pointer', paddingTop: 8 }}>
-                    {tM('templateCancel')}
-                  </button>
                 </>
               )}
             </div>
