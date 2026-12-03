@@ -208,6 +208,7 @@
     "entryProductPickerPlaceholder": "pl. csemperagasztó, fugázó, alapozó...",
     "entryProductPickerEmpty": "Nincs találat",
     "entryProductUnlink": "Eltávolít",
+    "entryProductSwap": "Csere",
     "entryAddAnother": "+ Következő",
     "entryModify": "Módosítás",
     "entryAddCount": "Hozzáadás ({count} db)",

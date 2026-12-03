@@ -288,6 +288,7 @@
     "entryProductPickerPlaceholder": "e.g. tile adhesive, grout, primer...",
     "entryProductPickerEmpty": "No results",
     "entryProductUnlink": "Remove",
+    "entryProductSwap": "Replace",
     "entryAddAnother": "+ Next",
     "entryModify": "Update",
     "entryAddCount": "Add ({count} items)",

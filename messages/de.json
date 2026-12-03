@@ -288,6 +288,7 @@
     "entryProductPickerPlaceholder": "z.B. Fliesenkleber, Fugenmasse, Grundierung...",
     "entryProductPickerEmpty": "Keine Ergebnisse",
     "entryProductUnlink": "Entfernen",
+    "entryProductSwap": "Ersetzen",
     "entryAddAnother": "+ Nächste",
     "entryModify": "Ändern",
     "entryAddCount": "Hinzufügen ({count} Stk.)",
