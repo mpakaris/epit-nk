@@ -10,12 +10,12 @@ import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext'
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import Sheet from '@/components/mobile/Sheet';
 
-const OFFER_BG   = '#6D3FD1';
+export const OFFER_BG   = '#6D3FD1';
 const OFFER_DEEP = '#1C1038';
-const OFFER_INK  = '#4A2796';
+export const OFFER_INK  = '#4A2796';
 
-const TYPE_ORDER = ['material', 'labour', 'equipment', 'transport', 'other'];
-const TYPE_META  = {
+export const TYPE_ORDER = ['material', 'labour', 'equipment', 'transport', 'other'];
+export const TYPE_META  = {
   material:  { bg: '#eff6ff', fg: '#1d4ed8', border: '#bfdbfe', dark: '#1e3a8a' },
   labour:    { bg: '#fff7ed', fg: '#c2410c', border: '#fed7aa', dark: '#7c2d12' },
   equipment: { bg: '#f0f9ff', fg: '#0369a1', border: '#bae6fd', dark: '#0f4c5c' },
@@ -26,7 +26,7 @@ const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'csomag', 'm³', 
 const DEFAULT_UNIT = 'db';
 
 // ─── Entry row ─────────────────────────────────────────────────────────────────
-function EntryRow({ entry, onEdit, t, userCurrency }) {
+export function EntryRow({ entry, onEdit, userCurrency }) {
   const m   = TYPE_META[entry.entry_type] || TYPE_META.other;
   const qty = entry.entry_type === 'material' || entry.entry_type === 'labour';
   return (
@@ -51,7 +51,7 @@ function EntryRow({ entry, onEdit, t, userCurrency }) {
 }
 
 // ─── Item sheet ─────────────────────────────────────────────────────────────────
-function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, userCurrency }) {
+export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, userCurrency }) {
   const isEdit = !!initial?.id;
   const [type,       setType]       = useState(() => initial?.entry_type || 'material');
   const [desc,       setDesc]       = useState(() => initial?.work_description || '');
@@ -441,7 +441,7 @@ function OfferItemsMobileInner() {
                 {isOpen && (
                   <div style={{ margin: '0 10px 10px', borderRadius: 18, background: '#fff', overflow: 'hidden', padding: '0 12px 4px' }}>
                     {items.map(entry => (
-                      <EntryRow key={entry.id} entry={entry} onEdit={openEdit} t={t} userCurrency={userCurrency} />
+                      <EntryRow key={entry.id} entry={entry} onEdit={openEdit} userCurrency={userCurrency} />
                     ))}
                   </div>
                 )}
