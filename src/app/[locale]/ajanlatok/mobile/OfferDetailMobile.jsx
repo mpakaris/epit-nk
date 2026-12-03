@@ -521,7 +521,7 @@ function OfferDetailMobileInner({ quoteId }) {
           </div>
         </header>
 
-        <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ padding: '12px 12px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
           {/* Read-only banner (subscription downgrade) */}
           {isReadOnly && <ReadOnlyBanner />}
@@ -742,12 +742,6 @@ function OfferDetailMobileInner({ quoteId }) {
             title={t('offerSectionsTitle')}
             summary={sections.length > 0 ? `${sections.length}` : null}
           >
-            {showOwnerActions && (
-              <button onClick={() => { if (guardReadOnly()) return; setSectionEditTarget('new'); }} style={{ alignSelf: 'flex-end', height: 44, padding: '0 16px', border: 0, borderRadius: 22, background: '#fff', color: 'var(--m-ink)', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                {t('sectionNewTitle')}
-              </button>
-            )}
             {loading ? (
               <div style={{ borderRadius: 20, background: 'rgba(255,255,255,0.08)', height: 80, animation: 'pulse 1.4s infinite' }} />
             ) : sections.length === 0 ? (
@@ -797,6 +791,12 @@ function OfferDetailMobileInner({ quoteId }) {
                   );
                 })}
               </div>
+            )}
+            {showOwnerActions && !loading && (
+              <button onClick={() => { if (guardReadOnly()) return; setSectionEditTarget('new'); }} style={{ width: '100%', height: 52, border: '1.5px dashed rgba(255,255,255,0.2)', borderRadius: 20, background: 'transparent', color: 'rgba(255,255,255,0.55)', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                {t('sectionNewTitle')}
+              </button>
             )}
           </SectionPod>
 
@@ -1633,7 +1633,7 @@ function SectionPod({ isOpen, onToggle, title, summary, children }) {
         </svg>
       </button>
       {isOpen && (
-        <div style={{ padding: '0 12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {children}
         </div>
       )}
