@@ -1646,11 +1646,13 @@ function InfoPod({ isOpen, onToggle, title, headerRight, action, children }) {
         </button>
         {action}
       </div>
-      {isOpen && (
-        <div style={{ borderTop: '1px solid #EDEBE5', padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {children}
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
+        <div>
+          <div style={{ borderTop: '1px solid #EDEBE5', padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {children}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -1677,11 +1679,13 @@ function SectionPod({ isOpen, onToggle, title, summary, children }) {
           <path d="M6 9l6 6 6-6"/>
         </svg>
       </button>
-      {isOpen && (
-        <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {children}
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
+        <div>
+          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {children}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -1841,7 +1845,8 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
         </button>
       </div>
 
-      {isOpen && (
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
+        <div>
         <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {(sec.window_count > 0 || sec.door_count > 0) && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -1975,7 +1980,8 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
             </div>
           )}
         </div>
-      )}
+        </div>
+      </div>
     </article>
   );
 }

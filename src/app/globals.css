@@ -2180,6 +2180,24 @@ input[type="month"] {
 }
 
 /* ============================================================
+   POD ANIMATION UTILITY  (global — works for mobile + desktop)
+   Usage: wrap content in <div class="pod-anim [open]"><div>…</div></div>
+   The middle <div> must have no extra styles — it's the overflow clip.
+   ============================================================ */
+.pod-anim {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pod-anim.open {
+  grid-template-rows: 1fr;
+}
+.pod-anim > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ============================================================
    MOBILE PODS TOKENS  (scope: .m-root)
    Two colour channels — workspace identity and document type.
    Never mix them. See design/mobile/tokens.css for rationale.
