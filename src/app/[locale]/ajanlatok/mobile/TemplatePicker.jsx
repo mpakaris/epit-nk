@@ -259,20 +259,20 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
       {/* Scrollable content */}
       <div className="scroll-y-hidden" style={{ flex: 1, minHeight: 0, padding: '8px 16px calc(24px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
-      {/* No-dimensions warning — shown after apply, blocks further browsing until dismissed */}
+      {/* Success confirmation when no dimensions — positive tone, not an error */}
       {noDimsWarning && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 4px', alignItems: 'center', textAlign: 'center', flexShrink: 0 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 28, background: '#FFF1E0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '24px 4px', alignItems: 'center', textAlign: 'center', flexShrink: 0 }}>
+          <div style={{ width: 56, height: 56, borderRadius: 28, background: '#D1FAE5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#059669" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
           </div>
           <div>
-            <div style={{ fontSize: 17, fontWeight: 700, color: '#0E1116', marginBottom: 6 }}>{tM('templateNoDimsTitle')}</div>
-            <div style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>{tM('templateNoDimsBody')}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: '#0E1116', marginBottom: 8 }}>{tM('templateNoDimsTitle')}</div>
+            <div style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{tM('templateNoDimsBody')}</div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            style={{ height: 52, padding: '0 32px', border: 0, borderRadius: 26, background: '#0E1116', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
+            style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: '#0E1116', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
           >
             {tM('templateNoDimsOk')}
           </button>
