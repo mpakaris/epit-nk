@@ -119,24 +119,23 @@ function TemplateCard({ template, initialEntryCount, onApply, applying, tM }) {
   );
 }
 
-function TradePod({ tradeKey, label, templates, initialEntryCount, onApply, applying, tM }) {
-  const [open, setOpen] = useState(false);
+function TradePod({ tradeKey, label, templates, isOpen, onToggle, initialEntryCount, onApply, applying, tM }) {
   const color = tradeColor(tradeKey);
   return (
     <div style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 4px 10px -6px rgba(14,17,22,0.12)', flexShrink: 0 }}>
       <button
         type="button"
-        onClick={() => setOpen(v => !v)}
+        onClick={onToggle}
         style={{ width: '100%', minHeight: 52, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
       >
         <span style={{ width: 10, height: 10, borderRadius: 5, background: color, flexShrink: 0 }} />
         <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', flex: 1 }}>{label}</span>
         <span style={{ fontSize: 12, color: '#8A8F97', fontWeight: 600 }}>{templates.length}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B0ADA6" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B0ADA6" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
           <path d="M6 9l6 6 6-6"/>
         </svg>
       </button>
-      <div className={`pod-anim${open ? ' open' : ''}`}>
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
         <div>
           <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid #EDEBE5' }}>
             {templates.map(tmpl => (
@@ -163,6 +162,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   const navPrefix = isDemoMode ? '/demo' : '';
 
   const [tab,       setTab]       = useState('platform');
+  const [openTrade, setOpenTrade] = useState(null);
   const [data,      setData]      = useState({ platform: [], user: [] });
   const [loading,   setLoading]   = useState(true);
   const [applying,     setApplying]     = useState(false);
@@ -241,10 +241,10 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
           </button>
         </div>
         <div style={{ display: 'flex', background: 'rgba(0,0,0,0.08)', borderRadius: 22, padding: 3, gap: 2 }}>
-          <button type="button" style={TAB_STYLE(tab === 'platform')} onClick={() => setTab('platform')}>
+          <button type="button" style={TAB_STYLE(tab === 'platform')} onClick={() => { setTab('platform'); setOpenTrade(null); }}>
             {tM('templateTabDefault')}
           </button>
-          <button type="button" style={TAB_STYLE(tab === 'user')} onClick={() => setTab('user')}>
+          <button type="button" style={TAB_STYLE(tab === 'user')} onClick={() => { setTab('user'); setOpenTrade(null); }}>
             {tM('templateTabMy')}
           </button>
         </div>
@@ -291,6 +291,8 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
           tradeKey={g.key}
           label={g.label}
           templates={g.templates}
+          isOpen={openTrade === g.key}
+          onToggle={() => setOpenTrade(prev => prev === g.key ? null : g.key)}
           initialEntryCount={initialEntryCount}
           onApply={handleApply}
           applying={applying}
@@ -326,6 +328,8 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
               tradeKey={g.key}
               label={g.label}
               templates={g.templates}
+              isOpen={openTrade === g.key}
+              onToggle={() => setOpenTrade(prev => prev === g.key ? null : g.key)}
               initialEntryCount={initialEntryCount}
               onApply={handleApply}
               applying={applying}
