@@ -123,7 +123,7 @@ function TradePod({ tradeKey, label, templates, initialEntryCount, onApply, appl
   const [open, setOpen] = useState(false);
   const color = tradeColor(tradeKey);
   return (
-    <div style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 4px 10px -6px rgba(14,17,22,0.12)' }}>
+    <div style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 4px 10px -6px rgba(14,17,22,0.12)', flexShrink: 0 }}>
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
@@ -255,7 +255,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
 
       {/* No-dimensions warning — shown after apply, blocks further browsing until dismissed */}
       {noDimsWarning && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 4px', alignItems: 'center', textAlign: 'center' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 4px', alignItems: 'center', textAlign: 'center', flexShrink: 0 }}>
           <div style={{ width: 56, height: 56, borderRadius: 28, background: '#FFF1E0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
           </div>
@@ -274,14 +274,14 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
       )}
 
       {alertMsg && !noDimsWarning && (
-        <div style={{ padding: '10px 14px', borderRadius: 14, background: '#FDECEC', color: '#B71C1C', fontSize: 14, fontWeight: 600 }}>
+        <div style={{ padding: '10px 14px', borderRadius: 14, background: '#FDECEC', color: '#B71C1C', fontSize: 14, fontWeight: 600, flexShrink: 0 }}>
           {alertMsg}
         </div>
       )}
 
       {/* Loading skeletons */}
       {!noDimsWarning && loading && [0,1,2].map(i => (
-        <div key={i} style={{ height: 56, borderRadius: 20, background: '#EDEBE5', animation: 'pulse 1.4s infinite' }} />
+        <div key={i} style={{ height: 56, borderRadius: 20, background: '#EDEBE5', animation: 'pulse 1.4s infinite', flexShrink: 0 }} />
       ))}
 
       {/* Platform / User tab content */}
@@ -300,7 +300,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
 
       {!noDimsWarning && !loading && tab === 'user' && (
         grouped.length === 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '32px 16px', textAlign: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '32px 16px', textAlign: 'center', flexShrink: 0 }}>
             <div style={{ width: 64, height: 64, borderRadius: 32, background: '#EDEBE5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B0ADA6" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
             </div>
