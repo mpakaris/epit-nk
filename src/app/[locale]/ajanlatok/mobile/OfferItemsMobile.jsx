@@ -171,24 +171,34 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
       ariaLabel={isEdit ? t('entryModalEdit') : t('entryModalAdd')}
       maxHeight="94svh"
       footer={
-        <>
-          <button type="button" onClick={handleSave} disabled={!canSave}
-            style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? OFFER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', width: '100%' }}>
-            {saving ? tS('itemsSavingBtn') : isEdit ? tS('itemsModifyBtn') : tS('itemsAddNewBtn')}
-          </button>
-          {!isEdit && (
+        isEdit ? (
+          /* Edit mode: [trash icon] [Update wide] — 1 row */
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" onClick={handleDelete} disabled={deleting} aria-label={tS('itemsDeleteBtn')}
+              style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              {deleting
+                ? <span style={{ fontSize: 18 }}>…</span>
+                : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+              }
+            </button>
+            <button type="button" onClick={handleSave} disabled={!canSave}
+              style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: canSave ? OFFER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
+              {saving ? tS('itemsSavingBtn') : tS('itemsModifyBtn')}
+            </button>
+          </div>
+        ) : (
+          /* New mode: Save (full) + Save & Next */
+          <>
+            <button type="button" onClick={handleSave} disabled={!canSave}
+              style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? OFFER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', width: '100%' }}>
+              {saving ? tS('itemsSavingBtn') : tS('itemsAddNewBtn')}
+            </button>
             <button type="button" onClick={handleSaveAndNext} disabled={!canSave}
               style={{ height: 54, border: 0, borderRadius: 27, background: '#F1F1F3', color: 'var(--m-ink, #0E1116)', fontSize: 16, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', opacity: canSave ? 1 : 0.5, width: '100%' }}>
               {tS('itemsAddAndNext')}
             </button>
-          )}
-          {isEdit && (
-            <button type="button" onClick={handleDelete} disabled={deleting}
-              style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
-              {deleting ? '…' : tS('itemsDeleteBtn')}
-            </button>
-          )}
-        </>
+          </>
+        )
       }
     >
       {/* Header — sticky so it stays visible while content scrolls */}
