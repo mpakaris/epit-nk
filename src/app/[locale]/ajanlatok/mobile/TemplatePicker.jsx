@@ -97,7 +97,7 @@ function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, o
               ) : (
                 <>
                   <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', textAlign: 'center', marginBottom: 8 }}>
-                    {initialEntryCount} meglévő tétel van a szakaszban
+                    {tM('templateExistingItems', { count: initialEntryCount })}
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button type="button" onClick={() => { setConfirming(false); onApply(template.id, 'append'); }} disabled={applying}
@@ -111,7 +111,7 @@ function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, o
                   </div>
                   <button type="button" onClick={() => setConfirming(false)}
                     style={{ width: '100%', background: 'none', border: 0, fontSize: 12, color: '#8A8F97', cursor: 'pointer', paddingTop: 8 }}>
-                    Mégse
+                    {tM('templateCancel')}
                   </button>
                 </>
               )}

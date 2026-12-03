@@ -3237,6 +3237,8 @@
     "templateCreateFirst": "Erste Vorlage erstellen",
     "templateDimsMenu": "Abmessungen bearbeiten",
     "templateApplying": "Wird angewendet...",
+    "templateExistingItems": "{count} vorhandene Positionen in diesem Abschnitt",
+    "templateCancel": "Abbrechen",
     "templateNoDimsTitle": "Keine Abmessungen",
     "templateNoDimsBody": "Für diesen Abschnitt wurden keine Abmessungen gefunden. Es wurden die Standardmengen der Vorlage verwendet. Die Werte können angepasst werden.",
     "templateNoDimsOk": "Verstanden",

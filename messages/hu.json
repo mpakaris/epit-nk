@@ -3237,6 +3237,8 @@
     "templateCreateFirst": "Első sablon létrehozása",
     "templateDimsMenu": "Méretek szerkesztése",
     "templateApplying": "Alkalmazás...",
+    "templateExistingItems": "{count} meglévő tétel van a szakaszban",
+    "templateCancel": "Mégse",
     "templateNoDimsTitle": "Nincs méretadat",
     "templateNoDimsBody": "A szakaszhoz nem találtunk méretadatokat, ezért a sablon alapértelmezett mennyiségeit használtuk. Az értékek szerkeszthetők.",
     "templateNoDimsOk": "Rendben",
