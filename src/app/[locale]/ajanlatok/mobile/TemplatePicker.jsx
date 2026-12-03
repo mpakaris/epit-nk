@@ -71,19 +71,25 @@ function TemplateCard({ template, locale, initialEntryCount, onApply, applying, 
             {tM('roomItemsBadge', { count: entryCount })}
           </span>
         </div>
-        <div style={{ marginBottom: 10 }}>
-          {sections.map(sec => (
-            <div key={sec.key}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 0 3px', borderTop: '1px solid #EDEBE5' }}>
-                <span style={{ width: 7, height: 7, borderRadius: 4, background: SECTION_COLOR[sec.key] || '#374151', flexShrink: 0 }} />
-                <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#5A5F68', flex: 1 }}>{sec.name}</span>
-                <span style={{ fontSize: 11, color: '#B0ADA6', fontWeight: 600 }}>{sec.entries.length}</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 10 }}>
+          {sections.map(sec => {
+            const sectionBg = SECTION_COLOR[sec.key] || '#374151';
+            return (
+              <div key={sec.key} style={{ marginTop: 6 }}>
+                {/* Section badge */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: sectionBg, borderRadius: 8, padding: '4px 10px', marginBottom: 4 }}>
+                  <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#fff', flex: 1 }}>{sec.name}</span>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>{sec.entries.length}</span>
+                </div>
+                {/* Entries indented */}
+                <div style={{ paddingLeft: 10, borderLeft: `2px solid ${sectionBg}22` }}>
+                  {sec.entries.map(e => (
+                    <EntryLine key={e.id} entry={e} userCurrency={userCurrency} />
+                  ))}
+                </div>
               </div>
-              {sec.entries.map(e => (
-                <EntryLine key={e.id} entry={e} userCurrency={userCurrency} />
-              ))}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
