@@ -66,8 +66,10 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
   const [notes,             setNotes]             = useState(() => initial?.notes || '');
   const [saving,            setSaving]            = useState(false);
   const [deleting,          setDeleting]          = useState(false);
-  const [linkedProductId,   setLinkedProductId]   = useState(() => initial?.pricing_product_id   || null);
-  const [linkedProductName, setLinkedProductName] = useState(() => initial?.pricing_product_name || null);
+  const [linkedProductId,    setLinkedProductId]    = useState(() => initial?.pricing_product_id        || null);
+  const [linkedProductName,  setLinkedProductName]  = useState(() => initial?.pricing_product_name      || null);
+  const [linkedProductImage, setLinkedProductImage] = useState(() => initial?.pricing_product_image_url || null);
+  const [linkedProductUrl,   setLinkedProductUrl]   = useState(() => initial?.pricing_product_url       || null);
   const [showProductPicker, setShowProductPicker] = useState(false);
   const [productQuery,      setProductQuery]      = useState('');
   const [productResults,    setProductResults]    = useState([]);
@@ -103,8 +105,10 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
     unit_price:            parseFloat(unitPrice) || null,
     amount_huf:            amount,
     notes:                 notes.trim() || null,
-    pricing_product_id:    linkedProductId   || null,
-    pricing_product_name:  linkedProductName || null,
+    pricing_product_id:         linkedProductId    || null,
+    pricing_product_name:       linkedProductName  || null,
+    pricing_product_image_url:  linkedProductImage || null,
+    pricing_product_url:        linkedProductUrl   || null,
   });
 
   const handleSave = async () => {
@@ -121,6 +125,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
       await onSave(buildFields());
       setDesc(''); setQty(1); setUnitPrice(''); setNotes('');
       setLinkedProductId(null); setLinkedProductName(null);
+      setLinkedProductImage(null); setLinkedProductUrl(null);
     } catch {}
     setSaving(false);
   };
@@ -255,21 +260,45 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
       {type === 'material' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {linkedProductId ? (
-            <div style={{ background: '#EEF2FF', borderRadius: 14, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#3B5BDB', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>{t('entryProductLinked')}</div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#1E3A5F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{linkedProductName}</div>
+            <div style={{ borderRadius: 14, border: '1.5px solid #C7D2FE', background: '#EEF2FF', overflow: 'hidden' }}>
+              {/* Clickable row — opens product URL */}
+              <a
+                href={linkedProductUrl || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={e => { if (!linkedProductUrl) e.preventDefault(); }}
+                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', textDecoration: 'none', cursor: linkedProductUrl ? 'pointer' : 'default' }}
+              >
+                {linkedProductImage ? (
+                  <img src={linkedProductImage} alt={linkedProductName || ''} style={{ width: 48, height: 48, borderRadius: 8, objectFit: 'cover', flexShrink: 0, display: 'block' }} />
+                ) : (
+                  <div style={{ width: 48, height: 48, borderRadius: 8, background: '#C7D2FE', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B5BDB" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8l-2 4h12z"/></svg>
+                  </div>
+                )}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#3B5BDB', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 2 }}>{t('entryProductLinked')}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#1E3A5F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{linkedProductName}</div>
+                </div>
+                {linkedProductUrl && (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B5BDB" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+                )}
+              </a>
+              {/* Action buttons */}
+              <div style={{ display: 'flex', gap: 6, padding: '0 10px 10px' }}>
+                <button type="button" onClick={openPicker}
+                  style={{ flex: 1, height: 34, border: 0, borderRadius: 17, background: '#fff', color: '#3B5BDB', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                  </svg>
+                  Csere
+                </button>
+                <button type="button" onClick={() => { setLinkedProductId(null); setLinkedProductName(null); setLinkedProductImage(null); setLinkedProductUrl(null); }}
+                  style={{ flex: 1, height: 34, border: 0, borderRadius: 17, background: '#fff', color: '#B71C1C', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  {t('entryProductUnlink')}
+                </button>
               </div>
-              <button type="button" onClick={openPicker}
-                style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3B5BDB" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
-                </svg>
-              </button>
-              <button type="button" onClick={() => { setLinkedProductId(null); setLinkedProductName(null); }}
-                style={{ width: 34, height: 34, border: 0, borderRadius: 17, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B71C1C" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
             </div>
           ) : (
             <button type="button" onClick={openPicker}
@@ -369,6 +398,8 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
                 onClick={() => {
                   setLinkedProductId(p.id);
                   setLinkedProductName(`${p.name}${p.brand ? ` (${p.brand})` : ''}`);
+                  setLinkedProductImage(p.image_url || null);
+                  setLinkedProductUrl(p.product_url || null);
                   if (p.price_brutto) setUnitPrice(String(p.price_brutto));
                   if (!desc.trim()) setDesc(p.name);
                   setShowProductPicker(false);

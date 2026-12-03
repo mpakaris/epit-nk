@@ -51,8 +51,10 @@ export async function POST(request, { params }) {
     notes:            body.notes            || '',
     section_id:            body.section_id            || null,
     created_by_name:       body.created_by_name       || null,
-    pricing_product_id:    body.pricing_product_id    || null,
-    pricing_product_name:  body.pricing_product_name  || null,
+    pricing_product_id:         body.pricing_product_id         || null,
+    pricing_product_name:       body.pricing_product_name       || null,
+    pricing_product_image_url:  body.pricing_product_image_url  || null,
+    pricing_product_url:        body.pricing_product_url        || null,
   }]).select().single();
 
   if (error) return Response.json({ error: error.message }, { status: 500 });
