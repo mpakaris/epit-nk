@@ -123,22 +123,22 @@ function TradePod({ tradeKey, label, templates, initialEntryCount, onApply, appl
   const [open, setOpen] = useState(false);
   const color = tradeColor(tradeKey);
   return (
-    <div style={{ borderRadius: 20, overflow: 'hidden', background: 'rgba(255,255,255,0.08)' }}>
+    <div style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 4px 10px -6px rgba(14,17,22,0.12)' }}>
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
         style={{ width: '100%', minHeight: 52, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
       >
         <span style={{ width: 10, height: 10, borderRadius: 5, background: color, flexShrink: 0 }} />
-        <span style={{ fontSize: 14, fontWeight: 700, color: '#fff', flex: 1 }}>{label}</span>
-        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', fontWeight: 600 }}>{templates.length}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+        <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', flex: 1 }}>{label}</span>
+        <span style={{ fontSize: 12, color: '#8A8F97', fontWeight: 600 }}>{templates.length}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B0ADA6" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
           <path d="M6 9l6 6 6-6"/>
         </svg>
       </button>
       <div className={`pod-anim${open ? ' open' : ''}`}>
         <div>
-          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid #EDEBE5' }}>
             {templates.map(tmpl => (
               <TemplateCard
                 key={tmpl.id}
@@ -221,7 +221,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   const TAB_STYLE = (active) => ({
     flex: 1, height: 38, border: 0, borderRadius: 19,
     background: active ? '#fff' : 'transparent',
-    color: active ? '#0E1116' : 'rgba(255,255,255,0.5)',
+    color: active ? '#0E1116' : '#5A5F68',
     fontSize: 13, fontWeight: 700, cursor: 'pointer',
     transition: 'background 0.15s, color 0.15s',
   });
@@ -277,7 +277,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
 
       {/* Loading skeletons */}
       {!noDimsWarning && loading && [0,1,2].map(i => (
-        <div key={i} style={{ height: 56, borderRadius: 20, background: 'rgba(255,255,255,0.08)', animation: 'pulse 1.4s infinite' }} />
+        <div key={i} style={{ height: 56, borderRadius: 20, background: '#EDEBE5', animation: 'pulse 1.4s infinite' }} />
       ))}
 
       {/* Platform / User tab content */}
@@ -297,12 +297,12 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
       {!noDimsWarning && !loading && tab === 'user' && (
         grouped.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '32px 16px', textAlign: 'center' }}>
-            <div style={{ width: 64, height: 64, borderRadius: 32, background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
+            <div style={{ width: 64, height: 64, borderRadius: 32, background: '#EDEBE5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B0ADA6" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
             </div>
             <div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#fff', marginBottom: 6 }}>{tM('templateEmptyMy')}</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', lineHeight: 1.5 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#0E1116', marginBottom: 6 }}>{tM('templateEmptyMy')}</div>
+              <div style={{ fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>
                 Készíts saját sablonokat a leggyakoribb munkáidhoz, hogy gyorsan feltölthesd az ajánlataid.
               </div>
             </div>
