@@ -574,18 +574,12 @@ export default function OfferPrintPage() {
       {isMobile && (
         <div className="no-print" style={{
           position: 'fixed', top: 'calc(env(safe-area-inset-top) + 56px)', left: 0, right: 0, zIndex: 20,
-          height: 48, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px',
+          height: 48, display: 'flex', alignItems: 'center', padding: '0 16px',
           background: 'rgba(237,235,229,0.88)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
         }}>
           <button type="button" onClick={() => router.back()} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 0, padding: 0, cursor: 'pointer', color: '#0E1116' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
             <span style={{ fontSize: 14, fontWeight: 700 }}>{t('backToEdit')}</span>
-          </button>
-          <button type="button" onClick={handleDownload} disabled={downloading} aria-label={t('downloadPdf')} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: '#0f172a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: downloading ? 'wait' : 'pointer', flexShrink: 0 }}>
-            {downloading
-              ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className="animate-spin"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-              : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            }
           </button>
         </div>
       )}
