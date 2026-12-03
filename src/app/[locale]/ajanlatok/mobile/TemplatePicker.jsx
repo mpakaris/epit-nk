@@ -45,7 +45,7 @@ function EntryLine({ entry, userCurrency }) {
   );
 }
 
-function TemplateCard({ template, locale, initialEntryCount, onApply, applying, tM }) {
+function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, onApply, applying, tM }) {
   const [confirming, setConfirming] = useState(false);
   const userCurrency = 'Ft';
   const entryCount = (template.template_entries || []).length;
@@ -55,96 +55,81 @@ function TemplateCard({ template, locale, initialEntryCount, onApply, applying, 
   );
 
   const handleApply = () => {
-    if (initialEntryCount === 0) {
-      onApply(template.id, 'append');
-    } else {
-      setConfirming(true);
-    }
+    if (initialEntryCount === 0) { onApply(template.id, 'append'); return; }
+    setConfirming(true);
   };
 
   return (
-    <div style={{ borderRadius: 20, background: '#fff', overflow: 'hidden', boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 6px 14px -8px rgba(14,17,22,0.18)' }}>
-      <div style={{ padding: '12px 14px 0' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-          <span style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', flex: 1 }}>{template.name}</span>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#8A8F97', flexShrink: 0, paddingTop: 2 }}>
-            {tM('roomItemsBadge', { count: entryCount })}
-          </span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 10 }}>
-          {sections.map(sec => {
-            const sectionBg = SECTION_COLOR[sec.key] || '#374151';
-            return (
-              <div key={sec.key} style={{ marginTop: 6 }}>
-                {/* Section badge */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: sectionBg, borderRadius: 8, padding: '4px 10px', marginBottom: 4 }}>
-                  <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#fff', flex: 1 }}>{sec.name}</span>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>{sec.entries.length}</span>
+    <div style={{ borderRadius: 14, background: '#F7F5EF', overflow: 'hidden', flexShrink: 0 }}>
+      {/* Pod header */}
+      <button type="button" onClick={() => { setConfirming(false); onToggle(); }}
+        style={{ width: '100%', minHeight: 48, boxSizing: 'border-box', padding: '10px 14px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}>
+        <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', flex: 1, lineHeight: 1.3 }}>{template.name}</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: '#8A8F97', flexShrink: 0 }}>{tM('roomItemsBadge', { count: entryCount })}</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B0ADA6" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      {/* Expandable body */}
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
+        <div>
+          <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 2, borderTop: '1px solid #EDEBE5' }}>
+            {sections.map(sec => {
+              const bg = SECTION_COLOR[sec.key] || '#374151';
+              return (
+                <div key={sec.key} style={{ marginTop: 6 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: bg, borderRadius: 8, padding: '4px 10px', marginBottom: 4 }}>
+                    <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#fff', flex: 1 }}>{sec.name}</span>
+                    <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>{sec.entries.length}</span>
+                  </div>
+                  <div style={{ paddingLeft: 10, borderLeft: `2px solid ${bg}44` }}>
+                    {sec.entries.map(e => <EntryLine key={e.id} entry={e} userCurrency={userCurrency} />)}
+                  </div>
                 </div>
-                {/* Entries indented */}
-                <div style={{ paddingLeft: 10, borderLeft: `2px solid ${sectionBg}22` }}>
-                  {sec.entries.map(e => (
-                    <EntryLine key={e.id} entry={e} userCurrency={userCurrency} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+            <div style={{ marginTop: 10 }}>
+              {!confirming ? (
+                <button type="button" onClick={handleApply} disabled={applying}
+                  style={{ width: '100%', height: 44, border: 0, borderRadius: 22, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: applying ? 'default' : 'pointer', opacity: applying ? 0.6 : 1 }}>
+                  {applying ? tM('templateApplying') : tM('templateApplyBtn')}
+                </button>
+              ) : (
+                <>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', textAlign: 'center', marginBottom: 8 }}>
+                    {initialEntryCount} meglévő tétel van a szakaszban
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" onClick={() => { setConfirming(false); onApply(template.id, 'append'); }} disabled={applying}
+                      style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#fff', color: '#0E1116', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                      {tM('templateAppend')}
+                    </button>
+                    <button type="button" onClick={() => { setConfirming(false); onApply(template.id, 'replace'); }} disabled={applying}
+                      style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#FDECEC', color: '#B71C1C', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                      {tM('templateReplace')}
+                    </button>
+                  </div>
+                  <button type="button" onClick={() => setConfirming(false)}
+                    style={{ width: '100%', background: 'none', border: 0, fontSize: 12, color: '#8A8F97', cursor: 'pointer', paddingTop: 8 }}>
+                    Mégse
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {!confirming ? (
-          <button
-            type="button"
-            onClick={handleApply}
-            disabled={applying}
-            style={{ width: '100%', height: 44, border: 0, borderRadius: 22, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: applying ? 'default' : 'pointer', opacity: applying ? 0.6 : 1 }}
-          >
-            {applying ? tM('templateApplying') : tM('templateApplyBtn')}
-          </button>
-        ) : (
-          <>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', textAlign: 'center', paddingBottom: 2 }}>
-              {initialEntryCount} meglévő tétel van a szakaszban
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                type="button"
-                onClick={() => { setConfirming(false); onApply(template.id, 'append'); }}
-                disabled={applying}
-                style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
-              >
-                {tM('templateAppend')}
-              </button>
-              <button
-                type="button"
-                onClick={() => { setConfirming(false); onApply(template.id, 'replace'); }}
-                disabled={applying}
-                style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#FDECEC', color: '#B71C1C', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
-              >
-                {tM('templateReplace')}
-              </button>
-            </div>
-            <button type="button" onClick={() => setConfirming(false)} style={{ background: 'none', border: 0, fontSize: 12, color: '#8A8F97', cursor: 'pointer', paddingTop: 2 }}>
-              Mégse
-            </button>
-          </>
-        )}
       </div>
     </div>
   );
 }
 
 function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initialEntryCount, onApply, applying, tM }) {
+  const [openTemplate, setOpenTemplate] = useState(null);
   const color = tradeColor(tradeKey);
   return (
     <div style={{ borderRadius: 20, overflow: 'hidden', background: '#fff', boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 4px 10px -6px rgba(14,17,22,0.12)', flexShrink: 0 }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        style={{ width: '100%', minHeight: 52, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
-      >
+      <button type="button" onClick={() => { setOpenTemplate(null); onToggle(); }}
+        style={{ width: '100%', minHeight: 52, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}>
         <span style={{ width: 10, height: 10, borderRadius: 5, background: color, flexShrink: 0 }} />
         <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', flex: 1 }}>{label}</span>
         <span style={{ fontSize: 12, color: '#8A8F97', fontWeight: 600 }}>{templates.length}</span>
@@ -154,12 +139,14 @@ function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initia
       </button>
       <div className={`pod-anim${isOpen ? ' open' : ''}`}>
         <div>
-          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid #EDEBE5' }}>
+          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid #EDEBE5' }}>
             {templates.map(tmpl => (
               <TemplateCard
                 key={tmpl.id}
                 template={tmpl}
                 locale={locale}
+                isOpen={openTemplate === tmpl.id}
+                onToggle={() => setOpenTemplate(prev => prev === tmpl.id ? null : tmpl.id)}
                 initialEntryCount={initialEntryCount}
                 onApply={onApply}
                 applying={applying}
@@ -270,7 +257,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
       </div>{/* end sticky header */}
 
       {/* Scrollable content */}
-      <div className="scroll-y-hidden" style={{ flex: 1, minHeight: 0, padding: '0 16px calc(24px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="scroll-y-hidden" style={{ flex: 1, minHeight: 0, padding: '8px 16px calc(24px + env(safe-area-inset-bottom))', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
       {/* No-dimensions warning — shown after apply, blocks further browsing until dismissed */}
       {noDimsWarning && (
