@@ -43,8 +43,15 @@ export async function POST(request, { params }) {
 
   if (!surveyEntries?.length) return Response.json({ sections: [] });
 
+  // Optional: filter to specific entry IDs if caller requested selective import
+  const body = await request.json().catch(() => ({}));
+  const entryIdFilter = Array.isArray(body.entry_ids) && body.entry_ids.length > 0 ? new Set(body.entry_ids) : null;
+  const entriesToImport = entryIdFilter ? surveyEntries.filter(e => entryIdFilter.has(e.id)) : surveyEntries;
+
+  if (!entriesToImport.length) return Response.json({ sections: [] });
+
   // Copy into quote_sections
-  const rows = surveyEntries.map(e => ({
+  const rows = entriesToImport.map(e => ({
     quote_id: quoteId,
     name: e.name,
     description: e.description || null,
@@ -64,7 +71,7 @@ export async function POST(request, { params }) {
   for (const s of sections) if (s.survey_entry_id) sectionMap[s.survey_entry_id] = s.id;
 
   // Fetch survey items for all entries
-  const entryIds = surveyEntries.map(e => e.id);
+  const entryIds = entriesToImport.map(e => e.id);
   const { data: surveyItems } = await admin
     .from('survey_entry_items')
     .select('*')
