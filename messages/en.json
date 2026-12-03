@@ -3239,6 +3239,7 @@
     "templateApplying": "Applying...",
     "templateExistingItems": "{count} existing items in this section",
     "templateCancel": "Cancel",
+    "dictateGenerated": "{count} items generated",
     "templateNoDimsTitle": "Items copied!",
     "templateNoDimsBody": "The template items have been added to this section. Since no dimensions were set yet, we used the template's default quantities — please review and adjust the amounts to match the actual size of this section.",
     "templateNoDimsOk": "Let me check",
