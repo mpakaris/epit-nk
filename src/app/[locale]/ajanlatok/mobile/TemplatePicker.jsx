@@ -227,7 +227,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   });
 
   return (
-    <Sheet onClose={onClose} ariaLabel={tM('templatePickerTitle')} maxHeight="94svh" variant="flex">
+    <Sheet onClose={onClose} ariaLabel={tM('templatePickerTitle')} height="92svh" maxHeight="92svh" variant="flex">
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
 
       {/* Sticky header: title + tabs */}
