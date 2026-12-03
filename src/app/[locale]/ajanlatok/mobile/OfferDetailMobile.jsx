@@ -78,6 +78,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
   const tc = useTranslations('common');
+  const tAR = useTranslations('audioRecorder');
   const router = useRouter();
   const isOnline = useOnline();
   const {
@@ -944,29 +945,26 @@ function OfferDetailMobileInner({ quoteId }) {
           externalTrigger={dictateAudioTrig}
           hideTriggerButton={true}
           hint={dictateSection.sectionName}
+          instructions={tAR('dictateInstructions')}
+          example={tAR('dictateExample')}
           onTranscript={async (text) => {
-            setDictateStatus('processing');
-            try {
-              const res = await fetch(`/api/quotes/${quoteId}/sections/${dictateSection.sectionId}/generate-entries`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ transcript: text }),
-              });
-              if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('errorUnknown'));
-              const { entries } = await res.json();
-              const valid = (entries || []).filter(e => e.work_description?.trim());
-              if (!valid.length) { setDictateStatus(null); setDictateSection(null); return; }
-              if (dictateSection.hasEntries) {
-                setDictateEntries(valid);
-                setDictateStatus('confirm');
-              } else {
-                setDictateEntries(valid);
-                await insertDictateEntries('append', valid);
-              }
-            } catch (err) {
-              setAlertModal({ open: true, message: err.message || t('errorUnknown') });
-              setDictateSection(null);
-              setDictateStatus(null);
+            const res = await fetch(`/api/quotes/${quoteId}/sections/${dictateSection.sectionId}/generate-entries`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ transcript: text }),
+            });
+            if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('errorUnknown'));
+            const { entries } = await res.json();
+            const valid = (entries || []).filter(e => e.work_description?.trim());
+            if (!valid.length) throw new Error(tM('dictateNoEntries'));
+            if (dictateSection.hasEntries) {
+              setDictateEntries(valid);
+              setDictateStatus('confirm');
+              // return immediately — AudioRecorder closes, confirm sheet opens
+            } else {
+              setDictateEntries(valid);
+              await insertDictateEntries('append', valid);
+              // await completes — AudioRecorder closes automatically
             }
           }}
           onError={(msg) => {

@@ -20,24 +20,26 @@ export async function POST(request) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const apiKey = process.env.ELEVEN_LABS_SPEECH_TO_TEXT_API_KEY;
-  if (!apiKey) return Response.json({ error: 'ElevenLabs kulcs nincs konfigurálva' }, { status: 500 });
+  if (!apiKey) return Response.json({ error: 'Service not configured' }, { status: 500 });
 
   const body = await request.formData();
   const audioFile = body.get('audio');
-  if (!audioFile) return Response.json({ error: 'Nincs hangfájl' }, { status: 400 });
+  if (!audioFile) return Response.json({ error: 'No audio file' }, { status: 400 });
 
-  const mimeType = audioFile.type || 'audio/webm';
+  // Strip codec suffix — ElevenLabs needs bare MIME types (e.g. 'audio/mp4' not 'audio/mp4;codecs=mp4a.40.2')
+  const mimeType = (audioFile.type || 'audio/webm').split(';')[0].trim();
   const ext = mimeType.includes('mp4') || mimeType.includes('m4a') ? '.m4a'
     : mimeType.includes('ogg') ? '.ogg'
     : mimeType.includes('mpeg') || mimeType.includes('mp3') ? '.mp3'
     : '.webm';
+
+  console.log('[transcribe] received', audioFile.size, 'bytes,', mimeType, ext);
 
   const audioBuffer = await audioFile.arrayBuffer();
 
   const elForm = new FormData();
   elForm.append('file', new Blob([audioBuffer], { type: mimeType }), `recording${ext}`);
   elForm.append('model_id', 'scribe_v2');
-  elForm.append('language_code', 'hu');
   elForm.append('tag_audio_events', 'false');
   for (const term of KEYTERMS) elForm.append('keywords', term);
 
@@ -50,9 +52,7 @@ export async function POST(request) {
   if (!res.ok) {
     const errText = await res.text();
     console.error('[transcribe] ElevenLabs error:', res.status, errText.slice(0, 300));
-    const msg = res.status === 429
-      ? 'Az átíró szerver forgalmas, kérjük próbáld újra.'
-      : `Átírási hiba (${res.status})`;
+    const msg = res.status === 429 ? 'Rate limited' : `Transcription error (${res.status})`;
     return Response.json({ error: msg }, { status: 502 });
   }
 
@@ -60,7 +60,10 @@ export async function POST(request) {
   const transcript   = (data.text || '').trim();
   const audioSeconds = data.audio_duration_seconds ?? (audioBuffer.byteLength / 16000);
 
-  if (!transcript) return Response.json({ error: 'Nem sikerült felismerni a szöveget' }, { status: 422 });
+  if (!transcript) {
+    console.warn('[transcribe] empty transcript — duration:', audioSeconds, 'raw text:', JSON.stringify(data.text));
+    return Response.json({ error: 'No speech detected' }, { status: 422 });
+  }
 
   // Fire-and-forget: cost + full transcript log
   logElevenLabsUsage({ phoneNumber: null, userId: user.id, audioSeconds }).catch(() => {});

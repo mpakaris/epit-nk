@@ -40,12 +40,14 @@ export async function GET(request, { params }) {
   ]);
 
   const entries  = entRes.data || [];
+  const sectionIds = new Set((secRes.data || []).map(s => s.id));
   const sections = (secRes.data || []).map(sec => ({
     ...sec,
     entries: entries.filter(e => e.section_id === sec.id),
   }));
+  const unsectionedEntries = entries.filter(e => !e.section_id || !sectionIds.has(e.section_id));
 
-  return Response.json({ sections });
+  return Response.json({ sections, unsectionedEntries });
 }
 
 export async function POST(request, { params }) {

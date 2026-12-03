@@ -10,13 +10,14 @@ import useMobile from '@/hooks/useMobile';
 const MAX_MS    = 180_000; // 3 minutes
 const WARN_AT_S = 10;      // warn when this many seconds remain
 
-export default function AudioRecorder({ onTranscript, onError, disabled = false, size = 'md', externalTrigger = 0, hideTriggerButton = false, hint, hasContent = false }) {
+export default function AudioRecorder({ onTranscript, onError, disabled = false, size = 'md', externalTrigger = 0, hideTriggerButton = false, hint, hasContent = false, instructions, example }) {
   const t  = useTranslations('audioRecorder');
   const tc = useTranslations('common');
 
   const [open, setOpen]       = useState(false);
-  const [state, setState]     = useState('idle'); // idle | recording | processing
+  const [state, setState]     = useState('idle'); // idle | recording | processing | generating
   const [seconds, setSeconds] = useState(0);
+  const [genError, setGenError] = useState(null);
   const isMobile = useMobile();
 
   const prevTriggerRef = useRef(externalTrigger);
@@ -121,8 +122,10 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
       setSeconds(0);
       secondsRef.current = 0;
       stopOnStart.current = false;
+      setGenError(null);
     } else {
       cancelledRef.current = false;
+      setGenError(null);
       requestAnimationFrame(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -151,6 +154,12 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
 
   const startRecording = useCallback(async () => {
     if (state !== 'idle') return;
+
+    if (typeof MediaRecorder === 'undefined') {
+      onError?.(t('errorBrowserUnsupported'));
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       chunksRef.current = [];
@@ -161,9 +170,12 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
         return;
       }
 
-      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-        ? 'audio/webm;codecs=opus'
-        : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')              ? 'audio/webm'
+        : MediaRecorder.isTypeSupported('audio/mp4;codecs=mp4a.40.2') ? 'audio/mp4;codecs=mp4a.40.2'
+        : MediaRecorder.isTypeSupported('audio/mp4')               ? 'audio/mp4'
+        : MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')   ? 'audio/ogg;codecs=opus'
+        : '';
 
       const rec = new MediaRecorder(stream, mimeType ? { mimeType } : {});
       mediaRef.current = rec;
@@ -175,6 +187,10 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
         clearInterval(timerRef.current);
         stopVisualiser();
 
+        // Safari sometimes fires onstop before the last ondataavailable chunk.
+        // One tick is enough for the event queue to flush.
+        await new Promise(r => setTimeout(r, 0));
+
         if (cancelledRef.current) {
           setState('idle');
           return;
@@ -182,8 +198,10 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
 
         setState('processing');
 
-        const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' });
+        const blobType = rec.mimeType || chunksRef.current[0]?.type || 'audio/webm';
+        const blob = new Blob(chunksRef.current, { type: blobType });
         if (blob.size < 1000) {
+          onError?.(t('errorNoAudio'));
           setState('idle');
           setSeconds(0);
           secondsRef.current = 0;
@@ -198,14 +216,28 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
         try {
           const res = await fetch('/api/transcribe', { method: 'POST', body: fd });
           const json = await res.json();
-          if (!res.ok) throw new Error(json.error || t('errorTranscriptionFailed'));
+          if (!res.ok) {
+            const key = res.status === 429 ? 'errorRateLimit'
+              : res.status === 422 ? 'errorNoSpeech'
+              : 'errorTranscriptionFailed';
+            throw new Error(t(key));
+          }
           if (!cancelledRef.current) {
-            setOpen(false);
-            onTranscript?.(json.transcript);
+            setState('generating');
+            setGenError(null);
+            try {
+              await onTranscript?.(json.transcript);
+              if (!cancelledRef.current) setOpen(false);
+            } catch (err) {
+              if (!cancelledRef.current) {
+                setGenError(err.message || t('errorTranscriptionFailed'));
+                setState('idle');
+              }
+            }
           }
         } catch (err) {
           if (!cancelledRef.current) {
-            onError?.(err.message || t('errorTranscriptionFailed'));
+            setGenError(err.message || t('errorTranscriptionFailed'));
             setState('idle');
             setSeconds(0);
             secondsRef.current = 0;
@@ -276,30 +308,76 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
   const recorderBody = (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.25rem', padding: '0.5rem 0 0.75rem' }}>
 
-      {/* Status line */}
-      <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 600, color: state === 'recording' ? (nearLimit ? 'var(--warning-text)' : 'var(--danger-text)') : 'var(--text-secondary)', textAlign: 'center', minHeight: '1.4rem' }}>
-        {state === 'idle'       && (isMobile ? t('statusIdleMobile') : t('statusIdleDesktop'))}
-        {state === 'recording'  && !nearLimit && t('statusRecording', { time: fmt(seconds) })}
-        {state === 'recording'  && nearLimit  && t('statusNearLimit', { secs: maxSecs - seconds })}
-        {state === 'processing' && t('statusProcessing')}
-      </p>
-
-      {/* Context hint */}
-      {hint && (
-        <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', textAlign: 'center', lineHeight: 1.55, padding: '0 0.25rem', whiteSpace: 'pre-line' }}>
-          {hint}
+      {/* Status line — hidden during generating/error (those have their own UI) */}
+      {state !== 'generating' && !genError && (
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: state === 'recording' ? (nearLimit ? 'var(--warning-text)' : 'var(--danger-text)') : 'var(--text-secondary)', textAlign: 'center', minHeight: '1.4rem' }}>
+          {state === 'idle'       && (isMobile ? t('statusIdleMobile') : t('statusIdleDesktop'))}
+          {state === 'recording'  && !nearLimit && t('statusRecording', { time: fmt(seconds) })}
+          {state === 'recording'  && nearLimit  && t('statusNearLimit', { secs: maxSecs - seconds })}
+          {state === 'processing' && t('statusProcessing')}
         </p>
+      )}
+
+      {/* Section name badge */}
+      {hint && (
+        <div style={{ alignSelf: 'stretch', background: '#F1F1F3', borderRadius: 12, padding: '8px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{hint}</span>
+        </div>
+      )}
+
+      {/* Generating state */}
+      {state === 'generating' && !genError && (
+        <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '8px 0' }}>
+          <Loader2 size={44} className="animate-spin" color="var(--accent)" />
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0E1116', textAlign: 'center' }}>
+            {t('statusGenerating')}
+          </p>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5 }}>
+            {t('hintGenerating')}
+          </p>
+        </div>
+      )}
+
+      {/* Inline error */}
+      {genError && (
+        <div style={{ alignSelf: 'stretch', background: '#FFF1F1', borderRadius: 14, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: '#9B1C1C', lineHeight: 1.5 }}>{genError}</p>
+          <button
+            type="button"
+            onClick={() => { setGenError(null); setState('idle'); setSeconds(0); secondsRef.current = 0; }}
+            style={{ alignSelf: 'flex-start', height: 36, padding: '0 16px', border: 0, borderRadius: 18, background: '#0E1116', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+          >
+            {t('btnRetry')}
+          </button>
+        </div>
+      )}
+
+      {/* Instructions */}
+      {instructions && state === 'idle' && (
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 500, color: 'var(--text-secondary)', lineHeight: 1.6, alignSelf: 'stretch' }}>
+          {instructions}
+        </p>
+      )}
+
+      {/* Example */}
+      {example && state === 'idle' && (
+        <div style={{ alignSelf: 'stretch', background: '#fff', borderRadius: 12, padding: '10px 14px', boxShadow: '0 2px 8px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06)' }}>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: 'var(--text-muted)', lineHeight: 1.55, fontStyle: 'italic' }}>
+            {example}
+          </p>
+        </div>
       )}
 
       {/* Append notice */}
       {hasContent && !hint && state === 'idle' && (
-        <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.5 }}>
           {t('appendNotice')}
         </p>
       )}
 
-      {/* Waveform canvas */}
-      <canvas
+      {/* Waveform canvas — hidden during generating/error */}
+      {state !== 'generating' && !genError && <canvas
         ref={canvasRef}
         width={300}
         height={48}
@@ -310,20 +388,12 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
           opacity: state === 'recording' ? 1 : 0.4,
           transition: 'opacity 0.3s',
         }}
-      />
+      />}
 
-      {/* Big mic button */}
-      <button
+      {/* Big mic button — hidden during generating/error */}
+      {state !== 'generating' && !genError && <button
         type="button"
-        {...(isMobile ? {
-          onPointerDown: handlePointerDown,
-          onPointerUp:   handlePointerUp,
-          onPointerLeave: handlePointerUp,
-          onPointerCancel: handlePointerUp,
-          onContextMenu: e => e.preventDefault(),
-        } : {
-          onClick: handleDesktopClick,
-        })}
+        onClick={handleDesktopClick}
         disabled={state === 'processing'}
         style={{
           width: 96, height: 96, borderRadius: '50%', border: 'none',
@@ -331,7 +401,6 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: state === 'recording' ? (nearLimit ? 'var(--warning-text)' : 'var(--danger-text)') : 'var(--accent)',
           transition: 'background 0.15s',
-          WebkitUserSelect: 'none', userSelect: 'none', touchAction: 'none',
           animation: state === 'recording' ? (nearLimit ? 'ar-pulse-warn 0.7s ease-in-out infinite' : 'ar-pulse 1.2s ease-in-out infinite') : 'none',
         }}
       >
@@ -340,15 +409,17 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
           : state === 'recording'
           ? <MicOff size={36} color="#fff" />
           : <Mic size={36} color="#fff" />}
-      </button>
+      </button>}
 
-      {/* Hint */}
-      <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-        {state === 'idle'       && t('hintMaxDuration')}
-        {state === 'recording'  && !nearLimit && (isMobile ? t('hintStopMobile') : t('hintStopDesktop'))}
-        {state === 'recording'  && nearLimit  && t('hintNearLimit', { time: fmt(maxSecs) })}
-        {state === 'processing' && t('hintWaiting')}
-      </p>
+      {/* Hint — hidden during generating/error */}
+      {state !== 'generating' && !genError && (
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)', textAlign: 'center' }}>
+          {state === 'idle'       && t('hintMaxDuration')}
+          {state === 'recording'  && !nearLimit && (isMobile ? t('hintStopMobile') : t('hintStopDesktop'))}
+          {state === 'recording'  && nearLimit  && t('hintNearLimit', { time: fmt(maxSecs) })}
+          {state === 'processing' && t('hintWaiting')}
+        </p>
+      )}
     </div>
   );
 
@@ -374,7 +445,7 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
 
       {/* ── Mobile: pod-sheet ── */}
       {isMobile && open && (
-        <Sheet onClose={() => { if (state !== 'processing') setOpen(false); }} ariaLabel={title} gap={16}>
+        <Sheet onClose={() => { if (state !== 'processing' && state !== 'generating') setOpen(false); }} ariaLabel={title} gap={16}>
           {/* Header */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>
@@ -383,14 +454,14 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
             <button
               type="button"
               onClick={() => setOpen(false)}
-              disabled={state === 'processing'}
+              disabled={state === 'processing' || state === 'generating'}
               aria-label={tc('close')}
               style={{
                 width: 44, height: 44, border: 0, borderRadius: 22,
                 background: '#EFEDE6', color: '#0E1116',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                cursor: state === 'processing' ? 'not-allowed' : 'pointer',
-                opacity: state === 'processing' ? 0.5 : 1,
+                cursor: (state === 'processing' || state === 'generating') ? 'not-allowed' : 'pointer',
+                opacity: (state === 'processing' || state === 'generating') ? 0.5 : 1,
                 flexShrink: 0,
               }}
             >
