@@ -79,6 +79,22 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
 
   const amount = Math.round((qty || 0) * (parseFloat(unitPrice) || 0));
 
+  // If editing an existing entry that has a product link but no image URL
+  // (saved before migration 178 or before the feature), fetch it lazily.
+  useEffect(() => {
+    if (!initial?.pricing_product_id || linkedProductImage) return;
+    const q = initial.pricing_product_name || '';
+    if (q.length < 2) return;
+    fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+      .then(r => r.ok ? r.json() : {})
+      .then(d => {
+        const match = (d.products || []).find(p => p.id === initial.pricing_product_id);
+        if (match?.image_url)   setLinkedProductImage(match.image_url);
+        if (match?.product_url) setLinkedProductUrl(match.product_url);
+      })
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const openPicker = () => {
     const q = desc.trim();
     setProductQuery(q);
