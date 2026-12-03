@@ -139,7 +139,7 @@ function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initia
       </button>
       <div className={`pod-anim${isOpen ? ' open' : ''}`}>
         <div>
-          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid #EDEBE5' }}>
+          <div style={{ padding: '8px 10px 12px', display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid #EDEBE5' }}>
             {templates.map(tmpl => (
               <TemplateCard
                 key={tmpl.id}
