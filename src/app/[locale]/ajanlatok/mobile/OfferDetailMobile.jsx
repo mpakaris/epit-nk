@@ -789,7 +789,7 @@ function OfferDetailMobileInner({ quoteId }) {
                       sec={sec}
                       index={idx + 1}
                       isOpen={!!openSections[sec.id]}
-                      onToggle={() => setOpenSections(prev => ({ ...prev, [sec.id]: !prev[sec.id] }))}
+                      onToggle={() => setOpenSections(prev => prev[sec.id] ? {} : { [sec.id]: true })}
                       onMore={() => setSectionMenuId(sec.id)}
                       onAddEntry={() => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry: null }); }}
                       onEditEntry={(entry) => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
