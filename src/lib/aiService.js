@@ -21,17 +21,55 @@ import { createAdminClient } from '@/lib/supabase/admin';
 const OPENAI_KEY  = process.env.OPEN_AI_OCR_KEY;
 const ELEVEN_KEY  = process.env.ELEVEN_LABS_SPEECH_TO_TEXT_API_KEY;
 
-// USD per token — fallback defaults (kept in sync with wa_ai_rates table)
-const RATES = {
-  'gpt-4o':                { in: 2.5e-6,   out: 10e-6   },
-  'gpt-4o-mini':           { in: 0.15e-6,  out: 0.6e-6  },
-  'text-embedding-3-small':{ in: 0.02e-6,  out: 0       },
-  'elevenlabs-scribe_v2':  { sec: 6.11e-5 },
+// Fallback rates (used if DB fetch fails)
+const FALLBACK_RATES = {
+  openai_input:    2.5e-6,
+  openai_output:   10e-6,
+  elevenlabs_sec:  6.11e-5,
 };
 
-function tokenCostMicro(model, tokensIn, tokensOut) {
-  const r = RATES[model] || RATES['gpt-4o'];
-  return Math.round(((tokensIn || 0) * r.in + (tokensOut || 0) * (r.out || 0)) * 1_000_000);
+// In-memory cache — refreshed every 5 minutes
+let _rateCache = null;
+let _rateCacheAt = 0;
+const RATE_TTL_MS = 5 * 60 * 1000;
+
+async function loadRates() {
+  const now = Date.now();
+  if (_rateCache && now - _rateCacheAt < RATE_TTL_MS) return _rateCache;
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin.from('wa_ai_rates').select('provider, model, metric, cost_usd');
+    if (data?.length) {
+      const map = {};
+      for (const r of data) map[`${r.provider}|${r.model}|${r.metric}`] = Number(r.cost_usd);
+      _rateCache = map;
+      _rateCacheAt = now;
+      return map;
+    }
+  } catch { /* fall through to defaults */ }
+  return null;
+}
+
+function getRateFromMap(map, model, metric, fallback) {
+  if (!map) return fallback;
+  // Try exact model match first, then any matching metric
+  const exact = map[`openai|${model}|${metric}`];
+  if (exact != null) return exact;
+  const any = Object.entries(map).find(([k]) => k.endsWith(`|${metric}`));
+  return any ? any[1] : fallback;
+}
+
+async function tokenCostMicro(model, tokensIn, tokensOut) {
+  const map = await loadRates();
+  const inRate  = getRateFromMap(map, model, 'input_tokens',  FALLBACK_RATES.openai_input);
+  const outRate = getRateFromMap(map, model, 'output_tokens', FALLBACK_RATES.openai_output);
+  return Math.round(((tokensIn || 0) * inRate + (tokensOut || 0) * outRate) * 1_000_000);
+}
+
+async function elevenLabsCostMicro(audioSeconds) {
+  const map = await loadRates();
+  const secRate = map?.['elevenlabs|scribe_v2|audio_seconds'] ?? FALLBACK_RATES.elevenlabs_sec;
+  return Math.round((audioSeconds || 0) * secRate * 1_000_000);
 }
 
 function hasVisionContent(messages) {
@@ -113,7 +151,7 @@ export async function openaiChat({
     responseText: content,
     tokensIn:     usage.prompt_tokens,
     tokensOut:    usage.completion_tokens,
-    costUsdMicro: tokenCostMicro(model, usage.prompt_tokens, usage.completion_tokens),
+    costUsdMicro: await tokenCostMicro(model, usage.prompt_tokens, usage.completion_tokens),
   });
 
   if (!res.ok) throw new Error(raw.error?.message || `OpenAI error ${res.status}`);
@@ -150,7 +188,7 @@ export async function openaiEmbed({
     promptText:   typeof input === 'string' ? input.slice(0, 500) : null,
     tokensIn:     usage.prompt_tokens,
     tokensOut:    0,
-    costUsdMicro: tokenCostMicro(model, usage.prompt_tokens, 0),
+    costUsdMicro: await tokenCostMicro(model, usage.prompt_tokens, 0),
   });
 
   if (!res.ok) throw new Error(raw.error?.message || `OpenAI embeddings error ${res.status}`);
@@ -211,7 +249,7 @@ export async function elevenLabsTranscribe({
 
   if (!transcript) throw new Error('No speech detected');
 
-  const costUsdMicro = Math.round(audioSeconds * RATES['elevenlabs-scribe_v2'].sec * 1_000_000);
+  const costUsdMicro = await elevenLabsCostMicro(audioSeconds);
 
   logUsage({
     userId, provider: 'elevenlabs', model: 'scribe_v2', callType: 'transcribe',

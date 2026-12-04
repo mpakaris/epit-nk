@@ -1,0 +1,48 @@
+import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+
+async function requireSuperAdmin() {
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return { err: 'Unauthenticated', status: 401 };
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from('profiles').select('id, role').eq('id', user.id).single();
+  if (profile?.role !== 'superadmin') return { err: 'Forbidden', status: 403 };
+  return { user, admin, profile };
+}
+
+export async function GET() {
+  const ctx = await requireSuperAdmin();
+  if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
+
+  const { data: rates, error } = await ctx.admin
+    .from('wa_ai_rates')
+    .select('*')
+    .order('provider')
+    .order('model')
+    .order('metric');
+
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json({ rates: rates || [] });
+}
+
+export async function PATCH(request) {
+  const ctx = await requireSuperAdmin();
+  if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
+
+  const { id, cost_usd, notes } = await request.json();
+  if (!id) return Response.json({ error: 'id required' }, { status: 400 });
+
+  const cost = Number(cost_usd);
+  if (!isFinite(cost) || cost < 0) return Response.json({ error: 'Invalid cost value' }, { status: 400 });
+
+  const { data, error } = await ctx.admin
+    .from('wa_ai_rates')
+    .update({ cost_usd: cost, notes: notes || null, updated_at: new Date().toISOString(), updated_by: ctx.user.id })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) return Response.json({ error: error.message }, { status: 500 });
+  return Response.json({ rate: data });
+}
