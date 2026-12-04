@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { logOpenAiUsage } from '@/lib/waAssistant/logAiUsage';
+import { openaiChat } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
@@ -36,8 +36,6 @@ export async function POST(request, { params }) {
     .eq('id', entryId).eq('survey_id', surveyId).single();
   if (!entry) return Response.json({ error: 'Helyiség nem található' }, { status: 404 });
 
-  const apiKey = process.env.OPEN_AI_OCR_KEY;
-  if (!apiKey) return Response.json({ error: 'AI konfigurációs hiba' }, { status: 500 });
 
   const w = entry.width_m, l = entry.length_m, h = entry.height_m;
   const area = entry.size_m2 ?? (w && l ? w * l : null);
@@ -90,32 +88,15 @@ Válasz szigorúan ebben a JSON formátumban (egyéb szöveg nélkül):
 
   let aiData;
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user',   content: userPrompt },
-        ],
-        response_format: { type: 'json_object' },
-        temperature: 0.3,
-        max_tokens: 1500,
-      }),
+    const { content } = await openaiChat({
+      messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
+      model: MODEL, temperature: 0.3, maxTokens: 1500,
+      callType: 'generate_items', userId: user.id,
+      entityType: 'survey', entityId: surveyId,
     });
-    const raw = await res.json();
-    if (!res.ok) return Response.json({ error: raw.error?.message || 'AI hiba' }, { status: 502 });
-    // Log cost against user account (fire-and-forget)
-    logOpenAiUsage({ phoneNumber: null, userId: user.id, model: MODEL, callType: 'generate_items', usage: raw.usage }).catch(() => {});
-    try {
-      aiData = JSON.parse(raw.choices[0].message.content);
-    } catch (parseErr) {
-      console.error('[generate-items] JSON parse failed:', raw.choices?.[0]?.message?.content?.slice(0, 300));
-      return Response.json({ error: 'AI válasz feldolgozási hiba (JSON)' }, { status: 502 });
-    }
+    aiData = JSON.parse(content);
   } catch (e) {
-    console.error('[generate-items] fetch error:', e.message);
+    if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba (JSON)' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }
 

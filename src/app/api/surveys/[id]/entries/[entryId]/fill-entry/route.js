@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { logOpenAiUsage } from '@/lib/waAssistant/logAiUsage';
-import { logAiCall } from '@/lib/waAssistant/logAiCall';
+import { openaiChat } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
@@ -38,9 +37,6 @@ export async function POST(request, { params }) {
   const { transcript } = await request.json();
   if (!transcript?.trim()) return Response.json({ error: 'Nincs szöveg' }, { status: 400 });
 
-  const apiKey = process.env.OPEN_AI_OCR_KEY;
-  if (!apiKey) return Response.json({ error: 'AI konfigurációs hiba' }, { status: 500 });
-
   const currentDims = [
     entry.width_m  != null ? `szélesség: ${entry.width_m} m` : null,
     entry.length_m != null ? `hosszúság: ${entry.length_m} m` : null,
@@ -71,42 +67,28 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
   "description":  "string|null"
 }`;
 
+  let aiData;
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [{ role: 'user', content: userPrompt }],
-        response_format: { type: 'json_object' },
-        temperature: 0.1,
-        max_tokens: 400,
-      }),
+    const { content } = await openaiChat({
+      messages: [{ role: 'user', content: userPrompt }],
+      model: MODEL, temperature: 0.1, maxTokens: 400,
+      callType: 'fill_entry', userId: user.id,
+      entityType: 'survey', entityId: surveyId,
     });
-    const raw = await res.json();
-    if (!res.ok) return Response.json({ error: raw.error?.message || 'AI hiba' }, { status: 502 });
-
-    const rawContent = raw.choices[0].message.content;
-    logOpenAiUsage({ phoneNumber: null, userId: user.id, model: MODEL, callType: 'fill_entry', usage: raw.usage }).catch(() => {});
-    logAiCall({ phoneNumber: null, provider: 'openai', callType: 'fill_entry', model: MODEL,
-      userInput: transcript, aiOutput: rawContent,
-      tokensIn: raw.usage?.prompt_tokens, tokensOut: raw.usage?.completion_tokens });
-
-    let aiData;
-    try { aiData = JSON.parse(rawContent); }
-    catch { return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 }); }
-
-    const fields = {
-      width_m:      typeof aiData.width_m  === 'number' && isFinite(aiData.width_m)  ? aiData.width_m  : null,
-      length_m:     typeof aiData.length_m === 'number' && isFinite(aiData.length_m) ? aiData.length_m : null,
-      height_m:     typeof aiData.height_m === 'number' && isFinite(aiData.height_m) ? aiData.height_m : null,
-      window_count: typeof aiData.window_count === 'number' ? Math.round(aiData.window_count) : null,
-      door_count:   typeof aiData.door_count   === 'number' ? Math.round(aiData.door_count)   : null,
-      description:  typeof aiData.description === 'string'  ? aiData.description.substring(0, 1000) : null,
-    };
-
-    return Response.json({ fields });
+    aiData = JSON.parse(content);
   } catch (e) {
+    if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }
+
+  const fields = {
+    width_m:      typeof aiData.width_m  === 'number' && isFinite(aiData.width_m)  ? aiData.width_m  : null,
+    length_m:     typeof aiData.length_m === 'number' && isFinite(aiData.length_m) ? aiData.length_m : null,
+    height_m:     typeof aiData.height_m === 'number' && isFinite(aiData.height_m) ? aiData.height_m : null,
+    window_count: typeof aiData.window_count === 'number' ? Math.round(aiData.window_count) : null,
+    door_count:   typeof aiData.door_count   === 'number' ? Math.round(aiData.door_count)   : null,
+    description:  typeof aiData.description === 'string'  ? aiData.description.substring(0, 1000) : null,
+  };
+
+  return Response.json({ fields });
 }

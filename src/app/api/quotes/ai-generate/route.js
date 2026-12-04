@@ -2,30 +2,23 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { openaiChat, openaiEmbed } from '@/lib/aiService';
 
-const OPENAI_KEY = process.env.OPEN_AI_OCR_KEY;
-
-async function embed(text) {
-  const res = await fetch('https://api.openai.com/v1/embeddings', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${OPENAI_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'text-embedding-3-small', input: text, dimensions: 512 }),
+async function embed(text, userId) {
+  const { embedding } = await openaiEmbed({
+    input: text, userId, callType: 'embed_quote',
   });
-  const data = await res.json();
-  return data.data[0].embedding;
+  return embedding;
 }
 
-async function gpt(messages, maxTokens = 1200, temperature = 0.15) {
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${OPENAI_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini', messages, max_tokens: maxTokens,
-      temperature, response_format: { type: 'json_object' },
-    }),
-  });
-  const data = await res.json();
-  try { return JSON.parse(data.choices[0].message.content); } catch { return {}; }
+async function gpt(messages, maxTokens = 1200, temperature = 0.15, userId, callType = 'ai_quote_pipeline') {
+  try {
+    const { content } = await openaiChat({
+      messages, model: 'gpt-4o-mini', maxTokens, temperature,
+      userId, callType,
+    });
+    return JSON.parse(content);
+  } catch { return {}; }
 }
 
 async function searchKB(admin, queryEmbedding, matchCount = 10) {
@@ -47,7 +40,7 @@ async function searchProducts(admin, queryEmbedding, count = 4) {
 }
 
 // Level 1 — Parse description into free-form sections + entries
-async function level1_structure(description, lang = 'Hungarian') {
+async function level1_structure(description, lang = 'Hungarian', userId) {
   const messages = [
     {
       role: 'system',
@@ -101,13 +94,13 @@ Return ONLY valid JSON: { "sections": [{ "name": string, "description": null, "e
     },
     { role: 'user', content: `Project description:\n${description}` },
   ];
-  return gpt(messages, 2800, 0.15);
+  return gpt(messages, 2800, 0.15, userId, 'ai_quote_level1');
 }
 
 // Level 2 — Enrich with knowledge base context
-async function level2_kb_enrich(admin, l1Result, description, lang = 'Hungarian') {
+async function level2_kb_enrich(admin, l1Result, description, lang = 'Hungarian', userId) {
   let embedding;
-  try { embedding = await embed(description); } catch { return l1Result; }
+  try { embedding = await embed(description, userId); } catch { return l1Result; }
 
   const chunks = await searchKB(admin, embedding, 10);
   if (!chunks.length) return l1Result;
@@ -141,12 +134,12 @@ Return the full enriched JSON in exactly the same format as input.`,
     { role: 'user', content: JSON.stringify(l1Result) },
   ];
 
-  const enriched = await gpt(messages, 2200, 0.1);
+  const enriched = await gpt(messages, 2200, 0.1, userId, 'ai_quote_level2');
   return enriched?.sections?.length ? enriched : l1Result;
 }
 
 // Level 3 — Match materials to pricing products
-async function level3_product_costs(admin, l2Result) {
+async function level3_product_costs(admin, l2Result, userId) {
   const materialEntries = [];
   (l2Result.sections || []).forEach((sec, si) => {
     (sec.entries || []).forEach((e, ei) => {
@@ -160,7 +153,7 @@ async function level3_product_costs(admin, l2Result) {
 
   await Promise.allSettled(materialEntries.map(async ({ si, ei, name }) => {
     let embedding;
-    try { embedding = await embed(name); } catch { return; }
+    try { embedding = await embed(name, userId); } catch { return; }
 
     const products = await searchProducts(admin, embedding, 4);
     if (!products.length) return;
@@ -179,7 +172,7 @@ If no good match, return { "match": false }.`,
     ];
 
     try {
-      const match = await gpt(matchMessages, 200, 0.05);
+      const match = await gpt(matchMessages, 200, 0.05, userId, 'ai_quote_product_match');
       if (match?.match && match.product_id) {
         const entry = updated.sections[si].entries[ei];
         entry.pricing_product_id = match.product_id;
@@ -242,11 +235,11 @@ export async function POST(request) {
   // AI pipeline
   let structure;
   try {
-    const l1 = await level1_structure(description.trim(), lang);
+    const l1 = await level1_structure(description.trim(), lang, user.id);
     if (!l1?.sections?.length) throw new Error('AI nem tudott szekciót generálni a leírásból');
 
-    const l2 = await level2_kb_enrich(admin, l1, description.trim(), lang);
-    structure = await level3_product_costs(admin, l2);
+    const l2 = await level2_kb_enrich(admin, l1, description.trim(), lang, user.id);
+    structure = await level3_product_costs(admin, l2, user.id);
   } catch (err) {
     logAudit({
       entityId: collective_id || user.id, userId: user.id,

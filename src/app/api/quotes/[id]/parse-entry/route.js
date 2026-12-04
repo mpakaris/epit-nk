@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { logOpenAiUsage } from '@/lib/waAssistant/logAiUsage';
+import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
 const MODEL = 'gpt-4o';
@@ -40,9 +40,6 @@ export async function POST(request, { params }) {
 
   const { transcript, sectionId } = await request.json();
   if (!transcript?.trim()) return Response.json({ error: 'Nincs szöveg' }, { status: 400 });
-
-  const apiKey = process.env.OPEN_AI_OCR_KEY;
-  if (!apiKey) return Response.json({ error: 'AI konfigurációs hiba' }, { status: 500 });
 
   // Optional section context for quantity calculations
   let sectionContext = '';
@@ -92,26 +89,15 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban, egyetlen objektum:
 
   let aiData;
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user',   content: userPrompt },
-        ],
-        response_format: { type: 'json_object' },
-        temperature: 0.2,
-        max_tokens: 300,
-      }),
+    const { content } = await openaiChat({
+      messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
+      model: MODEL, temperature: 0.2, maxTokens: 300,
+      callType: 'parse_quote_entry', userId: user.id,
+      entityType: 'quote', entityId: quoteId,
     });
-    const raw = await res.json();
-    if (!res.ok) return Response.json({ error: raw.error?.message || 'AI hiba' }, { status: 502 });
-    logOpenAiUsage({ phoneNumber: null, userId: user.id, model: MODEL, callType: 'parse_quote_entry', usage: raw.usage }).catch(() => {});
-    try { aiData = JSON.parse(raw.choices[0].message.content); }
-    catch { return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 }); }
+    aiData = JSON.parse(content);
   } catch (e) {
+    if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }
 
