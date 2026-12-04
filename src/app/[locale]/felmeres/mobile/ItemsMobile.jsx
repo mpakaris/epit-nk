@@ -802,7 +802,7 @@ function ItemsMobileInner() {
       </div>
 
       {/* Scroll container */}
-      <div style={{ overflowY: 'auto', maxHeight: '100dvh', boxSizing: 'border-box', paddingBottom: 120 }}>
+      <div style={{ overflowY: 'auto', maxHeight: '100dvh', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
 
         {/* ── Header ── */}
         <header style={{ position: 'relative', overflow: 'hidden', background: SURVEY_BG, borderRadius: '0 0 32px 32px', padding: '18px 16px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
