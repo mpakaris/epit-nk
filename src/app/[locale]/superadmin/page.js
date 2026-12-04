@@ -11,7 +11,7 @@ import {
   FileText, Receipt, Coins, Globe, CreditCard, Image, Mail, Loader2,
   Skull, Search, X, Wrench, LayoutDashboard, ClipboardList,
   BarChart3, Settings, BookOpen, Camera, MessageCircle,
-  Send, Bell, Info, AlertTriangle, Megaphone, ChevronDown, Database,
+  Send, Bell, Info, AlertTriangle, Megaphone, ChevronDown, Database, Cpu,
 } from 'lucide-react';
 
 // ── Navigation cards definition ────────────────────────────────────────────
@@ -26,6 +26,7 @@ const NAV_CARDS = [
   { title: 'Client Portals',   desc: 'All client portal links',                  icon: Users,         href: '/superadmin/portals',         color: '#059669' },
   { title: 'Email Tests',      desc: 'Send test emails for all templates',        icon: Mail,          href: '/superadmin/email-test',      color: '#0369a1' },
   { title: 'Anyagár DB',      desc: 'Építőanyag árak crawlolása, BOM AI PoC',    icon: Database,      href: '/superadmin/pricing-db',      color: '#1F2A3C' },
+  { title: 'LLM Usage',       desc: 'All AI calls — tokens, cost, prompts',       icon: Cpu,           href: '/superadmin/llm-usage',       color: '#7c3aed' },
 ];
 
 export default function SuperAdminPage() {
