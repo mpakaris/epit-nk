@@ -310,6 +310,10 @@ function ProjectDetailMobileInner({ projectId }) {
   const [contextMenuItem, setContextMenuItem] = useState(null);
   const [deleteConfirmItem, setDeleteConfirmItem] = useState(null);
   const [sendConfirmItem, setSendConfirmItem] = useState(null);
+  const [editPaymentItem, setEditPaymentItem] = useState(null);
+  const [editPaymentStatus, setEditPaymentStatus] = useState('');
+  const [editPaymentNote, setEditPaymentNote] = useState('');
+  const [editPaymentSaving, setEditPaymentSaving] = useState(false);
   const [invoiceSendEmail, setInvoiceSendEmail] = useState('');
   const [sendingItemId, setSendingItemId] = useState(null);
   const [noteItem, setNoteItem] = useState(null);
@@ -483,7 +487,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
   // Load payment plan when pod is opened
   useEffect(() => {
-    if (!openPods.payments || !projectId) return;
+    if (!openSectionPods.payments || !projectId) return;
     const load = async () => {
       setLoadingPayment(true);
       try {
@@ -493,7 +497,7 @@ function ProjectDetailMobileInner({ projectId }) {
       } catch { /* ignore */ } finally { setLoadingPayment(false); }
     };
     load();
-  }, [openPods.payments, projectId]);
+  }, [openSectionPods.payments, projectId]);
 
 
   // Load diary entries once per project (fetchDiaryEntries is not memoized — omit from deps)
@@ -941,6 +945,32 @@ function ProjectDetailMobileInner({ projectId }) {
       return;
     }
     setPaymentPlan(prev => prev.filter(i => i.id !== itemId));
+  };
+
+  const openEditPayment = (item) => {
+    setEditPaymentItem(item);
+    setEditPaymentStatus(item.status || 'pending');
+    setEditPaymentNote(item.note || '');
+  };
+
+  const handleSaveEditPayment = async () => {
+    if (!editPaymentItem) return;
+    setEditPaymentSaving(true);
+    const res = await fetch(`/api/payment-plan/${editPaymentItem.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: editPaymentStatus, note: editPaymentNote.trim() || null }),
+    });
+    setEditPaymentSaving(false);
+    if (!res.ok) {
+      const { absorbed, error } = await handleResponse(res);
+      if (absorbed) return;
+      setAlertModal({ open: true, message: error || t('saveError') });
+      return;
+    }
+    const { item } = await res.json();
+    setPaymentPlan(prev => prev.map(i => i.id === editPaymentItem.id ? { ...i, ...item, files: editPaymentItem.files } : i));
+    setEditPaymentItem(null);
   };
 
   const handleAddDiary = async () => {
@@ -1506,14 +1536,14 @@ function ProjectDetailMobileInner({ projectId }) {
           >
 
           {/* Payment plan */}
-          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, padding: '0 16px', display: 'flex', flexDirection: 'column' }}>
             {!(isOwner || isKollektivOwner) ? (
               <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('paymentPlanOwnerOnly')}</span>
             ) : loadingPayment ? (
-              <div style={{ height: 60, borderRadius: 16, background: '#F4F2EC', animation: 'pulse 1.4s infinite' }} />
+              <div style={{ height: 52, borderRadius: 14, background: '#F4F2EC', animation: 'pulse 1.4s infinite' }} />
             ) : paymentPlan.length === 0 ? (
               <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('paymentPlanEmpty')}</span>
-            ) : paymentPlan.map(item => {
+            ) : paymentPlan.map((item, idx) => {
               const SC = {
                 pending:   { bg: '#E3E7EE', fg: '#263248' },
                 sent:      { bg: '#E0F2FE', fg: '#0369A1' },
@@ -1521,40 +1551,18 @@ function ProjectDetailMobileInner({ projectId }) {
                 cancelled: { bg: '#FDECEC', fg: '#9B1C1C' },
               }[item.status] || { bg: '#E3E7EE', fg: '#263248' };
               const statusLabel = { paid: t('statusPaid'), sent: t('statusSent'), cancelled: t('statusCanceled'), pending: t('statusPending') }[item.status] || t('statusPending');
-              const hasFiles = (item.files || []).length > 0;
               return (
-                <div key={item.id} style={{ background: '#fff', borderRadius: 16, padding: '12px 14px', boxShadow: '0 2px 8px rgba(14,17,22,0.08), 0 1px 2px rgba(14,17,22,0.04)', marginBottom: 8 }}>
-                  {/* Badge + context menu on same row */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                    <span style={{ height: 20, padding: '0 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, letterSpacing: '0.03em', background: SC.bg, color: SC.fg }}>{statusLabel}</span>
-                    {(isOwner || isKollektivOwner) && (
-                      <button type="button" onClick={() => setContextMenuItem(item)} aria-label="Műveletek" style={{ width: 32, height: 32, border: 0, borderRadius: 16, background: PROJ_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                        <MoreHorizontal size={16} />
-                      </button>
-                    )}
+                <button key={item.id} type="button" onClick={() => openEditPayment(item)}
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', borderTop: idx > 0 ? '1px solid #E5E3DC' : 'none' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--m-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label || '—'}</div>
+                    {item.due_date && <div style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97', marginTop: 2 }}>{formatDate(item.due_date)}</div>}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                    <b style={{ fontSize: 15, color: '#1A1F2B' }}>{item.label || '—'}</b>
-                    <span style={{ fontSize: 14, fontWeight: 700, color: '#263248' }}>{formatMoney(Number(item.amount_huf || 0), userCurrency)}</span>
-                    {item.due_date && <span style={{ fontSize: 12, color: '#8A8F97' }}>{formatDate(item.due_date)}</span>}
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
+                    <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 15, color: 'var(--m-ink)' }}>{formatMoney(Number(item.amount_huf || 0), userCurrency)}</span>
+                    <span style={{ height: 20, padding: '0 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: SC.bg, color: SC.fg }}>{statusLabel}</span>
                   </div>
-                  {(hasFiles || item.note) && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
-                      {hasFiles && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <Paperclip size={12} color="#8A8F97" />
-                          <span style={{ fontSize: 12, color: '#5A5F68', fontWeight: 600 }}>{item.files[0].file_name || 'Fájl'}</span>
-                        </span>
-                      )}
-                      {item.note && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <MessageSquare size={12} color="#8A8F97" />
-                          <span style={{ fontSize: 12, color: '#5A5F68', fontWeight: 600, maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.note}</span>
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -2168,37 +2176,89 @@ function ProjectDetailMobileInner({ projectId }) {
         );
       })()}
 
-      {/* Invoice context menu */}
-      <BottomSheet
-        isOpen={!!contextMenuItem}
-        onClose={() => setContextMenuItem(null)}
-        title={contextMenuItem?.label || ''}
-        subtitle={contextMenuItem ? formatMoney(Number(contextMenuItem.amount_huf || 0), userCurrency) : ''}
-        actions={contextMenuItem ? [
-          ...(contextMenuItem.files?.length > 0 ? [{
-            icon: FileText,
-            label: t('filesViewTitle'),
-            onClick: () => window.open(contextMenuItem.files[0].file_url, '_blank'),
-          }] : []),
-          {
-            icon: MessageSquare,
-            label: t('notesMenuLabel'),
-            onClick: () => { setNoteText(contextMenuItem.note || ''); setNoteItem(contextMenuItem); },
-          },
-          ...((contextMenuItem.files?.length > 0 && contextMenuItem.status !== 'paid') ? [{
-            icon: Send,
-            label: t('sendInvoice'),
-            onClick: () => { if (guardReadOnly()) return; setInvoiceSendEmail(client?.email || ''); setSendConfirmItem(contextMenuItem); },
-          }] : []),
-          {
-            icon: Trash2,
-            label: t('deletePaymentItem'),
-            danger: true,
-            dividerBefore: true,
-            onClick: () => setDeleteConfirmItem(contextMenuItem),
-          },
-        ] : []}
-      />
+      {/* Payment item edit sheet */}
+      {editPaymentItem && (
+        <Sheet onClose={() => setEditPaymentItem(null)} ariaLabel={t('addPaymentItem')} maxHeight="94svh">
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 20, color: 'var(--m-ink)', display: 'block' }}>{editPaymentItem.label || '—'}</b>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 28, color: 'var(--m-ink)', display: 'block', marginTop: 2 }}>{formatMoney(Number(editPaymentItem.amount_huf || 0), userCurrency)}</span>
+              {editPaymentItem.due_date && <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', display: 'block', marginTop: 4 }}>{formatDate(editPaymentItem.due_date)}</span>}
+            </div>
+            <CloseBtnDark onClick={() => setEditPaymentItem(null)} />
+          </div>
+
+          {/* Status chips */}
+          <div>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8A8F97', display: 'block', marginBottom: 8 }}>{t('asideStatusLabel')}</span>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {[
+                { key: 'pending',   label: t('statusPending'),   bg: '#E3E7EE', fg: '#263248' },
+                { key: 'sent',      label: t('statusSent'),      bg: '#E0F2FE', fg: '#0369A1' },
+                { key: 'paid',      label: t('statusPaid'),      bg: '#E7F4EC', fg: '#14532D' },
+                { key: 'cancelled', label: t('statusCanceled'),  bg: '#FDECEC', fg: '#9B1C1C' },
+              ].map(s => {
+                const on = editPaymentStatus === s.key;
+                return (
+                  <button key={s.key} onClick={() => setEditPaymentStatus(s.key)}
+                    style={{ height: 36, padding: '0 14px', border: 'none', borderRadius: 18, background: on ? s.fg : '#fff', color: on ? '#fff' : '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', boxShadow: 'none' }}>
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Note */}
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8A8F97' }}>{t('notesMenuLabel')}</span>
+            <textarea value={editPaymentNote} onChange={e => setEditPaymentNote(e.target.value)} placeholder={t('notesPlaceholder')} rows={3}
+              style={{ width: '100%', boxSizing: 'border-box', minHeight: 80, border: 'none', borderRadius: 14, background: '#fff', padding: '12px 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', outline: 'none' }} />
+          </label>
+
+          {/* File card */}
+          {editPaymentItem.files?.length > 0 && (() => {
+            const f = editPaymentItem.files[0];
+            const isPdf = /\.pdf(\?|$)/i.test(f.file_url || '') || /\.pdf$/i.test(f.file_name || '');
+            const handleOpen = () => isPdf
+              ? window.open(f.file_url, '_blank')
+              : setLightboxPreview(f.file_url);
+            return (
+              <button type="button" onClick={handleOpen}
+                style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 'none', borderRadius: 16, background: '#fff', display: 'flex', alignItems: 'center', gap: 12, padding: '0 14px', cursor: 'pointer', textAlign: 'left', boxShadow: CARD_SHADOW }}>
+                <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 13, background: isPdf ? '#FEE2E2' : '#E3E7EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {isPdf
+                    ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
+                    : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={PROJ_BG} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9l4-4 4 4 4-4 4 4"/><path d="M3 15l4 4 4-4 4 4"/></svg>
+                  }
+                </span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.file_name || (isPdf ? 'document.pdf' : 'image')}</b>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>{isPdf ? `PDF · ${t('tapToOpen')}` : t('tapToOpen')}</span>
+                </span>
+              </button>
+            );
+          })()}
+
+          {/* Delete · Send · Save */}
+          <div style={{ display: 'flex', gap: 8, marginTop: 50 }}>
+            <button onClick={() => { setEditPaymentItem(null); setDeleteConfirmItem(editPaymentItem); }}
+              style={{ flex: 2, height: 52, border: 'none', borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <Trash2 size={18} />
+            </button>
+            <button onClick={() => { if (guardReadOnly()) return; setEditPaymentItem(null); setInvoiceSendEmail(client?.email || ''); setSendConfirmItem(editPaymentItem); }}
+              disabled={!(editPaymentItem.files?.length > 0 && editPaymentStatus !== 'paid')}
+              style={{ flex: 5, height: 52, border: 'none', borderRadius: 26, background: editPaymentItem.files?.length > 0 && editPaymentStatus !== 'paid' ? '#E0F2FE' : '#F4F2EC', color: editPaymentItem.files?.length > 0 && editPaymentStatus !== 'paid' ? '#0369A1' : '#B9B5AA', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: editPaymentItem.files?.length > 0 && editPaymentStatus !== 'paid' ? 'pointer' : 'default' }}>
+              <Send size={15} />
+              {t('sendInvoice')}
+            </button>
+            <button onClick={handleSaveEditPayment} disabled={editPaymentSaving}
+              style={{ flex: 5, height: 52, border: 'none', borderRadius: 26, background: editPaymentSaving ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: editPaymentSaving ? 'default' : 'pointer' }}>
+              {editPaymentSaving ? '…' : t('costTargetSave')}
+            </button>
+          </div>
+        </Sheet>
+      )}
 
       {/* Delete confirmation sheet */}
       {deleteConfirmItem && (
@@ -2231,19 +2291,22 @@ function ProjectDetailMobileInner({ projectId }) {
           onClose={() => setSendConfirmItem(null)}
           ariaLabel={t('sendInvoice')}
           footer={
-            <>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button onClick={() => setSendConfirmItem(null)}
+                style={{ flex: 2, height: 60, border: 'none', borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
               <button
                 disabled={!canSendNow}
                 onClick={async () => {
                   await handleSendInvoice(sendConfirmItem.id, invoiceSendEmail.trim());
                   setSendConfirmItem(null);
                 }}
-                style={{ height: 60, border: 0, borderRadius: 30, background: canSendNow ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSendNow ? 'pointer' : 'default', width: '100%' }}
+                style={{ flex: 10, height: 60, border: 'none', borderRadius: 30, background: canSendNow ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSendNow ? 'pointer' : 'default' }}
               >
                 {isSendingNow ? '…' : t('sendInvoice')}
               </button>
-              <button onClick={() => setSendConfirmItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tProj('cancel')}</button>
-            </>
+            </div>
           }
         >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
@@ -2286,40 +2349,6 @@ function ProjectDetailMobileInner({ projectId }) {
         );
       })()}
 
-      {/* Notes sheet */}
-      {noteItem && (
-        <Sheet
-          onClose={() => setNoteItem(null)}
-          ariaLabel={t('notesSheetTitle')}
-          footer={
-            <>
-              {!isReadOnly && !isCollectiveFrozen && (
-                <button onClick={handleSaveNote} disabled={savingNote} style={{ height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: savingNote ? 0.6 : 1, width: '100%' }}>
-                  {savingNote ? '…' : t('notesSave')}
-                </button>
-              )}
-              <button onClick={() => setNoteItem(null)} style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tProj('cancel')}</button>
-            </>
-          }
-        >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <div>
-                <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('notesSheetTitle')}</span>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>{noteItem.label}</div>
-              </div>
-              <CloseBtnDark onClick={() => setNoteItem(null)} />
-            </div>
-            <textarea
-              autoFocus
-              readOnly={isReadOnly || isCollectiveFrozen}
-              value={noteText}
-              onChange={e => setNoteText(e.target.value)}
-              placeholder={t('notesPlaceholder')}
-              rows={5}
-              style={{ width: '100%', boxSizing: 'border-box', minHeight: 120, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0, lineHeight: 1.5 }}
-            />
-        </Sheet>
-      )}
 
       {/* Diary add sheet */}
       {diarySheet && (() => {
