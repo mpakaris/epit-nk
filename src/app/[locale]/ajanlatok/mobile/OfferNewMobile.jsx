@@ -396,7 +396,7 @@ export default function OfferNewMobile() {
     return (
       <div className="m-root" style={outerStyle}>
         {!isOnline && <div style={{ position: 'sticky', top: 0, zIndex: 30, background: '#B71C1C', color: '#fff', padding: '10px 16px', fontSize: 14, fontWeight: 700, textAlign: 'center' }}>{t('offlineBanner')}</div>}
-        <div style={{ overflowY: 'auto', paddingBottom: 180 }}>
+        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -491,7 +491,7 @@ export default function OfferNewMobile() {
 
     return (
       <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 180 }}>
+        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
@@ -542,7 +542,7 @@ export default function OfferNewMobile() {
   if (step === 'ai-describe') {
     return (
       <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 180 }}>
+        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
@@ -617,7 +617,7 @@ export default function OfferNewMobile() {
 
     return (
       <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 180 }}>
+        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
@@ -695,7 +695,7 @@ export default function OfferNewMobile() {
   if (step === 'quote-pick') {
     return (
       <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 180 }}>
+        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
@@ -789,7 +789,7 @@ export default function OfferNewMobile() {
 
     return (
       <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 180 }}>
+        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />

@@ -112,7 +112,7 @@ export default function NewSurveyMobile() {
   return (
     <div className="pod-screen-dark" style={{ position: 'relative', minHeight: '100dvh', background: headerDeep, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       {/* Scrollable content */}
-      <div style={{ overflowY: 'auto', paddingBottom: 170 }}>
+      <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 170px)', background: 'var(--m-canvas)' }}>
 
         {/* Document header — survey teal */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: headerBg, color: headerFg, display: 'flex', flexDirection: 'column', gap: 12 }}>
