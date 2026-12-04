@@ -52,7 +52,7 @@ export async function PATCH(request, { params }) {
   if (statusBlocked) return statusBlocked;
 
   const fields = await request.json();
-  const allowed = ['name', 'description', 'width_m', 'length_m', 'height_m', 'window_count', 'door_count', 'sort_order'];
+  const allowed = ['name', 'description', 'width_m', 'length_m', 'height_m', 'window_count', 'door_count', 'sort_order', 'voice_notes'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
   if (update.name !== undefined) update.name = update.name?.trim();

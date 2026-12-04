@@ -3245,6 +3245,8 @@
     "noResultsHint": "Versuche andere Suchkriterien.",
     "collectiveNudge": "Erstelle ein Kollektiv und teile deine Aufmaße.",
     "surveyLimitReached": "Du hast das Aufmaß-Limit des Basic-Tarifs (1) erreicht. Wechsle zu Premium für unbegrenzte Nutzung.",
+    "transcriptsTitle": "Transkripte",
+    "transcriptGroupGeneral": "Allgemein",
     "voiceNotesTitle": "Sprachaufnahmen",
     "addRecordingBtn": "Aufnahme hinzufügen",
     "recordingLabel": "{n}. Aufnahme",

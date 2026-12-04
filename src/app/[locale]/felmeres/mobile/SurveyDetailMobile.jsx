@@ -707,8 +707,9 @@ function SurveyDetailMobileInner() {
   const [dictateAiStatus, setDictateAiStatus] = useState('idle'); // idle|filling|generating|done|error
   const [dictateError,    setDictateError]    = useState('');
   const dictateEntryIdRef = useRef(null);
-  const [openSectionPods, setOpenSectionPods] = useState({ general: false, sections: true });
-  const toggleSectionPod = (key) => setOpenSectionPods(p => ({ general: false, sections: false, [key]: !p[key] }));
+  const [openSectionPods, setOpenSectionPods] = useState({ general: false, sections: true, transcripts: false });
+  const toggleSectionPod = (key) => setOpenSectionPods(p => ({ general: false, sections: false, transcripts: false, [key]: !p[key] }));
+  const [transcriptSheet, setTranscriptSheet] = useState(null); // { index, text }
   const [openPods,        setOpenPods]        = useState({ property: false, linked: true });
   const togglePod = (key) => setOpenPods(p => ({ ...p, [key]: !p[key] }));
   const [activeRoomId,   setActiveRoomId]   = useState(null);
@@ -896,6 +897,12 @@ function SurveyDetailMobileInner() {
     if (!entryId) return;
     setDictateAiStatus('filling');
     setDictateError('');
+
+    // Save raw transcript to entry.voice_notes immediately (fire-and-forget)
+    const curEntry0 = (surveyEntriesBySurvey[id] || []).find(e => e.id === entryId);
+    const existingNotes = curEntry0?.voice_notes || [];
+    const newNote = { id: crypto.randomUUID(), text, created_at: new Date().toISOString() };
+    updateSurveyEntry(id, entryId, { voice_notes: [...existingNotes, newNote] }).catch(() => {});
 
     let description = text;
     const extraFields = {};
@@ -1287,6 +1294,55 @@ function SurveyDetailMobileInner() {
             )}
           </SectionPod>
 
+          {/* ── Pod 3: Transcripts ── */}
+          {(() => {
+            const surveyNotes = survey.voice_notes || [];
+            const entryGroups = (surveyEntriesBySurvey[id] || [])
+              .filter(e => (e.voice_notes || []).length > 0);
+            if (surveyNotes.length === 0 && entryGroups.length === 0) return null;
+
+            const renderNoteCard = (note, i, label) => (
+              <button
+                key={note.id || i}
+                type="button"
+                onClick={() => setTranscriptSheet({ label, index: i + 1, text: note.text })}
+                style={{ width: '100%', display: 'flex', alignItems: 'flex-start', gap: 12, padding: '14px 16px', border: 0, borderRadius: 20, background: '#fff', color: 'var(--m-ink)', textAlign: 'left', boxShadow: CARD_SHADOW, cursor: 'pointer', boxSizing: 'border-box' }}
+              >
+                <span style={{ flexShrink: 0, width: 40, height: 40, borderRadius: 20, background: '#D1FAF4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={SURVEY_BG} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+                </span>
+                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>{tM('recordingLabel', { n: i + 1 })}</span>
+                  <span style={{ fontSize: 13, fontWeight: 500, color: '#5A5F68', lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{note.text}</span>
+                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9C5BA" strokeWidth="2.2" strokeLinecap="round" style={{ flexShrink: 0, marginTop: 4 }} aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            );
+
+            return (
+              <SectionPod
+                isOpen={openSectionPods.transcripts}
+                onToggle={() => toggleSectionPod('transcripts')}
+                title={tM('transcriptsTitle')}
+              >
+                {/* General (survey-level) */}
+                {surveyNotes.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)', paddingLeft: 4 }}>{tM('transcriptGroupGeneral')}</span>
+                    {surveyNotes.map((note, i) => renderNoteCard(note, i, tM('transcriptGroupGeneral')))}
+                  </div>
+                )}
+                {/* Per-room */}
+                {entryGroups.map(entry => (
+                  <div key={entry.id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)', paddingLeft: 4 }}>{entry.name}</span>
+                    {(entry.voice_notes || []).map((note, i) => renderNoteCard(note, i, entry.name))}
+                  </div>
+                ))}
+              </SectionPod>
+            );
+          })()}
+
         </div>
       </div>
 
@@ -1306,6 +1362,19 @@ function SurveyDetailMobileInner() {
       )}
 
       {/* ── Sheets ── */}
+
+      {/* Transcript read-only sheet */}
+      {transcriptSheet && (
+        <Sheet
+          onClose={() => setTranscriptSheet(null)}
+          ariaLabel={tM('recordingLabel', { n: transcriptSheet.index })}
+          title={tM('recordingLabel', { n: transcriptSheet.index })}
+          maxHeight="92svh"
+        >
+          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>{transcriptSheet.label}</span>
+          <p style={{ margin: 0, fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', lineHeight: 1.65 }}>{transcriptSheet.text}</p>
+        </Sheet>
+      )}
 
       {/* Survey context menu */}
       {sheet === 'menu' && (

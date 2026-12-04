@@ -3245,6 +3245,8 @@
     "noResultsHint": "Próbáljon más keresési feltételt.",
     "collectiveNudge": "Hozz létre egy kollektívát és oszd meg a felméréseidet.",
     "surveyLimitReached": "Elérted a Bázis csomag felmérés-korlátját (1). Válts Prémiumra a korlátlan használathoz.",
+    "transcriptsTitle": "Átiratok",
+    "transcriptGroupGeneral": "Általános",
     "voiceNotesTitle": "Hangfelvételek",
     "addRecordingBtn": "Felvétel hozzáadása",
     "recordingLabel": "{n}. felvétel",
