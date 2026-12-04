@@ -63,8 +63,7 @@ Hungarian invoice terms for reference:
               },
             ],
           },
-        ],
-    ];
+        ];
 
     let parsed;
     try {
