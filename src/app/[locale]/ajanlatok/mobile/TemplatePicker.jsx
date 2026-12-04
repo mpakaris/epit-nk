@@ -27,7 +27,7 @@ const tradeColor = (key) => TRADE_COLOR[key] || TRADE_COLOR['általános'];
 
 const SECTION_COLOR = Object.fromEntries(TEMPLATE_SECTIONS.map(s => [s.key, s.color]));
 
-function EntryLine({ entry, userCurrency }) {
+function EntryLine({ entry, userCurrency, hidePrices }) {
   const m = TYPE_META[entry.entry_type] || TYPE_META.other;
   const amount = Math.round((entry.qty_rate ?? 1) * (entry.suggested_price_huf ?? 0));
   return (
@@ -36,7 +36,7 @@ function EntryLine({ entry, userCurrency }) {
       <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {entry.name}
       </span>
-      {amount > 0 && (
+      {!hidePrices && amount > 0 && (
         <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68', flexShrink: 0 }}>
           {formatMoney(amount, userCurrency)}
         </span>
@@ -45,7 +45,7 @@ function EntryLine({ entry, userCurrency }) {
   );
 }
 
-function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, onApply, applying, tM }) {
+function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, onApply, applying, tM, hidePrices, accentColor }) {
   const [confirming, setConfirming] = useState(false);
   const userCurrency = 'Ft';
   const entryCount = (template.template_entries || []).length;
@@ -83,7 +83,7 @@ function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, o
                     <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>{sec.entries.length}</span>
                   </div>
                   <div style={{ paddingLeft: 10, borderLeft: `2px solid ${bg}44` }}>
-                    {sec.entries.map(e => <EntryLine key={e.id} entry={e} userCurrency={userCurrency} />)}
+                    {sec.entries.map(e => <EntryLine key={e.id} entry={e} userCurrency={userCurrency} hidePrices={hidePrices} />)}
                   </div>
                 </div>
               );
@@ -91,7 +91,7 @@ function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, o
             <div style={{ marginTop: 10 }}>
               {!confirming ? (
                 <button type="button" onClick={handleApply} disabled={applying}
-                  style={{ width: '100%', height: 44, border: 0, borderRadius: 22, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: applying ? 'default' : 'pointer', opacity: applying ? 0.6 : 1 }}>
+                  style={{ width: '100%', height: 44, border: 0, borderRadius: 22, background: accentColor || 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: applying ? 'default' : 'pointer', opacity: applying ? 0.6 : 1 }}>
                   {applying ? tM('templateApplying') : tM('templateApplyBtn')}
                 </button>
               ) : (
@@ -123,7 +123,7 @@ function TemplateCard({ template, locale, isOpen, onToggle, initialEntryCount, o
   );
 }
 
-function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initialEntryCount, onApply, applying, tM }) {
+function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initialEntryCount, onApply, applying, tM, hidePrices, accentColor }) {
   const [openTemplate, setOpenTemplate] = useState(null);
   const color = tradeColor(tradeKey);
   return (
@@ -151,6 +151,8 @@ function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initia
                 onApply={onApply}
                 applying={applying}
                 tM={tM}
+                hidePrices={hidePrices}
+                accentColor={accentColor}
               />
             ))}
           </div>
@@ -160,7 +162,7 @@ function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initia
   );
 }
 
-export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, onClose, onApplied }) {
+export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, onClose, onApplied, applyFn, hidePrices = false, accentColor }) {
   const tM = useTranslations('mobilePods');
   const locale = useLocale();
   const { isDemoMode, userCurrency, currentUser } = useApp();
@@ -200,6 +202,13 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   const handleApply = async (templateId, mode) => {
     setApplying(true);
     try {
+      if (applyFn) {
+        const allTemplates = [...data.platform, ...data.user];
+        const tmpl = allTemplates.find(t => t.id === templateId);
+        await applyFn(tmpl?.template_entries || [], mode);
+        onClose();
+        return;
+      }
       const res = await fetch(`/api/quotes/${quoteId}/sections/${sectionId}/apply-template`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -213,7 +222,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
       const { hasDimensions } = await res.json();
       await onApplied();
       if (hasDimensions === false) {
-        setNoDimsWarning(true); // show warning, user dismisses to close
+        setNoDimsWarning(true);
       } else {
         onClose();
       }
@@ -304,6 +313,8 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
           onApply={handleApply}
           applying={applying}
           tM={tM}
+          hidePrices={hidePrices}
+          accentColor={accentColor}
         />
       ))}
 

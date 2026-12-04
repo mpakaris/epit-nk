@@ -2604,6 +2604,8 @@
     "newSectionBanner": "Új szekció — újranyitás után hozzáadva",
     "sendToQuoteBtn": "Küldés árajánlatba",
     "linkedHeader": "Kapcsolódó",
+    "generalDataPod": "Általános adatok",
+    "sectionsItemsPod": "Szekciók & Tételek",
     "linkedProject": "Projekt:",
     "linkedQuote": "Ajánlat:",
     "statusSaveError": "Állapot mentése sikertelen.",
@@ -2802,7 +2804,11 @@
     "layoutAnalysisCreateError": "Hiba a szekciók létrehozásakor.",
     "layoutAnalysisDoneBtn": "Kész!",
     "layoutAnalysisCreatingBtn": "Létrehozás…",
-    "layoutAnalysisCreateCount": "{count} szekció létrehozása"
+    "layoutAnalysisCreateCount": "{count} szekció létrehozása",
+    "confirmCloseMsg": "Lezárás után csak újranyitással szerkeszthető.",
+    "confirmReopenMsg": "Az újranyitás után hozzáadott szekciók jelölve lesznek.",
+    "closeSurveyBtn": "Felmérés lezárása",
+    "deactivateSurveyBtn": "Felmérés inaktiválása"
   },
   "sablonok": {
     "kicker": "Munkasablonok",
@@ -3235,7 +3241,7 @@
     "propAddSketch": "Új vázlat",
     "propFloorPlansCard": "Alaprajzok ({count})",
     "propSketchesCard": "Vázlatok ({count})",
-    "addRoomDashed": "Szekció hozzáadása",
+    "addRoomDashed": "Új szekció",
     "maxRoomsNote": "max. 30",
     "roomWinBadge": "{count} ablak",
     "roomDoorBadge": "{count} ajtó",
