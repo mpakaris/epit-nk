@@ -127,6 +127,53 @@ function Stat({ label, value, accent }) {
   );
 }
 
+// ── User Summary Panel ────────────────────────────────────────────────────────
+
+function UserSummary({ byUser, activeUserId, onSelect }) {
+  if (!byUser || byUser.length === 0) return null;
+  const maxCost = byUser[0]?.cost || 1;
+  return (
+    <div className="card" style={{ marginBottom: '1.25rem', padding: '1rem' }}>
+      <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
+        Cost by user — click to filter
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+        {byUser.map(u => {
+          const isActive = u.user_id === activeUserId;
+          const name = u.display_name || u.email || u.user_id?.slice(0, 8) || 'Unknown';
+          const pct  = Math.max(2, (u.cost / maxCost) * 100);
+          return (
+            <button
+              key={u.user_id || 'anon'}
+              type="button"
+              onClick={() => onSelect(isActive ? '' : u.user_id)}
+              style={{ display: 'grid', gridTemplateColumns: '180px 1fr 90px 70px 70px', alignItems: 'center', gap: '0.75rem', padding: '0.5rem 0.75rem', border: 0, borderRadius: 'var(--radius-md)', background: isActive ? 'var(--accent-light)' : 'var(--bg-subtle)', cursor: 'pointer', textAlign: 'left', transition: 'background 0.1s' }}
+              onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = 'var(--border-subtle)'; }}
+              onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = 'var(--bg-subtle)'; }}
+            >
+              <span style={{ fontSize: '0.825rem', fontWeight: 600, color: isActive ? 'var(--accent)' : 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {name}
+              </span>
+              <div style={{ background: 'var(--border-subtle)', borderRadius: 4, height: 8, overflow: 'hidden' }}>
+                <div style={{ width: `${pct}%`, height: '100%', background: isActive ? 'var(--accent)' : '#7c3aed', borderRadius: 4, transition: 'width 0.3s' }} />
+              </div>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: isActive ? 'var(--accent)' : 'var(--text-primary)', textAlign: 'right' }}>
+                {fmtCost(u.cost)}
+              </span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textAlign: 'right' }}>
+                {fmtNum(u.calls)} calls
+              </span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textAlign: 'right' }}>
+                {fmtNum(u.tokens)} tok
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function LLMUsagePage() {
@@ -136,6 +183,7 @@ export default function LLMUsagePage() {
   const [total,   setTotal]   = useState(0);
   const [totalCost, setTotalCost] = useState(0);
   const [totalTok,  setTotalTok]  = useState(0);
+  const [byUser,  setByUser]  = useState([]);
   const [loading, setLoading] = useState(false);
   const [page,    setPage]    = useState(0);
   const [detail,  setDetail]  = useState(null);
@@ -145,6 +193,7 @@ export default function LLMUsagePage() {
   const [filterCallType, setFilterCallType] = useState('');
   const [filterFrom,     setFilterFrom]     = useState('');
   const [filterTo,       setFilterTo]       = useState('');
+  const [filterUserId,   setFilterUserId]   = useState('');
 
   const fetchRows = useCallback(async () => {
     setLoading(true);
@@ -155,6 +204,7 @@ export default function LLMUsagePage() {
       if (filterCallType) params.set('callType',  filterCallType);
       if (filterFrom)     params.set('from',      filterFrom + 'T00:00:00');
       if (filterTo)       params.set('to',        filterTo   + 'T23:59:59');
+      if (filterUserId)   params.set('userId',    filterUserId);
 
       const res = await fetch(`/api/superadmin/llm-usage?${params}`);
       if (res.ok) {
@@ -163,11 +213,12 @@ export default function LLMUsagePage() {
         setTotal(d.total || 0);
         setTotalCost(d.totalCostMicro || 0);
         setTotalTok(d.totalTokens || 0);
+        setByUser(d.byUser || []);
       }
     } finally {
       setLoading(false);
     }
-  }, [page, filterSource, filterProvider, filterCallType, filterFrom, filterTo]);
+  }, [page, filterSource, filterProvider, filterCallType, filterFrom, filterTo, filterUserId]);
 
   useEffect(() => { fetchRows(); }, [fetchRows]);
 
@@ -238,10 +289,36 @@ export default function LLMUsagePage() {
           </div>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button type="submit" className="btn btn-primary btn-sm">Filter</button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setFilterSource('web'); setFilterProvider(''); setFilterCallType(''); setFilterFrom(''); setFilterTo(''); setPage(0); }}>Reset</button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setFilterSource('web'); setFilterProvider(''); setFilterCallType(''); setFilterFrom(''); setFilterTo(''); setFilterUserId(''); setPage(0); }}>Reset</button>
           </div>
         </div>
       </form>
+
+      {/* Per-user breakdown */}
+      {!filterUserId && byUser.length > 0 && (
+        <UserSummary
+          byUser={byUser}
+          activeUserId={filterUserId}
+          onSelect={(uid) => { setFilterUserId(uid); setPage(0); }}
+        />
+      )}
+
+      {/* Active user filter banner */}
+      {filterUserId && byUser.length > 0 && (() => {
+        const u = byUser.find(x => x.user_id === filterUserId);
+        if (!u) return null;
+        const name = u.display_name || u.email || filterUserId.slice(0, 8);
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.65rem 1rem', marginBottom: '1rem', background: 'var(--accent-light)', border: '1px solid var(--accent-border)', borderRadius: 'var(--radius-md)' }}>
+            <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--accent)', flex: 1 }}>
+              Filtering by: <strong>{name}</strong> · {fmtCost(u.cost)} · {fmtNum(u.calls)} calls · {fmtNum(u.tokens)} tokens
+            </span>
+            <button type="button" onClick={() => { setFilterUserId(''); setPage(0); }} style={{ border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--accent)', fontWeight: 700, fontSize: '0.825rem' }}>
+              × Clear
+            </button>
+          </div>
+        );
+      })()}
 
       {/* Table */}
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
