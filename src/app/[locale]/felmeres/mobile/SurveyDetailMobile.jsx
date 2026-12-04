@@ -790,6 +790,8 @@ function SurveyDetailMobileInner() {
 
   useEffect(() => { dictateEntryIdRef.current = dictateEntryId; }, [dictateEntryId]);
 
+  const { handleError: handleReadOnly, handleResponse, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
+
   if (loading || !dataReady || directFetching) return (
     <div className="pod-screen-dark" style={{ minHeight: '100dvh', background: SURVEY_DEEP }}>
       <div style={{ height: 200, background: SURVEY_BG, borderRadius: '0 0 32px 32px', opacity: 0.7, animation: 'pulse 1.5s ease-in-out infinite' }} />
@@ -824,7 +826,6 @@ function SurveyDetailMobileInner() {
   const isDocLocked      = !!survey.locked_reason;
   const isReadOnly       = !!survey.is_read_only;
   const isCollectiveFrozen = !!survey?.collective_id && collectives?.find(c => c.collective_id === survey.collective_id)?.status === 'frozen';
-  const { handleError: handleReadOnly, handleResponse, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const guardReadOnly = (flag = isReadOnly || isCollectiveFrozen) => {
     if (!flag) return false;
     if (isCollectiveFrozen) { openContactOwner(); } else { openUpgrade(); }
