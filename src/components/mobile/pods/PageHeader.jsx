@@ -1,12 +1,22 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 
-export default function PageHeader({ onMessages, onNotifications, onMenu, msgCount = 0, notifCount = 0, compact = false }) {
+export default function PageHeader({ onMessages, onNotifications, onMenu, msgCount = 0, notifCount = 0, compact: compactProp }) {
   const t = useTranslations('mobilePods');
   const { isDemoMode } = useApp();
+
+  const [scrollCompact, setScrollCompact] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrollCompact(window.scrollY > 48);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const compact = compactProp !== undefined ? compactProp : scrollCompact;
 
   const IcoBell = (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
