@@ -64,6 +64,7 @@ function ProjectDetailClientInner({
   initialInvoiceSplits = [],
 }) {
   const router = useRouter();
+
   const {
     deleteInvoice: ctxDeleteInvoice,
     deleteLabourEntry: ctxDeleteLabourEntry,
@@ -166,6 +167,13 @@ function ProjectDetailClientInner({
   const [successMsg, setSuccessMsg] = useState('');
   const [toast, setToast] = useState('');
   const [showQuickCostSheet, setShowQuickCostSheet] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('sheet') === 'invoice') {
+      setShowQuickCostSheet(true);
+      router.replace(`/projektek/${project.id}`, { scroll: false });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [showQuickDiarySheet, setShowQuickDiarySheet] = useState(false);
   const [editingDiaryEntry, setEditingDiaryEntry] = useState(null);
   const [editingLabour,    setEditingLabour]    = useState(null);
