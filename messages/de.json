@@ -2604,6 +2604,8 @@
     "newSectionBanner": "Neuer Abschnitt — nach Wiedereröffnung hinzugefügt",
     "sendToQuoteBtn": "An Angebot senden",
     "linkedHeader": "Verknüpft",
+    "generalDataPod": "Allgemeine Daten",
+    "sectionsItemsPod": "Abschnitte & Positionen",
     "linkedProject": "Projekt:",
     "linkedQuote": "Angebot:",
     "statusSaveError": "Status konnte nicht gespeichert werden.",
@@ -2802,7 +2804,11 @@
     "layoutAnalysisCreateError": "Fehler beim Erstellen der Abschnitte.",
     "layoutAnalysisDoneBtn": "Fertig!",
     "layoutAnalysisCreatingBtn": "Erstellen…",
-    "layoutAnalysisCreateCount": "{count} Abschnitte erstellen"
+    "layoutAnalysisCreateCount": "{count} Abschnitte erstellen",
+    "confirmCloseMsg": "Nach dem Schließen nur durch Wiedereröffnen bearbeitbar.",
+    "confirmReopenMsg": "Nach der Wiedereröffnung hinzugefügte Abschnitte werden markiert.",
+    "closeSurveyBtn": "Aufmaß abschließen",
+    "deactivateSurveyBtn": "Aufmaß deaktivieren"
   },
   "sablonok": {
     "kicker": "Arbeitsvorlagen",
@@ -3235,7 +3241,7 @@
     "propAddSketch": "Neue Skizze",
     "propFloorPlansCard": "Grundrisse ({count})",
     "propSketchesCard": "Skizzen ({count})",
-    "addRoomDashed": "Abschnitt hinzufügen",
+    "addRoomDashed": "Neuer Abschnitt",
     "maxRoomsNote": "max. 30",
     "roomWinBadge": "{count} Fenster",
     "roomDoorBadge": "{count} Tür",

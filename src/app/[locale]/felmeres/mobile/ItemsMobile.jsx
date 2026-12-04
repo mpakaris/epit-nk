@@ -139,7 +139,7 @@ function SuggestionRow({ item, selected, onToggle, onReject, tM }) {
 
 // ── Add / Edit sheet ───────────────────────────────────────────────────────────
 
-function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, tM, tc }) {
+export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, tM, tc }) {
   const isEdit = !!initial?.id;
   const [type,  setType]  = useState(initial?.entry_type || 'material');
   const [desc,  setDesc]  = useState(initial?.description || '');
@@ -148,6 +148,7 @@ function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, 
   const [notes, setNotes] = useState(initial?.notes || '');
   const [saving,   setSaving]   = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const canSave = !saving && !!desc.trim();
 
   const TYPE_LABELS = {
     material:  tS('itemsTypeAnyag'),
@@ -196,16 +197,39 @@ function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, 
       ariaLabel={isEdit ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')}
       maxHeight="94svh"
       footer={
-        <>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || !desc.trim()}
-            style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !desc.trim() ? 0.6 : 1, width: '100%' }}
-          >
-            {saving ? tS('itemsSavingBtn') : isEdit ? tS('itemsModifyBtn') : tS('itemsAddNewBtn')}
-          </button>
-          {!isEdit && (
+        isEdit ? (
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button
+              type="button"
+              onClick={handleDelete}
+              disabled={deleting}
+              aria-label={tS('itemsDeleteBtn')}
+              style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+            >
+              {deleting
+                ? <span style={{ fontSize: 16 }}>…</span>
+                : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+              }
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={!canSave}
+              style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: canSave ? SURVEY_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}
+            >
+              {saving ? tS('itemsSavingBtn') : tS('itemsModifyBtn')}
+            </button>
+          </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving || !desc.trim()}
+              style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !desc.trim() ? 0.6 : 1, width: '100%' }}
+            >
+              {saving ? tS('itemsSavingBtn') : tS('itemsAddNewBtn')}
+            </button>
             <button
               type="button"
               onClick={handleSaveAndNext}
@@ -214,18 +238,8 @@ function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, 
             >
               {tS('itemsAddAndNext')}
             </button>
-          )}
-          {isEdit && (
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={deleting}
-              style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}
-            >
-              {deleting ? '…' : tS('itemsDeleteBtn')}
-            </button>
-          )}
-        </>
+          </>
+        )
       }
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -247,7 +261,7 @@ function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, 
               key={t}
               type="button"
               onClick={() => handleTypeChange(t)}
-              style={{ height: 44, border: `1.5px solid ${active ? m.dark : m.border}`, borderRadius: 22, background: active ? m.dark : m.bg, color: active ? '#fff' : m.fg, fontSize: 13, fontWeight: 700, cursor: 'pointer', width: '100%' }}
+              style={{ height: 44, border: 0, borderRadius: 22, background: active ? m.dark : '#fff', color: active ? '#fff' : '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', width: '100%' }}
             >
               {TYPE_LABELS[t]}
             </button>
@@ -337,7 +351,7 @@ function TemplateRow({ tmpl, onSelect, border }) {
   );
 }
 
-function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
+export function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
   const [loading,      setLoading]      = useState(true);
   const [error,        setError]        = useState(false);
   const [platform,     setPlatform]     = useState([]);

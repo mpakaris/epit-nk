@@ -21,9 +21,12 @@ import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider, ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import Sheet from '@/components/mobile/Sheet';
+import { ItemSheet } from './ItemsMobile';
+import TemplatePicker from '@/app/[locale]/ajanlatok/mobile/TemplatePicker';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
+const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
 const PHOTO_GRADS = [
   'linear-gradient(135deg,#D8C7B1,#B09A7F)',
@@ -89,11 +92,18 @@ function ConfirmSheet({ title, msg, btn, bg, onConfirm, onClose }) {
 }
 
 function ConfirmSheetButtons({ btn, bg, onConfirm, onClose }) {
+  const tc = useTranslations('common');
   return (
-    <>
-      <button type="button" onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: bg || '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{btn}</button>
-      <button type="button" onClick={onClose}   style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>Mégse</button>
-    </>
+    <div style={{ display: 'flex', gap: 10 }}>
+      <button type="button" onClick={onClose} aria-label={tc('cancel')}
+        style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button type="button" onClick={onConfirm}
+        style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: bg || '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
+        {btn}
+      </button>
+    </div>
   );
 }
 
@@ -124,7 +134,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
       ariaLabel={t('metaDrawerTitle')}
       maxHeight="96svh"
       footer={
-        <button type="button" onClick={handleSave} disabled={saving || !title.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !title.trim() ? 0.6 : 1, width: '100%' }}>
+        <button type="button" onClick={handleSave} disabled={saving || !title.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: '#0A7F72', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !title.trim() ? 0.6 : 1, width: '100%' }}>
           {saving ? 'Mentés…' : 'Mentés'}
         </button>
       }
@@ -136,7 +146,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
         </button>
       </div>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('metaNameLabel')} *</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('metaNameLabel')}</span>
         <input style={FLD} value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaNamePlaceholder')} />
       </label>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -164,7 +174,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
   );
 }
 
-function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, onDims, onItems, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, index = 1 }) {
+function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDictate, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, index = 1 }) {
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
   const { currentUser } = useApp();
@@ -192,7 +202,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, onDims,
   const gradFor = (i) => PHOTO_GRADS[(GRAD_SEED.charCodeAt(i % GRAD_SEED.length) + i) % PHOTO_GRADS.length];
 
   return (
-    <article style={{ borderRadius: 26, background: '#fff', overflow: 'hidden', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', borderTop: isNewEntry && survey.status === 'reopened' ? '2px solid #F2B56B' : '0' }}>
+    <article style={{ borderRadius: 26, background: '#fff', overflow: 'hidden', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30), 0 3px 6px -2px rgba(0,0,0,0.3)', borderTop: isNewEntry && survey.status === 'reopened' ? '2px solid #F2B56B' : '0' }}>
       {isNewEntry && survey.status === 'reopened' && (
         <div style={{ padding: '6px 16px', background: '#FFF1E0', color: '#8A4200', fontSize: 12, fontWeight: 700 }}>
           {tM('newReopenedBadge')}
@@ -326,15 +336,56 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, onDims,
 
           </div>
 
-          {/* Action buttons */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <button type="button" onClick={onItems} style={{ minHeight: 52, border: 0, borderRadius: 26, background: '#0E1116', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-              {tM('roomItemsBtn', { count: itemCount })}
-            </button>
-            <button type="button" onClick={onDims} style={{ minHeight: 52, border: 0, borderRadius: 26, background: '#F1F1F3', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-              {tM('roomDimsBtn')}
-            </button>
+          {/* Item count + action chips row */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
+              {tM('roomItemsBadge', { count: items.length })}
+            </span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button type="button" onClick={onDictate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zM4.5 11.5A7.5 7.5 0 0012 19a7.5 7.5 0 007.5-7.5M12 19v4M8 23h8"/></svg>
+                {tM('roomDictate')}
+              </button>
+              <button type="button" onClick={onTemplate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
+                {tM('roomUseTemplate')}
+              </button>
+            </div>
           </div>
+
+          {/* Inline items list */}
+          {items.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', borderRadius: 18, background: '#F7F5EF', overflow: 'hidden' }}>
+              {items.map((item, i) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onEditItem?.(item)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'transparent', border: 0, borderTop: i > 0 ? '1px solid #ECEAE4' : 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
+                >
+                  <span style={{ width: 8, height: 8, borderRadius: 4, flexShrink: 0, background: '#0A7F72' }} aria-hidden="true" />
+                  <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.description}</span>
+                  {item.quantity != null && (
+                    <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68', flexShrink: 0 }}>
+                      {Number(item.quantity).toLocaleString('hu-HU')}{item.unit ? ` ${item.unit}` : ''}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Add item button */}
+          {onAddItem && (
+            <button
+              type="button"
+              onClick={onAddItem}
+              style={{ width: '100%', height: 44, border: '1.5px dashed #C9C5BA', borderRadius: 14, background: 'transparent', color: '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              {tM('roomAddItem')}
+            </button>
+          )}
 
           {/* Per-section area summary */}
           {hasAreaData && (
@@ -550,6 +601,57 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
   );
 }
 
+function SectionPod({ isOpen, onToggle, title, children }) {
+  return (
+    <div style={{ borderRadius: 26, background: 'rgba(255,255,255,0.09)', overflow: 'hidden' }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        style={{ width: '100%', minHeight: 56, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
+      >
+        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', flex: 1 }}>{title}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
+        <div>
+          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoPod({ isOpen, onToggle, title, headerRight, children }) {
+  return (
+    <div style={{ boxSizing: 'border-box', borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW, overflow: 'hidden' }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        style={{ width: '100%', minHeight: 64, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
+      >
+        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68', flex: 1 }}>{title}</span>
+        {headerRight && <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--m-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>{headerRight}</span>}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
+        <div>
+          <div style={{ borderTop: '1px solid #EDEBE5', padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SurveyDetailMobileInner() {
   const { id }  = useParams();
   const router  = useRouter();
@@ -565,6 +667,7 @@ function SurveyDetailMobileInner() {
     fetchSurveyMedia, uploadSurveyMedia, deleteSurveyMedia,
     createSurveyEntry, deleteSurveyEntry,
     createSurveyDrawing, deleteSurveyDrawing,
+    createSurveyItem, updateSurveyItem, deleteSurveyItem,
     isDemoMode,
   } = useApp();
 
@@ -574,6 +677,13 @@ function SurveyDetailMobileInner() {
   const [sheet,          setSheet]          = useState(null);
   const [confirmOp,      setConfirmOp]      = useState(null);
   const [openRoomId,     setOpenRoomId]     = useState(null);
+  const [itemSheet,      setItemSheet]      = useState(null); // null | { mode:'add', entryId } | { mode:'edit', item, entryId }
+  const [templateSheet,  setTemplateSheet]  = useState(null); // null | { entryId }
+  const [comingSoon,     setComingSoon]     = useState(false);
+  const [openSectionPods, setOpenSectionPods] = useState({ general: false, sections: true });
+  const toggleSectionPod = (key) => setOpenSectionPods(p => ({ general: false, sections: false, [key]: !p[key] }));
+  const [openPods,        setOpenPods]        = useState({ property: false, linked: true });
+  const togglePod = (key) => setOpenPods(p => ({ ...p, [key]: !p[key] }));
   const [activeRoomId,   setActiveRoomId]   = useState(null);
   const [activeRoomName, setActiveRoomName] = useState('');
   const [statusSaving,   setStatusSaving]   = useState(false);
@@ -738,6 +848,38 @@ function SurveyDetailMobileInner() {
     } catch {}
   };
 
+  const handleSaveItem = async (fields) => {
+    if (!itemSheet) return;
+    if (itemSheet.mode === 'edit') {
+      await updateSurveyItem(id, itemSheet.item.id, fields);
+    } else {
+      await createSurveyItem(id, { entry_id: itemSheet.entryId, ...fields, source: 'manual', is_confirmed: true });
+    }
+  };
+
+  const handleDeleteItem = async () => {
+    if (itemSheet?.mode === 'edit') await deleteSurveyItem(id, itemSheet.item.id);
+  };
+
+  const handleApplyTemplate = async (templateEntries, mode) => {
+    if (!templateSheet?.entryId) return;
+    if (mode === 'replace') {
+      const existing = surveyItems.filter(it => it.entry_id === templateSheet.entryId && it.is_confirmed);
+      await Promise.allSettled(existing.map(it => deleteSurveyItem(id, it.id).catch(() => {})));
+    }
+    await Promise.allSettled(
+      templateEntries.map(e => createSurveyItem(id, {
+        entry_id: templateSheet.entryId,
+        description: e.name,
+        entry_type: e.entry_type,
+        quantity: e.qty_rate || null,
+        unit: e.unit || null,
+        source: 'manual',
+        is_confirmed: true,
+      }).catch(() => {}))
+    );
+  };
+
   const handleAddRoom = async (fields) => {
     if (guardReadOnly()) return;
     await createSurveyEntry(id, fields);
@@ -781,19 +923,20 @@ function SurveyDetailMobileInner() {
   ].filter(Boolean);
 
   const roomMenuItems = [
-    { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>, label: tM('roomAddItem'), onClick: () => { if (guardReadOnly()) return; closeSheet(); if (activeRoomId) router.push(p(`/felmeres/${id}/tetelek/${activeRoomId}?mode=add`)); } },
+    { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>, label: tM('roomAddItem'), onClick: () => { if (guardReadOnly()) return; closeSheet(); if (activeRoomId) setItemSheet({ mode: 'add', entryId: activeRoomId }); } },
+    { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 012-2h12a2 2 0 012 2v2M4 8h16v12H4zM9 12h6"/></svg>, label: tM('roomDimsBtn'), onClick: () => { if (guardReadOnly()) return; closeSheet(); if (activeRoomId) setEditRoomEntry(entries.find(e => e.id === activeRoomId) || null); } },
     { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5L9 20H4v-5z"/></svg>, label: tM('roomEditAction'), onClick: () => { if (guardReadOnly()) return; closeSheet(); if (activeRoomId) setEditRoomEntry(entries.find(e => e.id === activeRoomId) || null); } },
     { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>, label: tM('roomDeleteAction'), onClick: async () => { closeSheet(); if (activeRoomId) { try { await deleteSurveyEntry(id, activeRoomId); } catch { /* ignore */ } } }, danger: true },
   ];
 
   const CONFIRMS = {
-    close:   { title: t('confirmTitle'), msg: 'Lezárás után csak újranyitással szerkeszthető.', btn: t('closeBtn'), bg: '#0E1116', onConfirm: () => { handleStatusChange('done'); closeSheet(); } },
-    reopen:  { title: t('confirmTitle'), msg: 'Az újranyitás után hozzáadott helyiségek jelölve lesznek.', btn: t('reopenBtn'), bg: '#0E1116', onConfirm: () => { handleStatusChange('reopened'); closeSheet(); } },
-    archive: { title: isArchived ? t('archiveRestoreTitle') : t('archiveInactivateTitle'), msg: isArchived ? t('archiveRestoreMsg') : t('archiveInactivateMsg'), btn: isArchived ? t('archiveRestoreConfirm') : t('archiveInactivateConfirm'), bg: '#0E1116', onConfirm: () => { handleArchive(); closeSheet(); } },
-    delete:  { title: t('confirmTitle'), msg: `Véglegesen törlöd: „${survey.title}"? Ez nem vonható vissza.`, btn: t('deleteBtn'), bg: '#B71C1C', onConfirm: () => { handleDelete(); closeSheet(); } },
+    close:   { title: t('confirmTitle'), msg: t('confirmCloseMsg'),  btn: t('closeSurveyBtn'),  bg: SURVEY_BG,  onConfirm: () => { handleStatusChange('done');     closeSheet(); } },
+    reopen:  { title: t('confirmTitle'), msg: t('confirmReopenMsg'), btn: t('reopenBtn'), bg: '#0E1116',  onConfirm: () => { handleStatusChange('reopened'); closeSheet(); } },
+    archive: { title: isArchived ? t('archiveRestoreTitle') : t('archiveInactivateTitle'), msg: isArchived ? t('archiveRestoreMsg') : t('archiveInactivateMsg'), btn: isArchived ? t('archiveRestoreConfirm') : t('deactivateSurveyBtn'), bg: SURVEY_BG, onConfirm: () => { handleArchive(); closeSheet(); } },
+    delete:  { title: t('confirmTitle'), msg: t('deleteSurveyConfirm', { title: survey.title, detail: '' }), btn: t('deleteBtn'), bg: '#B71C1C', onConfirm: () => { handleDelete(); closeSheet(); } },
   };
 
-  const anySheet = !!(sheet || appSheet || analyzeSheet || editRoomEntry || roomSketchSheet);
+  const anySheet = !!(sheet || appSheet || analyzeSheet || editRoomEntry || roomSketchSheet || itemSheet || templateSheet || comingSoon);
 
   const contextPill = workspaceName;
 
@@ -866,48 +1009,20 @@ function SurveyDetailMobileInner() {
             {survey.title}
           </h1>
 
-          {/* Client · location */}
-          {(client?.name || survey.location) && (
-            <span style={{ position: 'relative', fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.92)' }}>
-              {[client?.name, survey.location].filter(Boolean).join(' · ')}
-            </span>
-          )}
-
-          {/* Status row */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <StatusBadge status={survey.status} archived={survey.archived_at} t={t} />
-            {survey.status === 'done' && survey.done_at && (
-              <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.92)' }}>
-                {new Date(survey.done_at).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })}
+          {/* Client · location + status badge bottom-right */}
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
+            {(client?.name || survey.location) ? (
+              <span style={{ fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.92)' }}>
+                {[client?.name, survey.location].filter(Boolean).join(' · ')}
               </span>
-            )}
+            ) : <span />}
+            <StatusBadge status={survey.status} archived={survey.archived_at} t={t} />
           </div>
 
-          {/* Participants row */}
-          {(survey.created_by || (survey.shared_with?.length > 0)) && (
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.92)' }}>
-              <span style={{ display: 'flex' }}>
-                {[survey.created_by, ...(survey.shared_with || [])].slice(0, 3).map((uid, i) => {
-                  const u = uid === currentUser?.id ? currentUser : users?.find(u => u.id === uid);
-                  const initials = u?.display_name ? u.display_name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : null;
-                  if (!initials) return null;
-                  return (
-                    <span key={uid} style={{ width: 30, height: 30, marginRight: -8, borderRadius: 15, background: '#fff', color: '#0E1116', border: `2px solid ${SURVEY_BG}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, zIndex: 3 - i }}>
-                      {initials}
-                    </span>
-                  );
-                })}
-              </span>
-              {survey.created_by === currentUser?.id
-                ? <span style={{ paddingLeft: 10 }}>{t('recordedBy', { name: t('youSuffix') })}</span>
-                : <span style={{ paddingLeft: 10 }}>{t('participants')}</span>
-              }
-            </div>
-          )}
         </header>
 
         {/* ── Body ── */}
-        <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ padding: '12px 12px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
           {/* Read-only banner (subscription downgrade) */}
           {isReadOnly && <ReadOnlyBanner />}
@@ -926,163 +1041,175 @@ function SurveyDetailMobileInner() {
             </div>
           )}
 
-          {/* Floor plans + Sketches */}
-          {(() => {
-            const surveyDrawings = drawings.filter(d => !d.entry_id);
-            return (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-
-                {/* Floor plans card */}
-                <section style={{ padding: 14, borderRadius: 26, background: '#fff', color: '#0E1116', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }}>
-                  <span style={{ fontSize: 16, fontWeight: 700 }}>{tM('propFloorPlansCard', { count: layouts.length })}</span>
-                  {layouts.length > 0 ? (
-                    <button type="button" onClick={() => setSheet('layouts')} style={{ padding: 0, border: 0, borderRadius: 16, overflow: 'hidden', cursor: 'pointer', display: 'grid', gridTemplateColumns: layouts.length > 1 ? '1fr 1fr' : '1fr', gap: 2, height: 76 }}>
-                      {layouts.slice(0, 2).map((item, i) => (
-                        <span key={item.id} style={{ background: `url(${item.thumbnail_url || item.drive_view_url}) center/cover`, display: 'block', height: '100%' }} />
-                      ))}
+          {/* ── Pod 1: General Data ── */}
+          <SectionPod
+            isOpen={openSectionPods.general}
+            onToggle={() => toggleSectionPod('general')}
+            title={t('generalDataPod')}
+          >
+            {/* Floor plans + Sketches */}
+            {(() => {
+              const surveyDrawings = drawings.filter(d => !d.entry_id);
+              return (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  <section style={{ padding: 14, borderRadius: 26, background: '#fff', color: '#0E1116', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: CARD_SHADOW }}>
+                    <span style={{ fontSize: 16, fontWeight: 700 }}>{tM('propFloorPlansCard', { count: layouts.length })}</span>
+                    {layouts.length > 0 ? (
+                      <button type="button" onClick={() => setSheet('layouts')} style={{ padding: 0, border: 0, borderRadius: 16, overflow: 'hidden', cursor: 'pointer', display: 'grid', gridTemplateColumns: layouts.length > 1 ? '1fr 1fr' : '1fr', gap: 2, height: 76 }}>
+                        {layouts.slice(0, 2).map((item) => (
+                          <span key={item.id} style={{ background: `url(${item.thumbnail_url || item.drive_view_url}) center/cover`, display: 'block', height: '100%' }} />
+                        ))}
+                      </button>
+                    ) : (
+                      <div style={{ height: 76, borderRadius: 16, background: 'linear-gradient(135deg,#EDEAE0,#D9D4C6)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5A5F68' }}>
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 11h8M12 4v9M12 16h8"/></svg>
+                      </div>
+                    )}
+                    <button type="button" onClick={() => { if (guardReadOnly()) return; setAnalyzeSheet(true); }} style={{ minHeight: 48, border: 0, borderRadius: 24, background: '#0E1116', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                      {t('addLayout')}
                     </button>
-                  ) : (
-                    <div style={{ height: 76, borderRadius: 16, background: 'linear-gradient(135deg,#EDEAE0,#D9D4C6)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5A5F68' }}>
-                      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 11h8M12 4v9M12 16h8"/></svg>
-                    </div>
-                  )}
-                  <button type="button" onClick={() => { if (guardReadOnly()) return; setAnalyzeSheet(true); }} style={{ minHeight: 48, border: 0, borderRadius: 24, background: '#0E1116', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-                    {t('addLayout')}
-                  </button>
-                </section>
-
-                {/* Sketches card */}
-                <section style={{ padding: 14, borderRadius: 26, background: '#fff', color: '#0E1116', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }}>
-                  <span style={{ fontSize: 16, fontWeight: 700 }}>{tM('propSketchesCard', { count: surveyDrawings.length })}</span>
-                  {surveyDrawings.length > 0 ? (
-                    <button type="button" onClick={() => setSheet('sketches')} style={{ padding: 0, border: 0, borderRadius: 16, overflow: 'hidden', cursor: 'pointer', display: 'grid', gridTemplateColumns: surveyDrawings.length > 1 ? '1fr 1fr' : '1fr', gap: 2, height: 76, background: '#F7F5EF' }}>
-                      {surveyDrawings.slice(0, 2).map(d => (
-                        <span key={d.id} style={{ display: 'block', height: '100%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                          dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;object-fit:contain"') || '' }}
-                        />
-                      ))}
-                    </button>
-                  ) : (
-                    <div style={{ height: 76, borderRadius: 16, background: '#F7F5EF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5A5F68' }}>
-                      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5L9 20H4v-5z"/></svg>
-                    </div>
-                  )}
-                  {showOwnerActions && (
-                    <button type="button" onClick={() => { if (guardReadOnly()) return; setSketchEntryId(null); setShowSketch(true); }} style={{ minHeight: 48, border: 0, borderRadius: 24, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-                      {tM('propAddSketch')}
-                    </button>
-                  )}
-                </section>
-
-              </div>
-            );
-          })()}
-
-          {/* Property info card */}
-          {(() => {
-            const hasPropData = survey.plot_size_m2 != null || survey.garden_size_m2 != null || survey.electrical_phases != null || survey.heating_type || survey.property_notes;
-            const CHIP = { padding: '3px 10px', borderRadius: 12, background: '#F0F0F2', color: '#2B3038', fontSize: 12, fontWeight: 700 };
-            return (
-              <section style={{ padding: '14px 16px', borderRadius: 26, background: '#fff', color: '#0E1116', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                  <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 17, fontWeight: 700 }}>{t('propertyTitle')}</span>
-                  {showOwnerActions && (
-                    <button
-                      type="button"
-                      onClick={() => { if (guardReadOnly()) return; setSheet('property'); }}
-                      aria-label={t('propertyTitle')}
-                      style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: SURVEY_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5L9 20H4v-5z"/></svg>
-                    </button>
-                  )}
+                  </section>
+                  <section style={{ padding: 14, borderRadius: 26, background: '#fff', color: '#0E1116', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: CARD_SHADOW }}>
+                    <span style={{ fontSize: 16, fontWeight: 700 }}>{tM('propSketchesCard', { count: surveyDrawings.length })}</span>
+                    {surveyDrawings.length > 0 ? (
+                      <button type="button" onClick={() => setSheet('sketches')} style={{ padding: 0, border: 0, borderRadius: 16, overflow: 'hidden', cursor: 'pointer', display: 'grid', gridTemplateColumns: surveyDrawings.length > 1 ? '1fr 1fr' : '1fr', gap: 2, height: 76, background: '#F7F5EF' }}>
+                        {surveyDrawings.slice(0, 2).map(d => (
+                          <span key={d.id} style={{ display: 'flex', height: '100%', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}
+                            dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;object-fit:contain"') || '' }}
+                          />
+                        ))}
+                      </button>
+                    ) : (
+                      <div style={{ height: 76, borderRadius: 16, background: '#F7F5EF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5A5F68' }}>
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5L9 20H4v-5z"/></svg>
+                      </div>
+                    )}
+                    {showOwnerActions && (
+                      <button type="button" onClick={() => { if (guardReadOnly()) return; setSketchEntryId(null); setShowSketch(true); }} style={{ minHeight: 48, border: 0, borderRadius: 24, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                        {tM('propAddSketch')}
+                      </button>
+                    )}
+                  </section>
                 </div>
-                {hasPropData ? (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {survey.plot_size_m2    != null && <span style={CHIP}>{t('propertyPillPlot', { value: survey.plot_size_m2 })}</span>}
-                    {survey.garden_size_m2  != null && <span style={CHIP}>{t('propertyPillGarden', { value: survey.garden_size_m2 })}</span>}
-                    {survey.electrical_phases       && <span style={CHIP}>{survey.electrical_phases}F{survey.electrical_ampere ? ` / ${survey.electrical_ampere}A` : ''}</span>}
-                    {survey.heating_type            && <span style={CHIP}>{survey.heating_type}</span>}
-                    {survey.property_notes          && <span style={{ ...CHIP, background: 'transparent', padding: '3px 0', color: '#5A5F68', fontWeight: 600, fontStyle: 'italic', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{survey.property_notes}</span>}
-                  </div>
-                ) : (
-                  <span style={{ fontSize: 14, fontWeight: 600, color: '#B0ADA6', fontStyle: 'italic' }}>{t('propertyNoData')}</span>
-                )}
-              </section>
-            );
-          })()}
+              );
+            })()}
 
-          {/* Rooms header */}
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '4px 4px 0' }}>
-            <h2 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#fff' }}>
-              {t('roomsHeader', { count: entries.length })}
-            </h2>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.78)' }}>
-              {tM('maxRoomsNote')}
-            </span>
-          </div>
+            {/* Property InfoPod */}
+            {(() => {
+              const hasPropData = survey.plot_size_m2 != null || survey.garden_size_m2 != null || survey.electrical_phases != null || survey.heating_type || survey.property_notes;
+              const CHIP = { padding: '3px 10px', borderRadius: 12, background: '#F0F0F2', color: '#2B3038', fontSize: 12, fontWeight: 700 };
+              return (
+                <InfoPod
+                  isOpen={openPods.property}
+                  onToggle={() => togglePod('property')}
+                  title={t('propertyTitle')}
+                  headerRight={!hasPropData ? t('propertyNoData') : null}
+                >
+                  {hasPropData ? (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {survey.plot_size_m2    != null && <span style={CHIP}>{t('propertyPillPlot', { value: survey.plot_size_m2 })}</span>}
+                      {survey.garden_size_m2  != null && <span style={CHIP}>{t('propertyPillGarden', { value: survey.garden_size_m2 })}</span>}
+                      {survey.electrical_phases       && <span style={CHIP}>{survey.electrical_phases}F{survey.electrical_ampere ? ` / ${survey.electrical_ampere}A` : ''}</span>}
+                      {survey.heating_type            && <span style={CHIP}>{survey.heating_type}</span>}
+                      {survey.property_notes          && <span style={{ ...CHIP, background: 'transparent', padding: '3px 0', color: '#5A5F68', fontWeight: 600, fontStyle: 'italic', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{survey.property_notes}</span>}
+                    </div>
+                  ) : (
+                    <span style={{ fontSize: 14, fontWeight: 600, color: '#B0ADA6', fontStyle: 'italic' }}>{t('propertyNoData')}</span>
+                  )}
+                  {showOwnerActions && (
+                    <button type="button" onClick={() => { if (guardReadOnly()) return; setSheet('property'); }}
+                      style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: SURVEY_BG, color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5L9 20H4v-5z"/></svg>
+                      {t('propertyTitle')}
+                    </button>
+                  )}
+                </InfoPod>
+              );
+            })()}
+          </SectionPod>
 
-          {/* Room cards */}
-          {entries.map((entry, idx) => {
-            const isNewEntry = survey.status === 'reopened' && survey.done_at && entry.created_at && new Date(entry.created_at) > new Date(survey.done_at);
-            return (
-              <RoomCard
-                key={entry.id}
-                entry={entry}
-                index={idx + 1}
-                survey={survey}
-                isNewEntry={isNewEntry}
-                isOpen={openRoomId === entry.id}
-                onToggle={() => setOpenRoomId(prev => prev === entry.id ? null : entry.id)}
-                onMore={() => { setActiveRoomId(entry.id); setActiveRoomName(entry.name); setSheet('room'); }}
-                onDims={() => { if (guardReadOnly()) return; setEditRoomEntry(entry); }}
-                onItems={() => router.push(p(`/felmeres/${id}/tetelek/${entry.id}`))}
-                enqueue={showMemberActions && canAdd ? enqueue : undefined}
-                onAddMedia={showMemberActions && !canAdd ? () => guardReadOnly() : undefined}
-                surveyId={id}
-                onMediaOpen={() => setRoomMediaSheet(entry.id)}
-                onSketchOpen={() => setRoomSketchSheet(entry.id)}
-                onAddSketch={showMemberActions ? (() => { if (guardReadOnly()) return; setSketchEntryId(entry.id); setEditingSketch(null); setShowSketch(true); }) : undefined}
-                drawings={(surveyDrawingsBySurvey[id] || []).filter(d => d.entry_id === entry.id)}
-                itemCount={surveyItems.filter(it => it.entry_id === entry.id).length}
-              />
-            );
-          })}
-
-          {/* Add room dashed button */}
-          {showMemberActions && entries.length < 30 && (
-            <button
-              type="button"
-              onClick={() => { if (guardReadOnly()) return; setEditRoomEntry('new'); }}
-              style={{ minHeight: 60, border: '2px dashed #B9B5AA', borderRadius: 26, background: 'transparent', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              {tM('addRoomDashed')}
-            </button>
-          )}
-
-          {/* Linked */}
-          {(linkedQuote || linkedProject) && (
-            <section style={{ padding: '14px 16px', borderRadius: 26, background: '#fff', color: '#0E1116', display: 'flex', flexDirection: 'column', gap: 8, boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }}>
-              <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68' }}>
-                {tM('linkedSectionLabel')}
+          {/* ── Pod 2: Sections & Items ── */}
+          <SectionPod
+            isOpen={openSectionPods.sections}
+            onToggle={() => toggleSectionPod('sections')}
+            title={t('sectionsItemsPod')}
+          >
+            {/* Rooms header */}
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '2px 6px 0' }}>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 18, fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>
+                {t('roomsHeader', { count: entries.length })}
               </span>
-              {linkedQuote && (
-                <button type="button" onClick={() => router.push(p(`/ajanlatok/${linkedQuote.id}`))} style={{ width: '100%', minHeight: 60, boxSizing: 'border-box', padding: '10px 14px', border: 0, borderRadius: 22, background: '#FFF1E0', color: '#6B3300', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: 'none' }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg>
-                  <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('linkedQuote')} {linkedQuote.title}</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-                </button>
-              )}
-              {linkedProject && (
-                <button type="button" onClick={() => router.push(p(`/projektek/${linkedProject.id}`))} style={{ width: '100%', minHeight: 60, boxSizing: 'border-box', padding: '10px 14px', border: 0, borderRadius: 22, background: '#E7F4EC', color: '#14532D', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: 'none' }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3"/></svg>
-                  <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('linkedProject')} {linkedProject.name}</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-                </button>
-              )}
-            </section>
-          )}
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.4)' }}>
+                {tM('maxRoomsNote')}
+              </span>
+            </div>
+
+            {/* Room cards */}
+            {entries.map((entry, idx) => {
+              const isNewEntry = survey.status === 'reopened' && survey.done_at && entry.created_at && new Date(entry.created_at) > new Date(survey.done_at);
+              return (
+                <RoomCard
+                  key={entry.id}
+                  entry={entry}
+                  index={idx + 1}
+                  survey={survey}
+                  isNewEntry={isNewEntry}
+                  isOpen={openRoomId === entry.id}
+                  onToggle={() => setOpenRoomId(prev => prev === entry.id ? null : entry.id)}
+                  onMore={() => { setActiveRoomId(entry.id); setActiveRoomName(entry.name); setSheet('room'); }}
+                  items={surveyItems.filter(it => it.entry_id === entry.id && it.is_confirmed)}
+                  onAddItem={() => { if (guardReadOnly()) return; setItemSheet({ mode: 'add', entryId: entry.id }); }}
+                  onEditItem={(item) => { if (guardReadOnly()) return; setItemSheet({ mode: 'edit', item, entryId: entry.id }); }}
+                  onDictate={() => setComingSoon(true)}
+                  onTemplate={() => { if (guardReadOnly()) return; setTemplateSheet({ entryId: entry.id }); }}
+                  enqueue={showMemberActions && canAdd ? enqueue : undefined}
+                  onAddMedia={showMemberActions && !canAdd ? () => guardReadOnly() : undefined}
+                  surveyId={id}
+                  onMediaOpen={() => setRoomMediaSheet(entry.id)}
+                  onSketchOpen={() => setRoomSketchSheet(entry.id)}
+                  onAddSketch={showMemberActions ? (() => { if (guardReadOnly()) return; setSketchEntryId(entry.id); setEditingSketch(null); setShowSketch(true); }) : undefined}
+                  drawings={(surveyDrawingsBySurvey[id] || []).filter(d => d.entry_id === entry.id)}
+                  itemCount={surveyItems.filter(it => it.entry_id === entry.id).length}
+                />
+              );
+            })}
+
+            {/* Add section dashed button */}
+            {showMemberActions && entries.length < 30 && (
+              <button
+                type="button"
+                onClick={() => { if (guardReadOnly()) return; setEditRoomEntry('new'); }}
+                style={{ width: '100%', height: 52, border: '1.5px dashed rgba(255,255,255,0.2)', borderRadius: 20, background: 'transparent', color: 'rgba(255,255,255,0.55)', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                {tM('addRoomDashed')}
+              </button>
+            )}
+
+            {/* Linked InfoPod */}
+            {(linkedQuote || linkedProject) && (
+              <InfoPod
+                isOpen={openPods.linked}
+                onToggle={() => togglePod('linked')}
+                title={tM('linkedSectionLabel')}
+              >
+                {linkedQuote && (
+                  <button type="button" onClick={() => router.push(p(`/ajanlatok/${linkedQuote.id}`))} style={{ width: '100%', minHeight: 60, boxSizing: 'border-box', padding: '10px 14px', border: 0, borderRadius: 22, background: '#FFF1E0', color: '#6B3300', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg>
+                    <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('linkedQuote')} {linkedQuote.title}</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                )}
+                {linkedProject && (
+                  <button type="button" onClick={() => router.push(p(`/projektek/${linkedProject.id}`))} style={{ width: '100%', minHeight: 60, boxSizing: 'border-box', padding: '10px 14px', border: 0, borderRadius: 22, background: '#E7F4EC', color: '#14532D', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h18v12H3zM9 8V5h6v3"/></svg>
+                    <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t('linkedProject')} {linkedProject.name}</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                )}
+              </InfoPod>
+            )}
+          </SectionPod>
 
         </div>
       </div>
@@ -1477,6 +1604,43 @@ function SurveyDetailMobileInner() {
             onClose={() => setEditRoomEntry(null)}
             onCreate={handleAddRoom}
           />
+        </Sheet>
+      )}
+
+      {itemSheet && (
+        <ItemSheet
+          initial={itemSheet.mode === 'edit' ? itemSheet.item : null}
+          entryId={itemSheet.entryId}
+          surveyId={id}
+          onSave={handleSaveItem}
+          onDelete={handleDeleteItem}
+          onClose={() => setItemSheet(null)}
+          tS={t}
+          tM={tM}
+          tc={tc}
+        />
+      )}
+
+      {templateSheet && (
+        <TemplatePicker
+          initialEntryCount={surveyItems.filter(it => it.entry_id === templateSheet.entryId && it.is_confirmed).length}
+          onClose={() => setTemplateSheet(null)}
+          applyFn={handleApplyTemplate}
+          hidePrices
+          accentColor={SURVEY_BG}
+        />
+      )}
+
+      {comingSoon && (
+        <Sheet
+          onClose={() => setComingSoon(false)}
+          ariaLabel={tM('comingSoonTitle')}
+          footer={
+            <button onClick={() => setComingSoon(false)} style={{ height: 56, width: '100%', border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tc('ok')}</button>
+          }
+        >
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116' }}>{tM('comingSoonTitle')}</span>
+          <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{tM('comingSoonDictate')}</span>
         </Sheet>
       )}
 

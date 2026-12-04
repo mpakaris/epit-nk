@@ -2604,6 +2604,8 @@
     "newSectionBanner": "New section — added after reopening",
     "sendToQuoteBtn": "Send to quote",
     "linkedHeader": "Linked",
+    "generalDataPod": "General Data",
+    "sectionsItemsPod": "Sections & Items",
     "linkedProject": "Project:",
     "linkedQuote": "Quote:",
     "statusSaveError": "Failed to save status.",
@@ -2802,7 +2804,11 @@
     "layoutAnalysisCreateError": "Error creating sections.",
     "layoutAnalysisDoneBtn": "Done!",
     "layoutAnalysisCreatingBtn": "Creating…",
-    "layoutAnalysisCreateCount": "Create {count} sections"
+    "layoutAnalysisCreateCount": "Create {count} sections",
+    "confirmCloseMsg": "After closing, editable only by reopening.",
+    "confirmReopenMsg": "Sections added after reopening will be marked.",
+    "closeSurveyBtn": "Close Survey",
+    "deactivateSurveyBtn": "Deactivate Survey"
   },
   "sablonok": {
     "kicker": "Work templates",
@@ -3235,7 +3241,7 @@
     "propAddSketch": "New sketch",
     "propFloorPlansCard": "Floor plans ({count})",
     "propSketchesCard": "Sketches ({count})",
-    "addRoomDashed": "Add section",
+    "addRoomDashed": "New section",
     "maxRoomsNote": "max. 30",
     "roomWinBadge": "{count} window",
     "roomDoorBadge": "{count} door",
