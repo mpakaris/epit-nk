@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { resolveEffectiveUserId } from '@/lib/godMode';
-import { applyDowngradeLock } from '@/lib/downgradeLock';
+import { applyDowngradeLock, clearDowngradeLock } from '@/lib/downgradeLock';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 
 const SEED_TITLES = {
@@ -217,6 +217,28 @@ export async function GET(request) {
     );
     if (counts.some(r => (r.count || 0) > 0)) {
       await applyDowngradeLock(user.id, admin);
+    }
+  }
+
+  // Lazy unlock catch-up: Premium users who bypassed the normal re-grant flow (e.g. SA tier toggle,
+  // or clearDowngradeLock failed silently) may still have is_read_only=true personal docs.
+  // Clear any stale locks so the UI reflects the correct state on next load.
+  if (
+    isEffectivePremium(profile) &&
+    effectiveUserId === user.id
+  ) {
+    const lockedCounts = await Promise.all(
+      ['surveys', 'quotes', 'projects'].map(table =>
+        admin.from(table)
+          .select('id', { count: 'exact', head: true })
+          .eq('owner_id', user.id)
+          .is('collective_id', null)
+          .is('deleted_at', null)
+          .eq('is_read_only', true)
+      )
+    );
+    if (lockedCounts.some(r => (r.count || 0) > 0)) {
+      await clearDowngradeLock(user.id, admin);
     }
   }
 

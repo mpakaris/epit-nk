@@ -80,18 +80,19 @@ export async function applyDowngradeLock(userId, admin) {
 
 /**
  * Clears the downgrade write-lock when Premium is re-granted.
- * Sets is_read_only = false on all personal docs (except permanently locked collective-transfer docs).
+ * Sets is_read_only = false on all personal docs.
  * Does NOT unfreeze paid collectives — owner must reactivate those via Creem.
  * The inclusive collective is unfrozen by grantPremium() separately.
  */
 export async function clearDowngradeLock(userId, admin) {
   for (const table of ['surveys', 'quotes', 'projects']) {
-    await admin.from(table)
+    const { error } = await admin.from(table)
       .update({ is_read_only: false })
       .eq('owner_id', userId)
       .is('collective_id', null)
       .is('deleted_at', null)
       .eq('is_read_only', true);
+    if (error) console.error(`[clearDowngradeLock] ${table} update failed for user ${userId}:`, error.message);
   }
 
   logAudit({ userId, action: 'Downgrade lock cleared', targetType: 'user', targetId: userId, details: { reason: 'premium_granted' } });
