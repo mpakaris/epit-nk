@@ -15,6 +15,7 @@ import { calculateProjectFinancials } from '@/lib/calculations';
 import { processMediaFile } from '@/lib/mediaGate';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
+import RoomModal from '@/app/[locale]/projektek/[id]/components/RoomModal';
 import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider, ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
@@ -118,6 +119,38 @@ function InfoPod({ isOpen, onToggle, title, headerRight, action, children }) {
           {children}
         </div>
       )}
+    </div>
+  );
+}
+
+function SectionPod({ isOpen, onToggle, title, summary, children }) {
+  return (
+    <div style={{ borderRadius: 26, background: PROJ_BG, overflow: 'hidden' }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        style={{ width: '100%', minHeight: 56, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
+      >
+        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', flex: 1 }}>
+          {title}
+        </span>
+        {!isOpen && summary && (
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.55)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>
+            {summary}
+          </span>
+        )}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
+        <div>
+          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {children}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -233,6 +266,7 @@ function ProjectDetailMobileInner({ projectId }) {
     quotes = [], quoteEntries = [], refreshSupabaseData,
     createInvoice, uploadInvoiceImage, projectRooms = [],
     createDiaryEntry, uploadDiaryPhotos,
+    createProjectRoom, updateProjectRoom, deleteProjectRoom,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -251,10 +285,12 @@ function ProjectDetailMobileInner({ projectId }) {
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
 
-  const [openPods, setOpenPods] = useState({ client: false, info: false, chart: true, invoices: true, labour: false, diary: false, payments: false, portal: false });
+  const [openSectionPods, setOpenSectionPods] = useState({ overview: false, sections: false, expenses: true, diary: false, payments: false });
+  const toggleSectionPod = (key) => setOpenSectionPods(prev => ({ overview: false, sections: false, expenses: false, diary: false, payments: false, [key]: !prev[key] }));
+  const [openPods, setOpenPods] = useState({ client: false, info: false, costTarget: false, chart: false, invoices: true, labour: false, diary: false, payments: false, portal: false });
   const [projHistory, setProjHistory] = useState(null);
   const [histLoading, setHistLoading] = useState(false);
-  const togglePod = (key) => setOpenPods(prev => ({ ...prev, [key]: !prev[key] }));
+  const togglePod = (key) => setOpenPods(prev => ({ client: false, info: false, costTarget: false, chart: false, invoices: false, labour: false, diary: false, payments: false, portal: false, [key]: !prev[key] }));
   const [mode, setMode] = useState(null);
   const [editForm, setEditForm] = useState({ name: '', clientId: '', startDate: '', endDate: '' });
   const [savingEdit, setSavingEdit] = useState(false);
@@ -290,10 +326,25 @@ function ProjectDetailMobileInner({ projectId }) {
   const [invCatFilter, setInvCatFilter] = useState(null);
   const [invUploaderFilter, setInvUploaderFilter] = useState(null);
   const [expandedInvId, setExpandedInvId] = useState(null);
+  const [invDetailSheet, setInvDetailSheet] = useState(null);
+  const [invDetailDesc, setInvDetailDesc] = useState('');
+  const [invDetailCat, setInvDetailCat] = useState('material');
+  const [invDetailValueHuf, setInvDetailValueHuf] = useState('');
+  const [invDetailRoomId, setInvDetailRoomId] = useState('');
+  const [savingInvDetail, setSavingInvDetail] = useState(false);
+  const [deletingInvImage, setDeletingInvImage] = useState(false);
   const [expandedLabourId, setExpandedLabourId] = useState(null);
   const [expandedDiaryId, setExpandedDiaryId] = useState(null);
+  const [diaryDetailSheet, setDiaryDetailSheet] = useState(null);
+  const [diaryDetailTitle, setDiaryDetailTitle] = useState('');
+  const [diaryDetailBody, setDiaryDetailBody] = useState('');
+  const [diaryDetailWorkType, setDiaryDetailWorkType] = useState('');
+  const [diaryDetailInternalNote, setDiaryDetailInternalNote] = useState('');
+  const [diaryDetailIsPublic, setDiaryDetailIsPublic] = useState(true);
+  const [savingDiaryDetail, setSavingDiaryDetail] = useState(false);
   const [lightboxDiary, setLightboxDiary] = useState(null); // { photos, startIndex }
   const [lightboxInv, setLightboxInv] = useState(null);
+  const [lightboxPreview, setLightboxPreview] = useState(null); // blob URL for add-invoice sheet
   const [labourSheet, setLabourSheet] = useState(false);
   const [labourForm, setLabourForm] = useState({ work_type: '', date: '', end_date: '', unit: 'h', quantity: 0, unit_price: '', notes: '', counts_as_expense: true });
   const [savingLabour, setSavingLabour] = useState(false);
@@ -301,6 +352,8 @@ function ProjectDetailMobileInner({ projectId }) {
   const [loadingPayment, setLoadingPayment] = useState(false);
   const [shareLinks, setShareLinks] = useState([]);
   const [rooms, setRooms] = useState([]);
+  const [roomModalOpen, setRoomModalOpen] = useState(false);
+  const [editingRoom, setEditingRoom] = useState(null);
   const [invoiceSheet, setInvoiceSheet] = useState(false);
   const [invoiceItems, setInvoiceItems] = useState([]);
   const [savingInvoices, setSavingInvoices] = useState(false);
@@ -374,6 +427,35 @@ function ProjectDetailMobileInner({ projectId }) {
     return calculateProjectFinancials(project, projInvoices, projLabour);
   }, [project, projInvoices, projLabour]);
 
+  const sectionCosts = useMemo(() => {
+    const byRoom = {};
+    for (const inv of projInvoices) {
+      const key = inv.room_id || 'general';
+      byRoom[key] = (byRoom[key] || 0) + Number(inv.value_huf || 0);
+    }
+    for (const le of projLabour) {
+      if (le.counts_as_expense === false) continue;
+      const key = le.room_id || 'general';
+      byRoom[key] = (byRoom[key] || 0) + Number(le.value_huf || 0);
+    }
+    return byRoom;
+  }, [projInvoices, projLabour]);
+
+  const sectionCounts = useMemo(() => {
+    const byRoom = {};
+    for (const inv of projInvoices) {
+      const key = inv.room_id || 'general';
+      if (!byRoom[key]) byRoom[key] = { inv: 0, lab: 0 };
+      byRoom[key].inv++;
+    }
+    for (const le of projLabour) {
+      const key = le.room_id || 'general';
+      if (!byRoom[key]) byRoom[key] = { inv: 0, lab: 0 };
+      byRoom[key].lab++;
+    }
+    return byRoom;
+  }, [projInvoices, projLabour]);
+
   const totalSpent = (projInvoices.reduce((s, inv) => s + Number(inv.value_huf || 0), 0)) + (projLabour.filter(le => le.counts_as_expense !== false).reduce((s, le) => s + Number(le.value_huf || 0), 0));
   const linkedQuote = useMemo(() => {
     const qId = project?.quote_id || project?.linked_quote_id;
@@ -422,14 +504,29 @@ function ProjectDetailMobileInner({ projectId }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
-  // Load rooms
-  useEffect(() => {
+  const reloadRooms = useCallback(() => {
     if (!projectId) return;
     fetch(`/api/projects/${projectId}/rooms`)
       .then(r => r.ok ? r.json() : { rooms: [] })
       .then(d => setRooms(d.rooms || []))
       .catch(() => {});
   }, [projectId]);
+
+  useEffect(() => { reloadRooms(); }, [reloadRooms]);
+
+  const handleSaveRoom = useCallback(async (fields) => {
+    if (editingRoom) {
+      await updateProjectRoom(projectId, editingRoom.id, fields);
+    } else {
+      await createProjectRoom(projectId, { ...fields, sort_order: rooms.length });
+    }
+    reloadRooms();
+  }, [editingRoom, projectId, rooms.length, updateProjectRoom, createProjectRoom, reloadRooms]);
+
+  const handleDeleteRoom = useCallback(async (room) => {
+    await deleteProjectRoom(projectId, room.id);
+    reloadRooms();
+  }, [projectId, deleteProjectRoom, reloadRooms]);
 
   const handleCopyPortalLink = async () => {
     if (!client?.id) return;
@@ -618,6 +715,97 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const handleDeleteInvoice = async (invoiceId) => {
     const res = await fetch(`/api/invoices/${invoiceId}`, { method: 'DELETE' });
+    if (!res.ok) {
+      const { absorbed, error } = await handleResponse(res);
+      if (absorbed) return;
+      setAlertModal({ open: true, message: error || t('deleteError') });
+      return;
+    }
+    refreshSupabaseData?.();
+  };
+
+  const openInvoiceDetail = useCallback((inv) => {
+    setInvDetailSheet(inv);
+    setInvDetailDesc(inv.description || '');
+    setInvDetailCat(inv.category || 'material');
+    setInvDetailValueHuf(String(inv.value_huf || ''));
+    setInvDetailRoomId(inv.room_id || '');
+  }, []);
+
+  const handleSaveInvDetail = async () => {
+    if (!invDetailSheet) return;
+    setSavingInvDetail(true);
+    const res = await fetch(`/api/invoices/${invDetailSheet.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: invDetailDesc.trim() || null, category: invDetailCat, value_huf: Math.round(Number(invDetailValueHuf)) || invDetailSheet.value_huf, room_id: invDetailRoomId || null }),
+    });
+    setSavingInvDetail(false);
+    if (!res.ok) {
+      const { absorbed, error } = await handleResponse(res);
+      if (absorbed) return;
+      setAlertModal({ open: true, message: error || t('saveError') });
+      return;
+    }
+    refreshSupabaseData?.();
+    setInvDetailSheet(null);
+  };
+
+  const handleDeleteInvImage = async () => {
+    if (!invDetailSheet || deletingInvImage) return;
+    setDeletingInvImage(true);
+    const res = await fetch(`/api/invoices/${invDetailSheet.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image_url: null, storage_path: null }),
+    });
+    setDeletingInvImage(false);
+    if (!res.ok) {
+      const { absorbed, error } = await handleResponse(res);
+      if (absorbed) return;
+      setAlertModal({ open: true, message: error || t('saveError') });
+      return;
+    }
+    setInvDetailSheet(prev => ({ ...prev, image_url: null, storage_path: null }));
+    refreshSupabaseData?.();
+  };
+
+  const openDiaryDetail = useCallback((entry) => {
+    setDiaryDetailSheet(entry);
+    setDiaryDetailTitle(entry.title || '');
+    setDiaryDetailBody(entry.body || '');
+    setDiaryDetailWorkType(entry.work_type || '');
+    setDiaryDetailInternalNote(entry.internal_note || '');
+    setDiaryDetailIsPublic(entry.is_public !== false);
+  }, []);
+
+  const handleSaveDiaryDetail = async () => {
+    if (!diaryDetailSheet || !diaryDetailTitle.trim()) return;
+    setSavingDiaryDetail(true);
+    const res = await fetch(`/api/diary/${diaryDetailSheet.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: diaryDetailTitle.trim(),
+        body: diaryDetailBody.trim() || null,
+        work_type: diaryDetailWorkType.trim() || null,
+        internal_note: diaryDetailInternalNote.trim() || null,
+        is_public: diaryDetailIsPublic,
+      }),
+    });
+    setSavingDiaryDetail(false);
+    if (!res.ok) {
+      const { absorbed, error } = await handleResponse(res);
+      if (absorbed) return;
+      setAlertModal({ open: true, message: error || t('saveError') });
+      return;
+    }
+    refreshSupabaseData?.();
+    setDiaryDetailSheet(null);
+  };
+
+  const handleDeleteDiaryEntry = async (entryId) => {
+    const res = await fetch(`/api/diary/${entryId}`, { method: 'DELETE' });
     if (!res.ok) {
       const { absorbed, error } = await handleResponse(res);
       if (absorbed) return;
@@ -864,7 +1052,7 @@ function ProjectDetailMobileInner({ projectId }) {
         </button>
       </div>
 
-      <div ref={scrollRef} style={{ overflowY: 'auto', maxHeight: '100dvh', paddingBottom: !isClosed ? 'calc(env(safe-area-inset-bottom) + 140px)' : 'calc(env(safe-area-inset-bottom) + 100px)', background: 'var(--m-canvas)' }}>
+      <div ref={scrollRef} style={{ overflowY: 'auto', minHeight: '100dvh', maxHeight: '100dvh', paddingBottom: !isClosed ? 'calc(env(safe-area-inset-bottom) + 140px)' : 'calc(env(safe-area-inset-bottom) + 100px)', background: 'var(--m-canvas)' }}>
 
         {/* Header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: PROJ_BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -934,7 +1122,12 @@ function ProjectDetailMobileInner({ projectId }) {
         <div style={{ padding: '14px 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
           {/* ── Overview ── */}
-          <h2 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#fff' }}>{t('sectionOverview')}</h2>
+          <SectionPod
+            isOpen={openSectionPods.overview}
+            onToggle={() => toggleSectionPod('overview')}
+            title={t('sectionOverview')}
+            summary={null}
+          >
 
           {/* Pod: Client */}
           <InfoPod
@@ -996,6 +1189,48 @@ function ProjectDetailMobileInner({ projectId }) {
             )}
           </InfoPod>
 
+          {/* Pod: Cost target */}
+          <InfoPod
+            isOpen={openPods.costTarget}
+            onToggle={() => togglePod('costTarget')}
+            title={t('costTargetLabel')}
+            headerRight={
+              chartTarget
+                ? <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--m-ink)' }}>{formatMoney(chartTarget, userCurrency)}</span>
+                : <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97' }}>—</span>
+            }
+          >
+            {linkedQuote ? (
+              <>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 14, background: '#E3E7EE' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={PROJ_BG} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#5A5F68', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('costTargetFromOffer')}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: PROJ_BG, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>{linkedQuote.title}</span>
+                  </span>
+                  <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 17, flexShrink: 0, color: PROJ_BG }}>{formatMoney(linkedOfferSubtotal, userCurrency)}</b>
+                </span>
+                <button onClick={() => router.push(p(`/ajanlatok/${linkedQuote.id}`))} style={{ height: 48, border: 0, borderRadius: 24, background: '#E3E7EE', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  {t('linkedOfferSubtotal')}
+                </button>
+              </>
+            ) : (
+              <>
+                {project.cost_target != null
+                  ? <InfoRow label={t('costTargetLabel')} value={formatMoney(project.cost_target, userCurrency)} />
+                  : <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('costTargetNone')}</span>
+                }
+                {showOwnerActions && (
+                  <button onClick={() => { if (guardReadOnly()) return; setCostTargetInput(project.cost_target != null ? String(project.cost_target) : ''); setMode('costTarget'); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 22a10 10 0 100-20 10 10 0 000 20zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01"/></svg>
+                    {t('setCostTarget')}
+                  </button>
+                )}
+              </>
+            )}
+          </InfoPod>
+
           {/* Pod: Cost chart */}
           <InfoPod
             isOpen={openPods.chart}
@@ -1012,20 +1247,87 @@ function ProjectDetailMobileInner({ projectId }) {
             <CostChart events={chartEvents} target={chartTarget} userCurrency={userCurrency} t={t} />
           </InfoPod>
 
-          {/* ── Expenses ── */}
-          <h2 style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#fff' }}>{t('sectionExpenses')}</h2>
+          </SectionPod>
 
-          {/* Pod: Invoices */}
-          <InfoPod
-            isOpen={openPods.invoices}
-            onToggle={() => togglePod('invoices')}
-            title={t('invoicesTab')}
-            headerRight={
-              <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>
-                {projInvoices.length > 0 ? formatMoney(projInvoices.reduce((s, i) => s + Number(i.value_huf || 0), 0), userCurrency) : `${projInvoices.length}`}
-              </span>
-            }
+          {/* ── Sections ── */}
+          <SectionPod
+            isOpen={openSectionPods.sections}
+            onToggle={() => toggleSectionPod('sections')}
+            title={t('sectionSections')}
+            summary={null}
           >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {/* General section — always present */}
+              {(() => {
+                const cost = sectionCosts['general'] || 0;
+                const counts = sectionCounts['general'] || { inv: 0, lab: 0 };
+                return (
+                  <div style={{ background: '#fff', borderRadius: 16, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: CARD_SHADOW }}>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{t('sectionGeneral')}</div>
+                      {(counts.inv > 0 || counts.lab > 0) && (
+                        <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>
+                          {counts.inv > 0 && t('sectionInvCount', { count: counts.inv })}
+                          {counts.inv > 0 && counts.lab > 0 && ' · '}
+                          {counts.lab > 0 && t('sectionLabCount', { count: counts.lab })}
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--m-ink)' }}>
+                      {formatMoney(cost, userCurrency)}
+                    </div>
+                  </div>
+                );
+              })()}
+              {/* Named rooms */}
+              {rooms.map(room => {
+                const cost = sectionCosts[room.id] || 0;
+                const counts = sectionCounts[room.id] || { inv: 0, lab: 0 };
+                const quoted = room.quoted_amount_net;
+                const overBudget = quoted != null && cost > quoted;
+                return (
+                  <div key={room.id} style={{ background: '#fff', borderRadius: 16, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: CARD_SHADOW }}>
+                    <div style={{ flex: 1, minWidth: 0, marginRight: 12 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {room.name}{room.size_m2 ? ` · ${room.size_m2} m²` : ''}
+                      </div>
+                      {quoted != null ? (
+                        <div style={{ fontSize: 12, fontWeight: 700, color: overBudget ? '#DC2626' : '#16A34A', marginTop: 2 }}>
+                          {t('sectionPlanned')} {formatMoney(quoted, userCurrency)}
+                        </div>
+                      ) : (counts.inv > 0 || counts.lab > 0) ? (
+                        <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>
+                          {counts.inv > 0 && t('sectionInvCount', { count: counts.inv })}
+                          {counts.inv > 0 && counts.lab > 0 && ' · '}
+                          {counts.lab > 0 && t('sectionLabCount', { count: counts.lab })}
+                        </div>
+                      ) : null}
+                    </div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: overBudget ? '#DC2626' : 'var(--m-ink)', flexShrink: 0 }}>
+                      {formatMoney(cost, userCurrency)}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {showOwnerActions && (
+              <button onClick={() => { if (guardReadOnly()) return; setEditingRoom(null); setRoomModalOpen(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', width: '100%' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                {t('addSectionBtn')}
+              </button>
+            )}
+          </SectionPod>
+
+          {/* ── Expenses ── */}
+          <SectionPod
+            isOpen={openSectionPods.expenses}
+            onToggle={() => toggleSectionPod('expenses')}
+            title={t('sectionExpenses')}
+            summary={totalSpent > 0 ? formatMoney(totalSpent, userCurrency) : null}
+          >
+
+          {/* Invoices */}
+          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {projInvoices.length === 0 ? (
               <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('noInvoices')}</span>
             ) : (() => {
@@ -1095,12 +1397,11 @@ function ProjectDetailMobileInner({ projectId }) {
                       isCollective && inv.uploader_name ? inv.uploader_name : null,
                     ].filter(Boolean).join(' · ');
                     return (
-                      <article key={inv.id} style={{ borderRadius: 16, background: isExpanded ? '#F7F5EF' : 'transparent', border: isExpanded ? '1.5px solid #E5E3DC' : '1.5px solid transparent', overflow: 'hidden' }}>
-                        {/* Row header — tap to expand */}
+                      <article key={inv.id}>
                         <button
                           type="button"
-                          onClick={() => setExpandedInvId(prev => prev === inv.id ? null : inv.id)}
-                          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
+                          onClick={() => openInvoiceDetail(inv)}
+                          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', borderRadius: 12 }}
                         >
                           <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: cc.bg, color: cc.fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
@@ -1110,169 +1411,34 @@ function ProjectDetailMobileInner({ projectId }) {
                             <span style={{ fontSize: 11, fontWeight: 500, color: '#9A9690', marginTop: 1 }}>{subtitle}</span>
                           </span>
                           <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 16, flexShrink: 0, color: 'var(--m-ink)' }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8F97" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .18s', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-                            <path d="M6 9l6 6 6-6"/>
-                          </svg>
+                          {hasImage && <span style={{ flexShrink: 0, width: 8, height: 8, borderRadius: 4, background: PROJ_BG, opacity: 0.4 }} />}
                         </button>
-
-                        {/* Expanded body */}
-                        {isExpanded && (
-                          <div style={{ padding: '0 8px 10px 54px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            {hasImage ? (
-                              <button
-                                type="button"
-                                onClick={() => setLightboxInv(inv)}
-                                style={{ display: 'flex', alignItems: 'center', gap: 10, border: 0, background: 'none', cursor: 'pointer', textAlign: 'left', padding: 0 }}
-                              >
-                                <img
-                                  src={inv.image_url}
-                                  alt={inv.description || ''}
-                                  style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover', flexShrink: 0, border: '1.5px solid #E5E3DC' }}
-                                />
-                                <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                                  <span style={{ fontSize: 13, fontWeight: 700, color: PROJ_BG }}>
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" style={{ verticalAlign: 'middle', marginRight: 4 }} aria-hidden="true"><path d="M15 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V9zM15 3v6h6M10 14l2 2 4-4"/></svg>
-                                    {t('viewInvoiceImage')}
-                                  </span>
-                                  <span style={{ fontSize: 11, fontWeight: 500, color: '#8A8F97' }}>{t('tapToOpen')}</span>
-                                </span>
-                              </button>
-                            ) : (
-                              <span style={{ fontSize: 12, fontWeight: 500, color: '#B0ADA6', display: 'flex', alignItems: 'center', gap: 6 }}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
-                                {t('noInvoiceImage')}
-                              </span>
-                            )}
-                            {!isClosed && ((isOwner || isKollektivOwner) || inv.uploaded_by === currentUser?.id) && (
-                              <button
-                                onClick={() => { setExpandedInvId(null); handleDeleteInvoice(inv.id); }}
-                                style={{ alignSelf: 'flex-start', height: 36, padding: '0 14px', border: 0, borderRadius: 18, background: '#FDECEC', color: '#B71C1C', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
-                              >
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-                                {t('deleteInvoice')}
-                              </button>
-                            )}
-                          </div>
-                        )}
                       </article>
                     );
                   })}</div>}
                 </>
               );
             })()}
-          </InfoPod>
+          </div>
 
-          {/* Pod: Labour */}
-          <InfoPod
-            isOpen={openPods.labour}
-            onToggle={() => togglePod('labour')}
-            title={t('labourTab')}
-            headerRight={
-              <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>
-                {projLabour.length > 0 ? formatMoney(projLabour.filter(le => le.counts_as_expense !== false).reduce((s, le) => s + Number(le.value_huf || 0), 0), userCurrency) : `${projLabour.length}`}
-              </span>
-            }
-          >
-            {projLabour.length === 0 ? (
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('noLabour')}</span>
-            ) : (
-              <>
-                {/* Search */}
-                <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#8A8F97', display: 'flex', pointerEvents: 'none' }} aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 11a7 7 0 1014 0 7 7 0 10-14 0M20 20l-4-4"/></svg>
-                  </span>
-                  <input
-                    type="search"
-                    value={labourSearch}
-                    onChange={e => setLabourSearch(e.target.value)}
-                    placeholder={t('labourSearch')}
-                    style={{ width: '100%', boxSizing: 'border-box', height: 44, border: '1.5px solid #E5E3DC', borderRadius: 22, background: '#F7F5EF', paddingLeft: 36, paddingRight: 12, fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', outline: 0 }}
-                  />
-                </div>
-
-                {filteredLabour.length === 0 ? (
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97' }}>{t('noLabour')}</span>
-                ) : filteredLabour.map(le => {
-                  const isExpanded = expandedLabourId === le.id;
-                  const isEigen = le.counts_as_expense === false;
-                  const iconBg  = isEigen ? '#FFF1E0' : '#E2F3E8';
-                  const iconFg  = isEigen ? '#8A4200' : '#14532D';
-                  const unitStr = le.unit ? (UNIT_I18N[le.unit] ? tSD(UNIT_I18N[le.unit]) : le.unit) : '';
-                  const dateStr = le.end_date
-                    ? `${le.date ? formatDate(le.date) : ''}–${formatDate(le.end_date)}`
-                    : (le.date ? formatDate(le.date) : '');
-                  const subtitle = [le.hours && unitStr ? `${le.hours} ${unitStr}` : null, dateStr].filter(Boolean).join(' · ');
-                  return (
-                    <article key={le.id} style={{ borderRadius: 16, background: isExpanded ? '#F7F5EF' : 'transparent', border: `1.5px solid ${isExpanded ? '#E5E3DC' : 'transparent'}`, overflow: 'hidden' }}>
-                      <button
-                        type="button"
-                        onClick={() => setExpandedLabourId(prev => prev === le.id ? null : le.id)}
-                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
-                      >
-                        <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: iconBg, color: iconFg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 6l4 4M5 19l8-8M12 5l3-2 6 6-2 3z"/></svg>
-                        </span>
-                        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                          <b style={{ fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{le.labour_type || '—'}</b>
-                          <span style={{ fontSize: 11, fontWeight: 500, color: '#9A9690', marginTop: 1 }}>{subtitle}</span>
-                        </span>
-                        <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 16, flexShrink: 0, color: isEigen ? '#8A4200' : 'var(--m-ink)' }}>{formatMoney(Number(le.value_huf || 0), userCurrency)}</b>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8F97" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .18s', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-                          <path d="M6 9l6 6 6-6"/>
-                        </svg>
-                      </button>
-
-                      {isExpanded && (
-                        <div style={{ padding: '0 8px 10px 54px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                          {/* Expense status */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: isEigen ? '#FFF1E0' : '#E8F4EC' }}>
-                            <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 7, background: isEigen ? '#8A4200' : '#14532D', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                              {isEigen
-                                ? <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 2v10m0 4h.01"/></svg>
-                                : <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
-                              }
-                            </span>
-                            <span style={{ fontSize: 13, fontWeight: 700, color: isEigen ? '#8A4200' : '#14532D' }}>
-                              {isEigen ? t('labourCountsAsExpenseOff') : t('labourCountsAsExpenseOn')}
-                            </span>
-                          </div>
-                          {/* Delete */}
-                          {!isClosed && ((isOwner || isKollektivOwner) || le.user_id === currentUser?.id || le.created_by === currentUser?.id) && (
-                            <button
-                              onClick={() => { setExpandedLabourId(null); handleDeleteLabour(le.id); }}
-                              style={{ alignSelf: 'flex-start', height: 36, padding: '0 14px', border: 0, borderRadius: 18, background: '#FDECEC', color: '#B71C1C', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
-                            >
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-                              {t('deleteLabour')}
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </article>
-                  );
-                })}
-              </>
-            )}
-            {!isClosed && (
-              <button onClick={() => { if (guardReadOnly()) return; setLabourSheet(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                {t('addLabour')}
-              </button>
-            )}
-          </InfoPod>
+          {!isClosed && (
+            <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              {t('addInvoice')}
+            </button>
+          )}
+          </SectionPod>
 
           {/* ── Diary ── */}
-          <h2 style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#fff' }}>{t('sectionDiary')}</h2>
-
-          {/* Pod: Diary */}
-          <InfoPod
-            isOpen={openPods.diary}
-            onToggle={() => togglePod('diary')}
-            title={tDiary('pageTitle')}
-            headerRight={<span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>{diaryEntries.filter(e => !e.deleted_at).length}</span>}
-
+          <SectionPod
+            isOpen={openSectionPods.diary}
+            onToggle={() => toggleSectionPod('diary')}
+            title={t('sectionDiary')}
+            summary={diaryEntries.filter(e => !e.deleted_at).length > 0 ? String(diaryEntries.filter(e => !e.deleted_at).length) : null}
           >
+
+          {/* Diary entries */}
+          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {diaryEntries.filter(e => !e.deleted_at).length === 0 ? (
               <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{tDiary('noEntries')}</span>
             ) : (
@@ -1292,15 +1458,14 @@ function ProjectDetailMobileInner({ projectId }) {
               {filteredDiary.length === 0
                 ? <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97' }}>{tDiary('noEntries')}</span>
                 : filteredDiary.map(entry => {
-              const isExpanded = expandedDiaryId === entry.id;
               const photos = (entry.photos || []).filter(p => !p.is_private);
               const subtitle = [entry.work_type, entry.entry_date ? formatDate(entry.entry_date) : null].filter(Boolean).join(' · ');
               return (
-                <article key={entry.id} style={{ borderRadius: 16, background: isExpanded ? '#F7F5EF' : 'transparent', border: `1.5px solid ${isExpanded ? '#E5E3DC' : 'transparent'}`, overflow: 'hidden' }}>
+                <article key={entry.id}>
                   <button
                     type="button"
-                    onClick={() => setExpandedDiaryId(prev => prev === entry.id ? null : entry.id)}
-                    style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer' }}
+                    onClick={() => openDiaryDetail(entry)}
+                    style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', borderRadius: 12 }}
                   >
                     <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: entry.is_public ? '#E7F4EC' : '#E3E7EE', color: entry.is_public ? '#14532D' : PROJ_BG, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -1316,59 +1481,32 @@ function ProjectDetailMobileInner({ projectId }) {
                     <span style={{ height: 20, padding: '0 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: entry.is_public ? '#E7F4EC' : '#E3E7EE', color: entry.is_public ? '#14532D' : PROJ_BG, flexShrink: 0 }}>
                       {entry.is_public ? tDiary('publicBadge') : tDiary('privateBadge')}
                     </span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8F97" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .18s', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-                      <path d="M6 9l6 6 6-6"/>
-                    </svg>
+                    {photos.length > 0 && <span style={{ flexShrink: 0, width: 8, height: 8, borderRadius: 4, background: PROJ_BG, opacity: 0.4 }} />}
                   </button>
-
-                  {isExpanded && (
-                    <div style={{ padding: '0 8px 10px 54px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      {/* Body */}
-                      {entry.body && (
-                        <p style={{ margin: 0, fontSize: 14, fontWeight: 500, color: '#4A4F57', lineHeight: 1.5 }}>{entry.body}</p>
-                      )}
-                      {/* Internal note */}
-                      {entry.internal_note && (
-                        <div style={{ padding: '10px 12px', borderRadius: 12, background: '#F7F5EF', border: '1px solid #EAE8E2' }}>
-                          <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: '#dc2626', borderRadius: 4, padding: '1px 6px', marginBottom: 4, display: 'inline-block' }}>PRIVÁT</span>
-                          <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#4A4F57', lineHeight: 1.45 }}>{entry.internal_note}</p>
-                        </div>
-                      )}
-                      {/* Photos */}
-                      {photos.length > 0 && (
-                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                          {photos.map((photo, idx) => (
-                            <button key={photo.id} type="button" onClick={() => setLightboxDiary({ photos, startIndex: idx })}
-                              style={{ width: 72, height: 72, borderRadius: 12, overflow: 'hidden', border: '1.5px solid #E5E3DC', background: '#F4F2EC', flexShrink: 0, padding: 0, cursor: 'pointer' }}>
-                              <img src={photo.thumbnail_url || photo.drive_view_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </article>
               );
             })}
             </>)}
-            {!isClosed && (
-              <button onClick={() => { if (guardReadOnly()) return; setDiarySheet(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                {tDiary('addEntry')}
-              </button>
-            )}
-          </InfoPod>
+          </div>
+
+          {!isClosed && (
+            <button onClick={() => { if (guardReadOnly()) return; setDiarySheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              {tDiary('addEntry')}
+            </button>
+          )}
+          </SectionPod>
 
           {/* ── Payments ── */}
-          <h2 style={{ margin: '6px 0 0', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#fff' }}>{t('sectionPayments')}</h2>
-
-          {/* Pod: Payment plan */}
-          <InfoPod
-            isOpen={openPods.payments}
-            onToggle={() => togglePod('payments')}
-            title={t('tabPayments')}
-            headerRight={<span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>{paymentPlan.length}</span>}
+          <SectionPod
+            isOpen={openSectionPods.payments}
+            onToggle={() => toggleSectionPod('payments')}
+            title={t('sectionPayments')}
+            summary={paymentPlan.length > 0 ? String(paymentPlan.length) : null}
           >
+
+          {/* Payment plan */}
+          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {!(isOwner || isKollektivOwner) ? (
               <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('paymentPlanOwnerOnly')}</span>
             ) : loadingPayment ? (
@@ -1419,14 +1557,15 @@ function ProjectDetailMobileInner({ projectId }) {
                 </div>
               );
             })}
-            {showOwnerActions && (
-              <button onClick={() => { if (guardReadOnly()) return; setPaymentSheet(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                {t('addPaymentItem')}
-              </button>
-            )}
-          </InfoPod>
+          </div>
 
+          {showOwnerActions && (
+            <button onClick={() => { if (guardReadOnly()) return; setPaymentSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              {t('addPaymentItem')}
+            </button>
+          )}
+          </SectionPod>
 
         </div>
       </div>
@@ -1439,7 +1578,9 @@ function ProjectDetailMobileInner({ projectId }) {
           style={{
             position: 'fixed', zIndex: 25,
             bottom: `calc(22px + env(safe-area-inset-bottom))`,
-            left: '50%', transform: 'translateX(-50%)',
+            left: '50%',
+            transform: `translateX(-50%) translateY(${openSectionPods.expenses ? '160%' : '0'})`,
+            opacity: openSectionPods.expenses ? 0 : 1,
             height: 56, padding: '0 28px',
             border: 0, borderRadius: 28,
             background: PROJ_BG, color: '#fff',
@@ -1447,6 +1588,8 @@ function ProjectDetailMobileInner({ projectId }) {
             display: 'flex', alignItems: 'center', gap: 10,
             cursor: 'pointer',
             boxShadow: '0 8px 24px -6px rgba(11,15,23,0.55)',
+            transition: 'transform 0.25s cubic-bezier(0.4,0,0.2,1)',
+            pointerEvents: openSectionPods.expenses ? 'none' : 'auto',
           }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -1484,49 +1627,78 @@ function ProjectDetailMobileInner({ projectId }) {
             )}
 
             {/* Invoice items */}
-            {invoiceItems.map(item => (
-              <div key={item.localId} style={{ boxSizing: 'border-box', borderRadius: 24, background: '#fff', boxShadow: CARD_SHADOW, padding: '14px 14px 14px', display: 'flex', flexDirection: 'column', gap: 10, position: 'relative' }}>
-                <button onClick={() => removeInvoiceItem(item.localId)} style={{ position: 'absolute', top: 10, right: 10, width: 32, height: 32, border: 0, borderRadius: 16, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
+            {invoiceItems.map((item, idx) => (
+              <div key={item.localId} style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: idx > 0 ? 16 : 0, borderTop: idx > 0 ? '1px solid #E5E3DC' : 'none' }}>
 
                 {item.status === 'processing' || item.status === 'pending' ? (
-                  <div style={{ height: 60, display: 'flex', alignItems: 'center', gap: 10, color: '#5A5F68' }}>
-                    <div style={{ width: 24, height: 24, border: `3px solid ${PROJ_BG}`, borderTopColor: 'transparent', borderRadius: 12, animation: 'spin 0.8s linear infinite' }} />
+                  <div style={{ height: 52, display: 'flex', alignItems: 'center', gap: 10, color: '#5A5F68' }}>
+                    <div style={{ width: 20, height: 20, border: `2.5px solid ${PROJ_BG}`, borderTopColor: 'transparent', borderRadius: 10, animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
                     <span style={{ fontSize: 14, fontWeight: 600 }}>{tProj2('processingOcr')}</span>
                   </div>
                 ) : (
                   <>
+                    {/* Image + remove row */}
                     {item.previewUrl && (
-                      <div style={{ height: 72, borderRadius: 14, overflow: 'hidden', background: '#F7F5EF' }}>
-                        <img src={item.previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <div style={{ position: 'relative' }}>
+                        {item.file?.type === 'application/pdf' ? (
+                          <button type="button" onClick={() => window.open(item.previewUrl, '_blank')}
+                            style={{ width: '100%', height: 72, border: 'none', borderRadius: 14, background: '#FEE2E2', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', cursor: 'pointer', textAlign: 'left' }}>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
+                            <span style={{ fontSize: 13, fontWeight: 700, color: '#B91C1C' }}>{item.file?.name || 'document.pdf'}</span>
+                          </button>
+                        ) : (
+                          <button type="button" onClick={() => setLightboxPreview(item.previewUrl)}
+                            style={{ width: '100%', height: 100, border: 'none', borderRadius: 14, overflow: 'hidden', background: '#F0EEE8', cursor: 'zoom-in', padding: 0 }}>
+                            <img src={item.previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                          </button>
+                        )}
+                        <button onClick={() => removeInvoiceItem(item.localId)} style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, border: 0, borderRadius: 15, background: 'rgba(0,0,0,0.45)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        </button>
                       </div>
                     )}
+
                     {item.foreignCurrency && (
-                      <div style={{ padding: '8px 12px', borderRadius: 12, background: '#FFF1E0', color: '#8A4200', fontSize: 13, fontWeight: 600 }}>⚠ {tProj2('invoiceForeignCurrencyWarning')}</div>
+                      <div style={{ padding: '8px 12px', borderRadius: 10, background: '#FFF1E0', color: '#8A4200', fontSize: 13, fontWeight: 600 }}>⚠ {tProj2('invoiceForeignCurrencyWarning')}</div>
                     )}
+
+                    {/* Amount */}
                     <div style={{ position: 'relative' }}>
                       <input type="number" inputMode="numeric" min="1" placeholder="0" value={item.valueHuf} onChange={e => updateInvoiceItem(item.localId, { valueHuf: e.target.value })}
-                        style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 18, background: '#F7F5EF', paddingLeft: 16, paddingRight: 48, fontSize: 20, fontWeight: 700, color: 'var(--m-ink)', outline: 0 }} />
-                      <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#5A5F68', fontSize: 13, pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
+                        style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 'none', borderRadius: 14, background: '#fff', paddingLeft: 14, paddingRight: 56, fontSize: 28, fontWeight: 700, color: 'var(--m-ink)', outline: 'none', boxShadow: 'none' }} />
+                      <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#8A8F97', fontSize: 14, pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
                     </div>
+
+                    {/* Category chips */}
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {CAT_OPTIONS.map(c => {
                         const on = item.category === c.id;
                         return (
                           <button key={c.id} onClick={() => updateInvoiceItem(item.localId, { category: c.id })} aria-pressed={on}
-                            style={{ height: 34, padding: '0 12px', border: 0, borderRadius: 17, fontSize: 13, fontWeight: 700, background: on ? c.fg : c.bg, color: on ? '#fff' : c.fg, cursor: 'pointer' }}>
+                            style={{ height: 32, padding: '0 12px', border: 'none', borderRadius: 16, fontSize: 12, fontWeight: 700, background: on ? c.fg : '#fff', color: on ? '#fff' : '#5A5F68', cursor: 'pointer', boxShadow: 'none' }}>
                             {c.label}
                           </button>
                         );
                       })}
                     </div>
-                    <input type="text" placeholder={item.descriptionSuggestion || tProj2('invoiceDescription')} value={item.description} onChange={e => updateInvoiceItem(item.localId, { description: e.target.value })}
-                      style={{ width: '100%', boxSizing: 'border-box', height: 48, border: 0, borderRadius: 16, background: '#F7F5EF', padding: '0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', outline: 0 }} />
+
+                    {/* Description */}
+                    <div style={{ position: 'relative' }}>
+                      <input type="text" placeholder={item.descriptionSuggestion || tProj2('invoiceDescription')} value={item.description} onChange={e => updateInvoiceItem(item.localId, { description: e.target.value })}
+                        style={{ width: '100%', boxSizing: 'border-box', height: 48, border: 'none', borderRadius: 14, background: '#fff', padding: '0 42px 0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', boxShadow: 'none' }} />
+                      {item.description.length > 0 && (
+                        <button type="button" onClick={() => updateInvoiceItem(item.localId, { description: '' })}
+                          style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', width: 26, height: 26, border: 'none', borderRadius: 13, background: '#E5E3DC', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Section */}
                     {rooms.length > 0 && (
                       <select value={item.roomId} onChange={e => updateInvoiceItem(item.localId, { roomId: e.target.value })}
-                        style={{ width: '100%', height: 48, border: 0, borderRadius: 16, background: '#F7F5EF', padding: '0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', cursor: 'pointer', outline: 0 }}>
-                        <option value="">— {tProj2('invoiceSection')} —</option>
+                        style={{ width: '100%', height: 48, border: 'none', borderRadius: 14, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 500, color: item.roomId ? 'var(--m-ink)' : '#8A8F97', cursor: 'pointer', outline: 'none', boxShadow: 'none', appearance: 'none', WebkitAppearance: 'none' }}>
+                        <option value="">{t('sectionGeneral')}</option>
                         {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                       </select>
                     )}
@@ -1548,6 +1720,222 @@ function ProjectDetailMobileInner({ projectId }) {
             })()}
         </Sheet>
       )}
+
+      {/* Invoice detail sheet */}
+      {invDetailSheet && (() => {
+        const inv = invDetailSheet;
+        const CAT_LABEL_KEY = { material: 'catMaterial', labour: 'catLabour', equipment: 'catTools', delivery: 'catDelivery', parking: 'catParking', other: 'catOther' };
+        const canEdit = !isClosed && ((isOwner || isKollektivOwner) || inv.uploaded_by === currentUser?.id);
+        return (
+          <Sheet onClose={() => setInvDetailSheet(null)} ariaLabel={t('invoiceDetailTitle')} maxHeight="94svh">
+            {/* Header: amount + meta */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#8A8F97', display: 'block', marginBottom: 4 }}>{tProj(CAT_LABEL_KEY[inv.category] || 'catOther')}</span>
+                {canEdit ? (
+                  <div style={{ position: 'relative' }}>
+                    <input type="number" inputMode="numeric" min="1" value={invDetailValueHuf} onChange={e => setInvDetailValueHuf(e.target.value)}
+                      style={{ width: '100%', boxSizing: 'border-box', height: 52, border: 'none', borderRadius: 14, background: '#fff', paddingLeft: 14, paddingRight: 56, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 28, fontWeight: 700, color: 'var(--m-ink)', outline: 'none', boxShadow: 'none' }} />
+                    <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#8A8F97', fontSize: 14, pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
+                  </div>
+                ) : (
+                  <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 32, color: 'var(--m-ink)', display: 'block' }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
+                )}
+                {(inv.date || (project?.collective_id && inv.uploader_name)) && (
+                  <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', display: 'block', marginTop: 6 }}>
+                    {[inv.date ? formatDate(inv.date) : null, project?.collective_id && inv.uploader_name ? inv.uploader_name : null].filter(Boolean).join(' · ')}
+                  </span>
+                )}
+              </div>
+              <CloseBtnDark onClick={() => setInvDetailSheet(null)} />
+            </div>
+
+            {/* Image or PDF */}
+            {inv.image_url && (() => {
+              const isPdf = /\.pdf(\?|$)/i.test(inv.image_url) || /\.pdf$/i.test(inv.storage_path || '');
+              const fileName = inv.storage_path?.split('/').pop() || 'document.pdf';
+              return (
+                <div style={{ position: 'relative', borderRadius: 20, overflow: 'hidden' }}>
+                  {isPdf ? (
+                    <button type="button" onClick={() => window.open(inv.image_url, '_blank')}
+                      style={{ width: '100%', boxSizing: 'border-box', height: 88, border: 0, borderRadius: 20, background: '#F7F5EF', display: 'flex', alignItems: 'center', gap: 14, padding: '0 16px', cursor: 'pointer', textAlign: 'left' }}>
+                      <span style={{ flexShrink: 0, width: 48, height: 48, borderRadius: 14, background: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
+                      </span>
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <b style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fileName}</b>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>PDF · {t('tapToOpen')}</span>
+                      </span>
+                    </button>
+                  ) : (
+                    <img src={inv.image_url} alt={inv.description || ''} onClick={() => setLightboxInv(inv)} style={{ width: '100%', maxHeight: 220, objectFit: 'cover', display: 'block', cursor: 'pointer' }} />
+                  )}
+                  {canEdit && (
+                    <button onClick={handleDeleteInvImage} disabled={deletingInvImage} aria-label={t('invoiceDeleteImage')}
+                      style={{ position: 'absolute', top: 10, right: 10, width: 40, height: 40, border: 0, borderRadius: 20, background: 'rgba(183,28,28,0.85)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', opacity: deletingInvImage ? 0.6 : 1 }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* Description */}
+            {canEdit ? (
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tProj('invoiceDescription')}</span>
+                <input type="text" value={invDetailDesc} onChange={e => setInvDetailDesc(e.target.value)} placeholder={t('invoiceDescPh')}
+                  style={{ width: '100%', boxSizing: 'border-box', height: 52, border: 0, borderRadius: 18, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', outline: 0, boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 8px 16px -10px rgba(14,17,22,0.3)' }} />
+              </label>
+            ) : inv.description ? (
+              <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--m-ink)' }}>{inv.description}</span>
+            ) : null}
+
+            {/* Category chips */}
+            {canEdit && (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {CAT_OPTIONS.map(c => {
+                  const on = invDetailCat === c.id;
+                  return (
+                    <button key={c.id} onClick={() => setInvDetailCat(c.id)} aria-pressed={on}
+                      style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 18, background: on ? c.fg : '#fff', color: on ? '#fff' : 'var(--m-ink)', fontSize: 13, fontWeight: 700, cursor: 'pointer', boxShadow: on ? 'none' : '0 1px 0 rgba(14,17,22,0.06), 0 8px 16px -10px rgba(14,17,22,0.3)' }}>
+                      {c.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Section */}
+            {canEdit && rooms.length > 0 && (
+              <select value={invDetailRoomId} onChange={e => setInvDetailRoomId(e.target.value)}
+                style={{ width: '100%', height: 48, border: 'none', borderRadius: 14, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 500, color: invDetailRoomId ? 'var(--m-ink)' : '#8A8F97', cursor: 'pointer', outline: 'none', boxShadow: 'none', appearance: 'none', WebkitAppearance: 'none' }}>
+                <option value="">{t('sectionGeneral')}</option>
+                {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            )}
+
+            {/* Delete + Save row */}
+            {canEdit && (
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button onClick={() => { setInvDetailSheet(null); handleDeleteInvoice(inv.id); }} aria-label={t('deleteInvoice')}
+                  style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+                </button>
+                <button onClick={handleSaveInvDetail} disabled={savingInvDetail}
+                  style={{ flex: 10, height: 56, border: 0, borderRadius: 28, background: savingInvDetail ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 16, fontWeight: 700, cursor: savingInvDetail ? 'default' : 'pointer' }}>
+                  {savingInvDetail ? '…' : t('costTargetSave')}
+                </button>
+              </div>
+            )}
+          </Sheet>
+        );
+      })()}
+
+      {/* Diary detail sheet */}
+      {diaryDetailSheet && (() => {
+        const entry = diaryDetailSheet;
+        const photos = (entry.photos || []).filter(p => !p.is_private);
+        const canEdit = !isClosed && ((isOwner || isKollektivOwner) || entry.created_by === currentUser?.id);
+        const inp = { width: '100%', boxSizing: 'border-box', border: 0, borderRadius: 18, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', outline: 0, boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 8px 16px -10px rgba(14,17,22,0.3)' };
+        return (
+          <Sheet onClose={() => setDiaryDetailSheet(null)} ariaLabel={entry.title || tDiary('pageTitle')} maxHeight="94svh">
+
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#8A8F97', display: 'block', marginBottom: 2 }}>
+                  {[entry.work_type, entry.entry_date ? formatDate(entry.entry_date) : null].filter(Boolean).join(' · ')}
+                </span>
+                <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 24, color: 'var(--m-ink)', display: 'block', lineHeight: 1.15 }}>{entry.title || '—'}</b>
+              </div>
+              <CloseBtnDark onClick={() => setDiaryDetailSheet(null)} />
+            </div>
+
+            {/* Photos */}
+            {photos.length > 0 && (
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {photos.map((photo, idx) => (
+                  <button key={photo.id} type="button" onClick={() => setLightboxDiary({ photos, startIndex: idx })}
+                    style={{ width: 80, height: 80, borderRadius: 14, overflow: 'hidden', border: 0, background: '#F4F2EC', flexShrink: 0, padding: 0, cursor: 'pointer' }}>
+                    <img src={photo.thumbnail_url || photo.drive_view_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {canEdit ? (
+              <>
+                {/* Title */}
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tDiary('entryTitle')}</span>
+                  <input type="text" value={diaryDetailTitle} onChange={e => setDiaryDetailTitle(e.target.value)} placeholder={tDiary('entryTitlePlaceholder')} style={{ ...inp, height: 52 }} />
+                </label>
+
+                {/* Work type */}
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tDiary('entryWorkType')}</span>
+                  <input type="text" value={diaryDetailWorkType} onChange={e => setDiaryDetailWorkType(e.target.value)} placeholder={tDiary('entryWorkTypePlaceholder')} style={{ ...inp, height: 52 }} />
+                </label>
+
+                {/* Body */}
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tDiary('entryText')}</span>
+                  <textarea value={diaryDetailBody} onChange={e => setDiaryDetailBody(e.target.value)} placeholder={tDiary('entryBodyPlaceholder')} rows={3}
+                    style={{ ...inp, height: 88, padding: '14px', resize: 'none' }} />
+                </label>
+
+                {/* Internal note */}
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    {tDiary('entryInternalNote')}
+                    <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: '#dc2626', borderRadius: 4, padding: '1px 6px' }}>PRIVÁT</span>
+                  </span>
+                  <textarea value={diaryDetailInternalNote} onChange={e => setDiaryDetailInternalNote(e.target.value)} placeholder={tDiary('entryInternalNotePlaceholder')} rows={2}
+                    style={{ ...inp, height: 72, padding: '14px', resize: 'none' }} />
+                </label>
+
+                {/* Public toggle */}
+                <div style={{ display: 'flex', gap: 8 }}>
+                  {[true, false].map(val => {
+                    const on = diaryDetailIsPublic === val;
+                    return (
+                      <button key={String(val)} onClick={() => setDiaryDetailIsPublic(val)} aria-pressed={on}
+                        style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: on ? (val ? '#E7F4EC' : '#E3E7EE') : '#fff', color: on ? (val ? '#14532D' : PROJ_BG) : '#5A5F68', fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: on ? 'none' : '0 1px 0 rgba(14,17,22,0.06), 0 8px 16px -10px rgba(14,17,22,0.3)' }}>
+                        {val ? tDiary('publicBadge') : tDiary('privateBadge')}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <>
+                {entry.body && <p style={{ margin: 0, fontSize: 14, fontWeight: 500, color: '#4A4F57', lineHeight: 1.5 }}>{entry.body}</p>}
+                {entry.internal_note && (
+                  <div style={{ padding: '10px 12px', borderRadius: 12, background: '#F7F5EF', border: '1px solid #EAE8E2' }}>
+                    <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: '#dc2626', borderRadius: 4, padding: '1px 6px', marginBottom: 4, display: 'inline-block' }}>PRIVÁT</span>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#4A4F57', lineHeight: 1.45 }}>{entry.internal_note}</p>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Delete + Save */}
+            {canEdit && (
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button onClick={() => { setDiaryDetailSheet(null); handleDeleteDiaryEntry(entry.id); }} aria-label={tDiary('deleteEntry')}
+                  style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+                </button>
+                <button onClick={handleSaveDiaryDetail} disabled={savingDiaryDetail || !diaryDetailTitle.trim()}
+                  style={{ flex: 10, height: 56, border: 0, borderRadius: 28, background: savingDiaryDetail || !diaryDetailTitle.trim() ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 16, fontWeight: 700, cursor: savingDiaryDetail || !diaryDetailTitle.trim() ? 'default' : 'pointer' }}>
+                  {savingDiaryDetail ? '…' : t('costTargetSave')}
+                </button>
+              </div>
+            )}
+          </Sheet>
+        );
+      })()}
 
       {/* Actions menu */}
       {mode === 'menu' && (
@@ -2239,11 +2627,27 @@ function ProjectDetailMobileInner({ projectId }) {
         />
       )}
 
+      {lightboxPreview && (
+        <Lightbox
+          media={[{ url: lightboxPreview, alt: '' }]}
+          startIndex={0}
+          onClose={() => setLightboxPreview(null)}
+        />
+      )}
+
       <AlertModal
         isOpen={alertModal.open}
         onClose={() => setAlertModal({ open: false, message: '' })}
         message={alertModal.message}
         type="error"
+      />
+      <RoomModal
+        isOpen={roomModalOpen}
+        onClose={() => { setRoomModalOpen(false); setEditingRoom(null); }}
+        room={editingRoom}
+        onSave={handleSaveRoom}
+        canEdit={showOwnerActions}
+        onDelete={editingRoom && showOwnerActions ? () => { setRoomModalOpen(false); handleDeleteRoom(editingRoom); } : undefined}
       />
     </div>
   );

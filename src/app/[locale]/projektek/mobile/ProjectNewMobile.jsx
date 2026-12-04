@@ -58,11 +58,6 @@ export default function ProjectNewMobile() {
   const [name, setName] = useState('');
   const [quoteId, setQuoteId] = useState(null);
   const [clientId, setClientId] = useState(null);
-  const [location, setLocation] = useState('');
-  const [workType, setWorkType] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
   const [alertModal, setAlertModal] = useState({ open: false, message: '' });
   const [upgradeDocType, setUpgradeDocType] = useState(null);
@@ -117,15 +112,10 @@ export default function ProjectNewMobile() {
   const handleQuoteSelect = useCallback((q) => {
     setQuoteId(q.id);
     setQuoteSheet(false);
-    if (!name && q.title)           setName(q.title);
-    if (!clientId && q.client_id)   setClientId(q.client_id);
-    if (!location && q.location)    setLocation(q.location);
-    if (!workType && q.work_type)   setWorkType(q.work_type);
-    if (!startDate && q.start_date) setStartDate(q.start_date);
-    if (!endDate && q.end_date)     setEndDate(q.end_date);
-    if (!description && q.description) setDescription(q.description);
-    if (q.collective_id)            setSpace(q.collective_id);
-  }, [name, clientId, location, workType, startDate, endDate, description]);
+    if (!name && q.title)         setName(q.title);
+    if (!clientId && q.client_id) setClientId(q.client_id);
+    if (q.collective_id)          setSpace(q.collective_id);
+  }, [name, clientId]);
 
   const handleCreate = async () => {
     if (!name.trim()) { setAlertModal({ open: true, message: t('clientRequired') }); return; }
@@ -137,14 +127,9 @@ export default function ProjectNewMobile() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
-          description: description.trim() || null,
           clientId: clientId || null,
           collectiveId: effectiveCollectiveId,
           quoteId: quoteId || null,
-          startDate: startDate || null,
-          endDate: endDate || null,
-          location: location.trim() || null,
-          workType: workType.trim() || null,
           memberIds: currentUser?.id ? [currentUser.id] : [],
         }),
       });
@@ -183,7 +168,7 @@ export default function ProjectNewMobile() {
         </div>
       )}
 
-      <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 180px)', background: 'var(--m-canvas)' }}>
+      <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 180px)', background: PROJ_DEEP, minHeight: '100dvh' }}>
         {/* Header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: PROJ_BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
@@ -242,13 +227,6 @@ export default function ProjectNewMobile() {
         {/* Step 2: form */}
         {step === 2 && (
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {/* Space chip */}
-            <button onClick={() => setStep(1)} style={{ alignSelf: 'flex-start', minHeight: 48, padding: '0 16px', border: 0, borderRadius: 24, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-              <span style={{ width: 10, height: 10, borderRadius: 5, background: selectedSpace?.bg || PROJ_BG }} />
-              {selectedSpace?.name}
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-
             {/* Name */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('nameLabel')} *</span>
@@ -285,39 +263,12 @@ export default function ProjectNewMobile() {
                   <option value="">{t('clientLabel')}…</option>
                   {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
-                <button aria-label={t('newClientSection')} onClick={() => setNewClientSheet(true)} style={{ flexShrink: 0, width: 56, height: 56, border: 0, borderRadius: 20, background: 'var(--m-ink)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                <button aria-label={t('newClientSection')} onClick={() => setNewClientSheet(true)} style={{ flexShrink: 0, width: 56, height: 56, border: 0, borderRadius: 28, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
               </div>
             </div>
 
-            {/* Location, work type */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('locationLabel')}</span>
-              <input type="text" placeholder={t('locationPlaceholder')} value={location} onChange={e => setLocation(e.target.value)} style={inputStyle} />
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('workTypeLabel')}</span>
-              <input type="text" placeholder={t('workTypePlaceholder')} value={workType} onChange={e => setWorkType(e.target.value)} style={inputStyle} />
-            </label>
-
-            {/* Dates */}
-            <div style={{ display: 'flex', gap: 10 }}>
-              <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('startLabel')}</span>
-                <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ ...inputStyle, fontSize: 15 }} />
-              </label>
-              <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('endLabel')}</span>
-                <input type="date" value={endDate} min={startDate || undefined} onChange={e => setEndDate(e.target.value)} style={{ ...inputStyle, fontSize: 15 }} />
-              </label>
-            </div>
-
-            {/* Description */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('descriptionLabel')}</span>
-              <textarea placeholder={t('descriptionPlaceholder')} value={description} onChange={e => setDescription(e.target.value)} rows={3} style={{ width: '100%', boxSizing: 'border-box', height: 96, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', resize: 'none' }} />
-            </label>
           </div>
         )}
       </div>
@@ -331,8 +282,8 @@ export default function ProjectNewMobile() {
         )}
         <button
           onClick={step === 1 ? () => setStep(2) : handleCreate}
-          disabled={saving}
-          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)' }}
+          disabled={saving || (step === 2 && (!name.trim() || !clientId))}
+          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', opacity: saving || (step === 2 && (!name.trim() || !clientId)) ? 0.45 : 1 }}
         >
           {step === 1 ? t('toNextStep') : (saving ? '…' : t('createProject'))}
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
