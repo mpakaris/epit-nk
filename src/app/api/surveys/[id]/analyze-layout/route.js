@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { openaiChat } from '@/lib/aiService';
 
 export async function POST(request, { params }) {
   const { id: surveyId } = await params;
@@ -39,17 +40,9 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Invalid imageUrl' }, { status: 400 });
   }
 
-  const apiKey = process.env.OPEN_AI_OCR_KEY;
-  if (!apiKey) return Response.json({ error: 'OpenAI key not configured' }, { status: 500 });
-
-  const aiRes = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o',
+  let parsed;
+  try {
+    const { content } = await openaiChat({
       messages: [
         {
           role: 'system',
@@ -74,22 +67,13 @@ Respond ONLY with valid JSON: { "rooms": [ { "name": "...", "width_m": 3.5, "len
           ],
         },
       ],
-      response_format: { type: 'json_object' },
-      max_tokens: 1500,
-      temperature: 0,
-    }),
-  });
-
-  const aiData = await aiRes.json();
-  if (!aiRes.ok) {
-    console.error('OpenAI analyze-layout error:', aiData);
+      model: 'gpt-4o', temperature: 0, maxTokens: 1500,
+      callType: 'analyze_layout', userId: user.id,
+      entityType: 'survey', entityId: surveyId,
+    });
+    parsed = JSON.parse(content);
+  } catch {
     return Response.json({ error: 'Az AI nem tudta elemezni az alaprajzot.' }, { status: 500 });
-  }
-
-  const content = aiData.choices?.[0]?.message?.content ?? '';
-  let parsed;
-  try { parsed = JSON.parse(content); } catch {
-    return Response.json({ error: 'Érvénytelen AI válasz.' }, { status: 500 });
   }
 
   const toM = v => typeof v === 'number' && isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null;

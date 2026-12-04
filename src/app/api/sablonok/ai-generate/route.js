@@ -3,44 +3,23 @@ import { createAdminClient }   from '@/lib/supabase/admin';
 import { globalRateLimit }     from '@/lib/rateLimitGlobal';
 import { logAudit }            from '@/lib/audit';
 import { AI_SECTION_PROMPT_HU } from '@/lib/templateSections';
+import { openaiChat, openaiEmbed } from '@/lib/aiService';
 
-const OPENAI_KEY = () => process.env.OPEN_AI_OCR_KEY;
 const SECTION_KEYS = ['bontas','terulet_elokezes','aljzat_elokezes','fo_munka','takaritas','befejezas'];
 
 // ── Shared helpers ──────────────────────────────────────────────────────────
 
-async function embed(text) {
-  const res = await fetch('https://api.openai.com/v1/embeddings', {
-    method:  'POST',
-    headers: { Authorization: `Bearer ${OPENAI_KEY()}`, 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ model: 'text-embedding-3-small', input: text.trim(), dimensions: 512 }),
-  });
-  if (!res.ok) throw new Error('Embedding failed');
-  const { data: [{ embedding }] } = await res.json();
+async function embed(text, userId) {
+  const { embedding } = await openaiEmbed({ input: text.trim(), userId, callType: 'embed_template' });
   return embedding;
 }
 
-async function gpt(messages, maxTokens = 1200, temperature = 0.2) {
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method:  'POST',
-    headers: { Authorization: `Bearer ${OPENAI_KEY()}`, 'Content-Type': 'application/json' },
-    body:    JSON.stringify({
-      model:           'gpt-4o-mini',
-      messages,
-      max_tokens:      maxTokens,
-      temperature,
-      response_format: { type: 'json_object' },
-    }),
+async function gpt(messages, maxTokens = 1200, temperature = 0.2, userId) {
+  const { content } = await openaiChat({
+    messages, model: 'gpt-4o-mini', maxTokens, temperature,
+    userId, callType: 'ai_template_generate',
   });
-  if (!res.ok) throw new Error(`GPT call failed: ${res.status}`);
-  const data = await res.json();
-  // Accumulate token usage for cost monitoring
-  if (data.usage) {
-    gpt._tokens = gpt._tokens ?? { in: 0, out: 0 };
-    gpt._tokens.in  += data.usage.prompt_tokens     ?? 0;
-    gpt._tokens.out += data.usage.completion_tokens ?? 0;
-  }
-  return JSON.parse(data.choices[0].message.content);
+  return JSON.parse(content);
 }
 
 async function searchKB(admin, queryEmbedding, matchCount = 8) {
@@ -90,7 +69,7 @@ function ensureSections(result) {
 // LLM uses only the job description + standard Hungarian construction practice.
 // Output: a valid 6-section template with realistic entries, no brand names.
 
-async function level1_structure(description, workType, answers, lang = 'Hungarian', hourlyHuf = 10000) {
+async function level1_structure(description, workType, answers, lang = 'Hungarian', hourlyHuf = 10000, userId) {
   const answersText = Object.entries(answers).map(([k, v]) => `${k}: ${v}`).join(', ') || 'none';
   const r = hourlyHuf; // shorthand
   const result = await gpt([{
@@ -176,7 +155,7 @@ Return ONLY valid JSON:
   "template_name": "Template name in ${lang}",
   "sections": { "bontas": [], "terulet_elokezes": [], "aljzat_elokezes": [], "fo_munka": [], "takaritas": [], "befejezas": [] }
 }`,
-  }], 1600, 0.15);
+  }], 1600, 0.15, userId);
 
   return ensureSections(result);
 }
@@ -185,7 +164,7 @@ Return ONLY valid JSON:
 // LLM gets the L1 structure + KB chunks targeted at the specific trade activities.
 // It adds missing steps, corrects procedures, and grounds entries in real documents.
 
-async function level2_kb_enrich(admin, l1Sections, description, workType, answers, lang = 'Hungarian') {
+async function level2_kb_enrich(admin, l1Sections, description, workType, answers, lang = 'Hungarian', userId) {
   // Extract meaningful activity names from L1 for targeted KB queries
   const allEntries = SECTION_KEYS.flatMap(k => l1Sections[k] ?? []);
   const activityNames = allEntries.map(e => e.name).join(', ');
@@ -196,7 +175,7 @@ async function level2_kb_enrich(admin, l1Sections, description, workType, answer
     `${activityNames.slice(0, 120)} szakmai útmutató`,
     `${workType ?? description} aljzat alapozás vízszigetelés befejező munkák`,
   ];
-  const embeddings = await Promise.all(queries.map(embed));
+  const embeddings = await Promise.all(queries.map(q => embed(q, userId)));
   const kbResults  = await Promise.all(embeddings.map(emb => searchKB(admin, emb, 8)));
 
   // Merge + deduplicate chunks
@@ -246,7 +225,7 @@ Return ONLY valid JSON:
   "template_name": "Template name in ${lang}",
   "sections": { "bontas": [], "terulet_elokezes": [], "aljzat_elokezes": [], "fo_munka": [], "takaritas": [], "befejezas": [] }
 }`,
-  }], 1500, 0.15);
+  }], 1500, 0.15, userId);
 
   ensureSections(result);
   return { sections: result.sections, template_name: result.template_name, sources };
@@ -256,7 +235,7 @@ Return ONLY valid JSON:
 // For each material entry from L2, find best matching product in the pricing DB.
 // LLM selects the best match from vector search candidates and attaches id + price.
 
-async function level3_product_costs(admin, l2Sections) {
+async function level3_product_costs(admin, l2Sections, userId) {
   // Extract material entries from L2
   const materialEntries = [];
   for (const k of SECTION_KEYS) {
@@ -306,7 +285,7 @@ Válaszolj KIZÁRÓLAG JSON-ban:
     }
   ]
 }`,
-  }], 600, 0.1);
+  }], 600, 0.1, userId);
 
   // Apply matches back to L2 sections
   const matchMap = new Map((result.matches ?? []).map(m => [m.entry_name, m]));
@@ -354,7 +333,7 @@ export async function POST(request) {
 
   // ── Phase 1: Analyze — decide if clarifying questions are needed ────────────
   if (phase === 'analyze') {
-    const embedding = await embed(`${description} ${work_type ?? ''}`);
+    const embedding = await embed(`${description} ${work_type ?? ''}`, user.id);
     const chunks    = await searchKB(admin, embedding, 5);
     const kbContext = chunks.map(c => `[${c.document_name}]\n${c.content.slice(0, 400)}`).join('\n\n---\n\n');
 
@@ -398,7 +377,7 @@ Return ONLY JSON (no other text):
     }
   ]
 }`,
-    }], 300, 0.1);
+    }], 300, 0.1, user.id);
 
     await logAudit({
       entityId: null, userId: user.id, userName: user.email,
@@ -413,13 +392,13 @@ Return ONLY JSON (no other text):
   // ── Phase 2: Generate — 3-level sequential pipeline ────────────────────────
   if (phase === 'generate') {
     // Level 1 — general structure (fast, no KB)
-    const l1 = await level1_structure(description, work_type, answers, lang, hourlyHuf);
+    const l1 = await level1_structure(description, work_type, answers, lang, hourlyHuf, user.id);
 
     // Level 2 — KB enrichment (grounded in professional documents)
-    const l2 = await level2_kb_enrich(admin, l1.sections, description, work_type, answers, lang);
+    const l2 = await level2_kb_enrich(admin, l1.sections, description, work_type, answers, lang, user.id);
 
     // Level 3 — product cost matching (priced)
-    const l3 = await level3_product_costs(admin, l2.sections);
+    const l3 = await level3_product_costs(admin, l2.sections, user.id);
 
     const totalEntries = SECTION_KEYS.reduce((s, k) => s + (l3.sections[k]?.length ?? 0), 0);
 

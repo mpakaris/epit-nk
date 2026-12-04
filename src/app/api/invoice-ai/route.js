@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { openaiChat } from '@/lib/aiService';
 
 export async function POST(request) {
   try {
@@ -14,23 +15,12 @@ export async function POST(request) {
     const { imageBase64 } = await request.json();
     if (!imageBase64) return NextResponse.json({ error: 'No image provided' }, { status: 400 });
 
-    const apiKey = process.env.OPEN_AI_OCR_KEY;
-    if (!apiKey) return NextResponse.json({ error: 'OpenAI key not configured' }, { status: 500 });
-
     const mimeType = imageBase64.startsWith('data:')
       ? imageBase64.split(';')[0].split(':')[1]
       : 'image/jpeg';
     const base64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o',
-        messages: [
+    const messages = [
           {
             role: 'system',
             content: `You are an expert at reading invoices and receipts from any country.
@@ -74,53 +64,24 @@ Hungarian invoice terms for reference:
             ],
           },
         ],
-        response_format: {
-          type: 'json_schema',
-          json_schema: {
-            name: 'invoice_analysis',
-            strict: true,
-            schema: {
-              type: 'object',
-              properties: {
-                currency: { type: 'string' },
-                lineItems: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      name:      { type: 'string' },
-                      quantity:  { type: 'number' },
-                      unitPrice: { type: 'number' },
-                      total:     { type: 'number' },
-                    },
-                    required: ['name', 'quantity', 'unitPrice', 'total'],
-                    additionalProperties: false,
-                  },
-                },
-                grandTotal: { type: 'number' },
-              },
-              required: ['currency', 'lineItems', 'grandTotal'],
-              additionalProperties: false,
-            },
-          },
-        },
-        max_tokens: 2000,
-        temperature: 0,
-      }),
-    });
-
-    const aiData = await response.json();
-
-    if (!response.ok) {
-      console.error('OpenAI error:', aiData);
-      return NextResponse.json({ currency: 'HUF', lineItems: [], grandTotal: 0 });
-    }
-
-    const content = aiData.choices?.[0]?.message?.content ?? '';
+    ];
 
     let parsed;
-    try { parsed = JSON.parse(content); }
-    catch { return NextResponse.json({ vendor: '', currency: 'HUF', lineItems: [], grandTotal: 0 }); }
+    try {
+      const { content } = await openaiChat({
+        messages,
+        model: 'gpt-4o',
+        temperature: 0,
+        maxTokens: 2000,
+        responseFormat: { type: 'json_schema', json_schema: { name: 'invoice_analysis', strict: true, schema: { type: 'object', properties: { currency: { type: 'string' }, lineItems: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, quantity: { type: 'number' }, unitPrice: { type: 'number' }, total: { type: 'number' } }, required: ['name', 'quantity', 'unitPrice', 'total'], additionalProperties: false } }, grandTotal: { type: 'number' } }, required: ['currency', 'lineItems', 'grandTotal'], additionalProperties: false } } },
+        callType: 'invoice_ocr',
+        userId: user.id,
+        entityType: 'invoice',
+      });
+      parsed = JSON.parse(content);
+    } catch {
+      return NextResponse.json({ vendor: '', currency: 'HUF', lineItems: [], grandTotal: 0 });
+    }
 
     // Validate and sanitize — never trust external API responses
     const VALID_CURRENCIES = new Set(['HUF', 'EUR', 'USD', 'GBP', 'CHF', 'CZK', 'PLN', 'RON']);

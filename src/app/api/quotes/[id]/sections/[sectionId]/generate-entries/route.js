@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { logOpenAiUsage } from '@/lib/waAssistant/logAiUsage';
-import { logAiCall } from '@/lib/waAssistant/logAiCall';
+import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { logAudit } from '@/lib/audit';
 
@@ -46,9 +45,6 @@ export async function POST(request, { params }) {
 
   const { transcript } = await request.json();
   if (!transcript?.trim()) return Response.json({ error: 'No transcript' }, { status: 400 });
-
-  const apiKey = process.env.OPEN_AI_OCR_KEY;
-  if (!apiKey) return Response.json({ error: 'AI not configured' }, { status: 500 });
 
   const locale = request.cookies.get('NEXT_LOCALE')?.value || 'hu';
   const LANG = { hu: 'Hungarian', de: 'German', en: 'English' }[locale] ?? 'Hungarian';
@@ -123,38 +119,15 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
 
   let aiData;
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user',   content: userPrompt },
-        ],
-        response_format: { type: 'json_object' },
-        temperature: 0.3,
-        max_tokens: 2000,
-      }),
+    const { content } = await openaiChat({
+      messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
+      model: MODEL, temperature: 0.3, maxTokens: 2000,
+      callType: 'generate_quote_entries', userId: user.id,
+      entityType: 'quote', entityId: quoteId,
     });
-    const raw = await res.json();
-    if (!res.ok) return Response.json({ error: raw.error?.message || 'AI hiba' }, { status: 502 });
-    logOpenAiUsage({ phoneNumber: null, userId: user.id, model: MODEL, callType: 'generate_quote_entries', usage: raw.usage }).catch(() => {});
-    const rawContent = raw.choices[0].message.content;
-    logAiCall({
-      phoneNumber: null,
-      provider:    'openai',
-      callType:    'generate_quote_entries',
-      model:       MODEL,
-      userInput:   transcript,
-      aiInput:     { section: section.name, dimensions: dimParts, catalogue_count: catalogueItems.length },
-      aiOutput:    rawContent,
-      tokensIn:    raw.usage?.prompt_tokens,
-      tokensOut:   raw.usage?.completion_tokens,
-    });
-    try { aiData = JSON.parse(rawContent); }
-    catch { return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 }); }
+    aiData = JSON.parse(content);
   } catch (e) {
+    if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }
 
