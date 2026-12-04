@@ -212,14 +212,14 @@ function DeleteSheet({ survey, isTeam, onConfirm, onClose }) {
       onClose={onClose}
       ariaLabel={t('deleteConfirmTitle')}
       footer={
-        <>
-          <button onClick={onConfirm} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
-            {t('deleteConfirmTitle')}
-          </button>
-          <button onClick={onClose} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+        <div style={{ display: 'flex', gap: 10, width: '100%' }}>
+          <button onClick={onClose} style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
             {tM('cancel')}
           </button>
-        </>
+          <button onClick={onConfirm} style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
+            {t('deleteConfirmTitle')}
+          </button>
+        </div>
       }
     >
       <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700 }}>{t('deleteConfirmTitle')}</span>
