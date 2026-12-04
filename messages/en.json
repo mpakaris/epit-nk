@@ -3245,6 +3245,8 @@
     "noResultsHint": "Try different search criteria.",
     "collectiveNudge": "Create a collective and share your surveys.",
     "surveyLimitReached": "You have reached the Basic plan survey limit (1). Upgrade to Premium for unlimited.",
+    "transcriptsTitle": "Transcripts",
+    "transcriptGroupGeneral": "General",
     "voiceNotesTitle": "Voice Recordings",
     "addRecordingBtn": "Add Recording",
     "recordingLabel": "Recording {n}",
