@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -10,6 +10,7 @@ import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
+import AudioRecorder from '@/components/AudioRecorder';
 import QuickClientSheet from './QuickClientSheet';
 
 const VIOLET = {
@@ -117,7 +118,7 @@ export default function OfferNewMobile() {
   const {
     currentUser, surveys: allSurveys = [], clients = [],
     collectives: memberships = [], createQuote, createQuoteSection, createQuoteEntry,
-    createClient, isDemoMode, quotes = [],
+    createClient, isDemoMode, quotes = [], cacheQuote,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -158,13 +159,32 @@ export default function OfferNewMobile() {
   const [selectedSectionIds,    setSelectedSectionIds]    = useState(new Set());
   const [sectionsLoading,       setSectionsLoading]       = useState(false);
 
+  // ── AI describe state ─────────────────────────────────────────────────────
+  const [aiDescription, setAiDescription] = useState('');
+  const [dictTrigger,   setDictTrigger]   = useState(0);
+  const [aiStepIndex,   setAiStepIndex]   = useState(0);
+
+  const AI_STEPS = useMemo(() => [
+    t('aiGeneratingStep1'),
+    t('aiGeneratingStep2'),
+    t('aiGeneratingStep3'),
+    t('aiGeneratingStep4'),
+  ], [t]);
+
+  useEffect(() => {
+    if (!saving || origin !== 'ai') return;
+    setAiStepIndex(0);
+    const id = setInterval(() => setAiStepIndex(i => (i + 1) % AI_STEPS.length), 2800);
+    return () => clearInterval(id);
+  }, [saving, origin, AI_STEPS.length]);
+
   // ── Subscription gate ─────────────────────────────────────────────────────
   const isPremium  = isEffectivePremium(currentUser);
   const quoteCount = useMemo(() => (quotes || []).filter(q => !q.deleted_at).length, [quotes]);
   const atLimit    = !isPremium && quoteCount >= 5;
 
   // ── Derived totals ────────────────────────────────────────────────────────
-  // origin === 'blank': 3 steps; survey/duplicate: 4 steps
+  // origin === 'blank': 3 steps; survey/duplicate/ai: 4 steps
   const totalSteps = origin === null || origin === 'blank' ? 3 : 4;
 
   // ── Space list ────────────────────────────────────────────────────────────
@@ -218,8 +238,47 @@ export default function OfferNewMobile() {
 
   const sourceQuote = (quotes || []).find(q => q.id === sourceQuoteId);
 
+  // ── AI create handler ─────────────────────────────────────────────────────
+  const handleAiCreate = useCallback(async () => {
+    if (atLimit) { setUpgradeDocType('quote'); return; }
+    if (!title.trim()) { setAlertModal({ open: true, message: t('titleRequired') }); return; }
+    setSaving(true);
+    try {
+      const res = await fetch('/api/quotes/ai-generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description:   aiDescription.trim(),
+          title:         title.trim(),
+          client_id:     clientId || null,
+          collective_id: space !== 'personal' ? space : null,
+          tax_percent:   currentUser?.default_tax_percent ?? 27,
+        }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      const { quoteId } = await res.json();
+      // Inject into AppContext so the detail page finds it immediately
+      const quoteRes = await fetch(`/api/quotes/${quoteId}`);
+      if (quoteRes.ok) {
+        const { quote } = await quoteRes.json();
+        if (quote) cacheQuote(quote);
+      }
+      router.push(p(`/ajanlatok/${quoteId}`));
+    } catch (err) {
+      if (err?.code === 'LIMIT_REACHED') { setUpgradeDocType(err.docType); return; }
+      setAlertModal({ open: true, message: err?.message || t('saveError') });
+    } finally {
+      setSaving(false);
+    }
+  }, [atLimit, title, aiDescription, clientId, space, currentUser, t, router, p, cacheQuote]);
+
   // ── Create handler ────────────────────────────────────────────────────────
   const handleCreate = async () => {
+    if (origin === 'ai') { handleAiCreate(); return; }
     if (atLimit) { setUpgradeDocType('quote'); return; }
     if (!title.trim()) { setAlertModal({ open: true, message: t('titleRequired') }); return; }
     setSaving(true);
@@ -305,7 +364,7 @@ export default function OfferNewMobile() {
     display: 'flex', flexDirection: 'column', gap: 12,
   };
 
-  const bottomBar = (primaryLabel, primaryDisabled, onPrimary, showBack = true) => (
+  const bottomBar = (primaryLabel, primaryDisabled, onPrimary, showBack = true, spinner = false) => (
     <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box',
       padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`,
       background: `linear-gradient(to top, ${VIOLET.deep} 65%, rgba(0,0,0,0))`,
@@ -321,8 +380,13 @@ export default function OfferNewMobile() {
           background: primaryDisabled ? '#B9B5AA' : VIOLET.bg,
           color: '#fff',
           boxShadow: primaryDisabled ? 'none' : '0 14px 26px -12px rgba(14,17,22,0.6)' }}>
+        {spinner && (
+          <svg className="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 1 10 10"/>
+          </svg>
+        )}
         {primaryLabel}
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        {!spinner && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
       </button>
     </div>
   );
@@ -409,7 +473,6 @@ export default function OfferNewMobile() {
       {
         key: 'ai',
         iconBg: '#1E3A5F',
-        comingSoon: true,
         icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l1.6 4.8H18l-3.6 2.8 1.4 4.4L12 11.6 8.2 14l1.4-4.4L6 6.8h4.4z"/><circle cx="12" cy="20" r="1.5" fill="#fff" stroke="none"/></svg>,
         title: t('originAiTitle'),
         desc:  t('originAiDesc'),
@@ -420,7 +483,7 @@ export default function OfferNewMobile() {
     const selectedOrigin = origin || 'blank';
 
     const handleOriginNext = () => {
-      if (selectedOrigin === 'ai')        { setAlertModal({ open: true, message: t('originAiComingSoon') }); return; }
+      if (selectedOrigin === 'ai')        goTo('ai-describe');
       if (selectedOrigin === 'blank')     goTo('details');
       if (selectedOrigin === 'survey')    goTo('survey-pick');
       if (selectedOrigin === 'duplicate') goTo('quote-pick');
@@ -471,6 +534,79 @@ export default function OfferNewMobile() {
           </div>
         </div>
         {bottomBar(t('offerStep1Btn'), false, handleOriginNext)}
+      </div>
+    );
+  }
+
+  // ── STEP: ai-describe ────────────────────────────────────────────────────
+  if (step === 'ai-describe') {
+    return (
+      <div className="m-root" style={outerStyle}>
+        <div style={{ overflowY: 'auto', paddingBottom: 180 }}>
+          <header style={headerStyle}>
+            <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
+            <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
+            <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: VIOLET.soft }}>{t('aiDescribeKicker')}</span>
+            <h1 style={{ position: 'relative', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
+              {t('aiDescribeHeading')}
+            </h1>
+          </header>
+
+          <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6 }}>
+              {t('aiDescribeGuide')}
+            </p>
+
+            <div style={{ position: 'relative' }}>
+              <textarea
+                value={aiDescription}
+                onChange={e => setAiDescription(e.target.value)}
+                placeholder={t('aiDescribePlaceholder')}
+                rows={8}
+                style={{
+                  width: '100%', boxSizing: 'border-box',
+                  minHeight: 180, padding: '14px 16px',
+                  border: 0, borderRadius: 20,
+                  background: '#fff', color: '#0E1116',
+                  fontSize: 16, fontWeight: 500, lineHeight: 1.55,
+                  resize: 'vertical', fontFamily: 'inherit',
+                  boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)',
+                  WebkitAppearance: 'none', appearance: 'none',
+                }}
+                aria-label={t('aiDescribeHeading')}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDictTrigger(n => n + 1)}
+              style={{
+                width: '100%',
+                height: 56, padding: '0 20px',
+                border: 0, borderRadius: 28,
+                background: 'rgba(255,255,255,0.18)', color: '#fff',
+                fontSize: 16, fontWeight: 700, cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+              </svg>
+              {t('aiDescribeDictateBtn')}
+            </button>
+
+            <AudioRecorder
+              hideTriggerButton
+              externalTrigger={dictTrigger}
+              onTranscript={text => setAiDescription(prev => prev ? `${prev}\n${text}` : text)}
+              onError={msg => setAlertModal({ open: true, message: msg })}
+              hasContent={aiDescription.length > 0}
+            />
+          </div>
+        </div>
+
+        {bottomBar(t('offerStep1Btn'), !aiDescription.trim(), () => goTo('details'))}
       </div>
     );
   }
@@ -698,6 +834,20 @@ export default function OfferNewMobile() {
               </div>
             </div>
 
+            {/* AI description preview */}
+            {origin === 'ai' && aiDescription && (
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 16px', borderRadius: 20, background: 'rgba(255,255,255,0.1)' }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }}><path d="M12 2l1.6 4.8H18l-3.6 2.8 1.4 4.4L12 11.6 8.2 14l1.4-4.4L6 6.8h4.4z"/></svg>
+                <span style={{ fontSize: 13, fontWeight: 500, color: 'rgba(255,255,255,0.75)', flex: 1, lineHeight: 1.5, maxHeight: 72, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
+                  {aiDescription}
+                </span>
+                <button onClick={() => setStepStack(prev => [...prev.slice(0, -1), 'ai-describe'])}
+                  style={{ width: 32, height: 32, border: 0, borderRadius: 16, background: 'rgba(255,255,255,0.15)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </div>
+            )}
+
             {/* Section picker — survey */}
             {origin === 'survey' && (surveyEntries.length > 0 || sectionsLoading) && (
               <SectionPicker
@@ -750,7 +900,15 @@ export default function OfferNewMobile() {
           </div>
         </div>
 
-        {bottomBar(saving ? '…' : t('createQuote'), saving || !title.trim(), handleCreate)}
+        {bottomBar(
+          saving && origin === 'ai'
+            ? AI_STEPS[aiStepIndex]
+            : (origin === 'ai' ? t('createQuoteAi') : (saving ? '…' : t('createQuote'))),
+          saving || !title.trim(),
+          handleCreate,
+          true,
+          saving && origin === 'ai',
+        )}
 
         {newClientSheet && (
           <QuickClientSheet

@@ -425,7 +425,7 @@ export default function OfferPrintPage() {
   };
 
   const docRef    = useRef(null);
-  const [docScale,  setDocScale]  = useState(1);
+  const [docScale,  setDocScale]  = useState(() => Math.min(1, (window.innerWidth - 16) / 794));
   const [docHeight, setDocHeight] = useState(null);
 
   useEffect(() => {
@@ -530,8 +530,9 @@ export default function OfferPrintPage() {
   };
 
   return (
-    <div className="pod-screen m-root" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas, #EDEBE5)', overflowX: 'hidden' }}>
+    <div className="pod-screen m-root" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas, #EDEBE5)', paddingTop: isMobile ? 'calc(env(safe-area-inset-top) + 56px)' : 0 }}>
       <style>{`
+        body { background: #EDEBE5; }
         @media print {
           .no-print { display: none !important; }
           body { margin: 0; background: white; }
@@ -570,12 +571,10 @@ export default function OfferPrintPage() {
         />
       )}
 
-      {/* ── Mobile sticky sub-header: back + small download ── */}
+      {/* ── Mobile back button (not sticky) ── */}
       {isMobile && (
         <div className="no-print" style={{
-          position: 'fixed', top: 'calc(env(safe-area-inset-top) + 56px)', left: 0, right: 0, zIndex: 20,
           height: 48, display: 'flex', alignItems: 'center', padding: '0 16px',
-          background: 'rgba(237,235,229,0.88)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
         }}>
           <button type="button" onClick={() => router.back()} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 0, padding: 0, cursor: 'pointer', color: '#0E1116' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
@@ -585,7 +584,7 @@ export default function OfferPrintPage() {
       )}
 
       {/* ── Scrollable content ── */}
-      <div style={{ padding: isMobile ? 'calc(env(safe-area-inset-top) + 120px) 16px 110px' : '24px 24px 48px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ padding: isMobile ? '12px 16px 110px' : '24px 24px 48px', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
         {/* Missing fields strips (mobile only — desktop uses toolbar chips) */}
         {isMobile && !isDemoMode && profileMissing.length > 0 && (

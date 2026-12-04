@@ -628,7 +628,7 @@ function OfferDetailMobileInner({ quoteId }) {
             isOpen={openPods.general}
             onToggle={() => togglePod('general')}
             title={t('generalData')}
-            summary={client ? `${client.name} · ${formatMoney(gross, userCurrency)}` : formatMoney(gross, userCurrency)}
+            summary={null}
           >
             <InfoPod
               isOpen={openInfoPods.summary}

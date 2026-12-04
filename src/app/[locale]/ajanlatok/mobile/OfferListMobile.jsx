@@ -29,8 +29,8 @@ import Sheet from '@/components/mobile/Sheet';
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_STYLE = {
-  draft:    { bg: '#F0F0F2', fg: '#2B3038', bar: '#C9CED6' },
-  sent:     { bg: '#FFF1E0', fg: '#8A4200', bar: '#FF8A2B' },
+  draft:    { bg: '#F0F0F2', fg: '#2B3038', bar: '#6D3FD1' },
+  sent:     { bg: '#FFF1E0', fg: '#8A4200', bar: '#2563EB' },
   accepted: { bg: '#E7F4EC', fg: '#14532D', bar: '#2E9E5B' },
   rejected: { bg: '#FDECEC', fg: '#9B1C1C', bar: '#D64545' },
 };
@@ -56,62 +56,72 @@ function OfferCard({ quote, totalNet, client, t, userCurrency, onOpen, onMore, w
   const gross = formatMoney(totalNet * (1 + (quote.tax_percent || 27) / 100), userCurrency);
   const dateStr = quote.created_at ? formatDate(quote.created_at) : '';
 
+  const hasNotice = quote.status === 'sent' || isLocked || quote._pendingTransfer || (quote.status === 'accepted' && quote.project_id);
+
   return (
-    <article style={{ position: 'relative', overflow: 'hidden', borderRadius: 26, background: '#FFFFFF', boxShadow: CARD_SHADOW, opacity: isLocked ? 0.88 : 1 }}>
-      {/* Status bar */}
-      <div style={{ height: 6, background: st.bar }} />
-      {/* Card body */}
+    <article style={{ overflow: 'hidden', borderRadius: 26, background: '#FFFFFF', boxShadow: CARD_SHADOW, opacity: isLocked ? 0.88 : 1, borderLeft: `6px solid ${st.bar}`, borderRight: `6px solid ${st.bar}` }}>
+
+      {/* Row 1: Title + ⋯ */}
+      <div style={{ display: 'flex', alignItems: 'center', padding: '6px 16px 0 16px' }}>
+        <button
+          aria-label={`${t('openAction')}: ${quote.title}`}
+          onClick={onOpen}
+          style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', padding: 0, textAlign: 'left', cursor: 'pointer', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 6 }}
+        >
+          {(quote.is_read_only || isLocked || wsFrozen) && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.8 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
+          <span style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{quote.title}</span>
+        </button>
+        <button
+          onClick={onMore}
+          aria-label={`${t('moreActions')}: ${quote.title}`}
+          style={{ flexShrink: 0, width: 22, height: 22, border: 0, borderRadius: 11, background: 'transparent', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+        </button>
+      </div>
+
+      {/* Row 2: Date + Price chip */}
       <button
-        aria-label={`${t('openAction')}: ${quote.title}`}
         onClick={onOpen}
-        style={{ width: '100%', boxSizing: 'border-box', padding: '14px 64px 12px 16px', border: 0, background: 'transparent', color: 'var(--m-ink)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 6, minHeight: 84, cursor: 'pointer' }}
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', padding: `2px 16px ${hasNotice ? 4 : 9}px`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
       >
-        <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: 6 }}>
-          {(quote.is_read_only || isLocked || wsFrozen) && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.8 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
-          {quote.title}
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dateStr}</span>
+        <span style={{ flexShrink: 0, height: 26, padding: '0 10px', borderRadius: 13, background: '#F1F1F3', color: 'var(--m-ink)', display: 'inline-flex', alignItems: 'center', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 14, fontWeight: 700, letterSpacing: '-0.01em' }}>
+          {gross}
         </span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#4A4F57', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {client?.name ? `${client.name} · ` : ''}{dateStr}
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 2 }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 25 }}>{gross}</span>
-          <span style={{ height: 26, padding: '0 10px', borderRadius: 13, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', background: st.bg, color: st.fg, flexShrink: 0 }}>
-            {statusLabel}
-          </span>
-        </span>
-        {quote.status === 'sent' && (
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#4A2796', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6"/></svg>
-            {t('clientPortalVisible')}
-          </span>
-        )}
-        {isLocked && (
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#9B1C1C', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg>
-            {t('offerLocked')}
-          </span>
-        )}
-        {quote._pendingTransfer && (
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#3B2A8C', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
-            {t('offerTransferPending')}
-          </span>
-        )}
-        {quote.status === 'accepted' && quote.project_id && (
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#14532D', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M3 7h6l2 2h10v11H3z"/></svg>
-            {t('offerProjectCreated')}
-          </span>
-        )}
       </button>
-      {/* ⋯ button */}
-      <button
-        onClick={onMore}
-        aria-label={`${t('moreActions')}: ${quote.title}`}
-        style={{ position: 'absolute', right: 6, top: 20, width: 48, height: 48, border: 0, borderRadius: 24, background: 'transparent', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
-      </button>
+
+      {/* Notices */}
+      {hasNotice && (
+        <div style={{ padding: '0 16px 10px', display: 'flex', flexDirection: 'column', gap: 3 }}>
+          {quote.status === 'sent' && (
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#4A2796', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6"/></svg>
+              {t('clientPortalVisible')}
+            </span>
+          )}
+          {isLocked && (
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#9B1C1C', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg>
+              {t('offerLocked')}
+            </span>
+          )}
+          {quote._pendingTransfer && (
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#3B2A8C', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
+              {t('offerTransferPending')}
+            </span>
+          )}
+          {quote.status === 'accepted' && quote.project_id && (
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#14532D', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M3 7h6l2 2h10v11H3z"/></svg>
+              {t('offerProjectCreated')}
+            </span>
+          )}
+        </div>
+      )}
     </article>
   );
 }
