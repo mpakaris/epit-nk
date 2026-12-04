@@ -6,16 +6,15 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
-import Sheet from '@/components/mobile/Sheet';
+import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 
 export default function NewSurveyMobile() {
   const t = useTranslations('mobilePods');
   const tS = useTranslations('surveys');
-  const DEFAULT_ROOMS = tS.raw('defaultRooms');
   const router = useRouter();
   const {
     currentUser, collectives, clients, surveys,
-    createSurvey, isDemoMode, profile,
+    createSurvey, createClient, isDemoMode, profile,
   } = useApp();
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
@@ -25,40 +24,10 @@ export default function NewSurveyMobile() {
   const [selectedWs, setSelectedWs] = useState('personal');
   const [title, setTitle] = useState('');
   const [clientId, setClientId] = useState('');
-  const [location, setLocation] = useState('');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [rooms, setRooms] = useState([]);
-  const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  // New client sheet
   const [clientSheet, setClientSheet] = useState(false);
-  const [newClientName, setNewClientName] = useState('');
-  const [newClientPhone, setNewClientPhone] = useState('');
-  const [newClientEmail, setNewClientEmail] = useState('');
-  const [newClientAddress, setNewClientAddress] = useState('');
-  const [gdpr, setGdpr] = useState(false);
-  const [clientSaving, setClientSaving] = useState(false);
-
-  const handleCreateClient = async () => {
-    if (!newClientName.trim()) return;
-    setClientSaving(true);
-    try {
-      const res = await fetch('/api/clients', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newClientName.trim(), phone: newClientPhone.trim(), email: newClientEmail.trim(), address: newClientAddress.trim(), gdpr_consent: gdpr }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setClientId(data.client?.id || '');
-        setClientSheet(false);
-        setNewClientName(''); setNewClientPhone(''); setNewClientEmail(''); setNewClientAddress(''); setGdpr(false);
-      }
-    } catch (e) {}
-    setClientSaving(false);
-  };
 
   const handleSubmit = useCallback(async () => {
     if (!title.trim()) { setError(tS('titleRequired')); return; }
@@ -74,13 +43,13 @@ export default function NewSurveyMobile() {
     try {
       const collectiveIdOverride = selectedWs === 'personal' ? null : selectedWs;
       const navPath = isDemoMode ? `/demo/felmeres/` : `/felmeres/`;
-      const survey = await createSurvey({ title: title.trim(), location: location.trim(), clientId: clientId || null, date, notes: notes.trim() || null, collectiveId: collectiveIdOverride });
+      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId: collectiveIdOverride });
       router.push(`${navPath}${survey.id}`);
     } catch (e) {
       setError(e.message || tS('saveError'));
       setSaving(false);
     }
-  }, [title, location, clientId, date, notes, selectedWs, surveys, profile, createSurvey, router, isDemoMode, tS]);
+  }, [title, clientId, selectedWs, surveys, profile, createSurvey, router, isDemoMode, tS]);
 
   // Workspace list for step 1
   const workspaces = [
@@ -95,8 +64,6 @@ export default function NewSurveyMobile() {
     })),
   ];
 
-  const destWs = workspaces.find(w => w.id === selectedWs) || workspaces[0];
-  const destColors = destWs?.colors || PERSONAL_COLOR;
   // Survey form uses survey-teal header
   const headerBg = '#0A7F72';
   const headerDeep = '#06302C';
@@ -104,15 +71,11 @@ export default function NewSurveyMobile() {
   const headerSoft = 'rgba(255,255,255,0.88)';
   const headerGlass = 'rgba(255,255,255,0.18)';
   const headerGlow = 'rgba(255,255,255,0.10)';
-  const headerTint = '#D9F2EE';
-  const headerDot = '#0A7F72';
-
-  const selectedClient = clients?.find(c => c.id === clientId);
 
   return (
-    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: '100dvh', background: headerDeep, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: '100vh', background: headerDeep, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       {/* Scrollable content */}
-      <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 170px)', background: 'var(--m-canvas)' }}>
+      <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 170px)', background: headerDeep }}>
 
         {/* Document header — survey teal */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: headerBg, color: headerFg, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -181,16 +144,9 @@ export default function NewSurveyMobile() {
         {/* Step 2: Form */}
         {step === 2 && (
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {/* Destination chip (back to step 1) */}
-            <button onClick={() => setStep(1)} style={{ alignSelf: 'flex-start', minHeight: 48, padding: '0 16px', border: 0, borderRadius: 24, background: headerTint, color: 'var(--m-ink)', display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-              <span style={{ width: 10, height: 10, borderRadius: 5, background: destColors.bg }} />
-              {destWs?.name}
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-
             {/* Title */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tS('titleLabel')} *</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tS('titleLabel')}</span>
               <input
                 value={title}
                 onChange={e => setTitle(e.target.value)}
@@ -213,47 +169,11 @@ export default function NewSurveyMobile() {
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-                <button onClick={() => setClientSheet(true)} aria-label={t('newClient')} style={{ flexShrink: 0, width: 56, height: 56, border: 0, borderRadius: 20, background: 'var(--m-ink)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                <button onClick={() => setClientSheet(true)} aria-label={t('newClient')} style={{ flexShrink: 0, width: 56, height: 56, border: 0, borderRadius: 28, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
               </div>
             </div>
-
-            {/* Location */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tS('locationLabel')}</span>
-              <input value={location} onChange={e => setLocation(e.target.value)} placeholder={tS('locationPlaceholder')} style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }} />
-            </label>
-
-            {/* Date */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tS('dateLabel')}</span>
-              <input type="date" value={date} onChange={e => setDate(e.target.value)} style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }} />
-            </label>
-
-            {/* Rooms */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tS('roomsLabel')}</span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {DEFAULT_ROOMS.map(room => {
-                  const isOn = rooms.includes(room);
-                  return (
-                    <button key={room} onClick={() => setRooms(isOn ? rooms.filter(r => r !== room) : [...rooms, room])} aria-pressed={isOn}
-                      style={{ height: 52, padding: '0 18px', border: 0, borderRadius: 26, fontSize: 15, fontWeight: 700, background: isOn ? '#0E1116' : '#fff', color: isOn ? '#fff' : '#0E1116', boxShadow: isOn ? 'none' : '0 1px 0 rgba(14,17,22,0.06), 0 8px 14px -10px rgba(14,17,22,0.3)', cursor: 'pointer' }}>
-                      {isOn && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" style={{ marginRight: 6 }} aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>}
-                      {room}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Notes */}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tS('notesLabel')}</span>
-              <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder={tS('notesPlaceholder')} rows={3}
-                style={{ width: '100%', boxSizing: 'border-box', height: 96, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }} />
-            </label>
 
             {error && (
               <div style={{ padding: '12px 16px', borderRadius: 20, background: 'var(--m-danger-bg)', color: 'var(--m-danger)', fontSize: 14, fontWeight: 600 }}>{error}</div>
@@ -272,49 +192,20 @@ export default function NewSurveyMobile() {
         <button
           onClick={step === 1 ? () => setStep(2) : handleSubmit}
           disabled={saving}
-          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1 }}
+          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1 }}
         >
           {saving ? tS('saving') : step === 1 ? t('continueBtn') : t('startSurvey')}
           {!saving && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
         </button>
       </div>
 
-      {/* New client sheet */}
       {clientSheet && (
-        <Sheet
+        <QuickClientSheet
+          accentColor={headerBg}
+          createClient={createClient}
+          onCreated={(client) => { setClientId(client.id); setClientSheet(false); }}
           onClose={() => setClientSheet(false)}
-          ariaLabel={t('newClient')}
-          maxHeight="96svh"
-          footer={
-            <button onClick={handleCreateClient} disabled={clientSaving || !newClientName.trim()} style={{ height: 60, border: 0, borderRadius: 30, background: gdpr && newClientName.trim() ? 'var(--m-ink)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
-              {clientSaving ? '...' : t('createClient')}
-            </button>
-          }
-        >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1 }}>{t('newClient')}</span>
-              <button onClick={() => setClientSheet(false)} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-            </div>
-            {[
-              { value: newClientName,    setter: setNewClientName,    type: 'text',  placeholder: `${tS('newClientNameLabel')} * — pl. Horváth Béla` },
-              { value: newClientPhone,   setter: setNewClientPhone,   type: 'tel',   placeholder: tS('newClientPhoneLabel') },
-              { value: newClientEmail,   setter: setNewClientEmail,   type: 'email', placeholder: tS('newClientEmailLabel') },
-              { value: newClientAddress, setter: setNewClientAddress, type: 'text',  placeholder: tS('newClientAddressLabel') },
-            ].map((f, i) => (
-              <input key={i} type={f.type} value={f.value} onChange={e => f.setter(e.target.value)} placeholder={f.placeholder}
-                style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)' }} />
-            ))}
-            {/* GDPR checkbox */}
-            <button onClick={() => setGdpr(g => !g)} aria-pressed={gdpr}
-              style={{ minHeight: 72, boxSizing: 'border-box', padding: '12px 14px', border: 0, borderRadius: 22, background: '#fff', color: 'var(--m-ink)', textAlign: 'left', display: 'flex', gap: 12, alignItems: 'center', boxShadow: `inset 0 0 0 2px ${gdpr ? '#2E8B57' : '#C9C5BA'}`, cursor: 'pointer' }}>
-              <span style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 10, border: `2px solid ${gdpr ? '#2E8B57' : '#C9C5BA'}`, background: gdpr ? '#2E8B57' : 'transparent', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {gdpr && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>}
-              </span>
-              <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.35 }}>{t('gdprText')}</span>
-            </button>
-        </Sheet>
+        />
       )}
     </div>
   );
