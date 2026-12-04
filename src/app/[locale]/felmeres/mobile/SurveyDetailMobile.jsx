@@ -814,7 +814,7 @@ function SurveyDetailMobileInner() {
       </div>
 
       {/* Scroll container */}
-      <div ref={scrollRef} style={{ position: 'relative', overflowY: 'auto', maxHeight: '100dvh', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 190px)', background: 'var(--m-canvas)' }}>
+      <div ref={scrollRef} style={{ position: 'relative', overflowY: 'auto', minHeight: '100dvh', maxHeight: '100dvh', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 190px)', background: SURVEY_DEEP }}>
 
         {/* Offline banner */}
         {!online && (

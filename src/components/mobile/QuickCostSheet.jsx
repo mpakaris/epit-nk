@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import Sheet, { SheetHandle } from '@/components/mobile/Sheet';
 import { processMediaFile } from '@/lib/mediaGate';
 import { INVOICE_CATEGORIES } from '@/lib/constants';
