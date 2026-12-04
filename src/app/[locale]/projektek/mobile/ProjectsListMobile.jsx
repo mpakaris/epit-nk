@@ -57,56 +57,78 @@ function ProjectCard({ project, client, spent, quoteTotal, hasPending, pendingTo
   const st = projectStatusStyle(project.status, t);
   const isClosed = project.status === 'closed' || project.status === 'expired';
   const progress = quoteTotal > 0 ? Math.min(1, spent / quoteTotal) : null;
+  const hasNotice = hasPending || isClosed;
+  const metaLine = [client?.name, project.location].filter(Boolean).join(' · ');
 
   return (
-    <article style={{ position: 'relative', overflow: 'hidden', borderRadius: 26, background: '#FFFFFF', boxShadow: CARD_SHADOW, opacity: isClosed ? 0.88 : 1 }}>
-      <div style={{ height: 6, background: st.bar }} />
+    <article style={{ overflow: 'hidden', borderRadius: 26, background: '#FFFFFF', boxShadow: CARD_SHADOW, opacity: isClosed ? 0.88 : 1, borderLeft: `6px solid ${st.bar}`, borderRight: `6px solid ${st.bar}` }}>
+
+      {/* Row 1: Title + ⋯ */}
+      <div style={{ display: 'flex', alignItems: 'center', padding: '6px 16px 0 16px' }}>
+        <button
+          aria-label={`${t('openAction')}: ${project.name}`}
+          onClick={onOpen}
+          style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', padding: 0, textAlign: 'left', cursor: 'pointer', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 6 }}
+        >
+          {(project.is_read_only || isLocked) && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.8 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
+          <span style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{project.name}</span>
+        </button>
+        <button
+          onClick={onMore}
+          aria-label={`${t('moreActions')}: ${project.name}`}
+          style={{ flexShrink: 0, width: 22, height: 22, border: 0, borderRadius: 11, background: 'transparent', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+        </button>
+      </div>
+
+      {/* Row 2: Spent amount + status chip */}
       <button
-        aria-label={`${t('openAction')}: ${project.name}`}
         onClick={onOpen}
-        style={{ width: '100%', boxSizing: 'border-box', padding: '14px 64px 12px 16px', border: 0, background: 'transparent', color: 'var(--m-ink)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 5, minHeight: 88, cursor: 'pointer' }}
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', padding: '2px 16px 0', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
       >
-        <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: 6 }}>
-          {(project.is_read_only || isLocked) && <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.8 }}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>}
-          {project.name}
-        </span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#4A4F57', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {[client?.name, project.location].filter(Boolean).join(' · ')}
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 2 }}>
-          <span style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#5A5F68' }}>{t('spent')}</span>
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 22 }}>{formatMoney(spent, userCurrency)}</span>
+        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(spent, userCurrency)}</span>
+        <span style={{ flexShrink: 0, height: 26, padding: '0 10px', borderRadius: 13, background: st.bg, color: st.fg, display: 'inline-flex', alignItems: 'center', fontSize: 12, fontWeight: 700 }}>{st.label}</span>
+      </button>
+
+      {/* Row 3: Client · location meta + progress bar */}
+      <button
+        onClick={onOpen}
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', padding: `2px 16px ${hasNotice ? 4 : 9}px`, cursor: 'pointer', textAlign: 'left' }}
+      >
+        {metaLine && (
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
+            {metaLine}
           </span>
-          <span style={{ height: 26, padding: '0 10px', borderRadius: 13, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', background: st.bg, color: st.fg, flexShrink: 0 }}>
-            {st.label}
-          </span>
-        </span>
+        )}
         {progress !== null && (
           <div style={{ height: 4, borderRadius: 2, background: '#E3E7EE', overflow: 'hidden', marginTop: 4 }}>
             <div style={{ height: '100%', width: `${(progress * 100).toFixed(1)}%`, background: progress >= 1 ? '#D64545' : st.bar, borderRadius: 2 }} />
           </div>
         )}
-        {hasPending && (
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#3B2A8C', display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
-            {t('pendingTransfer', { to: pendingToName || '' })}
-          </span>
-        )}
-        {isClosed && (
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#9B1C1C', display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg>
-            {t('readOnly')}
-          </span>
-        )}
       </button>
-      <button
-        onClick={e => { e.stopPropagation(); onMore(); }}
-        aria-label={t('moreActions')}
-        style={{ position: 'absolute', right: 6, top: 20, width: 48, height: 48, border: 0, borderRadius: 24, background: 'transparent', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
-      </button>
+
+      {/* Notices */}
+      {hasNotice && (
+        <div style={{ padding: '0 16px 10px', display: 'flex', flexDirection: 'column', gap: 3 }}>
+          {hasPending && (
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#3B2A8C', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
+              {t('pendingTransfer', { to: pendingToName || '' })}
+            </span>
+          )}
+          {isClosed && (
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#9B1C1C', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg>
+              {t('readOnly')}
+            </span>
+          )}
+        </div>
+      )}
     </article>
   );
 }

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { applyDowngradeLock, clearDowngradeLock } from '@/lib/downgradeLock';
 
 async function requireSuperadmin() {
   const supabase = await createClient();
@@ -100,6 +101,13 @@ export async function PATCH(request) {
 
     const { error: profileErr } = await admin.from('profiles').update(profileUpdate).eq('id', userId);
     if (profileErr) return Response.json({ error: profileErr.message }, { status: 500 });
+
+    // Sync document lock state with the new tier
+    if (tier === 'premium' || tier === 'trial') {
+      await clearDowngradeLock(userId, admin);
+    } else if (tier === 'basic') {
+      await applyDowngradeLock(userId, admin);
+    }
 
     // Keep subscriptions table in sync
     if (tier === 'premium') {

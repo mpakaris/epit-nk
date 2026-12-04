@@ -567,7 +567,7 @@ function OfferDetailMobileInner({ quoteId }) {
         </button>
       </div>
 
-      <div ref={scrollRef} style={{ overflowY: 'auto', maxHeight: '100dvh', paddingBottom: 'calc(env(safe-area-inset-bottom) + 200px)', background: 'var(--m-canvas)' }}>
+      <div ref={scrollRef} style={{ overflowY: 'auto', minHeight: '100dvh', maxHeight: '100dvh', paddingBottom: 'calc(env(safe-area-inset-bottom) + 200px)', background: '#121110' }}>
         {/* Violet header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: 'var(--m-offer, #6D3FD1)', color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.10)' }} />
