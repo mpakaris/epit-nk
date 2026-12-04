@@ -63,13 +63,19 @@ async function tokenCostMicro(model, tokensIn, tokensOut) {
   const map = await loadRates();
   const inRate  = getRateFromMap(map, model, 'input_tokens',  FALLBACK_RATES.openai_input);
   const outRate = getRateFromMap(map, model, 'output_tokens', FALLBACK_RATES.openai_output);
-  return Math.round(((tokensIn || 0) * inRate + (tokensOut || 0) * outRate) * 1_000_000);
+  return {
+    costMicro: Math.round(((tokensIn || 0) * inRate + (tokensOut || 0) * outRate) * 1_000_000),
+    snapshot:  { model, input_tokens: inRate, output_tokens: outRate, fetched_at: new Date().toISOString() },
+  };
 }
 
 async function elevenLabsCostMicro(audioSeconds) {
   const map = await loadRates();
   const secRate = map?.['elevenlabs|scribe_v3|audio_seconds'] ?? map?.['elevenlabs|scribe_v2|audio_seconds'] ?? FALLBACK_RATES.elevenlabs_sec;
-  return Math.round((audioSeconds || 0) * secRate * 1_000_000);
+  return {
+    costMicro: Math.round((audioSeconds || 0) * secRate * 1_000_000),
+    snapshot:  { model: 'scribe_v3', audio_seconds: secRate, fetched_at: new Date().toISOString() },
+  };
 }
 
 function hasVisionContent(messages) {
@@ -107,6 +113,7 @@ function logUsage(fields) {
                       ? fields.tokensIn + fields.tokensOut : null,
     audio_seconds:  fields.audioSeconds  || null,
     cost_usd_micro: fields.costUsdMicro  || null,
+    rate_snapshot:  fields.rateSnapshot  || null,
   }).then(({ error }) => {
     if (error) console.error('[aiService] log error:', error.message);
   });
@@ -145,13 +152,15 @@ export async function openaiChat({
   const content = raw.choices?.[0]?.message?.content || '';
   const usage   = raw.usage || {};
 
+  const { costMicro, snapshot } = await tokenCostMicro(model, usage.prompt_tokens, usage.completion_tokens);
   logUsage({
     userId, provider: 'openai', model, callType, entityType, entityId,
-    promptText:   safePromptText(messages),
-    responseText: content,
-    tokensIn:     usage.prompt_tokens,
-    tokensOut:    usage.completion_tokens,
-    costUsdMicro: await tokenCostMicro(model, usage.prompt_tokens, usage.completion_tokens),
+    promptText:    safePromptText(messages),
+    responseText:  content,
+    tokensIn:      usage.prompt_tokens,
+    tokensOut:     usage.completion_tokens,
+    costUsdMicro:  costMicro,
+    rateSnapshot:  snapshot,
   });
 
   if (!res.ok) throw new Error(raw.error?.message || `OpenAI error ${res.status}`);
@@ -183,12 +192,14 @@ export async function openaiEmbed({
   const raw   = await res.json();
   const usage = raw.usage || {};
 
+  const { costMicro: embedCost, snapshot: embedSnap } = await tokenCostMicro(model, usage.prompt_tokens, 0);
   logUsage({
     userId, provider: 'openai', model, callType, entityType, entityId,
     promptText:   typeof input === 'string' ? input.slice(0, 500) : null,
     tokensIn:     usage.prompt_tokens,
     tokensOut:    0,
-    costUsdMicro: await tokenCostMicro(model, usage.prompt_tokens, 0),
+    costUsdMicro: embedCost,
+    rateSnapshot: embedSnap,
   });
 
   if (!res.ok) throw new Error(raw.error?.message || `OpenAI embeddings error ${res.status}`);
@@ -249,14 +260,15 @@ export async function elevenLabsTranscribe({
 
   if (!transcript) throw new Error('No speech detected');
 
-  const costUsdMicro = await elevenLabsCostMicro(audioSeconds);
+  const { costMicro: elCost, snapshot: elSnap } = await elevenLabsCostMicro(audioSeconds);
 
   logUsage({
     userId, provider: 'elevenlabs', model: 'scribe_v3', callType: 'transcribe',
     entityType, entityId,
     responseText:  transcript,
     audioSeconds,
-    costUsdMicro,
+    rateSnapshot:  elSnap,
+    costUsdMicro: elCost,
   });
 
   return { transcript, audioSeconds };

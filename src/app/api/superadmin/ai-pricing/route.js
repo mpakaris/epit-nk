@@ -36,6 +36,10 @@ export async function PATCH(request) {
   const cost = Number(cost_usd);
   if (!isFinite(cost) || cost < 0) return Response.json({ error: 'Invalid cost value' }, { status: 400 });
 
+  // Fetch current value before overwriting so we can log history
+  const { data: current } = await ctx.admin
+    .from('wa_ai_rates').select('provider, model, metric, cost_usd').eq('id', id).single();
+
   const { data, error } = await ctx.admin
     .from('wa_ai_rates')
     .update({ cost_usd: cost, notes: notes || null, updated_at: new Date().toISOString(), updated_by: ctx.user.id })
@@ -44,5 +48,21 @@ export async function PATCH(request) {
     .single();
 
   if (error) return Response.json({ error: error.message }, { status: 500 });
+
+  // Log to history (fire-and-forget)
+  if (current) {
+    ctx.admin.from('wa_ai_rate_history').insert({
+      rate_id:         id,
+      provider:        current.provider,
+      model:           current.model,
+      metric:          current.metric,
+      cost_usd_before: current.cost_usd,
+      cost_usd_after:  cost,
+      changed_by:      ctx.user.id,
+    }).then(({ error: hErr }) => {
+      if (hErr) console.error('[ai-pricing] history insert error:', hErr.message);
+    });
+  }
+
   return Response.json({ rate: data });
 }
