@@ -11,9 +11,24 @@ async function requireSuperAdmin() {
   return { user, admin, profile };
 }
 
-export async function GET() {
+export async function GET(request) {
   const ctx = await requireSuperAdmin();
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
+
+  const { searchParams } = new URL(request.url);
+  const rateId = searchParams.get('rateId');
+
+  // History mode — return change log for one rate
+  if (rateId) {
+    const { data: history, error } = await ctx.admin
+      .from('wa_ai_rate_history')
+      .select('*, changed_by_profile:profiles(display_name, email)')
+      .eq('rate_id', rateId)
+      .order('changed_at', { ascending: false });
+
+    if (error) return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ history: history || [] });
+  }
 
   const { data: rates, error } = await ctx.admin
     .from('wa_ai_rates')
