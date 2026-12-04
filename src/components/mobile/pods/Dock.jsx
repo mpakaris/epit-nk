@@ -69,7 +69,9 @@ export default function Dock({ onCreatePress, activePodColor, activePodName, act
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         boxShadow: '0 20px 30px -16px rgba(14,17,22,0.6)',
         transform: hidden ? 'translateY(calc(100% + env(safe-area-inset-bottom) + 48px))' : 'translateY(0)',
-        transition: 'transform 0.32s cubic-bezier(0.4, 0, 0.2, 1)',
+        opacity: hidden ? 0 : 1,
+        pointerEvents: hidden ? 'none' : 'auto',
+        transition: 'transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease',
       }}
     >
       {TAB.map((tab, idx) => {
