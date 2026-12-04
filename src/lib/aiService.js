@@ -25,7 +25,7 @@ const ELEVEN_KEY  = process.env.ELEVEN_LABS_SPEECH_TO_TEXT_API_KEY;
 const FALLBACK_RATES = {
   openai_input:    2.5e-6,
   openai_output:   10e-6,
-  elevenlabs_sec:  6.11e-5,
+  elevenlabs_sec:  5.5556e-5,   // $0.20/hour (Scribe v3)
 };
 
 // In-memory cache — refreshed every 5 minutes
@@ -68,7 +68,7 @@ async function tokenCostMicro(model, tokensIn, tokensOut) {
 
 async function elevenLabsCostMicro(audioSeconds) {
   const map = await loadRates();
-  const secRate = map?.['elevenlabs|scribe_v2|audio_seconds'] ?? FALLBACK_RATES.elevenlabs_sec;
+  const secRate = map?.['elevenlabs|scribe_v3|audio_seconds'] ?? map?.['elevenlabs|scribe_v2|audio_seconds'] ?? FALLBACK_RATES.elevenlabs_sec;
   return Math.round((audioSeconds || 0) * secRate * 1_000_000);
 }
 
@@ -227,7 +227,7 @@ export async function elevenLabsTranscribe({
 
   const form = new FormData();
   form.append('file', new Blob([audioBuffer], { type: cleanMime }), `recording${ext}`);
-  form.append('model_id', 'scribe_v2');
+  form.append('model_id', 'scribe_v3');
   form.append('tag_audio_events', 'false');
   for (const kw of keywords) form.append('keywords', kw);
 
@@ -252,7 +252,7 @@ export async function elevenLabsTranscribe({
   const costUsdMicro = await elevenLabsCostMicro(audioSeconds);
 
   logUsage({
-    userId, provider: 'elevenlabs', model: 'scribe_v2', callType: 'transcribe',
+    userId, provider: 'elevenlabs', model: 'scribe_v3', callType: 'transcribe',
     entityType, entityId,
     responseText:  transcript,
     audioSeconds,
