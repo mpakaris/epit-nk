@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -10,6 +11,21 @@ export default function Dock({ onCreatePress, activePodColor, activePodName, act
   const p = (path) => isDemoMode ? `/demo${path}` : path;
 
   const { plusBg, plusFg } = activePodColor || { plusBg: '#15181E', plusFg: '#FFFFFF' };
+
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y <= 10)                   setHidden(false);
+      else if (y > lastY.current + 10) setHidden(true);
+      else if (y < lastY.current - 5)  setHidden(false);
+      lastY.current = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const TAB = [
     {
@@ -45,13 +61,15 @@ export default function Dock({ onCreatePress, activePodColor, activePodName, act
       aria-label={t('mainNav')}
       style={{
         position: 'fixed', left: 16, right: 16,
-        bottom: `calc(24px + env(safe-area-inset-bottom))`,
+        bottom: `calc(8px + env(safe-area-inset-bottom))`,
         zIndex: 20, height: 74,
         boxSizing: 'border-box', padding: '0 8px',
         borderRadius: 37,
         background: 'var(--m-ink)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         boxShadow: '0 20px 30px -16px rgba(14,17,22,0.6)',
+        transform: hidden ? 'translateY(calc(100% + env(safe-area-inset-bottom) + 48px))' : 'translateY(0)',
+        transition: 'transform 0.32s cubic-bezier(0.4, 0, 0.2, 1)',
       }}
     >
       {TAB.map((tab, idx) => {
