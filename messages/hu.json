@@ -3318,6 +3318,8 @@
     "itemsDictateBtn": "Diktálás",
     "comingSoonTitle": "Hamarosan",
     "comingSoonDictate": "A diktálás funkció fejlesztés alatt áll.",
+    "surveyDictateInstructions": "Mondd el a méreteket (szélesség, hossz, belmagasság), ablak- és ajtószámot, valamint a szükséges munkákat típusonként.",
+    "surveyDictateExample": "Pl.: „A konyha 3,5 × 4 méter, 2,6 m belmagasság, 2 ablak. Csempézés és festés szükséges, a csap is cserére szorul.",
     "itemsAiBtn": "AI javaslat",
     "itemsSuggestionBadge": "AI javaslat",
     "itemsEditSheetTitle": "Tétel szerkesztése",

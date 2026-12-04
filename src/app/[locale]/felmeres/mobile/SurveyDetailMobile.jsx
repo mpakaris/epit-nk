@@ -174,7 +174,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
   );
 }
 
-function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDictate, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, index = 1 }) {
+function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDictate, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, index = 1, dictateStatus = 'idle', dictateError = '' }) {
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
   const { currentUser } = useApp();
@@ -352,6 +352,28 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
               </button>
             </div>
           </div>
+
+          {/* Dictation status */}
+          {dictateStatus !== 'idle' && (
+            <div style={{ padding: '10px 14px', borderRadius: 16, display: 'flex', alignItems: 'center', gap: 8, background: dictateStatus === 'error' ? '#FDECEC' : dictateStatus === 'done' ? '#E7F4EC' : '#EDF7F6', border: `1px solid ${dictateStatus === 'error' ? '#FECACA' : dictateStatus === 'done' ? '#A7F3D0' : '#B2DFDB'}` }}>
+              {(dictateStatus === 'filling' || dictateStatus === 'generating') && (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={SURVEY_BG} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, animation: 'spin 1s linear infinite' }}>
+                  <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0" opacity=".25"/><path d="M21 12a9 9 0 00-9-9"/>
+                </svg>
+              )}
+              {dictateStatus === 'done' && (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14532D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                  <path d="M5 12l5 5 9-10"/>
+                </svg>
+              )}
+              <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: dictateStatus === 'error' ? '#B71C1C' : dictateStatus === 'done' ? '#14532D' : '#0A5C53' }}>
+                {dictateStatus === 'filling'    && tM('itemsListening')}
+                {dictateStatus === 'generating' && tM('itemsAiWorking')}
+                {dictateStatus === 'done'       && tM('itemsAiDone')}
+                {dictateStatus === 'error'      && (dictateError || tM('itemsAiError'))}
+              </span>
+            </div>
+          )}
 
           {/* Inline items list */}
           {items.length > 0 && (
@@ -665,9 +687,10 @@ function SurveyDetailMobileInner() {
     currentUser, cacheSurvey, deleteSurvey, updateSurvey,
     surveyMediaBySurvey, surveyEntriesBySurvey, surveyLayoutsBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey,
     fetchSurveyMedia, uploadSurveyMedia, deleteSurveyMedia,
-    createSurveyEntry, deleteSurveyEntry,
+    createSurveyEntry, updateSurveyEntry, deleteSurveyEntry,
     createSurveyDrawing, deleteSurveyDrawing,
     createSurveyItem, updateSurveyItem, deleteSurveyItem,
+    generateSurveyEntryItems,
     isDemoMode,
   } = useApp();
 
@@ -679,7 +702,11 @@ function SurveyDetailMobileInner() {
   const [openRoomId,     setOpenRoomId]     = useState(null);
   const [itemSheet,      setItemSheet]      = useState(null); // null | { mode:'add', entryId } | { mode:'edit', item, entryId }
   const [templateSheet,  setTemplateSheet]  = useState(null); // null | { entryId }
-  const [comingSoon,     setComingSoon]     = useState(false);
+  const [dictateEntryId,  setDictateEntryId]  = useState(null);
+  const [dictateAudioTrig, setDictateAudioTrig] = useState(0);
+  const [dictateAiStatus, setDictateAiStatus] = useState('idle'); // idle|filling|generating|done|error
+  const [dictateError,    setDictateError]    = useState('');
+  const dictateEntryIdRef = useRef(null);
   const [openSectionPods, setOpenSectionPods] = useState({ general: false, sections: true });
   const toggleSectionPod = (key) => setOpenSectionPods(p => ({ general: false, sections: false, [key]: !p[key] }));
   const [openPods,        setOpenPods]        = useState({ property: false, linked: true });
@@ -760,6 +787,8 @@ function SurveyDetailMobileInner() {
   }, [analyzeSheet, dataReady, id]);
 
   const closeSheet = useCallback(() => { setSheet(null); setConfirmOp(null); }, []);
+
+  useEffect(() => { dictateEntryIdRef.current = dictateEntryId; }, [dictateEntryId]);
 
   if (loading || !dataReady || directFetching) return (
     <div className="pod-screen-dark" style={{ minHeight: '100dvh', background: SURVEY_DEEP }}>
@@ -861,6 +890,50 @@ function SurveyDetailMobileInner() {
     if (itemSheet?.mode === 'edit') await deleteSurveyItem(id, itemSheet.item.id);
   };
 
+  const handleRoomTranscript = async (text) => {
+    const entryId = dictateEntryIdRef.current;
+    if (!entryId) return;
+    setDictateAiStatus('filling');
+    setDictateError('');
+
+    let description = text;
+    const extraFields = {};
+    try {
+      const res = await fetch(`/api/surveys/${id}/entries/${entryId}/fill-entry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transcript: text }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const f = data.fields || {};
+        if (f.width_m      != null) extraFields.width_m      = f.width_m;
+        if (f.length_m     != null) extraFields.length_m     = f.length_m;
+        if (f.height_m     != null) extraFields.height_m     = f.height_m;
+        if (f.window_count != null) extraFields.window_count = f.window_count;
+        if (f.door_count   != null) extraFields.door_count   = f.door_count;
+        if (f.description)           description = f.description;
+      }
+    } catch {}
+
+    setDictateAiStatus('generating');
+    try {
+      const curEntry = (surveyEntriesBySurvey[id] || []).find(e => e.id === entryId);
+      const existing = (curEntry?.description || '').trim();
+      const merged = existing ? existing + '\n\n' + description : description;
+      if (Object.keys(extraFields).length > 0 || description !== text) {
+        await updateSurveyEntry(id, entryId, { description: merged, ...extraFields });
+      }
+      await generateSurveyEntryItems(id, entryId);
+      setDictateAiStatus('done');
+      setOpenRoomId(entryId);
+      setTimeout(() => setDictateAiStatus('idle'), 3000);
+    } catch (e) {
+      setDictateError(e.message || tM('itemsAiError'));
+      setDictateAiStatus('error');
+    }
+  };
+
   const handleApplyTemplate = async (templateEntries, mode) => {
     if (!templateSheet?.entryId) return;
     if (mode === 'replace') {
@@ -936,7 +1009,7 @@ function SurveyDetailMobileInner() {
     delete:  { title: t('confirmTitle'), msg: t('deleteSurveyConfirm', { title: survey.title, detail: '' }), btn: t('deleteBtn'), bg: '#B71C1C', onConfirm: () => { handleDelete(); closeSheet(); } },
   };
 
-  const anySheet = !!(sheet || appSheet || analyzeSheet || editRoomEntry || roomSketchSheet || itemSheet || templateSheet || comingSoon);
+  const anySheet = !!(sheet || appSheet || analyzeSheet || editRoomEntry || roomSketchSheet || itemSheet || templateSheet);
 
   const contextPill = workspaceName;
 
@@ -1160,7 +1233,9 @@ function SurveyDetailMobileInner() {
                   items={surveyItems.filter(it => it.entry_id === entry.id && it.is_confirmed)}
                   onAddItem={() => { if (guardReadOnly()) return; setItemSheet({ mode: 'add', entryId: entry.id }); }}
                   onEditItem={(item) => { if (guardReadOnly()) return; setItemSheet({ mode: 'edit', item, entryId: entry.id }); }}
-                  onDictate={() => setComingSoon(true)}
+                  onDictate={() => { if (guardReadOnly()) return; setDictateEntryId(entry.id); setDictateAudioTrig(n => n + 1); }}
+                  dictateStatus={dictateEntryId === entry.id ? dictateAiStatus : 'idle'}
+                  dictateError={dictateEntryId === entry.id ? dictateError : ''}
                   onTemplate={() => { if (guardReadOnly()) return; setTemplateSheet({ entryId: entry.id }); }}
                   enqueue={showMemberActions && canAdd ? enqueue : undefined}
                   onAddMedia={showMemberActions && !canAdd ? () => guardReadOnly() : undefined}
@@ -1631,18 +1706,20 @@ function SurveyDetailMobileInner() {
         />
       )}
 
-      {comingSoon && (
-        <Sheet
-          onClose={() => setComingSoon(false)}
-          ariaLabel={tM('comingSoonTitle')}
-          footer={
-            <button onClick={() => setComingSoon(false)} style={{ height: 56, width: '100%', border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tc('ok')}</button>
-          }
-        >
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116' }}>{tM('comingSoonTitle')}</span>
-          <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{tM('comingSoonDictate')}</span>
-        </Sheet>
-      )}
+      {/* Hidden room dictation recorder — triggered via externalTrigger */}
+      <div style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }} aria-hidden="true">
+        <AudioRecorder
+          size="sm"
+          disabled={dictateAiStatus !== 'idle'}
+          externalTrigger={dictateAudioTrig}
+          hideTriggerButton={true}
+          onTranscript={handleRoomTranscript}
+          onError={msg => { setDictateError(msg); setDictateAiStatus('error'); }}
+          hint={dictateEntryId ? (entries.find(e => e.id === dictateEntryId)?.name || '') : ''}
+          instructions={tM('surveyDictateInstructions')}
+          example={tM('surveyDictateExample')}
+        />
+      </div>
 
     </div>
   );
