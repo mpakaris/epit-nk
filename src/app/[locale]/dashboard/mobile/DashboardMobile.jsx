@@ -511,8 +511,8 @@ function DashboardMobileInner({ currentUser }) {
 
   const handleProjectPick = useCallback((project, target) => {
     const route = target === 'invoice'
-      ? `/projektek/${project.id}/feltoltes`
-      : `/projektek/${project.id}/naplo/uj`;
+      ? `/projektek/${project.id}?sheet=invoice`
+      : `/projektek/${project.id}?sheet=diary`;
     router.push(isDemoMode ? `/demo${route}` : route);
     setPickTarget(null);
   }, [isDemoMode, router]);

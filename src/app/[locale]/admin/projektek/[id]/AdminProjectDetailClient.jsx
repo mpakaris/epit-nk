@@ -451,7 +451,7 @@ export default function AdminProjectDetailClient({
             <button type="button" onClick={() => setEditOpen(true)} className="btn btn-secondary btn-sm">
               <Edit3 size={14} /> Szerkesztés
             </button>
-            <Link href={`/projektek/${project.id}/feltoltes`} className="btn btn-primary btn-sm">
+            <Link href={`/projektek/${project.id}?sheet=invoice`} className="btn btn-primary btn-sm">
               <Plus size={15} /> Számla feltöltése
             </Link>
           </div>
@@ -658,7 +658,7 @@ export default function AdminProjectDetailClient({
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
             <div />
-            <Link href={`/projektek/${project.id}/naplo/uj`} className="btn btn-primary btn-sm">
+            <Link href={`/projektek/${project.id}?sheet=diary`} className="btn btn-primary btn-sm">
               <Plus size={15} /> Új bejegyzés
             </Link>
           </div>
@@ -668,7 +668,7 @@ export default function AdminProjectDetailClient({
               <BookOpen size={36} color="var(--text-muted)" style={{ margin: '0 auto 0.5rem' }} />
               <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.25rem' }}>Még nincs bejegyzés ebben a naplóban</h4>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.825rem', marginBottom: '1rem' }}>Az első fotós bejegyzéssel kezd el dokumentálni a munkát.</p>
-              <Link href={`/projektek/${project.id}/naplo/uj`} className="btn btn-primary btn-sm"><Plus size={15} /> Első bejegyzés</Link>
+              <Link href={`/projektek/${project.id}?sheet=diary`} className="btn btn-primary btn-sm"><Plus size={15} /> Első bejegyzés</Link>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>

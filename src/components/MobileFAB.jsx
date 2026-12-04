@@ -17,7 +17,7 @@ const ACTIONS = [
   { icon: Ruler,        label: 'Új Felmérés', action: 'nav', path: '/felmeres/uj',           bg: 'linear-gradient(135deg, #0f2240 0%, #1e4d8c 100%)' },
 ];
 
-const HIDDEN_PREFIXES = ['/feltoltes', '/nyomtatas'];
+const HIDDEN_PREFIXES = ['/nyomtatas'];
 
 export default function MobileFAB() {
   const router   = useRouter();

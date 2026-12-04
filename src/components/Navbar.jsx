@@ -164,8 +164,8 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile bottom nav — hidden on upload and superadmin-only pages */}
-      {currentUser && !pathname.includes('/feltoltes') && !(isSuperAdmin && !impersonating) && (
+      {/* Mobile bottom nav — hidden on superadmin-only pages */}
+      {currentUser && !(isSuperAdmin && !impersonating) && (
         <nav className="mobile-bottom-nav">
           {isAdmin ? (
             <>

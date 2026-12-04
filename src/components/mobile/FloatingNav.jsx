@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 const HIDDEN_PREFIXES = [
-  '/feltoltes', '/pro/',
+  '/pro/',
   '/invitations/', '/impressum', '/adatkezeles', '/aszf', '/about',
   '/naplo/', '/portal',
 ];

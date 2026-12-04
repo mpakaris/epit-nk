@@ -303,6 +303,14 @@ function ProjectDetailMobileInner({ projectId }) {
   const [labourSearch, setLabourSearch] = useState('');
   const [diarySearch, setDiarySearch] = useState('');
   const [diarySheet, setDiarySheet] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('sheet') === 'diary') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDiarySheet(true);
+      router.replace(`/projektek/${projectId}`, { scroll: false });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [paymentSheet, setPaymentSheet] = useState(false);
   const [paymentForm, setPaymentForm] = useState({ label: '', amount: '', due_date: '', note: '' });
   const [paymentFile, setPaymentFile] = useState(null);
@@ -359,6 +367,14 @@ function ProjectDetailMobileInner({ projectId }) {
   const [roomModalOpen, setRoomModalOpen] = useState(false);
   const [editingRoom, setEditingRoom] = useState(null);
   const [invoiceSheet, setInvoiceSheet] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('sheet') === 'invoice') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setInvoiceSheet(true);
+      router.replace(`/projektek/${projectId}`, { scroll: false });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [invoiceItems, setInvoiceItems] = useState([]);
   const [savingInvoices, setSavingInvoices] = useState(false);
 
