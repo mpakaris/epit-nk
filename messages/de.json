@@ -3318,6 +3318,8 @@
     "itemsDictateBtn": "Diktieren",
     "comingSoonTitle": "Demnächst",
     "comingSoonDictate": "Die Diktierfunktion befindet sich in der Entwicklung.",
+    "surveyDictateInstructions": "Nenn die Maße (Breite, Länge, Raumhöhe), Fenster- und Türanzahl sowie die erforderlichen Arbeiten nach Typ.",
+    "surveyDictateExample": "Z.B.: „Die Küche ist 3,5 × 4 Meter, 2,6 m Raumhöhe, 2 Fenster. Fliesen und Streichen nötig, auch der Hahn muss ausgetauscht werden.",
     "itemsAiBtn": "KI-Vorschlag",
     "itemsSuggestionBadge": "KI-Vorschlag",
     "itemsEditSheetTitle": "Position bearbeiten",

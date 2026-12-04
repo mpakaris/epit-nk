@@ -3318,6 +3318,8 @@
     "itemsDictateBtn": "Dictate",
     "comingSoonTitle": "Coming soon",
     "comingSoonDictate": "The dictation feature is under development.",
+    "surveyDictateInstructions": "Describe the dimensions (width, length, ceiling height), number of windows and doors, and the work needed by type.",
+    "surveyDictateExample": "E.g.: \"The kitchen is 3.5 × 4 metres, 2.6 m ceiling, 2 windows. Tiling and painting needed, also the tap needs replacing.\"",
     "itemsAiBtn": "AI suggest",
     "itemsSuggestionBadge": "AI suggestion",
     "itemsEditSheetTitle": "Edit item",
