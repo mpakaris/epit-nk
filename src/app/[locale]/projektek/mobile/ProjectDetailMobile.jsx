@@ -1069,7 +1069,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
   if (!project) {
     return (
-      <div style={{ minHeight: '100dvh', background: PROJ_DEEP, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, padding: 24 }}>
+      <div style={{ minHeight: 'var(--100vh, 100dvh)', background: PROJ_DEEP, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, padding: 24 }}>
         <span style={{ fontSize: 17, fontWeight: 700 }}>{tProj('notFound')}</span>
         <button onClick={() => router.push(p('/projektek'))} style={{ height: 52, padding: '0 20px', border: 0, borderRadius: 26, background: '#fff', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{tProj('back')}</button>
       </div>
@@ -1080,7 +1080,7 @@ function ProjectDetailMobileInner({ projectId }) {
   const inputStyle = { width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05)', outline: 0 };
 
   return (
-    <div className="pod-screen-dark m-root" style={{ minHeight: '100dvh', background: PROJ_DEEP, color: '#fff', fontFamily: 'var(--font-main, "Plus Jakarta Sans", system-ui, sans-serif)' }}>
+    <div className="pod-screen-dark m-root" style={{ minHeight: 'var(--100vh, 100dvh)', background: PROJ_DEEP, color: '#fff', fontFamily: 'var(--font-main, "Plus Jakarta Sans", system-ui, sans-serif)' }}>
       {!isOnline && (
         <div style={{ position: 'sticky', top: 0, zIndex: 30, background: '#B71C1C', color: '#fff', padding: '10px 16px', fontSize: 14, fontWeight: 700, textAlign: 'center' }}>
           {tProj('offlineBanner')}
@@ -1098,7 +1098,7 @@ function ProjectDetailMobileInner({ projectId }) {
         </button>
       </div>
 
-      <div ref={scrollRef} style={{ overflowY: 'auto', minHeight: '100dvh', maxHeight: '100dvh', paddingBottom: !isClosed ? 'calc(env(safe-area-inset-bottom) + 140px)' : 'calc(env(safe-area-inset-bottom) + 100px)', background: 'var(--m-canvas)' }}>
+      <div ref={scrollRef} style={{ overflowY: 'auto', minHeight: 'var(--100vh, 100dvh)', maxHeight: 'var(--100vh, 100dvh)', paddingBottom: !isClosed ? 'calc(env(safe-area-inset-bottom) + 140px)' : 'calc(env(safe-area-inset-bottom) + 100px)', background: 'var(--m-canvas)' }}>
 
         {/* Header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: PROJ_BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>

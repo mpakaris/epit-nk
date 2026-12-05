@@ -1800,7 +1800,7 @@ export default function SablonokMobile() {
   const BTN = { width: 48, height: 48, border: 0, borderRadius: 24, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 };
 
   return (
-    <div style={{ maxHeight: '100dvh', overflow: 'hidden' }}>
+    <div style={{ maxHeight: 'var(--100vh, 100dvh)', overflow: 'hidden' }}>
 
       {/* Compact sticky bar */}
       <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 28, background: HEADER_BG, padding: '10px 16px', paddingTop: 'max(10px, env(safe-area-inset-top))', display: 'flex', alignItems: 'center', gap: 10, borderRadius: '0 0 22px 22px', boxShadow: '0 4px 20px rgba(0,0,0,0.3)', transform: compactBar ? 'translateY(0)' : 'translateY(-110%)', transition: 'transform 0.22s cubic-bezier(0.4,0,0.2,1)', pointerEvents: compactBar ? 'auto' : 'none' }}>
@@ -1825,7 +1825,7 @@ export default function SablonokMobile() {
       </div>
 
       {/* Scroll container */}
-      <div ref={scrollRef} style={{ overflowY: 'auto', maxHeight: '100dvh', background: 'var(--m-canvas)',
+      <div ref={scrollRef} style={{ overflowY: 'auto', maxHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)',
         paddingBottom: 'calc(env(safe-area-inset-bottom) + 32px)' }}>
 
         {/* Full header */}

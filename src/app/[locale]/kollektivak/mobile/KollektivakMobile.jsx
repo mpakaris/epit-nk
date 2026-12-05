@@ -489,7 +489,7 @@ export default function KollektivakMobile() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
-    <div className="pod-screen" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas)' }}>
+    <div className="pod-screen" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)' }}>
       <PageHeader
         onNotifications={() => {}}
         onMenu={() => {}}

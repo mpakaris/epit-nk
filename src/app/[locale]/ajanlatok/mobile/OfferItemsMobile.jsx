@@ -572,7 +572,7 @@ function OfferItemsMobileInner() {
   };
 
   return (
-    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: '100dvh', background: OFFER_DEEP, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
+    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: OFFER_DEEP, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
 
       {/* Hidden AudioRecorder — triggered by the mic button */}
       <div style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden', pointerEvents: 'none' }} aria-hidden="true">
@@ -586,7 +586,7 @@ function OfferItemsMobileInner() {
         />
       </div>
 
-      <div style={{ overflowY: 'auto', maxHeight: '100dvh', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
+      <div style={{ overflowY: 'auto', maxHeight: 'var(--100vh, 100dvh)', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
 
         {alertMsg && (
           <div style={{ position: 'sticky', top: 0, zIndex: 15, padding: '10px 16px', background: '#FDECEC', display: 'flex', alignItems: 'center', gap: 10 }}>

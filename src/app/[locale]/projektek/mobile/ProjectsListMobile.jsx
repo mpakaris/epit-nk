@@ -321,7 +321,7 @@ function ProjectsListMobileInner() {
   const isLoading = loading || !dataReady;
 
   return (
-    <div className="pod-screen m-root" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas, #EDEBE5)', color: 'var(--m-ink, #0E1116)', fontFamily: 'var(--font-main, "Plus Jakarta Sans", system-ui, sans-serif)', overflowX: 'hidden' }}>
+    <div className="pod-screen m-root" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas, #EDEBE5)', color: 'var(--m-ink, #0E1116)', fontFamily: 'var(--font-main, "Plus Jakarta Sans", system-ui, sans-serif)', overflowX: 'hidden' }}>
       <PageHeader
         onMenu={() => setActiveSheet('menu')}
         onMessages={() => setActiveSheet('messages')}

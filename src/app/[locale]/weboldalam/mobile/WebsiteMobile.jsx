@@ -353,7 +353,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   const publishSub = isPublished ? t('statusLive') : website.slug ? `okosszaki.hu/pro/${website.slug}` : t('statusNotPublished');
 
   return (
-    <div style={{ minHeight: '100dvh', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       <style>{`
         @keyframes wbspin{to{transform:rotate(360deg)}}
         .m-editor .form-label {

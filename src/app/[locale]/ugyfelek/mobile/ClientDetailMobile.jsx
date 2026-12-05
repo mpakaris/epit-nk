@@ -315,7 +315,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
 
   if (!client) {
     return (
-      <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
+      <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
         <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 16, fontWeight: 600, textAlign: 'center' }}>{t('clientNotFound')}</p>
         <button onClick={() => onClose ? onClose() : router.push(p('/ugyfelek'))} style={{ height: 52, padding: '0 24px', border: 0, borderRadius: 26, background: CLIENTS_BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
           {t('backToClients')}
@@ -365,7 +365,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
   const shareCount = client.client_collective_shares?.length || 0;
 
   return (
-    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: '100dvh', position: 'relative' }}>
+    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)', position: 'relative' }}>
 
       {!isOnline && (
         <div role="alert" style={{ position: 'fixed', top: 56, left: 0, right: 0, zIndex: 50, background: '#B71C1C', color: '#fff', padding: '10px 16px', fontSize: 13, fontWeight: 700, textAlign: 'center' }}>

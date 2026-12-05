@@ -97,3 +97,35 @@ export async function clearDowngradeLock(userId, admin) {
 
   logAudit({ userId, action: 'Downgrade lock cleared', targetType: 'user', targetId: userId, details: { reason: 'premium_granted' } });
 }
+
+/**
+ * Unfreezes the user's inclusive collective when Premium/Trial is re-granted
+ * via a direct admin action (not via Creem webhook — that path uses grantPremium()).
+ * Paid collectives stay frozen; owner must reactivate those via Creem.
+ * Safe to call when no inclusive collective exists (no-op).
+ */
+export async function unfreezeInclusiveCollective(userId, admin) {
+  const { data: memberships } = await admin.from('collective_members')
+    .select('collective_id')
+    .eq('user_id', userId)
+    .eq('role', 'owner')
+    .eq('status', 'active');
+
+  const ownedIds = (memberships || []).map(m => m.collective_id);
+  if (!ownedIds.length) return;
+
+  const { data: collectives } = await admin.from('collectives')
+    .select('id, is_inclusive, status')
+    .in('id', ownedIds)
+    .is('deleted_at', null);
+
+  const inclusive = (collectives || []).find(c => c.is_inclusive);
+  if (!inclusive) return;
+
+  if (inclusive.status !== 'active') {
+    await admin.from('collectives')
+      .update({ status: 'active', subscription_status: 'active' })
+      .eq('id', inclusive.id);
+    logAudit({ userId, action: 'Inclusive collective unfrozen (admin tier upgrade)', targetType: 'collective', targetId: inclusive.id, details: { reason: 'admin_tier_upgrade' } });
+  }
+}

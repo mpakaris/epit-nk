@@ -341,7 +341,7 @@ function SurveyListMobileInner() {
   const anySheet = sheet || actionSurvey;
 
   if (!dataReady) return (
-    <div className="pod-screen" style={{ minHeight: '100dvh', background: 'var(--m-canvas)', padding: 'calc(env(safe-area-inset-top) + 66px) 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="pod-screen" style={{ minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)', padding: 'calc(env(safe-area-inset-top) + 66px) 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
       {[1, 0.75].map((_, i) => (
         <div key={i} style={{ borderRadius: 28, overflow: 'hidden' }}>
           <div style={{ height: 64, background: 'rgba(14,17,22,0.1)', animation: 'pulse 1.5s ease-in-out infinite' }} />
@@ -359,7 +359,7 @@ function SurveyListMobileInner() {
   );
 
   return (
-    <div className="pod-screen" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas)' }}>
+    <div className="pod-screen" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)' }}>
       {/* Top bar */}
       <PageHeader
         onMessages={() => setSheet('messages')}

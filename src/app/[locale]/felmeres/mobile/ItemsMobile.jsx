@@ -778,7 +778,7 @@ function ItemsMobileInner() {
   });
 
   if (loading || !dataReady || detailLoading) return (
-    <div className="pod-screen-dark" style={{ minHeight: '100dvh', background: SURVEY_DEEP }}>
+    <div className="pod-screen-dark" style={{ minHeight: 'var(--100vh, 100dvh)', background: SURVEY_DEEP }}>
       <div style={{ height: 140, background: SURVEY_BG, borderRadius: '0 0 32px 32px', opacity: 0.7, animation: 'pulse 1.5s ease-in-out infinite' }} />
       <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {[56, 56, 76, 76, 76].map((h, i) => (
@@ -799,7 +799,7 @@ function ItemsMobileInner() {
   const isBusy = aiStatus === 'filling' || aiStatus === 'generating';
 
   return (
-    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: '100dvh', background: SURVEY_DEEP, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
+    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: SURVEY_DEEP, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
 
       {/* AudioRecorder — hidden trigger only; opens its own Modal */}
       <div style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }} aria-hidden="true">
@@ -816,7 +816,7 @@ function ItemsMobileInner() {
       </div>
 
       {/* Scroll container */}
-      <div style={{ overflowY: 'auto', maxHeight: '100dvh', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
+      <div style={{ overflowY: 'auto', maxHeight: 'var(--100vh, 100dvh)', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
 
         {/* ── Header ── */}
         <header style={{ position: 'relative', overflow: 'hidden', background: SURVEY_BG, borderRadius: '0 0 32px 32px', padding: '18px 16px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
