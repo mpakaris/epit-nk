@@ -794,7 +794,7 @@ function SurveyDetailMobileInner() {
   const { handleError: handleReadOnly, handleResponse, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
 
   if (loading || !dataReady || directFetching) return (
-    <div className="pod-screen-dark" style={{ minHeight: '100dvh', background: SURVEY_DEEP }}>
+    <div className="pod-screen-dark" style={{ minHeight: 'var(--100vh, 100dvh)', background: SURVEY_DEEP }}>
       <div style={{ height: 200, background: SURVEY_BG, borderRadius: '0 0 32px 32px', opacity: 0.7, animation: 'pulse 1.5s ease-in-out infinite' }} />
       <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {[120, 80, 180, 80].map((h, i) => (
@@ -807,7 +807,7 @@ function SurveyDetailMobileInner() {
   const survey = surveys.find(s => s.id === id) || directSurvey;
   if (!survey) {
     return (
-      <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#fff', background: SURVEY_DEEP, minHeight: '100dvh' }}>
+      <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#fff', background: SURVEY_DEEP, minHeight: 'var(--100vh, 100dvh)' }}>
         <p style={{ marginBottom: '1rem' }}>{t('loading')}</p>
         <button type="button" onClick={() => router.push(p('/felmeres'))} style={{ border: 0, borderRadius: 24, background: '#fff', color: '#0E1116', padding: '12px 24px', fontWeight: 700, cursor: 'pointer' }}>
           {tc('back')}
@@ -1024,7 +1024,7 @@ function SurveyDetailMobileInner() {
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
-    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: '100dvh', background: SURVEY_DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
+    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: SURVEY_DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
 
       {/* Compact sticky header — slides in after scrolling past the full header */}
       <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 28, background: SURVEY_BG, padding: '10px 16px', paddingTop: 'max(10px, env(safe-area-inset-top))', display: 'flex', alignItems: 'center', gap: 10, borderRadius: '0 0 22px 22px', boxShadow: '0 4px 20px rgba(0,0,0,0.3)', transform: compactBar && !sheet ? 'translateY(0)' : 'translateY(-110%)', transition: 'transform 0.22s cubic-bezier(0.4,0,0.2,1)', pointerEvents: compactBar && !sheet ? 'auto' : 'none' }}>
@@ -1038,7 +1038,7 @@ function SurveyDetailMobileInner() {
       </div>
 
       {/* Scroll container */}
-      <div ref={scrollRef} style={{ position: 'relative', overflowY: 'auto', minHeight: '100dvh', maxHeight: '100dvh', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 190px)', background: SURVEY_DEEP }}>
+      <div ref={scrollRef} style={{ position: 'relative', overflowY: 'auto', minHeight: 'var(--100vh, 100dvh)', maxHeight: 'var(--100vh, 100dvh)', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 190px)', background: SURVEY_DEEP }}>
 
         {/* Offline banner */}
         {!online && (

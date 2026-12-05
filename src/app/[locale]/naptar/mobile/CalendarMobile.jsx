@@ -19,7 +19,7 @@ import PageHeader from '@/components/mobile/pods/PageHeader';
 import Dock from '@/components/mobile/pods/Dock';
 import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import NewAppointmentModal from '@/components/NewAppointmentModal';
-import { MobileWorkspaceNotActivatedBanner } from '@/components/mobile/WorkspaceStatusBanners';
+import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import AppointmentDetailModal from '@/components/AppointmentDetailModal';
 
 // ─── Per-month color palette (12 entries, one per calendar month) ────────────
@@ -413,7 +413,7 @@ export default function CalendarMobile() {
   if (loading) return null;
 
   return (
-    <div className="pod-screen m-root" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas, #EDEBE5)', color: 'var(--m-ink, #0E1116)', fontFamily: 'var(--font-main, "Plus Jakarta Sans", system-ui, sans-serif)', overflowX: 'hidden' }}>
+    <div className="pod-screen m-root" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas, #EDEBE5)', color: 'var(--m-ink, #0E1116)', fontFamily: 'var(--font-main, "Plus Jakarta Sans", system-ui, sans-serif)', overflowX: 'hidden' }}>
       <PageHeader
         onMenu={() => setActiveSheet('menu')}
         onMessages={() => setActiveSheet('messages')}
@@ -423,6 +423,7 @@ export default function CalendarMobile() {
       <div style={{ padding: '108px 16px 190px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
         {activeColl?.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
+        {activeColl?.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={activeColl?.role === 'owner'} />}
 
         {/* Page heading */}
         <button

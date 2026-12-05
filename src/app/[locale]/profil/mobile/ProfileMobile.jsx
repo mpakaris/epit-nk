@@ -475,7 +475,7 @@ export default function ProfileMobile() {
     : (premiumRenewalAt ? t('subNextRenewal', { date: formatDate(premiumRenewalAt) }) : t('subRenewsMonthly'));
 
   if (loadingProfile) return (
-    <div style={{ minHeight: '100vh', background: DEEP, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <style>{`@keyframes mpspin{to{transform:rotate(360deg)}}`}</style>
       <SpinSvg />
     </div>
@@ -483,7 +483,7 @@ export default function ProfileMobile() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: '100vh', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       <style>{`@keyframes mpspin{to{transform:rotate(360deg)}}`}</style>
       <Toast msg={toast} />
 

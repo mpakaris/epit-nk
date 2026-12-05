@@ -133,7 +133,7 @@ export default function SlugSetupMobile({ displayName, onCreated }) {
   };
 
   return (
-    <div style={{ minHeight: '100dvh', background: DEEP, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       <style>{`@keyframes wbspin{to{transform:rotate(360deg)}}`}</style>
 
       {/* ── Header ──────────────────────────────────────────────────────── */}

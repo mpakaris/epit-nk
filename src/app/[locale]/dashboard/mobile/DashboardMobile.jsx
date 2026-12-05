@@ -15,7 +15,7 @@ import WeekCalendar from '@/components/mobile/pods/WeekCalendar';
 import PodStack from '@/components/mobile/pods/PodStack';
 import { CreateSheet, NotifSheet, /* MessagesSheet, */ MenuSheet, DaySheet, ProjectPickerSheet } from '@/components/mobile/pods/Sheets';
 import { AlertModal } from '@/components/Modal';
-import { MobileWorkspaceNotActivatedBanner } from '@/components/mobile/WorkspaceStatusBanners';
+import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
@@ -553,7 +553,7 @@ function DashboardMobileInner({ currentUser }) {
   // ── Loading skeleton ────────────────────────────────────────────────────────
   if (loading || !dataReady) {
     return (
-      <div className="pod-screen" style={{ padding: '108px 16px 0', minHeight: '100dvh', background: 'var(--m-canvas)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="pod-screen" style={{ padding: '108px 16px 0', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {[1, 0].map((_, i) => (
           <div key={i} style={{ borderRadius: 28, overflow: 'hidden' }}>
             <div style={{ height: 72, background: 'rgba(14,17,22,0.1)', animation: 'pulse 1.5s ease-in-out infinite' }} />
@@ -572,7 +572,7 @@ function DashboardMobileInner({ currentUser }) {
 
   // ── Main render ─────────────────────────────────────────────────────────────
   return (
-    <div className="pod-screen" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas)', overflowX: 'hidden' }}>
+    <div className="pod-screen" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)', overflowX: 'hidden' }}>
       {/* Top header */}
       <PageHeader
         onMessages={() => setSheet('messages')}
@@ -587,6 +587,7 @@ function DashboardMobileInner({ currentUser }) {
       <div style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 190px', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
         {activeColl?.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
+        {activeColl?.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={activeColl?.role === 'owner'} />}
 
         {/* Offline banner */}
         {!online && (

@@ -109,7 +109,7 @@ export default function ClientFormMobile() {
   };
 
   return (
-    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: '100dvh', position: 'relative' }}>
+    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)', position: 'relative' }}>
 
       {/* ── Offline banner ── */}
       {!isOnline && (
