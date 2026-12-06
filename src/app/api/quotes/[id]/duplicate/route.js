@@ -110,39 +110,57 @@ export async function POST(request, { params }) {
 
   // Copy sections + entries
   if (copySections) {
-    const { data: sourceSections } = await admin
-      .from('quote_sections')
-      .select('*')
-      .eq('quote_id', sourceId)
-      .order('created_at');
+    const [{ data: sourceSections }, { data: allSourceEntries }] = await Promise.all([
+      admin.from('quote_sections').select('*').eq('quote_id', sourceId).order('created_at'),
+      admin.from('quote_entries').select('*').eq('quote_id', sourceId).order('created_at'),
+    ]);
+
+    const mapEntry = (e, newQuoteId, newSectionId) => ({
+      quote_id:                   newQuoteId,
+      user_id:                    user.id,
+      section_id:                 newSectionId,
+      entry_type:                 e.entry_type       || 'other',
+      work_description:           e.work_description,
+      quantity:                   e.quantity         != null ? Number(e.quantity)   : null,
+      unit:                       e.unit             || null,
+      unit_price:                 e.unit_price       != null ? Number(e.unit_price) : null,
+      amount_huf:                 Number(e.amount_huf || 0),
+      notes:                      e.notes            || '',
+      created_by_name:            e.created_by_name  || null,
+      pricing_product_id:         e.pricing_product_id         || null,
+      pricing_product_name:       e.pricing_product_name       || null,
+      pricing_product_image_url:  e.pricing_product_image_url  || null,
+      pricing_product_url:        e.pricing_product_url        || null,
+    });
 
     for (const sec of (sourceSections || [])) {
-      const { id: oldSecId, quote_id, created_at, updated_at, ...secFields } = sec;
       const { data: newSec } = await admin
         .from('quote_sections')
-        .insert([{ ...secFields, quote_id: newQuote.id }])
+        .insert([{
+          quote_id:     newQuote.id,
+          name:         sec.name,
+          description:  sec.description  || null,
+          width_m:      sec.width_m      ?? null,
+          length_m:     sec.length_m     ?? null,
+          height_m:     sec.height_m     ?? null,
+          window_count: sec.window_count || 0,
+          door_count:   sec.door_count   || 0,
+          sort_order:   sec.sort_order   ?? 0,
+        }])
         .select('id')
         .single();
 
       if (!newSec) continue;
 
-      const { data: sourceEntries } = await admin
-        .from('quote_entries')
-        .select('*')
-        .eq('quote_id', sourceId)
-        .eq('section_id', oldSecId)
-        .order('created_at');
-
-      if (sourceEntries?.length) {
-        const entriesToInsert = sourceEntries.map(({ id, quote_id: _qid, section_id, created_at: _ca, updated_at: _ua, ...ef }) => ({
-          ...ef,
-          quote_id:   newQuote.id,
-          section_id: newSec.id,
-          created_by: user.id,
-        }));
-        await admin.from('quote_entries').insert(entriesToInsert);
-      }
+      const sectionEntries = (allSourceEntries || []).filter(e => e.section_id === sec.id);
+      if (sectionEntries.length)
+        await admin.from('quote_entries').insert(sectionEntries.map(e => mapEntry(e, newQuote.id, newSec.id)));
     }
+
+    // Entries with no section
+    const unsectionedEntries = (allSourceEntries || []).filter(e => !e.section_id);
+    if (unsectionedEntries.length)
+      await admin.from('quote_entries').insert(unsectionedEntries.map(e => mapEntry(e, newQuote.id, null)));
   }
 
   logAudit({
