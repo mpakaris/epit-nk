@@ -527,25 +527,25 @@ export default function ProfileMobile() {
           <SecLabel>{t('myDataSection')}</SecLabel>
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>}
-            ariaLabel={t('personalDataTitle')}
-            subariaLabel={t('personalDataSubtitle')}
+            title={t('personalDataTitle')}
+            subtitle={t('personalDataSubtitle')}
             onClick={() => setOpenSheet('personal')}
           />
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg>}
-            ariaLabel={t('invoiceHeader')}
-            subariaLabel={t('invoiceHeaderShortSubtitle')}
+            title={t('invoiceHeader')}
+            subtitle={t('invoiceHeaderShortSubtitle')}
             onClick={() => setOpenSheet('invoice')}
           />
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 13h5M10 17h5"/></svg>}
-            ariaLabel={t('offerDefaultsTitle')}
-            subariaLabel={t('offerDefaultsSubtitle')}
+            title={t('offerDefaultsTitle')}
+            subtitle={t('offerDefaultsSubtitle')}
             onClick={() => setOpenSheet('defaults')}
           />
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M9 15h6M9 11h3"/></svg>}
-            ariaLabel={t('termsTitle').replace(' (ÁSZF)', '')}
+            title={t('termsTitle').replace(' (ÁSZF)', '')}
             subtitle={termsPdfName ? `${termsPdfName} · feltöltve` : t('uploadPdf')}
             onClick={() => setOpenSheet('terms')}
           />
@@ -553,19 +553,19 @@ export default function ProfileMobile() {
           <SecLabel>{t('accountSection')}</SecLabel>
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg>}
-            ariaLabel={t('subscription')}
+            title={t('subscription')}
             subtitle={subRowSub}
             onClick={() => setOpenSheet('subscription')}
           />
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 8a3 3 0 106 0 3 3 0 10-6 0M3 20c0-3 2.7-5 6-5M21 20c0-3-2.7-5-6-5M7 20c0-2.2 2.2-4 5-4s5 1.8 5 4"/></svg>}
-            ariaLabel={t('collectiveWorkspacesTitle')}
+            title={t('collectiveWorkspacesTitle')}
             subtitle={collectives?.length ? `${collectives.length} kollektíva` : undefined}
             onClick={() => router.push('/kollektivak')}
           />
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h8M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-8 9M13 20l4-9 4 9M14.5 17h5"/></svg>}
-            ariaLabel={t('preferencesTitle')}
+            title={t('preferencesTitle')}
             subtitle={`${localeLabel} · ${userCurrency}`}
             onClick={() => setOpenSheet('language')}
           />
@@ -573,18 +573,18 @@ export default function ProfileMobile() {
           <SecLabel>{t('security')}</SecLabel>
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 10a4 4 0 11-3 3.8L4 21v-3l2-2v-2h2l3.5-3.5"/></svg>}
-            ariaLabel={t('passwordChange')}
+            title={t('passwordChange')}
             onClick={() => { setPwErr(''); setOpenSheet('security'); }}
           />
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l5 4-5 4M20 12H9"/></svg>}
-            ariaLabel={t('logout')}
+            title={t('logout')}
             onClick={() => { if (!isDemoMode) logout(); }}
           />
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>}
-            ariaLabel={t('deleteAccount')}
-            subariaLabel={t('deleteAccountSubtitle')}
+            title={t('deleteAccount')}
+            subtitle={t('deleteAccountSubtitle')}
             onClick={() => { setDeleteWord(''); setDeleteSheet(true); }}
             danger
           />
