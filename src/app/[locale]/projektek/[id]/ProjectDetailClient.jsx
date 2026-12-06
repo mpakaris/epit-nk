@@ -472,6 +472,8 @@ function ProjectDetailClientInner({
     syncRoomsFromQuote(project.id).catch(() => {});
   }, [project.id, projectRooms.length, quotes]);
 
+  const [openSections, setOpenSections] = useState({ expenses: true, diary: false, payment: false });
+
   // Mobile pods early return — all hooks above
   if (isMobile) return <ProjectDetailMobile projectId={project.id} />;
 
@@ -527,7 +529,6 @@ function ProjectDetailClientInner({
 
   const fmt = (d) => d ? new Date(d).toLocaleDateString('hu-HU', { year: 'numeric', month: 'short', day: 'numeric' }) : null;
 
-  const [openSections, setOpenSections] = useState({ expenses: true, diary: false, payment: false });
   const toggleSection = (key) => setOpenSections(prev => {
     const isOpen = prev[key];
     return { expenses: false, diary: false, payment: false, [key]: !isOpen };
