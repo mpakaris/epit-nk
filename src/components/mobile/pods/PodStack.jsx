@@ -359,7 +359,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
               {showAll && cat && (
                 <button
                   onClick={() => router.push(p(`/${CAT_META[cat].route}`))}
-                  style={{ width: '100%', minHeight: 52, border: 0, borderRadius: 26, background: colors.bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
+                  style={{ width: '100%', minHeight: 52, flexShrink: 0, border: 0, borderRadius: 26, background: colors.bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
                 >
                   {t('showAll', { count: showAllCount })}
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
@@ -370,7 +370,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
               {view === 'home' && (
                 <button
                   onClick={() => router.push(p('/weboldalam'))}
-                  style={{ width: '100%', height: 50, border: 0, borderRadius: 25,
+                  style={{ width: '100%', height: 50, flexShrink: 0, border: 0, borderRadius: 25,
                     background: 'rgba(255,255,255,0.14)', color: '#fff',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     gap: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
