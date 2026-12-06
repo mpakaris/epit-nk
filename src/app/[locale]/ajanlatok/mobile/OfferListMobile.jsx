@@ -224,6 +224,10 @@ function OfferListMobileInner() {
   const [transferModal, setTransferModal] = useState(null);
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('newest');
+  const [visibleCount, setVisibleCount] = useState(5);
+
+  useEffect(() => { setVisibleCount(5); }, [search, statusFilter, sort, activePodId]);
 
   const { outgoingTransfers, retractTransfer } = useTransferRequests({ dataReady, isDemoMode });
 
@@ -319,11 +323,29 @@ function OfferListMobileInner() {
           onBack={() => router.push(p('/dashboard'))}
           renderBody={(ws) => {
             const q = normalizeHU(search);
-            const wsFiltered = (ws.quotes || []).filter(quote => {
-              const client = clients.find(c => c.id === quote.client_id);
-              return (statusFilter === 'all' || quote.status === statusFilter)
-                && (!q || normalizeHU(quote.title).includes(q) || normalizeHU(client?.name || '').includes(q));
-            });
+            const wsFiltered = (ws.quotes || [])
+              .filter(quote => {
+                const client = clients.find(c => c.id === quote.client_id);
+                return (statusFilter === 'all' || quote.status === statusFilter)
+                  && (!q || normalizeHU(quote.title).includes(q) || normalizeHU(client?.name || '').includes(q));
+              })
+              .sort((a, b) => {
+                if (sort === 'az')      return (a.title || '').localeCompare(b.title || '');
+                if (sort === 'za')      return (b.title || '').localeCompare(a.title || '');
+                if (sort === 'highest') return (quoteTotals[b.id] || 0) - (quoteTotals[a.id] || 0);
+                if (sort === 'lowest')  return (quoteTotals[a.id] || 0) - (quoteTotals[b.id] || 0);
+                if (sort === 'oldest')  return new Date(a.created_at) - new Date(b.created_at);
+                return new Date(b.created_at) - new Date(a.created_at);
+              });
+            const wsVisible = wsFiltered.slice(0, visibleCount);
+            const SORT_OPTIONS = [
+              { key: 'newest',  label: tPods('sortNewest') },
+              { key: 'oldest',  label: tPods('sortOldest') },
+              { key: 'az',      label: tPods('sortAZ') },
+              { key: 'za',      label: tPods('sortZA') },
+              { key: 'highest', label: tPods('sortHighest') },
+              { key: 'lowest',  label: tPods('sortLowest') },
+            ];
             return (
               <>
                 {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
@@ -351,6 +373,19 @@ function OfferListMobileInner() {
                   })}
                 </div>
 
+                {/* Sort chips */}
+                <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
+                  {SORT_OPTIONS.map(s => {
+                    const on = sort === s.key;
+                    return (
+                      <button key={s.key} onClick={() => setSort(s.key)} aria-pressed={on}
+                        style={{ height: 36, padding: '0 12px', border: 0, borderRadius: 18, fontSize: 13, fontWeight: 700, background: on ? '#fff' : 'rgba(255,255,255,0.10)', color: on ? 'var(--m-ink)' : 'rgba(255,255,255,0.75)', flexShrink: 0, cursor: 'pointer' }}>
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {/* Body */}
                 {isLoading ? <OfferSkeleton /> : wsFiltered.length === 0 ? (
                   <div style={{ borderRadius: 26, background: 'rgba(255,255,255,0.08)', padding: 22, textAlign: 'center' }}>
@@ -358,13 +393,21 @@ function OfferListMobileInner() {
                     <div style={{ marginTop: 4, fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.65)' }}>{statusFilter !== 'all' || search ? t('emptyTextSearch') : t('emptyText')}</div>
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {wsFiltered.map(quote => {
-                      const client  = clients.find(c => c.id === quote.client_id);
-                      const pending = outgoingTransfers.find(r => r.document_id === quote.id);
-                      return <OfferCard key={quote.id} quote={{ ...quote, _pendingTransfer: !!pending }} totalNet={quoteTotals[quote.id] || 0} client={client} t={t} userCurrency={userCurrency} onOpen={() => router.push(p(`/ajanlatok/${quote.id}`))} onMore={() => openMore({ ...quote, _pendingTransfer: !!pending, _pendingReq: pending })} wsFrozen={ws.status === 'frozen'} />;
-                    })}
-                  </div>
+                  <>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {wsVisible.map(quote => {
+                        const client  = clients.find(c => c.id === quote.client_id);
+                        const pending = outgoingTransfers.find(r => r.document_id === quote.id);
+                        return <OfferCard key={quote.id} quote={{ ...quote, _pendingTransfer: !!pending }} totalNet={quoteTotals[quote.id] || 0} client={client} t={t} userCurrency={userCurrency} onOpen={() => router.push(p(`/ajanlatok/${quote.id}`))} onMore={() => openMore({ ...quote, _pendingTransfer: !!pending, _pendingReq: pending })} wsFrozen={ws.status === 'frozen'} />;
+                      })}
+                    </div>
+                    {wsFiltered.length > visibleCount && (
+                      <button onClick={() => setVisibleCount(n => n + 5)}
+                        style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                        {tPods('showMoreItems', { count: Math.min(5, wsFiltered.length - visibleCount) })}
+                      </button>
+                    )}
+                  </>
                 )}
 
                 {/* Collective nudge for personal pod */}
