@@ -82,23 +82,21 @@ function ProjectCard({ project, client, spent, quoteTotal, hasPending, pendingTo
         </button>
       </div>
 
-      {/* Row 2: Spent amount + status chip */}
-      <button
+      {/* Row 2: Spent amount + status chip — div intentional: duplicate click target, must not receive focus */}
+      <div
         onClick={onOpen}
-        tabIndex={-1}
         aria-hidden="true"
-        style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', padding: '2px 16px 0', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+        style={{ width: '100%', boxSizing: 'border-box', padding: '2px 16px 0', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
       >
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(spent, userCurrency)}</span>
         <span style={{ flexShrink: 0, height: 26, padding: '0 10px', borderRadius: 13, background: st.bg, color: st.fg, display: 'inline-flex', alignItems: 'center', fontSize: 12, fontWeight: 700 }}>{st.label}</span>
-      </button>
+      </div>
 
-      {/* Row 3: Client · location meta + progress bar */}
-      <button
+      {/* Row 3: Client · location meta + progress bar — div intentional: duplicate click target */}
+      <div
         onClick={onOpen}
-        tabIndex={-1}
         aria-hidden="true"
-        style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', padding: `2px 16px ${hasNotice ? 4 : 9}px`, cursor: 'pointer', textAlign: 'left' }}
+        style={{ width: '100%', boxSizing: 'border-box', padding: `2px 16px ${hasNotice ? 4 : 9}px`, cursor: 'pointer', textAlign: 'left' }}
       >
         {metaLine && (
           <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
@@ -110,7 +108,7 @@ function ProjectCard({ project, client, spent, quoteTotal, hasPending, pendingTo
             <div style={{ height: '100%', width: `${(progress * 100).toFixed(1)}%`, background: progress >= 1 ? '#D64545' : st.bar, borderRadius: 2 }} />
           </div>
         )}
-      </button>
+      </div>
 
       {/* Notices */}
       {hasNotice && (
