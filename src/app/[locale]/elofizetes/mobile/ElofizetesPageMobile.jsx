@@ -36,8 +36,7 @@ function PlanCard({ plan, isCurrent, isOpen, onToggle, isLoading, onAction, lock
   const resolvedColor = plan.color.startsWith('var(') ? '#2563eb' : plan.color;
 
   return (
-    <div style={{ background: '#fff', borderRadius: 26, boxShadow: CARD_SH, overflow: 'hidden', border: `2px solid ${isCurrent ? resolvedColor : 'transparent'}`, transition: 'border-color 0.2s' }}>
-      <div style={{ height: 5, background: resolvedColor }} />
+    <div style={{ background: '#fff', borderRadius: 26, boxShadow: CARD_SH, overflow: 'hidden', border: `2px solid ${isOpen ? resolvedColor : 'transparent'}`, transition: 'border-color 0.2s' }}>
       <button type="button" onClick={onToggle} style={{ width: '100%', border: 0, background: 'transparent', cursor: 'pointer', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left' }}>
         <div style={{ width: 40, height: 40, borderRadius: 13, flexShrink: 0, background: colorAlpha, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={19} color={resolvedColor} />
@@ -538,8 +537,7 @@ export default function ElofizetesPageMobile() {
         <h2 style={{ margin: '8px 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}>{t('sectionActiveSubscriptions')}</h2>
 
         {/* ── Pod 0: My Subscription ─────────────────────────────────────── */}
-        <div style={{ background: '#fff', borderRadius: 26, boxShadow: CARD_SH, overflow: 'hidden', border: `2px solid ${isPremium ? HEADER : '#6B7280'}`, transition: 'border-color 0.2s' }}>
-          <div style={{ height: 5, background: isPremium ? HEADER : '#6B7280' }} />
+        <div style={{ background: '#fff', borderRadius: 26, boxShadow: CARD_SH, overflow: 'hidden', border: `2px solid ${openPlan === 'my_subscription' ? (isPremium ? HEADER : '#6B7280') : 'transparent'}`, transition: 'border-color 0.2s' }}>
           <button type="button" onClick={() => setOpenPlan(prev => prev === 'my_subscription' ? null : 'my_subscription')} style={{ width: '100%', border: 0, background: 'transparent', cursor: 'pointer', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left' }}>
             <div style={{ width: 40, height: 40, borderRadius: 13, flexShrink: 0, background: isPremium ? `${HEADER}22` : '#6B728022', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {isPremium ? <Star size={19} color={HEADER} /> : <Zap size={19} color="#6B7280" />}

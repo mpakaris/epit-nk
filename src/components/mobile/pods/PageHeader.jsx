@@ -5,9 +5,22 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 
+function formatTrialShort(dateStr, locale) {
+  if (!dateStr) return '';
+  return new Date(dateStr).toLocaleDateString(
+    locale === 'de' ? 'de-DE' : locale === 'en' ? 'en-GB' : 'hu-HU',
+    { month: 'short', day: 'numeric' },
+  );
+}
+
 export default function PageHeader({ onMessages, onNotifications, onMenu, msgCount = 0, notifCount = 0, compact: compactProp }) {
-  const t = useTranslations('mobilePods');
-  const { isDemoMode } = useApp();
+  const t  = useTranslations('mobilePods');
+  const tc = useTranslations('common');
+  const { isDemoMode, currentUser } = useApp();
+
+  const isTrial   = currentUser?.subscription_tier === 'trial';
+  const trialDate = formatTrialShort(currentUser?.trial_ends_at, currentUser?.locale);
+  const trialHref = `${isDemoMode ? '/demo' : ''}/elofizetes`;
 
   const [scrollCompact, setScrollCompact] = useState(false);
   useEffect(() => {
@@ -71,17 +84,33 @@ export default function PageHeader({ onMessages, onNotifications, onMenu, msgCou
         padding: 'calc(env(safe-area-inset-top) + 10px) 16px 0 20px',
         background: 'var(--m-canvas)',
         display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between',
-        // Hide when compact so it doesn't peek behind the sticky header
         opacity: compact ? 0 : 1,
         pointerEvents: compact ? 'none' : 'auto',
         transition: 'opacity 0.15s',
       }}>
-        <Link
-          href={isDemoMode ? '/demo/dashboard' : '/dashboard'}
-          style={{ paddingTop: 4, textDecoration: 'none', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--m-ink, #0E1116)' }}
-        >
-          okosszaki<span style={{ color: '#2F5BFF' }}>.</span>
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 4 }}>
+          <Link
+            href={isDemoMode ? '/demo/dashboard' : '/dashboard'}
+            style={{ textDecoration: 'none', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--m-ink, #0E1116)' }}
+          >
+            okosszaki<span style={{ color: '#2F5BFF' }}>.</span>
+          </Link>
+          {isTrial && trialDate && (
+            <Link
+              href={trialHref}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 5,
+                padding: '4px 10px', borderRadius: 20,
+                background: '#92400E', color: '#fff',
+                fontSize: 11, fontWeight: 700, letterSpacing: '0.02em',
+                textDecoration: 'none', whiteSpace: 'nowrap',
+              }}
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              {tc('trialBannerChip', { date: trialDate })}
+            </Link>
+          )}
+        </div>
         {actions}
       </div>
 
@@ -99,12 +128,29 @@ export default function PageHeader({ onMessages, onNotifications, onMenu, msgCou
         transition: 'transform 0.22s cubic-bezier(0.4,0,0.2,1)',
         boxShadow: compact ? '0 1px 0 rgba(255,255,255,0.06)' : 'none',
       }}>
-        <Link
-          href={isDemoMode ? '/demo/dashboard' : '/dashboard'}
-          style={{ textDecoration: 'none', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}
-        >
-          okosszaki<span style={{ color: '#6F93FF' }}>.</span>
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Link
+            href={isDemoMode ? '/demo/dashboard' : '/dashboard'}
+            style={{ textDecoration: 'none', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}
+          >
+            okosszaki<span style={{ color: '#6F93FF' }}>.</span>
+          </Link>
+          {isTrial && trialDate && (
+            <Link
+              href={trialHref}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 4,
+                padding: '3px 8px', borderRadius: 16,
+                background: 'rgba(146,64,14,0.85)', color: '#FDE68A',
+                fontSize: 10, fontWeight: 700, letterSpacing: '0.02em',
+                textDecoration: 'none', whiteSpace: 'nowrap',
+              }}
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              {trialDate}
+            </Link>
+          )}
+        </div>
         {actions}
       </div>
     </>
