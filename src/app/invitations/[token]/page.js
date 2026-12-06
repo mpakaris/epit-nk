@@ -224,12 +224,35 @@ export default function InvitationPage({ params }) {
       return;
     }
 
-    if (loggedEmail && loggedEmail === inv.email.toLowerCase()) setPageState('accept_direct');
-    else if (inv.is_existing_user) setPageState('login');
+    if (loggedEmail && loggedEmail === inv.email.toLowerCase()) {
+      // Already authenticated with the right email — auto-accept and go straight to dashboard.
+      // This covers: returning from Google OAuth, and already-logged-in users clicking the link.
+      const accRes = await fetch(`/api/invitations/${tok}/accept`, { method: 'POST' });
+      const accData = await accRes.json();
+      if (!accRes.ok) { setPageState('error'); setPageError(accData.error || 'Elfogadás sikertelen'); return; }
+      try { localStorage.removeItem('ws_tooltip_first'); sessionStorage.removeItem('ws_tooltip_dismissed'); } catch {}
+      window.location.href = '/dashboard';
+      return;
+    } else if (inv.is_existing_user) setPageState('login');
     else setPageState('register');
   }, []);
 
   useEffect(() => { if (token) fetchInvitation(token); }, [token, fetchInvitation]);
+
+  // Surface any OAuth error returned from /auth/callback (e.g. user_banned)
+  useEffect(() => {
+    const authError = new URLSearchParams(window.location.search).get('auth_error');
+    if (!authError) return;
+    if (authError === 'user_banned') {
+      setFormError('Ez a fiók le van tiltva. Kérjük, vedd fel a kapcsolatot az adminisztrátorral, vagy regisztrálj e-mail és jelszó segítségével.');
+    } else {
+      setFormError(`Hitelesítési hiba: ${authError}`);
+    }
+    // Remove the param so it doesn't persist on refresh
+    const url = new URL(window.location.href);
+    url.searchParams.delete('auth_error');
+    window.history.replaceState({}, '', url.toString());
+  }, []);
 
   const resetWsTooltip = () => {
     try { localStorage.removeItem('ws_tooltip_first'); sessionStorage.removeItem('ws_tooltip_dismissed'); } catch {}
@@ -249,7 +272,7 @@ export default function InvitationPage({ params }) {
     setSubmitting(false);
     if (!res.ok) { setFormError(data.error); return; }
     resetWsTooltip();
-    setPageState('done_accept');
+    window.location.href = '/dashboard';
   };
 
   const handleGoogleLogin = async () => {
@@ -271,7 +294,7 @@ export default function InvitationPage({ params }) {
     const data = await res.json();
     if (!res.ok) { setFormError(data.error); setSubmitting(false); return; }
     resetWsTooltip();
-    setPageState('done_accept');
+    window.location.href = '/dashboard';
   };
 
   const handleRegister = async (e) => {
@@ -301,7 +324,7 @@ export default function InvitationPage({ params }) {
     const accData = await accRes.json();
     if (!accRes.ok) { setFormError(accData.error); setSubmitting(false); return; }
     resetWsTooltip();
-    setPageState('done_accept');
+    window.location.href = '/dashboard';
   };
 
   // ── Terminal states ───────────────────────────────────────────────────────
