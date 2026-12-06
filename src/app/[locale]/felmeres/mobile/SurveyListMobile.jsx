@@ -417,7 +417,7 @@ function SurveyListMobileInner() {
               </label>
 
               {/* Filter chips */}
-              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+              <div className="scroll-x-hidden" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
                 {FILTERS.map(f => {
                   const isOn = f.key === filter;
                   return (
@@ -430,7 +430,7 @@ function SurveyListMobileInner() {
               </div>
 
               {/* Sort chips */}
-              <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
+              <div className="scroll-x-hidden" style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
                 {[
                   { key: 'newest', label: t('sortNewest') },
                   { key: 'oldest', label: t('sortOldest') },

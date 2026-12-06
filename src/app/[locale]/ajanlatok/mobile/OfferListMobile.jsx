@@ -361,7 +361,7 @@ function OfferListMobileInner() {
                 </label>
 
                 {/* Status filter chips */}
-                <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+                <div className="scroll-x-hidden" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
                   {FILTERS.map(f => {
                     const on = statusFilter === f;
                     return (
@@ -374,7 +374,7 @@ function OfferListMobileInner() {
                 </div>
 
                 {/* Sort chips */}
-                <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
+                <div className="scroll-x-hidden" style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
                   {SORT_OPTIONS.map(s => {
                     const on = sort === s.key;
                     return (

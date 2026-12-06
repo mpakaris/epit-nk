@@ -399,7 +399,7 @@ function ProjectsListMobileInner() {
                 </label>
 
                 {/* Filter chips */}
-                <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+                <div className="scroll-x-hidden" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
                   {FILTERS.map(f => {
                     const on = filterState === f;
                     return (
@@ -412,7 +412,7 @@ function ProjectsListMobileInner() {
                 </div>
 
                 {/* Sort chips */}
-                <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
+                <div className="scroll-x-hidden" style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
                   {SORT_OPTIONS.map(s => {
                     const on = sort === s.key;
                     return (
