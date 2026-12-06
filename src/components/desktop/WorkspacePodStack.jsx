@@ -113,15 +113,16 @@ export default function WorkspacePodStack({ children, localOnly = false, headerE
                 background: '#EDEBE5', color: '#0E1116',
                 display: 'flex', flexDirection: 'column', gap: 16,
                 padding: '20px 28px 28px',
+                position: 'relative',
               }}>
-                {!localOnly && contextSwitching
-                  ? (
-                    <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
-                      <div className="dk-ws-spinner-dark" />
-                    </div>
-                  )
-                  : content
-                }
+                <div style={{ opacity: (!localOnly && contextSwitching) ? 0.35 : 1, transition: 'opacity 0.15s ease', pointerEvents: (!localOnly && contextSwitching) ? 'none' : undefined, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {content}
+                </div>
+                {!localOnly && contextSwitching && (
+                  <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                    <div className="dk-ws-spinner-dark" />
+                  </div>
+                )}
               </div>
             </div>
           );
