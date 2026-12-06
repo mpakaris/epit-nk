@@ -61,7 +61,7 @@ export default async function PublicDiaryPage({ params }) {
 
       {/* Footer */}
       <div style={{ borderTop: '1px solid #e8e8e8', background: '#fff', padding: '1rem 1.25rem', textAlign: 'center', marginTop: '2rem' }}>
-        <p style={{ color: '#aaa', fontSize: '0.775rem', margin: 0 }}>Megtekintés csak olvasásra — Epitünk</p>
+        <p style={{ color: '#aaa', fontSize: '0.775rem', margin: 0 }}>Megtekintés csak olvasásra — OkosSzaki.hu</p>
       </div>
     </div>
   );

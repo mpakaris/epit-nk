@@ -54,7 +54,7 @@ export default function PrintQuote({ project, quote, client, entity }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #0f172a', paddingBottom: '1.25rem', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <div style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#64748b', marginBottom: '0.25rem' }}>
-              {entity?.name || 'Epitünk'}
+              {entity?.name || 'OkosSzaki.hu'}
             </div>
             <h1 style={{ fontSize: '1.65rem', fontWeight: 900, margin: '0 0 0.15rem', lineHeight: 1.15, letterSpacing: '-0.02em' }}>
               Árajánlat
@@ -160,7 +160,7 @@ export default function PrintQuote({ project, quote, client, entity }) {
 
         {/* ── Footer ── */}
         <div style={{ marginTop: '3rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0', fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center' }}>
-          {entity?.name || 'Epitünk'} · {fmt(new Date().toISOString().split('T')[0])} · Csak tájékoztató jellegű
+          {entity?.name || 'OkosSzaki.hu'} · {fmt(new Date().toISOString().split('T')[0])} · Csak tájékoztató jellegű
         </div>
       </div>
     </>

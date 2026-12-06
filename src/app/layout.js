@@ -4,7 +4,7 @@ import { AppProvider } from '@/context/AppContext';
 import ClarityInit from '@/components/ClarityInit';
 
 export const metadata = {
-  title: 'Epitünk – Közösségi Koordináció',
+  title: 'OkosSzaki.hu – Közösségi Koordináció',
   description: 'Közösségi projektek koordinációja, közös számla- és költségkezelése, költségmegosztás kalkulációval.',
 };
 
