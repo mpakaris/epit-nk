@@ -25,11 +25,9 @@ export async function POST(req) {
   try {
     await sendEmail({
       to,
-      subject:     `[TESZT] ${result.subject}`,
-      html:        result.html,
-      templateKey: type,
-      locale,
-      metadata:    { test: true, sent_by: user.id },
+      subject:  `[TESZT] ${result.subject}`,
+      html:     result.html,
+      skipLog:  true,
     });
     return Response.json({ ok: true });
   } catch (err) {
