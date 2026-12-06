@@ -19,8 +19,9 @@ const BCC     = 'okosszaki1@gmail.com';
  * @param {string} [opts.templateKey] — e.g. 'trial_expiry_7', for email_logs
  * @param {string} [opts.locale]      — e.g. 'hu', for email_logs
  * @param {object} [opts.metadata]    — extra JSONB for email_logs
+ * @param {boolean} [opts.skipLog]   — set true to skip email_logs (e.g. test sends)
  */
-export async function sendEmail({ to, cc, subject, html, text, replyTo, attachments, userId, templateKey, locale, metadata }) {
+export async function sendEmail({ to, cc, subject, html, text, replyTo, attachments, userId, templateKey, locale, metadata, skipLog }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error('RESEND_API_KEY env var is missing');
 
@@ -50,11 +51,11 @@ export async function sendEmail({ to, cc, subject, html, text, replyTo, attachme
 
   const data = await res.json();
   if (!res.ok) {
-    await logEmail({ userId, to: Array.isArray(to) ? to[0] : to, subject, templateKey, locale, metadata, status: 'failed', errorText: data.message || `Resend error ${res.status}` });
+    if (!skipLog) await logEmail({ userId, to: Array.isArray(to) ? to[0] : to, subject, templateKey, locale, metadata, status: 'failed', errorText: data.message || `Resend error ${res.status}` });
     throw new Error(data.message || `Resend error ${res.status}`);
   }
 
-  await logEmail({ userId, to: Array.isArray(to) ? to[0] : to, subject, templateKey, locale, metadata, status: 'sent', resendId: data.id });
+  if (!skipLog) await logEmail({ userId, to: Array.isArray(to) ? to[0] : to, subject, templateKey, locale, metadata, status: 'sent', resendId: data.id });
   return { messageId: data.id };
 }
 
