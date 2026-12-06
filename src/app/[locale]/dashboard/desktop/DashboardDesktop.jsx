@@ -380,6 +380,7 @@ export default function DashboardDesktop({
           )}
 
           {/* Quick-create cards */}
+          <SectionLabel label={t('sectionQuicklinks')} />
           <div style={{ display: 'flex', gap: 14 }}>
             <QuickCreateCard
               icon={Ruler}
