@@ -13,17 +13,18 @@
  *   plusBg / plusFg = dock "+" button colours
  */
 
+// Document type colours to avoid: survey #0A7F72, offer #6D3FD1, project #1F2A3C
 const PALETTE = [
   // cobalt
   { bg: '#2F5BFF', deep: '#0E1840', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.88)', glass: 'rgba(255,255,255,0.17)', glow: 'rgba(255,255,255,0.10)', plusBg: '#2F5BFF', plusFg: '#FFFFFF' },
   // orange
   { bg: '#FF8A2B', deep: '#241409', fg: '#0E1116', soft: 'rgba(14,17,22,0.80)',    glass: 'rgba(14,17,22,0.10)',    glow: 'rgba(255,255,255,0.22)', plusBg: '#FF8A2B', plusFg: '#0E1116' },
-  // teal (survey-ish, but as workspace — different deep)
-  { bg: '#0A7F72', deep: '#06302C', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.80)', glass: 'rgba(255,255,255,0.15)', glow: 'rgba(255,255,255,0.08)', plusBg: '#0A7F72', plusFg: '#FFFFFF' },
+  // sky (replaces teal which clashed with survey colour #0A7F72)
+  { bg: '#0284C7', deep: '#0C2340', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.15)', glow: 'rgba(255,255,255,0.09)', plusBg: '#0284C7', plusFg: '#FFFFFF' },
   // rose
   { bg: '#E11D48', deep: '#3B0618', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.14)', glow: 'rgba(255,255,255,0.09)', plusBg: '#E11D48', plusFg: '#FFFFFF' },
-  // violet
-  { bg: '#7C3AED', deep: '#1C1038', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.86)', glass: 'rgba(255,255,255,0.14)', glow: 'rgba(255,255,255,0.09)', plusBg: '#7C3AED', plusFg: '#FFFFFF' },
+  // amber (replaces violet which was too close to offer colour #6D3FD1)
+  { bg: '#D97706', deep: '#2D1A00', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.14)', glow: 'rgba(255,255,255,0.09)', plusBg: '#D97706', plusFg: '#FFFFFF' },
 ];
 
 export const PERSONAL_COLOR = {
