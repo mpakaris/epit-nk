@@ -5,14 +5,14 @@
  * Rose header (#B8456B), parchment body, pod-stack layout.
  */
 
-import { useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useMemo, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import useOnline from '@/hooks/useOnline';
-import Dock from '@/components/mobile/pods/Dock';
 import ClientDetailMobile from './ClientDetailMobile';
 import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
+import { AlertModal } from '@/components/Modal';
 
 const CLIENTS_BG = '#B8456B';
 const CLIENTS_DEEP = '#2A0F1A';
@@ -56,7 +56,129 @@ function Badge({ bg, fg, children }) {
   );
 }
 
-function ClientCard({ client, quotes, projects, isMine, t, onTap }) {
+const FIELD_INPUT = {
+  width: '100%', boxSizing: 'border-box', height: 48, borderRadius: 14,
+  border: 'none', background: '#fff', color: 'var(--m-ink)',
+  padding: '0 14px', fontSize: 15, fontFamily: 'inherit', outline: 'none',
+  boxShadow: 'inset 0 1px 0 #fff, 0 10px 24px -8px rgba(0,0,0,0.12), 0 2px 6px -1px rgba(0,0,0,0.07)',
+};
+
+function EField({ label, children, style }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 5, ...style }}>
+      <label style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#5A5F68' }}>
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function CreateClientSheet({ clients, createClient, onClose, t }) {
+  const [name, setName]       = useState('');
+  const [company, setCompany] = useState('');
+  const [taxNum, setTaxNum]   = useState('');
+  const [address, setAddress] = useState('');
+  const [phone, setPhone]     = useState('');
+  const [email, setEmail]     = useState('');
+  const [notes, setNotes]     = useState('');
+  const [gdpr, setGdpr]       = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [alertModal, setAlertModal] = useState(null);
+
+  const canSubmit = name.trim() && gdpr && !submitting;
+
+  const handleSubmit = async () => {
+    if (!canSubmit) return;
+    const emailTrimmed = email.trim().toLowerCase();
+    if (emailTrimmed) {
+      const dupe = clients.find(c => c.email?.toLowerCase() === emailTrimmed && !c.deleted_at);
+      if (dupe) { setAlertModal({ message: t('newClientDuplicateEmail', { name: dupe.name }) }); return; }
+    }
+    setSubmitting(true);
+    try {
+      await createClient({
+        name: name.trim(),
+        company_name: company.trim() || null,
+        tax_number: taxNum.trim() || null,
+        address: address.trim(),
+        phone: phone.trim(),
+        email: emailTrimmed,
+        notes: notes.trim(),
+        gdprConsent: true,
+      });
+      onClose();
+    } catch (err) {
+      setAlertModal({ message: err.message || t('createError') });
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <button onClick={onClose} aria-label={t('close')} style={{ position: 'fixed', inset: 0, zIndex: 59, background: 'rgba(0,0,0,0.5)', border: 0, cursor: 'default' }} />
+      <div role="dialog" aria-label={t('newClient')} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 60, maxHeight: '94dvh', borderRadius: '28px 28px 0 0', background: '#F5F5F5', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <div style={{ padding: '12px 16px 10px', flexShrink: 0, borderBottom: '1px solid rgba(0,0,0,0.07)' }}>
+          <span aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.15)', margin: '0 auto 12px', display: 'block' }} />
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--m-ink)' }}>{t('newClient')}</span>
+            <button onClick={onClose} aria-label={t('close')} style={{ width: 36, height: 36, borderRadius: 10, border: 0, background: '#E8E8E8', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M18 6L6 18M6 6l12 12" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div style={{ overflowY: 'auto', flex: 1, padding: '14px 14px 110px' }}>
+          <EField label={t('contactName')}>
+            <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('namePlaceholder')} autoFocus style={FIELD_INPUT} />
+          </EField>
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
+            <EField label={t('companyName')} style={{ flex: 1 }}>
+              <input type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder={t('companyPlaceholder')} style={FIELD_INPUT} />
+            </EField>
+            <EField label={t('taxNumber')} style={{ flex: 1 }}>
+              <input type="text" value={taxNum} onChange={e => setTaxNum(e.target.value)} placeholder={t('taxNumberPlaceholder')} style={FIELD_INPUT} />
+            </EField>
+          </div>
+
+          <EField label={t('address')} style={{ marginTop: 10 }}>
+            <input type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('addressPlaceholder')} style={FIELD_INPUT} />
+          </EField>
+
+          <EField label={t('phone')} style={{ marginTop: 10 }}>
+            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} style={FIELD_INPUT} />
+          </EField>
+
+          <EField label={t('email')} style={{ marginTop: 10 }}>
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('emailPlaceholder')} style={FIELD_INPUT} />
+          </EField>
+
+          <EField label={t('notes')} style={{ marginTop: 10 }}>
+            <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={t('notesPlaceholder')} style={{ ...FIELD_INPUT, height: 'auto', paddingTop: 12, paddingBottom: 12, resize: 'none' }} />
+          </EField>
+
+          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: 16, marginTop: 12, background: gdpr ? '#E7F4EC' : '#fff', border: `1.5px solid ${gdpr ? '#86efac' : 'transparent'}`, cursor: 'pointer', boxShadow: gdpr ? 'none' : 'inset 0 1px 0 #fff, 0 10px 24px -8px rgba(0,0,0,0.12), 0 2px 6px -1px rgba(0,0,0,0.07)' }}>
+            <input type="checkbox" checked={gdpr} onChange={e => setGdpr(e.target.checked)} style={{ marginTop: 2, flexShrink: 0, accentColor: CLIENTS_BG, width: 18, height: 18 }} />
+            <span style={{ fontSize: 14, color: 'var(--m-ink)', lineHeight: 1.45 }}>
+              {t('gdprConfirmText')} <span style={{ color: '#B71C1C', fontWeight: 700 }}>*</span>
+            </span>
+          </label>
+        </div>
+
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '14px 14px calc(env(safe-area-inset-bottom, 0px) + 14px)', background: 'linear-gradient(to top, #F5F5F5 70%, transparent)', flexShrink: 0 }}>
+          <button onClick={handleSubmit} disabled={!canSubmit} style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: canSubmit ? CLIENTS_BG : '#C0BAB4', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSubmit ? 'pointer' : 'default', transition: 'background .15s' }}>
+            {submitting ? t('creating') : t('createClient')}
+          </button>
+        </div>
+
+        <AlertModal isOpen={!!alertModal} onClose={() => setAlertModal(null)} message={alertModal?.message} />
+      </div>
+    </>
+  );
+}
+
+function ClientCard({ client, quotes, projects, t, onTap }) {
   const clientQuotes = useMemo(() => quotes.filter(q => q.client_id === client.id), [quotes, client.id]);
   const projectSet = useMemo(() => {
     const qIds = new Set(clientQuotes.filter(q => q.project_id).map(q => q.project_id));
@@ -93,21 +215,18 @@ function ClientCard({ client, quotes, projects, isMine, t, onTap }) {
           )}
           {/* Badges row */}
           <span style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 4 }}>
-            {isMine && clientQuotes.length > 0 && (
+            {clientQuotes.length > 0 && (
               <Badge bg="#FFF1E0" fg="#8A4200">{t('quotesCount', { count: clientQuotes.length })}</Badge>
             )}
-            {isMine && projectSet.length > 0 && (
+            {projectSet.length > 0 && (
               <Badge bg="#E7F4EC" fg="#14532D">{t('projectsCount', { count: projectSet.length })}</Badge>
             )}
-            {isMine && client.discount_percent > 0 && (
+            {client.discount_percent > 0 && (
               <Badge bg={CLIENTS_TINT} fg={CLIENTS_INK}>{client.discount_percent}%</Badge>
             )}
-            {isMine && shareCount > 0 && (
+            {shareCount > 0 && (
               <Badge bg="#EDE7FB" fg="#4A2796">{t('collectivesCount', { count: shareCount })}</Badge>
             )}
-            {!isMine && (client._shared_via || []).map(sv => (
-              <Badge key={sv.collective_id} bg="#EDE7FB" fg="#4A2796">{sv.collective_name || 'Kollektíva'}</Badge>
-            ))}
           </span>
         </span>
         {/* Chevron */}
@@ -122,36 +241,30 @@ function ClientCard({ client, quotes, projects, isMine, t, onTap }) {
 export default function ClientsListMobile() {
   const t = useTranslations('clients');
   const router = useRouter();
+  const searchParams = useSearchParams();
   const isOnline = useOnline();
-  const { loading, dataReady, clients = [], quotes = [], projects = [], isDemoMode, collectives, activeCollectiveId } = useApp();
+  const { loading, dataReady, clients = [], quotes = [], projects = [], isDemoMode, collectives, activeCollectiveId, createClient } = useApp();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
 
   const navPrefix = isDemoMode ? '/demo' : '';
 
-  const [seg, setSeg] = useState('mine');
   const [q, setQ] = useState('');
   const [selectedClientId, setSelectedClientId] = useState(null);
+  const [showCreate, setShowCreate] = useState(false);
 
-  const myClients = useMemo(() => clients.filter(c => !c._shared_via?.length), [clients]);
-  const sharedClients = useMemo(() => clients.filter(c => c._shared_via?.length > 0), [clients]);
+  useEffect(() => {
+    if (searchParams.get('new') === '1') setShowCreate(true);
+  }, [searchParams]);
 
-  const filteredMine = useMemo(() => {
-    if (!q) return myClients;
+  const list = useMemo(() => {
+    if (!q) return clients;
     const lq = q.toLowerCase();
-    return myClients.filter(c =>
+    return clients.filter(c =>
       c.name.toLowerCase().includes(lq) ||
       (c.email || '').toLowerCase().includes(lq) ||
       (c.phone || '').includes(lq)
     );
-  }, [myClients, q]);
-
-  const filteredShared = useMemo(() => {
-    if (!q) return sharedClients;
-    const lq = q.toLowerCase();
-    return sharedClients.filter(c => c.name.toLowerCase().includes(lq));
-  }, [sharedClients, q]);
-
-  const list = seg === 'mine' ? filteredMine : filteredShared;
+  }, [clients, q]);
 
 
   if (!dataReady) {
@@ -187,15 +300,12 @@ export default function ClientsListMobile() {
       )}
 
       {/* ── Header ── */}
-      <header style={{ background: CLIENTS_BG, padding: '64px 16px 20px', borderRadius: '0 0 32px 32px', position: 'relative', overflow: 'hidden' }}>
+      <header style={{ background: CLIENTS_BG, padding: '20px 16px 20px', borderRadius: '0 0 32px 32px', position: 'relative', overflow: 'hidden' }}>
         <span aria-hidden style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
         {/* Top row: back + new */}
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <button onClick={() => router.back()} aria-label={t('back')} style={{ width: 48, height: 48, borderRadius: 24, border: 0, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M15 6l-6 6 6 6" /></svg>
-          </button>
-          <button onClick={() => router.push(`${navPrefix}/ugyfelek/uj`)} aria-label={t('new')} style={{ width: 48, height: 48, borderRadius: 24, border: 0, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
           </button>
         </div>
         {/* Title */}
@@ -216,24 +326,16 @@ export default function ClientsListMobile() {
           />
           <style>{`.clients-search::placeholder { color: rgba(255,255,255,0.65); }`}</style>
         </div>
-        {/* Segment */}
-        <div style={{ display: 'flex', gap: 6, background: 'rgba(255,255,255,0.12)', padding: 4, borderRadius: 28, marginTop: 10 }}>
-          {['mine', 'shared'].map((s) => (
-            <button key={s} onClick={() => setSeg(s)} aria-pressed={seg === s} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: seg === s ? '#fff' : 'transparent', color: seg === s ? CLIENTS_INK : '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', transition: 'background .15s' }}>
-              {s === 'mine' ? t('myClients', { count: myClients.length }) : t('sharedClients', { count: sharedClients.length })}
-            </button>
-          ))}
-        </div>
       </header>
 
       {/* ── List body ── */}
       <div style={{ padding: '16px 16px 180px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {list.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'rgba(255,255,255,0.65)', fontSize: 15, fontWeight: 600 }}>
-            {q ? t('noResults') : seg === 'mine' ? t('emptyMine') : t('sharedClients', { count: 0 })}
-            {!q && seg === 'mine' && (
+            {q ? t('noResults') : t('emptyMine')}
+            {!q && (
               <div style={{ marginTop: 16 }}>
-                <button onClick={() => router.push(`${navPrefix}/ugyfelek/uj`)} style={{ height: 52, padding: '0 24px', borderRadius: 26, border: 0, background: CLIENTS_BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                <button onClick={() => setShowCreate(true)} style={{ height: 52, padding: '0 24px', borderRadius: 26, border: 0, background: CLIENTS_BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
                   {t('new')}
                 </button>
               </div>
@@ -246,7 +348,6 @@ export default function ClientsListMobile() {
               client={client}
               quotes={quotes}
               projects={projects}
-              isMine={seg === 'mine'}
               t={t}
               onTap={() => setSelectedClientId(client.id)}
             />
@@ -254,14 +355,22 @@ export default function ClientsListMobile() {
         )}
       </div>
 
-      {/* ── Dock ── */}
-      <Dock />
 
       {/* ── Client detail overlay ── */}
       {selectedClientId && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 100, overflowY: 'auto', background: CLIENTS_DEEP }}>
           <ClientDetailMobile clientId={selectedClientId} onClose={() => setSelectedClientId(null)} />
         </div>
+      )}
+
+      {/* ── Create client sheet ── */}
+      {showCreate && (
+        <CreateClientSheet
+          clients={clients}
+          createClient={createClient}
+          onClose={() => setShowCreate(false)}
+          t={t}
+        />
       )}
     </div>
   );

@@ -103,8 +103,9 @@ export async function GET(request) {
   const realSurveys = surveysRes.data || [];
 
   // ── Clients ───────────────────────────────────────────────────────────────
-  // Always return personal + shared-with-me clients regardless of active workspace.
-  // Shared clients get a _shared_via marker so the UI can split them into two sections.
+  // Clients are always personal — only the owner sees their own clients.
+  // client_collective_shares tracks GDPR consent for sharing context but
+  // does NOT make a client visible to other collective members.
   const { data: personalClients } = await admin
     .from('clients')
     .select('*, client_collective_shares(collective_id)')
@@ -112,49 +113,7 @@ export async function GET(request) {
     .is('deleted_at', null)
     .order('name');
 
-  const { data: userMemberships } = await admin
-    .from('collective_members')
-    .select('collective_id')
-    .eq('user_id', userId)
-    .eq('status', 'active');
-
-  const userCollectiveIds = (userMemberships || []).map(m => m.collective_id);
-  const personalClientIds = new Set((personalClients || []).map(c => c.id));
-
-  let sharedClients = [];
-  if (userCollectiveIds.length > 0) {
-    const { data: shares } = await admin
-      .from('client_collective_shares')
-      .select('client_id, collective_id, collectives(name)')
-      .in('collective_id', userCollectiveIds);
-
-    const sharesByClient = {};
-    for (const s of (shares || [])) {
-      if (personalClientIds.has(s.client_id)) continue;
-      if (!sharesByClient[s.client_id]) sharesByClient[s.client_id] = [];
-      sharesByClient[s.client_id].push({
-        collective_id: s.collective_id,
-        collective_name: s.collectives?.name || null,
-      });
-    }
-
-    const foreignIds = Object.keys(sharesByClient);
-    if (foreignIds.length > 0) {
-      const { data: sharedClientData } = await admin
-        .from('clients')
-        .select('*, client_collective_shares(collective_id)')
-        .in('id', foreignIds)
-        .is('deleted_at', null)
-        .order('name');
-
-      sharedClients = (sharedClientData || []).map(c => ({
-        ...c,
-        _shared_via: sharesByClient[c.id] || [],
-      }));
-    }
-  }
-
-  const clientsData = [...(personalClients || []), ...sharedClients];
+  const clientsData = personalClients || [];
 
   // ── Users ─────────────────────────────────────────────────────────────────
   let usersData = [];

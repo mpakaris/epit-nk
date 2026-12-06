@@ -91,19 +91,37 @@ function ActionModal({ title, children, onClose }) {
 function PhotoGrid({ photos }) {
   const [lb, setLb] = useState(null);
   if (!photos?.length) return null;
+
+  const lbItems = photos.filter(p => !p.mime_type?.startsWith('application/'));
+  const lbIndexOf = (p) => lbItems.findIndex(m => m.id === p.id);
+
   return (
     <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))', gap: 3, marginTop: '0.65rem', borderRadius: 8, overflow: 'hidden' }}>
-        {photos.map((p, idx) => (
-          <button key={p.id} onClick={() => setLb(idx)} style={{ aspectRatio: '1', overflow: 'hidden', background: '#e2e8f0', border: 'none', cursor: 'pointer', padding: 0 }}>
-            {p.mime_type?.startsWith('video/')
-              ? <div style={{ width: '100%', height: '100%', background: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>▶️</div>
-              : <img src={p.thumbnail_url || p.drive_view_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
-            }
-          </button>
-        ))}
+        {photos.map((p) => {
+          const isPdf = p.mime_type === 'application/pdf';
+          const url = p.drive_view_url || p.thumbnail_url;
+          if (isPdf) {
+            return (
+              <a key={p.id} href={url} target="_blank" rel="noopener noreferrer"
+                style={{ aspectRatio: '1', overflow: 'hidden', background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 4, textDecoration: 'none' }}>
+                <span style={{ fontSize: '1.4rem' }}>📄</span>
+                <span style={{ fontSize: '0.6rem', fontWeight: 700, color: '#475569' }}>PDF</span>
+              </a>
+            );
+          }
+          return (
+            <button key={p.id} onClick={() => setLb(lbIndexOf(p))}
+              style={{ aspectRatio: '1', overflow: 'hidden', background: '#e2e8f0', border: 'none', cursor: 'pointer', padding: 0 }}>
+              {p.mime_type?.startsWith('video/')
+                ? <div style={{ width: '100%', height: '100%', background: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>▶️</div>
+                : <img src={p.thumbnail_url || p.drive_view_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+              }
+            </button>
+          );
+        })}
       </div>
-      {lb !== null && <Lightbox media={photos} startIndex={lb} onClose={() => setLb(null)} />}
+      {lb !== null && <Lightbox media={lbItems} startIndex={lb} onClose={() => setLb(null)} />}
     </>
   );
 }
@@ -223,7 +241,7 @@ function QuoteCard({ quote, thread, onRespond, onQuestionSent, termsPdfUrl, term
 
   return (
     <>
-      <div style={{ background: '#fff', borderRadius: 14, borderLeft: `4px solid ${leftColor}`, boxShadow: '0 1px 6px rgba(0,0,0,0.07)', overflow: 'hidden', marginBottom: '0.85rem' }}>
+      <div style={{ background: '#fff', borderRadius: 18, borderLeft: `4px solid ${leftColor}`, boxShadow: 'inset 0 1px 0 #fff, 0 10px 24px -8px rgba(0,0,0,0.5), 0 2px 6px -1px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
         <div style={{ padding: '1rem 1.15rem' }}>
 
           {/* Row 1: badges + gross */}
@@ -461,9 +479,9 @@ function ProjectListCard({ project, onSelect, contractorName, i, locale }) {
 
   return (
     <div onClick={() => onSelect(project)}
-      style={{ background: '#fff', borderRadius: 14, borderLeft: `4px solid ${leftColor}`, boxShadow: '0 1px 6px rgba(0,0,0,0.07)', padding: '1rem 1.15rem', marginBottom: '0.85rem', cursor: 'pointer', transition: 'box-shadow 0.15s' }}
-      onMouseEnter={e => e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.11)'}
-      onMouseLeave={e => e.currentTarget.style.boxShadow = '0 1px 6px rgba(0,0,0,0.07)'}
+      style={{ background: '#fff', borderRadius: 18, borderLeft: `4px solid ${leftColor}`, boxShadow: 'inset 0 1px 0 #fff, 0 10px 24px -8px rgba(0,0,0,0.5), 0 2px 6px -1px rgba(0,0,0,0.2)', padding: '1rem 1.15rem', cursor: 'pointer', transition: 'box-shadow 0.15s' }}
+      onMouseEnter={e => e.currentTarget.style.boxShadow = 'inset 0 1px 0 #fff, 0 16px 32px -8px rgba(0,0,0,0.6), 0 3px 8px -1px rgba(0,0,0,0.25)'}
+      onMouseLeave={e => e.currentTarget.style.boxShadow = 'inset 0 1px 0 #fff, 0 10px 24px -8px rgba(0,0,0,0.5), 0 2px 6px -1px rgba(0,0,0,0.2)'}
     >
       {/* Row 1: badges */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.55rem', flexWrap: 'wrap' }}>
@@ -506,52 +524,101 @@ function ProjectListCard({ project, onSelect, contractorName, i, locale }) {
   );
 }
 
-// ── ContractorSection ─────────────────────────────────────────────────────────
+// ── Pod shell ─────────────────────────────────────────────────────────────────
 
-function ContractorSection({ contractor, multipleContractors, onSelect, onRespond, onQuestionSent, threads, i, locale }) {
-  const standaloneQuotes = contractor.standaloneQuotes || [];
-  const projects         = contractor.projects || [];
+const SAND          = '#EDEBE5';
+const OFFER_COLOR   = '#6D3FD1';
+const OFFER_DEEP    = '#1C1038';
+const PROJECT_COLOR = '#1F2A3C';
+const PROJECT_DEEP  = '#0B0F17';
+const INK           = '#0E1116';
+const HEADING_FONT  = "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif";
+const CARD_SHADOW   = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
-  // Flat sorted list: quotes + projects, newest first
-  const allDocs = [
-    ...standaloneQuotes.map(q => ({ kind: 'quote',   item: q, date: q.created_at })),
-    ...projects.map(p =>         ({ kind: 'project', item: p, date: p.created_at })),
-  ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-
-  const contractorNameForCard = !multipleContractors ? contractor.contractor_name : null;
-
+function QuoteIcon() {
   return (
-    <div style={{ marginBottom: multipleContractors ? '2rem' : 0 }}>
-      {/* Contractor header (only shown when multiple contractors) */}
-      {multipleContractors && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.9rem 1.1rem', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', marginBottom: '0.85rem', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }}>
-          <div style={{ width: 42, height: 42, borderRadius: 11, background: BRAND, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '1.15rem' }}>🏗</div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 800, fontSize: '0.95rem', color: BRAND }}>{contractor.contractor_name}</div>
-            {contractor.contractor_email && <div style={{ fontSize: '0.775rem', color: '#64748b', marginTop: '0.1rem' }}>{contractor.contractor_email}</div>}
-          </div>
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8', flexShrink: 0, textAlign: 'right' }}>
-            {i.docsCount.replace('{n}', allDocs.length)}
-          </div>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>
+    </svg>
+  );
+}
+
+function ProjectIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>
+    </svg>
+  );
+}
+
+function Pod({ color, deepBg, icon, label, count, pendingCount, children, defaultOpen }) {
+  const [open, setOpen] = useState(defaultOpen ?? false);
+  return (
+    <div style={{ borderRadius: 24, overflow: 'hidden', boxShadow: '0 2px 16px rgba(0,0,0,0.14)' }}>
+      <button
+        type="button"
+        onClick={() => setOpen(v => !v)}
+        style={{
+          width: '100%', display: 'flex', alignItems: 'center', gap: 14,
+          padding: '0 20px', height: 72,
+          background: color, border: 'none', cursor: 'pointer',
+          borderRadius: open ? '24px 24px 0 0' : '24px',
+          textAlign: 'left',
+        }}
+      >
+        <span style={{
+          flexShrink: 0, width: 44, height: 44, borderRadius: 14,
+          background: 'rgba(255,255,255,0.15)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',
+        }}>
+          {icon}
+        </span>
+        <span style={{
+          flex: 1, fontFamily: HEADING_FONT, fontSize: 20, fontWeight: 700,
+          color: '#fff', letterSpacing: '-0.01em',
+        }}>
+          {label}
+        </span>
+        {pendingCount > 0 && (
+          <span style={{
+            background: '#FCD34D', color: '#78350F',
+            borderRadius: 99, padding: '3px 10px',
+            fontSize: 12, fontWeight: 800, flexShrink: 0,
+          }}>
+            {pendingCount}
+          </span>
+        )}
+        {count > 0 && (
+          <span style={{
+            background: 'rgba(255,255,255,0.2)', color: '#fff',
+            borderRadius: 99, padding: '3px 10px',
+            fontSize: 12, fontWeight: 700, flexShrink: 0,
+          }}>
+            {count}
+          </span>
+        )}
+        <ChevronDown
+          size={20}
+          color="rgba(255,255,255,0.65)"
+          style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
+        />
+      </button>
+      {open && (
+        <div style={{ background: deepBg, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {children}
         </div>
       )}
+    </div>
+  );
+}
 
-      {allDocs.map(({ kind, item }) =>
-        kind === 'quote'
-          ? <QuoteCard key={item.id} quote={item} onRespond={onRespond} onQuestionSent={onQuestionSent}
-              thread={(threads || []).find(t => t.quote_id === item.id) || null}
-              termsPdfUrl={contractor.terms_pdf_url} termsPdfName={contractor.terms_pdf_name}
-              contractorName={contractorNameForCard} i={i} locale={locale} />
-          : <ProjectListCard key={item.id} project={item}
-              onSelect={proj => onSelect(proj, contractor)}
-              contractorName={contractorNameForCard} i={i} locale={locale} />
-      )}
-
-      {allDocs.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '2rem', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', fontSize: '0.875rem', color: '#94a3b8' }}>
-          {i.noContentContractor}
-        </div>
-      )}
+function PodEmpty({ message }) {
+  return (
+    <div style={{
+      borderRadius: 16, padding: '20px 16px', textAlign: 'center',
+      background: 'rgba(255,255,255,0.07)',
+    }}>
+      <p style={{ margin: 0, fontSize: 14, color: 'rgba(255,255,255,0.4)', fontFamily: FONT }}>{message}</p>
     </div>
   );
 }
@@ -753,19 +820,35 @@ function ProjectDetailView({ project, contractor, onBack, onRespond, i, locale }
 
 function MediaSection({ media }) {
   const [lb, setLb] = useState(null);
-  const lbItems = media.map(m => ({ id: m.id, thumbnail_url: m.thumbnail, drive_view_url: m.url, mime_type: m.mime_type }));
+  const lbItems = media
+    .filter(m => !m.mime_type?.startsWith('application/'))
+    .map(m => ({ id: m.id, thumbnail_url: m.thumbnail, drive_view_url: m.url, mime_type: m.mime_type }));
+  const lbIndexOf = (m) => lbItems.findIndex(x => x.id === m.id);
+
   return (
     <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 4, borderRadius: 8, overflow: 'hidden' }}>
-        {media.map((m, idx) => (
-          <button key={m.id} onClick={() => setLb(idx)}
-            style={{ aspectRatio: '1', overflow: 'hidden', background: '#e2e8f0', border: 'none', cursor: 'pointer', padding: 0, borderRadius: 4 }}>
-            {m.mime_type?.startsWith('video/')
-              ? <div style={{ width: '100%', height: '100%', background: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>▶️</div>
-              : <img src={m.thumbnail} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
-            }
-          </button>
-        ))}
+        {media.map((m) => {
+          const isPdf = m.mime_type === 'application/pdf';
+          if (isPdf) {
+            return (
+              <a key={m.id} href={m.url} target="_blank" rel="noopener noreferrer"
+                style={{ aspectRatio: '1', overflow: 'hidden', background: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 4, textDecoration: 'none', borderRadius: 4 }}>
+                <span style={{ fontSize: '1.4rem' }}>📄</span>
+                <span style={{ fontSize: '0.6rem', fontWeight: 700, color: '#475569' }}>PDF</span>
+              </a>
+            );
+          }
+          return (
+            <button key={m.id} onClick={() => setLb(lbIndexOf(m))}
+              style={{ aspectRatio: '1', overflow: 'hidden', background: '#e2e8f0', border: 'none', cursor: 'pointer', padding: 0, borderRadius: 4 }}>
+              {m.mime_type?.startsWith('video/')
+                ? <div style={{ width: '100%', height: '100%', background: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>▶️</div>
+                : <img src={m.thumbnail} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+              }
+            </button>
+          );
+        })}
       </div>
       {lb !== null && <Lightbox media={lbItems} startIndex={lb} onClose={() => setLb(null)} />}
     </>
@@ -781,22 +864,27 @@ function PortalDashboard() {
   const [locale]     = useLandingLocale();
   const i            = PORTAL_I18N[locale] || PORTAL_I18N.hu;
 
-  const [email, setEmail] = useState('');
-  const [saMode, setSaMode]           = useState(false);
-  const [contractors, setContractors] = useState([]);
-  const [loading, setLoading]         = useState(true);
-  const [error, setError]             = useState('');
+  const [email, setEmail]                           = useState('');
+  const [saMode, setSaMode]                         = useState(false);
+  const [previewMode, setPreviewMode]               = useState(false);
+  const [contractors, setContractors]               = useState([]);
+  const [loading, setLoading]                       = useState(true);
+  const [error, setError]                           = useState('');
   const [selectedProject,    setSelectedProject]    = useState(null);
   const [selectedContractor, setSelectedContractor] = useState(null);
-  const [threads, setThreads] = useState([]);
+  const [threads, setThreads]                       = useState([]);
 
   useEffect(() => {
     if (asEmail) {
       fetch('/api/auth/profile')
         .then(r => r.json())
         .then(({ profile }) => {
-          if (profile?.role !== 'superadmin') { router.replace('/portal'); return; }
-          setSaMode(true);
+          if (!profile) { router.replace('/portal'); return; }
+          if (profile.role === 'superadmin') {
+            setSaMode(true);
+          } else {
+            setPreviewMode(true);
+          }
           setEmail(asEmail);
           fetchData(asEmail);
         })
@@ -816,19 +904,16 @@ function PortalDashboard() {
   const fetchThreads = useCallback(async () => {
     try {
       const res = await fetch('/api/portal/threads');
-      if (res.ok) {
-        const d = await res.json();
-        setThreads(d.threads || []);
-      }
+      if (res.ok) { const d = await res.json(); setThreads(d.threads || []); }
     } catch { /* non-fatal */ }
   }, []);
 
   const fetchData = useCallback(async (overrideEmail) => {
     setLoading(true); setError('');
     try {
-      const url  = overrideEmail ? `/api/portal/data?email=${encodeURIComponent(overrideEmail)}` : '/api/portal/data';
+      const url = overrideEmail ? `/api/portal/data?email=${encodeURIComponent(overrideEmail)}` : '/api/portal/data';
       const [res] = await Promise.all([fetch(url), fetchThreads()]);
-      const data = await res.json();
+      const data  = await res.json();
       if (!res.ok) throw new Error(data.error || i.errGeneric);
       setContractors(data.contractors || []);
     } catch (e) {
@@ -836,7 +921,6 @@ function PortalDashboard() {
     } finally { setLoading(false); }
   }, [i, fetchThreads]);
 
-  // Poll threads every 30s for live updates (US-MSG-011)
   useEffect(() => {
     const interval = setInterval(fetchThreads, 30000);
     return () => clearInterval(interval);
@@ -863,15 +947,11 @@ function PortalDashboard() {
     }
   };
 
-  // When client sends a question, optimistically add their message to local thread state
   const handleQuestionSent = (quoteId, messageBody) => {
     setThreads(prev => {
       const existing = prev.find(t => t.quote_id === quoteId);
       const newMsg = { id: `optimistic-${Date.now()}`, thread_id: existing?.id || null, sender_type: 'client', body: messageBody, read_at: null, created_at: new Date().toISOString() };
-      if (existing) {
-        return prev.map(t => t.quote_id === quoteId ? { ...t, messages: [...(t.messages || []), newMsg] } : t);
-      }
-      // Create placeholder thread (will be replaced on next poll)
+      if (existing) return prev.map(t => t.quote_id === quoteId ? { ...t, messages: [...(t.messages || []), newMsg] } : t);
       return [...prev, { id: `pending-${quoteId}`, quote_id: quoteId, messages: [newMsg] }];
     });
   };
@@ -881,51 +961,60 @@ function PortalDashboard() {
     router.replace('/portal');
   };
 
-  const totalPending = contractors.reduce((s, c) => {
-    const sp = (c.standaloneQuotes || []).filter(q => q.status === 'sent').length;
-    const pp = (c.projects || []).reduce((ps, p) => ps + (p.quotes || []).filter(q => q.status === 'sent').length, 0);
-    return s + sp + pp;
-  }, 0);
-
+  // Aggregate across all contractors
   const multipleContractors = contractors.length > 1;
-  const singleContractor    = contractors.length === 1 ? contractors[0] : null;
+  const allQuotes   = contractors.flatMap(c => (c.standaloneQuotes || []).map(q => ({ ...q, _c: c })));
+  const allProjects = contractors.flatMap(c => (c.projects || []).map(p => ({ ...p, _c: c })));
+  const pendingQuotes = allQuotes.filter(q => q.status === 'sent').length;
+
+  const bodyStyle = {
+    maxWidth: 440, margin: '0 auto', padding: '20px 16px 40px',
+    width: '100%', display: 'flex', flexDirection: 'column', gap: 12,
+  };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f1f5f9', fontFamily: FONT, WebkitFontSmoothing: 'antialiased', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', background: SAND, fontFamily: FONT, WebkitFontSmoothing: 'antialiased' }}>
+
       {/* SA mode banner */}
       {saMode && (
-        <div style={{ background: '#854d0e', color: '#fef9c3', padding: '0.4rem 1rem', fontSize: '0.775rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.75rem', fontFamily: FONT }}>
+        <div style={{ background: '#854d0e', color: '#fef9c3', padding: '8px 16px', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 12, fontFamily: FONT }}>
           <span style={{ flex: 1 }}>👁 {i.saBanner} {email}</span>
           <button type="button" onClick={() => router.push('/superadmin/portals')}
-            style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 6, padding: '0.2rem 0.6rem', cursor: 'pointer', color: '#fef9c3', fontWeight: 700, fontSize: '0.75rem', fontFamily: FONT, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+            style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 6, padding: '3px 10px', cursor: 'pointer', color: '#fef9c3', fontWeight: 700, fontSize: 12, fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 4 }}>
             <ArrowLeft size={12} /> {i.saBackBtn}
           </button>
         </div>
       )}
 
-      {/* Top navigation bar */}
-      <div style={{ position: 'sticky', top: 0, zIndex: 100, background: BRAND, boxShadow: '0 2px 10px rgba(0,0,0,0.18)' }}>
-        <div style={{ maxWidth: 760, margin: '0 auto', padding: '0 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', height: 54 }}>
-          <div style={{ width: 30, height: 30, borderRadius: 8, background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', flexShrink: 0 }}>🏗</div>
-          <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#fff', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {i.pageTitle}
+      {/* Contractor preview banner */}
+      {previewMode && (
+        <div style={{ background: OFFER_COLOR, color: '#fff', padding: '8px 16px', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 12, fontFamily: FONT }}>
+          <span style={{ flex: 1 }}>👁 {i.previewBanner} · {email}</span>
+          <button type="button" onClick={() => router.push('/ugyfelek')}
+            style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 6, padding: '3px 10px', cursor: 'pointer', color: '#fff', fontWeight: 700, fontSize: 12, fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 4 }}>
+            <ArrowLeft size={12} /> {i.previewBackBtn}
+          </button>
+        </div>
+      )}
+
+      {/* Top bar */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 100, background: SAND, borderBottom: '1px solid #DDD9D0' }}>
+        <div style={{ maxWidth: 440, margin: '0 auto', padding: '0 16px', height: 56, display: 'flex', alignItems: 'center' }}>
+          <span style={{ flex: 1, fontFamily: HEADING_FONT, fontSize: 24, fontWeight: 800, color: INK, letterSpacing: '-0.03em' }}>
+            okosszaki<span style={{ color: '#6F93FF' }}>.</span>
           </span>
-          {email && (
-            <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)', flexShrink: 0, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'none' }}
-              className="portal-email">{email}</span>
-          )}
-          {!saMode && (
+          {!saMode && !previewMode && (
             <button type="button" onClick={handleLogout}
-              style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 8, padding: '0.3rem 0.7rem', cursor: 'pointer', color: 'rgba(255,255,255,0.7)', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.775rem', fontWeight: 600, fontFamily: FONT, flexShrink: 0 }}>
-              <LogOut size={13} /> {i.logoutBtn}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: 'rgba(0,0,0,0.07)', border: 'none', borderRadius: 20, cursor: 'pointer', fontSize: 13, fontWeight: 700, color: INK, fontFamily: FONT, minHeight: 36 }}>
+              <LogOut size={14} /> {i.logoutBtn}
             </button>
           )}
         </div>
       </div>
 
-      {/* Detail view — full-screen overlay */}
+      {/* Detail view — replaces list */}
       {selectedProject && (
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', maxWidth: 760, margin: '0 auto', width: '100%' }}>
+        <div style={{ maxWidth: 440, margin: '0 auto', width: '100%' }}>
           <ProjectDetailView
             project={selectedProject} contractor={selectedContractor}
             onBack={() => { setSelectedProject(null); setSelectedContractor(null); }}
@@ -934,86 +1023,105 @@ function PortalDashboard() {
         </div>
       )}
 
-      {/* List view */}
+      {/* Pod list view */}
       {!selectedProject && (
-        <div style={{ maxWidth: 760, margin: '0 auto', padding: '1.5rem 1rem 3rem', width: '100%' }}>
+        <div style={bodyStyle}>
 
-          {/* Single contractor: show contractor card at top */}
-          {singleContractor && !loading && !error && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', padding: '1rem 1.1rem', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', marginBottom: '1.5rem' }}>
-              <div style={{ width: 46, height: 46, borderRadius: 12, background: BRAND, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: '1.3rem' }}>🏗</div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 800, fontSize: '1rem', color: BRAND }}>{singleContractor.contractor_name}</div>
-                {singleContractor.contractor_email && (
-                  <div style={{ fontSize: '0.775rem', color: '#64748b', marginTop: '0.1rem' }}>{singleContractor.contractor_email}</div>
-                )}
-              </div>
-              {totalPending > 0 && (
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, background: '#fffbeb', color: '#a16207', border: '1px solid #fde68a', borderRadius: 99, padding: '0.3rem 0.75rem', flexShrink: 0 }}>
-                  ⏳ {i.pendingBadge.replace('{n}', totalPending)}
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Welcome / stats */}
-          <div style={{ marginBottom: '1.5rem' }}>
-            <h1 style={{ fontSize: '1.3rem', fontWeight: 900, color: BRAND, margin: '0 0 0.25rem', letterSpacing: '-0.02em' }}>{i.welcomeTitle}</h1>
-            <p style={{ margin: 0, fontSize: '0.875rem', color: '#64748b' }}>
-              <strong style={{ color: BRAND }}>{email}</strong>
-              {!loading && contractors.length > 1 && <> · {i.contractorsCount.replace('{n}', contractors.length)}</>}
-              {!loading && contractors.length === 0 && <> · {i.noContentYet}</>}
+          {/* Welcome line */}
+          {!loading && !error && email && (
+            <p style={{ margin: '4px 0 8px', fontSize: 14, color: '#5A5F68', fontWeight: 600 }}>
+              {i.welcomeTitle} · <span style={{ color: INK }}>{email}</span>
             </p>
-            {totalPending > 0 && !singleContractor && (
-              <div style={{ marginTop: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 99, padding: '0.3rem 0.85rem', fontSize: '0.825rem', fontWeight: 700, color: '#a16207' }}>
-                {i.pendingBadge.replace('{n}', totalPending)}
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Loading */}
           {loading && (
-            <div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
-              <Loader2 size={28} style={{ animation: 'spin 1s linear infinite', display: 'block', margin: '0 auto 0.75rem' }} />
-              <p style={{ margin: 0, fontSize: '0.875rem' }}>{i.loadingText}</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
+              {[OFFER_COLOR, PROJECT_COLOR].map(c => (
+                <div key={c} style={{ height: 72, borderRadius: 24, background: c, opacity: 0.4 }} />
+              ))}
             </div>
           )}
 
           {/* Error */}
           {!loading && error && (
-            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '1rem 1.25rem', color: '#b91c1c', fontSize: '0.875rem' }}>
+            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 16, padding: '16px 20px', color: '#b91c1c', fontSize: 14 }}>
               {error}
             </div>
           )}
 
-          {/* Empty */}
+          {/* Empty state */}
           {!loading && !error && contractors.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '3rem 1.5rem', background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>📋</div>
-              <p style={{ fontWeight: 700, color: BRAND, margin: '0 0 0.4rem' }}>{i.noContent}</p>
-              <p style={{ fontSize: '0.875rem', color: '#64748b', margin: 0 }}>{i.noContentDesc}</p>
+            <div style={{ textAlign: 'center', padding: '48px 24px', background: '#fff', borderRadius: 24, boxShadow: CARD_SHADOW }}>
+              <p style={{ fontSize: '2rem', margin: '0 0 12px' }}>📋</p>
+              <p style={{ fontWeight: 700, color: INK, margin: '0 0 6px', fontFamily: HEADING_FONT, fontSize: 18 }}>{i.noContent}</p>
+              <p style={{ fontSize: 14, color: '#5A5F68', margin: 0, lineHeight: 1.5 }}>{i.noContentDesc}</p>
             </div>
           )}
 
-          {/* Documents */}
-          {!loading && contractors.map(c => (
-            <ContractorSection
-              key={c.owner_id} contractor={c}
-              multipleContractors={multipleContractors}
-              onSelect={(proj, contractor) => { setSelectedProject(proj); setSelectedContractor(contractor); }}
-              onRespond={handleRespond}
-              onQuestionSent={handleQuestionSent}
-              threads={threads.filter(t => c.client_id === t.client_id)}
-              i={i} locale={locale}
-            />
-          ))}
+          {/* Pods */}
+          {!loading && !error && contractors.length > 0 && (
+            <>
+              {/* Ajánlatok pod */}
+              <Pod
+                color={OFFER_COLOR}
+                deepBg={OFFER_DEEP}
+                icon={<QuoteIcon />}
+                label={i.quotesLabel}
+                count={allQuotes.length}
+                pendingCount={pendingQuotes}
+                defaultOpen={pendingQuotes > 0 || allProjects.length === 0}
+              >
+                {allQuotes.length === 0 ? (
+                  <PodEmpty message={i.noContent} />
+                ) : (
+                  allQuotes.map(q => (
+                    <QuoteCard
+                      key={q.id}
+                      quote={q}
+                      onRespond={handleRespond}
+                      onQuestionSent={handleQuestionSent}
+                      thread={(threads || []).find(t => t.quote_id === q.id) || null}
+                      termsPdfUrl={q._c.terms_pdf_url}
+                      termsPdfName={q._c.terms_pdf_name}
+                      contractorName={multipleContractors ? q._c.contractor_name : null}
+                      i={i}
+                      locale={locale}
+                    />
+                  ))
+                )}
+              </Pod>
+
+              {/* Projektek pod */}
+              <Pod
+                color={PROJECT_COLOR}
+                deepBg={PROJECT_DEEP}
+                icon={<ProjectIcon />}
+                label={i.projectsLabel}
+                count={allProjects.length}
+                defaultOpen={allProjects.length > 0 && allQuotes.length === 0}
+              >
+                {allProjects.length === 0 ? (
+                  <PodEmpty message={i.noContent} />
+                ) : (
+                  allProjects.map(p => (
+                    <ProjectListCard
+                      key={p.id}
+                      project={p}
+                      onSelect={() => { setSelectedProject(p); setSelectedContractor(p._c); }}
+                      contractorName={multipleContractors ? p._c.contractor_name : null}
+                      i={i}
+                      locale={locale}
+                    />
+                  ))
+                )}
+              </Pod>
+            </>
+          )}
         </div>
       )}
 
-      <style>{`
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @media (min-width: 480px) { .portal-email { display: block !important; } }
-      `}</style>
+      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

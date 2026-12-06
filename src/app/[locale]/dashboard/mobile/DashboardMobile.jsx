@@ -15,7 +15,7 @@ import WeekCalendar from '@/components/mobile/pods/WeekCalendar';
 import PodStack from '@/components/mobile/pods/PodStack';
 import { CreateSheet, NotifSheet, /* MessagesSheet, */ MenuSheet, DaySheet, ProjectPickerSheet } from '@/components/mobile/pods/Sheets';
 import { AlertModal } from '@/components/Modal';
-import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
+import { MobileWorkspaceNotActivatedBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
@@ -587,7 +587,6 @@ function DashboardMobileInner({ currentUser }) {
       <div style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 190px', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
         {activeColl?.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
-        {activeColl?.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={activeColl?.role === 'owner'} />}
 
         {/* Offline banner */}
         {!online && (
@@ -696,7 +695,8 @@ function DashboardMobileInner({ currentUser }) {
         {/* Quick-link tiles */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 8 }}>
           {[
-            { key: 'collectives', label: tPods('myCollectives'), path: '/kollektivak', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/></svg> },
+            { key: 'clients',     label: tPods('clients'),       path: '/ugyfelek',   icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/></svg> },
+            { key: 'collectives', label: tPods('myCollectives'), path: '/kollektivak', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 7.5L6 14M15 7.5L18 14M9 17h6"/></svg> },
             { key: 'templates',   label: tPods('templates'),     path: '/sablonok',   icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> },
             { key: 'calendar',    label: tPods('calendar'),      path: '/naptar',     icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> },
             { key: 'profile',     label: tPods('myProfile'),     path: '/profil',     icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> },

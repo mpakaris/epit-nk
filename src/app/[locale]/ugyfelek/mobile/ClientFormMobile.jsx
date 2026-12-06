@@ -64,6 +64,16 @@ export default function ClientFormMobile() {
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
+    if (!isEdit) {
+      const emailTrimmed = email.trim().toLowerCase();
+      if (emailTrimmed) {
+        const dupe = clients.find(c => c.id !== editId && c.email?.toLowerCase() === emailTrimmed && !c.deleted_at);
+        if (dupe) {
+          setAlertModal({ message: t('newClientDuplicateEmail', { name: dupe.name }) });
+          return;
+        }
+      }
+    }
     setIsSubmitting(true);
     try {
       if (isEdit) {

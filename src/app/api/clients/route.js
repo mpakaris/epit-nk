@@ -29,6 +29,20 @@ export async function POST(request) {
     return Response.json({ error: 'Kollektíva megosztáshoz GDPR megerősítés szükséges!' }, { status: 400 });
   }
 
+  // Prevent duplicate clients with the same email under the same owner
+  if (email?.trim()) {
+    const { data: existing } = await admin
+      .from('clients')
+      .select('id, name')
+      .eq('owner_id', user.id)
+      .ilike('email', email.trim())
+      .is('deleted_at', null)
+      .maybeSingle();
+    if (existing) {
+      return Response.json({ error: `Ez az e-mail cím már tartozik egy ügyfélhez: "${existing.name}".` }, { status: 409 });
+    }
+  }
+
   const { data, error: insertErr } = await admin
     .from('clients')
     .insert([{

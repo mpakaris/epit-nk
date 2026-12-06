@@ -34,7 +34,11 @@ export default function NewClientPage() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (isMobile) return <ClientFormMobile />;
+  if (isMobile) {
+    // Mobile: redirect to list page which opens create sheet via ?new=1
+    router.replace(`${navPrefix}/ugyfelek?new=1`);
+    return <PageSpinner />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();

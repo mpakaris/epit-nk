@@ -213,6 +213,12 @@ export default function ClientsDesktop() {
     return `${origin}/portal?email=${encodeURIComponent(client.email)}`;
   };
 
+  const getPortalPreviewUrl = (client) => {
+    if (!client?.email) return null;
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}/portal/dashboard?as=${encodeURIComponent(client.email)}`;
+  };
+
   const copyPortalUrl = (client) => {
     const url = getPortalUrl(client);
     if (!url) return;
@@ -439,22 +445,24 @@ export default function ClientsDesktop() {
                         )}
                       </span>
                     </span>
-                    <button
-                      className="dk-btn dk-btn-l"
-                      style={{ width: 44, padding: 0, justifyContent: 'center', flexShrink: 0 }}
-                      onClick={() => openEdit(selectedClient)}
-                      aria-label={t('editClient')}
-                    >
-                      <Pencil size={18} />
-                    </button>
-                    <button
-                      className="dk-btn"
-                      style={{ width: 44, padding: 0, justifyContent: 'center', background: '#FDECEC', color: '#B71C1C', flexShrink: 0 }}
-                      onClick={() => handleDelete(selectedClient)}
-                      aria-label={t('deleteTitle')}
-                    >
-                      <Trash2 size={18} />
-                    </button>
+                    {selectedClient.owner_id === currentUser?.id && (<>
+                      <button
+                        className="dk-btn dk-btn-l"
+                        style={{ width: 44, padding: 0, justifyContent: 'center', flexShrink: 0 }}
+                        onClick={() => openEdit(selectedClient)}
+                        aria-label={t('editClient')}
+                      >
+                        <Pencil size={18} />
+                      </button>
+                      <button
+                        className="dk-btn"
+                        style={{ width: 44, padding: 0, justifyContent: 'center', background: '#FDECEC', color: '#B71C1C', flexShrink: 0 }}
+                        onClick={() => handleDelete(selectedClient)}
+                        aria-label={t('deleteTitle')}
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </>)}
                   </div>
 
                   {/* Stats strip */}
@@ -642,16 +650,16 @@ export default function ClientsDesktop() {
                       {copied ? <Check size={18} /> : <Copy size={18} />}
                       {copied ? t('copiedBtn') : t('copyBtn')}
                     </button>
-                    {portalUrl && (
+                    {selectedClient?.email && (
                       <a
-                        href={portalUrl}
+                        href={getPortalPreviewUrl(selectedClient)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="dk-btn dk-btn-w"
                         style={{ flexShrink: 0, textDecoration: 'none' }}
                       >
                         <ExternalLink size={18} />
-                        {t('openPortalBtn')}
+                        {t('previewPortalBtn')}
                       </a>
                     )}
                   </div>
