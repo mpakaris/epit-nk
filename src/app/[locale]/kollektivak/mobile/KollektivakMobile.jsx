@@ -14,6 +14,7 @@ import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
 import PodList from '@/components/mobile/pods/PodList';
 import PageHeader from '@/components/mobile/pods/PageHeader';
 import Dock from '@/components/mobile/pods/Dock';
+import { MenuSheet, NotifSheet } from '@/components/mobile/pods/Sheets';
 import PageSpinner from '@/components/PageSpinner';
 import Sheet from '@/components/mobile/Sheet';
 import {
@@ -325,11 +326,16 @@ function InvitationCard({ inv, responding, respondingAction, onAccept, onDecline
 // ── Main component ────────────────────────────────────────────────────────────
 export default function KollektivakMobile() {
   const t      = useTranslations('collectives');
+  const tPods  = useTranslations('mobilePods');
   const router = useRouter();
   const { currentUser, loading, dataReady } = useApp();
   const { collectives, myInvitations, transferRequests, fetching, actions } = useCollectives();
 
   const [activeId, setActiveId] = useState(null);
+  const [sheet,    setSheet]    = useState(null); // 'menu' | 'notifications'
+
+  const [notifList,   setNotifList]   = useState([]);
+  const [notifUnread, setNotifUnread] = useState(0);
 
   const [createOpen,  setCreateOpen]  = useState(false);
   const [createName,  setCreateName]  = useState('');
@@ -491,10 +497,11 @@ export default function KollektivakMobile() {
   return (
     <div className="pod-screen" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)' }}>
       <PageHeader
-        onNotifications={() => {}}
-        onMenu={() => {}}
+        onNotifications={() => setSheet('notifications')}
+        onMenu={() => setSheet('menu')}
+        notifCount={notifUnread}
       />
-      <div style={{ padding: '108px 16px 170px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top) + 66px) 16px 170px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
         {/* Pending invitations */}
         {myInvitations.length > 0 && (
@@ -568,6 +575,36 @@ export default function KollektivakMobile() {
         activePodName={collectivePods.find(w => w.id === activeId)?.name}
         activeTab="none"
       />
+
+      {/* ── Menu / notifications sheets ── */}
+      {sheet === 'menu' && (
+        <MenuSheet
+          profile={currentUser}
+          subscriptionLabel={
+            currentUser?.subscription_tier === 'trial'   ? tPods('trial') :
+            currentUser?.subscription_tier === 'premium' ? tPods('premium') :
+            tPods('basic')
+          }
+          onLogout={() => { setSheet(null); router.push('/auth/logout'); }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'notifications' && (
+        <NotifSheet
+          notifications={notifList}
+          onMarkRead={(id) => {
+            setNotifList(prev => prev.map(n => n.id === id ? { ...n, read_at: n.read_at || new Date().toISOString() } : n));
+            setNotifUnread(prev => Math.max(0, prev - 1));
+            fetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [id] }) }).catch(() => {});
+          }}
+          onMarkAllRead={() => {
+            setNotifList(prev => prev.map(n => ({ ...n, read_at: n.read_at || new Date().toISOString() })));
+            setNotifUnread(0);
+            fetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) }).catch(() => {});
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
 
       {/* ── Create sheet ── */}
       <Sheet isOpen={createOpen} onClose={() => setCreateOpen(false)}>
