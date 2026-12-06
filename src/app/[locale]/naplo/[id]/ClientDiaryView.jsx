@@ -252,7 +252,7 @@ export default function ClientDiaryView({ project, client, entity, entries, link
             {/* Brand */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.75rem', opacity: 0.7 }}>
               <div style={{ width: 28, height: 28, borderRadius: 7, background: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem' }}>🏗</div>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{entity?.name || 'Epitünk'}</span>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{entity?.name || 'OkosSzaki.hu'}</span>
             </div>
 
             {/* Project name */}
@@ -316,7 +316,7 @@ export default function ClientDiaryView({ project, client, entity, entries, link
           <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <div style={{ width: 22, height: 22, borderRadius: 5, background: '#0f172a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem' }}>🏗</div>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0f172a' }}>{entity?.name || 'Epitünk'}</span>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0f172a' }}>{entity?.name || 'OkosSzaki.hu'}</span>
             </div>
             <span style={{ fontSize: '0.73rem', color: '#94a3b8' }}>Projekt dokumentáció · Csak olvasásra</span>
           </div>

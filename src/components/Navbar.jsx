@@ -66,7 +66,7 @@ export default function Navbar() {
             className="brand-logo"
           >
             <div className="brand-icon"><Building2 size={18} /></div>
-            <span>Epitünk</span>
+            <span>OkosSzaki.hu</span>
             <span className="brand-badge">PRO</span>
           </Link>
 

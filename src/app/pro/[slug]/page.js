@@ -841,8 +841,8 @@ function Footer({ name, trade }) {
         {name}{trade ? ` · ${trade}` : ''}
       </p>
       <p style={{ margin: 0, fontSize: '0.72rem', color: 'rgba(255,255,255,0.35)' }}>
-        Epitünk szakember oldal ·{' '}
-        <a href="/" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>Légy te is szakember az Epitünkön</a>
+        OkosSzaki.hu szakember oldal ·{' '}
+        <a href="/" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>Légy te is szakember az OkosSzaki.hu-n</a>
       </p>
     </footer>
   );
