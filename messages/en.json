@@ -35,6 +35,10 @@
     "readOnlyBannerTitle": "Read-only document",
     "readOnlyBannerMsg": "This document is read-only. Upgrade to Premium to make it editable again.",
     "readOnlyBannerBtn": "Premium",
+    "trialBannerKicker": "Trial period",
+    "trialBannerExpires": "Expires: {date}",
+    "trialBannerBtn": "Upgrade to Premium",
+    "trialBannerChip": "Trial expires: {date}",
     "upgradeCta": "Upgrade to Premium",
     "basicCreateLimit": "Basic plan allows 1 document per type. Upgrade to Premium for unlimited."
   },

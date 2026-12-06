@@ -25,6 +25,7 @@ const NAV_CARDS = [
   { title: 'About Photo',      desc: 'Portrait photo for the /about page',       icon: Camera,        href: '/superadmin/about',           color: '#64748b' },
   { title: 'Client Portals',   desc: 'All client portal links',                  icon: Users,         href: '/superadmin/portals',         color: '#059669' },
   { title: 'Email Tests',      desc: 'Send test emails for all templates',        icon: Mail,          href: '/superadmin/email-test',      color: '#0369a1' },
+  { title: 'Email Logs',       desc: 'All system emails — sent, failed, BCC',     icon: Send,          href: '/superadmin/email-logs',      color: '#0369a1' },
   { title: 'Anyagár DB',      desc: 'Építőanyag árak crawlolása, BOM AI PoC',    icon: Database,      href: '/superadmin/pricing-db',      color: '#1F2A3C' },
   { title: 'LLM Usage',       desc: 'All AI calls — tokens, cost, prompts',       icon: Cpu,           href: '/superadmin/llm-usage',       color: '#7c3aed' },
   { title: 'AI Pricing',      desc: 'Edit OpenAI & ElevenLabs cost rates',         icon: Coins,         href: '/superadmin/ai-pricing',      color: '#d97706' },

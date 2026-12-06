@@ -35,6 +35,10 @@
     "readOnlyBannerTitle": "Nur-Lese-Dokument",
     "readOnlyBannerMsg": "Dieses Dokument ist schreibgeschützt. Mit einem Premium-Abonnement wird es wieder bearbeitbar.",
     "readOnlyBannerBtn": "Premium",
+    "trialBannerKicker": "Testzeitraum",
+    "trialBannerExpires": "Endet: {date}",
+    "trialBannerBtn": "Auf Premium upgraden",
+    "trialBannerChip": "Test endet: {date}",
     "upgradeCta": "Auf Premium upgraden",
     "basicCreateLimit": "Im Basic-Tarif ist maximal 1 Dokument pro Typ erlaubt. Upgrade auf Premium für unbegrenzte Nutzung."
   },

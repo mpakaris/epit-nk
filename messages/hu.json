@@ -35,6 +35,10 @@
     "readOnlyBannerTitle": "Csak olvasható dokumentum",
     "readOnlyBannerMsg": "Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.",
     "readOnlyBannerBtn": "Prémium",
+    "trialBannerKicker": "Próbaidőszak",
+    "trialBannerExpires": "Lejár: {date}",
+    "trialBannerBtn": "Prémiumra váltás",
+    "trialBannerChip": "Próba lejár: {date}",
     "upgradeCta": "Prémiumra váltás",
     "basicCreateLimit": "Bázis csomagban maximum 1 dokumentum hozható létre. Váltj Prémiumra."
   },
