@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -333,6 +333,16 @@ export default function KollektivakMobile() {
 
   const [activeId, setActiveId] = useState(null);
   const [sheet,    setSheet]    = useState(null); // 'menu' | 'notifications'
+
+  // Auto-open the first collective once data has loaded.
+  // The ref prevents re-opening after the user manually closes it.
+  const autoOpenedRef = useRef(false);
+  useEffect(() => {
+    if (!autoOpenedRef.current && collectives.length > 0) {
+      autoOpenedRef.current = true;
+      setActiveId(collectives[0].id);
+    }
+  }, [collectives]);
 
   const [notifList,   setNotifList]   = useState([]);
   const [notifUnread, setNotifUnread] = useState(0);
