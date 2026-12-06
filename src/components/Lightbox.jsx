@@ -110,7 +110,7 @@ export default function Lightbox({ media, startIndex = 0, onClose }) {
         )}
 
         {showThumbs && (
-          <div style={{ display: 'flex', gap: '0.4rem', overflowX: 'auto',
+          <div className="scroll-x-hidden" style={{ display: 'flex', gap: '0.4rem', overflowX: 'auto',
                         maxWidth: '90vw', padding: '0.25rem 0' }}>
             {media.map((m, i) => (
               <button

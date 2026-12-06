@@ -474,7 +474,7 @@ export default function ClientDetailModal({ clientId, onClose, onDeleted }) {
       )}
 
       {/* ── Tabs ── */}
-      <div style={{ display: 'flex', gap: '0.25rem', borderBottom: '2px solid var(--border-subtle)', marginBottom: '1rem', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+      <div className="scroll-x-hidden" style={{ display: 'flex', gap: '0.25rem', borderBottom: '2px solid var(--border-subtle)', marginBottom: '1rem', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
         {tabs.map(tab => (
           <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)}
             style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', padding: '0.5rem 0.75rem', fontSize: '0.8rem', fontWeight: 700, background: 'transparent', border: 'none', cursor: 'pointer', flexShrink: 0, borderBottom: activeTab === tab.key ? '2px solid var(--accent)' : '2px solid transparent', color: activeTab === tab.key ? 'var(--accent)' : 'var(--text-muted)', marginBottom: '-2px', transition: 'color 0.15s' }}>

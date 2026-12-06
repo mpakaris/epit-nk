@@ -304,7 +304,7 @@ export default function ProjectNewMobile() {
             </span>
             <input type="search" placeholder={t('quoteSearchPlaceholder')} value={quoteSearch} onChange={e => setQuoteSearch(e.target.value)} aria-label={t('quoteSearchPlaceholder')} style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)' }} />
             {/* Status filter chips */}
-            <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
+            <div className="scroll-x-hidden" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
               {['all', 'draft', 'sent', 'accepted', 'rejected'].map(f => {
                 const on = quoteStatusFilter === f;
                 return (

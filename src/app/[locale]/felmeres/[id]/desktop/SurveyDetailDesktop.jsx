@@ -103,7 +103,7 @@ function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
       )}
       <form onSubmit={handleSave}>
         {/* Entry type picker */}
-        <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '1.1rem', overflowX: 'auto', paddingBottom: '0.1rem' }}>
+        <div className="scroll-x-hidden" style={{ display: 'flex', gap: '0.4rem', marginBottom: '1.1rem', overflowX: 'auto', paddingBottom: '0.1rem' }}>
           {ITEM_TYPE_ORDER.map(type => {
             const tc2 = ITEM_TYPE_COLORS[type];
             const active = entryType === type;
@@ -932,7 +932,7 @@ function SectionPod({
       {isOpen && (
         <div style={{ overflow: 'hidden', borderRadius: '0 0 24px 24px' }}>
           {/* Filter bar */}
-          <div style={{ display: 'flex', gap: 8, padding: '10px 16px', flexWrap: 'nowrap', overflowX: 'auto', background: '#F8F8F9', borderBottom: '1px solid #EDEBE5', alignItems: 'center' }}>
+          <div className="scroll-x-hidden" style={{ display: 'flex', gap: 8, padding: '10px 16px', flexWrap: 'nowrap', overflowX: 'auto', background: '#F8F8F9', borderBottom: '1px solid #EDEBE5', alignItems: 'center' }}>
             <label style={{ position: 'relative', display: 'block', flexShrink: 0 }}>
               <span style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#5A5F68', display: 'flex', pointerEvents: 'none' }}>
                 <Search size={15} aria-hidden="true" />

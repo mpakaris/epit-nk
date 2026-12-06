@@ -98,7 +98,7 @@ function ItemDrawer({ initial, surveyId, entryId, onClose, createSurveyItem, upd
         <ErrorBanner message={error} style={{ marginBottom: '0.85rem' }} />
 
         <form onSubmit={handleSave}>
-          <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '1rem', overflowX: 'auto', paddingBottom: '0.15rem' }}>
+          <div className="scroll-x-hidden" style={{ display: 'flex', gap: '0.4rem', marginBottom: '1rem', overflowX: 'auto', paddingBottom: '0.15rem' }}>
             {ITEM_TYPE_ORDER.map(itemType => {
               const typeColors = ITEM_TYPE_COLORS[itemType];
               const active = entryType === itemType;
