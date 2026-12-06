@@ -31,6 +31,18 @@ const C = {
 const BTN = (bg, color, href, text) =>
   `<a href="${href}" style="display:inline-block;padding:14px 28px;background:${bg};color:${color};font-size:14px;font-weight:800;border-radius:22px;text-decoration:none;letter-spacing:0.01em;">${text}</a>`;
 
+// Stacked button pair — renders two buttons in a vertical column, each full-width
+// on narrow screens. Use instead of a side-by-side <table><tr><td> layout when
+// button labels or descriptions are long enough to wrap on mobile (< 400px).
+const BTN_STACK = (items) =>
+  `<table style="border-collapse:collapse;width:100%;margin-bottom:28px;">${
+    items.map(({ bg, color, href, text }) =>
+      `<tr><td style="padding-bottom:10px;">` +
+      `<a href="${href}" style="display:block;padding:14px 28px;background:${bg};color:${color};font-size:14px;font-weight:800;border-radius:22px;text-decoration:none;letter-spacing:0.01em;text-align:center;">${text}</a>` +
+      `</td></tr>`
+    ).join('')
+  }</table>`;
+
 const WRAP_I18N = {
   hu: { badge: 'Automatikus értesítő',      footer: `Ezt az e-mailt automatikusan küldte a <strong>${APP_NAME}</strong>.<br>Kérjük, ne válaszoljon erre az üzenetre.` },
   de: { badge: 'Automatische Benachrichtigung', footer: `Diese E-Mail wurde automatisch von <strong>${APP_NAME}</strong> gesendet.<br>Bitte antworten Sie nicht auf diese Nachricht.` },
@@ -97,7 +109,7 @@ export const EMAIL_TEMPLATES = {
     id: 'collective_invitation',
     name: 'Collective invitation',
     subject: '{{inviter_name}} invited you to join {{collective_name}}',
-    bodyHtml: `<p style="margin:0 0 16px;font-size:15px;color:${C.ink};line-height:1.6;"><strong>{{inviter_name}}</strong> meghívott a(z) <strong>{{collective_name}}</strong> kollektívába.</p>{{note_block}}<table style="border-collapse:collapse;margin-bottom:20px;"><tr><td style="padding-right:12px;">${BTN(C.green, '#fff', '{{accept_url}}', '✓ {{cta_label}}')}</td><td>${BTN(C.red, '#fff', '{{decline_url}}', '✕ Visszautasítás')}</td></tr></table>`,
+    bodyHtml: `<p style="margin:0 0 16px;font-size:15px;color:${C.ink};line-height:1.6;"><strong>{{inviter_name}}</strong> meghívott a(z) <strong>{{collective_name}}</strong> kollektívába.</p>{{note_block}}${BTN_STACK([{bg:C.green,color:'#fff',href:'{{accept_url}}',text:'✓ {{cta_label}}'},{bg:C.red,color:'#fff',href:'{{decline_url}}',text:'✕ Visszautasítás'}])}`,
   },
 };
 
@@ -125,12 +137,7 @@ const TEMPLATES_I18N = {
   A kollektíva egy megosztott munkaterület, ahol közösen kezelheted a projekteket, árajánlatokat és számlákat.
 </p>
 
-<table style="border-collapse:collapse;margin-bottom:28px;">
-  <tr>
-    <td style="padding-right:12px;">${BTN(C.green, '#fff', '{{accept_url}}', '✓ {{cta_label}}')}</td>
-    <td>${BTN(C.red, '#fff', '{{decline_url}}', '✕ Visszautasítás')}</td>
-  </tr>
-</table>
+${BTN_STACK([{bg:C.green,color:'#fff',href:'{{accept_url}}',text:'✓ {{cta_label}}'},{bg:C.red,color:'#fff',href:'{{decline_url}}',text:'✕ Visszautasítás'}])}
 
 ${divider()}
 <p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">Ha nem vártál ilyen meghívót, egyszerűen hagyd figyelmen kívül ezt az e-mailt.</p>`,
@@ -145,12 +152,7 @@ ${divider()}
 <p style="margin:0 0 24px;font-size:14px;color:${C.inkMute};line-height:1.7;">
   Ein Kollektiv ist ein gemeinsamer Arbeitsbereich, in dem Sie Projekte, Angebote und Rechnungen gemeinsam verwalten können.
 </p>
-<table style="border-collapse:collapse;margin-bottom:28px;">
-  <tr>
-    <td style="padding-right:12px;">${BTN(C.green, '#fff', '{{accept_url}}', '✓ {{cta_label}}')}</td>
-    <td>${BTN(C.red, '#fff', '{{decline_url}}', '✕ Ablehnen')}</td>
-  </tr>
-</table>
+${BTN_STACK([{bg:C.green,color:'#fff',href:'{{accept_url}}',text:'✓ {{cta_label}}'},{bg:C.red,color:'#fff',href:'{{decline_url}}',text:'✕ Ablehnen'}])}
 ${divider()}
 <p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">Wenn Sie diese Einladung nicht erwartet haben, ignorieren Sie diese E-Mail.</p>`,
 
@@ -164,12 +166,7 @@ ${divider()}
 <p style="margin:0 0 24px;font-size:14px;color:${C.inkMute};line-height:1.7;">
   A collective is a shared workspace where you can jointly manage projects, quotes and invoices.
 </p>
-<table style="border-collapse:collapse;margin-bottom:28px;">
-  <tr>
-    <td style="padding-right:12px;">${BTN(C.green, '#fff', '{{accept_url}}', '✓ {{cta_label}}')}</td>
-    <td>${BTN(C.red, '#fff', '{{decline_url}}', '✕ Decline')}</td>
-  </tr>
-</table>
+${BTN_STACK([{bg:C.green,color:'#fff',href:'{{accept_url}}',text:'✓ {{cta_label}}'},{bg:C.red,color:'#fff',href:'{{decline_url}}',text:'✕ Decline'}])}
 ${divider()}
 <p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">If you weren't expecting this invitation, simply ignore this email.</p>`,
     },
