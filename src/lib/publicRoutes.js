@@ -4,4 +4,4 @@ export const PUBLIC_PREFIXES = [
   '/impressum', '/adatkezeles', '/aszf', '/about', '/checkout-popup-success',
 ];
 
-export const PUBLIC_EXACT = ['/'];
+export const PUBLIC_EXACT = ['/', '/hu', '/de', '/en'];
