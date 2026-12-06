@@ -18,7 +18,7 @@ export const TYPE_ORDER = ['material', 'labour', 'equipment', 'transport', 'othe
 export const TYPE_META  = {
   material:  { bg: '#eff6ff', fg: '#1d4ed8', border: '#bfdbfe', dark: '#1e3a8a' },
   labour:    { bg: '#ecfdf5', fg: '#047857', border: '#a7f3d0', dark: '#064e3b' },
-  equipment: { bg: '#f0f9ff', fg: '#0369a1', border: '#bae6fd', dark: '#0f4c5c' },
+  equipment: { bg: '#fef2f2', fg: '#dc2626', border: '#fecaca', dark: '#7f1d1d' },
   transport: { bg: '#fdf4ff', fg: '#a21caf', border: '#f0abfc', dark: '#5c0a44' },
   other:     { bg: '#f1f5f9', fg: '#475569', border: '#cbd5e1', dark: '#1e293b' },
 };
