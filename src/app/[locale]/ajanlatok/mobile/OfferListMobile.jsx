@@ -80,18 +80,17 @@ function OfferCard({ quote, totalNet, client, t, userCurrency, onOpen, onMore, w
         </button>
       </div>
 
-      {/* Row 2: Date + Price chip */}
-      <button
+      {/* Row 2: Date + Price chip — div intentional: duplicate click target, must not receive focus */}
+      <div
         onClick={onOpen}
-        tabIndex={-1}
         aria-hidden="true"
-        style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', padding: `2px 16px ${hasNotice ? 4 : 9}px`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+        style={{ width: '100%', boxSizing: 'border-box', padding: `2px 16px ${hasNotice ? 4 : 9}px`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
       >
         <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dateStr}</span>
         <span style={{ flexShrink: 0, height: 26, padding: '0 10px', borderRadius: 13, background: '#F1F1F3', color: 'var(--m-ink)', display: 'inline-flex', alignItems: 'center', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 14, fontWeight: 700, letterSpacing: '-0.01em' }}>
           {gross}
         </span>
-      </button>
+      </div>
 
       {/* Notices */}
       {hasNotice && (
