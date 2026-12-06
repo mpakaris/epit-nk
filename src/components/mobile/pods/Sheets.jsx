@@ -33,6 +33,7 @@ export function CreateSheet({ activePod, onClose, onNavigate, onInvoice, onDiary
     { key: 'quote',   onTap: onNavigate ? () => onNavigate('/ajanlatok/uj') : null, label: t('newQuote'),    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg> },
     { key: 'diary',   onTap: onDiary,                                                label: t('newDiary'),    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4h12v16H6zM9 8h6M9 12h6"/></svg> },
     { key: 'invoice', onTap: onInvoice,                                              label: t('snapInvoice'), icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> },
+    { key: 'client',  onTap: onNavigate ? () => onNavigate('/ugyfelek?new=1') : null, label: t('newClient'),   icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> },
   ];
 
   return (

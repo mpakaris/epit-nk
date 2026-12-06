@@ -11,13 +11,28 @@ export async function GET(request) {
   const asEmail = searchParams.get('email');
 
   let email;
+  let contractorPreviewOwnerId = null; // set when a contractor (not SA) previews a client's portal
   if (asEmail) {
     const supabase = await createClient();
     const { data: { user }, error: authErr } = await supabase.auth.getUser();
     if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
     const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
-    if (profile?.role !== 'superadmin') return Response.json({ error: 'Forbidden' }, { status: 403 });
-    email = asEmail.toLowerCase();
+    if (profile?.role === 'superadmin') {
+      // SA sees everything
+      email = asEmail.toLowerCase();
+    } else {
+      // Contractor may only preview their own client
+      const { data: ownedClient } = await admin
+        .from('clients')
+        .select('id')
+        .eq('owner_id', user.id)
+        .ilike('email', asEmail)
+        .is('deleted_at', null)
+        .maybeSingle();
+      if (!ownedClient) return Response.json({ error: 'Forbidden' }, { status: 403 });
+      email = asEmail.toLowerCase();
+      contractorPreviewOwnerId = user.id;
+    }
   } else {
     const session = await getPortalSession();
     if (!session) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
@@ -31,10 +46,15 @@ export async function GET(request) {
     .ilike('email', email)
     .is('deleted_at', null);
 
-  if (!clientRecords?.length) return Response.json({ contractors: [], email: user.email });
+  if (!clientRecords?.length) return Response.json({ contractors: [], email });
 
-  const ownerIds  = [...new Set(clientRecords.map(c => c.owner_id))];
-  const clientIds = clientRecords.map(c => c.id);
+  const allOwnerIds = [...new Set(clientRecords.map(c => c.owner_id))];
+  const ownerIds    = contractorPreviewOwnerId
+    ? allOwnerIds.filter(id => id === contractorPreviewOwnerId)
+    : allOwnerIds;
+  const clientIds   = clientRecords
+    .filter(c => ownerIds.includes(c.owner_id))
+    .map(c => c.id);
 
   // Contractor profiles (including T&C info)
   const { data: profiles } = await admin
@@ -213,7 +233,7 @@ export async function GET(request) {
       contractor_email:  profile?.email || null,
       terms_pdf_url:     profile?.terms_pdf_url || null,
       terms_pdf_name:    profile?.terms_pdf_name || null,
-      standaloneQuotes:  ownerQuotes.filter(q => !q.project_id),
+      standaloneQuotes:  ownerQuotes,
       projects:          ownerProjects,
     };
   });

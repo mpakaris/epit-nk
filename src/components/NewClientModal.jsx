@@ -17,7 +17,7 @@ import { Loader2, AlertCircle } from 'lucide-react';
 export default function NewClientModal({ isOpen, onClose, onCreated }) {
   const t  = useTranslations('surveys');
   const tc = useTranslations('common');
-  const { createClient } = useApp();
+  const { createClient, clients = [] } = useApp();
 
   const [name,    setName]    = useState('');
   const [email,   setEmail]   = useState('');
@@ -34,6 +34,11 @@ export default function NewClientModal({ isOpen, onClose, onCreated }) {
   const handleSave = async () => {
     if (!name.trim())  { setError(t('newClientNameRequired')); return; }
     if (!gdpr)         { setError(t('newClientGdprRequired')); return; }
+    const emailTrimmed = email.trim().toLowerCase();
+    if (emailTrimmed) {
+      const dupe = clients.find(c => c.email?.toLowerCase() === emailTrimmed && !c.deleted_at);
+      if (dupe) { setError(t('newClientDuplicateEmail', { name: dupe.name })); return; }
+    }
     setSaving(true); setError('');
     try {
       const client = await createClient({ name: name.trim(), email: email.trim() || undefined, phone: phone.trim() || undefined, gdprConsent: true });

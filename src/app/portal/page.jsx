@@ -6,10 +6,11 @@ import { Loader2, ArrowRight, RotateCcw } from 'lucide-react';
 import { PORTAL_I18N } from '@/lib/landingI18n';
 import { useLandingLocale } from '@/hooks/useLandingLocale';
 
-const BRAND = '#0f172a';
-const ACCENT = '#2563eb';
-const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
-
+const SAND         = '#EDEBE5';
+const INK          = '#0E1116';
+const OFFER_COLOR  = '#6D3FD1';
+const FONT         = "'Plus Jakarta Sans', system-ui, sans-serif";
+const HEADING_FONT = "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif";
 const PORTAL_EMAIL_KEY = 'portal_email';
 
 function PortalLoginForm() {
@@ -29,12 +30,10 @@ function PortalLoginForm() {
   const [cooldown, setCooldown] = useState(0);
   const codeRef = useRef(null);
 
-  // Apply ?lang= param once
   useEffect(() => {
     if (['hu', 'de', 'en'].includes(langParam)) setLocale(langParam);
   }, [langParam]);
 
-  // Check if already logged in via portal cookie
   useEffect(() => {
     fetch('/api/portal/session')
       .then(r => r.ok ? router.replace('/portal/dashboard') : setChecking(false))
@@ -51,36 +50,29 @@ function PortalLoginForm() {
     e?.preventDefault();
     const trimmed = email.trim().toLowerCase();
     if (!trimmed) return;
-    setLoading(true);
-    setError('');
+    setLoading(true); setError('');
     try {
       const res = await fetch('/api/portal/otp/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: trimmed, lang: locale }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || i.errGeneric);
       localStorage.setItem(PORTAL_EMAIL_KEY, trimmed);
-      setStep('otp');
-      setCooldown(60);
+      setStep('otp'); setCooldown(60);
       setTimeout(() => codeRef.current?.focus(), 100);
     } catch (err) {
       setError(err.message || i.errGeneric);
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   const verifyOtp = async (e) => {
     e?.preventDefault();
     if (code.trim().length !== 6) return;
-    setLoading(true);
-    setError('');
+    setLoading(true); setError('');
     try {
       const res = await fetch('/api/portal/otp/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim().toLowerCase(), code: code.trim() }),
       });
       const data = await res.json();
@@ -88,87 +80,119 @@ function PortalLoginForm() {
       router.replace('/portal/dashboard');
     } catch (err) {
       setError(err.message || i.errInvalidOtp);
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   if (checking) return null;
 
+  const inputBase = {
+    width: '100%', boxSizing: 'border-box',
+    border: `1.5px solid ${error ? '#fca5a5' : '#DDD9D0'}`,
+    borderRadius: 16, padding: '14px 16px',
+    fontSize: '1rem', outline: 'none',
+    fontFamily: FONT, background: '#FAFAF8', color: INK,
+    WebkitAppearance: 'none', appearance: 'none',
+  };
+
+  const btnActive = (active) => ({
+    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+    width: '100%', padding: '14px 20px',
+    background: active ? OFFER_COLOR : '#DDD9D0',
+    color: active ? '#fff' : '#94a3b8',
+    border: 'none', borderRadius: 30,
+    fontSize: '1rem', fontWeight: 800, letterSpacing: '-0.01em',
+    cursor: active ? 'pointer' : 'not-allowed',
+    fontFamily: FONT,
+  });
+
   return (
     <div style={{
-      minHeight: '100vh', background: '#f1f5f9',
-      fontFamily: FONT, display: 'flex', flexDirection: 'column',
+      minHeight: '100vh', background: SAND,
+      display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
-      padding: '1.5rem', WebkitFontSmoothing: 'antialiased',
+      padding: '24px 16px',
+      fontFamily: FONT, WebkitFontSmoothing: 'antialiased',
     }}>
-      <div style={{ width: '100%', maxWidth: 400, background: '#fff', borderRadius: 20, boxShadow: '0 4px 24px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
+      {/* Logo */}
+      <div style={{ marginBottom: 32, textAlign: 'center' }}>
+        <span style={{ fontFamily: HEADING_FONT, fontSize: 38, fontWeight: 800, color: INK, letterSpacing: '-0.03em' }}>
+          okosszaki<span style={{ color: '#6F93FF' }}>.</span>
+        </span>
+      </div>
 
-        <div style={{ background: BRAND, padding: '2rem 2rem 1.75rem', textAlign: 'center' }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', fontSize: '1.3rem' }}>🏗</div>
-          <h1 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#fff', margin: '0 0 0.3rem', letterSpacing: '-0.02em' }}>{i.title}</h1>
-          <p style={{ fontSize: '0.825rem', color: 'rgba(255,255,255,0.55)', margin: 0 }}>
+      {/* Card */}
+      <div style={{
+        width: '100%', maxWidth: 400,
+        background: '#fff', borderRadius: 28,
+        boxShadow: 'inset 0 1px 0 #fff, 0 20px 48px -12px rgba(0,0,0,0.16), 0 4px 10px -2px rgba(0,0,0,0.08)',
+        padding: '28px 24px 32px',
+      }}>
+        <div style={{ marginBottom: 24 }}>
+          <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 800, color: INK, fontFamily: HEADING_FONT, letterSpacing: '-0.02em' }}>
+            {step === 'email' ? i.title : i.otpLabel}
+          </h1>
+          <p style={{ margin: 0, fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>
             {step === 'email' ? i.emailStepSubtitle : `${i.otpStepSubtitle} ${email}`}
           </p>
         </div>
 
-        <div style={{ padding: '1.75rem 1.75rem 2rem' }}>
-          {step === 'email' ? (
-            <form onSubmit={sendOtp} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: BRAND, display: 'block', marginBottom: '0.4rem' }}>
-                  {i.emailLabel}
-                </label>
-                <input
-                  type="email" autoFocus required value={email}
-                  onChange={e => { setEmail(e.target.value); setError(''); }}
-                  placeholder={i.emailPh}
-                  style={{ width: '100%', boxSizing: 'border-box', border: `1.5px solid ${error ? '#fca5a5' : '#e2e8f0'}`, borderRadius: 10, padding: '0.7rem 0.9rem', fontSize: '0.95rem', outline: 'none', fontFamily: FONT, background: '#f8fafc' }}
-                />
-              </div>
-              {error && <p style={{ margin: 0, fontSize: '0.825rem', color: '#dc2626' }}>{error}</p>}
-              <button type="submit" disabled={loading || !email.trim()}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', width: '100%', padding: '0.8rem', background: loading || !email.trim() ? '#e2e8f0' : ACCENT, color: loading || !email.trim() ? '#94a3b8' : '#fff', border: 'none', borderRadius: 10, fontSize: '0.925rem', fontWeight: 700, cursor: loading || !email.trim() ? 'not-allowed' : 'pointer', fontFamily: FONT, transition: 'background 0.15s' }}>
-                {loading ? <><Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> {i.sendingBtn}</> : <>{i.sendCodeBtn} <ArrowRight size={16} /></>}
+        {step === 'email' ? (
+          <form onSubmit={sendOtp} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: INK, marginBottom: 8 }}>
+                {i.emailLabel}
+              </label>
+              <input
+                type="email" autoFocus required value={email}
+                onChange={e => { setEmail(e.target.value); setError(''); }}
+                placeholder={i.emailPh}
+                style={inputBase}
+              />
+            </div>
+            {error && <p style={{ margin: 0, fontSize: 13, color: '#dc2626' }}>{error}</p>}
+            <button type="submit" disabled={loading || !email.trim()} style={btnActive(!!email.trim() && !loading)}>
+              {loading
+                ? <><Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> {i.sendingBtn}</>
+                : <>{i.sendCodeBtn} <ArrowRight size={16} /></>}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={verifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: INK, marginBottom: 8 }}>
+                {i.otpLabel}
+              </label>
+              <input
+                ref={codeRef} type="text" inputMode="numeric" maxLength={6} required
+                value={code}
+                onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
+                placeholder="123456"
+                style={{ ...inputBase, fontSize: '1.6rem', letterSpacing: '0.3em', textAlign: 'center', fontFamily: 'monospace' }}
+              />
+              <p style={{ margin: '8px 0 0', fontSize: 13, color: '#5A5F68' }}>{i.otpHint}</p>
+            </div>
+            {error && <p style={{ margin: 0, fontSize: 13, color: '#dc2626' }}>{error}</p>}
+            <button type="submit" disabled={loading || code.trim().length !== 6} style={btnActive(code.trim().length === 6 && !loading)}>
+              {loading
+                ? <><Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> {i.loggingIn}</>
+                : <>{i.loginBtn} <ArrowRight size={16} /></>}
+            </button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <button type="button" onClick={() => { setStep('email'); setCode(''); setError(''); }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#5A5F68', fontFamily: FONT, padding: 0 }}>
+                {i.backEmail}
               </button>
-            </form>
-          ) : (
-            <form onSubmit={verifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: BRAND, display: 'block', marginBottom: '0.4rem' }}>
-                  {i.otpLabel}
-                </label>
-                <input
-                  ref={codeRef} type="text" inputMode="numeric" maxLength={6} required
-                  value={code}
-                  onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
-                  placeholder="123456"
-                  style={{ width: '100%', boxSizing: 'border-box', border: `1.5px solid ${error ? '#fca5a5' : '#e2e8f0'}`, borderRadius: 10, padding: '0.7rem 0.9rem', fontSize: '1.4rem', letterSpacing: '0.25em', textAlign: 'center', outline: 'none', fontFamily: 'monospace', background: '#f8fafc' }}
-                />
-                <p style={{ margin: '0.4rem 0 0', fontSize: '0.775rem', color: '#94a3b8' }}>{i.otpHint}</p>
-              </div>
-              {error && <p style={{ margin: 0, fontSize: '0.825rem', color: '#dc2626' }}>{error}</p>}
-              <button type="submit" disabled={loading || code.trim().length !== 6}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', width: '100%', padding: '0.8rem', background: loading || code.trim().length !== 6 ? '#e2e8f0' : ACCENT, color: loading || code.trim().length !== 6 ? '#94a3b8' : '#fff', border: 'none', borderRadius: 10, fontSize: '0.925rem', fontWeight: 700, cursor: loading || code.trim().length !== 6 ? 'not-allowed' : 'pointer', fontFamily: FONT, transition: 'background 0.15s' }}>
-                {loading ? <><Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> {i.loggingIn}</> : <>{i.loginBtn} <ArrowRight size={16} /></>}
+              <button type="button" onClick={cooldown > 0 ? undefined : sendOtp} disabled={cooldown > 0 || loading}
+                style={{ background: 'none', border: 'none', cursor: cooldown > 0 ? 'default' : 'pointer', fontSize: 13, color: cooldown > 0 ? '#94a3b8' : OFFER_COLOR, fontFamily: FONT, padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <RotateCcw size={12} />
+                {cooldown > 0 ? i.resendCooldown.replace('{s}', cooldown) : i.resendBtn}
               </button>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-                <button type="button" onClick={() => { setStep('email'); setCode(''); setError(''); }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.8rem', color: '#64748b', fontFamily: FONT, padding: 0 }}>
-                  {i.backEmail}
-                </button>
-                <button type="button" onClick={cooldown > 0 ? undefined : sendOtp} disabled={cooldown > 0 || loading}
-                  style={{ background: 'none', border: 'none', cursor: cooldown > 0 ? 'default' : 'pointer', fontSize: '0.8rem', color: cooldown > 0 ? '#94a3b8' : ACCENT, fontFamily: FONT, padding: 0, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                  <RotateCcw size={12} />
-                  {cooldown > 0 ? i.resendCooldown.replace('{s}', cooldown) : i.resendBtn}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
+            </div>
+          </form>
+        )}
       </div>
 
-      <p style={{ marginTop: '1.5rem', fontSize: '0.775rem', color: '#94a3b8', textAlign: 'center' }}>
+      <p style={{ marginTop: 24, fontSize: 13, color: '#8A8E96', textAlign: 'center' }}>
         {i.noRegNote}
       </p>
 

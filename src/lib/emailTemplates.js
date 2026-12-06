@@ -499,6 +499,45 @@ export function buildPortalCtaHtml(portalUrl, locale = 'hu') {
 </div>`;
 }
 
+export function buildDiaryNotificationHtml({ projectName, entryTitle, portalUrl, locale = 'hu' }) {
+  const l = lang(locale);
+  const copy = {
+    hu: {
+      headline: 'Új napló bejegyzés',
+      body: `Új napló bejegyzés érkezett a <strong>${projectName}</strong> projekthez.`,
+      entryLabel: 'Bejegyzés',
+      btn: 'Megtekintés az ügyfélkapun →',
+      note: 'Belépéshez csak az e-mail cím szükséges – regisztráció nem szükséges.',
+    },
+    de: {
+      headline: 'Neuer Tagebucheintrag',
+      body: `Ein neuer Tagebucheintrag wurde für das Projekt <strong>${projectName}</strong> hinzugefügt.`,
+      entryLabel: 'Eintrag',
+      btn: 'Im Kundenportal ansehen →',
+      note: 'Für den Zugang benötigen Sie nur Ihre E-Mail-Adresse – keine Registrierung.',
+    },
+    en: {
+      headline: 'New diary entry',
+      body: `A new diary entry has been submitted for project <strong>${projectName}</strong>.`,
+      entryLabel: 'Entry',
+      btn: 'View in client portal →',
+      note: 'Only your email address is needed to log in – no registration required.',
+    },
+  };
+  const c = copy[l] || copy.hu;
+  return `
+<h2 style="margin:0 0 8px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">${c.headline}</h2>
+<p style="margin:0 0 20px;font-size:15px;color:${C.inkMid};line-height:1.6;">${c.body}</p>
+<div style="background:${C.sand};border:1px solid ${C.sandDark};border-radius:12px;padding:14px 18px;margin-bottom:24px;">
+  <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:${C.inkMute};">${c.entryLabel}</p>
+  <p style="margin:0;font-size:15px;font-weight:700;color:${C.ink};">${entryTitle}</p>
+</div>
+<div style="text-align:center;margin-bottom:8px;">
+  <a href="${portalUrl}" style="display:inline-block;padding:14px 28px;background:${C.navyLight};color:#fff;font-size:14px;font-weight:800;border-radius:22px;text-decoration:none;">${c.btn}</a>
+</div>
+<p style="margin:8px 0 0;font-size:11px;color:${C.inkMute};line-height:1.5;text-align:center;">${c.note}</p>`;
+}
+
 export function buildProjectStatusEmailHtml({ projectName, newStatusLabel, actorName, reason, projectUrl, locale = 'hu' }) {
   const STATUS_COLORS = {
     'Aktív': { bg: C.greenLight, text: C.green, border: '#A7D9D2' }, 'Active': { bg: C.greenLight, text: C.green, border: '#A7D9D2' }, 'Aktiv': { bg: C.greenLight, text: C.green, border: '#A7D9D2' },

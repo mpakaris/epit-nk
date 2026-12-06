@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { sendEmail } from '@/lib/email';
+import { buildDiaryNotificationHtml, wrapEmail } from '@/lib/emailTemplates';
 
 async function getAuth(supabase, admin) {
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -13,7 +15,7 @@ async function getAuth(supabase, admin) {
 
 async function resolveEntry(entryId, userId, profile, admin) {
   const { data: entry } = await admin.from('diary_entries')
-    .select('id, title, project_id, created_by')
+    .select('id, title, project_id, created_by, is_public, portal_notified_at')
     .eq('id', entryId)
     .is('deleted_at', null)
     .single();
@@ -95,6 +97,50 @@ export async function PATCH(request, { params }) {
   const auditAction = wasVisibilityChange
     ? (is_public ? 'Diary entry published to client' : 'Diary entry hidden from client')
     : 'Napló bejegyzés módosítva';
+
+  // Send client notification on FIRST time diary entry is made public
+  if (wasVisibilityChange && is_public && !entry.portal_notified_at) {
+    try {
+      const { data: project } = await admin
+        .from('projects')
+        .select('name, client_id, owner_id')
+        .eq('id', entry.project_id)
+        .single();
+
+      if (project?.client_id) {
+        const [{ data: client }, { data: contractor }] = await Promise.all([
+          admin.from('clients').select('email, name').eq('id', project.client_id).is('deleted_at', null).single(),
+          admin.from('profiles').select('locale').eq('id', project.owner_id).single(),
+        ]);
+
+        if (client?.email) {
+          const clientLocale = contractor?.locale || 'hu';
+          const rawAppUrl = process.env.NEXT_PUBLIC_APP_URL || '';
+          const appUrl = rawAppUrl.includes('localhost') ? 'https://okosszaki.hu' : (rawAppUrl || 'https://okosszaki.hu');
+          const portalUrl = `${appUrl}/portal?email=${encodeURIComponent(client.email)}&lang=${clientLocale}`;
+
+          const subjectMap = {
+            hu: `Új napló bejegyzés: ${project.name}`,
+            de: `Neuer Tagebucheintrag: ${project.name}`,
+            en: `New diary entry: ${project.name}`,
+          };
+          const subject = subjectMap[clientLocale] || subjectMap.hu;
+          const bodyHtml = buildDiaryNotificationHtml({
+            projectName: project.name,
+            entryTitle: updated.title || entry.title,
+            portalUrl,
+            locale: clientLocale,
+          });
+
+          await sendEmail({ to: client.email, subject, html: wrapEmail(bodyHtml, subject, clientLocale) });
+
+          await admin.from('diary_entries')
+            .update({ portal_notified_at: new Date().toISOString() })
+            .eq('id', id);
+        }
+      }
+    } catch { /* non-fatal — notification failure must not block the response */ }
+  }
 
   logAudit({
     entityId: entry.project_id,

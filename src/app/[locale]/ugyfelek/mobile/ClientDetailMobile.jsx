@@ -90,8 +90,9 @@ function SendPortalSheet({ client, portalUrl, onClose, t }) {
 
 const FIELD_INPUT = {
   width: '100%', boxSizing: 'border-box', height: 48, borderRadius: 14,
-  border: '1.5px solid #E0DAD0', background: '#fff', color: 'var(--m-ink)',
+  border: 'none', background: '#fff', color: 'var(--m-ink)',
   padding: '0 14px', fontSize: 15, fontFamily: 'inherit', outline: 'none',
+  boxShadow: 'inset 0 1px 0 #fff, 0 10px 24px -8px rgba(0,0,0,0.12), 0 2px 6px -1px rgba(0,0,0,0.07)',
 };
 
 function EField({ label, children, style }) {
@@ -105,10 +106,7 @@ function EField({ label, children, style }) {
   );
 }
 
-function EditSheet({ client, collectives, onSave, onClose, t }) {
-  const ownedCollectives = collectives.filter(c => c.role === 'owner' || c.role === 'admin');
-  const initShares = (client.client_collective_shares || []).map(s => s.collective_id);
-
+function EditSheet({ client, onSave, onClose, t }) {
   const [name, setName]           = useState(client.name || '');
   const [company, setCompany]     = useState(client.company_name || '');
   const [taxNum, setTaxNum]       = useState(client.tax_number || '');
@@ -118,19 +116,10 @@ function EditSheet({ client, collectives, onSave, onClose, t }) {
   const [discount, setDiscount]   = useState(String(client.discount_percent ?? 0));
   const [notes, setNotes]         = useState(client.notes || '');
   const [gdpr, setGdpr]           = useState(!!client.gdpr_consented_at);
-  const [shares, setShares]       = useState(initShares);
-  const [sharesInitial]           = useState(initShares);
-  const [sharesGdpr, setSharesGdpr] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [alertModal, setAlertModal] = useState(null);
 
-  const hasNewShares = shares.some(id => !sharesInitial.includes(id));
-  const canSubmit = name.trim() && gdpr && (!hasNewShares || sharesGdpr) && !submitting;
-
-  const toggleShare = (id) => {
-    setShares(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
-    setSharesGdpr(false);
-  };
+  const canSubmit = name.trim() && gdpr && !submitting;
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
@@ -145,8 +134,6 @@ function EditSheet({ client, collectives, onSave, onClose, t }) {
         email: email.trim(),
         notes: notes.trim(),
         discount_percent: parseFloat(discount) || 0,
-        collectiveShares: shares,
-        sharesGdprConfirmed: !hasNewShares || sharesGdpr,
       });
       onClose();
     } catch (err) {
@@ -158,13 +145,13 @@ function EditSheet({ client, collectives, onSave, onClose, t }) {
   return (
     <>
       <button onClick={onClose} aria-label={t('close')} style={{ position: 'fixed', inset: 0, zIndex: 59, background: 'rgba(0,0,0,0.5)', border: 0, cursor: 'default' }} />
-      <div role="dialog" aria-label={t('editClient')} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 60, maxHeight: '94dvh', borderRadius: '28px 28px 0 0', background: '#EFEDE6', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div role="dialog" aria-label={t('editClient')} style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 60, maxHeight: '94dvh', borderRadius: '28px 28px 0 0', background: '#F5F5F5', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Header */}
         <div style={{ padding: '12px 16px 10px', flexShrink: 0, borderBottom: '1px solid rgba(0,0,0,0.07)' }}>
           <span aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.15)', margin: '0 auto 12px', display: 'block' }} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--m-ink)' }}>{t('editClient')}</span>
-            <button onClick={onClose} aria-label={t('close')} style={{ width: 36, height: 36, borderRadius: 10, border: 0, background: '#E5E0D8', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <button onClick={onClose} aria-label={t('close')} style={{ width: 36, height: 36, borderRadius: 10, border: 0, background: '#E8E8E8', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M18 6L6 18M6 6l12 12" /></svg>
             </button>
           </div>
@@ -189,14 +176,12 @@ function EditSheet({ client, collectives, onSave, onClose, t }) {
             <input type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('addressPlaceholder')} style={FIELD_INPUT} />
           </EField>
 
-          <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
-            <EField label={t('phone')} style={{ flex: 1 }}>
-              <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} style={FIELD_INPUT} />
-            </EField>
-            <EField label={t('email')} style={{ flex: 1 }}>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('emailPlaceholder')} style={FIELD_INPUT} />
-            </EField>
-          </div>
+          <EField label={t('phone')} style={{ marginTop: 10 }}>
+            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} style={FIELD_INPUT} />
+          </EField>
+          <EField label={t('email')} style={{ marginTop: 10 }}>
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('emailPlaceholder')} style={FIELD_INPUT} />
+          </EField>
 
           <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
             <EField label={t('discount')} style={{ flex: 1 }}>
@@ -217,30 +202,10 @@ function EditSheet({ client, collectives, onSave, onClose, t }) {
             </span>
           </label>
 
-          {/* Collective shares */}
-          {ownedCollectives.length > 0 && (
-            <div style={{ padding: 14, borderRadius: 16, marginTop: 10, background: '#fff', border: '1.5px solid #E0DAD0', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{t('shareWithCollectives')}</span>
-              {ownedCollectives.map(col => (
-                <label key={col.collective_id} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', fontSize: 14, color: 'var(--m-ink)' }}>
-                  <input type="checkbox" checked={shares.includes(col.collective_id)} onChange={() => toggleShare(col.collective_id)} style={{ accentColor: CLIENTS_BG, width: 16, height: 16, flexShrink: 0 }} />
-                  {col.name}
-                </label>
-              ))}
-              {hasNewShares && (
-                <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: 10, borderRadius: 12, background: sharesGdpr ? '#E7F4EC' : '#FFF1E0', border: `1.5px solid ${sharesGdpr ? '#86efac' : '#fcd34d'}`, cursor: 'pointer' }}>
-                  <input type="checkbox" checked={sharesGdpr} onChange={e => setSharesGdpr(e.target.checked)} style={{ marginTop: 2, flexShrink: 0, accentColor: CLIENTS_BG, width: 16, height: 16 }} />
-                  <span style={{ fontSize: 13, color: 'var(--m-ink)', lineHeight: 1.45 }}>
-                    {t('shareGdprConfirmText')} <span style={{ color: '#B71C1C', fontWeight: 700 }}>*</span>
-                  </span>
-                </label>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Sticky save */}
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '14px 14px calc(env(safe-area-inset-bottom, 0px) + 14px)', background: 'linear-gradient(to top, #EFEDE6 70%, transparent)', flexShrink: 0 }}>
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '14px 14px calc(env(safe-area-inset-bottom, 0px) + 14px)', background: 'linear-gradient(to top, #F5F5F5 70%, transparent)', flexShrink: 0 }}>
           <button onClick={handleSubmit} disabled={!canSubmit} style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: canSubmit ? CLIENTS_BG : '#C0BAB4', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSubmit ? 'pointer' : 'default', transition: 'background .15s' }}>
             {submitting ? t('modifying') : t('modify')}
           </button>
@@ -297,7 +262,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
   const isOnline = useOnline();
   const {
     clients = [], quotes = [], quoteEntries = [], projects = [], invoices = [], surveys = [],
-    collectives = [], isDemoMode, userCurrency, updateClient, deleteClient,
+    collectives = [], isDemoMode, userCurrency, updateClient, deleteClient, currentUser,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -311,7 +276,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
   const [alertModal, setAlertModal] = useState(null);
 
   const client = clients.find(c => c.id === clientId);
-  const isMine = client && !client._shared_via?.length;
+  const isMine = client?.owner_id === currentUser?.id;
 
   if (!client) {
     return (
@@ -336,6 +301,10 @@ export default function ClientDetailMobile({ clientId, onClose }) {
 
   const portalUrl = client.email
     ? `${typeof window !== 'undefined' ? window.location.origin : ''}/portal?email=${encodeURIComponent(client.email)}`
+    : null;
+
+  const portalPreviewUrl = client.email
+    ? `${typeof window !== 'undefined' ? window.location.origin : ''}/portal/dashboard?as=${encodeURIComponent(client.email)}`
     : null;
 
   const copyPortalLink = () => {
@@ -553,6 +522,13 @@ export default function ClientDetailMobile({ clientId, onClose }) {
                   {t('sendPortalEmail')}
                 </button>
               </div>
+              {portalPreviewUrl && (
+                <a href={portalPreviewUrl} target="_blank" rel="noopener noreferrer"
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 52, border: `1.5px solid ${CLIENTS_BG}`, borderRadius: 26, background: 'transparent', color: CLIENTS_BG, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  {t('previewPortalBtn')}
+                </a>
+              )}
             </>
           ) : (
             <div style={{ display: 'flex', gap: 10, background: '#FFF4E5', borderRadius: 14, padding: 12, color: '#6B3A00' }}>
@@ -603,7 +579,6 @@ export default function ClientDetailMobile({ clientId, onClose }) {
         <EditSheet
           key={client.id}
           client={client}
-          collectives={collectives}
           onSave={(data) => updateClient(client.id, data)}
           onClose={() => setMode(null)}
           t={t}
