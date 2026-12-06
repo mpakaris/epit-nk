@@ -923,6 +923,8 @@
     "catDelivery": "Transport",
     "catParking": "Genehmigung",
     "catOther": "Sonstiges",
+    "unitPrice": "Einzelpreis",
+    "totalAmount": "Betrag",
     "catMaterialDesc": "Baustoffe, Holz, Zement, Fliesen",
     "catLabourDesc": "Subunternehmer, Rechnungen",
     "catToolsDesc": "Maschinenmiete, Werkzeug, Gerüst",

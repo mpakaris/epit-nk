@@ -843,6 +843,8 @@
     "catDelivery": "Szállítás",
     "catParking": "Engedély",
     "catOther": "Egyéb",
+    "unitPrice": "Egységár",
+    "totalAmount": "Összeg",
     "catMaterialDesc": "Építőanyagok, fa, cement, burkolat",
     "catLabourDesc": "Alvállalkozói munkadíj, számla",
     "catToolsDesc": "Gépbérlés, szerszámok, állványzat",
