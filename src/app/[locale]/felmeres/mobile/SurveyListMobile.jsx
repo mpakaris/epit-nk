@@ -238,7 +238,7 @@ function SurveyListMobileInner() {
   const {
     surveys, clients, collectives,
     deleteSurvey, isDemoMode, currentUser, dataReady,
-    activeCollectiveId, setActiveContext,
+    activeCollectiveId, setActiveContext, logout,
   } = useApp();
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
@@ -463,7 +463,7 @@ function SurveyListMobileInner() {
       {/* Top-level sheets */}
       {sheet === 'notifications' && <NotifSheet notifications={[]} onClose={() => setSheet(null)} />}
       {sheet === 'messages' && <MessagesSheet threads={[]} onClose={() => setSheet(null)} />}
-      {sheet === 'menu' && <MenuSheet profile={currentUser} onLogout={() => router.push('/auth/logout')} onClose={() => setSheet(null)} />}
+      {sheet === 'menu' && <MenuSheet profile={currentUser} onLogout={() => { setSheet(null); logout(); }} onClose={() => setSheet(null)} />}
 
       {/* Survey action sheets */}
       {actionSurvey?.mode === 'action' && (

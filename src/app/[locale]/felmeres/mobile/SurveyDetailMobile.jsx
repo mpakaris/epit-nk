@@ -691,7 +691,7 @@ function SurveyDetailMobileInner() {
     createSurveyDrawing, deleteSurveyDrawing,
     createSurveyItem, updateSurveyItem, deleteSurveyItem,
     generateSurveyEntryItems,
-    isDemoMode,
+    isDemoMode, logout,
   } = useApp();
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
@@ -1435,7 +1435,7 @@ function SurveyDetailMobileInner() {
       {/* App-level sheets */}
       {appSheet === 'notifications' && <NotifSheet notifications={[]} onClose={() => setAppSheet(null)} />}
       {appSheet === 'messages'      && <MessagesSheet threads={[]} onClose={() => setAppSheet(null)} />}
-      {appSheet === 'menu'          && <MenuSheet profile={currentUser} onLogout={() => router.push('/auth/logout')} onClose={() => setAppSheet(null)} />}
+      {appSheet === 'menu'          && <MenuSheet profile={currentUser} onLogout={() => { setAppSheet(null); logout(); }} onClose={() => setAppSheet(null)} />}
 
       {/* Property info sheet */}
       {sheet === 'property' && (

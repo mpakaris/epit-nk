@@ -299,6 +299,7 @@ function DashboardMobileInner({ currentUser }) {
     isDemoMode, userCurrency,
     loading, dataReady,
     currentUser: appUser,
+    logout,
   } = useApp();
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
@@ -764,7 +765,7 @@ function DashboardMobileInner({ currentUser }) {
         <MenuSheet
           profile={currentUser}
           subscriptionLabel={currentUser?.subscription_tier === 'trial' ? tPods('trial') : currentUser?.subscription_tier === 'premium' ? tPods('premium') : tPods('basic')}
-          onLogout={() => { setSheet(null); router.push('/auth/logout'); }}
+          onLogout={() => { setSheet(null); logout(); }}
           onClose={() => setSheet(null)}
         />
       )}
