@@ -1,15 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatMoney } from '@/lib/constants';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 
-const STRIP_H  = 64;   // height of inactive pod header strip
-const STRIP_GAP = 8;   // gap between pods in the stack
-const STACK_H  = 720;  // total container height (reference: 390×844)
+const STRIP_H   = 64;   // height of inactive pod header strip
+const STRIP_GAP = 8;    // gap between pods in the stack
+
+function useStackHeight() {
+  const [h, setH] = useState(560); // safe initial value near average phone
+  useEffect(() => {
+    const calc = () => setH(Math.max(400, Math.min(720, window.innerHeight - 180)));
+    calc();
+    window.addEventListener('resize', calc);
+    window.visualViewport?.addEventListener('resize', calc);
+    return () => {
+      window.removeEventListener('resize', calc);
+      window.visualViewport?.removeEventListener('resize', calc);
+    };
+  }, []);
+  return h;
+}
 
 function docIcon(type) {
   if (type === 'survey') return (
@@ -65,12 +79,15 @@ function DocRow({ doc, chipBg, chipFg, onClick }) {
 
 export default function PodStack({ workspaces, activeId, onActivate, onCreateIn, userCurrency }) {
   const t = useTranslations('mobilePods');
+  const tColl = useTranslations('collectives');
   const router = useRouter();
   const { isDemoMode } = useApp();
   const p = (path) => isDemoMode ? `/demo${path}` : path;
 
   const [view, setView] = useState('home'); // 'home' | 'cat' | 'list'
   const [cat, setCat] = useState(null);     // 'survey' | 'quote' | 'project'
+
+  const STACK_H = useStackHeight();
 
   // countCache removed — DashboardMobile now passes stableWorkspaces which
   // always holds the last known data via wsSnapshot, so counts never drop to 0.
@@ -227,6 +244,31 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
               opacity: isActive ? 1 : 0,
               transition: `opacity .25s ${isActive ? '.28s' : '0s'}`,
             }}>
+              {/* Frozen workspace notice */}
+              {isFrozen && (
+                <div style={{
+                  borderRadius: 16, padding: '14px 16px',
+                  background: 'rgba(183,28,28,0.18)',
+                  border: '1px solid rgba(183,28,28,0.4)',
+                  display: 'flex', alignItems: 'center', gap: 12,
+                }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 12, flexShrink: 0, background: 'rgba(183,28,28,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  </div>
+                  <div style={{ flex: 1, fontSize: 13, fontWeight: 700, color: '#F87171', lineHeight: 1.35 }}>
+                    {tColl('frozenBannerTitle')}
+                  </div>
+                  {ws.role === 'owner' && (
+                    <button
+                      onClick={() => router.push(p('/elofizetes'))}
+                      style={{ flexShrink: 0, height: 36, padding: '0 14px', border: 0, borderRadius: 18, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      {tColl('frozenBannerBtn')}
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Home level */}
               {view === 'home' && (
                 <>
@@ -235,7 +277,8 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                     {totalRevenue > 0 && <span style={{ fontWeight: 700 }}>{formatMoney(totalRevenue, userCurrency)} {t('inProgress')}</span>}
                   </div>
 
-                  {/* Category tiles */}
+                  {/* Category tiles — white cards with workspace-tinted icon chip
+                      (design spec: workspace colour on the chip, not on the tile body) */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
                     {(['survey', 'quote', 'project']).map(type => {
                       const count = type === 'survey' ? surveys.length : type === 'quote' ? quotes.length : projects.length;
@@ -243,13 +286,26 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                         <button
                           key={type}
                           onClick={() => { setCat(type); setView('cat'); }}
-                          style={{ minHeight: 100, padding: '14px 8px', borderRadius: 22, background: DOC_COLOR[type], boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', border: 0, color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+                          style={{
+                            minHeight: 100, padding: '14px 8px', borderRadius: 22,
+                            background: '#FFFFFF',
+                            boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)',
+                            border: 0, color: 'var(--m-ink)',
+                            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                            gap: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer',
+                          }}
                         >
-                          <span style={{ width: 42, height: 42, borderRadius: 14, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <span style={{
+                            width: 42, height: 42, borderRadius: 14,
+                            background: `${bg}22`,
+                            color: bg,
+                            boxShadow: 'inset 0 0 0 1px rgba(14,17,22,0.06)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          }}>
                             {docIcon(type)}
                           </span>
-                          <span style={{ opacity: 0.85 }}>{CAT_META[type].label}</span>
-                          <span style={{ fontSize: 22, fontWeight: 800 }}>{count}</span>
+                          <span style={{ color: 'var(--m-ink-2)', fontSize: 12 }}>{CAT_META[type].label}</span>
+                          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>{count}</span>
                         </button>
                       );
                     })}
@@ -318,7 +374,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                 <button
                   onClick={() => router.push(p('/weboldalam'))}
                   style={{ width: '100%', height: 50, border: 0, borderRadius: 25,
-                    background: 'rgba(255,255,255,0.1)', color: '#fff',
+                    background: 'rgba(255,255,255,0.14)', color: '#fff',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     gap: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
                 >

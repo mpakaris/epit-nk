@@ -22,6 +22,8 @@ const nextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: '25mb' },
   },
+
+  allowedDevOrigins: ['carroll-orangy-maladroitly.ngrok-free.dev'],
   async headers() {
     return [
       {

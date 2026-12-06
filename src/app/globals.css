@@ -101,6 +101,9 @@ html, body {
 
 @media (max-width: 767px) {
   html { font-size: 14px; }
+  /* Match the mobile canvas colour so iOS overscroll bounce and safe-area
+     inset zones never show a white/grey body background behind the app UI. */
+  html, body { background: #EDEBE5; }
 }
 
 a {

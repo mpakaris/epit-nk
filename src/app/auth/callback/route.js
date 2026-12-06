@@ -5,8 +5,17 @@ import { logAudit } from '@/lib/audit';
 
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get('code');
-  const next = searchParams.get('next');
+  const code      = searchParams.get('code');
+  const next      = searchParams.get('next');
+  const error     = searchParams.get('error');
+  const errorCode = searchParams.get('error_code');
+
+  // OAuth error — send it back to the originating page so the UI can show it
+  if (error) {
+    const base = next ? `${origin}/${next}` : `${origin}/`;
+    const dest = `${base}?auth_error=${encodeURIComponent(errorCode || error)}`;
+    return NextResponse.redirect(dest);
+  }
 
   const destination = `${origin}/${next || (code ? 'dashboard' : '')}`;
   const response = NextResponse.redirect(destination);

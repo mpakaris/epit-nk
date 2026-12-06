@@ -11,6 +11,14 @@ export default function RootLayout({ children }) {
     <html lang="hu">
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        {/* PWA / home-screen app meta — required for proper standalone mode on iOS.
+            black-translucent: status bar overlays app content (consistent with
+            viewport-fit=cover and env(safe-area-inset-top) usage throughout). */}
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="okosszaki." />
+        <meta name="theme-color" content="#EDEBE5" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
