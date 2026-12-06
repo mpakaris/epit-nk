@@ -566,7 +566,7 @@ export default function AdminProjectDetailClient({
         </div>
       </div>
 
-      <div style={{ display: 'flex', marginBottom: '1rem', borderBottom: '2px solid var(--border-subtle)', paddingBottom: 0, overflowX: 'auto' }}>
+      <div className="scroll-x-hidden" style={{ display: 'flex', marginBottom: '1rem', borderBottom: '2px solid var(--border-subtle)', paddingBottom: 0, overflowX: 'auto' }}>
         {[
           { key: 'invoices', label: `Számlák (${fin.projectInvoices.length})`, icon: Receipt },
           { key: 'labour', label: `Munka (${fin.projectLabour.length})`, icon: Hammer },

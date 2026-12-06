@@ -1555,6 +1555,10 @@ input[type="month"] {
   }
 }
 
+/* Hide all scrollbars within the mobile root — covers every scroll container on mobile */
+.m-root * { scrollbar-width: none; -ms-overflow-style: none; }
+.m-root *::-webkit-scrollbar { display: none; }
+
 /* Horizontal scroll with hidden scrollbar — use className="scroll-x-hidden" */
 .scroll-x-hidden {
   overflow-x: auto;
