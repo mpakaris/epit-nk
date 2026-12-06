@@ -2246,9 +2246,9 @@ input[type="month"] {
   --m-ws-personal:      #15181E; --m-ws-personal-deep: #0D0F13;
   --m-ws-cobalt:        #2F5BFF; --m-ws-cobalt-deep:   #0E1840;
   --m-ws-orange:        #FF8A2B; --m-ws-orange-deep:   #241409; --m-ws-orange-tint: #FFF4E5;
-  --m-ws-teal:          #0A7F72; --m-ws-teal-deep:     #06302C;
+  --m-ws-teal:          #0284C7; --m-ws-teal-deep:     #0C2340;
   --m-ws-rose:          #E11D48; --m-ws-rose-deep:     #3B0618;
-  --m-ws-violet:        #7C3AED; --m-ws-violet-deep:   #1C1038;
+  --m-ws-violet:        #D97706; --m-ws-violet-deep:   #2D1A00;
 
   /* Shape / touch */
   --m-r-card:   26px;
