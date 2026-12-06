@@ -105,9 +105,9 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
   };
 
   const DOC_COLOR = {
-    survey:  '#0A7F72',
-    quote:   '#6D3FD1',
-    project: '#1F2A3C',
+    survey:  '#0A7F72',  // mint
+    quote:   '#E11D48',  // red
+    project: '#1F2A3C',  // dark navy
   };
 
   const fmtDoc = (item, type, wsId, clients) => {
@@ -277,8 +277,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                     {totalRevenue > 0 && <span style={{ fontWeight: 700 }}>{formatMoney(totalRevenue, userCurrency)} {t('inProgress')}</span>}
                   </div>
 
-                  {/* Category tiles — white cards with workspace-tinted icon chip
-                      (design spec: workspace colour on the chip, not on the tile body) */}
+                  {/* Category tiles — solid document-type colour background, white text */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
                     {(['survey', 'quote', 'project']).map(type => {
                       const count = type === 'survey' ? surveys.length : type === 'quote' ? quotes.length : projects.length;
@@ -288,23 +287,21 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                           onClick={() => { setCat(type); setView('cat'); }}
                           style={{
                             minHeight: 100, padding: '14px 8px', borderRadius: 22,
-                            background: '#FFFFFF',
-                            boxShadow: 'inset 0 1px 0 rgba(255,255,255,1), 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)',
-                            border: 0, color: 'var(--m-ink)',
+                            background: DOC_COLOR[type],
+                            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)',
+                            border: 0, color: '#fff',
                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                             gap: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer',
                           }}
                         >
                           <span style={{
                             width: 42, height: 42, borderRadius: 14,
-                            background: `${bg}22`,
-                            color: bg,
-                            boxShadow: 'inset 0 0 0 1px rgba(14,17,22,0.06)',
+                            background: 'rgba(255,255,255,0.18)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                           }}>
                             {docIcon(type)}
                           </span>
-                          <span style={{ color: 'var(--m-ink-2)', fontSize: 12 }}>{CAT_META[type].label}</span>
+                          <span style={{ opacity: 0.88, fontSize: 12 }}>{CAT_META[type].label}</span>
                           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>{count}</span>
                         </button>
                       );
