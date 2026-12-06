@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import LoadingGate from '@/components/LoadingGate';
 import DesktopShell from '@/components/desktop/DesktopShell';
 import ViewportHeight from '@/components/mobile/ViewportHeight';
+import { TrialBannerMobile } from '@/components/TrialBanner';
 
 // Landing page routes — no shell wrapper so position:fixed elements reach the viewport.
 // Safari clips position:fixed inside overflow:hidden ancestors (known bug),
@@ -23,6 +24,7 @@ export default function AppShell({ children, isMobile }) {
         <div className="m-root" style={{ minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)' }}>
           <ViewportHeight />
           {children}
+          <TrialBannerMobile />
         </div>
       ) : (
         <DesktopShell>

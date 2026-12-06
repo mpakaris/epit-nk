@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
+import { TrialBannerDesktop } from '@/components/TrialBanner';
 import {
   LayoutDashboard, Ruler, FileText, FolderKanban, BookUser,
   Calendar, LayoutTemplate, Globe,
@@ -133,6 +134,9 @@ export default function DesktopSidebar() {
           />
         ))}
       </nav>
+
+      {/* Trial banner — only visible for trial users */}
+      <TrialBannerDesktop />
 
       {/* User card */}
       <Link
