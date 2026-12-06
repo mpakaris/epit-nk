@@ -30,7 +30,11 @@ export async function POST(request) {
     metadata: { userId: user.id, ...(collectiveId ? { collectiveId } : {}) },
   };
 
-  const res = await fetch('https://test-api.creem.io/v1/checkouts', {
+  const creemBase = process.env.CREEM_API_KEY?.startsWith('creem_test_')
+    ? 'https://test-api.creem.io'
+    : 'https://api.creem.io';
+
+  const res = await fetch(`${creemBase}/v1/checkouts`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
