@@ -1,0 +1,160 @@
+import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { logAudit } from '@/lib/audit';
+import { isEffectivePremium, checkPersonalLimit } from '@/lib/subscriptionLimits';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+
+export async function POST(request, { params }) {
+  const { id: sourceId } = await params;
+
+  const supabase = await createClient();
+  const { data: { user }, error: authErr } = await supabase.auth.getUser();
+  if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('id, role, display_name, active_collective_id, is_subscription_premium, subscription_tier, trial_ends_at, offer_validity_days, offer_terms_text, payment_deadline_days, payment_method, deposit_percent, warranty_months')
+    .eq('id', user.id)
+    .single();
+  if (!profile) return Response.json({ error: 'Forbidden' }, { status: 403 });
+
+  // Load source quote
+  const { data: source } = await admin
+    .from('quotes')
+    .select('*')
+    .eq('id', sourceId)
+    .is('deleted_at', null)
+    .single();
+  if (!source) return Response.json({ error: 'Forrás ajánlat nem található' }, { status: 404 });
+
+  // Permission check
+  const isSuperAdmin = profile.role === 'superadmin';
+  const isOwner = source.owner_id === user.id || source.created_by === user.id;
+  if (!isSuperAdmin && !isOwner) {
+    if (source.collective_id) {
+      const { data: mem } = await admin
+        .from('collective_members')
+        .select('role')
+        .eq('collective_id', source.collective_id)
+        .eq('user_id', user.id)
+        .eq('status', 'active')
+        .maybeSingle();
+      if (!mem) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    } else {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+  }
+
+  const body = await request.json();
+  const title       = (body.title || `${source.title} – másolat`).trim();
+  const copyClient  = body.copyClient  !== false;
+  const copySections = body.copySections !== false;
+
+  // The duplicate always lands in the same workspace as the source
+  const collectiveId = source.collective_id || null;
+
+  // Subscription limit check (personal only)
+  if (!collectiveId && !isSuperAdmin && !isEffectivePremium(profile)) {
+    const check = await checkPersonalLimit(admin, user.id, 'quotes', 'basic_max_quotes');
+    if (!check.allowed)
+      return Response.json({ error: `Bázis csomagban maximum ${check.limit} ajánlat hozható létre. Váltj Prémiumra a korlátlan használathoz.`, code: 'LIMIT_REACHED', docType: 'quote', limit: check.limit }, { status: 403 });
+  }
+
+  // Collective status guard
+  const statusBlocked = await checkCollectiveStatus(admin, collectiveId);
+  if (statusBlocked) return statusBlocked;
+
+  // Auto-generate offer number
+  const year = new Date().getFullYear();
+  const { count: quoteCount } = await admin
+    .from('quotes')
+    .select('*', { count: 'exact', head: true })
+    .eq('owner_id', user.id)
+    .gte('created_at', `${year}-01-01`)
+    .lt('created_at', `${year + 1}-01-01`);
+  const offerNumber = `${year}/${String((quoteCount || 0) + 1).padStart(3, '0')}`;
+
+  const validityDays = profile.offer_validity_days ?? 30;
+  const validUntil = new Date(Date.now() + validityDays * 86400000).toISOString().split('T')[0];
+
+  // Create the new quote as draft
+  const { data: newQuote, error: quoteErr } = await admin
+    .from('quotes')
+    .insert([{
+      owner_id:              user.id,
+      collective_id:         collectiveId,
+      title,
+      status:                'draft',
+      client_id:             copyClient ? (source.client_id || null) : null,
+      location:              source.location      || null,
+      work_type:             source.work_type     || null,
+      description:           source.description   || null,
+      start_date:            source.start_date    || null,
+      end_date:              source.end_date      || null,
+      tax_percent:           source.tax_percent   ?? 0,
+      created_by:            user.id,
+      shared_with:           [],
+      offer_number:          offerNumber,
+      valid_until:           validUntil,
+      offer_terms_text:      source.offer_terms_text      || profile.offer_terms_text      || null,
+      payment_deadline_days: source.payment_deadline_days ?? profile.payment_deadline_days ?? 8,
+      payment_method:        source.payment_method        || profile.payment_method        || null,
+      deposit_percent:       source.deposit_percent       ?? profile.deposit_percent       ?? 0,
+      warranty_months:       source.warranty_months       ?? profile.warranty_months       ?? 0,
+    }])
+    .select()
+    .single();
+
+  if (quoteErr) return Response.json({ error: quoteErr.message }, { status: 500 });
+
+  // Copy sections + entries
+  if (copySections) {
+    const { data: sourceSections } = await admin
+      .from('quote_sections')
+      .select('*')
+      .eq('quote_id', sourceId)
+      .order('created_at');
+
+    for (const sec of (sourceSections || [])) {
+      const { id: oldSecId, quote_id, created_at, updated_at, ...secFields } = sec;
+      const { data: newSec } = await admin
+        .from('quote_sections')
+        .insert([{ ...secFields, quote_id: newQuote.id }])
+        .select('id')
+        .single();
+
+      if (!newSec) continue;
+
+      const { data: sourceEntries } = await admin
+        .from('quote_entries')
+        .select('*')
+        .eq('quote_id', sourceId)
+        .eq('section_id', oldSecId)
+        .order('created_at');
+
+      if (sourceEntries?.length) {
+        const entriesToInsert = sourceEntries.map(({ id, quote_id: _qid, section_id, created_at: _ca, updated_at: _ua, ...ef }) => ({
+          ...ef,
+          quote_id:   newQuote.id,
+          section_id: newSec.id,
+          created_by: user.id,
+        }));
+        await admin.from('quote_entries').insert(entriesToInsert);
+      }
+    }
+  }
+
+  logAudit({
+    entityId:   collectiveId || user.id,
+    userId:     user.id,
+    userName:   profile.display_name || user.email,
+    action:     'Ajánlat duplikálva',
+    targetType: 'quote',
+    targetId:   newQuote.id,
+    targetName: newQuote.title,
+    details:    { source_quote_id: sourceId, source_title: source.title, copy_client: copyClient, copy_sections: copySections },
+  });
+
+  return Response.json({ id: newQuote.id, quote: newQuote }, { status: 201 });
+}
