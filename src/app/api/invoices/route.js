@@ -16,6 +16,7 @@ export async function POST(request) {
     projectId, valueHuf, category, description,
     imageUrl, storagePath, ocrSuggestedValue,
     roomId, aiLineItems, aiTotal,
+    quantity, unit, unitPrice,
   } = await request.json();
 
   if (!projectId) return Response.json({ error: 'A projekt megadása kötelező!' }, { status: 400 });
@@ -64,6 +65,9 @@ export async function POST(request) {
     room_id:             roomId || null,
     ai_line_items:       aiLineItems?.length > 0 ? aiLineItems : null,
     ai_total:            aiTotal ? Number(aiTotal) : null,
+    quantity:            quantity != null ? Number(quantity) : null,
+    unit:                unit || null,
+    unit_price:          unitPrice != null ? Number(unitPrice) : null,
   }]).select().single();
 
   if (error) {

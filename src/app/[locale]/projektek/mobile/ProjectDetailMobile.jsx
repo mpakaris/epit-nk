@@ -477,6 +477,10 @@ function ProjectDetailMobileInner({ projectId }) {
   }, [projInvoices, projLabour]);
 
   const totalSpent = (projInvoices.reduce((s, inv) => s + Number(inv.value_huf || 0), 0)) + (projLabour.filter(le => le.counts_as_expense !== false).reduce((s, le) => s + Number(le.value_huf || 0), 0));
+  // Split invoices: labour-category goes to the Labour card (user's earnings),
+  // everything else (material, equipment, etc.) goes to the Costs card.
+  const totalInvoiceCosts  = projInvoices.filter(inv => inv.category !== 'labour').reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
+  const totalInvoiceLabour = projInvoices.filter(inv => inv.category === 'labour').reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
   const linkedQuote = useMemo(() => {
     const qId = project?.quote_id || project?.linked_quote_id;
     if (!qId) return null;
@@ -594,6 +598,8 @@ function ProjectDetailMobileInner({ projectId }) {
     valueHuf: '', category: 'material', description: '',
     roomId: '', foreignCurrency: false, ocrValue: null,
     aiLineItems: null, aiTotal: null, aiCurrency: 'HUF', descriptionSuggestion: '',
+    // line-item fields (manual entry only)
+    qty: 1, unit: 'db', unitPrice: '',
     ...overrides,
   });
 
@@ -645,7 +651,11 @@ function ProjectDetailMobileInner({ projectId }) {
     if (invoiceItems.some(i => i.status === 'processing' || i.status === 'pending')) {
       setAlertModal({ open: true, message: tProj2('processingOcr') }); return;
     }
-    if (invoiceItems.find(i => !(Number(i.valueHuf) > 0))) {
+    if (invoiceItems.find(i => {
+      const isManual = !i.file;
+      if (isManual) return !(Number(i.qty) > 0 && Number(i.unitPrice) > 0);
+      return !(Number(i.valueHuf) > 0);
+    })) {
       setAlertModal({ open: true, message: tProj2('invoiceAmountHint') }); return;
     }
     setSavingInvoices(true);
@@ -657,7 +667,22 @@ function ProjectDetailMobileInner({ projectId }) {
           const compressed = await processMediaFile(item.file);
           ({ imageUrl, storagePath } = await uploadInvoiceImage(compressed));
         }
-        await createInvoice({ projectId, valueHuf: Math.round(Number(item.valueHuf)), category: item.category, description: item.description.trim(), imageUrl: imageUrl || null, storagePath: storagePath || null, roomId: item.roomId || null, aiLineItems: item.aiLineItems?.length > 0 ? item.aiLineItems : null, aiTotal: item.aiTotal || null, ocrSuggestedValue: item.ocrValue });
+        const isManual = !item.file;
+        const computedValue = isManual && item.qty && item.unitPrice
+          ? Math.round(Number(item.qty) * Number(item.unitPrice))
+          : Math.round(Number(item.valueHuf));
+        await createInvoice({
+          projectId,
+          valueHuf: computedValue,
+          category: item.category,
+          description: item.description.trim(),
+          imageUrl: imageUrl || null, storagePath: storagePath || null,
+          roomId: item.roomId || null,
+          aiLineItems: item.aiLineItems?.length > 0 ? item.aiLineItems : null,
+          aiTotal: item.aiTotal || null,
+          ocrSuggestedValue: item.ocrValue,
+          ...(isManual ? { quantity: Number(item.qty) || null, unit: item.unit || null, unitPrice: parseFloat(item.unitPrice) || null } : {}),
+        });
       } catch { failed.push(item.file?.name || '?'); }
     }
     setSavingInvoices(false);
@@ -1119,19 +1144,29 @@ function ProjectDetailMobileInner({ projectId }) {
             {[client?.name, project.location].filter(Boolean).join(' · ')}
           </span>
 
-          {/* Financial summary row */}
+          {/* Financial summary — 3 cards: Costs / Labour / Target */}
           <div style={{ position: 'relative', display: 'flex', gap: 8 }}>
             {[
-              [t('totalExpenses'), formatMoney(totalSpent, userCurrency)],
-              linkedOfferSubtotal != null
-                ? [t('linkedOfferSubtotal'), formatMoney(linkedOfferSubtotal, userCurrency)]
-                : project.cost_target != null
-                  ? [t('costTargetLabel'), formatMoney(project.cost_target, userCurrency)]
-                  : [t('totalLabour'), formatMoney(projLabour.reduce((s, le) => s + Number(le.value_huf || 0), 0), userCurrency)],
-            ].map(([label, val]) => (
+              {
+                label: t('totalExpenses'),
+                val:   formatMoney(totalInvoiceCosts, userCurrency),
+              },
+              {
+                label: t('totalLabour'),
+                val:   formatMoney(totalInvoiceLabour, userCurrency),
+              },
+              {
+                label: linkedOfferSubtotal != null ? t('linkedOfferSubtotal') : t('costTargetLabel'),
+                val:   linkedOfferSubtotal != null
+                  ? formatMoney(linkedOfferSubtotal, userCurrency)
+                  : project.cost_target != null
+                    ? formatMoney(project.cost_target, userCurrency)
+                    : '—',
+              },
+            ].map(({ label, val }) => (
               <div key={label} style={{ flex: 1, boxSizing: 'border-box', padding: '10px 12px', borderRadius: 18, background: 'rgba(255,255,255,0.12)' }}>
                 <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.70)', display: 'block' }}>{label}</span>
-                <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 20 }}>{val}</b>
+                <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 18 }}>{val}</b>
               </div>
             ))}
           </div>
@@ -1503,7 +1538,7 @@ function ProjectDetailMobileInner({ projectId }) {
               </div>
               {filteredDiary.length === 0
                 ? <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97' }}>{tDiary('noEntries')}</span>
-                : filteredDiary.map(entry => {
+                : filteredDiary.map((entry, idx) => {
               const photos = (entry.photos || []).filter(p => !p.is_private);
               const subtitle = [entry.work_type, entry.entry_date ? formatDate(entry.entry_date) : null].filter(Boolean).join(' · ');
               return (
@@ -1513,12 +1548,8 @@ function ProjectDetailMobileInner({ projectId }) {
                     onClick={() => openDiaryDetail(entry)}
                     style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', borderRadius: 12 }}
                   >
-                    <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: entry.is_public ? '#E7F4EC' : '#E3E7EE', color: entry.is_public ? '#14532D' : PROJ_BG, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                        {entry.is_public
-                          ? <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6"/>
-                          : <path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/>}
-                      </svg>
+                    <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: '#F1F1F3', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>
+                      {idx + 1}
                     </span>
                     <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
                       <b style={{ fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{entry.title || entry.work_type || '—'}</b>
@@ -1686,46 +1717,99 @@ function ProjectDetailMobileInner({ projectId }) {
                       <div style={{ padding: '8px 12px', borderRadius: 10, background: '#FFF1E0', color: '#8A4200', fontSize: 13, fontWeight: 600 }}>⚠ {tProj2('invoiceForeignCurrencyWarning')}</div>
                     )}
 
-                    {/* Amount */}
-                    <div style={{ position: 'relative' }}>
-                      <input type="number" inputMode="numeric" min="1" placeholder="0" value={item.valueHuf} onChange={e => updateInvoiceItem(item.localId, { valueHuf: e.target.value })}
-                        style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 'none', borderRadius: 14, background: '#fff', paddingLeft: 14, paddingRight: 56, fontSize: 28, fontWeight: 700, color: 'var(--m-ink)', outline: 'none', boxShadow: 'none' }} />
-                      <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#8A8F97', fontSize: 14, pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
-                    </div>
+                    {(() => {
+                      const isManual = !item.file;
+                      const FLD = { height: 52, border: 0, borderRadius: 16, background: '#fff', padding: '0 14px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' };
+                      const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'csomag', 'm³', 'nap', 'h'];
+                      const computedTotal = isManual ? Math.round((Number(item.qty) || 0) * (parseFloat(item.unitPrice) || 0)) : null;
+                      return (
+                        <>
+                          {/* Category chips — colour-coded per type */}
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            {CAT_OPTIONS.map(c => {
+                              const on  = item.category === c.id;
+                              const cc  = CAT_COLORS[c.id] || CAT_COLORS.other;
+                              return (
+                                <button key={c.id} onClick={() => updateInvoiceItem(item.localId, { category: c.id })} aria-pressed={on}
+                                  style={{ height: 36, padding: '0 14px', border: 'none', borderRadius: 18, fontSize: 13, fontWeight: 700, background: on ? cc.fg : '#fff', color: on ? '#fff' : '#5A5F68', cursor: 'pointer', boxShadow: on ? 'none' : '0 1px 3px rgba(0,0,0,0.08)' }}>
+                                  {c.label}
+                                </button>
+                              );
+                            })}
+                          </div>
 
-                    {/* Category chips */}
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      {CAT_OPTIONS.map(c => {
-                        const on = item.category === c.id;
-                        return (
-                          <button key={c.id} onClick={() => updateInvoiceItem(item.localId, { category: c.id })} aria-pressed={on}
-                            style={{ height: 32, padding: '0 12px', border: 'none', borderRadius: 16, fontSize: 12, fontWeight: 700, background: on ? c.fg : '#fff', color: on ? '#fff' : '#5A5F68', cursor: 'pointer', boxShadow: 'none' }}>
-                            {c.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                          {/* Description */}
+                          <input type="text" placeholder={item.descriptionSuggestion || tProj2('invoiceDescription')} value={item.description} onChange={e => updateInvoiceItem(item.localId, { description: e.target.value })}
+                            style={FLD} />
 
-                    {/* Description */}
-                    <div style={{ position: 'relative' }}>
-                      <input type="text" placeholder={item.descriptionSuggestion || tProj2('invoiceDescription')} value={item.description} onChange={e => updateInvoiceItem(item.localId, { description: e.target.value })}
-                        style={{ width: '100%', boxSizing: 'border-box', height: 48, border: 'none', borderRadius: 14, background: '#fff', padding: '0 42px 0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', boxShadow: 'none' }} />
-                      {item.description.length > 0 && (
-                        <button type="button" onClick={() => updateInvoiceItem(item.localId, { description: '' })}
-                          style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', width: 26, height: 26, border: 'none', borderRadius: 13, background: '#E5E3DC', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                        </button>
-                      )}
-                    </div>
+                          {isManual ? (
+                            <>
+                              {/* Qty stepper + unit chips */}
+                              <div style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: 10, alignItems: 'start' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                                  <button type="button" onClick={() => updateInvoiceItem(item.localId, { qty: (Number(item.qty) || 0) + 1 })}
+                                    style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: PROJ_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                                  </button>
+                                  <input type="text" inputMode="decimal" value={item.qty}
+                                    onChange={e => { const v = parseFloat(e.target.value.replace(/,/g, '.')); updateInvoiceItem(item.localId, { qty: isNaN(v) ? 0 : v }); }}
+                                    style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, width: 72, textAlign: 'center', border: 0, background: 'transparent', outline: 'none', color: '#0E1116', padding: '8px 0' }} />
+                                  <button type="button" onClick={() => updateInvoiceItem(item.localId, { qty: Math.max(0, (Number(item.qty) || 0) - 1) })}
+                                    style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+                                  </button>
+                                </div>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                                  {ALL_UNITS.map(u => (
+                                    <button key={u} type="button" onClick={() => updateInvoiceItem(item.localId, { unit: u })}
+                                      style={{ height: 40, padding: '0 14px', border: 'none', borderRadius: 20, background: item.unit === u ? PROJ_BG : '#fff', color: item.unit === u ? '#fff' : '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', boxShadow: item.unit === u ? 'none' : '0 1px 3px rgba(0,0,0,0.08)' }}>
+                                      {u}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
 
-                    {/* Section */}
-                    {rooms.length > 0 && (
-                      <select value={item.roomId} onChange={e => updateInvoiceItem(item.localId, { roomId: e.target.value })}
-                        style={{ width: '100%', height: 48, border: 'none', borderRadius: 14, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 500, color: item.roomId ? 'var(--m-ink)' : '#8A8F97', cursor: 'pointer', outline: 'none', boxShadow: 'none', appearance: 'none', WebkitAppearance: 'none' }}>
-                        <option value="">{t('sectionGeneral')}</option>
-                        {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                      </select>
-                    )}
+                              {/* Unit price + auto-calculated total */}
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                  <span style={{ fontSize: 12, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('unitPrice')}</span>
+                                  <div style={{ position: 'relative' }}>
+                                    <input type="number" inputMode="numeric" min="0" placeholder="0" value={item.unitPrice} onChange={e => updateInvoiceItem(item.localId, { unitPrice: e.target.value })}
+                                      style={{ ...FLD, paddingRight: 42 }} />
+                                    <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: '#8A8F97', pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
+                                  </div>
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                  <span style={{ fontSize: 12, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('totalAmount')}</span>
+                                  <div style={{ position: 'relative', height: 52, borderRadius: 16, background: computedTotal > 0 ? '#E3E7EE' : '#F7F5EF', display: 'flex', alignItems: 'center', paddingLeft: 14, paddingRight: 42, boxSizing: 'border-box' }}>
+                                    <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: computedTotal > 0 ? PROJ_BG : '#B0ADA6', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                      {computedTotal > 0 ? computedTotal.toLocaleString('hu-HU') : '0'}
+                                    </span>
+                                    <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: computedTotal > 0 ? PROJ_BG : '#B0ADA6', pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          ) : (
+                            /* Photo item — simple total amount field */
+                            <div style={{ position: 'relative' }}>
+                              <input type="number" inputMode="numeric" min="1" placeholder="0" value={item.valueHuf} onChange={e => updateInvoiceItem(item.localId, { valueHuf: e.target.value })}
+                                style={{ ...FLD, fontSize: 28, fontWeight: 700, paddingRight: 56 }} />
+                              <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#8A8F97', fontSize: 14, pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
+                            </div>
+                          )}
+
+                          {/* Section */}
+                          {rooms.length > 0 && (
+                            <select value={item.roomId} onChange={e => updateInvoiceItem(item.localId, { roomId: e.target.value })}
+                              style={{ ...FLD, color: item.roomId ? 'var(--m-ink)' : '#8A8F97', cursor: 'pointer', appearance: 'none', WebkitAppearance: 'none' }}>
+                              <option value="">{t('sectionGeneral')}</option>
+                              {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                            </select>
+                          )}
+                        </>
+                      );
+                    })()}
                   </>
                 )}
               </div>
@@ -1734,7 +1818,11 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Save */}
             {invoiceItems.length > 0 && (() => {
               const canSave = !savingInvoices
-                && invoiceItems.every(i => i.status !== 'processing' && i.status !== 'pending' && Number(i.valueHuf) > 0);
+                && invoiceItems.every(i => {
+                  if (i.status === 'processing' || i.status === 'pending') return false;
+                  if (!i.file) return Number(i.qty) > 0 && Number(i.unitPrice) > 0;
+                  return Number(i.valueHuf) > 0;
+                });
               return (
                 <button onClick={handleInvoiceSubmit} disabled={!canSave}
                   style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>

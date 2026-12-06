@@ -13,12 +13,12 @@ export function makeInvoiceActions({
     return { imageUrl: publicUrlData.publicUrl, storagePath: data.path };
   };
 
-  const createInvoice = async ({ projectId, valueHuf, category, description, imageUrl, storagePath, ocrSuggestedValue, roomId, aiLineItems, aiTotal }) => {
+  const createInvoice = async ({ projectId, valueHuf, category, description, imageUrl, storagePath, ocrSuggestedValue, roomId, aiLineItems, aiTotal, quantity, unit, unitPrice }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
     const res = await fetch('/api/invoices', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ projectId, valueHuf, category, description, imageUrl, storagePath, ocrSuggestedValue, roomId, aiLineItems, aiTotal }),
+      body: JSON.stringify({ projectId, valueHuf, category, description, imageUrl, storagePath, ocrSuggestedValue, roomId, aiLineItems, aiTotal, quantity, unit, unitPrice }),
     });
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || 'Hiba a számla mentésekor');
