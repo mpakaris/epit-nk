@@ -1153,8 +1153,8 @@ function ProjectDetailClientInner({
                   <button key={entry.id} type="button" onClick={() => setEditingDiaryEntry(entry)}
                     className="dk-tr dk-sr" style={{ display: 'grid', gridTemplateColumns: diaryCols, cursor: 'pointer', padding: '0 16px', minHeight: 60, alignItems: 'center' }}>
                     <span style={{ display: 'flex', alignItems: 'center' }}>
-                      <span style={{ width: 40, height: 40, borderRadius: 10, background: '#F1F1F3', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, color: '#5A5F68' }}>
-                        {idx + 1}
+                      <span style={{ width: 40, height: 40, borderRadius: 10, background: 'linear-gradient(135deg,#C9CFDB,#9AA3B5)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {entry.photos?.length > 0 ? <Camera size={16} color="#fff" /> : <BookOpen size={16} color="#fff" />}
                       </span>
                     </span>
                     <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, justifyContent: 'center' }}>
@@ -1165,8 +1165,8 @@ function ProjectDetailClientInner({
                     <span style={{ minWidth: 0, fontSize: 13, color: '#5A5F68', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entryRoom?.name || t('general')}</span>
                     {activeCollectiveId && <span style={{ minWidth: 0, fontSize: 13, color: '#5A5F68', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{author?.display_name || '—'}</span>}
                     <span style={{ minWidth: 0 }}>
-                      <span className="dk-badge" style={entry.is_public ? { background: '#E7F4EC', color: '#14532D' } : { background: '#F0F0F2', color: '#2B3038' }}>
-                        {entry.is_public ? <><Eye size={11} /> {t('publicBadge')}</> : <><Lock size={11} /> {t('privateBadge')}</>}
+                      <span className="dk-badge" style={{ background: '#F0F0F2', color: '#2B3038', fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700 }}>
+                        {idx + 1}
                       </span>
                     </span>
                   </button>
