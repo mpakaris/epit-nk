@@ -286,6 +286,7 @@ function ProjectDetailMobileInner({ projectId }) {
   }, []);
 
   const [openSectionPods, setOpenSectionPods] = useState({ overview: false, sections: false, expenses: true, diary: false, payments: false });
+  const [openRoomSheet, setOpenRoomSheet] = useState(null); // room object
   const toggleSectionPod = (key) => setOpenSectionPods(prev => ({ overview: false, sections: false, expenses: false, diary: false, payments: false, [key]: !prev[key] }));
   const [openPods, setOpenPods] = useState({ client: false, info: false, costTarget: false, chart: false, invoices: true, labour: false, diary: false, payments: false, portal: false });
   const [projHistory, setProjHistory] = useState(null);
@@ -1340,13 +1341,17 @@ function ProjectDetailMobileInner({ projectId }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {/* General section — always present */}
               {(() => {
-                const cost = sectionCosts['general'] || 0;
-                const counts = sectionCounts['general'] || { inv: 0, lab: 0 };
+                const cost    = sectionCosts['general'] || 0;
+                const counts  = sectionCounts['general'] || { inv: 0, lab: 0 };
+                const hasItems = counts.inv > 0 || counts.lab > 0;
                 return (
-                  <div style={{ background: '#fff', borderRadius: 16, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: CARD_SHADOW }}>
-                    <div>
+                  <button type="button"
+                    onClick={() => setOpenRoomSheet({ id: 'general', name: t('sectionGeneral') })}
+                    style={{ width: '100%', background: '#fff', borderRadius: 16, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, boxShadow: CARD_SHADOW, border: 0, textAlign: 'left', cursor: 'pointer' }}>
+                    <span style={{ flexShrink: 0, width: 32, height: 32, borderRadius: 10, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>0</span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{t('sectionGeneral')}</div>
-                      {(counts.inv > 0 || counts.lab > 0) && (
+                      {hasItems && (
                         <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>
                           {counts.inv > 0 && t('sectionInvCount', { count: counts.inv })}
                           {counts.inv > 0 && counts.lab > 0 && ' · '}
@@ -1354,21 +1359,28 @@ function ProjectDetailMobileInner({ projectId }) {
                         </div>
                       )}
                     </div>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--m-ink)' }}>
-                      {formatMoney(cost, userCurrency)}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--m-ink)' }}>{formatMoney(cost, userCurrency)}</div>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8F97" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
                     </div>
-                  </div>
+                  </button>
                 );
               })()}
-              {/* Named rooms */}
-              {rooms.map(room => {
-                const cost = sectionCosts[room.id] || 0;
-                const counts = sectionCounts[room.id] || { inv: 0, lab: 0 };
-                const quoted = room.quoted_amount_net;
+              {/* Named rooms — tap to open Sheet with assigned items */}
+              {rooms.map((room, idx) => {
+                const cost    = sectionCosts[room.id] || 0;
+                const counts  = sectionCounts[room.id] || { inv: 0, lab: 0 };
+                const quoted  = room.quoted_amount_net;
                 const overBudget = quoted != null && cost > quoted;
+                const hasItems   = counts.inv > 0 || counts.lab > 0;
                 return (
-                  <div key={room.id} style={{ background: '#fff', borderRadius: 16, padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', boxShadow: CARD_SHADOW }}>
-                    <div style={{ flex: 1, minWidth: 0, marginRight: 12 }}>
+                  <button key={room.id} type="button"
+                    onClick={() => setOpenRoomSheet(room)}
+                    style={{ width: '100%', background: '#fff', borderRadius: 16, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, boxShadow: CARD_SHADOW, border: 0, textAlign: 'left', cursor: 'pointer' }}>
+                    <span style={{ flexShrink: 0, width: 32, height: 32, borderRadius: 10, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>
+                      {idx + 1}
+                    </span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {room.name}{room.size_m2 ? ` · ${room.size_m2} m²` : ''}
                       </div>
@@ -1376,7 +1388,7 @@ function ProjectDetailMobileInner({ projectId }) {
                         <div style={{ fontSize: 12, fontWeight: 700, color: overBudget ? '#DC2626' : '#16A34A', marginTop: 2 }}>
                           {t('sectionPlanned')} {formatMoney(quoted, userCurrency)}
                         </div>
-                      ) : (counts.inv > 0 || counts.lab > 0) ? (
+                      ) : hasItems ? (
                         <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>
                           {counts.inv > 0 && t('sectionInvCount', { count: counts.inv })}
                           {counts.inv > 0 && counts.lab > 0 && ' · '}
@@ -1387,7 +1399,10 @@ function ProjectDetailMobileInner({ projectId }) {
                     <div style={{ fontSize: 15, fontWeight: 700, color: overBudget ? '#DC2626' : 'var(--m-ink)', flexShrink: 0 }}>
                       {formatMoney(cost, userCurrency)}
                     </div>
-                  </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8F97" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                      <path d="M9 6l6 6-6 6"/>
+                    </svg>
+                  </button>
                 );
               })}
             </div>
@@ -1655,6 +1670,58 @@ function ProjectDetailMobileInner({ projectId }) {
       {/* Hidden file inputs for invoice sheet */}
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={e => { const files = Array.from(e.target.files); e.target.value = ''; if (files.length) handleInvoiceFiles(files); }} />
       <input ref={galleryRef} type="file" accept="image/*,application/pdf" multiple style={{ display: 'none' }} onChange={e => { const files = Array.from(e.target.files); e.target.value = ''; if (files.length) handleInvoiceFiles(files); }} />
+
+      {/* Room items sheet */}
+      {openRoomSheet && (() => {
+        const room = openRoomSheet;
+        const isGeneral    = room.id === 'general';
+        const roomInvoices = projInvoices.filter(inv => isGeneral ? !inv.room_id : inv.room_id === room.id);
+        const roomLabour   = projLabour.filter(le  => isGeneral ? !le.room_id  : le.room_id  === room.id);
+        const CAT_LABEL_LOCAL = { material: tProj2('catMaterial'), labour: tProj2('catLabour'), equipment: tProj2('catTools'), delivery: tProj2('catDelivery'), parking: tProj2('catParking'), other: tProj2('catOther') };
+        return (
+          <Sheet onClose={() => setOpenRoomSheet(null)} ariaLabel={room.name} maxHeight="88svh">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 32, height: 32, borderRadius: 10, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#5A5F68', flexShrink: 0 }}>
+                {isGeneral ? 0 : rooms.indexOf(room) + 1}
+              </span>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: 'var(--m-ink)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {room.name}
+              </span>
+            </div>
+            {roomInvoices.length === 0 && roomLabour.length === 0 && (
+              <span style={{ fontSize: 14, color: '#8A8F97' }}>{t('noInvoices')}</span>
+            )}
+            {roomInvoices.map(inv => {
+              const cc = CAT_COLORS[inv.category] || CAT_COLORS.other;
+              return (
+                <button key={inv.id} type="button" onClick={() => { setOpenRoomSheet(null); openInvoiceDetail(inv); }}
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', border: 0, borderRadius: 16, background: '#fff', textAlign: 'left', cursor: 'pointer', boxShadow: '0 1px 0 rgba(14,17,22,.04),0 8px 18px -14px rgba(14,17,22,.35)' }}>
+                  <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: cc.bg, color: cc.fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{inv.description || '—'}</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: '#9A9690' }}>{CAT_LABEL_LOCAL[inv.category] || inv.category}</span>
+                  </span>
+                  <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 15, color: 'var(--m-ink)', flexShrink: 0 }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</span>
+                </button>
+              );
+            })}
+            {roomLabour.map(le => (
+              <div key={le.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 16, background: '#fff', boxShadow: '0 1px 0 rgba(14,17,22,.04),0 8px 18px -14px rgba(14,17,22,.35)' }}>
+                <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: CAT_COLORS.labour.bg, color: CAT_COLORS.labour.fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+                </span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{le.description || le.work_type || '—'}</span>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#9A9690' }}>{tProj2('catLabour')}</span>
+                </span>
+                <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 15, color: 'var(--m-ink)', flexShrink: 0 }}>{formatMoney(Number(le.value_huf || 0), userCurrency)}</span>
+              </div>
+            ))}
+          </Sheet>
+        );
+      })()}
 
       {/* Invoice sheet */}
       {invoiceSheet && (
