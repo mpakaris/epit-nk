@@ -328,7 +328,7 @@ export default function KollektivakMobile() {
   const t      = useTranslations('collectives');
   const tPods  = useTranslations('mobilePods');
   const router = useRouter();
-  const { currentUser, loading, dataReady } = useApp();
+  const { currentUser, loading, dataReady, logout } = useApp();
   const { collectives, myInvitations, transferRequests, fetching, actions } = useCollectives();
 
   const [activeId, setActiveId] = useState(null);
@@ -595,7 +595,7 @@ export default function KollektivakMobile() {
             currentUser?.subscription_tier === 'premium' ? tPods('premium') :
             tPods('basic')
           }
-          onLogout={() => { setSheet(null); router.push('/auth/logout'); }}
+          onLogout={() => { setSheet(null); logout(); }}
           onClose={() => setSheet(null)}
         />
       )}
