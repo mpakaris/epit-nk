@@ -9,7 +9,11 @@ export async function POST(request) {
   const { customerId } = await request.json();
   if (!customerId) return NextResponse.json({ error: 'customerId required' }, { status: 400 });
 
-  const res = await fetch(`https://test-api.creem.io/v1/customers/billing`, {
+  const creemBase = process.env.CREEM_API_KEY?.startsWith('creem_test_')
+    ? 'https://test-api.creem.io'
+    : 'https://api.creem.io';
+
+  const res = await fetch(`${creemBase}/v1/customers/billing`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
