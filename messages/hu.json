@@ -1921,6 +1921,7 @@
     "calendarSection": "Naptár · Következő 2 hét",
     "nextWeekLabel": "Következő hét",
     "thisWeekLabel": "Ez a hét",
+    "sectionQuicklinks": "Gyorslinkek",
     "sectionStats": "Statisztikák",
     "sectionCalendar": "Naptár",
     "sectionOverview": "Áttekintés",
@@ -3142,6 +3143,7 @@
     "sectionProjects": "Projektek"
   },
   "mobilePods": {
+    "quicklinks": "Gyorslinkek",
     "personal": "Személyes",
     "personalSub": "Csak te látod",
     "collective": "Kollektíva",

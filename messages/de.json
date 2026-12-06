@@ -114,6 +114,7 @@
     "calendarSection": "Kalender · Nächste 2 Wochen",
     "nextWeekLabel": "Nächste Woche",
     "thisWeekLabel": "Diese Woche",
+    "sectionQuicklinks": "Schnellzugriff",
     "sectionStats": "Statistiken",
     "sectionCalendar": "Kalender",
     "sectionOverview": "Überblick",
@@ -3142,6 +3143,7 @@
     "sectionProjects": "Projekte"
   },
   "mobilePods": {
+    "quicklinks": "Schnellzugriff",
     "personal": "Persönlich",
     "personalSub": "Nur du siehst es",
     "collective": "Kollektiv",
