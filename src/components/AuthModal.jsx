@@ -98,7 +98,7 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
   return (
     <>
       <style>{`
-        .login-overlay { position:fixed; inset:0; z-index:10001; background:rgba(15,23,42,0.6); display:flex; align-items:flex-end; justify-content:center; }
+        .login-overlay { position:fixed; inset:0; z-index:10001; background:rgba(15,23,42,0.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; }
         .login-sheet { background:#fff; width:100%; padding:2rem 1.75rem; border-radius:20px 20px 0 0; animation:slideUp .28s cubic-bezier(.32,1,.6,1); box-shadow:0 -4px 32px rgba(0,0,0,0.14); max-height:92vh; overflow-y:auto; }
         .auth-input { width:100%; padding:0.72rem 0.875rem 0.72rem 2.5rem; border:1.5px solid #e2e8f0; border-radius:9px; font-size:0.9rem; outline:none; box-sizing:border-box; font-family:inherit; transition:border-color .15s; }
         .auth-input:focus { border-color:#0f172a; }
