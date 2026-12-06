@@ -2,6 +2,7 @@
 
 @AGENTS.md
 @design/desktop/AGENT_BRIEF.md
+@design/mobile/DEVELOPER_GUIDE.md
 
 ---
 
