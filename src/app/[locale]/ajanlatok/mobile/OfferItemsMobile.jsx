@@ -17,7 +17,7 @@ export const OFFER_INK  = '#4A2796';
 export const TYPE_ORDER = ['material', 'labour', 'equipment', 'transport', 'other'];
 export const TYPE_META  = {
   material:  { bg: '#eff6ff', fg: '#1d4ed8', border: '#bfdbfe', dark: '#1e3a8a' },
-  labour:    { bg: '#fff7ed', fg: '#c2410c', border: '#fed7aa', dark: '#7c2d12' },
+  labour:    { bg: '#ecfdf5', fg: '#047857', border: '#a7f3d0', dark: '#064e3b' },
   equipment: { bg: '#f0f9ff', fg: '#0369a1', border: '#bae6fd', dark: '#0f4c5c' },
   transport: { bg: '#fdf4ff', fg: '#a21caf', border: '#f0abfc', dark: '#5c0a44' },
   other:     { bg: '#f1f5f9', fg: '#475569', border: '#cbd5e1', dark: '#1e293b' },
