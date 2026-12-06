@@ -1143,7 +1143,7 @@ function ProjectDetailClientInner({
                 {activeCollectiveId && <span>{t('thAuthor')}</span>}
                 <span>{t('thStatus')}</span>
               </div>
-              {diaryEntries.map(entry => {
+              {diaryEntries.map((entry, idx) => {
                 const entryDateStr = entry.entry_date
                   ? new Date(entry.entry_date).toLocaleDateString('hu-HU', { year: 'numeric', month: 'short', day: 'numeric' })
                   : '—';
@@ -1153,8 +1153,8 @@ function ProjectDetailClientInner({
                   <button key={entry.id} type="button" onClick={() => setEditingDiaryEntry(entry)}
                     className="dk-tr dk-sr" style={{ display: 'grid', gridTemplateColumns: diaryCols, cursor: 'pointer', padding: '0 16px', minHeight: 60, alignItems: 'center' }}>
                     <span style={{ display: 'flex', alignItems: 'center' }}>
-                      <span style={{ width: 40, height: 40, borderRadius: 10, background: 'linear-gradient(135deg,#C9CFDB,#9AA3B5)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {entry.photos?.length > 0 ? <Camera size={16} color="#fff" /> : <BookOpen size={16} color="#fff" />}
+                      <span style={{ width: 40, height: 40, borderRadius: 10, background: '#F1F1F3', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, color: '#5A5F68' }}>
+                        {idx + 1}
                       </span>
                     </span>
                     <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, justifyContent: 'center' }}>
