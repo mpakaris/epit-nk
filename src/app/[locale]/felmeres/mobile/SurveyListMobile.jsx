@@ -267,7 +267,11 @@ function SurveyListMobileInner() {
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+  const [sort, setSort] = useState('newest');
+  const [visibleCount, setVisibleCount] = useState(5);
   const [sheet, setSheet] = useState(null); // 'menu' | 'notifications' | 'messages'
+
+  useEffect(() => { setVisibleCount(5); }, [search, filter, sort, activePodId]);
   const [actionSurvey, setActionSurvey] = useState(null); // { survey, mode: 'action'|'transfer'|'delete' }
 
   const { outgoingTransfers } = useTransferRequests({ dataReady, isDemoMode });
@@ -298,14 +302,23 @@ function SurveyListMobileInner() {
 
   const filteredSurveys = useMemo(() => {
     const q = normalizeHU(search);
-    return (activeWs?.surveys || []).filter(s => {
-      const client = clients.find(c => c.id === s.client_id);
-      const matchesQ = !q || normalizeHU(s.title).includes(q) || normalizeHU(client?.name || '').includes(q) || normalizeHU(s.location || '').includes(q);
-      const st = surveyStatus(s);
-      const matchesF = filter === 'all' || st === filter;
-      return matchesQ && matchesF;
-    });
-  }, [activeWs, search, filter, clients]);
+    return (activeWs?.surveys || [])
+      .filter(s => {
+        const client = clients.find(c => c.id === s.client_id);
+        const matchesQ = !q || normalizeHU(s.title).includes(q) || normalizeHU(client?.name || '').includes(q) || normalizeHU(s.location || '').includes(q);
+        const st = surveyStatus(s);
+        const matchesF = filter === 'all' || st === filter;
+        return matchesQ && matchesF;
+      })
+      .sort((a, b) => {
+        if (sort === 'az')     return (a.title || '').localeCompare(b.title || '');
+        if (sort === 'za')     return (b.title || '').localeCompare(a.title || '');
+        if (sort === 'oldest') return new Date(a.date || a.created_at) - new Date(b.date || b.created_at);
+        return new Date(b.date || b.created_at) - new Date(a.date || a.created_at);
+      });
+  }, [activeWs, search, filter, sort, clients]);
+
+  const visibleSurveys = filteredSurveys.slice(0, visibleCount);
 
   const FILTERS = [
     { key: 'all',      label: t('filterAll') },
@@ -416,6 +429,24 @@ function SurveyListMobileInner() {
                 })}
               </div>
 
+              {/* Sort chips */}
+              <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
+                {[
+                  { key: 'newest', label: t('sortNewest') },
+                  { key: 'oldest', label: t('sortOldest') },
+                  { key: 'az',     label: t('sortAZ') },
+                  { key: 'za',     label: t('sortZA') },
+                ].map(s => {
+                  const on = sort === s.key;
+                  return (
+                    <button key={s.key} onClick={() => setSort(s.key)} aria-pressed={on}
+                      style={{ height: 36, padding: '0 12px', border: 0, borderRadius: 18, fontSize: 13, fontWeight: 700, background: on ? '#fff' : 'rgba(255,255,255,0.10)', color: on ? 'var(--m-ink)' : 'rgba(255,255,255,0.75)', flexShrink: 0, cursor: 'pointer' }}>
+                      {s.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Empty state */}
               {filteredSurveys.length === 0 && (
                 <div style={{ borderRadius: 26, background: '#fff', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)', padding: 22, textAlign: 'center' }}>
@@ -425,7 +456,7 @@ function SurveyListMobileInner() {
               )}
 
               {/* Survey cards */}
-              {filteredSurveys.map(survey => {
+              {visibleSurveys.map(survey => {
                 const client = clients.find(c => c.id === survey.client_id);
                 const isOwner = survey.owner_id === currentUser?.id || survey.created_by === currentUser?.id;
                 const pendingReq = (outgoingTransfers || []).find(r => r.document_id === survey.id);
@@ -437,6 +468,12 @@ function SurveyListMobileInner() {
                   />
                 );
               })}
+              {filteredSurveys.length > visibleCount && (
+                <button onClick={() => setVisibleCount(n => n + 5)}
+                  style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                  {t('showMoreItems', { count: Math.min(5, filteredSurveys.length - visibleCount) })}
+                </button>
+              )}
 
               {/* Personal nudge */}
               {ws.isPersonal && (collectives || []).length === 0 && (

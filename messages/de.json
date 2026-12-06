@@ -3143,6 +3143,13 @@
     "sectionProjects": "Projekte"
   },
   "mobilePods": {
+    "sortNewest": "Neueste",
+    "sortOldest": "Älteste",
+    "sortAZ": "A–Z",
+    "sortZA": "Z–A",
+    "sortHighest": "Teuerste",
+    "sortLowest": "Günstigste",
+    "showMoreItems": "Noch {count} anzeigen",
     "quicklinks": "Schnellzugriff",
     "personal": "Persönlich",
     "personalSub": "Nur du siehst es",

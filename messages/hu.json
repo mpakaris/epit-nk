@@ -3143,6 +3143,13 @@
     "sectionProjects": "Projektek"
   },
   "mobilePods": {
+    "sortNewest": "Legújabb",
+    "sortOldest": "Legrégebbi",
+    "sortAZ": "A–Z",
+    "sortZA": "Z–A",
+    "sortHighest": "Legdrágább",
+    "sortLowest": "Legolcsóbb",
+    "showMoreItems": "Még {count} mutatása",
     "quicklinks": "Gyorslinkek",
     "personal": "Személyes",
     "personalSub": "Csak te látod",

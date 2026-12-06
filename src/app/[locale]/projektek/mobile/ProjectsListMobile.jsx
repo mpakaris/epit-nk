@@ -227,6 +227,10 @@ function ProjectsListMobileInner() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [filterState, setFilterState] = useState('all');
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('newest');
+  const [visibleCount, setVisibleCount] = useState(5);
+
+  useEffect(() => { setVisibleCount(5); }, [search, filterState, sort, activePodId]);
 
   const { outgoingTransfers, retractTransfer } = useTransferRequests({ dataReady, isDemoMode });
 
@@ -345,16 +349,34 @@ function ProjectsListMobileInner() {
           onBack={() => router.push(p('/dashboard'))}
           renderBody={(ws) => {
             const q = normalizeHU(search);
-            const wsFiltered = (ws.projects || []).filter(proj => {
-              const matchFilter = filterState === 'all'
-                ? true
-                : filterState === 'open'
-                  ? (!proj.status || proj.status === 'active' || proj.status === 'paused')
-                  : (proj.status === 'closed' || proj.status === 'expired');
-              const client = clients.find(c => c.id === proj.client_id);
-              const matchSearch = !q || normalizeHU(proj.name || '').includes(q) || normalizeHU(client?.name || '').includes(q);
-              return matchFilter && matchSearch;
-            });
+            const wsFiltered = (ws.projects || [])
+              .filter(proj => {
+                const matchFilter = filterState === 'all'
+                  ? true
+                  : filterState === 'open'
+                    ? (!proj.status || proj.status === 'active' || proj.status === 'paused')
+                    : (proj.status === 'closed' || proj.status === 'expired');
+                const client = clients.find(c => c.id === proj.client_id);
+                const matchSearch = !q || normalizeHU(proj.name || '').includes(q) || normalizeHU(client?.name || '').includes(q);
+                return matchFilter && matchSearch;
+              })
+              .sort((a, b) => {
+                if (sort === 'az')      return (a.name || '').localeCompare(b.name || '');
+                if (sort === 'za')      return (b.name || '').localeCompare(a.name || '');
+                if (sort === 'highest') return getSpent(b) - getSpent(a);
+                if (sort === 'lowest')  return getSpent(a) - getSpent(b);
+                if (sort === 'oldest')  return new Date(a.created_at) - new Date(b.created_at);
+                return new Date(b.created_at) - new Date(a.created_at);
+              });
+            const wsVisible = wsFiltered.slice(0, visibleCount);
+            const SORT_OPTIONS = [
+              { key: 'newest',  label: tPods('sortNewest') },
+              { key: 'oldest',  label: tPods('sortOldest') },
+              { key: 'az',      label: tPods('sortAZ') },
+              { key: 'za',      label: tPods('sortZA') },
+              { key: 'highest', label: tPods('sortHighest') },
+              { key: 'lowest',  label: tPods('sortLowest') },
+            ];
             return (
               <>
                 {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
@@ -389,6 +411,19 @@ function ProjectsListMobileInner() {
                   })}
                 </div>
 
+                {/* Sort chips */}
+                <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
+                  {SORT_OPTIONS.map(s => {
+                    const on = sort === s.key;
+                    return (
+                      <button key={s.key} onClick={() => setSort(s.key)} aria-pressed={on}
+                        style={{ height: 36, padding: '0 12px', border: 0, borderRadius: 18, fontSize: 13, fontWeight: 700, background: on ? '#fff' : 'rgba(255,255,255,0.10)', color: on ? 'var(--m-ink)' : 'rgba(255,255,255,0.75)', flexShrink: 0, cursor: 'pointer' }}>
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {/* Body */}
                 {isLoading ? <ProjectSkeleton /> : wsFiltered.length === 0 ? (
                   <div style={{ borderRadius: 26, background: 'rgba(255,255,255,0.08)', padding: 22, textAlign: 'center' }}>
@@ -398,15 +433,23 @@ function ProjectsListMobileInner() {
                     )}
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {wsFiltered.map(project => {
-                      const client  = clients.find(c => c.id === project.client_id);
-                      const pending = outgoingTransfers.find(r => r.document_id === project.id);
-                      return (
-                        <ProjectCard key={project.id} project={project} client={client} spent={getSpent(project)} quoteTotal={getQuoteTotal(project)} hasPending={!!pending} pendingToName={pending?.collective_name || ''} t={t} userCurrency={userCurrency} onOpen={() => router.push(p(`/projektek/${project.id}`))} onMore={() => openMore(project)} isLocked={isFrozen} />
-                      );
-                    })}
-                  </div>
+                  <>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {wsVisible.map(project => {
+                        const client  = clients.find(c => c.id === project.client_id);
+                        const pending = outgoingTransfers.find(r => r.document_id === project.id);
+                        return (
+                          <ProjectCard key={project.id} project={project} client={client} spent={getSpent(project)} quoteTotal={getQuoteTotal(project)} hasPending={!!pending} pendingToName={pending?.collective_name || ''} t={t} userCurrency={userCurrency} onOpen={() => router.push(p(`/projektek/${project.id}`))} onMore={() => openMore(project)} isLocked={isFrozen} />
+                        );
+                      })}
+                    </div>
+                    {wsFiltered.length > visibleCount && (
+                      <button onClick={() => setVisibleCount(n => n + 5)}
+                        style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                        {tPods('showMoreItems', { count: Math.min(5, wsFiltered.length - visibleCount) })}
+                      </button>
+                    )}
+                  </>
                 )}
               </>
             );
