@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
 import { useRouter } from 'next/navigation';
@@ -34,11 +34,11 @@ export default function NewClientPage() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (isMobile) {
-    // Mobile: redirect to list page which opens create sheet via ?new=1
-    router.replace(`${navPrefix}/ugyfelek?new=1`);
-    return <PageSpinner />;
-  }
+  useEffect(() => {
+    if (isMobile) router.replace(`${navPrefix}/ugyfelek?new=1`);
+  }, [isMobile]);
+
+  if (isMobile) return <PageSpinner />;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
