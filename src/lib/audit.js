@@ -1,5 +1,10 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 
+const EXCLUDED_EMAILS = new Set(
+  (process.env.NEXT_PUBLIC_CLARITY_EXCLUDED_EMAILS || '')
+    .split(',').map(e => e.trim()).filter(Boolean)
+);
+
 // Convenience wrapper for server-side error logging
 export async function logError({
   route       = null,
@@ -34,6 +39,13 @@ export async function logAudit({
 }) {
   try {
     const admin = createAdminClient();
+
+    // Skip logging for internal test accounts
+    if (userId && EXCLUDED_EMAILS.size > 0) {
+      const { data: p } = await admin.from('profiles').select('email').eq('id', userId).single();
+      if (p?.email && EXCLUDED_EMAILS.has(p.email)) return;
+    }
+
     const enrichedDetails = entityId
       ? { ...( details || {}), workspace_id: entityId }
       : (details || null);
