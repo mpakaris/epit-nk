@@ -13,7 +13,7 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const body = await request.json().catch(() => ({}));
-  const { id, link } = body;
+  const { id, link, email: emailOverride } = body;
   if (!id || !link) return Response.json({ error: 'Hiányzó adatok.' }, { status: 400 });
 
   const { data: preCheck } = await admin
@@ -25,7 +25,8 @@ export async function POST(request) {
     .single();
 
   if (!preCheck) return Response.json({ error: 'Not found' }, { status: 404 });
-  if (!preCheck.contact_email) return Response.json({ error: 'Nincs e-mail cím.' }, { status: 400 });
+  const toEmail = emailOverride?.trim() || preCheck.contact_email;
+  if (!toEmail) return Response.json({ error: 'Nincs e-mail cím.' }, { status: 400 });
 
   const { data: ownerProfile } = await admin
     .from('profiles')
@@ -38,7 +39,7 @@ export async function POST(request) {
   const contractorName = ownerProfile?.display_name || 'A szakember';
 
   await sendEmail({
-    to:          preCheck.contact_email,
+    to:          toEmail,
     subject:     `OkosSzaki — Előzetes kérdőív: ${preCheck.title}`,
     templateKey: 'pre_check_invite',
     userId:      user.id,

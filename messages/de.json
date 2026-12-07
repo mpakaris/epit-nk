@@ -3546,6 +3546,8 @@
     "questionsSubtitle": "Das sieht der Kunde. Sie können Fragen löschen.",
     "questionDeleteBtn": "Löschen",
     "sendTitle": "Link senden",
+    "sendBtn": "Senden",
+    "sendingLabel": "Wird gesendet…",
     "sendEmailLabel": "Per E-Mail senden",
     "sendCopyLink": "Link kopieren",
     "sendLinkCopied": "Kopiert!",
