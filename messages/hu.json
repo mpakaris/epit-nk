@@ -3575,6 +3575,11 @@
     "answerTypePhoto": "Fotó feltöltve",
     "noQuestionsYet": "Nincs még kérdés — generálj a diktálásból.",
     "sendingEmail": "E-mail küldése…",
-    "emailSent": "E-mail elküldve!"
+    "emailSent": "E-mail elküldve!",
+    "publicSubmittedTitle": "Sikeresen elküldve!",
+    "publicSubmittedBody": "A kérdőívet már sikeresen kitöltötted. A szakember hamarosan felveszi veled a kapcsolatot.",
+    "publicExpiredTitle": "Hoppá, itt már semmi nincs…",
+    "publicExpiredBody": "Ez a link lejárt vagy már nem érvényes. Kérj új linket a szakembertől.",
+    "publicFooter": "OkosSzaki · okosszaki.hu"
   }
 }
