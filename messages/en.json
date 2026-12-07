@@ -1879,6 +1879,7 @@
     "subtitle": "Manage your subscription",
     "backToDashboard": "Back to dashboard",
     "currentPlan": "Current plan",
+    "trialBadge": "Trial · {days} days",
     "currentPlanLabel": "Your current plan:",
     "upgrade": "Upgrade",
     "basic": "Basic",

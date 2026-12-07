@@ -30,7 +30,7 @@ function SecLabel({ children }) {
 }
 
 // ── Plan card (upgrade options) ──────────────────────────────────────────────
-function PlanCard({ plan, isCurrent, isOpen, onToggle, isLoading, onAction, lockedBanner, t }) {
+function PlanCard({ plan, isCurrent, currentLabel, isOpen, onToggle, isLoading, onAction, lockedBanner, t }) {
   const Icon = plan.icon;
   const colorAlpha = plan.color.startsWith('#') ? `${plan.color}22` : 'rgba(37,99,235,0.1)';
   const resolvedColor = plan.color.startsWith('var(') ? '#2563eb' : plan.color;
@@ -44,7 +44,7 @@ function PlanCard({ plan, isCurrent, isOpen, onToggle, isLoading, onAction, lock
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontWeight: 800, fontSize: 16, color: '#0E1116' }}>{plan.name}</span>
-            {isCurrent && <span style={{ fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '2px 8px', borderRadius: 999, background: resolvedColor, color: '#fff', whiteSpace: 'nowrap', flexShrink: 0 }}>{t('currentPlan')}</span>}
+            {isCurrent && <span style={{ fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '2px 8px', borderRadius: 999, background: resolvedColor, color: '#fff', whiteSpace: 'nowrap', flexShrink: 0 }}>{currentLabel || t('currentPlan')}</span>}
           </div>
           <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 1 }}>
             <span style={{ fontWeight: 800, color: '#0E1116' }}>{plan.price}</span>
@@ -696,9 +696,10 @@ export default function ElofizetesPageMobile() {
 
         {/* ── Plan cards (upgrade options) ───────────────────────────────── */}
         {PLANS.filter(p => p.key !== 'collective').map(plan => {
-          const isCurrent    = (plan.key === 'basic' && !effectivePremium) || (plan.key === 'premium' && isPremium);
+          const isCurrent    = (plan.key === 'basic' && (!effectivePremium || isOnTrial)) || (plan.key === 'premium' && isPremium);
+          const currentLabel = (isCurrent && plan.key === 'basic' && isOnTrial) ? t('trialBadge', { days: daysLeft }) : undefined;
           return (
-            <PlanCard key={plan.key} plan={plan} isCurrent={isCurrent} isOpen={openPlan === plan.key} onToggle={() => setOpenPlan(prev => prev === plan.key ? null : plan.key)} isLoading={loadingPlan === plan.key} onAction={() => !isCurrent && handleCheckout(plan)} lockedBanner={null} t={t} />
+            <PlanCard key={plan.key} plan={plan} isCurrent={isCurrent} currentLabel={currentLabel} isOpen={openPlan === plan.key} onToggle={() => setOpenPlan(prev => prev === plan.key ? null : plan.key)} isLoading={loadingPlan === plan.key} onAction={() => !isCurrent && handleCheckout(plan)} lockedBanner={null} t={t} />
           );
         })}
         {!effectivePremium && (() => {
