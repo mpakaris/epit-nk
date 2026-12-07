@@ -271,18 +271,47 @@ export async function GET(request) {
 
   // Return owned collective subscriptions for the subscription management panel.
   // Includes inclusive collectives (shown as "included in Premium") and paid ones.
-  const ownedCollectiveSubs = (membershipsRaw || [])
+  const rawCollectiveSubs = (membershipsRaw || [])
     .filter(m => m.role === 'owner' && m.collectives)
-    .filter(m => m.collectives.is_inclusive || m.collectives.creem_subscription_id)
-    .map(m => ({
-      collective_id:             m.collective_id,
-      name:                      m.collectives.name,
-      collective_tier:           m.collectives.collective_tier,
-      creem_subscription_id:     m.collectives.creem_subscription_id ?? null,
-      subscription_status:       m.collectives.subscription_status ?? 'active',
-      subscription_period_end:   m.collectives.subscription_period_end ?? null,
-      is_inclusive:              m.collectives.is_inclusive ?? false,
-    }));
+    .filter(m => m.collectives.is_inclusive || m.collectives.creem_subscription_id);
+
+  // Backfill missing period_end: fetch from Creem for paid active collectives where it's null.
+  // Fire-and-forget updates so the UI always has fresh data after first activation.
+  const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
+    ? 'https://test-api.creem.io' : 'https://api.creem.io';
+
+  const needsBackfill = rawCollectiveSubs.filter(m =>
+    !m.collectives.is_inclusive &&
+    m.collectives.creem_subscription_id?.startsWith('sub_') &&
+    !m.collectives.subscription_period_end &&
+    m.collectives.subscription_status === 'active'
+  );
+  for (const m of needsBackfill) {
+    try {
+      const r = await fetch(`${CREEM_BASE}/v1/subscriptions?subscription_id=${m.collectives.creem_subscription_id}`, {
+        headers: { 'x-api-key': process.env.CREEM_API_KEY },
+      });
+      if (r.ok) {
+        const sub = await r.json();
+        const rawEnd = sub?.currentPeriodEndDate ?? sub?.nextTransactionDate ?? sub?.current_period_end ?? sub?.period_end ?? null;
+        if (rawEnd) {
+          const iso = new Date(typeof rawEnd === 'number' ? rawEnd * 1000 : rawEnd).toISOString();
+          m.collectives.subscription_period_end = iso;
+          admin.from('collectives').update({ subscription_period_end: iso }).eq('id', m.collective_id).then(() => {});
+        }
+      }
+    } catch {}
+  }
+
+  const ownedCollectiveSubs = rawCollectiveSubs.map(m => ({
+    collective_id:             m.collective_id,
+    name:                      m.collectives.name,
+    collective_tier:           m.collectives.collective_tier,
+    creem_subscription_id:     m.collectives.creem_subscription_id ?? null,
+    subscription_status:       m.collectives.subscription_status ?? 'active',
+    subscription_period_end:   m.collectives.subscription_period_end ?? null,
+    is_inclusive:              m.collectives.is_inclusive ?? false,
+  }));
 
   // Return the active premium subscription (for status display in /profil)
   // Prefer real subscription IDs (sub_...) over checkout IDs (ch_...) — checkout.completed
