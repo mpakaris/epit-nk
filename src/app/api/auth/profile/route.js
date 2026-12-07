@@ -293,14 +293,34 @@ export async function GET(request) {
       });
       if (r.ok) {
         const sub = await r.json();
-        const rawEnd = sub?.currentPeriodEndDate ?? sub?.nextTransactionDate ?? sub?.current_period_end ?? sub?.period_end ?? null;
+        console.log('[profile/backfill] Creem sub keys:', Object.keys(sub ?? {}), JSON.stringify(sub).slice(0, 300));
+        // Try every field name variant Creem uses across API versions
+        const rawEnd =
+          sub?.currentPeriodEnd ??
+          sub?.currentPeriodEndDate ??
+          sub?.nextTransactionDate ??
+          sub?.current_period_end ??
+          sub?.period_end ??
+          sub?.periodEnd ??
+          sub?.cancelAt ??
+          sub?.cancel_at ??
+          sub?.data?.currentPeriodEnd ??
+          sub?.subscription?.currentPeriodEnd ??
+          null;
         if (rawEnd) {
           const iso = new Date(typeof rawEnd === 'number' ? rawEnd * 1000 : rawEnd).toISOString();
           m.collectives.subscription_period_end = iso;
           admin.from('collectives').update({ subscription_period_end: iso }).eq('id', m.collective_id).then(() => {});
+          console.log('[profile/backfill] stored period_end:', iso, 'for collective:', m.collective_id);
+        } else {
+          console.warn('[profile/backfill] no period_end found in Creem response for', m.collectives.creem_subscription_id);
         }
+      } else {
+        console.warn('[profile/backfill] Creem fetch failed:', r.status, 'for', m.collectives.creem_subscription_id);
       }
-    } catch {}
+    } catch (e) {
+      console.error('[profile/backfill] error:', e.message);
+    }
   }
 
   const ownedCollectiveSubs = rawCollectiveSubs.map(m => ({
