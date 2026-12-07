@@ -199,7 +199,8 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
   );
 
   return (
-    <div style={{ minHeight: '100svh', background: DEEP, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", display: 'flex', flexDirection: 'column', color: '#fff' }}>
+    <div style={{ minHeight: '100svh', background: DEEP, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", color: '#fff' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', minHeight: '100svh', display: 'flex', flexDirection: 'column' }}>
 
       {/* Preview banner */}
       {preview && (
@@ -210,16 +211,16 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
       )}
 
       {/* Header */}
-      <header style={{ padding: 'calc(env(safe-area-inset-top) + 16px) 20px 20px', background: ACCENT, borderRadius: '0 0 28px 28px', position: 'relative', overflow: 'hidden' }}>
-        <span aria-hidden="true" style={{ position: 'absolute', right: -80, top: -100, width: 260, height: 260, borderRadius: 130, background: 'rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
-        <div style={{ position: 'relative' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 20, fontWeight: 700, color: '#fff', letterSpacing: '-0.01em' }}>
+      <header style={{ padding: 'calc(env(safe-area-inset-top) + 20px) 32px 24px', background: ACCENT, borderRadius: '0 0 32px 32px', position: 'relative', overflow: 'hidden' }}>
+        <span aria-hidden="true" style={{ position: 'absolute', right: -80, top: -100, width: 320, height: 320, borderRadius: 160, background: 'rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
+        <div style={{ position: 'relative', maxWidth: 680, margin: '0 auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 22, fontWeight: 700, color: '#fff', letterSpacing: '-0.01em' }}>
               okosszaki<span style={{ color: 'rgba(255,255,255,0.5)' }}>.</span>
             </span>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Előzetes kérdőív</span>
           </div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 22, fontWeight: 700, margin: 0, lineHeight: 1.2 }}>{title}</h1>
+          <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 28, fontWeight: 700, margin: 0, lineHeight: 1.2 }}>{title}</h1>
         </div>
         {step > 0 && (
           <div style={{ marginTop: 16, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.2)', overflow: 'hidden' }}>
@@ -230,7 +231,8 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
       </header>
 
       {/* Body */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '32px 20px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ maxWidth: 680, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         {/* Intro */}
         {step === 0 && (
@@ -346,10 +348,12 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
         )}
 
         {error && <div style={{ padding: '12px 16px', borderRadius: 16, background: 'rgba(239,68,68,0.15)', color: '#FCA5A5', fontSize: 14, fontWeight: 600 }}>{error}</div>}
+        </div>{/* /maxWidth inner */}
       </div>
 
       {/* Bottom CTA */}
       <div style={{ padding: `16px 20px calc(16px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${DEEP} 60%, transparent)` }}>
+        <div style={{ maxWidth: 680, margin: '0 auto' }}>
         {step === 0 && (
           <button onClick={() => setStep(1)}
             style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: ACCENT, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
@@ -390,7 +394,10 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
             )}
           </div>
         )}
+        </div>{/* /maxWidth CTA inner */}
       </div>
+
+      </div>{/* /maxWidth 1200 */}
     </div>
   );
 }
