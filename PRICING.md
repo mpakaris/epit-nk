@@ -3,6 +3,7 @@
 > **Status:** Active reference. Payment flow production-ready. Collective tier enforcement, seed documents, and media limits implemented.
 > **Last updated:** 2026-12-07
 > **Payment provider:** Creem.io — Merchant of Record, handles billing, tax, and payouts.
+> **Critical reading:** §4a (Checkout detection flow) documents hard-won bugs — read before touching any checkout code.
 
 ---
 
@@ -135,6 +136,125 @@ Separate subscriptions so the owner can dissolve a paid collective without cance
 - Set `subscription_grace_until = NOW() + grace_days` on profiles/collectives.
 - Freeze only when `grace_until < NOW()` without a successful payment.
 - Dashboard shows warning: *"Fizetési probléma — rendezd a számlázást X napon belül."*
+
+---
+
+## 4a. Checkout Detection Flow — Critical Implementation Notes
+
+This section documents the exact mechanism by which the app detects a successful Creem payment and closes the checkout modal. **Read this before touching any checkout code.** Two hard-to-find bugs were introduced and fixed here; both are documented so they are not reintroduced.
+
+### Architecture: single shared iframe
+
+Both Premium and Collective checkouts render inside **one shared iframe** (`checkoutIframeUrl` state in `ElofizetesPageMobile.jsx` and `ElofizetesDesktop.jsx`). There is no separate `collectiveCheckoutUrl`. Previously there were two iframes — this was a bug source and has been unified.
+
+The iframe is dismissed by one of two close handlers:
+- **Premium:** `closeCheckoutIframe`
+- **Collective:** `closeCollectiveCheckoutMobile` / `closeCollectiveCheckoutDesktop`
+
+The correct handler is chosen at render time:
+```js
+const onClose = activatingCollective ? closeCollectiveCheckoutMobile : closeCheckoutIframe;
+```
+
+**Never hardcode one handler for both flows.** `activatingCollective` is the discriminator.
+
+### Three detection paths (in priority order)
+
+After the user pays in the Creem iframe, the app detects success via three independent paths:
+
+#### Path 1 — localStorage (400ms poll)
+Creem redirects the iframe to `successUrl` = `/checkout-popup-success?checkout_type=<type>`. That page writes to `localStorage.setItem('creem_checkout_done', JSON.stringify({ checkoutType, ... }))`. The parent window polls every 400ms and reads it.
+
+Works when: Creem auto-redirects the iframe to our success page (the typical case for Premium).
+
+#### Path 2 — postMessage
+The same `/checkout-popup-success` page sends `window.parent.postMessage({ type: 'creem_checkout_success', checkoutType, ... })`. The parent listens with `window.addEventListener('message', ...)`.
+
+Works when: success page loads in the iframe (same condition as Path 1).
+
+#### Path 3 — webhook poll (1.5s interval)
+The app polls `GET /api/auth/profile?real=1` every 1.5 seconds. After Creem fires `checkout.completed` or `subscription.paid`, the webhook handler updates `collectives.status = 'active'` in the DB. The poll detects this and closes the modal.
+
+**This is the only path that works for Collective subscriptions** because Creem does not reliably redirect the iframe to `successUrl` for addon/subscription products — it may show its own success screen and not navigate.
+
+### Critical bug #1 — wrong field in webhook poll (DO NOT REINTRODUCE)
+
+`GET /api/auth/profile?real=1` returns `{ profile, collectives, premiumSub, ownedCollectiveSubs }`.
+
+`collectives` is a **top-level field**, NOT nested inside `profile`.
+
+```js
+// WRONG — profile is { subscription_tier, is_subscription_premium, ... }
+// profile.collectives is ALWAYS undefined — this is what killed collective checkout auto-close
+const { profile } = await r.json();
+profile?.collectives.find(c => c.collective_id === collectiveId)  // ← undefined.find()
+
+// CORRECT
+const { collectives: profileCollectives } = await r.json();
+profileCollectives.find(c => c.collective_id === collectiveId)
+```
+
+Premium worked despite this bug because it checks `profile.is_subscription_premium` which IS on the profile object. Collective was silently broken for a long time — the webhook poll ran every 1.5s indefinitely, the modal never closed, and the user had no way to recover gracefully.
+
+### Critical bug #2 — X button calling wrong close handler (DO NOT REINTRODUCE)
+
+Before the unified iframe, the X button on the checkout overlay always called `closeCheckoutIframe` (the premium handler). `closeCheckoutIframe` does NOT set `activatingCollective = false`. This meant:
+
+1. User pays → Creem success screen in iframe → modal doesn't auto-close (bug #1)
+2. User manually clicks X → `closeCheckoutIframe` fires → `checkoutIframeUrl = null` → iframe disappears
+3. The activate sheet (tier picker) reappears — but `activatingCollective` is still `true`
+4. Sheet's `onClose` guard: `() => !activatingCollective && setActivateSheet(null)` → never fires
+5. Sheet is **permanently stuck open** with no way to close it
+6. Eventually `refreshCurrentUser` (called inside `closeCheckoutIframe`) triggers a re-render that updates the page, but the sheet stays open
+
+**Fix:** `onClose = activatingCollective ? closeCollectiveCheckoutMobile : closeCheckoutIframe`. Always dispatch to the handler that owns the current checkout context.
+
+### Robustness requirements for the collective checkout handler
+
+The collective checkout handler (`handleActivateCollectiveMobile`) must mirror the premium handler's robustness. All of these are required:
+
+| Feature | Why |
+|---|---|
+| `colActivated` boolean guard | Prevents all three detection paths from calling `onColSuccess` multiple times |
+| `window.removeEventListener` on cleanup | Without this, stale listeners from previous checkouts accumulate |
+| 90-second timeout → `setActivationBanner('pending')` | Without a timeout, if all three paths fail, the iframe stays open **forever** |
+| `setActivatingCollective(false)` before any `await` | Ensures the activate sheet becomes closeable immediately when the user clicks X, even before async cleanup finishes |
+| `setActivationBanner('success')` on `onColSuccess` | User gets positive feedback (same confetti sheet as Premium) |
+
+### Tab-fallback redirect
+
+If Creem opens the success URL in the top-level window (not inside the iframe), the whole app unloads and reloads at `/checkout-popup-success?checkout_type=<type>`. This page detects `inTab` and redirects:
+
+```js
+payload.checkoutType === 'collective_activate'
+  ? `/elofizetes?collective_activated=1&...`
+  : ...
+```
+
+The `/elofizetes` page detects `?collective_activated` on mount and clears the checkout state + shows success banner.
+
+**Do not remove the `collective_activate` case from `checkout-popup-success/page.js`** — without it, the tab-fallback redirect goes to `/profil`, the localStorage signal is never sent, and the checkout stays open.
+
+### Resetting a user for testing
+
+When testing the collective checkout flow repeatedly, the user's DB state must be fully reset between runs. The following must ALL be cleared:
+
+```sql
+DELETE FROM subscriptions WHERE collective_id IN (SELECT id FROM collectives WHERE owner_id = '<user_id>');
+DELETE FROM subscriptions WHERE user_id = '<user_id>';
+DELETE FROM collective_members WHERE collective_id IN (SELECT id FROM collectives WHERE owner_id = '<user_id>');
+DELETE FROM collectives WHERE id IN (SELECT collective_id FROM collective_members WHERE user_id = '<user_id>' AND role = 'owner');
+UPDATE profiles SET
+  subscription_tier = 'basic',
+  is_subscription_premium = false,
+  creem_customer_id = NULL,
+  trial_ends_at = NULL,
+  subscription_grace_until = NULL,
+  active_collective_id = NULL
+WHERE id = '<user_id>';
+```
+
+If `active_collective_id` is not reset and the collective no longer exists, `PATCH /api/auth/context` returns 403 on every workspace switch. The route now self-heals (resets to personal and returns 200), but resetting it manually is cleaner.
 
 ---
 
