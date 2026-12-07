@@ -67,7 +67,7 @@ export default function ElozetesekMobile() {
       isPersonal: false,
       name: col.name,
       sub: `${t('collective')} · ${col.role === 'owner' ? t('roleOwner') : col.role === 'admin' ? t('roleAdmin') : t('roleContributor')}`,
-      colors: podColor(col.collective_id),
+      colors: podColor(col.color_slot ?? col.collective_id),
       canCreate: col.role === 'owner' || col.role === 'admin',
     })),
   ];

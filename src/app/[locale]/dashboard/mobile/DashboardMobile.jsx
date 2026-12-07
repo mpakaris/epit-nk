@@ -440,6 +440,7 @@ function DashboardMobileInner({ currentUser }) {
       return {
         id: col.collective_id,
         isPersonal: false,
+        _colorSlot: col.color_slot,
         name: col.name,
         sub: `${tPods('collective')} · ${memberRole === 'owner' ? tPods('roleOwner') : memberRole === 'admin' ? tPods('roleAdmin') : tPods('roleContributor')}`,
         surveys:  surveys.filter(s => s.collective_id === col.collective_id),

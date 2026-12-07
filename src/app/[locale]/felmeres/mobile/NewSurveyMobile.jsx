@@ -132,7 +132,7 @@ export default function NewSurveyMobile() {
         const data = colReses[i].ok ? await colReses[i].json() : { surveys: [] };
         const colSurveys = (data.surveys || []).filter(s => s.collective_id === col.collective_id);
         if (colSurveys.length) {
-          groups.push({ id: col.collective_id, name: col.name, surveys: colSurveys, colors: podColor(col.collective_id) });
+          groups.push({ id: col.collective_id, name: col.name, surveys: colSurveys, colors: podColor(col.color_slot ?? col.collective_id) });
         }
       }
 
@@ -408,7 +408,7 @@ export default function NewSurveyMobile() {
       name: col.name,
       desc: `${t('collective')} · ${(col.members || []).length} tag`,
       icon: 'collective',
-      colors: podColor(col.collective_id),
+      colors: podColor(col.color_slot ?? col.collective_id),
     })),
   ];
 
