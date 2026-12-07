@@ -171,7 +171,6 @@ export async function GET(request) {
         role: 'user',
         must_change_password: false,
         subscription_tier: 'trial',
-        trial_started_at: new Date().toISOString(),
         trial_ends_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
       })
       .select('*')
@@ -312,7 +311,7 @@ export async function GET(request) {
   }
 
   // Fallback 2: profile shows premium but no active sub row found — look regardless of status
-  if (!resolvedPremiumSub && profile?.is_subscription_premium) {
+  if (!resolvedPremiumSub && profile?.subscription_tier === 'premium') {
     const { data: anySub } = await admin
       .from('subscriptions')
       .select('creem_subscription_id, product_family, status, period_end, created_at')

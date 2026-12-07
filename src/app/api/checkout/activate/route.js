@@ -70,7 +70,7 @@ export async function POST(request) {
     }, { onConflict: 'creem_subscription_id' });
   }
 
-  const profileUpdate = { is_subscription_premium: true, subscription_tier: 'premium' };
+  const profileUpdate = { subscription_tier: 'premium' };
   if (customerId) profileUpdate.creem_customer_id = customerId;
 
   const { error } = await admin.from('profiles')

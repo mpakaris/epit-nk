@@ -1,7 +1,7 @@
 # OkosSzaki — Pricing, Roles & Permissions
 
-> **Status:** Active reference. Creem.io integration live for Premium. Collective tier enforcement, freeze logic, seed documents, and media limits pending.
-> **Last updated:** 2026-11-25
+> **Status:** Active reference. Payment flow production-ready. Collective tier enforcement, seed documents, and media limits implemented.
+> **Last updated:** 2026-12-07
 > **Payment provider:** Creem.io — Merchant of Record, handles billing, tax, and payouts.
 
 ---
@@ -432,11 +432,55 @@ The write-lock is applied by the downgrade handler (triggered by `revokePremium(
 ```sql
 subscription_tier        TEXT NOT NULL DEFAULT 'basic'
                          CHECK (subscription_tier IN ('basic', 'trial', 'premium'))
+                         -- THE source of truth for all subscription state
 is_subscription_premium  BOOLEAN DEFAULT false
-trial_started_at         TIMESTAMPTZ
-trial_ends_at            TIMESTAMPTZ
-subscription_grace_until TIMESTAMPTZ      -- payment failure grace period
+                         -- AUTO-SYNCED by DB trigger trg_sync_is_subscription_premium
+                         -- Always equals (subscription_tier = 'premium')
+                         -- Do NOT set this directly — set subscription_tier instead
+trial_ends_at            TIMESTAMPTZ      -- required for trial access; null = no trial
+subscription_grace_until TIMESTAMPTZ      -- grace period after payment failure
 creem_customer_id        TEXT             -- stored on first activation/webhook
+```
+
+#### Subscription state truth table
+
+| subscription_tier | trial_ends_at | isEffectivePremium() | Meaning |
+|---|---|---|---|
+| `'basic'` | null | false | Free basic plan |
+| `'trial'` | future | **true** | Active trial (Premium features) |
+| `'trial'` | past / null | false | Expired trial (treated as Basic) |
+| `'premium'` | any | **true** | Paid premium |
+
+#### isEffectivePremium() — the single feature gate
+
+```js
+// src/lib/subscriptionLimits.js
+function isEffectivePremium(profile) {
+  if (profile.subscription_tier === 'premium' || profile.is_subscription_premium) return true;
+  if (profile.trial_ends_at && new Date(profile.trial_ends_at) > new Date()) return true;
+  return false;
+}
+```
+
+**Never check `subscription_tier` directly** for feature gating. Always call `isEffectivePremium()`.
+
+#### How to change a user's subscription (code)
+
+```js
+// Grant premium (webhook/admin)
+await admin.from('profiles').update({ subscription_tier: 'premium' }).eq('id', userId);
+// DB trigger auto-sets is_subscription_premium = true
+
+// Revoke premium / downgrade (webhook/admin)
+await admin.from('profiles').update({ subscription_tier: 'basic', trial_ends_at: null }).eq('id', userId);
+// DB trigger auto-sets is_subscription_premium = false
+
+// Grant trial (admin)
+await admin.from('profiles').update({
+  subscription_tier: 'trial',
+  trial_ends_at: new Date(Date.now() + 14 * 86400000).toISOString(),
+}).eq('id', userId);
+// DB trigger auto-sets is_subscription_premium = false (trial ≠ paid premium)
 ```
 
 ### trial_emails
