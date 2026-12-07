@@ -1021,10 +1021,10 @@ export default function ElofizetesPageMobile() {
           <>
             <div style={{ background: '#FFF8EC', border: '1px solid #F5C842', borderRadius: 16, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 14, fontWeight: 700, color: '#7A4F00' }}>
-                {tk('cancelConfirmBody', { name: cancelColSheet.name, date: cancelColSheet.periodEnd ? formatDate(cancelColSheet.periodEnd) : tk('endOfBillingPeriod') })}
+                {tk('cancelConfirmBody', { name: cancelColSheet.name, date: cancelColSheet.periodEnd ? formatDate(cancelColSheet.periodEnd) : tp('endOfBillingPeriod') })}
               </span>
               <span style={{ fontSize: 13, color: '#7A4F00', lineHeight: 1.5 }}>
-                {tk('cancelCollectiveWarning')}
+                {tp('cancelCollectiveWarning')}
               </span>
             </div>
             <button type="button" onClick={async () => {
@@ -1123,11 +1123,11 @@ export default function ElofizetesPageMobile() {
             <span style={{ fontSize: 15, fontWeight: 700, color: '#7A4F00' }}>
               {tp('cancelCollectiveConfirmText', {
                 name: subSheet.collective.name,
-                date: subSheet.collective.subscription_period_end ? formatDate(subSheet.collective.subscription_period_end) : tk('endOfBillingPeriod'),
+                date: subSheet.collective.subscription_period_end ? formatDate(subSheet.collective.subscription_period_end) : tp('endOfBillingPeriod'),
               })}
             </span>
             <span style={{ fontSize: 13, color: '#7A4F00', lineHeight: 1.5 }}>
-              {tk('cancelCollectiveWarning')}
+              {tp('cancelCollectiveWarning')}
             </span>
           </div>
         )}
