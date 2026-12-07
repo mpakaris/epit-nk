@@ -311,8 +311,13 @@ export default function ElozetesekMobile() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button type="button" onClick={() => { window.open(`${window.location.origin}/precheck/${ctxPc.token}?preview=1`, '_blank'); setCtxPc(null); }}
               style={{ height: 60, border: 0, borderRadius: 20, background: '#F5F5F5', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, padding: '0 20px' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              Előnézet megtekintése
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              Előnézet
+            </button>
+            <button type="button" onClick={async () => { await navigator.clipboard.writeText(`${window.location.origin}/precheck/${ctxPc.token}`).catch(() => {}); setCtxPc(null); }}
+              style={{ height: 60, border: 0, borderRadius: 20, background: '#F5F5F5', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, padding: '0 20px' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Link másolása
             </button>
             <button type="button" onClick={() => openSend(ctxPc)}
               style={{ height: 60, border: 0, borderRadius: 20, background: '#F5F5F5', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, padding: '0 20px' }}>
