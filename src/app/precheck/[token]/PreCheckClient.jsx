@@ -28,8 +28,16 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
   const currentQ    = step >= 1 && step <= questions.length ? questions[step - 1] : null;
   const isMediaStep = step === questions.length + 1;
 
-  const setAnswer = useCallback((qId, value) => {
-    setAnswers(prev => ({ ...prev, [qId]: value }));
+  const setAnswer = useCallback((qId, value, multi = false) => {
+    if (!multi) {
+      setAnswers(prev => ({ ...prev, [qId]: value }));
+    } else {
+      setAnswers(prev => {
+        const cur = Array.isArray(prev[qId]) ? prev[qId] : [];
+        const next = cur.includes(value) ? cur.filter(v => v !== value) : [...cur, value];
+        return { ...prev, [qId]: next };
+      });
+    }
   }, []);
 
   const handleNext = useCallback(() => {
@@ -280,6 +288,24 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
                     {answers[currentQ.id] === opt && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>}
                   </button>
                 ))}
+              </div>
+            )}
+
+            {currentQ.answer_type === 'multiselect' && Array.isArray(currentQ.choices) && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.5)', marginBottom: 2 }}>Több opciót is jelölhetsz</span>
+                {currentQ.choices.map(opt => {
+                  const sel = Array.isArray(answers[currentQ.id]) && answers[currentQ.id].includes(opt);
+                  return (
+                    <button key={opt} type="button" onClick={() => setAnswer(currentQ.id, opt, true)}
+                      style={{ width: '100%', minHeight: 56, padding: '12px 16px', border: `2px solid ${sel ? ACCENT : 'rgba(255,255,255,0.15)'}`, borderRadius: 20, background: sel ? ACCENT : 'rgba(255,255,255,0.07)', color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 14 }}>
+                      <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 6, border: `2px solid ${sel ? '#fff' : 'rgba(255,255,255,0.4)'}`, background: sel ? '#fff' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {sel && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="3.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>}
+                      </span>
+                      {opt}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
