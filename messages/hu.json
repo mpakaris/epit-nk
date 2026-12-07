@@ -1798,6 +1798,7 @@
     "subtitle": "Kezelje előfizetését",
     "backToDashboard": "Vissza a dashboardra",
     "currentPlan": "Jelenlegi csomag",
+    "trialBadge": "Próba · {days} nap",
     "currentPlanLabel": "Jelenlegi csomagod:",
     "upgrade": "Frissítés",
     "basic": "Bázis",

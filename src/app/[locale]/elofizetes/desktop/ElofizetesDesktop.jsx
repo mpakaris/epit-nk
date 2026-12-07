@@ -76,7 +76,7 @@ function HistoryList({ events, tp }) {
 
 // ── Plan card ─────────────────────────────────────────────────────────────────
 
-function PlanCard({ plan, isCurrent, isLoading, onAction, lockedBanner, t }) {
+function PlanCard({ plan, isCurrent, currentLabel, isLoading, onAction, lockedBanner, t }) {
   const Icon = plan.icon;
   const resolvedColor = plan.color.startsWith('var(') ? '#2563eb' : plan.color;
   return (
@@ -91,7 +91,7 @@ function PlanCard({ plan, isCurrent, isLoading, onAction, lockedBanner, t }) {
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 17, color: '#0E1116' }}>{plan.name}</span>
             {isCurrent && (
               <span style={{ fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', padding: '2px 8px', borderRadius: 999, background: resolvedColor, color: '#fff', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                {t('currentPlan')}
+                {currentLabel || t('currentPlan')}
               </span>
             )}
           </div>
@@ -806,12 +806,14 @@ export default function ElofizetesDesktop() {
         <SectionHeader>{t('sectionTiers')}</SectionHeader>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
           {PLANS.filter(p => p.key !== 'collective').map(plan => {
-            const isCurrent = (plan.key === 'basic' && !effectivePremium) || (plan.key === 'premium' && isPremium);
+            const isCurrent    = (plan.key === 'basic' && (!effectivePremium || isOnTrial)) || (plan.key === 'premium' && isPremium);
+            const currentLabel = (isCurrent && plan.key === 'basic' && isOnTrial) ? t('trialBadge', { days: daysLeft }) : undefined;
             return (
               <PlanCard
                 key={plan.key}
                 plan={plan}
                 isCurrent={isCurrent}
+                currentLabel={currentLabel}
                 isLoading={loadingPlan === plan.key}
                 onAction={() => !isCurrent && handleCheckout(plan)}
                 lockedBanner={null}

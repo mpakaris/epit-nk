@@ -1879,6 +1879,7 @@
     "subtitle": "Verwalten Sie Ihr Abonnement",
     "backToDashboard": "Zurück zum Dashboard",
     "currentPlan": "Aktueller Plan",
+    "trialBadge": "Test · {days} Tage",
     "currentPlanLabel": "Ihr aktueller Plan:",
     "upgrade": "Upgraden",
     "basic": "Basic",
