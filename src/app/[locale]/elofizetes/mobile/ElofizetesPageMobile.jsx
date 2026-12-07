@@ -1246,12 +1246,14 @@ export default function ElofizetesPageMobile() {
         ariaLabel={tp('premiumCancelTitle')}
         zIndex={70}
         footer={
-          <>
-            <button onClick={handleCancelPremium} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }}>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button onClick={() => setSubSheet(null)} disabled={subBusy} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: subBusy ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: subBusy ? 0.4 : 1 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <button onClick={handleCancelPremium} disabled={subBusy} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: subBusy ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: subBusy ? 0.7 : 1 }}>
               {subBusy ? <><SpinSvg />{tp('cancelingBtn')}</> : tp('cancelSubscriptionBtn')}
             </button>
-            <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tp('keepSubscriptionBtn')}</button>
-          </>
+          </div>
         }
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
