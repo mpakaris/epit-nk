@@ -1,7 +1,8 @@
 import PreCheckClient from './PreCheckClient';
 
-export default async function PreCheckPage({ params }) {
+export default async function PreCheckPage({ params, searchParams }) {
   const { token } = await params;
+  const { preview } = await searchParams;
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const res = await fetch(`${baseUrl}/api/check/${token}`, { cache: 'no-store' });
   const data = await res.json();
@@ -31,5 +32,5 @@ export default async function PreCheckPage({ params }) {
     );
   }
 
-  return <PreCheckClient preCheck={data} token={token} />;
+  return <PreCheckClient preCheck={data} token={token} preview={preview === '1'} />;
 }
