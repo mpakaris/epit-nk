@@ -311,7 +311,9 @@ export default function ElofizetesPageMobile() {
       if (res.status === 422 && data.error === 'too_many_members') { setChangePlanError(tk('changePlanDowngradeBlock', { n: data.current - data.allowed })); setChangingPlan(false); return; }
       if (!res.ok) { setChangePlanError(data.error || tk('errorGeneric')); setChangingPlan(false); return; }
       setChangePlanSheet(null);
+      setSubReloadKey(k => k + 1);
       await refreshCurrentUser?.(); refreshCollectives?.();
+      setActivationBanner('success');
     } catch { setChangePlanError(tk('connectionError')); }
     finally { setChangingPlan(false); }
   }
