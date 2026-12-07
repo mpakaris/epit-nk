@@ -617,8 +617,26 @@ export default function ElofizetesPageMobile() {
                   </div>
                   {subDetailLoading && <span style={{ fontSize: 12, color: '#8A8F98' }}>{tp('subLoadingDetails')}</span>}
                   {premiumSubStarted && <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><span style={{ color: '#5A5F68' }}>{tp('subStartedLabel')}</span><span style={{ fontWeight: 700 }}>{formatDate(premiumSubStarted)}</span></div>}
-                  {premiumRenewalAt && !premiumIsScheduledCancel && <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><span style={{ color: '#5A5F68' }}>{tp('subNextRenewalLabel')}</span><span style={{ fontWeight: 700 }}>{formatDate(premiumRenewalAt)}</span></div>}
-                  {premiumIsScheduledCancel && premiumCancelAt && <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><span style={{ color: '#5A5F68' }}>{tp('subActiveUntilLabel')}</span><span style={{ fontWeight: 700, color: '#B71C1C' }}>{formatDate(premiumCancelAt)}</span></div>}
+                  {/* Next payment — always shown once details loaded */}
+                  {!subDetailLoading && !premiumIsScheduledCancel && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                      <span style={{ color: '#5A5F68' }}>{tp('subNextRenewalLabel')}</span>
+                      <span style={{ fontWeight: 700 }}>{premiumRenewalAt ? formatDate(premiumRenewalAt) : '—'}</span>
+                    </div>
+                  )}
+                  {/* Cancelled: show expiry + no further payments */}
+                  {premiumIsScheduledCancel && premiumCancelAt && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                      <span style={{ color: '#5A5F68' }}>{tp('subActiveUntilLabel')}</span>
+                      <span style={{ fontWeight: 700, color: '#B45309' }}>{formatDate(premiumCancelAt)}</span>
+                    </div>
+                  )}
+                  {!subDetailLoading && premiumIsScheduledCancel && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                      <span style={{ color: '#5A5F68' }}>{tp('subNextRenewalLabel')}</span>
+                      <span style={{ fontWeight: 700, color: '#B71C1C' }}>{tp('subNextPaymentNone')}</span>
+                    </div>
+                  )}
                   {premiumBillingCycles != null && premiumBillingCycles > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><span style={{ color: '#5A5F68' }}>{tp('subBillingCyclesLabel')}</span><span style={{ fontWeight: 700 }}>{premiumBillingCycles}×</span></div>}
                 </div>
               )}

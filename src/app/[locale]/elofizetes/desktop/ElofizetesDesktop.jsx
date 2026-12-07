@@ -705,16 +705,24 @@ export default function ElofizetesDesktop() {
                       <span style={{ fontWeight: 700 }}>{formatDate(premiumSubStarted)}</span>
                     </div>
                   )}
-                  {!premiumIsScheduledCancel && premiumRenewalAt && !subDetailLoading && (
+                  {/* Next payment — always shown once details loaded */}
+                  {!subDetailLoading && !premiumIsScheduledCancel && (
                     <div style={{ display: 'flex', gap: 8, fontSize: 13 }}>
                       <span style={{ color: '#5A5F68' }}>{tp('subNextRenewalLabel')}:</span>
-                      <span style={{ fontWeight: 700 }}>{formatDate(premiumRenewalAt)}</span>
+                      <span style={{ fontWeight: 700 }}>{premiumRenewalAt ? formatDate(premiumRenewalAt) : '—'}</span>
                     </div>
                   )}
+                  {/* Cancelled: expiry date + no further payments */}
                   {premiumIsScheduledCancel && premiumCancelAt && !subDetailLoading && (
                     <div style={{ display: 'flex', gap: 8, fontSize: 13 }}>
                       <span style={{ color: '#5A5F68' }}>{tp('subActiveUntilLabel')}:</span>
-                      <span style={{ fontWeight: 700, color: '#B71C1C' }}>{formatDate(premiumCancelAt)}</span>
+                      <span style={{ fontWeight: 700, color: '#B45309' }}>{formatDate(premiumCancelAt)}</span>
+                    </div>
+                  )}
+                  {!subDetailLoading && premiumIsScheduledCancel && (
+                    <div style={{ display: 'flex', gap: 8, fontSize: 13 }}>
+                      <span style={{ color: '#5A5F68' }}>{tp('subNextRenewalLabel')}:</span>
+                      <span style={{ fontWeight: 700, color: '#B71C1C' }}>{tp('subNextPaymentNone')}</span>
                     </div>
                   )}
                   {premiumBillingCycles != null && premiumBillingCycles > 0 && !subDetailLoading && (

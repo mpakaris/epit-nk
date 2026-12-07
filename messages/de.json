@@ -1878,8 +1878,9 @@
     "subscriptionIdMissing": "Abonnement-ID nicht gefunden.",
     "subscriptionPageLink": "Abonnement verwalten",
     "subStartedLabel": "Abonniert seit",
-    "subNextRenewalLabel": "Nächste Verlängerung",
-    "subActiveUntilLabel": "Aktiv bis",
+    "subNextRenewalLabel": "Nächste Zahlung",
+    "subActiveUntilLabel": "Premium aktiv bis",
+    "subNextPaymentNone": "Keine (gekündigt)",
     "subLoadingDetails": "Lädt...",
     "subBillingCyclesLabel": "Abrechnungszyklen"
   },
