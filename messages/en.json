@@ -1550,6 +1550,8 @@
     "resumeModalCurrentEnd": "Current subscription end: {date}.",
     "resumeModalNextPayment": "If restored, your next payment will be on: {date}.",
     "restorePremiumBtn": "Restore Premium →",
+    "inviteGateTitle": "Invitation not available",
+    "inviteGateMsg": "Members can only be invited with an active subscription. Restore your subscription to invite collaborators again.",
     "upgradePlanTitle": "Upgrade plan",
     "downgradePlanTitle": "Downgrade plan",
     "upgradePillLabel": "▲ Upgrade",

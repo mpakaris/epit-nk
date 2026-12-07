@@ -1551,6 +1551,8 @@
     "resumeModalCurrentEnd": "Aktuelles Abonnement-Ende: {date}.",
     "resumeModalNextPayment": "Bei Wiederherstellung nächste Zahlung am: {date}.",
     "restorePremiumBtn": "Premium wiederherstellen →",
+    "inviteGateTitle": "Einladen nicht möglich",
+    "inviteGateMsg": "Mitglieder können nur mit einem aktiven Abonnement eingeladen werden. Stelle dein Abonnement wieder her, um Kollegen einladen zu können.",
     "upgradePlanTitle": "Plan upgraden",
     "downgradePlanTitle": "Plan downgraden",
     "upgradePillLabel": "▲ Upgrade",

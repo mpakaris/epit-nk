@@ -1470,6 +1470,8 @@
     "resumeModalCurrentEnd": "Az előfizetés jelenlegi vége: {date}.",
     "resumeModalNextPayment": "Visszaállítás esetén a következő fizetés időpontja: {date}.",
     "restorePremiumBtn": "Prémium visszaállítása →",
+    "inviteGateTitle": "Meghívás nem lehetséges",
+    "inviteGateMsg": "Tagokat csak aktív előfizetéssel lehet meghívni. Állítsd vissza az előfizetést, hogy ismét meghívhass munkatársakat.",
     "upgradePlanTitle": "Csomag bővítése",
     "downgradePlanTitle": "Csomag csökkentése",
     "upgradePillLabel": "▲ Bővítés",
