@@ -1,0 +1,106 @@
+import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { logAudit } from '@/lib/audit';
+import { deleteFromR2 } from '@/lib/r2';
+
+async function resolvePreCheck(admin, id, userId) {
+  const { data } = await admin
+    .from('pre_checks')
+    .select('*')
+    .eq('id', id)
+    .eq('owner_id', userId)
+    .is('deleted_at', null)
+    .single();
+  return data;
+}
+
+export async function GET(request, { params }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: { user }, error: authErr } = await supabase.auth.getUser();
+  if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
+
+  const admin = createAdminClient();
+  const preCheck = await resolvePreCheck(admin, id, user.id);
+  if (!preCheck) return Response.json({ error: 'Not found' }, { status: 404 });
+
+  const { data: media } = await admin
+    .from('pre_check_media')
+    .select('id, public_url, mime_type, file_name, file_size, created_at')
+    .eq('pre_check_id', id)
+    .order('created_at', { ascending: true });
+
+  return Response.json({ pre_check: preCheck, media: media || [] });
+}
+
+export async function PATCH(request, { params }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: { user }, error: authErr } = await supabase.auth.getUser();
+  if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('id, display_name')
+    .eq('id', user.id)
+    .single();
+
+  const preCheck = await resolvePreCheck(admin, id, user.id);
+  if (!preCheck) return Response.json({ error: 'Not found' }, { status: 404 });
+
+  const body = await request.json().catch(() => ({}));
+  const { action, title, contact_email, contact_phone, contact_name, questions, voice_notes } = body;
+
+  // ── Close / decline ──────────────────────────────────────────────────────
+  if (action === 'close') {
+    // Hard-delete media from R2 + DB
+    const { data: media } = await admin
+      .from('pre_check_media')
+      .select('id, r2_key')
+      .eq('pre_check_id', id);
+
+    if (media?.length) {
+      await Promise.allSettled(media.map(m => deleteFromR2(m.r2_key)));
+      await admin.from('pre_check_media').delete().eq('pre_check_id', id);
+    }
+
+    await admin
+      .from('pre_checks')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', id);
+
+    logAudit({
+      entityId:   preCheck.collective_id || user.id,
+      userId:     user.id,
+      userName:   profile?.display_name || '',
+      action:     'Pre-check declined',
+      targetType: 'pre_check',
+      targetId:   id,
+    });
+
+    return Response.json({ ok: true });
+  }
+
+  // ── Field updates (questions, voice_notes, contact, title) ───────────────
+  const patch = {};
+  if (title !== undefined)         patch.title         = title?.trim() || preCheck.title;
+  if (contact_email !== undefined) patch.contact_email = contact_email?.trim() || null;
+  if (contact_phone !== undefined) patch.contact_phone = contact_phone?.trim() || null;
+  if (contact_name !== undefined)  patch.contact_name  = contact_name?.trim()  || null;
+  if (questions !== undefined)     patch.questions     = questions;
+  if (voice_notes !== undefined)   patch.voice_notes   = voice_notes;
+
+  if (!Object.keys(patch).length)
+    return Response.json({ error: 'Nincs frissítendő mező.' }, { status: 400 });
+
+  const { data: updated, error: updateErr } = await admin
+    .from('pre_checks')
+    .update(patch)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (updateErr) return Response.json({ error: updateErr.message }, { status: 500 });
+  return Response.json({ pre_check: updated });
+}

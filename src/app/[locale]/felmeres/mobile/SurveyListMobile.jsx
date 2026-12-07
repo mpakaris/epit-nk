@@ -233,7 +233,7 @@ function DeleteSheet({ survey, isTeam, onConfirm, onClose }) {
 }
 
 function SurveyListMobileInner() {
-  const t = useTranslations('mobilePods');
+  const t  = useTranslations('mobilePods');
   const router = useRouter();
   const {
     surveys, clients, collectives,
@@ -395,6 +395,8 @@ function SurveyListMobileInner() {
           </div>
         )}
 
+
+
         <PodList
           workspaces={workspaces}
           activeId={activePodId}
@@ -532,6 +534,7 @@ function SurveyListMobileInner() {
           onClose={() => setActionSurvey(null)}
         />
       )}
+
     </div>
   );
 }

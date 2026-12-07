@@ -27,7 +27,7 @@ export default function Dock({ onCreatePress, activePodColor, activePodName, act
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const TAB = [
+  const ALL_TABS = [
     {
       id: 'home',
       href: p('/dashboard'),
@@ -35,13 +35,17 @@ export default function Dock({ onCreatePress, activePodColor, activePodName, act
       icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12L12 3l9 9M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/></svg>,
     },
     {
+      id: 'prechecks',
+      href: p('/elozetesek'),
+      label: t('prechecks'),
+      icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>,
+    },
+    {
       id: 'surveys',
       href: p('/felmeres'),
       label: t('surveys'),
       icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"/></svg>,
     },
-    // centre slot: placeholder width for the raised "+" button
-    null,
     {
       id: 'quotes',
       href: p('/ajanlatok'),
@@ -55,6 +59,10 @@ export default function Dock({ onCreatePress, activePodColor, activePodName, act
       icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M13 17h8M17 13v8"/></svg>,
     },
   ];
+
+  // Hide the current page's tab; take the first 4 of the remaining, split 2+null+2
+  const visible = ALL_TABS.filter(tab => tab.id !== activeTab).slice(0, 4);
+  const TAB = [...visible.slice(0, 2), null, ...visible.slice(2, 4)];
 
   return (
     <nav
