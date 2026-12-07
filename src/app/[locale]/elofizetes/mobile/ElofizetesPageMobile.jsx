@@ -949,6 +949,7 @@ export default function ElofizetesPageMobile() {
                         )}
 
                         {/* Action buttons */}
+                        <div style={{ marginTop: 6 }} />
                         {isNotAct && (
                           <button type="button" onClick={() => { setActivateSheet({ id: col.collective_id, name: col.name }); setActivateTier(null); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#B45309', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
                             {tk('activateBtn')}
