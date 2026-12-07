@@ -17,7 +17,7 @@ export default async function PreCheckPage({ params, searchParams }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="https://media3.giphy.com/media/8Fxlp25ov2RCGwye9I/giphy.gif" alt="" aria-hidden="true"
                 style={{ width: 240, height: 'auto', borderRadius: 16, display: 'block', margin: '0 auto 28px' }} />
-              <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: '1.6rem', fontWeight: 700, margin: '0 0 12px' }}>All good. This was submitted successfully!</h1>
+              <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: '1.6rem', fontWeight: 700, margin: '0 0 12px' }}>Sikeresen elküldve!</h1>
               <p style={{ fontSize: '0.95rem', color: 'rgba(255,255,255,0.65)', lineHeight: 1.6, margin: 0 }}>A kérdőívet már sikeresen kitöltötted. A szakember hamarosan felveszi veled a kapcsolatot.</p>
             </>
           ) : (
