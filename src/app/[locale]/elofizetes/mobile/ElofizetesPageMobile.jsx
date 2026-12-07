@@ -1339,14 +1339,14 @@ export default function ElofizetesPageMobile() {
             ariaLabel={tk('resumeMenuTitle')}
             zIndex={80}
             footer={
-              <>
-                <button type="button" onClick={handleResumeCollectiveMobile} disabled={isResuming} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#14532D', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: isResuming ? 0.7 : 1 }}>
-                  {isResuming ? tk('resumingLabel') : tk('resumeConfirmLabel')}
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" onClick={() => setResumeColSheet(null)} disabled={isResuming} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: isResuming ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: isResuming ? 0.4 : 1 }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
-                <button type="button" onClick={() => setResumeColSheet(null)} disabled={isResuming} style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-                  {tk('cancel')}
+                <button type="button" onClick={handleResumeCollectiveMobile} disabled={isResuming} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#14532D', color: '#fff', fontSize: 17, fontWeight: 700, cursor: isResuming ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: isResuming ? 0.7 : 1 }}>
+                  {isResuming ? <><SpinSvg /> {tk('resumingLabel')}</> : tk('resumeConfirmLabel')}
                 </button>
-              </>
+              </div>
             }
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
