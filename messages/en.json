@@ -1661,6 +1661,8 @@
     "activateTitle": "Activate collective",
     "changePlanTitle": "Change plan",
     "changePlanDowngradeBlock": "Remove {n} members from the collective before downgrading to a smaller plan.",
+    "changePlanUpgradeNotice": "The prorated difference will be charged immediately to your stored payment method. No new payment details required.",
+    "changePlanDowngradeNotice": "The difference will be credited — it will reduce the amount on your next invoice.",
     "changePlanManageMembers": "Manage members",
     "cancelConfirmTitle": "Cancel collective",
     "cancelConfirmBody": "Are you sure you want to cancel the subscription for the {name} collective? The workspace will remain active until {date} and then become read-only.",

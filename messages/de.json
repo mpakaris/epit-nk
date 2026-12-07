@@ -1661,6 +1661,8 @@
     "activateTitle": "Kollektiv aktivieren",
     "changePlanTitle": "Plan ändern",
     "changePlanDowngradeBlock": "Entferne {n} Mitglieder aus dem Kollektiv, bevor du auf einen kleineren Plan wechselst.",
+    "changePlanUpgradeNotice": "Der anteilige Unterschiedsbetrag wird sofort von deinem gespeicherten Zahlungsmittel abgebucht. Keine neuen Zahlungsdaten erforderlich.",
+    "changePlanDowngradeNotice": "Der Unterschiedsbetrag wird gutgeschrieben — er reduziert den Betrag deiner nächsten Rechnung.",
     "changePlanManageMembers": "Mitglieder verwalten",
     "cancelConfirmTitle": "Kollektiv kündigen",
     "cancelConfirmBody": "Möchtest du das Abonnement für das Kollektiv {name} wirklich kündigen? Der Arbeitsbereich bleibt bis zum {date} aktiv und wird danach schreibgeschützt.",

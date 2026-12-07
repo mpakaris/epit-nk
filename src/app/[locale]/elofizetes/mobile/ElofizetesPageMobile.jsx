@@ -1003,12 +1003,24 @@ export default function ElofizetesPageMobile() {
                   </button>
                 );
               })}
+              {changePlanTier && changePlanTier !== changePlanSheet.tier && (() => {
+                const tierOrder = { s: 1, m: 2, l: 3 };
+                const isUpgrade = (tierOrder[changePlanTier] ?? 0) > (tierOrder[changePlanSheet.tier] ?? 0);
+                return (
+                  <div style={{ background: isUpgrade ? '#EFF6FF' : '#F0FDF4', border: `1px solid ${isUpgrade ? '#BFDBFE' : '#BBF7D0'}`, borderRadius: 14, padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                    <span style={{ fontSize: 18, flexShrink: 0 }}>{isUpgrade ? '💳' : '💰'}</span>
+                    <span style={{ fontSize: 13, color: isUpgrade ? '#1D4ED8' : '#14532D', lineHeight: 1.55 }}>
+                      {isUpgrade ? tk('changePlanUpgradeNotice') : tk('changePlanDowngradeNotice')}
+                    </span>
+                  </div>
+                );
+              })()}
               <div style={{ display: 'flex', gap: 10 }}>
                 <button type="button" disabled={changingPlan} onClick={() => setChangePlanSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
                 <button type="button" disabled={!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan} onClick={() => handleChangePlanMobile(changePlanSheet.id, changePlanTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan) ? 0.4 : 1 }}>
-                  {changingPlan ? tk('menuChecking') : tk('upgradeConfirmLabel')}
+                  {changingPlan ? <><SpinSvg /> {tk('menuChecking')}</> : tk('upgradeConfirmLabel')}
                 </button>
               </div>
             </>
