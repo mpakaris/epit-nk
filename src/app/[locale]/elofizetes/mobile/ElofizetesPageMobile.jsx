@@ -146,6 +146,7 @@ export default function ElofizetesPageMobile() {
   const [changePlanSheet,        setChangePlanSheet]        = useState(null); // { id, name, tier }
   const [changePlanTier,         setChangePlanTier]         = useState(null);
   const [changingPlan,           setChangingPlan]           = useState(false);
+  const [changePlanConfirm,      setChangePlanConfirm]      = useState(false);
   const [changePlanError,        setChangePlanError]        = useState('');
   const [cancelColSheet,         setCancelColSheet]         = useState(null); // { id, name, creem_subscription_id }
   const [cancelColBusy,          setCancelColBusy]          = useState(false);
@@ -311,6 +312,7 @@ export default function ElofizetesPageMobile() {
       if (res.status === 422 && data.error === 'too_many_members') { setChangePlanError(tk('changePlanDowngradeBlock', { n: data.current - data.allowed })); setChangingPlan(false); return; }
       if (!res.ok) { setChangePlanError(data.error || tk('errorGeneric')); setChangingPlan(false); return; }
       setChangePlanSheet(null);
+      setChangePlanConfirm(false);
       setSubReloadKey(k => k + 1);
       await refreshCurrentUser?.(); refreshCollectives?.();
       setActivationBanner('success');
@@ -881,7 +883,7 @@ export default function ElofizetesPageMobile() {
                     )}
                     {!isNotAct && !isFrozen && !isInclusive && !isScheduled && (
                       <div style={{ display: 'flex', gap: 8 }}>
-                        <button type="button" onClick={() => { setChangePlanSheet({ id: col.collective_id, name: col.name, tier: col.collective_tier }); setChangePlanTier(col.collective_tier || 's'); setChangePlanError(''); }} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#1e3a8a', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                        <button type="button" onClick={() => { setChangePlanSheet({ id: col.collective_id, name: col.name, tier: col.collective_tier }); setChangePlanTier(col.collective_tier || 's'); setChangePlanError(''); setChangePlanConfirm(false); }} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#1e3a8a', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                           {tk('menuChangePlan')}
                         </button>
                         <button type="button" onClick={() => setCancelColSheet({ id: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id, periodEnd: subData?.subscription_period_end ?? null })} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
@@ -969,17 +971,28 @@ export default function ElofizetesPageMobile() {
       </Sheet>
 
       {/* ── Change plan sheet ────────────────────────────────────────────────── */}
-      <Sheet isOpen={!!changePlanSheet} onClose={() => !changingPlan && setChangePlanSheet(null)} ariaLabel={tk('changePlanTitle')} zIndex={70}>
+      <Sheet isOpen={!!changePlanSheet} onClose={() => !changingPlan && (setChangePlanSheet(null), setChangePlanConfirm(false))} ariaLabel={tk('changePlanTitle')} zIndex={70}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8 }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('changePlanTitle')}</span>
-          <button onClick={() => !changingPlan && setChangePlanSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>
+            {changePlanConfirm ? tk('changePlanConfirmTitle') : tk('changePlanTitle')}
+          </span>
+          <button onClick={() => !changingPlan && (changePlanConfirm ? setChangePlanConfirm(false) : (setChangePlanSheet(null), setChangePlanConfirm(false)))} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+            {changePlanConfirm
+              ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+              : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            }
+          </button>
         </div>
-        {changePlanSheet && (() => {
+
+        {changePlanSheet && !changePlanConfirm && (() => {
           const TIERS = [
             { code: 's', label: tk('tierS'), price: '4.500 Ft' },
             { code: 'm', label: tk('tierM'), price: '9.000 Ft' },
             { code: 'l', label: tk('tierL'), price: '13.500 Ft' },
           ];
+          const tierOrder = { s: 1, m: 2, l: 3 };
+          const isUpgrade = (tierOrder[changePlanTier] ?? 0) > (tierOrder[changePlanSheet.tier] ?? 0);
+          const canProceed = !!changePlanTier && changePlanTier !== changePlanSheet.tier;
           return (
             <>
               {changePlanError && (
@@ -1003,24 +1016,71 @@ export default function ElofizetesPageMobile() {
                   </button>
                 );
               })}
-              {changePlanTier && changePlanTier !== changePlanSheet.tier && (() => {
-                const tierOrder = { s: 1, m: 2, l: 3 };
-                const isUpgrade = (tierOrder[changePlanTier] ?? 0) > (tierOrder[changePlanSheet.tier] ?? 0);
-                return (
-                  <div style={{ background: isUpgrade ? '#EFF6FF' : '#F0FDF4', border: `1px solid ${isUpgrade ? '#BFDBFE' : '#BBF7D0'}`, borderRadius: 14, padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                    <span style={{ fontSize: 18, flexShrink: 0 }}>{isUpgrade ? '💳' : '💰'}</span>
-                    <span style={{ fontSize: 13, color: isUpgrade ? '#1D4ED8' : '#14532D', lineHeight: 1.55 }}>
-                      {isUpgrade ? tk('changePlanUpgradeNotice') : tk('changePlanDowngradeNotice')}
-                    </span>
-                  </div>
-                );
-              })()}
+              {canProceed && (
+                <div style={{ background: isUpgrade ? '#EFF6FF' : '#F0FDF4', border: `1px solid ${isUpgrade ? '#BFDBFE' : '#BBF7D0'}`, borderRadius: 14, padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                  <span style={{ fontSize: 18, flexShrink: 0 }}>{isUpgrade ? '💳' : '💰'}</span>
+                  <span style={{ fontSize: 13, color: isUpgrade ? '#1D4ED8' : '#14532D', lineHeight: 1.55 }}>
+                    {isUpgrade ? tk('changePlanUpgradeNotice') : tk('changePlanDowngradeNotice')}
+                  </span>
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 10 }}>
-                <button type="button" disabled={changingPlan} onClick={() => setChangePlanSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <button type="button" onClick={() => { setChangePlanSheet(null); setChangePlanConfirm(false); }} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
-                <button type="button" disabled={!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan} onClick={() => handleChangePlanMobile(changePlanSheet.id, changePlanTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan) ? 0.4 : 1 }}>
-                  {changingPlan ? <><SpinSvg /> {tk('menuChecking')}</> : (() => { const tierOrder = { s: 1, m: 2, l: 3 }; const isUp = (tierOrder[changePlanTier] ?? 0) > (tierOrder[changePlanSheet?.tier] ?? 0); return isUp ? tk('upgradeConfirmLabel') : tk('downgradeConfirmLabel'); })()}
+                <button type="button" disabled={!canProceed} onClick={() => setChangePlanConfirm(true)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canProceed ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: canProceed ? 1 : 0.4 }}>
+                  {isUpgrade ? tk('upgradeConfirmLabel') : tk('downgradeConfirmLabel')}
+                </button>
+              </div>
+            </>
+          );
+        })()}
+
+        {changePlanSheet && changePlanConfirm && (() => {
+          const TIER_NET = { s: 4500, m: 9000, l: 13500 };
+          const TIER_LABEL = { s: tk('tierS'), m: tk('tierM'), l: tk('tierL') };
+          const tierOrder = { s: 1, m: 2, l: 3 };
+          const isUpgrade = (tierOrder[changePlanTier] ?? 0) > (tierOrder[changePlanSheet.tier] ?? 0);
+          const net  = TIER_NET[changePlanTier] ?? 0;
+          const afa  = Math.round(net * 0.27);
+          const gross = net + afa;
+          const fmt = (n) => n.toLocaleString('hu-HU') + ' Ft';
+          return (
+            <>
+              {/* Plan summary card */}
+              <div style={{ background: '#F9F8F5', borderRadius: 18, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 13, color: '#5A5F68', fontWeight: 600 }}>{tk('changePlanNew')}</span>
+                  <span style={{ fontSize: 15, fontWeight: 700, color: '#0E1116' }}>{TIER_LABEL[changePlanTier]}</span>
+                </div>
+                <div style={{ height: 1, background: '#EDEBE5' }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: 13, color: '#5A5F68', fontWeight: 600 }}>{tk('changePlanNetPrice')}</span>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: '#0E1116' }}>{fmt(net)}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: 13, color: '#5A5F68', fontWeight: 600 }}>{'ÁFA (27%)'}</span>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: '#0E1116' }}>{fmt(afa)}</span>
+                </div>
+                <div style={{ height: 1, background: '#EDEBE5' }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: '#0E1116' }}>{tk('changePlanGross')}</span>
+                  <span style={{ fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{fmt(gross)}</span>
+                </div>
+              </div>
+              {/* Charge notice */}
+              <div style={{ background: isUpgrade ? '#EFF6FF' : '#F0FDF4', border: `1px solid ${isUpgrade ? '#BFDBFE' : '#BBF7D0'}`, borderRadius: 14, padding: '12px 14px' }}>
+                <span style={{ fontSize: 13, color: isUpgrade ? '#1D4ED8' : '#14532D', lineHeight: 1.55 }}>
+                  {isUpgrade ? tk('changePlanChargeNote') : tk('changePlanCreditNote')}
+                </span>
+              </div>
+              {/* Action buttons */}
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" disabled={changingPlan} onClick={() => setChangePlanConfirm(false)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                </button>
+                <button type="button" disabled={changingPlan} onClick={() => handleChangePlanMobile(changePlanSheet.id, changePlanTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: isUpgrade ? '#1D4ED8' : '#14532D', color: '#fff', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: changingPlan ? 0.7 : 1 }}>
+                  {changingPlan ? <><SpinSvg /> {tk('menuChecking')}</> : (isUpgrade ? tk('changePlanPayNow') : tk('changePlanConfirmDowngrade'))}
                 </button>
               </div>
             </>
