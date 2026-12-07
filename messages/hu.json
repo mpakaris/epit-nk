@@ -1580,6 +1580,8 @@
     "activateTitle": "Kollektíva aktiválása",
     "changePlanTitle": "Csomag módosítása",
     "changePlanDowngradeBlock": "Távolíts el {n} tagot a kollektívából, mielőtt kisebb csomagra váltasz.",
+    "changePlanUpgradeNotice": "Az arányos díjkülönbözet azonnal terhelésre kerül a tárolt fizetési eszközödre. Nincs szükség új fizetési adatra.",
+    "changePlanDowngradeNotice": "A különbözet jóváírásra kerül — a következő számlán csökkenti a fizetendő összeget.",
     "changePlanManageMembers": "Tagok kezelése",
     "cancelConfirmTitle": "Kollektíva lemondása",
     "cancelConfirmBody": "Biztosan lemondod a(z) {name} kollektíva előfizetését? A munkaterület {date}-ig aktív marad, utána csak olvasható lesz.",
