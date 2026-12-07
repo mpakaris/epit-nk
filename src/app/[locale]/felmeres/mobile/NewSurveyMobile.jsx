@@ -290,6 +290,7 @@ export default function NewSurveyMobile() {
 
   // Step 3: AI generates questions from title + dictated text (no DB entry yet)
   const handlePcGenerateQuestions = useCallback(async () => {
+    if (profile && !isEffectivePremium(profile)) { setPcGenError(tP('premiumGate')); return; }
     if (!pcTitle.trim()) { setPcGenError(tP('titleLabel') + ' kötelező.'); return; }
     if (!pcDictateText.trim()) { setPcGenError('Kérjük, írd le röviden a munkát.'); return; }
     setPcGenerating(true);
@@ -331,7 +332,6 @@ export default function NewSurveyMobile() {
   // Step 4→5 transition: create DB entry so URL exists before step 5 renders
   const handlePcAdvanceToStep5 = useCallback(async () => {
     if (pcQuestions.length === 0) return;
-    if (profile && !isEffectivePremium(profile)) { setPcGenError(tP('premiumGate')); return; }
     setSaving(true);
     setPcGenError('');
     try {
