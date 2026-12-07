@@ -964,7 +964,7 @@ export default function ElofizetesPageMobile() {
                             <button type="button" onClick={() => { setChangePlanSheet({ id: col.collective_id, name: col.name, tier: col.collective_tier }); setChangePlanTier(col.collective_tier || 's'); setChangePlanError(''); setChangePlanConfirm(false); }} style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: '#1e3a8a', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                               {tk('menuChangePlan')}
                             </button>
-                            <button type="button" onClick={() => setCancelColSheet({ id: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id, periodEnd: subData?.subscription_period_end ?? null })} style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: '#FDECEC', color: '#B71C1C', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: '1.5px solid #FECACA' }}>
+                            <button type="button" onClick={() => setCancelColSheet({ id: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id, periodEnd: subData?.subscription_period_end ?? null })} style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                               {tk('menuCancelSub')}
                             </button>
                           </div>
