@@ -199,8 +199,8 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
   );
 
   return (
-    <div style={{ minHeight: '100svh', background: DEEP, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", color: '#fff' }}>
-    <div style={{ maxWidth: 1200, margin: '0 auto', minHeight: '100svh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100svh', background: '#EDEBE5', fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", color: '#fff', padding: '0 0 40px' }}>
+    <div style={{ maxWidth: 1000, margin: '0 auto', minHeight: '100svh', display: 'flex', flexDirection: 'column', background: DEEP }}>
 
       {/* Preview banner */}
       {preview && (
