@@ -17,6 +17,7 @@ import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { formatDate } from '@/lib/constants';
 import Modal, { AlertModal } from '@/components/Modal';
 import PageSpinner from '@/components/PageSpinner';
+import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
 
 const HEADER_COLOR = '#B45309';
 
@@ -639,13 +640,6 @@ export default function ElofizetesDesktop() {
       <div className="dk-body">
 
         {/* Activation banners */}
-        {activationBanner === 'success' && (
-          <div style={{ background: 'rgba(20,83,45,0.18)', borderRadius: 16, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10, border: '1px solid rgba(20,83,45,0.4)' }}>
-            <CheckCircle2 size={18} color="#4ADE80" style={{ flexShrink: 0 }} />
-            <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#4ADE80' }}>{t('activateSuccess')}</span>
-            <button type="button" onClick={() => setActivationBanner(null)} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: '#4ADE80', display: 'flex' }}><X size={16} /></button>
-          </div>
-        )}
         {activationBanner === 'error' && (
           <div style={{ background: 'rgba(183,28,28,0.18)', borderRadius: 16, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10, border: '1px solid rgba(183,28,28,0.4)' }}>
             <AlertCircle size={18} color="#F87171" style={{ flexShrink: 0 }} />
@@ -1202,6 +1196,11 @@ export default function ElofizetesDesktop() {
         variant={alertModal?.variant ?? 'success'}
         title={alertModal?.title}
         message={alertModal?.message}
+      />
+
+      <SubscriptionSuccessSheet
+        isOpen={activationBanner === 'success'}
+        onClose={() => setActivationBanner(null)}
       />
     </div>
   );

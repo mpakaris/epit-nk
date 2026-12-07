@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { Check, Zap, Star, Building2, Clock, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
+import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
 import { formatDate } from '@/lib/constants';
 import { MenuSheet } from '@/components/mobile/pods/Sheets';
 
@@ -555,13 +556,6 @@ export default function ElofizetesPageMobile() {
       <div style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
         {/* Activation banners */}
-        {activationBanner === 'success' && (
-          <div style={{ background: 'var(--m-ok-bg)', borderRadius: 18, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CheckCircle2 size={18} color="var(--m-ok)" style={{ flexShrink: 0 }} />
-            <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--m-ok)' }}>{t('activateSuccess')}</span>
-            <button type="button" onClick={() => setActivationBanner(null)} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--m-ok)', display: 'flex' }}><X size={16} /></button>
-          </div>
-        )}
         {activationBanner === 'error' && (
           <div style={{ background: 'var(--m-danger-bg)', borderRadius: 18, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
             <AlertCircle size={18} color="var(--m-danger)" style={{ flexShrink: 0 }} />
@@ -1073,6 +1067,11 @@ export default function ElofizetesPageMobile() {
           <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{subAlertMsg}</span>
         )}
       </Sheet>
+
+      <SubscriptionSuccessSheet
+        isOpen={activationBanner === 'success'}
+        onClose={() => setActivationBanner(null)}
+      />
     </div>
   );
 }
