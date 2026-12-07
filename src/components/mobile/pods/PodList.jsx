@@ -56,7 +56,7 @@ export default function PodList({
 
       {workspaces.map(ws => {
         const isActive = ws.id === activeId;
-        const colors  = ws.isPersonal ? PERSONAL_COLOR : podColor(ws.id);
+        const colors  = ws.isPersonal ? PERSONAL_COLOR : podColor(ws._colorSlot ?? ws.id);
         const { bg, deep, fg, soft, glass, glow } = colors;
         const memberInitials = (ws.members || [])
           .slice(0, 3)

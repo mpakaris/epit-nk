@@ -387,6 +387,7 @@ export default function KollektivakMobile() {
     return {
       id:        c.id,
       isPersonal: false,
+      _colorSlot: c.color_slot,
       name:      c.name,
       sub:       `${c.status !== 'active' ? badge.label + ' · ' : ''}${active.length} tag · ${isOwner ? t('owner') : t(c.my_role)}`,
       count:     active.length + pending,
@@ -600,7 +601,7 @@ export default function KollektivakMobile() {
       {/* Dock */}
       <Dock
         onCreatePress={() => { setCreateName(''); setCreateError(''); setCreateOpen(true); }}
-        activePodColor={activeId ? podColor(activeId) : { plusBg: '#0E1116', plusFg: '#FFFFFF' }}
+        activePodColor={activeId ? podColor(collectivePods.find(w => w.id === activeId)?._colorSlot ?? activeId) : { plusBg: '#0E1116', plusFg: '#FFFFFF' }}
         activePodName={collectivePods.find(w => w.id === activeId)?.name}
         activeTab="none"
       />

@@ -877,7 +877,7 @@ export default function ElofizetesPageMobile() {
                 const maxSeats       = TIER_MAX[tierKey] ?? 1;
                 const freeSeats      = Math.max(0, maxSeats - usedSeats);
 
-                const pc = podColor(col.collective_id);
+                const pc = podColor(col.color_slot ?? col.collective_id);
 
                 return (
                   <div key={col.collective_id} style={{ borderRadius: 22, overflow: 'hidden', boxShadow: CARD_SH }}>
@@ -909,27 +909,27 @@ export default function ElofizetesPageMobile() {
                       </svg>
                     </button>
 
-                    {/* ── Expanded content (deep pod color body) ── */}
+                    {/* ── Expanded content (white body) ── */}
                     {isExpanded && (
-                      <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 10, background: pc.deep }}>
-                        <div style={{ height: 1, background: 'rgba(255,255,255,0.1)' }} />
+                      <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 10, background: '#fff' }}>
+                        <div style={{ height: 1, background: 'rgba(14,17,22,0.08)' }} />
 
                         {/* Info rows */}
                         {!isNotAct && !isInclusive && (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                             {/* Seats bar */}
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                              <span style={{ fontSize: 13, color: pc.soft, fontWeight: 600 }}>{tk('seatsUsed', { used: usedSeats, total: maxSeats })}</span>
-                              <span style={{ fontSize: 13, fontWeight: 700, color: freeSeats === 0 ? '#FCA5A5' : '#86EFAC' }}>
+                              <span style={{ fontSize: 13, color: '#5A5F68', fontWeight: 600 }}>{tk('seatsUsed', { used: usedSeats, total: maxSeats })}</span>
+                              <span style={{ fontSize: 13, fontWeight: 700, color: freeSeats === 0 ? '#DC2626' : '#16A34A' }}>
                                 {freeSeats === 0 ? tk('seatsFullLabel') : tk('seatsFreeLabel', { n: freeSeats })}
                               </span>
                             </div>
                             {/* Seat progress bar */}
-                            <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}>
-                              <div style={{ height: '100%', width: `${Math.min(100, (usedSeats / maxSeats) * 100)}%`, borderRadius: 3, background: freeSeats === 0 ? '#FCA5A5' : pc.fg, transition: 'width 0.3s' }} />
+                            <div style={{ height: 6, borderRadius: 3, background: 'rgba(14,17,22,0.1)', overflow: 'hidden' }}>
+                              <div style={{ height: '100%', width: `${Math.min(100, (usedSeats / maxSeats) * 100)}%`, borderRadius: 3, background: freeSeats === 0 ? '#DC2626' : pc.bg, transition: 'width 0.3s' }} />
                             </div>
                             {pendingInvites > 0 && (
-                              <span style={{ fontSize: 12, color: '#FCD34D' }}>{tk('pendingCount', { count: pendingInvites })}</span>
+                              <span style={{ fontSize: 12, color: '#B45309' }}>{tk('pendingCount', { count: pendingInvites })}</span>
                             )}
                           </div>
                         )}
@@ -938,14 +938,14 @@ export default function ElofizetesPageMobile() {
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                             {full?.created_at && (
                               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                                <span style={{ color: pc.soft, fontWeight: 600 }}>{tk('cardCreatedAt')}</span>
-                                <span style={{ fontWeight: 700, color: pc.fg }}>{new Date(full.created_at).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                                <span style={{ color: '#5A5F68', fontWeight: 600 }}>{tk('cardCreatedAt')}</span>
+                                <span style={{ fontWeight: 700, color: '#0E1116' }}>{new Date(full.created_at).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                               </div>
                             )}
                             {subData?.subscription_period_end && !isNotAct && !isFrozen && (
                               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                                <span style={{ color: pc.soft, fontWeight: 600 }}>{isScheduled ? tk('cardAccessUntil') : tk('cardNextPayment')}</span>
-                                <span style={{ fontWeight: 700, color: isScheduled ? '#FCD34D' : pc.fg }}>{formatDate(subData.subscription_period_end)}</span>
+                                <span style={{ color: '#5A5F68', fontWeight: 600 }}>{isScheduled ? tk('cardAccessUntil') : tk('cardNextPayment')}</span>
+                                <span style={{ fontWeight: 700, color: isScheduled ? '#B45309' : '#0E1116' }}>{formatDate(subData.subscription_period_end)}</span>
                               </div>
                             )}
                           </div>

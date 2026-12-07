@@ -256,7 +256,7 @@ export async function GET(request) {
   // Return collective memberships for the context switcher
   const { data: membershipsRaw } = await admin
     .from('collective_members')
-    .select('collective_id, role, status, collectives(id, name, status, collective_tier, is_inclusive, creem_subscription_id, subscription_status, subscription_period_end)')
+    .select('collective_id, role, status, collectives(id, name, status, collective_tier, is_inclusive, color_slot, creem_subscription_id, subscription_status, subscription_period_end)')
     .eq('user_id', effectiveUserId)
     .eq('status', 'active');
 
@@ -267,6 +267,7 @@ export async function GET(request) {
     status:         m.collectives?.status ?? 'active',
     collective_tier: m.collectives?.collective_tier ?? null,
     is_inclusive:   m.collectives?.is_inclusive ?? false,
+    color_slot:     m.collectives?.color_slot ?? null,
   }));
 
   // Return owned collective subscriptions for the subscription management panel.

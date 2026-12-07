@@ -137,7 +137,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
         const wsStatus      = ws.status || 'active';
         const isNotActivated = wsStatus === 'not_activated';
         const isFrozen       = wsStatus === 'frozen';
-        const colors = ws.isPersonal ? PERSONAL_COLOR : podColor(ws.id);
+        const colors = ws.isPersonal ? PERSONAL_COLOR : podColor(ws._colorSlot ?? ws.id);
         const { bg, deep, fg, soft, glass, glow } = colors;
 
         let top, height;

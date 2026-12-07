@@ -33,10 +33,15 @@ export const PERSONAL_COLOR = {
   plusBg: '#FFFFFF', plusFg: '#15181E',
 };
 
-export function podColor(collectiveId = '') {
+// Pass a number (color_slot from DB) for a stable, unique color.
+// Pass a UUID string as fallback (hash-based, may collide).
+export function podColor(slotOrId = '') {
+  if (typeof slotOrId === 'number') {
+    return PALETTE[Math.abs(slotOrId) % PALETTE.length];
+  }
   let h = 0;
-  for (let i = 0; i < collectiveId.length; i++) {
-    h = Math.imul(31, h) + collectiveId.charCodeAt(i) | 0;
+  for (let i = 0; i < slotOrId.length; i++) {
+    h = Math.imul(31, h) + slotOrId.charCodeAt(i) | 0;
   }
   return PALETTE[Math.abs(h) % PALETTE.length];
 }
