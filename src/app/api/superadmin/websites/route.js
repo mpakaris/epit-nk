@@ -46,12 +46,14 @@ export async function PATCH(request) {
     return Response.json({ error: 'userId and is_subscription_premium required' }, { status: 400 });
   }
 
+  // is_subscription_premium is now derived from subscription_tier via DB trigger.
+  // Setting subscription_tier is the correct path; the trigger syncs the boolean.
   const { error } = await admin
     .from('profiles')
-    .update({ is_subscription_premium })
+    .update({ subscription_tier: is_subscription_premium ? 'premium' : 'basic' })
     .eq('id', userId);
 
   if (error) return Response.json({ error: error.message }, { status: 500 });
-  logAudit({ userId: user.id, userName: '', action: 'Website subscription override', targetType: 'subscription', targetId: userId, details: { is_subscription_premium } });
+  logAudit({ userId: user.id, userName: '', action: 'Website subscription override', targetType: 'subscription', targetId: userId, details: { subscription_tier: is_subscription_premium ? 'premium' : 'basic' } });
   return Response.json({ ok: true });
 }

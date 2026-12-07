@@ -1,12 +1,13 @@
 /**
- * Returns true if the profile has active Premium access
- * (paid premium OR an unexpired trial).
+ * Returns true if the profile has active Premium access (paid premium OR unexpired trial).
+ *
+ * Source of truth:
+ *   - Premium:  subscription_tier === 'premium'  (is_subscription_premium kept in sync by DB trigger)
+ *   - Trial:    trial_ends_at > NOW()             (subscription_tier === 'trial' as display label)
+ *   - Basic:    everything else
  */
 export function isEffectivePremium(profile) {
-  if (profile.is_subscription_premium) return true;
-  // Trust trial_ends_at regardless of tier — handles tier/ends_at mismatch
-  // that can occur if the trigger partially ran or applyDowngradeLock was
-  // called without clearing trial_ends_at.
+  if (profile.subscription_tier === 'premium' || profile.is_subscription_premium) return true;
   if (profile.trial_ends_at && new Date(profile.trial_ends_at) > new Date()) return true;
   return false;
 }

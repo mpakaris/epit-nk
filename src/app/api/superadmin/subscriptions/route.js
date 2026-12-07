@@ -75,27 +75,19 @@ export async function PATCH(request) {
     let profileUpdate;
     if (tier === 'premium') {
       profileUpdate = {
-        subscription_tier:    'premium',
-        is_subscription_premium: true,
-        trial_started_at:     null,
-        trial_ends_at:        null,
+        subscription_tier: 'premium',
+        trial_ends_at:     null,
       };
     } else if (tier === 'trial') {
-      const trialStart = new Date();
-      const trialEnd   = new Date(trialStart.getTime() + 14 * 24 * 60 * 60 * 1000);
+      const trialEnd = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
       profileUpdate = {
-        subscription_tier:    'trial',
-        is_subscription_premium: false,
-        trial_started_at:     trialStart.toISOString(),
-        trial_ends_at:        trialEnd.toISOString(),
+        subscription_tier: 'trial',
+        trial_ends_at:     trialEnd.toISOString(),
       };
     } else {
-      // basic
       profileUpdate = {
-        subscription_tier:    'basic',
-        is_subscription_premium: false,
-        trial_started_at:     null,
-        trial_ends_at:        null,
+        subscription_tier: 'basic',
+        trial_ends_at:     null,
       };
     }
 

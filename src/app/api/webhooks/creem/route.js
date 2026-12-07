@@ -54,7 +54,7 @@ async function upsertSubscription(admin, { userId, creemSubId, family, status, p
 async function grantPremium(admin, userId, subscriptionId, family = 'premium') {
   await upsertSubscription(admin, { userId, creemSubId: subscriptionId, family, status: 'active' });
   const { error } = await admin.from('profiles')
-    .update({ is_subscription_premium: true, subscription_tier: 'premium' })
+    .update({ subscription_tier: 'premium' })
     .eq('id', userId);
   if (error) {
     console.error('[creem webhook] grantPremium error:', error.message);
@@ -164,7 +164,7 @@ async function revokePremium(admin, userId, subscriptionId) {
   }
 
   const { error } = await admin.from('profiles')
-    .update({ is_subscription_premium: false, subscription_tier: 'basic' })
+    .update({ subscription_tier: 'basic' })
     .eq('id', userId);
   logAudit({ userId, action: error ? 'Premium revoke failed' : 'Premium revoked', targetType: 'subscription', targetId: subscriptionId, details: error ? { error: error.message } : undefined });
 
