@@ -1797,8 +1797,9 @@
     "subscriptionIdMissing": "Nem található előfizetés-azonosító.",
     "subscriptionPageLink": "Előfizetés kezelése",
     "subStartedLabel": "Előfizetés kezdete",
-    "subNextRenewalLabel": "Következő megújítás",
-    "subActiveUntilLabel": "Aktív eddig",
+    "subNextRenewalLabel": "Következő fizetés",
+    "subActiveUntilLabel": "Prémium aktív eddig",
+    "subNextPaymentNone": "Nincs (lemondva)",
     "subLoadingDetails": "Betöltés...",
     "subBillingCyclesLabel": "Számlázási ciklusok"
   },

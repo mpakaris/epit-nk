@@ -1878,8 +1878,9 @@
     "subscriptionIdMissing": "Subscription ID not found.",
     "subscriptionPageLink": "Manage subscription",
     "subStartedLabel": "Subscribed since",
-    "subNextRenewalLabel": "Next renewal",
-    "subActiveUntilLabel": "Active until",
+    "subNextRenewalLabel": "Next payment",
+    "subActiveUntilLabel": "Premium active until",
+    "subNextPaymentNone": "None (cancelled)",
     "subLoadingDetails": "Loading...",
     "subBillingCyclesLabel": "Billing cycles"
   },
