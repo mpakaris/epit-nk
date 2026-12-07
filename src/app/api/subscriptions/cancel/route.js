@@ -137,8 +137,15 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Az előfizetés már korábban lemondásra került. Nyisd újra az előfizetési lapot a friss állapot megtekintéséhez.' }, { status: 400 });
     }
 
+    // Translate common Creem error messages to Hungarian
+    const msgHU = msg.toLowerCase().includes('does not exist') || msg.toLowerCase().includes('not found')
+      ? 'Az előfizetés nem található a fizetési rendszerben. Kérjük, töltsd újra az oldalt és próbáld újra.'
+      : msg.toLowerCase().includes('already canceled')
+        ? 'Az előfizetés már lemondásra került.'
+        : msg;
+
     logAudit({ userId: user.id, userName: user.email, action: 'Subscription cancel failed', targetType: 'payment', targetId: effectiveSubId, details: { error: msg, creem_status: res.status, collective_id: collectiveId || null } });
-    return NextResponse.json({ error: msg }, { status: res.status });
+    return NextResponse.json({ error: msgHU }, { status: res.status });
   }
 
   const sub = await res.json().catch(() => ({}));

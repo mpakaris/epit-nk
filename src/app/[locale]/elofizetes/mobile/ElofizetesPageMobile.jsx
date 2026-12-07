@@ -1009,7 +1009,7 @@ export default function ElofizetesPageMobile() {
         ariaLabel={tc('error')}
         zIndex={90}
         footer={subAlertMsg ? (
-          <button onClick={() => setSubAlertMsg('')} style={{ height: 60, border: 0, borderRadius: 30, background: HEADER, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('ok')}</button>
+          <button onClick={() => setSubAlertMsg('')} style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('ok')}</button>
         ) : undefined}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
