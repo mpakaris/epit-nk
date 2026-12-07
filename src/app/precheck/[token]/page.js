@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import PreCheckClient from './PreCheckClient';
 
+export const dynamic = 'force-dynamic';
+
 export default async function PreCheckPage({ params, searchParams }) {
   const { token } = await params;
   const { preview } = await searchParams;
