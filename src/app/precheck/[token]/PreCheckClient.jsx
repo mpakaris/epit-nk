@@ -176,14 +176,14 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
     <>
       {/* Upload spinner rows */}
       {uploading && uploadQueue.map((name, i) => (
-        <div key={i} style={{ aspectRatio: '1', borderRadius: 14, background: 'rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        <div key={i} style={{ aspectRatio: '1', minWidth: 0, borderRadius: 14, background: 'rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }}><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
           <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', textAlign: 'center', padding: '0 4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>{name}</span>
         </div>
       ))}
       {/* Uploaded thumbnails */}
       {media.map((m, i) => (
-        <div key={m.id} style={{ aspectRatio: '1', borderRadius: 14, overflow: 'hidden', position: 'relative', background: 'rgba(255,255,255,0.08)' }}>
+        <div key={m.id} style={{ aspectRatio: '1', minWidth: 0, borderRadius: 14, overflow: 'hidden', position: 'relative', background: 'rgba(255,255,255,0.08)' }}>
           <button type="button" onClick={() => setLightbox(i)}
             style={{ width: '100%', height: '100%', border: 0, padding: 0, cursor: 'pointer', display: 'block', background: 'transparent' }}>
             {m.mime.startsWith('image/')
@@ -331,7 +331,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
               onChange={e => handleUpload(e.target.files)} />
 
             {(media.length > 0 || uploading) && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, width: '100%', overflow: 'hidden' }}>
                 <MediaGrid />
               </div>
             )}
