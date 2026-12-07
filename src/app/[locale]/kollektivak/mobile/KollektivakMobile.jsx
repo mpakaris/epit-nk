@@ -733,12 +733,14 @@ export default function KollektivakMobile() {
             />
             <span style={{ fontSize: 13, color: '#8A8F98', paddingLeft: 4 }}>{t('inviteEmailHint')}</span>
           </label>
-          <button type="submit" disabled={!inviteEmail.trim() || inviting} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: inviting ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: inviting ? 0.7 : 1, marginTop: 4 }}>
-            {inviting ? <><Loader2 size={18} className="animate-spin" /> {t('inviting')}</> : t('invite')}
-          </button>
-          <button type="button" onClick={() => setInviteCollective(null)} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-            {t('cancel')}
-          </button>
+          <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+            <button type="button" onClick={() => setInviteCollective(null)} disabled={inviting} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: inviting ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: inviting ? 0.4 : 1 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <button type="submit" disabled={!inviteEmail.trim() || inviting} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!inviteEmail.trim() || inviting) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!inviteEmail.trim() || inviting) ? 0.4 : 1 }}>
+              {inviting ? <><Loader2 size={18} className="animate-spin" /> {t('inviting')}</> : t('invite')}
+            </button>
+          </div>
         </form>
       </Sheet>
 
