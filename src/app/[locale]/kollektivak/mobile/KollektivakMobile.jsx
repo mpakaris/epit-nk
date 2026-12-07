@@ -741,12 +741,14 @@ export default function KollektivakMobile() {
         <input type="text" autoFocus placeholder={deleteModal?.name} value={deleteInput} onChange={e => setDeleteInput(e.target.value)} disabled={deleteConfirming}
           style={{ height: 56, border: 0, borderRadius: 20, background: 'var(--bg-subtle)', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--text-primary)', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 10px 20px -16px rgba(14,17,22,0.1)', width: '100%', boxSizing: 'border-box', outline: 'none', marginBottom: '0.5rem' }}
         />
-        <button type="button" disabled={deleteInput !== deleteModal?.name || deleteConfirming} onClick={executeDelete} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: 'var(--danger)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: deleteInput !== deleteModal?.name || deleteConfirming ? 0.4 : 1 }}>
-          {deleteConfirming ? <><Loader2 size={18} className="animate-spin" /> {t('deleting')}</> : <><Trash2 size={18} /> {t('deleteButton')}</>}
-        </button>
-        <button type="button" onClick={() => setDeleteModal(null)} disabled={deleteConfirming} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', marginTop: 8 }}>
-          {t('cancel')}
-        </button>
+        <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+          <button type="button" onClick={() => setDeleteModal(null)} disabled={deleteConfirming} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: deleteConfirming ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: deleteConfirming ? 0.4 : 1 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <button type="button" disabled={deleteInput !== deleteModal?.name || deleteConfirming} onClick={executeDelete} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: 'var(--danger)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: deleteInput !== deleteModal?.name || deleteConfirming ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: deleteInput !== deleteModal?.name || deleteConfirming ? 0.4 : 1 }}>
+            {deleteConfirming ? <><Loader2 size={18} className="animate-spin" /> {t('deleting')}</> : <><Trash2 size={18} /> {t('deleteButton')}</>}
+          </button>
+        </div>
       </Modal>
 
       <Modal isOpen={!!deleteBlockedModal} onClose={() => setDeleteBlockedModal(null)} title={t('deleteTitle')}>
