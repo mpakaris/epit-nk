@@ -13,7 +13,9 @@ const STRIP_GAP = 8;    // gap between pods in the stack
 function useStackHeight() {
   const [h, setH] = useState(560); // safe initial value near average phone
   useEffect(() => {
-    const calc = () => setH(Math.max(400, Math.round(window.innerHeight * 0.75)));
+    // Use most of the visible screen so multi-workspace stacks have enough room.
+    // 88% leaves space for the PageHeader + scroll inertia above.
+    const calc = () => setH(Math.max(500, Math.round(window.innerHeight * 0.88)));
     calc();
     window.addEventListener('resize', calc);
     window.visualViewport?.addEventListener('resize', calc);
