@@ -1014,7 +1014,7 @@ export default function ElofizetesPageMobile() {
 
       {/* ── Cancel collective sheet ──────────────────────────────────────────── */}
       <Sheet isOpen={!!cancelColSheet} onClose={() => !cancelColBusy && setCancelColSheet(null)} ariaLabel={tk('cancelConfirmTitle')} zIndex={70}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('cancelConfirmTitle')}</span>
           <button onClick={() => !cancelColBusy && setCancelColSheet(null)} disabled={cancelColBusy} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: cancelColBusy ? 'default' : 'pointer', flexShrink: 0, opacity: cancelColBusy ? 0.4 : 1 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
