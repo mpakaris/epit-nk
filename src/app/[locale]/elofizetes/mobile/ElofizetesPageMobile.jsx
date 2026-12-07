@@ -887,7 +887,7 @@ export default function ElofizetesPageMobile() {
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontWeight: 700, fontSize: 16, color: '#0E1116', marginBottom: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{col.name}</div>
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: subData?.subscription_period_end && !isNotAct && !isFrozen ? 5 : 0 }}>
                           <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: statusChip.bg, color: statusChip.color }}>{statusChip.label}</span>
                           {!isNotAct && (
                             <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#F1F1F3', color: '#3A3F4A' }}>
@@ -895,6 +895,11 @@ export default function ElofizetesPageMobile() {
                             </span>
                           )}
                         </div>
+                        {subData?.subscription_period_end && !isNotAct && !isFrozen && (
+                          <div style={{ fontSize: 12, color: isScheduled ? '#B45309' : '#5A5F68', fontWeight: 600 }}>
+                            {isScheduled ? tk('cardAccessUntil') : tk('cardNextPayment')}: <span style={{ fontWeight: 700, color: isScheduled ? '#B45309' : '#0E1116' }}>{formatDate(subData.subscription_period_end)}</span>
+                          </div>
+                        )}
                       </div>
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A8F98" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, transition: 'transform 0.2s', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
                         <path d="M6 9l6 6 6-6"/>
