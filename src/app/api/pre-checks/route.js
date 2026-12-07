@@ -51,12 +51,10 @@ export async function POST(request) {
     return Response.json({ error: 'Ez a funkció csak Prémium csomagban érhető el.' }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
-  const { title, contact_email, contact_phone, contact_name, collective_id } = body;
+  const { title, contact_email, contact_phone, contact_name, collective_id, questions, voice_notes } = body;
 
   if (!title?.trim())
     return Response.json({ error: 'A cím megadása kötelező.' }, { status: 400 });
-  if (!contact_email?.trim() && !contact_phone?.trim())
-    return Response.json({ error: 'E-mail cím vagy telefonszám megadása kötelező.' }, { status: 400 });
 
   const { data: preCheck, error: insertErr } = await admin
     .from('pre_checks')
@@ -67,6 +65,8 @@ export async function POST(request) {
       contact_email: contact_email?.trim() || null,
       contact_phone: contact_phone?.trim() || null,
       contact_name:  contact_name?.trim() || null,
+      questions:     Array.isArray(questions)   ? questions   : [],
+      voice_notes:   Array.isArray(voice_notes) ? voice_notes : [],
     })
     .select()
     .single();

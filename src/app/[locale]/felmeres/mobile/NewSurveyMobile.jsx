@@ -12,6 +12,21 @@ import AudioRecorder from '@/components/AudioRecorder';
 import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 
+const PC_FIXED_QUESTIONS = [
+  {
+    id: 'q_budget',
+    text: 'Hozzávetőlegesen mekkora keretet szánsz erre a munkára?',
+    answer_type: 'choice',
+    choices: ['100 000 Ft alatt', '100 000–300 000 Ft', '300 000–600 000 Ft', '600 000 Ft felett', 'Még nem döntöttem'],
+  },
+  {
+    id: 'q_timing',
+    text: 'Mikor szeretnéd elvégeztetni a munkát?',
+    answer_type: 'choice',
+    choices: ['Mielőbb, sürgős', '1 hónapon belül', '1–3 hónapon belül', 'Nem sürgős, csak tervezem'],
+  },
+];
+
 export default function NewSurveyMobile() {
   const t = useTranslations('mobilePods');
   const tS = useTranslations('surveys');
@@ -51,6 +66,7 @@ export default function NewSurveyMobile() {
   const [pcCurrentQ, setPcCurrentQ] = useState(0);
   const [pcEditingQ, setPcEditingQ] = useState(null);
   const [pcEditQText, setPcEditQText] = useState('');
+  const [pcEmailInput, setPcEmailInput]   = useState('');
   const [pcTriggerCount, setPcTriggerCount] = useState(0);
   const [pcGenerating, setPcGenerating] = useState(false);
   const [pcGenError, setPcGenError] = useState('');
@@ -266,9 +282,55 @@ export default function NewSurveyMobile() {
   }, [aiSurveyId, isDemoMode, router, t]);
 
   // ── Pre-check handlers ───────────────────────────────────────────────────
-  const handlePcCreateAndAdvance = useCallback(async () => {
+
+  // Dictation result appended into the shared textarea
+  const handlePcAddVoice = useCallback((transcript) => {
+    setPcDictateText(prev => prev ? `${prev} ${transcript}` : transcript);
+  }, []);
+
+  // Step 3: AI generates questions from title + dictated text (no DB entry yet)
+  const handlePcGenerateQuestions = useCallback(async () => {
     if (!pcTitle.trim()) { setPcGenError(tP('titleLabel') + ' kötelező.'); return; }
-    if (!pcEmail.trim() && !pcPhone.trim()) { setPcGenError('E-mail cím vagy telefonszám szükséges.'); return; }
+    if (!pcDictateText.trim()) { setPcGenError('Kérjük, írd le röviden a munkát.'); return; }
+    setPcGenerating(true);
+    setPcGenError('');
+    try {
+      const res = await fetch('/api/pre-checks/generate-questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: pcTitle.trim(), text: pcDictateText.trim() }),
+      });
+      if (!res.ok) {
+        const { error: msg } = await res.json().catch(() => ({}));
+        setPcGenError(msg || 'Hiba történt.');
+        return;
+      }
+      const { questions } = await res.json();
+      setPcQuestions([...questions, ...PC_FIXED_QUESTIONS]);
+      setPcCurrentQ(0);
+      setStep(4);
+    } finally {
+      setPcGenerating(false);
+    }
+  }, [pcTitle, pcDictateText, tP]);
+
+  // Step 4: edit/delete questions — state only, no DB yet
+  const handlePcDeleteQuestion = useCallback((qId) => {
+    const updated = pcQuestions.filter(q => q.id !== qId);
+    setPcQuestions(updated);
+    setPcCurrentQ(i => Math.min(i, Math.max(0, updated.length - 1)));
+  }, [pcQuestions]);
+
+  const handlePcSaveEditQ = useCallback(() => {
+    if (!pcEditingQ) return;
+    const updated = pcQuestions.map(q => q.id === pcEditingQ.id ? { ...q, text: pcEditQText.trim() } : q);
+    setPcQuestions(updated);
+    setPcEditingQ(null);
+  }, [pcEditingQ, pcEditQText, pcQuestions]);
+
+  // Step 4→5 transition: create DB entry so URL exists before step 5 renders
+  const handlePcAdvanceToStep5 = useCallback(async () => {
+    if (pcQuestions.length === 0) return;
     setSaving(true);
     setPcGenError('');
     try {
@@ -277,10 +339,9 @@ export default function NewSurveyMobile() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title:         pcTitle.trim(),
-          contact_email: pcEmail.trim() || null,
-          contact_phone: pcPhone.trim() || null,
-          contact_name:  pcName.trim()  || null,
-          collective_id: collectiveId   || null,
+          collective_id: collectiveId || null,
+          questions:     pcQuestions,
+          voice_notes:   [{ id: 'note1', text: pcDictateText.trim() }],
         }),
       });
       if (!res.ok) {
@@ -290,102 +351,44 @@ export default function NewSurveyMobile() {
       }
       const { pre_check } = await res.json();
       setPcId(pre_check.id);
-      setStep(4);
+      setPcLink(`${window.location.origin}/precheck/${pre_check.token}`);
+      setStep(5);
     } finally {
       setSaving(false);
     }
-  }, [pcTitle, pcEmail, pcPhone, pcName, collectiveId, tP]);
+  }, [pcTitle, collectiveId, pcQuestions, pcDictateText]);
 
-  // Dictation result appended into the shared textarea
-  const handlePcAddVoice = useCallback((transcript) => {
-    setPcDictateText(prev => prev ? `${prev} ${transcript}` : transcript);
-  }, []);
-
-  const handlePcGenerate = useCallback(async () => {
-    if (!pcId || !pcDictateText.trim()) return;
-    setPcGenerating(true);
-    setPcGenError('');
-    try {
-      // Save text as voice_notes first, then generate
-      await fetch(`/api/pre-checks/${pcId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ voice_notes: [{ id: 'note1', text: pcDictateText.trim() }] }),
-      });
-      const res = await fetch(`/api/pre-checks/${pcId}/generate-questions`, { method: 'POST' });
-      if (!res.ok) {
-        const { error: msg } = await res.json().catch(() => ({}));
-        setPcGenError(msg || tP('generatingQuestions'));
-        return;
-      }
-      const { questions } = await res.json();
-      setPcQuestions(questions);
-      setStep(5);
-    } finally {
-      setPcGenerating(false);
-    }
-  }, [pcId, pcDictateText, tP]);
-
-  const handlePcDeleteQuestion = useCallback(async (qId) => {
-    const updated = pcQuestions.filter(q => q.id !== qId);
-    setPcQuestions(updated);
-    setPcCurrentQ(i => Math.min(i, Math.max(0, updated.length - 1)));
-    if (pcId) {
-      await fetch(`/api/pre-checks/${pcId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ questions: updated }),
-      });
-    }
-  }, [pcQuestions, pcId]);
-
-  const handlePcSaveEditQ = useCallback(async () => {
-    if (!pcEditingQ) return;
-    const updated = pcQuestions.map(q => q.id === pcEditingQ.id ? { ...q, text: pcEditQText.trim() } : q);
-    setPcQuestions(updated);
-    setPcEditingQ(null);
-    if (pcId) {
-      await fetch(`/api/pre-checks/${pcId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ questions: updated }),
-      });
-    }
-  }, [pcEditingQ, pcEditQText, pcQuestions, pcId]);
-
-  // Step 5 → 6: just resolve the token and advance; don't send yet
-  const handlePcAdvanceToSend = useCallback(async () => {
-    if (!pcId) return;
-    setPcSending(true);
-    setPcGenError('');
-    try {
-      const detailRes = await fetch(`/api/pre-checks/${pcId}`);
-      if (!detailRes.ok) { setPcGenError('Hiba történt. Kérjük, próbáld újra.'); return; }
-      const { pre_check } = await detailRes.json();
-      const token = pre_check?.token;
-      if (!token) { setPcGenError('Token nem elérhető.'); return; }
-      setPcLink(`${window.location.origin}/precheck/${token}`);
-      setStep(6);
-    } finally {
-      setPcSending(false);
-    }
-  }, [pcId]);
-
-  // Step 6: send email on demand
-  const handlePcSendEmail = useCallback(async () => {
-    if (!pcId || !pcLink || !pcEmail.trim()) return;
+  // Step 5 email card: entry already exists, just send email
+  const handlePcSendViaEmail = useCallback(async () => {
+    const email = pcEmailInput.trim();
+    if (!email || !pcId) return;
     setPcEmailSending(true);
+    setPcGenError('');
     try {
-      await fetch('/api/pre-checks/send-email', {
+      const res = await fetch('/api/pre-checks/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: pcId, link: pcLink }),
+        body: JSON.stringify({ id: pcId, link: pcLink, email }),
       });
+      if (!res.ok) {
+        const { error: msg } = await res.json().catch(() => ({}));
+        setPcGenError(msg || 'Hiba történt.');
+        return;
+      }
       setPcEmailSent(true);
     } finally {
       setPcEmailSending(false);
     }
-  }, [pcId, pcLink, pcEmail]);
+  }, [pcEmailInput, pcId, pcLink]);
+
+  // Step 5 SMS card: entry already exists, just copy the link
+  const handlePcCopyForSms = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(pcLink);
+      setPcLinkCopied(true);
+      setTimeout(() => setPcLinkCopied(false), 2500);
+    } catch {}
+  }, [pcLink]);
 
   const handlePcCopyLink = useCallback(async () => {
     try {
@@ -415,14 +418,13 @@ export default function NewSurveyMobile() {
   const headerGlass = 'rgba(255,255,255,0.18)';
   const headerGlow = 'rgba(255,255,255,0.10)';
 
-  const stepTotal = mode === 'ai' ? 4 : mode === 'precheck' ? 6 : 3;
+  const stepTotal = mode === 'ai' ? 4 : mode === 'precheck' ? 5 : 3;
   const stepHeading = step === 1 ? t('destination')
     : step === 2 ? tS('createOptionTitle')
     : step === 4 && mode === 'ai' ? t('voiceNotesTitle')
-    : step === 3 && mode === 'precheck' ? tP('stepContact')
-    : step === 4 && mode === 'precheck' ? tP('stepDictate')
-    : step === 5 && mode === 'precheck' ? tP('questionsTitle')
-    : step === 6 && mode === 'precheck' ? tP('sendTitle')
+    : step === 3 && mode === 'precheck' ? tP('stepDictate')
+    : step === 4 && mode === 'precheck' ? tP('questionsTitle')
+    : step === 5 && mode === 'precheck' ? tP('sendTitle')
     : mode === 'duplicate' ? tS('duplicatePickTitle')
     : t('details');
 
@@ -668,7 +670,7 @@ export default function NewSurveyMobile() {
           </div>
         )}
 
-        {/* Pre-check Step 3: Contact */}
+        {/* Pre-check Step 3: Title + Describe the job */}
         {step === 3 && mode === 'precheck' && (
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -676,38 +678,13 @@ export default function NewSurveyMobile() {
               <input value={pcTitle} onChange={e => setPcTitle(e.target.value)} placeholder={tP('titlePlaceholder')} autoFocus
                 style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }} />
             </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 50, opacity: pcPhone.trim() ? 0.35 : 1 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tP('contactEmailLabel')}</span>
-              <input type="email" value={pcEmail} onChange={e => setPcEmail(e.target.value)} placeholder={tP('contactEmailPlaceholder')} inputMode="email"
-                disabled={!!pcPhone.trim()}
-                style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }} />
-            </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.2)' }} />
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.5)' }}>{tP('contactOrSeparator')}</span>
-              <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.2)' }} />
-            </div>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, opacity: pcEmail.trim() ? 0.35 : 1 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tP('contactPhoneLabel')}</span>
-              <input type="tel" value={pcPhone} onChange={e => setPcPhone(e.target.value)} placeholder={tP('contactPhonePlaceholder')} inputMode="tel"
-                disabled={!!pcEmail.trim()}
-                style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }} />
-            </label>
-            {pcGenError && <div style={{ padding: '12px 16px', borderRadius: 20, background: 'var(--m-danger-bg)', color: 'var(--m-danger)', fontSize: 14, fontWeight: 600 }}>{pcGenError}</div>}
-          </div>
-        )}
-
-        {/* Pre-check Step 4: Describe the job */}
-        {step === 4 && mode === 'precheck' && (
-          <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>{tP('dictateInstructions')}</p>
             <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
               <textarea
                 value={pcDictateText}
                 onChange={e => setPcDictateText(e.target.value)}
-                onInput={e => { e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }}
                 placeholder={tP('dictateExample')}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '16px 60px 16px 16px', borderRadius: 20, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', lineHeight: 1.6, resize: 'none', outline: 'none', fontFamily: 'inherit', minHeight: 160, maxHeight: 'calc(var(--100vh, 100dvh) - 320px)', overflowY: 'auto', display: 'block' }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '16px 60px 16px 16px', borderRadius: 20, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', lineHeight: 1.6, resize: 'none', outline: 'none', fontFamily: 'inherit', minHeight: 'calc(var(--100vh, 100dvh) - 440px)', overflowY: 'auto', display: 'block' }}
               />
               <button type="button" onClick={() => setPcTriggerCount(c => c + 1)}
                 title={t('addRecordingBtn')}
@@ -719,8 +696,8 @@ export default function NewSurveyMobile() {
           </div>
         )}
 
-        {/* Pre-check Step 5: Review questions — card stack */}
-        {step === 5 && mode === 'precheck' && (() => {
+        {/* Pre-check Step 4: Review questions — card stack */}
+        {step === 4 && mode === 'precheck' && (() => {
           const q = pcQuestions[pcCurrentQ];
           const total = pcQuestions.length;
           const touchRef = { x: 0 };
@@ -780,42 +757,59 @@ export default function NewSurveyMobile() {
           );
         })()}
 
-        {/* Pre-check Step 6: Send */}
-        {step === 6 && mode === 'precheck' && (
-          <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 20, fontWeight: 700, color: '#fff', lineHeight: 1.3 }}>
-              Hogyan szeretnéd elküldeni az előzetes linket?
-            </span>
+        {/* Pre-check Step 5: Send — entry already exists, link is ready */}
+        {step === 5 && mode === 'precheck' && (
+          <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
-            {/* Email */}
-            {pcEmail.trim() && (
-              <button type="button" onClick={handlePcSendEmail} disabled={pcEmailSending || pcEmailSent}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '16px 20px', border: 0, borderRadius: 24, background: pcEmailSent ? 'rgba(255,255,255,0.1)' : '#fff', color: pcEmailSent ? 'rgba(255,255,255,0.7)' : 'var(--m-ink)', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 14, cursor: (pcEmailSending || pcEmailSent) ? 'default' : 'pointer', boxShadow: pcEmailSent ? 'none' : 'inset 0 1px 0 #fff, 0 10px 20px -12px rgba(0,0,0,0.5)' }}>
-                <span style={{ flexShrink: 0, width: 48, height: 48, borderRadius: 24, background: pcEmailSent ? 'rgba(255,255,255,0.15)' : `${headerBg}18`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  {pcEmailSent
-                    ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={headerBg} strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
-                    : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={headerBg} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                  }
+            {/* Email card */}
+            <div style={{ background: '#fff', borderRadius: 24, padding: '20px', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 22, background: `${headerBg}18`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={headerBg} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                 </span>
-                <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <span style={{ fontSize: 16, fontWeight: 700 }}>{pcEmailSent ? tP('emailSent') : tP('sendEmailLabel')}</span>
-                  <span style={{ fontSize: 13, fontWeight: 600, color: pcEmailSent ? 'rgba(255,255,255,0.5)' : '#5A5F68', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pcEmail}</span>
-                </span>
-                {pcEmailSending && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ flexShrink: 0, animation: 'spin 1s linear infinite' }} aria-hidden="true"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>}
-              </button>
-            )}
+                <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 18, fontWeight: 700, color: 'var(--m-ink)' }}>E-mailben küldöm</span>
+              </div>
+              {pcEmailSent ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 16, background: '#D1FAF4' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={headerBg} strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: headerBg }}>{tP('emailSent')} · {pcEmailInput}</span>
+                </div>
+              ) : (
+                <>
+                  <input type="email" value={pcEmailInput} onChange={e => setPcEmailInput(e.target.value)}
+                    placeholder={tP('contactEmailPlaceholder')} inputMode="email" autoComplete="email"
+                    style={{ width: '100%', boxSizing: 'border-box', height: 52, border: '1.5px solid #E5E2DB', borderRadius: 16, background: '#FAFAF8', padding: '0 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', fontFamily: 'inherit' }} />
+                  <button type="button" onClick={handlePcSendViaEmail}
+                    disabled={!pcEmailInput.trim() || pcEmailSending}
+                    style={{ height: 52, border: 0, borderRadius: 26, background: pcEmailInput.trim() ? headerBg : '#E5E2DB', color: '#fff', fontSize: 15, fontWeight: 700, cursor: pcEmailInput.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                    {pcEmailSending
+                      ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+                      : <><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg> okosszaki.hu elküldi az emailt</>
+                    }
+                  </button>
+                </>
+              )}
+            </div>
 
-            {/* Copy link */}
-            <button type="button" onClick={handlePcCopyLink}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '16px 20px', border: 0, borderRadius: 24, background: pcLinkCopied ? 'rgba(255,255,255,0.1)' : '#fff', color: pcLinkCopied ? 'rgba(255,255,255,0.7)' : 'var(--m-ink)', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', boxShadow: pcLinkCopied ? 'none' : 'inset 0 1px 0 #fff, 0 10px 20px -12px rgba(0,0,0,0.5)' }}>
-              <span style={{ flexShrink: 0, width: 48, height: 48, borderRadius: 24, background: pcLinkCopied ? 'rgba(255,255,255,0.15)' : `${headerBg}18`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {/* SMS card */}
+            <div style={{ background: '#fff', borderRadius: 24, padding: '20px', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 22, background: `${headerBg}18`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={headerBg} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                </span>
+                <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 18, fontWeight: 700, color: 'var(--m-ink)' }}>SMS / Viber / WhatsApp</span>
+              </div>
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', lineHeight: 1.5 }}>Másold be a linket a saját üzeneted szövegébe.</span>
+              <button type="button" onClick={handlePcCopyForSms}
+                style={{ height: 52, border: 0, borderRadius: 26, background: pcLinkCopied ? '#D1FAF4' : headerBg, color: pcLinkCopied ? headerBg : '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                 {pcLinkCopied
-                  ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={headerBg} strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
-                  : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={headerBg} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                  ? <><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> {tP('sendLinkCopied')}</>
+                  : <><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> {tP('sendCopyLink')}</>
                 }
-              </span>
-              <span style={{ fontSize: 16, fontWeight: 700 }}>{pcLinkCopied ? tP('sendLinkCopied') : tP('sendCopyLink')}</span>
-            </button>
+              </button>
+            </div>
+
+            {pcGenError && <div style={{ padding: '12px 16px', borderRadius: 20, background: 'var(--m-danger-bg)', color: 'var(--m-danger)', fontSize: 14, fontWeight: 600 }}>{pcGenError}</div>}
           </div>
         )}
 
@@ -871,8 +865,8 @@ export default function NewSurveyMobile() {
         />
       )}
 
-      {/* AudioRecorder for pre-check step 4 */}
-      {step === 4 && mode === 'precheck' && (
+      {/* AudioRecorder for pre-check step 3 */}
+      {step === 3 && mode === 'precheck' && (
         <AudioRecorder
           hideTriggerButton
           externalTrigger={pcTriggerCount}
@@ -979,7 +973,7 @@ export default function NewSurveyMobile() {
 
       {/* Sticky bottom bar */}
       <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 20, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${headerDeep} 65%, rgba(0,0,0,0))`, display: 'flex', gap: 10 }}>
-        {step > 1 && !(step === 6 && mode === 'precheck') && step < 4 && (
+        {step > 1 && step < 4 && (
           <button onClick={() => {
             if (step === 3 && mode === 'precheck') { setStep(1); }
             else if (step === 3) { setStep(2); setMode(null); setSourceSurveyId(null); }
@@ -989,8 +983,8 @@ export default function NewSurveyMobile() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
           </button>
         )}
-        {/* Pre-check back buttons for steps 4-5 */}
-        {mode === 'precheck' && step >= 4 && step <= 5 && (
+        {/* Pre-check back button for step 4 only (step 5 has entry created, can't go back) */}
+        {mode === 'precheck' && step === 4 && (
           <button onClick={() => setStep(step - 1)} aria-label={t('backTo')}
             style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)', cursor: 'pointer' }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
@@ -1051,36 +1045,29 @@ export default function NewSurveyMobile() {
           </>
         )}
 
-        {/* Pre-check step 3: Save contact & advance */}
+        {/* Pre-check step 3: Generate questions */}
         {step === 3 && mode === 'precheck' && (
-          <button onClick={handlePcCreateAndAdvance} disabled={saving || !pcTitle.trim() || (!pcEmail.trim() && !pcPhone.trim())}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: 'pointer', opacity: (saving || !pcTitle.trim() || (!pcEmail.trim() && !pcPhone.trim())) ? 0.4 : 1 }}>
-            {saving ? tS('saving') : t('continueBtn')}
-            {!saving && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
-          </button>
-        )}
-
-        {/* Pre-check step 4: Generate questions */}
-        {step === 4 && mode === 'precheck' && (
-          <button onClick={handlePcGenerate} disabled={pcGenerating || !pcDictateText.trim()}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (pcGenerating || !pcDictateText.trim()) ? 'default' : 'pointer', opacity: (pcGenerating || !pcDictateText.trim()) ? 0.5 : 1 }}>
+          <button onClick={handlePcGenerateQuestions} disabled={pcGenerating || !pcTitle.trim() || !pcDictateText.trim()}
+            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (pcGenerating || !pcTitle.trim() || !pcDictateText.trim()) ? 'default' : 'pointer', opacity: (pcGenerating || !pcTitle.trim() || !pcDictateText.trim()) ? 0.5 : 1 }}>
             {pcGenerating ? tP('generatingQuestions') : tP('generateBtn')}
             {!pcGenerating && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
           </button>
         )}
 
-        {/* Pre-check step 5: Approve questions → advance to send step */}
-        {step === 5 && mode === 'precheck' && (
-          <button onClick={handlePcAdvanceToSend} disabled={pcSending || pcQuestions.length === 0}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (pcSending || pcQuestions.length === 0) ? 'default' : 'pointer', opacity: (pcSending || pcQuestions.length === 0) ? 0.5 : 1 }}>
-            {pcSending ? tS('saving') : t('continueBtn')}
-            {!pcSending && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
+        {/* Pre-check step 4: Approve questions → create entry + advance */}
+        {step === 4 && mode === 'precheck' && (
+          <button onClick={handlePcAdvanceToStep5} disabled={saving || pcQuestions.length === 0}
+            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (saving || pcQuestions.length === 0) ? 'default' : 'pointer', opacity: (saving || pcQuestions.length === 0) ? 0.5 : 1 }}>
+            {saving
+              ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+              : <>{t('continueBtn')}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></>
+            }
           </button>
         )}
 
-        {/* Pre-check step 6: Done */}
-        {step === 6 && mode === 'precheck' && (
-          <button onClick={() => router.push(p('/felmeres'))}
+        {/* Pre-check step 5: Bezárás (entry already created on step 4→5 transition) */}
+        {step === 5 && mode === 'precheck' && (
+          <button onClick={() => router.push(p('/elozetesek'))}
             style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: 'pointer' }}>
             {tc('close')}
           </button>

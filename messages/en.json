@@ -3546,6 +3546,8 @@
     "questionsSubtitle": "The client will see these. You can delete any you don't want.",
     "questionDeleteBtn": "Delete",
     "sendTitle": "Send link",
+    "sendBtn": "Send",
+    "sendingLabel": "Sending…",
     "sendEmailLabel": "Send by email",
     "sendCopyLink": "Copy link",
     "sendLinkCopied": "Copied!",

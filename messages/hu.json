@@ -3546,6 +3546,8 @@
     "questionsSubtitle": "Az ügyfél ezeket fogja látni. Törölheted, amit nem szeretnél.",
     "questionDeleteBtn": "Törlés",
     "sendTitle": "Link küldése",
+    "sendBtn": "Küldés",
+    "sendingLabel": "Küldés…",
     "sendEmailLabel": "Küldés e-mailben",
     "sendCopyLink": "Link másolása",
     "sendLinkCopied": "Vágólapra másolva!",
