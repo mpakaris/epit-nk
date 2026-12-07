@@ -968,7 +968,7 @@ export default function ElofizetesPageMobile() {
 
       {/* ── Change plan sheet ────────────────────────────────────────────────── */}
       <Sheet isOpen={!!changePlanSheet} onClose={() => !changingPlan && setChangePlanSheet(null)} ariaLabel={tk('changePlanTitle')} zIndex={70}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('changePlanTitle')}</span>
           <button onClick={() => !changingPlan && setChangePlanSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
@@ -1001,12 +1001,14 @@ export default function ElofizetesPageMobile() {
                   </button>
                 );
               })}
-              <button type="button" disabled={!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan} onClick={() => handleChangePlanMobile(changePlanSheet.id, changePlanTier)} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                {changingPlan ? tk('menuChecking') : tk('upgradeConfirmLabel')}
-              </button>
-              <button type="button" onClick={() => setChangePlanSheet(null)} style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-                {tk('cancel')}
-              </button>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" disabled={changingPlan} onClick={() => setChangePlanSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <button type="button" disabled={!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan} onClick={() => handleChangePlanMobile(changePlanSheet.id, changePlanTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!changePlanTier || changePlanTier === changePlanSheet.tier || changingPlan) ? 0.4 : 1 }}>
+                  {changingPlan ? tk('menuChecking') : tk('upgradeConfirmLabel')}
+                </button>
+              </div>
             </>
           );
         })()}
