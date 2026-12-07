@@ -47,7 +47,7 @@ function SecHead({ children }) {
   return (
     <div style={{
       fontSize: 11, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase',
-      color: 'rgba(255,255,255,0.5)', padding: '10px 2px 4px',
+      color: '#8A8F98', padding: '8px 2px 2px',
     }}>
       {children}
     </div>
@@ -134,7 +134,7 @@ function CollectivePodCard({
   onDelete, onTransferResponse,
   reInvitingId, retractingId, blockingId, respondingTransferId,
 }) {
-  const colors = podColor(collective.id);
+  const colors = podColor(collective.color_slot ?? collective.id);
   const [expanded,    setExpanded]    = useState(initialExpanded);
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [editingName, setEditingName] = useState(false);
@@ -174,10 +174,19 @@ function CollectivePodCard({
 
   const podBg = colors.bg;
 
-  return (
-    <div style={{ background: colors.deep, borderRadius: 24, padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+  const hasBody = expanded && (
+    (activeMembers.length > 0) || (blockedMembers.length > 0) ||
+    (isOwner && pendingInvs.length > 0) || (isOwner && declinedInvs.length > 0) ||
+    (isOwner && transfers.length > 0)
+  );
 
-      {/* Card header: icon + name + actions */}
+  return (
+    <div style={{ borderRadius: 24, overflow: 'hidden' }}>
+
+      {/* ── Dark pod header ─────────────────────────────────────────────────── */}
+      <div style={{ background: colors.deep, padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+
+      {/* Icon + name + actions */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <div style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, background: `${podBg}28`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Users size={24} color={podBg} />
@@ -185,7 +194,7 @@ function CollectivePodCard({
 
         <div style={{ flex: 1, minWidth: 0 }}>
           {/* Status badge */}
-          <span style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: statusBadge.bg, color: statusBadge.color }}>
+          <span style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: 'rgba(255,255,255,0.18)', color: '#fff' }}>
             {statusBadge.label}
           </span>
           {isOwner && editingName ? (
@@ -339,6 +348,12 @@ function CollectivePodCard({
         </div>
       )}
 
+      </div>{/* end dark header */}
+
+      {/* ── White body ──────────────────────────────────────────────────────── */}
+      {hasBody && (
+      <div style={{ background: '#fff', padding: '14px 20px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+
       {/* Members — collapsible */}
       {expanded && activeMembers.length > 0 && (
         <>
@@ -465,6 +480,10 @@ function CollectivePodCard({
           </div>
         </>
       )}
+
+      </div>
+      )}
+
     </div>
   );
 }
@@ -561,6 +580,8 @@ export default function KollektivakDesktop() {
     ...c,
     _transferRequests: transferRequests.filter(r => r.collective_id === c.id),
   }));
+
+
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 

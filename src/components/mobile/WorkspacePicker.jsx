@@ -84,7 +84,7 @@ export default function WorkspacePicker({
               <div key={col.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <WorkspaceOption
                   type={isOwned ? 'collective' : 'member'}
-                  colors={podColor(col.id)}
+                  colors={podColor(col.color_slot ?? col.id)}
                   label={col.name}
                   description={isOwned ? t('ownedColDesc') : t('memberColDesc')}
                   isSelected={isThisSelected}

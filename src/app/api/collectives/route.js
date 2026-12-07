@@ -71,7 +71,7 @@ export async function GET(request) {
   // missing column (migration 087 not yet applied) doesn't break the whole query.
   const { data: memberships } = await admin
     .from('collective_members')
-    .select('collective_id, role, status, collectives(id, name, created_at, status, collective_tier, is_inclusive, creem_subscription_id, subscription_status, subscription_period_end)')
+    .select('collective_id, role, status, collectives(id, name, created_at, status, collective_tier, is_inclusive, color_slot, creem_subscription_id, subscription_status, subscription_period_end)')
     .eq('user_id', userId)
     .eq('status', 'active');
 
@@ -113,6 +113,7 @@ export async function GET(request) {
     subscription_status:      m.collectives?.subscription_status ?? 'active',
     subscription_period_end:  m.collectives?.subscription_period_end ?? null,
     is_inclusive:             m.collectives?.is_inclusive ?? inclusiveMap[m.collective_id] ?? false,
+    color_slot:               m.collectives?.color_slot ?? null,
     my_role:               m.role,
     members:  allMembers
       .filter(mb => mb.collective_id === m.collective_id)
@@ -306,11 +307,19 @@ export async function POST(req) {
     }, { status: 409 });
   }
 
+  // Find the next color slot for this user (max existing + 1)
+  const { data: slotRows } = await admin
+    .from('collectives')
+    .select('color_slot')
+    .in('id', (await admin.from('collective_members').select('collective_id').eq('user_id', user.id).eq('role', 'owner').then(r => (r.data || []).map(m => m.collective_id))));
+  const maxSlot = (slotRows || []).reduce((m, r) => Math.max(m, r.color_slot ?? -1), -1);
+
   const insertData = {
-    id:       crypto.randomUUID(),
-    name:     name.trim(),
-    status:   'not_activated',
-    owner_id: user.id,
+    id:         crypto.randomUUID(),
+    name:       name.trim(),
+    status:     'not_activated',
+    owner_id:   user.id,
+    color_slot: maxSlot + 1,
   };
   if (creem_subscription_id) insertData.creem_subscription_id = creem_subscription_id;
   if (collective_tier) insertData.collective_tier = collective_tier;

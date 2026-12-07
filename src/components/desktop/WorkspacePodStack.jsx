@@ -84,7 +84,7 @@ export default function WorkspacePodStack({ children, localOnly = false, headerE
       status: 'active',
     },
     ...(collectives || []).map(c => {
-      const colors = podColor(c.collective_id);
+      const colors = podColor(c.color_slot ?? c.collective_id);
       return {
         id: c.collective_id,
         name: c.name,
