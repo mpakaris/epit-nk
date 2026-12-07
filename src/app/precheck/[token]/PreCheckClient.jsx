@@ -183,24 +183,30 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
       ))}
       {/* Uploaded thumbnails */}
       {media.map((m, i) => (
-        <button key={m.id} type="button" onClick={() => setLightbox(i)}
-          style={{ aspectRatio: '1', border: 0, padding: 0, borderRadius: 14, overflow: 'hidden', cursor: 'pointer', position: 'relative', background: 'rgba(255,255,255,0.08)' }}>
-          {m.mime.startsWith('image/')
-            ? <img src={m.url} alt={m.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-            : <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-                <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>Videó</span>
-              </div>
-          }
-        </button>
+        <div key={m.id} style={{ aspectRatio: '1', borderRadius: 14, overflow: 'hidden', position: 'relative', background: 'rgba(255,255,255,0.08)' }}>
+          <button type="button" onClick={() => setLightbox(i)}
+            style={{ width: '100%', height: '100%', border: 0, padding: 0, cursor: 'pointer', display: 'block', background: 'transparent' }}>
+            {m.mime.startsWith('image/')
+              ? <img src={m.url} alt={m.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              : <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>Videó</span>
+                </div>
+            }
+          </button>
+          <button type="button" onClick={() => handleDeleteMedia(m.id)} aria-label="Törlés"
+            style={{ position: 'absolute', top: 5, right: 5, width: 26, height: 26, border: 0, borderRadius: 13, background: 'rgba(0,0,0,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', backdropFilter: 'blur(4px)' }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
       ))}
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </>
   );
 
   return (
-    <div style={{ minHeight: '100svh', background: '#EDEBE5', fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", color: '#fff', padding: '0 0 40px' }}>
-    <div style={{ maxWidth: 1000, margin: '0 auto', minHeight: '100svh', display: 'flex', flexDirection: 'column', background: DEEP }}>
+    <div style={{ height: '100svh', background: '#EDEBE5', fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", color: '#fff', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ maxWidth: 1000, width: '100%', margin: '0 auto', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: DEEP }}>
 
       {/* Preview banner */}
       {preview && (
@@ -231,7 +237,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
       </header>
 
       {/* Body */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '32px 20px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '32px 20px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ maxWidth: 680, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         {/* Intro */}
