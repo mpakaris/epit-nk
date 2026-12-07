@@ -14,10 +14,10 @@ export default async function PreCheckPage({ params, searchParams }) {
         <div style={{ maxWidth: 380, textAlign: 'center', color: '#fff' }}>
           {isSubmitted ? (
             <>
-              <div style={{ width: 72, height: 72, borderRadius: 36, background: 'rgba(2,132,199,0.3)', margin: '0 auto 24px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" strokeWidth="2.4" strokeLinecap="round"><path d="M5 12l5 5 9-10"/></svg>
-              </div>
-              <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: '1.6rem', fontWeight: 700, margin: '0 0 12px' }}>Köszönjük a válaszokat!</h1>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="https://media3.giphy.com/media/8Fxlp25ov2RCGwye9I/giphy.gif" alt="" aria-hidden="true"
+                style={{ width: 240, height: 'auto', borderRadius: 16, display: 'block', margin: '0 auto 28px' }} />
+              <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: '1.6rem', fontWeight: 700, margin: '0 0 12px' }}>All good. This was submitted successfully!</h1>
               <p style={{ fontSize: '0.95rem', color: 'rgba(255,255,255,0.65)', lineHeight: 1.6, margin: 0 }}>A kérdőívet már sikeresen kitöltötted. A szakember hamarosan felveszi veled a kapcsolatot.</p>
             </>
           ) : (
