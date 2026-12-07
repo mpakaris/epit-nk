@@ -329,6 +329,14 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
 
             <input ref={fileRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }}
               onChange={e => handleUpload(e.target.files)} />
+
+            {(media.length > 0 || uploading) && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+                <MediaGrid />
+              </div>
+            )}
+            {media.length > 0 && <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', textAlign: 'center' }}>Koppints egy képre a megtekintéshez</span>}
+
             <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
               style={{ width: '100%', height: 72, border: `2px dashed rgba(2,132,199,0.4)`, borderRadius: 20, background: uploading ? 'rgba(2,132,199,0.05)' : 'rgba(2,132,199,0.1)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: uploading ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
               {uploading
@@ -336,13 +344,6 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
                 : <><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Fotók / videók hozzáadása</>
               }
             </button>
-
-            {(media.length > 0 || uploading) && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-                <MediaGrid />
-              </div>
-            )}
-            {media.length > 0 && <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', textAlign: 'center' }}>Koppints egy képre a megtekintéshez vagy törléshez</span>}
 
             <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={{ fontSize: 15, fontWeight: 700 }}>Megjegyzés (opcionális)</span>
