@@ -1814,6 +1814,7 @@
     "cancel": "Lemondás",
     "activateSuccess": "Sikeres előfizetés! Prémium fiókod aktív.",
     "activateError": "Az aktiválás nem sikerült — ha a fizetés megtörtént, kérjük vedd fel a kapcsolatot az üzemeltetővel.",
+    "activatePending": "Fizetésed megérkezett. Előfizetésed néhány másodpercen belül aktiválódik — frissítsd az oldalt.",
     "redirecting": "Átirányítás...",
     "upgradeButton": "Váltás Prémiumra",
     "startCollective": "Kollektíva indítása",

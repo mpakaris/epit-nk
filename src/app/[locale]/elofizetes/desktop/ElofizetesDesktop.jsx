@@ -150,8 +150,9 @@ export default function ElofizetesDesktop() {
   const [checkoutError,     setCheckoutError]     = useState('');
   const [activationBanner,  setActivationBanner]  = useState(null);
   const [checkoutIframeUrl, setCheckoutIframeUrl] = useState(null);
-  const checkoutPollRef = useRef(null);
-  const webhookPollRef  = useRef(null);
+  const checkoutPollRef  = useRef(null);
+  const webhookPollRef   = useRef(null);
+  const checkoutTimeout  = useRef(null);
 
   // ── Subscription state ─────────────────────────────────────────────────────
   const [premiumSubId,             setPremiumSubId]             = useState(null);
@@ -517,25 +518,49 @@ export default function ElofizetesDesktop() {
       const data = await res.json();
       if (!data.checkoutUrl) { setCheckoutError(data.error || t('checkoutError')); setLoadingPlan(null); return; }
 
-      const activate = async (payload) => {
-        clearInterval(checkoutPollRef.current); checkoutPollRef.current = null;
-        clearInterval(webhookPollRef.current);  webhookPollRef.current  = null;
+      let activated = false;
+
+      const cleanupCheckout = () => {
+        clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
+        clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
+        clearTimeout(checkoutTimeout.current);   checkoutTimeout.current = null;
         window.removeEventListener('storage', onStorage);
         window.removeEventListener('message', onMessage);
-        setCheckoutIframeUrl(null);
         localStorage.removeItem('creem_checkout_done');
+        setCheckoutIframeUrl(null);
+        setLoadingPlan(null);
+      };
+
+      const activate = async (payload) => {
+        if (activated) return;
+        localStorage.removeItem('creem_checkout_done');
+
         if (payload._fromWebhook) {
+          activated = true;
+          cleanupCheckout();
           await refreshCurrentUser?.(); refreshSupabaseData?.();
           setActivationBanner('success');
           setSubReloadKey(k => k + 1);
-        } else {
-          try {
-            const r = await fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
-            setActivationBanner(r.ok ? 'success' : 'error');
-            if (r.ok) { await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); }
-          } catch { setActivationBanner('error'); }
+          return;
         }
-        setLoadingPlan(null);
+
+        try {
+          const r = await fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
+          if (r.ok) {
+            activated = true;
+            cleanupCheckout();
+            setActivationBanner('success');
+            await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
+          } else if (r.status === 401) {
+            console.warn('[checkout] activate 401: session expired, webhook poll will recover');
+          } else {
+            activated = true;
+            cleanupCheckout();
+            setActivationBanner('error');
+          }
+        } catch {
+          console.warn('[checkout] activate network error, webhook poll will recover');
+        }
       };
 
       const onStorage = (e) => { if (e.key !== 'creem_checkout_done') return; let d; try { d = JSON.parse(e.newValue); } catch { return; } if (d?.checkoutType !== 'elofizetes_premium') return; activate(d); };
@@ -551,15 +576,22 @@ export default function ElofizetesDesktop() {
           const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
           const { profile } = await r.json();
-          if (profile?.is_subscription_premium) activate({ subscriptionId: null, customerId: null, _fromWebhook: true });
+          if (profile?.is_subscription_premium) activate({ _fromWebhook: true });
         } catch {}
       }, 3000);
+
+      checkoutTimeout.current = setTimeout(() => {
+        if (activated) return;
+        cleanupCheckout();
+        setActivationBanner('pending');
+      }, 90000);
     } catch { setCheckoutError(t('checkoutError')); setLoadingPlan(null); }
   }
 
   async function closeCheckoutIframe() {
-    clearInterval(checkoutPollRef.current); checkoutPollRef.current = null;
-    clearInterval(webhookPollRef.current);  webhookPollRef.current  = null;
+    clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
+    clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
+    clearTimeout(checkoutTimeout.current);   checkoutTimeout.current = null;
     const stored = localStorage.getItem('creem_checkout_done');
     if (stored) {
       try {
@@ -615,6 +647,13 @@ export default function ElofizetesDesktop() {
             <AlertCircle size={18} color="#F87171" style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#F87171' }}>{t('activateError')}</span>
             <button type="button" onClick={() => setActivationBanner(null)} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: '#F87171', display: 'flex' }}><X size={16} /></button>
+          </div>
+        )}
+        {activationBanner === 'pending' && (
+          <div style={{ background: 'rgba(180,83,9,0.18)', borderRadius: 16, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10, border: '1px solid rgba(180,83,9,0.4)' }}>
+            <Clock size={18} color="#FCD34D" style={{ flexShrink: 0 }} />
+            <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#FCD34D' }}>{t('activatePending')}</span>
+            <button type="button" onClick={() => setActivationBanner(null)} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: '#FCD34D', display: 'flex' }}><X size={16} /></button>
           </div>
         )}
         {checkoutError && (

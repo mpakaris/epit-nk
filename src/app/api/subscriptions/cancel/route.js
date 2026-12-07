@@ -88,43 +88,61 @@ export async function POST(request) {
     return (id && !id.startsWith('ch_')) ? id : null;
   }
 
-  // Cancel at end of current billing period
-  let effectiveSubId = subscriptionId;
-  let res = await fetch(`${CREEM_BASE}/v1/subscriptions/${effectiveSubId}/cancel`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': process.env.CREEM_API_KEY,
-    },
-    body: JSON.stringify({ mode: 'scheduled' }),
-  });
+  async function cancelOnCreem(subId) {
+    return fetch(`${CREEM_BASE}/v1/subscriptions/${subId}/cancel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.CREEM_API_KEY },
+      body: JSON.stringify({ mode: 'scheduled' }),
+    });
+  }
 
-  // If Creem says "does not exist" and we have a collectiveId, the stored ID is probably a
-  // checkout ID (ch_xxx). Resolve the real subscription ID and retry once.
-  if (!res.ok && collectiveId) {
-    const errPeek = await res.json().catch(() => ({}));
-    const errMsg  = Array.isArray(errPeek.message) ? errPeek.message.join(', ') : (errPeek.message || '');
-    if (errMsg.toLowerCase().includes('does not exist') || errMsg.toLowerCase().includes('not found')) {
-      console.log('[subscriptions/cancel] stored ID looks like checkout ID, resolving real sub ID…');
-      const realId = await resolveRealSubscriptionId();
-      if (realId) {
-        console.log('[subscriptions/cancel] resolved real subscription ID:', realId);
-        // Persist the corrected ID so future operations use the right one
-        if (collectiveId) {
+  let effectiveSubId = subscriptionId;
+  let res = await cancelOnCreem(effectiveSubId);
+  let errorBody = null;
+
+  // If first attempt fails, read error once and retry with the real sub_ ID if needed
+  if (!res.ok) {
+    errorBody = await res.json().catch(() => ({}));
+    const errMsg = Array.isArray(errorBody.message) ? errorBody.message.join(', ') : (errorBody.message || '');
+    const isNotFound = errMsg.toLowerCase().includes('does not exist') || errMsg.toLowerCase().includes('not found');
+
+    if (isNotFound) {
+      // Collective: resolve real sub_ ID via collectives table
+      if (collectiveId) {
+        console.log('[subscriptions/cancel] collective ch_ ID, resolving real sub ID…');
+        const realId = await resolveRealSubscriptionId();
+        if (realId) {
           await admin.from('collectives').update({ creem_subscription_id: realId }).eq('id', collectiveId);
+          effectiveSubId = realId;
+          res = await cancelOnCreem(effectiveSubId);
+          errorBody = null;
         }
-        effectiveSubId = realId;
-        res = await fetch(`${CREEM_BASE}/v1/subscriptions/${effectiveSubId}/cancel`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.CREEM_API_KEY },
-          body: JSON.stringify({ mode: 'scheduled' }),
-        });
+      }
+
+      // Premium (no collectiveId): find any sub_ row for this user
+      if (!collectiveId) {
+        console.log('[subscriptions/cancel] premium ch_ ID, finding real sub_ row…');
+        const { data: realRow } = await admin
+          .from('subscriptions')
+          .select('creem_subscription_id')
+          .eq('user_id', user.id)
+          .in('product_family', ['premium', 'bundle'])
+          .like('creem_subscription_id', 'sub_%')
+          .in('status', ['active', 'trialing', 'scheduled_cancel'])
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (realRow?.creem_subscription_id) {
+          effectiveSubId = realRow.creem_subscription_id;
+          res = await cancelOnCreem(effectiveSubId);
+          errorBody = null;
+        }
       }
     }
   }
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
+    const err = errorBody || await res.json().catch(() => ({}));
     const msg = Array.isArray(err.message) ? err.message.join(', ') : (err.message || 'Lemondás sikertelen');
     console.error('[subscriptions/cancel] Creem error', res.status, msg);
 

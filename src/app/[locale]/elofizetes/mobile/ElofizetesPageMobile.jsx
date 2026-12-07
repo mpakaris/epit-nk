@@ -104,8 +104,9 @@ export default function ElofizetesPageMobile() {
   const [menuOpen,          setMenuOpen]          = useState(false);
   const [checkoutIframeUrl, setCheckoutIframeUrl] = useState(null);
   const [openPlan,          setOpenPlan]          = useState('my_subscription'); // My Subscription open by default
-  const checkoutPollRef = useRef(null);
-  const webhookPollRef  = useRef(null);
+  const checkoutPollRef  = useRef(null);
+  const webhookPollRef   = useRef(null);
+  const checkoutTimeout  = useRef(null);
 
   // ── Subscription management state (single source of truth) ───────────────
   const [premiumSubId,             setPremiumSubId]             = useState(null);
@@ -416,25 +417,52 @@ export default function ElofizetesPageMobile() {
       const data = await res.json();
       if (!data.checkoutUrl) { setCheckoutError(data.error || t('checkoutError')); setLoadingPlan(null); return; }
 
-      const activate = async (payload) => {
-        clearInterval(checkoutPollRef.current); checkoutPollRef.current = null;
-        clearInterval(webhookPollRef.current);  webhookPollRef.current  = null;
+      let activated = false;
+
+      const cleanupCheckout = () => {
+        clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
+        clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
+        clearTimeout(checkoutTimeout.current);   checkoutTimeout.current = null;
         window.removeEventListener('storage', onStorage);
         window.removeEventListener('message', onMessage);
-        setCheckoutIframeUrl(null);
         localStorage.removeItem('creem_checkout_done');
+        setCheckoutIframeUrl(null);
+        setLoadingPlan(null);
+      };
+
+      const activate = async (payload) => {
+        if (activated) return;
+        // Clear localStorage immediately so a second event can't double-fire
+        localStorage.removeItem('creem_checkout_done');
+
         if (payload._fromWebhook) {
+          activated = true;
+          cleanupCheckout();
           await refreshCurrentUser(); refreshSupabaseData?.();
           setActivationBanner('success');
           setSubReloadKey(k => k + 1);
-        } else {
-          try {
-            const r = await fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
-            setActivationBanner(r.ok ? 'success' : 'error');
-            if (r.ok) { await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); }
-          } catch { setActivationBanner('error'); }
+          return;
         }
-        setLoadingPlan(null);
+
+        try {
+          const r = await fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
+          if (r.ok) {
+            activated = true;
+            cleanupCheckout();
+            setActivationBanner('success');
+            await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
+          } else if (r.status === 401) {
+            // Session expired — webhook poll will catch the premium grant, keep running
+            console.warn('[checkout] activate 401: session expired, webhook poll will recover');
+          } else {
+            activated = true;
+            cleanupCheckout();
+            setActivationBanner('error');
+          }
+        } catch {
+          // Network error — webhook poll will recover
+          console.warn('[checkout] activate network error, webhook poll will recover');
+        }
       };
 
       const onStorage = (e) => { if (e.key !== 'creem_checkout_done') return; let d; try { d = JSON.parse(e.newValue); } catch { return; } if (d?.checkoutType !== 'elofizetes_premium') return; activate(d); };
@@ -450,15 +478,23 @@ export default function ElofizetesPageMobile() {
           const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
           const { profile } = await r.json();
-          if (profile?.is_subscription_premium) activate({ subscriptionId: null, customerId: null, _fromWebhook: true });
+          if (profile?.is_subscription_premium) activate({ _fromWebhook: true });
         } catch {}
       }, 3000);
+
+      // Safety net: after 90s close the modal and show "activating shortly" message
+      checkoutTimeout.current = setTimeout(() => {
+        if (activated) return;
+        cleanupCheckout();
+        setActivationBanner('pending');
+      }, 90000);
     } catch { setCheckoutError(t('checkoutError')); setLoadingPlan(null); }
   }
 
   async function closeCheckoutIframe() {
-    clearInterval(checkoutPollRef.current); checkoutPollRef.current = null;
-    clearInterval(webhookPollRef.current);  webhookPollRef.current  = null;
+    clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
+    clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
+    clearTimeout(checkoutTimeout.current);   checkoutTimeout.current = null;
     const stored = localStorage.getItem('creem_checkout_done');
     if (stored) {
       try {
@@ -524,6 +560,13 @@ export default function ElofizetesPageMobile() {
             <AlertCircle size={18} color="var(--m-danger)" style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--m-danger)' }}>{t('activateError')}</span>
             <button type="button" onClick={() => setActivationBanner(null)} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--m-danger)', display: 'flex' }}><X size={16} /></button>
+          </div>
+        )}
+        {activationBanner === 'pending' && (
+          <div style={{ background: '#FFF7ED', borderRadius: 18, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Clock size={18} color="#B45309" style={{ flexShrink: 0 }} />
+            <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#78350F', lineHeight: 1.4 }}>{t('activatePending')}</span>
+            <button type="button" onClick={() => setActivationBanner(null)} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: '#B45309', display: 'flex' }}><X size={16} /></button>
           </div>
         )}
         {checkoutError && (

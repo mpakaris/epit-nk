@@ -1895,6 +1895,7 @@
     "cancel": "Cancel",
     "activateSuccess": "Subscription successful! Your Premium account is active.",
     "activateError": "Activation failed — if payment was made, please contact support.",
+    "activatePending": "Payment received. Your subscription will activate in a few seconds — please refresh the page.",
     "redirecting": "Redirecting...",
     "upgradeButton": "Upgrade to Premium",
     "startCollective": "Start collective",

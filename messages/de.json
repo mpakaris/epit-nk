@@ -1895,6 +1895,7 @@
     "cancel": "Kündigen",
     "activateSuccess": "Abonnement erfolgreich! Ihr Premium-Konto ist aktiv.",
     "activateError": "Aktivierung fehlgeschlagen — falls die Zahlung erfolgt ist, wenden Sie sich bitte an den Betreiber.",
+    "activatePending": "Zahlung erhalten. Ihr Abonnement wird in wenigen Sekunden aktiviert — bitte Seite neu laden.",
     "redirecting": "Weiterleitung...",
     "upgradeButton": "Auf Premium upgraden",
     "startCollective": "Kollektiv starten",
