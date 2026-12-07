@@ -331,6 +331,7 @@ export default function NewSurveyMobile() {
   // Step 4→5 transition: create DB entry so URL exists before step 5 renders
   const handlePcAdvanceToStep5 = useCallback(async () => {
     if (pcQuestions.length === 0) return;
+    if (profile && !isEffectivePremium(profile)) { setPcGenError(tP('premiumGate')); return; }
     setSaving(true);
     setPcGenError('');
     try {
@@ -753,6 +754,7 @@ export default function NewSurveyMobile() {
                 </button>
               </div>
               <span style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.4)' }}>{pcCurrentQ + 1} / {total}</span>
+              {pcGenError && <div style={{ padding: '12px 16px', borderRadius: 20, background: 'var(--m-danger-bg)', color: 'var(--m-danger)', fontSize: 14, fontWeight: 600 }}>{pcGenError}</div>}
             </div>
           );
         })()}
