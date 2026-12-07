@@ -59,6 +59,18 @@ async function grantPremium(admin, userId, subscriptionId, family = 'premium') {
   if (error) {
     console.error('[creem webhook] grantPremium error:', error.message);
     logAudit({ userId, action: 'Premium grant failed', targetType: 'subscription', targetId: subscriptionId, details: { error: error.message, family } });
+    notifyAdmin({
+      subject: '🚨 Prémium aktiválás sikertelen — OkosSzaki',
+      bodyHtml: `
+        <h2 style="margin:0 0 12px;font-size:18px;color:#991b1b;">Prémium aktiválás DB hiba</h2>
+        <p style="color:#334155;font-size:14px;">A felhasználó fizetett, de az adatbázis frissítése sikertelen volt.</p>
+        <table style="font-size:13px;color:#334155;width:100%;border-collapse:collapse;">
+          <tr><td style="padding:4px 0;color:#64748b;">userId</td><td style="padding:4px 0;font-weight:700;">${userId}</td></tr>
+          <tr><td style="padding:4px 0;color:#64748b;">subscriptionId</td><td style="padding:4px 0;">${subscriptionId}</td></tr>
+          <tr><td style="padding:4px 0;color:#64748b;">Hiba</td><td style="padding:4px 0;color:#dc2626;">${error.message}</td></tr>
+        </table>
+        <p style="color:#334155;font-size:14px;margin-top:12px;"><strong>Teendő:</strong> kézzel állítsd be a profilt premium-ra a superadmin felületen.</p>`,
+    }).catch(() => {});
     return;
   }
   console.log('[creem webhook] grantPremium OK for userId:', userId);
@@ -251,6 +263,16 @@ export async function POST(request) {
   }
   if (!signature || !verifySignature(body, signature, webhookSecret)) {
     logAudit({ action: 'Webhook signature invalid', targetType: 'payment', details: { error: 'Invalid or missing creem-signature header', has_signature: !!signature } });
+    // Alert admin — wrong secret means ALL future payments will silently fail
+    notifyAdmin({
+      subject: '🚨 Creem webhook signature hiba — OkosSzaki',
+      bodyHtml: `
+        <h2 style="margin:0 0 12px;font-size:18px;color:#991b1b;">Webhook aláírás érvénytelen</h2>
+        <p style="color:#334155;font-size:14px;">A Creem webhook érkezett, de az aláírás nem egyezik a <code>CREEM_WEBHOOK_SECRET</code> értékével.</p>
+        <p style="color:#334155;font-size:14px;"><strong>Következmény:</strong> minden beérkező fizetés feldolgozatlan marad, amíg a secret nem kerül javításra.</p>
+        <p style="color:#334155;font-size:14px;">Ellenőrizd a Vercel env vars értékét és a Creem dashboard webhook signing secret értékét.</p>
+        <p style="color:#64748b;font-size:12px;">Időpont: ${new Date().toLocaleString('hu-HU')}</p>`,
+    }).catch(() => {});
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
   }
 
@@ -282,7 +304,11 @@ export async function POST(request) {
     payload?.product?.id ||
     payload?.checkout?.product_id;
 
+  // checkout.completed wraps the real subscription inside payload.subscription.
+  // All other events (subscription.active, .paid, .canceled) ARE the subscription object,
+  // so payload.id is already the sub_... ID.
   const subscriptionId =
+    payload?.subscription?.id ||
     payload?.id ||
     payload?.subscription_id;
 
