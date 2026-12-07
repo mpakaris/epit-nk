@@ -107,15 +107,38 @@ export async function POST(req, { params }) {
     return Response.json({ error: 'Ehhez a kollektívához nem tartozik Creem előfizetés.' }, { status: 400 });
   }
 
-  const creemRes = await fetch(`${CREEM_BASE}/v1/subscriptions/${collective.creem_subscription_id}`, {
+  // Resolve real sub_ ID — checkout.completed stores ch_ as placeholder;
+  // subscription.active writes the real sub_ ID into the subscriptions table.
+  let effectiveSubId = collective.creem_subscription_id;
+  if (effectiveSubId?.startsWith('ch_')) {
+    const { data: realRow } = await admin
+      .from('subscriptions')
+      .select('creem_subscription_id')
+      .eq('collective_id', id)
+      .eq('product_family', 'addon')
+      .like('creem_subscription_id', 'sub_%')
+      .in('status', ['active', 'trialing', 'scheduled_cancel'])
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (realRow?.creem_subscription_id) {
+      effectiveSubId = realRow.creem_subscription_id;
+      await admin.from('collectives').update({ creem_subscription_id: effectiveSubId }).eq('id', id);
+      console.log('[change-plan] resolved real sub ID:', effectiveSubId);
+    }
+  }
+
+  const creemRes = await fetch(`${CREEM_BASE}/v1/subscriptions/${effectiveSubId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.CREEM_API_KEY },
     body: JSON.stringify({ product_id: productId }),
   });
 
   if (!creemRes.ok) {
-    const errText = await creemRes.text().catch(() => '');
-    logAudit({ entityId: id, userId: user.id, action: 'Csomag módosítás sikertelen (Creem hiba)', targetType: 'collective', targetId: id, details: { tier, creem_status: creemRes.status, error: errText } });
+    const errBody = await creemRes.json().catch(() => ({}));
+    const errMsg = Array.isArray(errBody.message) ? errBody.message.join(', ') : (errBody.message || creemRes.status);
+    logAudit({ entityId: id, userId: user.id, action: 'Csomag módosítás sikertelen (Creem hiba)', targetType: 'collective', targetId: id, details: { tier, creem_status: creemRes.status, error: errMsg, subscription_id: effectiveSubId } });
+    console.error('[change-plan] Creem error', creemRes.status, errMsg);
     return Response.json({ error: 'Creem API hiba. Kérjük, próbáld újra.' }, { status: 502 });
   }
 
@@ -129,7 +152,7 @@ export async function POST(req, { params }) {
     targetType: 'collective',
     targetId:   id,
     targetName: collective.name,
-    details:    { from_tier: collective.collective_tier, to_tier: tier, subscription_id: collective.creem_subscription_id },
+    details:    { from_tier: collective.collective_tier, to_tier: tier, subscription_id: effectiveSubId },
   });
 
   return Response.json({ ok: true, tier });
