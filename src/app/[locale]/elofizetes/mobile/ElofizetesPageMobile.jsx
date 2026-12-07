@@ -709,9 +709,11 @@ export default function ElofizetesPageMobile() {
             <PlanCard key={plan.key} plan={plan} isCurrent={isCurrent} currentLabel={currentLabel} isOpen={openPlan === plan.key} onToggle={() => setOpenPlan(prev => prev === plan.key ? null : plan.key)} isLoading={loadingPlan === plan.key} onAction={() => !isCurrent && handleCheckout(plan)} lockedBanner={null} t={t} />
           );
         })}
-        {!effectivePremium && (() => {
+        {(() => {
           const plan = PLANS.find(p => p.key === 'collective');
-          return plan ? <PlanCard key="collective" plan={plan} isCurrent={false} isOpen={openPlan === 'collective'} onToggle={() => setOpenPlan(prev => prev === 'collective' ? null : 'collective')} isLoading={false} onAction={() => handleCheckout(plan)} lockedBanner={t('collectiveLockedBanner')} t={t} /> : null;
+          if (!plan) return null;
+          const banner = isPremium ? null : isOnTrial ? t('collectiveTrialNote') : t('collectiveLockedBanner');
+          return <PlanCard key="collective" plan={plan} isCurrent={false} isOpen={openPlan === 'collective'} onToggle={() => setOpenPlan(prev => prev === 'collective' ? null : 'collective')} isLoading={false} onAction={() => !banner && handleCheckout(plan)} lockedBanner={banner} t={t} />;
         })()}
 
         {/* ── Section: Collectives ───────────────────────────────────────── */}

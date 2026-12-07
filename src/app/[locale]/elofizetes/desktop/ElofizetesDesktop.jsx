@@ -829,7 +829,13 @@ export default function ElofizetesDesktop() {
 
         {/* Section 3: Collective cards */}
         <SectionHeader>{tk('collectiveCardSectionTitle')}</SectionHeader>
-        {!effectivePremium && (
+        {isOnTrial && (
+          <div style={{ background: 'rgba(180,83,9,0.18)', borderRadius: 16, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12, border: '1px solid rgba(180,83,9,0.35)' }}>
+            <Clock size={16} color="#FCD34D" style={{ flexShrink: 0 }} />
+            <span style={{ flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>{t('collectiveTrialNote')}</span>
+          </div>
+        )}
+        {!effectivePremium && !isOnTrial && (
           <div style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 16, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
             <Lock size={16} color="rgba(255,255,255,0.5)" style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.65)' }}>{t('collectiveLockedBanner')}</span>

@@ -1921,6 +1921,7 @@
     "collectivePriceLabel": "Premium +",
     "collectiveNote": "You can choose a package during the collective setup process.",
     "collectiveLockedBanner": "Not available yet. Activate a Premium subscription first.",
+    "collectiveTrialNote": "Your inclusive collective is active and free during the trial. Additional S/M/L collective packages require an active Premium subscription.",
     "collectiveFeature1": "Premium subscription required",
     "collectiveFeature2": "Small team: 3 extra seats",
     "collectiveFeature3": "Medium team: 6 extra seats",
