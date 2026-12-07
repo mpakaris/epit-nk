@@ -350,6 +350,7 @@ export default function ElofizetesPageMobile() {
   const PLANS = [
     {
       key: 'basic', name: t('basic'), price: t('free'), priceNote: t('forever'), icon: Zap, color: '#6B7280',
+      note: isOnTrial ? t('trialCardNote') : undefined,
       features: isOnTrial
         ? [t('trialFeature1'), t('trialFeature2'), { text: t('trialFeature3'), highlight: true }, t('trialFeature4'), t('trialFeature5')]
         : [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],

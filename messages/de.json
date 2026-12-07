@@ -1888,6 +1888,7 @@
     "trial": "Testphase",
     "trialEnds": "Testphase endet:",
     "trialActive": "Kostenlose Testphase aktiv",
+    "trialCardNote": "Während der Testphase genießt du kostenlos alle Vorteile von Premium.",
     "trialDaysLeft": "— noch {days} Tage übrig. Danach wechselt Ihr Konto zum Basic-Plan.",
     "perMonth": "/ Monat",
     "perMonthVat": "/ Monat + MwSt.",
