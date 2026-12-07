@@ -148,6 +148,7 @@ export default function ElofizetesPageMobile() {
   const [changingPlan,           setChangingPlan]           = useState(false);
   const [changePlanError,        setChangePlanError]        = useState('');
   const [cancelColSheet,         setCancelColSheet]         = useState(null); // { id, name, creem_subscription_id }
+  const [cancelColBusy,          setCancelColBusy]          = useState(false);
 
   // ── Auto-open activation sheet from ?activate=<id> ───────────────────────
   useEffect(() => {
@@ -1012,10 +1013,10 @@ export default function ElofizetesPageMobile() {
       </Sheet>
 
       {/* ── Cancel collective sheet ──────────────────────────────────────────── */}
-      <Sheet isOpen={!!cancelColSheet} onClose={() => setCancelColSheet(null)} ariaLabel={tk('cancelConfirmTitle')} zIndex={70}>
+      <Sheet isOpen={!!cancelColSheet} onClose={() => !cancelColBusy && setCancelColSheet(null)} ariaLabel={tk('cancelConfirmTitle')} zIndex={70}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('cancelConfirmTitle')}</span>
-          <button onClick={() => setCancelColSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <button onClick={() => !cancelColBusy && setCancelColSheet(null)} disabled={cancelColBusy} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: cancelColBusy ? 'default' : 'pointer', flexShrink: 0, opacity: cancelColBusy ? 0.4 : 1 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
         {cancelColSheet && (
           <>
@@ -1027,24 +1028,26 @@ export default function ElofizetesPageMobile() {
                 {tp('cancelCollectiveWarning')}
               </span>
             </div>
-            <button type="button" onClick={async () => {
-              const c = cancelColSheet; setCancelColSheet(null);
+            <button type="button" disabled={cancelColBusy} onClick={async () => {
+              const c = cancelColSheet;
+              setCancelColBusy(true);
               try {
                 const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok) {
                   const end = data.subscription_period_end ?? null;
-                  // Optimistic update: flip subscription_status immediately so Visszaállítás appears
                   setCollectiveSubs(prev => prev.map(s => s.collective_id === c.id ? { ...s, subscription_status: 'scheduled_cancel', subscription_period_end: end } : s));
                   setSubReloadKey(k => k + 1);
+                  setCancelColSheet(null);
                   setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: c.name });
                 }
                 await refreshCurrentUser?.(); refreshCollectives?.();
               } catch {}
-            }} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-              {tk('menuCancelSub')}
+              finally { setCancelColBusy(false); }
+            }} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', opacity: cancelColBusy ? 0.8 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              {cancelColBusy ? <><SpinSvg /> {tp('cancelingBtn')}</> : tk('menuCancelSub')}
             </button>
-            <button type="button" onClick={() => setCancelColSheet(null)} style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+            <button type="button" disabled={cancelColBusy} onClick={() => setCancelColSheet(null)} style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', opacity: cancelColBusy ? 0.4 : 1 }}>
               {tk('cancel')}
             </button>
           </>
@@ -1107,10 +1110,10 @@ export default function ElofizetesPageMobile() {
         zIndex={70}
         footer={subSheet?.type === 'cancelCol' ? (
           <>
-            <button onClick={() => handleCancelCollective(subSheet.collective)} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
-              {subBusy ? tp('cancelingBtn') : tp('cancelSubscriptionBtn')}
+            <button onClick={() => handleCancelCollective(subSheet.collective)} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: subBusy ? 'default' : 'pointer', width: '100%', opacity: subBusy ? 0.8 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              {subBusy ? <><SpinSvg /> {tp('cancelingBtn')}</> : tp('cancelSubscriptionBtn')}
             </button>
-            <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tp('keepSubscriptionBtn')}</button>
+            <button onClick={() => setSubSheet(null)} disabled={subBusy} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: subBusy ? 'default' : 'pointer', width: '100%', opacity: subBusy ? 0.4 : 1 }}>{tp('keepSubscriptionBtn')}</button>
           </>
         ) : undefined}
       >
