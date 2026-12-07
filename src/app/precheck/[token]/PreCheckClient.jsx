@@ -10,7 +10,7 @@ const ANSWER_TYPE_LABELS = {
   yesno: ['Igen', 'Nem', 'Nem tudom'],
 };
 
-export default function PreCheckClient({ preCheck, token }) {
+export default function PreCheckClient({ preCheck, token, preview = false }) {
   const { title, questions = [] } = preCheck;
 
   const [step, setStep]           = useState(0);
@@ -193,6 +193,14 @@ export default function PreCheckClient({ preCheck, token }) {
   return (
     <div style={{ minHeight: '100svh', background: DEEP, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", display: 'flex', flexDirection: 'column', color: '#fff' }}>
 
+      {/* Preview banner */}
+      {preview && (
+        <div style={{ background: '#F59E0B', color: '#0E1116', padding: '10px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 13, fontWeight: 700, letterSpacing: '.03em' }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Előnézet — az ügyfél nem látja ezt a sávot
+        </div>
+      )}
+
       {/* Header */}
       <header style={{ padding: 'calc(env(safe-area-inset-top) + 16px) 20px 20px', background: ACCENT, borderRadius: '0 0 28px 28px', position: 'relative', overflow: 'hidden' }}>
         <span aria-hidden="true" style={{ position: 'absolute', right: -80, top: -100, width: 260, height: 260, borderRadius: 130, background: 'rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
@@ -342,11 +350,18 @@ export default function PreCheckClient({ preCheck, token }) {
             <button onClick={() => setStep(s => s - 1)} style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: GLASS, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
-            <button onClick={handleSubmit} disabled={submitting || uploading}
-              style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: (submitting || uploading) ? 'rgba(2,132,199,0.5)' : ACCENT, color: '#fff', fontSize: 17, fontWeight: 700, cursor: (submitting || uploading) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-              {submitting ? 'Küldés…' : uploading ? 'Feltöltés folyamatban…' : 'Beküldés'}
-              {!submitting && !uploading && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
-            </button>
+            {!preview && (
+              <button onClick={handleSubmit} disabled={submitting || uploading}
+                style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: (submitting || uploading) ? 'rgba(2,132,199,0.5)' : ACCENT, color: '#fff', fontSize: 17, fontWeight: 700, cursor: (submitting || uploading) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                {submitting ? 'Küldés…' : uploading ? 'Feltöltés folyamatban…' : 'Beküldés'}
+                {!submitting && !uploading && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
+              </button>
+            )}
+            {preview && (
+              <div style={{ flex: 1, height: 60, borderRadius: 30, background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, color: 'rgba(255,255,255,0.35)' }}>
+                Előnézet — beküldés nem elérhető
+              </div>
+            )}
           </div>
         )}
       </div>

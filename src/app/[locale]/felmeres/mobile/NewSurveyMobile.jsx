@@ -763,6 +763,13 @@ export default function NewSurveyMobile() {
         {step === 5 && mode === 'precheck' && (
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
+            {/* Preview button */}
+            <button type="button" onClick={() => window.open(`${pcLink}?preview=1`, '_blank')}
+              style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: 'rgba(255,255,255,0.12)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Előnézet megtekintése
+            </button>
+
             {/* Email card */}
             <div style={{ background: '#fff', borderRadius: 24, padding: '20px', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
