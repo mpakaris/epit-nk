@@ -253,6 +253,7 @@ function OfferListMobileInner() {
     ...(userMemberships || []).map(col => ({
       id: col.collective_id,
       isPersonal: false,
+      _colorSlot: col.color_slot,
       name: col.name,
       sub: `${tPods('collective')} · ${col.role === 'owner' ? tPods('roleOwner') : col.role === 'admin' ? tPods('roleAdmin') : tPods('roleContributor')}`,
       quotes: liveQuotes.filter(q => q.collective_id === col.collective_id),
