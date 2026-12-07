@@ -6,8 +6,9 @@ import { useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { useCollectives } from '@/hooks/useCollectives';
 import { useTranslations } from 'next-intl';
-import { Check, Zap, Star, Building2, Clock, AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { Check, Zap, Star, Building2, Clock, AlertCircle, CheckCircle2, X, Loader2 } from 'lucide-react';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { createCollective } from '@/lib/collectivesService';
 import Sheet from '@/components/mobile/Sheet';
 import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
 import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/components/SubscriptionStatusSheets';
@@ -129,13 +130,19 @@ export default function ElofizetesPageMobile() {
   const [subAlertMsg,              setSubAlertMsg]              = useState('');
   const [subReloadKey,             setSubReloadKey]             = useState(0);
 
+  // ── Create collective state ──────────────────────────────────────────────
+  const [createColOpen,  setCreateColOpen]  = useState(false);
+  const [createColName,  setCreateColName]  = useState('');
+  const [creatingCol,    setCreatingCol]    = useState(false);
+  const [createColError, setCreateColError] = useState('');
+
   // ── Collective management state ──────────────────────────────────────────
   const [activateSheet,          setActivateSheet]          = useState(null); // { id, name }
   const [activateTier,           setActivateTier]           = useState(null);
   const [activatingCollective,   setActivatingCollective]   = useState(false);
-  const [collectiveCheckoutUrl,  setCollectiveCheckoutUrl]  = useState(null);
   const collectiveCheckoutPollRef = useRef(null);
   const collectiveWebhookPollRef  = useRef(null);
+  const collectiveCheckoutTimeout = useRef(null);
   const [changePlanSheet,        setChangePlanSheet]        = useState(null); // { id, name, tier }
   const [changePlanTier,         setChangePlanTier]         = useState(null);
   const [changingPlan,           setChangingPlan]           = useState(false);
@@ -165,23 +172,34 @@ export default function ElofizetesPageMobile() {
     const productId = TIER_PRODUCT_M[tier];
     if (!productId) return;
     setActivatingCollective(true);
-    // Clear any stale success entry so the 400ms poll doesn't trigger on old data
     localStorage.removeItem('creem_checkout_done');
     try {
       const res  = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, collectiveId, successUrl: '/checkout-popup-success?checkout_type=collective_activate' }) });
       const data = await res.json();
       if (!data.checkoutUrl) { setActivatingCollective(false); return; }
 
-      const onColSuccess = async () => {
+      let colActivated = false;
+
+      const colCleanup = () => {
         clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
         clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
-        setCollectiveCheckoutUrl(null);
+        clearTimeout(collectiveCheckoutTimeout.current);  collectiveCheckoutTimeout.current = null;
+        window.removeEventListener('storage', onColStorage);
+        window.removeEventListener('message', onColMessage);
         localStorage.removeItem('creem_checkout_done');
+        setCheckoutIframeUrl(null);
+        setActivatingCollective(false);
+      };
+
+      const onColSuccess = async () => {
+        if (colActivated) return;
+        colActivated = true;
+        colCleanup();
         await refreshCurrentUser?.();
         refreshCollectives?.();
-        setSubReloadKey(k => k + 1); // reload ownedCollectiveSubs so Active Subscriptions shows the new entry
+        setSubReloadKey(k => k + 1);
         setActivateSheet(null);
-        setActivatingCollective(false);
+        setActivationBanner('success');
       };
 
       const onColStorage = (e) => { if (e.key !== 'creem_checkout_done') return; let d; try { d = JSON.parse(e.newValue); } catch { return; } if (d?.checkoutType !== 'collective_activate') return; onColSuccess(); };
@@ -194,32 +212,60 @@ export default function ElofizetesPageMobile() {
         if (d?.checkoutType !== 'collective_activate') return;
         onColSuccess();
       }, 400);
+
       window.addEventListener('storage', onColStorage);
       window.addEventListener('message', onColMessage);
-      setCollectiveCheckoutUrl(data.checkoutUrl);
 
-      // Poll every 1.5s — webhook sets collectives.status='active'; this is the primary
-      // auto-close path when the localStorage success signal is missed
+      // Webhook poll — catches the case where localStorage/postMessage is missed.
+      // NOTE: /api/auth/profile returns { profile, collectives } — collectives is top-level, NOT inside profile.
       collectiveWebhookPollRef.current = setInterval(async () => {
         try {
           const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
-          const { profile } = await r.json();
-          const updated = (profile?.collectives || []).find(c => c.collective_id === collectiveId);
+          const { collectives: profileCollectives } = await r.json();
+          const updated = (profileCollectives || []).find(c => c.collective_id === collectiveId);
           if (updated?.status === 'active') onColSuccess();
         } catch {}
       }, 1500);
+
+      // Safety net: after 90s close the modal and show pending banner
+      collectiveCheckoutTimeout.current = setTimeout(() => {
+        if (colActivated) return;
+        colCleanup();
+        setActivationBanner('pending');
+      }, 90000);
+
+      setCheckoutIframeUrl(data.checkoutUrl);
     } catch { setActivatingCollective(false); }
   }
 
   async function closeCollectiveCheckoutMobile() {
     clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
     clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
-    setCollectiveCheckoutUrl(null);
+    clearTimeout(collectiveCheckoutTimeout.current);  collectiveCheckoutTimeout.current = null;
+    setCheckoutIframeUrl(null);
     setActivatingCollective(false);
+    // Check if payment already went through before manual close
+    try {
+      const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
+      if (r.ok) {
+        const { collectives: profileCollectives } = await r.json();
+        const updated = (profileCollectives || []).find(c => c.collective_id === activateSheet?.id);
+        if (updated?.status === 'active') {
+          setActivateSheet(null);
+          setActivationBanner('success');
+          refreshCurrentUser?.();
+          refreshCollectives?.();
+          setSubReloadKey(k => k + 1);
+          return;
+        }
+      }
+    } catch {}
+    // Payment not confirmed yet — refresh anyway and show pending
     await refreshCurrentUser?.();
     refreshCollectives?.();
     setSubReloadKey(k => k + 1);
+    setActivationBanner('pending');
   }
 
   const [resumeColSheet,       setResumeColSheet]       = useState(null); // { collectiveId, name, creem_subscription_id, periodEnd }
@@ -330,6 +376,24 @@ export default function ElofizetesPageMobile() {
       return;
     }
     const params = new URLSearchParams(window.location.search);
+
+    // Tab-fallback: Creem redirected back after collective activation payment
+    if (params.has('collective_activated')) {
+      window.history.replaceState({}, '', '/elofizetes');
+      clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
+      clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
+      clearTimeout(collectiveCheckoutTimeout.current);  collectiveCheckoutTimeout.current = null;
+      localStorage.removeItem('creem_checkout_done');
+      setCheckoutIframeUrl(null);
+      setActivatingCollective(false);
+      refreshCurrentUser?.().then(() => {
+        refreshCollectives?.();
+        setSubReloadKey(k => k + 1);
+        setActivationBanner('success');
+      });
+      return;
+    }
+
     if (!params.has('upgraded')) return;
     window.history.replaceState({}, '', '/elofizetes');
     const subscriptionId = params.get('subscription_id');
@@ -360,7 +424,7 @@ export default function ElofizetesPageMobile() {
         : [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],
     },
     { key: 'premium', name: t('premium'), price: t('premiumPrice'), priceNote: t('perMonthVat'), icon: Star, color: HEADER, highlight: true, productId: process.env.NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID, features: [t('premiumFeature1'), t('premiumFeature2'), { text: t('premiumFeature3'), highlight: true }, t('premiumFeature4'), t('premiumFeature5'), t('premiumFeature6')], cta: t('upgradeButton') },
-    { key: 'collective', name: t('collective'), price: t('collectivePriceLabel'), priceNote: t('perPackage'), icon: Building2, color: 'var(--accent)', features: [t('collectiveFeature1'), t('collectiveFeature2'), t('collectiveFeature3'), t('collectiveFeature4'), t('collectiveFeature5')], note: t('collectiveNote'), cta: t('startCollective'), href: '/kollektivak' },
+    { key: 'collective', name: t('collective'), price: t('collectivePriceLabel'), priceNote: t('perPackage'), icon: Building2, color: 'var(--accent)', features: [t('collectiveFeature1'), t('collectiveFeature2'), t('collectiveFeature3'), t('collectiveFeature4'), t('collectiveFeature5')], note: t('collectiveNote'), cta: t('startCollective'), createCollective: true },
   ];
 
   const subBadge       = premiumIsScheduledCancel
@@ -411,13 +475,38 @@ export default function ElofizetesPageMobile() {
       if (res.ok) {
         const end = data.subscription_period_end ?? null;
         setCollectiveSubs(prev => prev.map(c => c.collective_id === collective.collective_id ? { ...c, subscription_status: 'scheduled_cancel', subscription_period_end: end } : c));
+        setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: collective.name });
       } else { setSubAlertMsg(data.error || tp('cancelErrorMsg')); }
     } catch { setSubAlertMsg(tp('cancelErrorMsg')); }
     finally { setSubBusy(false); }
   };
 
+  async function handleCreateCollective(e) {
+    e.preventDefault();
+    if (!createColName.trim()) return;
+    setCreatingCol(true);
+    setCreateColError('');
+    const result = await createCollective(createColName.trim());
+    setCreatingCol(false);
+    if (!result.ok) {
+      setCreateColError(result.data?.error || tk('createError'));
+      return;
+    }
+    const newId = result.data?.collective?.id;
+    const newName = createColName.trim();
+    setCreateColOpen(false);
+    setCreateColName('');
+    refreshCollectives?.();
+    // Stay on /elofizetes and open the tier picker for the new collective directly
+    if (newId) {
+      setActivateSheet({ id: newId, name: newName });
+      setActivateTier(null);
+    }
+  }
+
   // ── Checkout handlers ─────────────────────────────────────────────────────
   async function handleCheckout(plan) {
+    if (plan.createCollective) { setCreateColOpen(true); return; }
     if (!plan.productId) { if (plan.href) router.push(plan.href); return; }
     setLoadingPlan(plan.key);
     setCheckoutError('');
@@ -659,19 +748,29 @@ export default function ElofizetesPageMobile() {
               {collectiveSubs.length > 0 && (
                 <>
                   <SecLabel>{tp('activeSubs')}</SecLabel>
-                  {collectiveSubs.map(c => (
-                    <div key={c.collective_id} style={{ background: '#F9F8F5', borderRadius: 14, padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: 14, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
-                        <div style={{ fontSize: 12, color: '#5A5F68' }}>{c.members_count <= 3 ? tp('collectiveSmall') : c.members_count <= 7 ? tp('collectiveMedium') : tp('collectiveLarge')}</div>
+                  {collectiveSubs.map(c => {
+                    const tierLabel = c.collective_tier === 's' ? tp('collectiveSmall') : c.collective_tier === 'm' ? tp('collectiveMedium') : c.collective_tier === 'l' ? tp('collectiveLarge') : null;
+                    const isCancelling = c.subscription_status === 'scheduled_cancel';
+                    return (
+                      <div key={c.collective_id} style={{ background: '#F9F8F5', borderRadius: 14, padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: 14, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
+                          <div style={{ fontSize: 12, color: '#5A5F68' }}>
+                            {c.is_inclusive ? tk('includedInPremium') : (tierLabel || tk('inclusiveLabel'))}
+                            {isCancelling && c.subscription_period_end ? ` · ${tk('scheduledCancelUntil', { status: '', date: formatDate(c.subscription_period_end) }).trim()}` : ''}
+                          </div>
+                        </div>
+                        {!c.is_inclusive && !isCancelling && (
+                          <button onClick={() => setSubSheet({ type: 'cancelCol', collective: c })} style={{ height: 36, padding: '0 12px', border: 0, borderRadius: 18, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
+                            {tp('cancelSubscriptionBtn')}
+                          </button>
+                        )}
+                        {isCancelling && (
+                          <span style={{ fontSize: 12, fontWeight: 700, color: '#B45309', flexShrink: 0 }}>{tk('statusScheduledCancel')}</span>
+                        )}
                       </div>
-                      {c.subscription_status !== 'scheduled_cancel' && (
-                        <button onClick={() => setSubSheet({ type: 'cancelCol', collective: c })} style={{ height: 36, padding: '0 12px', border: 0, borderRadius: 18, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
-                          {tp('cancelSubscriptionBtn')}
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </>
               )}
 
@@ -800,21 +899,30 @@ export default function ElofizetesPageMobile() {
         </p>
       </div>
 
-      {/* ── Collective checkout iframe ───────────────────────────────────────── */}
-      {collectiveCheckoutUrl && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(3px)' }}>
-          <div style={{ position: 'absolute', inset: 0 }} onClick={closeCollectiveCheckoutMobile} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '92vh', borderRadius: '16px 16px 0 0', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.6rem 1rem 0.5rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', flexShrink: 0 }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>{tk('activateTitle')}</span>
-              <button type="button" onClick={closeCollectiveCheckoutMobile} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#64748b' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </button>
-            </div>
-            <iframe src={collectiveCheckoutUrl} style={{ flex: 1, border: 'none', width: '100%' }} aria-label={tk('activateTitle')} allow="payment" />
+      {/* ── Create collective sheet ───────────────────────────────────────────── */}
+      <Sheet isOpen={createColOpen} onClose={() => { setCreateColOpen(false); setCreateColName(''); setCreateColError(''); }} ariaLabel={tk('createStep1Title')} zIndex={70}>
+        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('createStep1Title')}</span>
+        {createColError && (
+          <div style={{ background: '#FDECEC', borderRadius: 14, padding: '10px 14px', fontSize: 14, color: '#B71C1C', display: 'flex', gap: 8 }}>
+            <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 1 }} /><span>{createColError}</span>
           </div>
-        </div>
-      )}
+        )}
+        <form onSubmit={handleCreateCollective} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{tk('collectiveName')}</span>
+            <input type="text" required autoFocus value={createColName} onChange={e => setCreateColName(e.target.value)} placeholder="pl. Kovács és Társai"
+              style={{ height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: '#0E1116', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 10px 20px -16px rgba(14,17,22,0.4)', width: '100%', boxSizing: 'border-box', outline: 'none' }}
+            />
+          </label>
+          <p style={{ margin: 0, fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>{tk('createStep1Hint')}</p>
+          <button type="submit" disabled={!createColName.trim() || creatingCol} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: creatingCol ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: creatingCol ? 0.7 : 1, marginTop: 4 }}>
+            {creatingCol ? <><Loader2 size={18} className="animate-spin" /> {tk('creating')}</> : tk('next')}
+          </button>
+          <button type="button" onClick={() => { setCreateColOpen(false); setCreateColName(''); setCreateColError(''); }} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
+            {tk('cancel')}
+          </button>
+        </form>
+      </Sheet>
 
       {/* ── Activation sheet (tier picker) ──────────────────────────────────── */}
       <Sheet isOpen={!!activateSheet} onClose={() => !activatingCollective && setActivateSheet(null)} ariaLabel={tk('activateTitle')} zIndex={70}>
@@ -917,8 +1025,13 @@ export default function ElofizetesPageMobile() {
             <button type="button" onClick={async () => {
               const c = cancelColSheet; setCancelColSheet(null);
               try {
-                await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
+                const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
+                const data = await res.json().catch(() => ({}));
                 await refreshCurrentUser?.(); refreshCollectives?.();
+                if (res.ok) {
+                  const end = data.subscription_period_end ?? null;
+                  setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: c.name });
+                }
               } catch {}
             }} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
               {tk('menuCancelSub')}
@@ -930,21 +1043,24 @@ export default function ElofizetesPageMobile() {
         )}
       </Sheet>
 
-      {/* ── Checkout iframe ─────────────────────────────────────────────────── */}
-      {checkoutIframeUrl && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(3px)' }}>
-          <div style={{ position: 'absolute', inset: 0 }} onClick={closeCheckoutIframe} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '92vh', borderRadius: '16px 16px 0 0', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.6rem 1rem 0.5rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', flexShrink: 0 }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>{t('securePayment')}</span>
-              <button type="button" onClick={closeCheckoutIframe} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#64748b' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </button>
+      {/* ── Checkout iframe (shared: premium + collective) ───────────────────── */}
+      {checkoutIframeUrl && (() => {
+        const onClose = activatingCollective ? closeCollectiveCheckoutMobile : closeCheckoutIframe;
+        return (
+          <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(3px)' }}>
+            <div style={{ position: 'absolute', inset: 0 }} onClick={onClose} />
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '92vh', borderRadius: '16px 16px 0 0', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.6rem 1rem 0.5rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', flexShrink: 0 }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>{t('securePayment')}</span>
+                <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#64748b' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <iframe src={checkoutIframeUrl} style={{ flex: 1, border: 'none', width: '100%' }} aria-label={t('securePayment')} allow="payment" />
             </div>
-            <iframe src={checkoutIframeUrl} style={{ flex: 1, border: 'none', width: '100%' }} aria-label={t('securePayment')} allow="payment" />
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ── Subscription sub-sheets ─────────────────────────────────────────── */}
       <Sheet

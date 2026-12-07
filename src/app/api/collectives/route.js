@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
+import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 
 export const dynamic = 'force-dynamic';
 
@@ -136,7 +136,23 @@ export async function GET(request) {
   const isEffPremium    = isSuperAdmin || isEffectivePremium(profile ?? {});
   const hasInclusiveOwned = collectives.some(c => c.is_inclusive && c.my_role === 'owner');
 
-  if (!isImpersonating && isEffPremium && !hasInclusiveOwned) {
+  // Check if the user's premium subscription is scheduled_cancel (cancelled but still running).
+  // These users keep access to existing collectives but should not get a new inclusive collective.
+  let premiumSubScheduledCancel = false;
+  if (!isSuperAdmin && isEffPremium) {
+    const { data: premSub } = await admin
+      .from('subscriptions')
+      .select('status')
+      .eq('user_id', userId)
+      .in('product_family', ['premium', 'bundle'])
+      .in('status', ['active', 'trialing', 'scheduled_cancel'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    premiumSubScheduledCancel = premSub?.status === 'scheduled_cancel';
+  }
+
+  if (!isImpersonating && isEffPremium && !premiumSubScheduledCancel && !hasInclusiveOwned) {
     // Re-query directly before inserting — reduces race window from concurrent requests
     // (React StrictMode fires effects twice; both GETs would otherwise both create a collective)
     const { data: freshCheck } = await admin
@@ -224,7 +240,7 @@ export async function GET(request) {
     }
   }
 
-  return Response.json({ collectives }, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({ collectives, premiumSubScheduledCancel }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(req) {
@@ -235,7 +251,7 @@ export async function POST(req) {
   const admin = createAdminClient();
   const { data: profile } = await admin
     .from('profiles')
-    .select('is_subscription_premium, subscription_tier, trial_ends_at, role, display_name')
+    .select('is_subscription_premium, subscription_tier, trial_ends_at, role, display_name, locale')
     .eq('id', user.id)
     .single();
 
@@ -243,6 +259,25 @@ export async function POST(req) {
 
   if (!isSuperAdmin && !isEffectivePremium(profile ?? {})) {
     return Response.json({ error: 'Prémium előfizetés szükséges.', code: 'PREMIUM_REQUIRED' }, { status: 403 });
+  }
+
+  // Block creation when premium is scheduled_cancel — user cancelled but period not yet expired.
+  if (!isSuperAdmin) {
+    const { data: premSub } = await admin
+      .from('subscriptions')
+      .select('status')
+      .eq('user_id', user.id)
+      .in('product_family', ['premium', 'bundle'])
+      .in('status', ['active', 'trialing', 'scheduled_cancel'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (premSub?.status === 'scheduled_cancel') {
+      return Response.json({
+        error: 'Az előfizetés lemondásra ütemezve. Állítsd vissza az előfizetést, hogy új kollektívát hozhass létre.',
+        code: 'SUBSCRIPTION_CANCELLED',
+      }, { status: 403 });
+    }
   }
 
   const { name, creem_subscription_id, collective_tier } = await req.json();
@@ -307,14 +342,16 @@ export async function POST(req) {
 
   // Confirm to owner (non-critical)
   if (user.email) {
-    const tpl  = EMAIL_TEMPLATES.collective_created;
     const vars = {
-      owner_name:     profile.display_name || user.email,
+      owner_name:      profile.display_name || user.email,
       collective_name: collective.name,
-      manage_url:     `${APP_URL}/kollektivak`,
+      manage_url:      `${APP_URL}/kollektivak`,
     };
-    sendEmail({ to: user.email, subject: fillTemplate(tpl.subject, vars), html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)) })
-      .catch(err => console.error('[collective_created email]', err.message));
+    const content = getEmailContent('collective_created', profile.locale || 'hu', vars);
+    if (content) {
+      sendEmail({ to: user.email, subject: content.subject, html: wrapEmail(content.bodyHtml) })
+        .catch(err => console.error('[collective_created email]', err.message));
+    }
   }
 
   return Response.json({ collective });

@@ -329,7 +329,7 @@ export default function KollektivakMobile() {
   const tPods  = useTranslations('mobilePods');
   const router = useRouter();
   const { currentUser, loading, dataReady, logout } = useApp();
-  const { collectives, myInvitations, transferRequests, fetching, actions } = useCollectives();
+  const { collectives, myInvitations, transferRequests, premiumSubScheduledCancel, fetching, actions } = useCollectives();
 
   const [activeId, setActiveId] = useState(null);
   const [sheet,    setSheet]    = useState(null); // 'menu' | 'notifications'
@@ -374,6 +374,7 @@ export default function KollektivakMobile() {
   if (loading || !dataReady || fetching) return <PageSpinner />;
 
   const isPremium = isEffectivePremium(currentUser ?? {});
+  const canCreateCollective = isPremium && !premiumSubScheduledCancel;
   const hasPendingCollective = collectives.some(c => c.my_role === 'owner' && c.status === 'not_activated');
 
   // Build PodList workspace objects
@@ -403,6 +404,11 @@ export default function KollektivakMobile() {
     setCreating(false);
     if (!result.ok) {
       if (result.data?.code === 'PREMIUM_REQUIRED') { router.push('/elofizetes'); return; }
+      if (result.data?.code === 'SUBSCRIPTION_CANCELLED') {
+        setCreateOpen(false);
+        setAlertModal({ variant: 'warning', title: t('cancelledGateTitle'), message: t('cancelledGateMsg') });
+        return;
+      }
       setCreateError(result.data?.error || t('createError'));
       return;
     }
@@ -618,7 +624,7 @@ export default function KollektivakMobile() {
 
       {/* ── Create sheet ── */}
       <Sheet isOpen={createOpen} onClose={() => setCreateOpen(false)}>
-        {isPremium && (
+        {canCreateCollective && (
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
             {t('createStep1Title')}
           </span>
@@ -636,6 +642,21 @@ export default function KollektivakMobile() {
             </div>
             <Link href="/elofizetes" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, textDecoration: 'none' }}>
               <Zap size={18} /> {t('premiumActivateBtn')}
+            </Link>
+            <button type="button" onClick={() => setCreateOpen(false)} style={{ width: '100%', height: 44, border: 0, borderRadius: 22, background: 'none', color: '#8A8F98', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
+              {t('close')}
+            </button>
+          </>
+        ) : premiumSubScheduledCancel ? (
+          <>
+            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
+              {t('cancelledGateTitle')}
+            </span>
+            <div style={{ background: '#FFF8EC', border: '1px solid #F5C842', borderRadius: 16, padding: '14px 16px', fontSize: 14, color: '#7A4F00', lineHeight: 1.65 }}>
+              {t('cancelledGateMsg')}
+            </div>
+            <Link href="/elofizetes" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, textDecoration: 'none' }}>
+              {t('restorePremiumBtn')}
             </Link>
             <button type="button" onClick={() => setCreateOpen(false)} style={{ width: '100%', height: 44, border: 0, borderRadius: 22, background: 'none', color: '#8A8F98', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
               {t('close')}

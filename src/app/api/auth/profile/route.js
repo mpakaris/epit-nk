@@ -269,16 +269,19 @@ export async function GET(request) {
     is_inclusive:   m.collectives?.is_inclusive ?? false,
   }));
 
-  // Return owned paid collective subscriptions for the subscription management panel
+  // Return owned collective subscriptions for the subscription management panel.
+  // Includes inclusive collectives (shown as "included in Premium") and paid ones.
   const ownedCollectiveSubs = (membershipsRaw || [])
-    .filter(m => m.role === 'owner' && m.collectives?.creem_subscription_id && !m.collectives?.is_inclusive)
+    .filter(m => m.role === 'owner' && m.collectives)
+    .filter(m => m.collectives.is_inclusive || m.collectives.creem_subscription_id)
     .map(m => ({
       collective_id:             m.collective_id,
       name:                      m.collectives.name,
       collective_tier:           m.collectives.collective_tier,
-      creem_subscription_id:     m.collectives.creem_subscription_id,
+      creem_subscription_id:     m.collectives.creem_subscription_id ?? null,
       subscription_status:       m.collectives.subscription_status ?? 'active',
       subscription_period_end:   m.collectives.subscription_period_end ?? null,
+      is_inclusive:              m.collectives.is_inclusive ?? false,
     }));
 
   // Return the active premium subscription (for status display in /profil)
