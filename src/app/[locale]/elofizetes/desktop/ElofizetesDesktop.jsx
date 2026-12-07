@@ -18,6 +18,7 @@ import { formatDate } from '@/lib/constants';
 import Modal, { AlertModal } from '@/components/Modal';
 import PageSpinner from '@/components/PageSpinner';
 import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
+import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/components/SubscriptionStatusSheets';
 
 const HEADER_COLOR = '#B45309';
 
@@ -190,6 +191,8 @@ export default function ElofizetesDesktop() {
   const [cancelCollectiveModal, setCancelCollectiveModal] = useState(null);
   const [cancelingCollective,   setCancelingCollective]   = useState(false);
   const [cancelSuccessModal,    setCancelSuccessModal]    = useState(null);
+  const [canceledSheet,         setCanceledSheet]         = useState(null); // { accessUntil }
+  const [resumedSheet,          setResumedSheet]          = useState(false);
   const [alertModal,            setAlertModal]            = useState(null);
   const [portalLoading,         setPortalLoading]         = useState(false);
 
@@ -346,7 +349,7 @@ export default function ElofizetesDesktop() {
         const endDate = data.subscription_period_end ?? null;
         setPremiumIsScheduledCancel(true); setPremiumCancelAt(endDate); setPremiumRenewalAt(null);
         setCancelPremiumModal(false);
-        setCancelSuccessModal({ premiumPeriodEnd: endDate, canceledCollectives: data.canceled_collectives ?? [] });
+        setCanceledSheet({ accessUntil: endDate ? formatDate(endDate) : null });
       } else { setAlertModal({ variant: 'error', message: data.error || tp('cancelErrorMsg') }); }
     } catch { setAlertModal({ variant: 'error', message: tp('cancelErrorMsg') }); }
     finally { setCancelingPremium(false); }
@@ -359,7 +362,7 @@ export default function ElofizetesDesktop() {
       const res = await fetch('/api/subscriptions/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
       if (res.ok) {
         setPremiumIsScheduledCancel(false); setPremiumCancelAt(null);
-        setAlertModal({ variant: 'success', title: tp('resumeSuccessTitle'), message: tp('resumeSuccessMsg') });
+        setResumedSheet(true);
         await refreshCurrentUser?.();
       } else {
         const d = await res.json(); setAlertModal({ variant: 'error', message: d.error || tp('resumeErrorMsg') });
@@ -1201,6 +1204,15 @@ export default function ElofizetesDesktop() {
       <SubscriptionSuccessSheet
         isOpen={activationBanner === 'success'}
         onClose={() => setActivationBanner(null)}
+      />
+      <SubscriptionCanceledSheet
+        isOpen={!!canceledSheet}
+        onClose={() => setCanceledSheet(null)}
+        accessUntil={canceledSheet?.accessUntil}
+      />
+      <SubscriptionResumedSheet
+        isOpen={resumedSheet}
+        onClose={() => setResumedSheet(false)}
       />
     </div>
   );
