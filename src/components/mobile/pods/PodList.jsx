@@ -87,7 +87,7 @@ export default function PodList({
                 aria-pressed={isActive}
                 style={{
                   position: 'relative', width: '100%', height: 64,
-                  boxSizing: 'border-box', padding: '0 16px 0 14px',
+                  boxSizing: 'border-box', padding: ws.stripRight ? '0 68px 0 14px' : '0 16px 0 14px',
                   border: 0, background: 'transparent', color: 'inherit',
                   display: 'flex', alignItems: 'center', gap: 12,
                   textAlign: 'left', cursor: isActive ? 'default' : 'pointer',
@@ -114,13 +114,13 @@ export default function PodList({
                   <span style={{ fontSize: 13, fontWeight: 500, color: soft }}>{ws.sub}</span>
                 </span>
 
-                {/* Right-side strip action (optional) */}
-                {ws.stripRight && (
-                  <span style={{ flexShrink: 0 }} onClick={e => e.stopPropagation()}>
-                    {ws.stripRight}
-                  </span>
-                )}
               </button>
+              {/* Right-side strip action — rendered outside the button to avoid nested button */}
+              {ws.stripRight && (
+                <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', zIndex: 2 }}>
+                  {ws.stripRight}
+                </div>
+              )}
             </div>
 
             {/* ── Expanded body ────────────────────────────────────────── */}
