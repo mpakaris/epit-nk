@@ -15,7 +15,7 @@ function useStackHeight() {
   useEffect(() => {
     // Use most of the visible screen so multi-workspace stacks have enough room.
     // 88% leaves space for the PageHeader + scroll inertia above.
-    const calc = () => setH(Math.max(500, Math.round(window.innerHeight * 0.88)));
+    const calc = () => setH(Math.max(600, Math.round(window.innerHeight * 0.95)));
     calc();
     window.addEventListener('resize', calc);
     window.visualViewport?.addEventListener('resize', calc);
