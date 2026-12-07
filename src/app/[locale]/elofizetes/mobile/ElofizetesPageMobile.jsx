@@ -149,6 +149,7 @@ export default function ElofizetesPageMobile() {
   const [changePlanConfirm,      setChangePlanConfirm]      = useState(false);
   const [changePlanError,        setChangePlanError]        = useState('');
   const [cancelColSheet,         setCancelColSheet]         = useState(null); // { id, name, creem_subscription_id }
+  const [expandedColId,          setExpandedColId]          = useState(null);
   const [cancelColBusy,          setCancelColBusy]          = useState(false);
 
   // ── Auto-open activation sheet from ?activate=<id> ───────────────────────
@@ -840,55 +841,134 @@ export default function ElofizetesPageMobile() {
         {effectivePremium && (() => {
           const ownedCollectives = (appCollectives || []).filter(c => c.role === 'owner');
           if (!ownedCollectives.length) return null;
-          const STATUS_BADGE = { not_activated: { bg: '#FFF4CD', color: '#B45309', label: tk('statusNotActivated') }, frozen: { bg: '#FDECEC', color: '#B71C1C', label: tk('statusFrozen') }, active: { bg: '#E7F4EC', color: '#14532D', label: tk('statusActive') } };
+
+          const TIER_MAX   = { xs: 1, s: 3, m: 6, l: 9 };
+          const TIER_LABEL = { xs: 'XS', s: 'S', m: 'M', l: 'L' };
+          const STATUS_CHIP = {
+            not_activated:    { bg: '#FFF4CD', color: '#B45309', label: tk('statusNotActivated') },
+            frozen:           { bg: '#FDECEC', color: '#B71C1C', label: tk('statusFrozen') },
+            active:           { bg: '#E7F4EC', color: '#14532D', label: tk('statusActive') },
+            scheduled_cancel: { bg: '#FFF4E5', color: '#6B3A00', label: tk('statusScheduledCancel') },
+          };
+
           return (
             <>
               {ownedCollectives.map(col => {
-                const isInclusive = col.is_inclusive ?? false;
-                const colStatus   = col.status ?? 'active';
-                const isNotAct    = colStatus === 'not_activated';
-                const isFrozen    = colStatus === 'frozen';
-                const badge       = STATUS_BADGE[colStatus] || STATUS_BADGE.active;
-                const subData     = collectiveSubs.find(s => s.collective_id === col.collective_id);
-                const isScheduled = subData?.subscription_status === 'scheduled_cancel';
-                const tierCode    = col.collective_tier?.toUpperCase() || '';
+                const isInclusive  = col.is_inclusive ?? false;
+                const colStatus    = col.status ?? 'active';
+                const isNotAct     = colStatus === 'not_activated';
+                const isFrozen     = colStatus === 'frozen';
+                const subData      = collectiveSubs.find(s => s.collective_id === col.collective_id);
+                const isScheduled  = subData?.subscription_status === 'scheduled_cancel';
+                const full         = fullCollectives.find(c => c.id === col.collective_id);
+                const isExpanded   = expandedColId === col.collective_id;
+
+                // Chip: show scheduled_cancel status over active when relevant
+                const chipKey   = isScheduled ? 'scheduled_cancel' : colStatus;
+                const statusChip = STATUS_CHIP[chipKey] || STATUS_CHIP.active;
+                const tierKey   = col.collective_tier ?? 'xs';
+                const tierLabel = TIER_LABEL[tierKey] ?? tierKey.toUpperCase();
+
+                // Seat data from fullCollectives
+                const activeCollabs  = (full?.members || []).filter(m => m.status === 'active' && m.role !== 'owner').length;
+                const pendingInvites = (full?.pending_invitations || []).length;
+                const usedSeats      = activeCollabs + pendingInvites;
+                const maxSeats       = TIER_MAX[tierKey] ?? 1;
+                const freeSeats      = Math.max(0, maxSeats - usedSeats);
+
                 return (
-                  <div key={col.collective_id} style={{ background: '#fff', borderRadius: 22, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10, boxShadow: CARD_SH }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div key={col.collective_id} style={{ background: '#fff', borderRadius: 22, overflow: 'hidden', boxShadow: CARD_SH }}>
+
+                    {/* ── Header row (always visible, tap to expand) ── */}
+                    <button
+                      type="button"
+                      onClick={() => setExpandedColId(isExpanded ? null : col.collective_id)}
+                      style={{ width: '100%', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, background: 'none', border: 0, cursor: 'pointer', textAlign: 'left' }}
+                    >
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                          <span style={{ fontWeight: 700, fontSize: 16, color: '#0E1116' }}>{col.name}</span>
-                          <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: badge.bg, color: badge.color }}>{badge.label}</span>
-                          {isInclusive && <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#FFF7ED', color: '#B45309' }}>{tk('includedInPremium')}</span>}
+                        <div style={{ fontWeight: 700, fontSize: 16, color: '#0E1116', marginBottom: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{col.name}</div>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: statusChip.bg, color: statusChip.color }}>{statusChip.label}</span>
+                          {!isNotAct && (
+                            <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#F1F1F3', color: '#3A3F4A' }}>
+                              {isInclusive ? tk('includedInPremium') : `${tierLabel} · ${usedSeats}/${maxSeats} ${tk('seatsLabel')}`}
+                            </span>
+                          )}
                         </div>
-                        {tierCode && <div style={{ fontSize: 13, color: '#5A5F68' }}>{tierCode}</div>}
                       </div>
-                    </div>
-                    {isNotAct && (
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button type="button" onClick={() => { setActivateSheet({ id: col.collective_id, name: col.name }); setActivateTier(null); }} style={{ flex: 2, height: 44, border: 0, borderRadius: 22, background: '#B45309', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-                          {tk('activateBtn')}
-                        </button>
-                      </div>
-                    )}
-                    {isFrozen && !isInclusive && (
-                      <button type="button" onClick={handleOpenPortal} style={{ height: 44, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                        {tk('resumeSubscription')}
-                      </button>
-                    )}
-                    {!isNotAct && !isFrozen && !isInclusive && isScheduled && (
-                      <button type="button" onClick={() => setResumeColSheet({ collectiveId: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id, periodEnd: subData?.subscription_period_end })} style={{ width: '100%', height: 44, border: 0, borderRadius: 22, background: '#14532D', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-                        {tk('resumeConfirmLabel')}
-                      </button>
-                    )}
-                    {!isNotAct && !isFrozen && !isInclusive && !isScheduled && (
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button type="button" onClick={() => { setChangePlanSheet({ id: col.collective_id, name: col.name, tier: col.collective_tier }); setChangePlanTier(col.collective_tier || 's'); setChangePlanError(''); setChangePlanConfirm(false); }} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#1e3a8a', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                          {tk('menuChangePlan')}
-                        </button>
-                        <button type="button" onClick={() => setCancelColSheet({ id: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id, periodEnd: subData?.subscription_period_end ?? null })} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                          {tk('menuCancelSub')}
-                        </button>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A8F98" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, transition: 'transform 0.2s', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+                        <path d="M6 9l6 6 6-6"/>
+                      </svg>
+                    </button>
+
+                    {/* ── Expanded content ── */}
+                    {isExpanded && (
+                      <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <div style={{ height: 1, background: '#EDEBE5' }} />
+
+                        {/* Info rows */}
+                        {!isNotAct && !isInclusive && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                            {/* Seats bar */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span style={{ fontSize: 13, color: '#5A5F68', fontWeight: 600 }}>{tk('seatsUsed', { used: usedSeats, total: maxSeats })}</span>
+                              <span style={{ fontSize: 13, fontWeight: 700, color: freeSeats === 0 ? '#B71C1C' : '#14532D' }}>
+                                {freeSeats === 0 ? tk('seatsFullLabel') : tk('seatsFreeLabel', { n: freeSeats })}
+                              </span>
+                            </div>
+                            {/* Seat progress bar */}
+                            <div style={{ height: 6, borderRadius: 3, background: '#EDEBE5', overflow: 'hidden' }}>
+                              <div style={{ height: '100%', width: `${Math.min(100, (usedSeats / maxSeats) * 100)}%`, borderRadius: 3, background: freeSeats === 0 ? '#B71C1C' : '#1e3a8a', transition: 'width 0.3s' }} />
+                            </div>
+                            {pendingInvites > 0 && (
+                              <span style={{ fontSize: 12, color: '#B45309' }}>{tk('pendingCount', { count: pendingInvites })}</span>
+                            )}
+                          </div>
+                        )}
+
+                        {!isNotAct && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {full?.created_at && (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                                <span style={{ color: '#5A5F68', fontWeight: 600 }}>{tk('cardCreatedAt')}</span>
+                                <span style={{ fontWeight: 700, color: '#0E1116' }}>{new Date(full.created_at).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                              </div>
+                            )}
+                            {subData?.subscription_period_end && !isNotAct && !isFrozen && (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                                <span style={{ color: '#5A5F68', fontWeight: 600 }}>{isScheduled ? tk('cardAccessUntil') : tk('cardNextPayment')}</span>
+                                <span style={{ fontWeight: 700, color: isScheduled ? '#B45309' : '#0E1116' }}>{formatDate(subData.subscription_period_end)}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Action buttons */}
+                        {isNotAct && (
+                          <button type="button" onClick={() => { setActivateSheet({ id: col.collective_id, name: col.name }); setActivateTier(null); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#B45309', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                            {tk('activateBtn')}
+                          </button>
+                        )}
+                        {isFrozen && !isInclusive && (
+                          <button type="button" onClick={handleOpenPortal} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#B71C1C', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                            {tk('resumeSubscription')}
+                          </button>
+                        )}
+                        {!isNotAct && !isFrozen && !isInclusive && isScheduled && (
+                          <button type="button" onClick={() => setResumeColSheet({ collectiveId: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id, periodEnd: subData?.subscription_period_end })} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#14532D', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                            {tk('resumeConfirmLabel')}
+                          </button>
+                        )}
+                        {!isNotAct && !isFrozen && !isInclusive && !isScheduled && (
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <button type="button" onClick={() => { setChangePlanSheet({ id: col.collective_id, name: col.name, tier: col.collective_tier }); setChangePlanTier(col.collective_tier || 's'); setChangePlanError(''); setChangePlanConfirm(false); }} style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: '#1e3a8a', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                              {tk('menuChangePlan')}
+                            </button>
+                            <button type="button" onClick={() => setCancelColSheet({ id: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id, periodEnd: subData?.subscription_period_end ?? null })} style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: '#FDECEC', color: '#B71C1C', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: '1.5px solid #FECACA' }}>
+                              {tk('menuCancelSub')}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
