@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { Check, Zap, Star, Building2, Clock, AlertCircle, CheckCircle2, X, Loader2 } from 'lucide-react';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { createCollective } from '@/lib/collectivesService';
+import { podColor } from '@/lib/podColor';
 import Sheet from '@/components/mobile/Sheet';
 import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
 import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/components/SubscriptionStatusSheets';
@@ -876,40 +877,42 @@ export default function ElofizetesPageMobile() {
                 const maxSeats       = TIER_MAX[tierKey] ?? 1;
                 const freeSeats      = Math.max(0, maxSeats - usedSeats);
 
-                return (
-                  <div key={col.collective_id} style={{ background: '#fff', borderRadius: 22, overflow: 'hidden', boxShadow: CARD_SH }}>
+                const pc = podColor(col.collective_id);
 
-                    {/* ── Header row (always visible, tap to expand) ── */}
+                return (
+                  <div key={col.collective_id} style={{ borderRadius: 22, overflow: 'hidden', boxShadow: CARD_SH }}>
+
+                    {/* ── Header strip (pod color bg) ── */}
                     <button
                       type="button"
                       onClick={() => setExpandedColId(isExpanded ? null : col.collective_id)}
-                      style={{ width: '100%', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, background: 'none', border: 0, cursor: 'pointer', textAlign: 'left' }}
+                      style={{ width: '100%', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12, background: pc.bg, border: 0, cursor: 'pointer', textAlign: 'left' }}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: 16, color: '#0E1116', marginBottom: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{col.name}</div>
+                        <div style={{ fontWeight: 700, fontSize: 16, color: pc.fg, marginBottom: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{col.name}</div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: subData?.subscription_period_end && !isNotAct && !isFrozen ? 5 : 0 }}>
-                          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: statusChip.bg, color: statusChip.color }}>{statusChip.label}</span>
+                          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: 'rgba(255,255,255,0.18)', color: pc.fg }}>{statusChip.label}</span>
                           {!isNotAct && (
-                            <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#F1F1F3', color: '#3A3F4A' }}>
+                            <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: 'rgba(255,255,255,0.18)', color: pc.fg }}>
                               {isInclusive ? tk('includedInPremium') : `${tierLabel} · ${usedSeats}/${maxSeats} ${tk('seatsLabel')}`}
                             </span>
                           )}
                         </div>
                         {subData?.subscription_period_end && !isNotAct && !isFrozen && (
-                          <div style={{ fontSize: 12, color: isScheduled ? '#B45309' : '#5A5F68', fontWeight: 600 }}>
-                            {isScheduled ? tk('cardAccessUntil') : tk('cardNextPayment')}: <span style={{ fontWeight: 700, color: isScheduled ? '#B45309' : '#0E1116' }}>{formatDate(subData.subscription_period_end)}</span>
+                          <div style={{ fontSize: 12, color: pc.soft, fontWeight: 600 }}>
+                            {isScheduled ? tk('cardAccessUntil') : tk('cardNextPayment')}: <span style={{ fontWeight: 700, color: pc.fg }}>{formatDate(subData.subscription_period_end)}</span>
                           </div>
                         )}
                       </div>
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A8F98" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, transition: 'transform 0.2s', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={pc.soft} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, transition: 'transform 0.2s', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}>
                         <path d="M6 9l6 6 6-6"/>
                       </svg>
                     </button>
 
-                    {/* ── Expanded content ── */}
+                    {/* ── Expanded content (deep pod color body) ── */}
                     {isExpanded && (
-                      <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <div style={{ height: 1, background: '#EDEBE5' }} />
+                      <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 10, background: pc.deep }}>
+                        <div style={{ height: 1, background: 'rgba(255,255,255,0.1)' }} />
 
                         {/* Info rows */}
                         {!isNotAct && !isInclusive && (
