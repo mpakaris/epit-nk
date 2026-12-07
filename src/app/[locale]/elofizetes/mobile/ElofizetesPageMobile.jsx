@@ -1190,28 +1190,30 @@ export default function ElofizetesPageMobile() {
                 {tp('cancelCollectiveWarning')}
               </span>
             </div>
-            <button type="button" disabled={cancelColBusy} onClick={async () => {
-              const c = cancelColSheet;
-              setCancelColBusy(true);
-              try {
-                const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
-                const data = await res.json().catch(() => ({}));
-                if (res.ok) {
-                  const end = data.subscription_period_end ?? null;
-                  setCollectiveSubs(prev => prev.map(s => s.collective_id === c.id ? { ...s, subscription_status: 'scheduled_cancel', subscription_period_end: end } : s));
-                  setSubReloadKey(k => k + 1);
-                  setCancelColSheet(null);
-                  setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: c.name });
-                }
-                await refreshCurrentUser?.(); refreshCollectives?.();
-              } catch {}
-              finally { setCancelColBusy(false); }
-            }} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', opacity: cancelColBusy ? 0.8 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-              {cancelColBusy ? <><SpinSvg /> {tp('cancelingBtn')}</> : tk('menuCancelSub')}
-            </button>
-            <button type="button" disabled={cancelColBusy} onClick={() => setCancelColSheet(null)} style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', opacity: cancelColBusy ? 0.4 : 1 }}>
-              {tk('cancel')}
-            </button>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" disabled={cancelColBusy} onClick={() => setCancelColSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: cancelColBusy ? 0.4 : 1 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+              <button type="button" disabled={cancelColBusy} onClick={async () => {
+                const c = cancelColSheet;
+                setCancelColBusy(true);
+                try {
+                  const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
+                  const data = await res.json().catch(() => ({}));
+                  if (res.ok) {
+                    const end = data.subscription_period_end ?? null;
+                    setCollectiveSubs(prev => prev.map(s => s.collective_id === c.id ? { ...s, subscription_status: 'scheduled_cancel', subscription_period_end: end } : s));
+                    setSubReloadKey(k => k + 1);
+                    setCancelColSheet(null);
+                    setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: c.name });
+                  }
+                  await refreshCurrentUser?.(); refreshCollectives?.();
+                } catch {}
+                finally { setCancelColBusy(false); }
+              }} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', opacity: cancelColBusy ? 0.8 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                {cancelColBusy ? <><SpinSvg /> {tp('cancelingBtn')}</> : tk('menuCancelSub')}
+              </button>
+            </div>
           </>
         )}
       </Sheet>
