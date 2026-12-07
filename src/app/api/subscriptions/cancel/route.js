@@ -168,14 +168,16 @@ export async function POST(request) {
 
   const sub = await res.json().catch(() => ({}));
 
-  // Try Creem response fields first
+  // Try Creem response fields first (actual field names: current_period_end_date, next_transaction_date)
   let periodEnd =
-    sub?.currentPeriodEnd ??
-    sub?.current_period_end ??
-    sub?.periodEnd ??
-    sub?.period_end ??
-    sub?.cancelAt ??
-    sub?.cancel_at ??
+    sub?.current_period_end_date ??
+    sub?.next_transaction_date   ??
+    sub?.currentPeriodEnd        ??
+    sub?.current_period_end      ??
+    sub?.periodEnd               ??
+    sub?.period_end              ??
+    sub?.cancelAt                ??
+    sub?.cancel_at               ??
     null;
 
   // If Creem didn't include it, try fetching the subscription
@@ -186,12 +188,14 @@ export async function POST(request) {
     if (subRes.ok) {
       const subData = await subRes.json();
       periodEnd =
-        subData?.currentPeriodEnd ??
-        subData?.current_period_end ??
-        subData?.periodEnd ??
-        subData?.period_end ??
-        subData?.cancelAt ??
-        subData?.cancel_at ??
+        subData?.current_period_end_date ??
+        subData?.next_transaction_date   ??
+        subData?.currentPeriodEnd        ??
+        subData?.current_period_end      ??
+        subData?.periodEnd               ??
+        subData?.period_end              ??
+        subData?.cancelAt                ??
+        subData?.cancel_at               ??
         null;
     }
   }
@@ -272,7 +276,7 @@ export async function POST(request) {
         let colPeriodEnd = null;
         if (colRes.ok) {
           const colSub = await colRes.json().catch(() => ({}));
-          const raw = colSub?.currentPeriodEnd ?? colSub?.current_period_end ?? colSub?.periodEnd ?? colSub?.period_end ?? null;
+          const raw = colSub?.current_period_end_date ?? colSub?.next_transaction_date ?? colSub?.currentPeriodEnd ?? colSub?.current_period_end ?? colSub?.periodEnd ?? colSub?.period_end ?? null;
           colPeriodEnd = raw ? new Date(typeof raw === 'number' ? raw * 1000 : raw).toISOString() : null;
         } else {
           console.warn('[subscriptions/cancel] collective cancel failed:', col.id, colRes.status);

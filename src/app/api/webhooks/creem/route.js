@@ -312,13 +312,15 @@ export async function POST(request) {
     payload?.id ||
     payload?.subscription_id;
 
-  // Creem sends period end as ISO string (currentPeriodEndDate / nextTransactionDate)
-  // or as a Unix timestamp in seconds (current_period_end / period_end).
+  // Creem actual field names (from API inspection): current_period_end_date, next_transaction_date
   const periodEnd =
-    payload?.currentPeriodEndDate ||
-    payload?.nextTransactionDate  ||
-    payload?.current_period_end   ||
-    payload?.period_end           ||
+    payload?.current_period_end_date ||
+    payload?.next_transaction_date   ||
+    payload?.currentPeriodEndDate    ||
+    payload?.nextTransactionDate     ||
+    payload?.current_period_end      ||
+    payload?.period_end              ||
+    payload?.currentPeriodEnd        ||
     null;
 
   const creemCustomerId =

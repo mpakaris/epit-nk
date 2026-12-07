@@ -293,19 +293,16 @@ export async function GET(request) {
       });
       if (r.ok) {
         const sub = await r.json();
-        console.log('[profile/backfill] Creem sub keys:', Object.keys(sub ?? {}), JSON.stringify(sub).slice(0, 300));
         // Try every field name variant Creem uses across API versions
         const rawEnd =
+          sub?.current_period_end_date ??
+          sub?.next_transaction_date ??
           sub?.currentPeriodEnd ??
           sub?.currentPeriodEndDate ??
           sub?.nextTransactionDate ??
           sub?.current_period_end ??
           sub?.period_end ??
           sub?.periodEnd ??
-          sub?.cancelAt ??
-          sub?.cancel_at ??
-          sub?.data?.currentPeriodEnd ??
-          sub?.subscription?.currentPeriodEnd ??
           null;
         if (rawEnd) {
           const iso = new Date(typeof rawEnd === 'number' ? rawEnd * 1000 : rawEnd).toISOString();
