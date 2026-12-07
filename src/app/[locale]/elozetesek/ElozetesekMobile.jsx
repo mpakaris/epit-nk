@@ -9,6 +9,7 @@ import PageHeader from '@/components/mobile/pods/PageHeader';
 import PodList from '@/components/mobile/pods/PodList';
 import Dock from '@/components/mobile/pods/Dock';
 import { NotifSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
+import Sheet from '@/components/mobile/Sheet';
 
 const ACCENT  = '#0A7F72';
 const CARD_SH = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)';
@@ -44,6 +45,12 @@ export default function ElozetesekMobile() {
   const [filter, setFilter]             = useState('all'); // all | pending | submitted
   const [visibleCount, setVisibleCount] = useState(5);
   const [sheet, setSheet]     = useState(null);
+  const [ctxPc, setCtxPc]     = useState(null); // context menu target
+  const [sendPc, setSendPc]   = useState(null); // resend sheet target
+  const [resendEmail, setResendEmail]   = useState('');
+  const [resendSending, setResendSending] = useState(false);
+  const [resendSent, setResendSent]     = useState(false);
+  const [resendCopied, setResendCopied] = useState(false);
   const [notifList]           = useState([]);
   const [notifUnread]         = useState(0);
 
@@ -93,6 +100,39 @@ export default function ElozetesekMobile() {
   useEffect(() => { setVisibleCount(5); }, [search, filter]);
 
   const activeColors = workspaces.find(w => w.id === activePodId)?.colors || PERSONAL_COLOR;
+
+  const pcLink = (pc) => `${window.location.origin}/precheck/${pc.token}`;
+
+  const openSend = (pc) => {
+    setResendEmail(pc.contact_email || '');
+    setResendSent(false);
+    setResendCopied(false);
+    setSendPc(pc);
+    setCtxPc(null);
+  };
+
+  const handleResendEmail = useCallback(async () => {
+    const email = resendEmail.trim();
+    if (!email || !sendPc) return;
+    setResendSending(true);
+    try {
+      await fetch('/api/pre-checks/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: sendPc.id, link: pcLink(sendPc), email }),
+      });
+      setResendSent(true);
+    } finally {
+      setResendSending(false);
+    }
+  }, [resendEmail, sendPc]);
+
+  const handleResendCopy = useCallback(async () => {
+    if (!sendPc) return;
+    await navigator.clipboard.writeText(pcLink(sendPc)).catch(() => {});
+    setResendCopied(true);
+    setTimeout(() => setResendCopied(false), 2500);
+  }, [sendPc]);
 
   return (
     <div className="pod-screen" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)' }}>
@@ -209,21 +249,28 @@ export default function ElozetesekMobile() {
                       </div>
 
                       {/* Body */}
-                      <button type="button" onClick={() => router.push(p(`/elozetesek/${pc.id}`))}
-                        style={{ width: '100%', boxSizing: 'border-box', padding: '12px 16px 14px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <span style={{ fontSize: 16, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 6, paddingRight: 20 }}>
-                          {pc.title}
-                        </span>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {pc.contact_email || pc.contact_phone || '—'}
-                        </span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span style={{ height: 20, padding: '0 9px', borderRadius: 10, background: chip.bg, color: chip.fg, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>{chip.label}</span>
-                          <span style={{ fontSize: 11, color: '#B9B5AA', fontWeight: 600 }}>
-                            {new Date(pc.submitted_at || pc.created_at).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })}
+                      <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+                        <button type="button" onClick={() => router.push(p(`/elozetesek/${pc.id}`))}
+                          style={{ flex: 1, boxSizing: 'border-box', padding: '12px 0 14px 16px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+                          <span style={{ fontSize: 16, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--m-ink)' }}>
+                            {pc.title}
                           </span>
-                        </div>
-                      </button>
+                          <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {pc.contact_email || pc.contact_phone || '—'}
+                          </span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span style={{ height: 20, padding: '0 9px', borderRadius: 10, background: chip.bg, color: chip.fg, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>{chip.label}</span>
+                            <span style={{ fontSize: 11, color: '#B9B5AA', fontWeight: 600 }}>
+                              {new Date(pc.submitted_at || pc.created_at).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })}
+                            </span>
+                          </div>
+                        </button>
+                        <button type="button" onClick={e => { e.stopPropagation(); setCtxPc(pc); }}
+                          aria-label="Műveletek"
+                          style={{ flexShrink: 0, width: 44, height: 44, margin: '8px 8px 0 0', border: 0, borderRadius: 22, background: 'transparent', color: '#B9B5AA', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+                        </button>
+                      </div>
 
                     </article>
                   );
@@ -256,6 +303,77 @@ export default function ElozetesekMobile() {
       )}
       {sheet === 'menu' && (
         <MenuSheet profile={currentUser} subscriptionLabel="" onLogout={() => { setSheet(null); logout(); }} onClose={() => setSheet(null)} />
+      )}
+
+      {/* Context menu */}
+      {ctxPc && (
+        <Sheet isOpen onClose={() => setCtxPc(null)} title={ctxPc.title}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <button type="button" onClick={() => { window.open(`${window.location.origin}/precheck/${ctxPc.token}?preview=1`, '_blank'); setCtxPc(null); }}
+              style={{ height: 60, border: 0, borderRadius: 20, background: '#F5F5F5', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, padding: '0 20px' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Előnézet megtekintése
+            </button>
+            <button type="button" onClick={() => openSend(ctxPc)}
+              style={{ height: 60, border: 0, borderRadius: 20, background: '#F5F5F5', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, padding: '0 20px' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+              Link küldése újra
+            </button>
+          </div>
+        </Sheet>
+      )}
+
+      {/* Resend sheet */}
+      {sendPc && (
+        <Sheet isOpen onClose={() => setSendPc(null)} title="Link küldése újra">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+            {/* Email card */}
+            <div style={{ background: '#F5F5F5', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                E-mailben küldöm
+              </span>
+              {resendSent ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 14, background: '#D1FAF4' }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: ACCENT }}>Elküldve · {resendEmail}</span>
+                </div>
+              ) : (
+                <>
+                  <input type="email" value={resendEmail} onChange={e => setResendEmail(e.target.value)}
+                    placeholder="ugyfél@email.com" inputMode="email"
+                    style={{ width: '100%', boxSizing: 'border-box', height: 48, border: '1.5px solid #E5E2DB', borderRadius: 14, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', fontFamily: 'inherit' }} />
+                  <button type="button" onClick={handleResendEmail}
+                    disabled={!resendEmail.trim() || resendSending}
+                    style={{ height: 48, border: 0, borderRadius: 24, background: resendEmail.trim() ? ACCENT : '#E5E2DB', color: '#fff', fontSize: 15, fontWeight: 700, cursor: resendEmail.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                    {resendSending
+                      ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+                      : 'okosszaki.hu elküldi az emailt'
+                    }
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* SMS / copy card */}
+            <div style={{ background: '#F5F5F5', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                SMS / Viber / WhatsApp
+              </span>
+              <button type="button" onClick={handleResendCopy}
+                style={{ height: 48, border: 0, borderRadius: 24, background: resendCopied ? '#D1FAF4' : ACCENT, color: resendCopied ? ACCENT : '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                {resendCopied
+                  ? <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> Link másolva!</>
+                  : <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Link másolása</>
+                }
+              </button>
+            </div>
+
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+          </div>
+        </Sheet>
       )}
     </div>
   );
