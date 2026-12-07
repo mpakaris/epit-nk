@@ -283,25 +283,42 @@ export async function GET(request) {
     }));
 
   // Return the active premium subscription (for status display in /profil)
+  // Prefer real subscription IDs (sub_...) over checkout IDs (ch_...) — checkout.completed
+  // stores the checkout ID as a placeholder; subscription.active writes the real sub ID.
   const { data: premiumSub } = await admin
     .from('subscriptions')
     .select('creem_subscription_id, product_family, status, period_end, created_at')
     .eq('user_id', effectiveUserId)
     .in('product_family', ['premium', 'bundle'])
     .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due'])
+    .like('creem_subscription_id', 'sub_%')
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle();
 
-  // Fallback: subscriptions table may be out-of-sync (e.g. manually reset to 'canceled').
-  // If profile shows premium but no active sub row found, look for any sub row regardless of status.
+  // Fallback 1: no sub_ found — try ch_ as last resort (subscription.active may not have fired yet)
   let resolvedPremiumSub = premiumSub;
+  if (!resolvedPremiumSub) {
+    const { data: checkoutSub } = await admin
+      .from('subscriptions')
+      .select('creem_subscription_id, product_family, status, period_end, created_at')
+      .eq('user_id', effectiveUserId)
+      .in('product_family', ['premium', 'bundle'])
+      .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (checkoutSub) resolvedPremiumSub = checkoutSub;
+  }
+
+  // Fallback 2: profile shows premium but no active sub row found — look regardless of status
   if (!resolvedPremiumSub && profile?.is_subscription_premium) {
     const { data: anySub } = await admin
       .from('subscriptions')
       .select('creem_subscription_id, product_family, status, period_end, created_at')
       .eq('user_id', effectiveUserId)
       .in('product_family', ['premium', 'bundle'])
+      .like('creem_subscription_id', 'sub_%')
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
