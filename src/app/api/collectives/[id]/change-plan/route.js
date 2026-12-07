@@ -128,18 +128,22 @@ export async function POST(req, { params }) {
     }
   }
 
-  const creemRes = await fetch(`${CREEM_BASE}/v1/subscriptions/${effectiveSubId}`, {
-    method: 'PATCH',
+  // Use the /upgrade endpoint (POST) — Creem does not support PATCH on subscriptions
+  const creemRes = await fetch(`${CREEM_BASE}/v1/subscriptions/${effectiveSubId}/upgrade`, {
+    method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.CREEM_API_KEY },
-    body: JSON.stringify({ product_id: productId }),
+    body: JSON.stringify({ product_id: productId, update_behavior: 'proration-charge-immediately' }),
   });
 
   if (!creemRes.ok) {
     const errBody = await creemRes.json().catch(() => ({}));
-    const errMsg = Array.isArray(errBody.message) ? errBody.message.join(', ') : (errBody.message || creemRes.status);
-    logAudit({ entityId: id, userId: user.id, action: 'Csomag módosítás sikertelen (Creem hiba)', targetType: 'collective', targetId: id, details: { tier, creem_status: creemRes.status, error: errMsg, subscription_id: effectiveSubId } });
-    console.error('[change-plan] Creem error', creemRes.status, errMsg);
-    return Response.json({ error: 'Creem API hiba. Kérjük, próbáld újra.' }, { status: 502 });
+    const rawMsg = Array.isArray(errBody.message) ? errBody.message.join(', ') : (errBody.message || String(creemRes.status));
+    logAudit({ entityId: id, userId: user.id, action: 'Csomag módosítás sikertelen (Creem hiba)', targetType: 'collective', targetId: id, details: { tier, creem_status: creemRes.status, error: rawMsg, subscription_id: effectiveSubId } });
+    console.error('[change-plan] Creem error', creemRes.status, rawMsg);
+    const userMsg = rawMsg.toLowerCase().includes('previous change')
+      ? 'Az előző csomagváltás még feldolgozás alatt van. Kérjük, várj néhány percet, majd próbáld újra.'
+      : 'Creem API hiba. Kérjük, próbáld újra.';
+    return Response.json({ error: userMsg }, { status: 502 });
   }
 
   // Update collective_tier optimistically; webhook will confirm
