@@ -10,11 +10,12 @@ import {
 export function useCollectives() {
   const { dataReady, refreshCollectives, refreshSupabaseData } = useApp();
 
-  const [collectives,      setCollectives]      = useState([]);
-  const [myInvitations,    setMyInvitations]    = useState([]);
-  const [transferRequests, setTransferRequests] = useState([]);
-  const [fetching,         setFetching]         = useState(true);
-  const [fetchError,       setFetchError]       = useState(null);
+  const [collectives,               setCollectives]               = useState([]);
+  const [myInvitations,             setMyInvitations]             = useState([]);
+  const [transferRequests,          setTransferRequests]          = useState([]);
+  const [premiumSubScheduledCancel, setPremiumSubScheduledCancel] = useState(false);
+  const [fetching,                  setFetching]                  = useState(true);
+  const [fetchError,                setFetchError]                = useState(null);
 
   async function refresh() {
     setFetching(true);
@@ -41,6 +42,7 @@ export function useCollectives() {
       })));
       setMyInvitations(myInvData.invitations || []);
       setTransferRequests(transferData.requests || []);
+      setPremiumSubScheduledCancel(colData.premiumSubScheduledCancel ?? false);
     } catch {
       setFetchError('Hálózati hiba');
     } finally {
@@ -113,5 +115,5 @@ export function useCollectives() {
     },
   };
 
-  return { collectives, myInvitations, transferRequests, fetching, fetchError, refresh, actions };
+  return { collectives, myInvitations, transferRequests, premiumSubScheduledCancel, fetching, fetchError, refresh, actions };
 }

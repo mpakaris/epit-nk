@@ -517,7 +517,7 @@ export default function KollektivakDesktop() {
   const t      = useTranslations('collectives');
   const router = useRouter();
   const { currentUser, loading, dataReady } = useApp();
-  const { collectives, myInvitations, transferRequests, fetching, refresh, actions } = useCollectives();
+  const { collectives, myInvitations, transferRequests, premiumSubScheduledCancel, fetching, refresh, actions } = useCollectives();
 
   // ── Create modal ──────────────────────────────────────────────────────────
   const [createOpen,  setCreateOpen]  = useState(false);
@@ -552,6 +552,7 @@ export default function KollektivakDesktop() {
   if (loading || !dataReady) return <PageSpinner />;
 
   const isPremium = isEffectivePremium(currentUser ?? {});
+  const canCreateCollective = isPremium && !premiumSubScheduledCancel;
   const myCollectives = collectives.filter(c => c.my_role === 'owner');
   const memberOf      = collectives.filter(c => c.my_role !== 'owner');
   const hasPendingCollective = myCollectives.some(c => c.status === 'not_activated');
@@ -572,6 +573,11 @@ export default function KollektivakDesktop() {
     setCreating(false);
     if (!result.ok) {
       if (result.data?.code === 'PREMIUM_REQUIRED') { router.push('/elofizetes'); return; }
+      if (result.data?.code === 'SUBSCRIPTION_CANCELLED') {
+        setCreateOpen(false);
+        setAlertModal({ variant: 'warning', title: t('cancelledGateTitle'), message: t('cancelledGateMsg') });
+        return;
+      }
       setCreateError(result.data?.error || t('createError'));
       return;
     }
@@ -734,9 +740,9 @@ export default function KollektivakDesktop() {
             type="button"
             className="dk-btn dk-btn-w"
             onClick={() => { setCreateName(''); setCreateError(''); setCreateOpen(true); }}
-            disabled={hasPendingCollective}
-            title={hasPendingCollective ? t('newCollectiveDisabledHasPending') : undefined}
-            style={{ opacity: hasPendingCollective ? 0.5 : 1, cursor: hasPendingCollective ? 'default' : 'pointer' }}
+            disabled={hasPendingCollective || premiumSubScheduledCancel}
+            title={hasPendingCollective ? t('newCollectiveDisabledHasPending') : premiumSubScheduledCancel ? t('newCollectiveDisabledCancelled') : undefined}
+            style={{ opacity: (hasPendingCollective || premiumSubScheduledCancel) ? 0.5 : 1, cursor: (hasPendingCollective || premiumSubScheduledCancel) ? 'default' : 'pointer' }}
           >
             <Plus size={15} /> {t('new')}
           </button>
@@ -830,7 +836,7 @@ export default function KollektivakDesktop() {
       </div>
 
       {/* ── Create modal ── */}
-      <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title={isPremium ? t('createStep1Title') : t('premiumGateTitle')}>
+      <Modal isOpen={createOpen} onClose={() => setCreateOpen(false)} title={!isPremium ? t('premiumGateTitle') : premiumSubScheduledCancel ? t('cancelledGateTitle') : t('createStep1Title')}>
         {!isPremium ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '12px 0 4px' }}>
@@ -852,6 +858,20 @@ export default function KollektivakDesktop() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <Link href="/elofizetes" className="dk-btn dk-btn-dark" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none', height: 48, fontSize: 15 }} onClick={() => setCreateOpen(false)}>
                 <Zap size={16} /> {t('premiumActivateBtn')}
+              </Link>
+              <button type="button" onClick={() => setCreateOpen(false)} style={{ background: 'none', border: 0, color: '#8A8F98', fontSize: 14, fontWeight: 600, cursor: 'pointer', padding: '4px 0' }}>
+                {t('close')}
+              </button>
+            </div>
+          </div>
+        ) : premiumSubScheduledCancel ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div style={{ background: '#FFF8EC', border: '1px solid #F5C842', borderRadius: 14, padding: '14px 16px', fontSize: 14, color: '#7A4F00', lineHeight: 1.65 }}>
+              {t('cancelledGateMsg')}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Link href="/elofizetes" className="dk-btn dk-btn-dark" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, textDecoration: 'none', height: 48, fontSize: 15 }} onClick={() => setCreateOpen(false)}>
+                {t('restorePremiumBtn')}
               </Link>
               <button type="button" onClick={() => setCreateOpen(false)} style={{ background: 'none', border: 0, color: '#8A8F98', fontSize: 14, fontWeight: 600, cursor: 'pointer', padding: '4px 0' }}>
                 {t('close')}

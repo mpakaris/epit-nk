@@ -19,7 +19,8 @@ export async function createCollective(name) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
   });
-  return { ok: res.ok, data: await res.json() };
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, data };
 }
 
 export async function renameCollective(id, name) {

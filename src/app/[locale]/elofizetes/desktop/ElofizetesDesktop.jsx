@@ -12,7 +12,7 @@ import {
   CreditCard, AlertTriangle, ChevronDown, Lock, Rocket,
   Users, ChevronRight,
 } from 'lucide-react';
-import { TIER_DISPLAY } from '@/lib/collectivesService';
+import { TIER_DISPLAY, createCollective } from '@/lib/collectivesService';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { formatDate } from '@/lib/constants';
 import Modal, { AlertModal } from '@/components/Modal';
@@ -184,6 +184,12 @@ export default function ElofizetesDesktop() {
   const [changePlanError,        setChangePlanError]        = useState('');
   const activateCardRef = useRef(null);
 
+  // ── Create collective modal ────────────────────────────────────────────────
+  const [createColOpen,  setCreateColOpen]  = useState(false);
+  const [createColName,  setCreateColName]  = useState('');
+  const [creatingCol,    setCreatingCol]    = useState(false);
+  const [createColError, setCreateColError] = useState('');
+
   // ── Modal state ────────────────────────────────────────────────────────────
   const [cancelPremiumModal,    setCancelPremiumModal]    = useState(false);
   const [cancelingPremium,      setCancelingPremium]      = useState(false);
@@ -318,7 +324,7 @@ export default function ElofizetesDesktop() {
       features: [t('collectiveFeature1'), t('collectiveFeature2'), t('collectiveFeature3'), t('collectiveFeature4'), t('collectiveFeature5')],
       note: t('collectiveNote'),
       cta: t('startCollective'),
-      href: '/kollektivak',
+      createCollective: true,
     },
   ];
 
@@ -517,7 +523,25 @@ export default function ElofizetesDesktop() {
     finally { setChangingPlan(false); }
   }
 
+  async function handleCreateCollective(e) {
+    e.preventDefault();
+    if (!createColName.trim()) return;
+    setCreatingCol(true);
+    setCreateColError('');
+    const result = await createCollective(createColName.trim());
+    setCreatingCol(false);
+    if (!result.ok) {
+      setCreateColError(result.data?.error || tk('createError'));
+      return;
+    }
+    setCreateColOpen(false);
+    setCreateColName('');
+    refreshCollectives?.();
+    router.push('/kollektivak');
+  }
+
   async function handleCheckout(plan) {
+    if (plan.createCollective) { setCreateColOpen(true); return; }
     if (!plan.productId) { if (plan.href) router.push(plan.href); return; }
     setLoadingPlan(plan.key);
     setCheckoutError('');
@@ -1199,6 +1223,37 @@ export default function ElofizetesDesktop() {
             </div>
           );
         })()}
+      </Modal>
+
+      {/* ── Create collective modal ── */}
+      <Modal isOpen={createColOpen} onClose={() => setCreateColOpen(false)} title={tk('createStep1Title')}>
+        <form onSubmit={handleCreateCollective} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {createColError && (
+            <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', padding: '10px 14px', borderRadius: 12, fontSize: 14, display: 'flex', gap: 8 }}>
+              <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 1 }} /><span>{createColError}</span>
+            </div>
+          )}
+          <div>
+            <label style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#0E1116', marginBottom: 6 }}>{tk('collectiveName')}</label>
+            <input
+              type="text"
+              required
+              autoFocus
+              className="dk-input"
+              value={createColName}
+              onChange={e => setCreateColName(e.target.value)}
+              placeholder="pl. Kovács és Társai"
+              style={{ width: '100%', boxSizing: 'border-box', outline: 'none' }}
+            />
+          </div>
+          <p style={{ margin: 0, fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>{tk('createStep1Hint')}</p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="dk-btn dk-btn-l" onClick={() => setCreateColOpen(false)} style={{ height: 44, fontSize: 15 }}>{tk('cancel')}</button>
+            <button type="submit" className="dk-btn dk-btn-dark" disabled={!createColName.trim() || creatingCol} style={{ height: 44, fontSize: 15 }}>
+              {creatingCol ? <><Loader2 size={15} className="animate-spin" /> {tk('creating')}</> : tk('next')}
+            </button>
+          </div>
+        </form>
       </Modal>
 
       <AlertModal

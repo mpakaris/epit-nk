@@ -30,8 +30,10 @@ export async function PATCH(request) {
     .single();
 
   if (!membership) {
-    logAudit({ userId: user.id, userName, action: 'Workspace switch denied', targetType: 'workspace', targetId: collective_id, details: { error: 'Not a member', collective_id, workspace_id: null } });
-    return Response.json({ error: 'Not a member of this collective' }, { status: 403 });
+    // Collective no longer exists or user was removed — fall back to personal and self-heal
+    await admin.from('profiles').update({ active_collective_id: null }).eq('id', user.id);
+    logAudit({ userId: user.id, userName, action: 'Workspace switch auto-reset to personal', targetType: 'workspace', targetId: collective_id, details: { reason: 'not_a_member', collective_id } });
+    return Response.json({ success: true, context: 'personal', auto_reset: true });
   }
 
   const { error } = await admin

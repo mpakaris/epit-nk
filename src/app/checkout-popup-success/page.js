@@ -25,7 +25,9 @@ export default function CheckoutPopupSuccessPage() {
         ? `/kollektivak?kollektiva_upgraded=1&${params.toString()}`
         : payload.checkoutType === 'elofizetes_premium'
           ? `/elofizetes?upgraded=1&${params.toString()}`
-          : `/profil?upgraded=1&${params.toString()}`;
+          : payload.checkoutType === 'collective_activate'
+            ? `/elofizetes?collective_activated=1&${params.toString()}`
+            : `/profil?upgraded=1&${params.toString()}`;
       window.location.replace(dest);
       return;
     }
