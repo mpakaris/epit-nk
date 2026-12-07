@@ -1006,12 +1006,14 @@ export default function ElofizetesPageMobile() {
             />
           </label>
           <p style={{ margin: 0, fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>{tk('createStep1Hint')}</p>
-          <button type="submit" disabled={!createColName.trim() || creatingCol} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: creatingCol ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: creatingCol ? 0.7 : 1, marginTop: 4 }}>
-            {creatingCol ? <><Loader2 size={18} className="animate-spin" /> {tk('creating')}</> : tk('next')}
-          </button>
-          <button type="button" onClick={() => { setCreateColOpen(false); setCreateColName(''); setCreateColError(''); }} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-            {tk('cancel')}
-          </button>
+          <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+            <button type="button" onClick={() => { setCreateColOpen(false); setCreateColName(''); setCreateColError(''); }} disabled={creatingCol} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: creatingCol ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: creatingCol ? 0.4 : 1 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <button type="submit" disabled={!createColName.trim() || creatingCol} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!createColName.trim() || creatingCol) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!createColName.trim() || creatingCol) ? 0.4 : 1 }}>
+              {creatingCol ? <><Loader2 size={18} className="animate-spin" /> {tk('creating')}</> : tk('next')}
+            </button>
+          </div>
         </form>
       </Sheet>
 
