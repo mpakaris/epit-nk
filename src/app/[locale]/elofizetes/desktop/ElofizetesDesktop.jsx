@@ -200,7 +200,9 @@ export default function ElofizetesDesktop() {
       priceNote: t('forever'),
       icon: Zap,
       color: '#6B7280',
-      features: [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4'), t('basicFeature5')],
+      features: isOnTrial
+        ? [t('trialFeature1'), t('trialFeature2'), { text: t('trialFeature3'), highlight: true }, t('trialFeature4'), t('trialFeature5')]
+        : [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],
     },
     {
       key: 'premium',
