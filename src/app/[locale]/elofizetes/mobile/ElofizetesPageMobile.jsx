@@ -10,6 +10,7 @@ import { Check, Zap, Star, Building2, Clock, AlertCircle, CheckCircle2, X } from
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
 import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
+import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/components/SubscriptionStatusSheets';
 import { formatDate } from '@/lib/constants';
 import { MenuSheet } from '@/components/mobile/pods/Sheets';
 
@@ -123,6 +124,8 @@ export default function ElofizetesPageMobile() {
   const [subSheet,                 setSubSheet]                 = useState(null);
   const [subOkData,                setSubOkData]                = useState(null);
   const [subBusy,                  setSubBusy]                  = useState(false);
+  const [canceledSheet,            setCanceledSheet]            = useState(null); // { accessUntil }
+  const [resumedSheet,             setResumedSheet]             = useState(false);
   const [subAlertMsg,              setSubAlertMsg]              = useState('');
   const [subReloadKey,             setSubReloadKey]             = useState(0);
 
@@ -378,8 +381,7 @@ export default function ElofizetesPageMobile() {
         const endDate = data.subscription_period_end ?? null;
         setPremiumIsScheduledCancel(true); setPremiumCancelAt(endDate); setPremiumRenewalAt(null);
         setSubSheet(null);
-        setSubOkData({ title: tp('premiumCanceledTitle'), text: endDate ? tp('premiumActiveUntilDate', { date: formatDate(endDate) }) : tp('premiumActiveUntilPeriod'), notes: [tp('premiumCanceledDataNote'), tp('premiumCanceledResumeHint')] });
-        setSubSheet('ok');
+        setCanceledSheet({ accessUntil: endDate ? formatDate(endDate) : null });
       } else { setSubAlertMsg(data.error || tp('cancelErrorMsg')); }
     } catch { setSubAlertMsg(tp('cancelErrorMsg')); }
     finally { setSubBusy(false); }
@@ -393,8 +395,7 @@ export default function ElofizetesPageMobile() {
       if (res.ok) {
         setPremiumIsScheduledCancel(false); setPremiumCancelAt(null);
         setSubSheet(null);
-        setSubOkData({ title: tp('resumeSuccessTitle'), text: tp('resumeSuccessText') });
-        setSubSheet('ok');
+        setResumedSheet(true);
         await refreshCurrentUser();
       } else { const d = await res.json(); setSubAlertMsg(d.error || tp('resumeErrorMsg')); }
     } catch { setSubAlertMsg(tp('resumeErrorMsg')); }
@@ -1071,6 +1072,15 @@ export default function ElofizetesPageMobile() {
       <SubscriptionSuccessSheet
         isOpen={activationBanner === 'success'}
         onClose={() => setActivationBanner(null)}
+      />
+      <SubscriptionCanceledSheet
+        isOpen={!!canceledSheet}
+        onClose={() => setCanceledSheet(null)}
+        accessUntil={canceledSheet?.accessUntil}
+      />
+      <SubscriptionResumedSheet
+        isOpen={resumedSheet}
+        onClose={() => setResumedSheet(false)}
       />
     </div>
   );
