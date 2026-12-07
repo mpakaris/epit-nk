@@ -47,7 +47,7 @@ export async function POST(request, { params }) {
     type:        'pre_check_submitted',
     title:       'Új előzetes válasz érkezett',
     body:        `Az ügyfél kitöltötte a kérdőívet: "${preCheck.title}"`,
-    link:        `/felmeres?precheck=${preCheck.id}`,
+    link:        `/elozetesek/${preCheck.id}`,
     source_type: 'pre_check',
     source_id:   preCheck.id,
   }).then(() => {}).catch(() => {});
@@ -65,11 +65,23 @@ export async function POST(request, { params }) {
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://okosszaki.hu';
-  const reviewUrl = `${appUrl}/felmeres?precheck=${preCheck.id}`;
+  const reviewUrl = `${appUrl}/elozetesek/${preCheck.id}`;
+
+  const answersHtml = (answers || []).map(a => {
+    const val = Array.isArray(a.value) ? a.value.join(', ') : (a.value || '—');
+    return `<tr>
+      <td style="padding:10px 0;border-bottom:1px solid #F0F0F2;font-size:14px;color:#5A5F68;vertical-align:top;width:50%">${a.question_text}</td>
+      <td style="padding:10px 0 10px 16px;border-bottom:1px solid #F0F0F2;font-size:14px;font-weight:700;color:#0E1116;vertical-align:top">${val}</td>
+    </tr>`;
+  }).join('');
+
+  const noteHtml = client_note?.trim()
+    ? `<div style="margin-top:24px;padding:16px;background:#F8F8F6;border-radius:12px;font-size:14px;color:#4A4F57;line-height:1.6"><strong style="color:#0E1116;">Megjegyzés:</strong><br/>${client_note.trim()}</div>`
+    : '';
 
   await sendEmail({
     to:          `${ownerProfile?.display_name || 'Szakember'} <${ownerEmail}>`,
-    subject:     `OkosSzaki — Kitöltött kérdőív: ${preCheck.title}`,
+    subject:     `OkosSzaki — Kitöltött előzetes: ${preCheck.title}`,
     templateKey: 'pre_check_submitted',
     userId:      preCheck.owner_id,
     html: `
@@ -77,14 +89,20 @@ export async function POST(request, { params }) {
         <div style="margin-bottom:24px;">
           <span style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5A5F68;">OkosSzaki</span>
         </div>
-        <h1 style="font-size:24px;font-weight:700;margin:0 0 12px;">Kitöltött kérdőív érkezett</h1>
-        <p style="font-size:15px;color:#4A4F57;margin:0 0 24px;line-height:1.6;">
-          Az ügyfél kitöltötte az előzetes kérdőívet a következő munkához:<br/>
-          <strong style="color:#0E1116;">${preCheck.title}</strong>
+        <h1 style="font-size:26px;font-weight:700;margin:0 0 8px;line-height:1.2;">Kitöltött előzetes érkezett</h1>
+        <p style="font-size:15px;color:#4A4F57;margin:0 0 28px;line-height:1.6;">
+          Az ügyfél kitöltötte a kérdőívet a következő munkához:<br/>
+          <strong style="color:#0E1116;font-size:17px;">${preCheck.title}</strong>
         </p>
-        <a href="${reviewUrl}" style="display:inline-block;padding:14px 28px;background:#0A7F72;color:#fff;border-radius:30px;text-decoration:none;font-size:15px;font-weight:700;">
-          Válaszok megtekintése
-        </a>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
+          ${answersHtml}
+        </table>
+        ${noteHtml}
+        <div style="margin-top:32px;">
+          <a href="${reviewUrl}" style="display:inline-block;padding:14px 28px;background:#0A7F72;color:#fff;border-radius:30px;text-decoration:none;font-size:15px;font-weight:700;">
+            Eredmények megtekintése →
+          </a>
+        </div>
         <p style="font-size:13px;color:#8A8E95;margin-top:32px;">OkosSzaki · okosszaki.hu</p>
       </div>
     `,
