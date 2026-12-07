@@ -138,17 +138,6 @@ export default function ElofizetesPageMobile() {
   const [changePlanError,        setChangePlanError]        = useState('');
   const [cancelColSheet,         setCancelColSheet]         = useState(null); // { id, name, creem_subscription_id }
 
-  const PLANS = [
-    {
-      key: 'basic', name: t('basic'), price: t('free'), priceNote: t('forever'), icon: Zap, color: '#6B7280',
-      features: isOnTrial
-        ? [t('trialFeature1'), t('trialFeature2'), { text: t('trialFeature3'), highlight: true }, t('trialFeature4'), t('trialFeature5')]
-        : [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],
-    },
-    { key: 'premium', name: t('premium'), price: t('premiumPrice'), priceNote: t('perMonthVat'), icon: Star, color: HEADER, highlight: true, productId: process.env.NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID, features: [t('premiumFeature1'), t('premiumFeature2'), { text: t('premiumFeature3'), highlight: true }, t('premiumFeature4'), t('premiumFeature5'), t('premiumFeature6')], cta: t('upgradeButton') },
-    { key: 'collective', name: t('collective'), price: t('collectivePriceLabel'), priceNote: t('perPackage'), icon: Building2, color: 'var(--accent)', features: [t('collectiveFeature1'), t('collectiveFeature2'), t('collectiveFeature3'), t('collectiveFeature4'), t('collectiveFeature5')], note: t('collectiveNote'), cta: t('startCollective'), href: '/kollektivak' },
-  ];
-
   // ── Auto-open activation sheet from ?activate=<id> ───────────────────────
   useEffect(() => {
     const activateId = searchParams?.get('activate');
@@ -357,6 +346,18 @@ export default function ElofizetesPageMobile() {
   const isOnTrial      = !isPremium && currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date();
   const effectivePremium = isEffectivePremium(currentUser ?? {});
   const daysLeft       = isOnTrial ? Math.max(0, Math.ceil((new Date(currentUser.trial_ends_at) - new Date()) / 86400000)) : 0;
+
+  const PLANS = [
+    {
+      key: 'basic', name: t('basic'), price: t('free'), priceNote: t('forever'), icon: Zap, color: '#6B7280',
+      features: isOnTrial
+        ? [t('trialFeature1'), t('trialFeature2'), { text: t('trialFeature3'), highlight: true }, t('trialFeature4'), t('trialFeature5')]
+        : [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],
+    },
+    { key: 'premium', name: t('premium'), price: t('premiumPrice'), priceNote: t('perMonthVat'), icon: Star, color: HEADER, highlight: true, productId: process.env.NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID, features: [t('premiumFeature1'), t('premiumFeature2'), { text: t('premiumFeature3'), highlight: true }, t('premiumFeature4'), t('premiumFeature5'), t('premiumFeature6')], cta: t('upgradeButton') },
+    { key: 'collective', name: t('collective'), price: t('collectivePriceLabel'), priceNote: t('perPackage'), icon: Building2, color: 'var(--accent)', features: [t('collectiveFeature1'), t('collectiveFeature2'), t('collectiveFeature3'), t('collectiveFeature4'), t('collectiveFeature5')], note: t('collectiveNote'), cta: t('startCollective'), href: '/kollektivak' },
+  ];
+
   const subBadge       = premiumIsScheduledCancel
     ? { label: tp('subCancels'), bg: '#FFF4E5', fg: '#6B3A00' }
     : { label: tp('subActive'),  bg: '#E7F4EC', fg: '#14532D' };
