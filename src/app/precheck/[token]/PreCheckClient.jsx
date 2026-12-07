@@ -200,7 +200,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
 
   return (
     <div style={{ minHeight: '100svh', background: DEEP, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", color: '#fff' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', minHeight: '100svh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ maxWidth: 1200, margin: '0 auto', minHeight: '100svh', display: 'flex', flexDirection: 'column' }}>
 
       {/* Preview banner */}
       {preview && (
@@ -348,12 +348,12 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
         )}
 
         {error && <div style={{ padding: '12px 16px', borderRadius: 16, background: 'rgba(239,68,68,0.15)', color: '#FCA5A5', fontSize: 14, fontWeight: 600 }}>{error}</div>}
-        </div>{/* /maxWidth inner */}
+        </div>
       </div>
 
       {/* Bottom CTA */}
       <div style={{ padding: `16px 20px calc(16px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${DEEP} 60%, transparent)` }}>
-        <div style={{ maxWidth: 680, margin: '0 auto' }}>
+      <div style={{ maxWidth: 680, margin: '0 auto' }}>
         {step === 0 && (
           <button onClick={() => setStep(1)}
             style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: ACCENT, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
@@ -394,10 +394,10 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
             )}
           </div>
         )}
-        </div>{/* /maxWidth CTA inner */}
+      </div>
       </div>
 
-      </div>{/* /maxWidth 1200 */}
+    </div>
     </div>
   );
 }
