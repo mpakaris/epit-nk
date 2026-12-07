@@ -114,20 +114,12 @@ export default function PodList({
                   <span style={{ fontSize: 13, fontWeight: 500, color: soft }}>{ws.sub}</span>
                 </span>
 
-                {/* Member avatars + document count */}
-                <span style={{ flexShrink: 0, display: 'flex', alignItems: 'center', paddingLeft: 8 }}>
-                  {memberInitials.map((ini, idx) => (
-                    <span key={idx} style={{
-                      width: 30, height: 30, marginLeft: idx === 0 ? 0 : -9,
-                      borderRadius: 15, background: '#fff', color: 'var(--m-ink)',
-                      border: `2px solid ${bg}`, boxSizing: 'border-box',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: 11, fontWeight: 700,
-                    }}>
-                      {ini}
-                    </span>
-                  ))}
-                </span>
+                {/* Right-side strip action (optional) */}
+                {ws.stripRight && (
+                  <span style={{ flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+                    {ws.stripRight}
+                  </span>
+                )}
               </button>
             </div>
 
