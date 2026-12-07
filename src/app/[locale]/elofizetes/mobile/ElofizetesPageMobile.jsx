@@ -881,7 +881,7 @@ export default function ElofizetesPageMobile() {
                         <button type="button" onClick={() => { setChangePlanSheet({ id: col.collective_id, name: col.name, tier: col.collective_tier }); setChangePlanTier(col.collective_tier || 's'); setChangePlanError(''); }} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#1e3a8a', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                           {tk('menuChangePlan')}
                         </button>
-                        <button type="button" onClick={() => setCancelColSheet({ id: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id })} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                        <button type="button" onClick={() => setCancelColSheet({ id: col.collective_id, name: col.name, creem_subscription_id: subData?.creem_subscription_id, periodEnd: subData?.subscription_period_end ?? null })} style={{ flex: 1, height: 44, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
                           {tk('menuCancelSub')}
                         </button>
                       </div>
@@ -1019,19 +1019,27 @@ export default function ElofizetesPageMobile() {
         </div>
         {cancelColSheet && (
           <>
-            <span style={{ fontSize: 14, lineHeight: 1.5, color: '#0E1116' }}>
-              {tk('cancelConfirmBody', { name: cancelColSheet.name, date: '—' })}
-            </span>
+            <div style={{ background: '#FFF8EC', border: '1px solid #F5C842', borderRadius: 16, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: '#7A4F00' }}>
+                {tk('cancelConfirmBody', { name: cancelColSheet.name, date: cancelColSheet.periodEnd ? formatDate(cancelColSheet.periodEnd) : tk('endOfBillingPeriod') })}
+              </span>
+              <span style={{ fontSize: 13, color: '#7A4F00', lineHeight: 1.5 }}>
+                {tk('cancelCollectiveWarning')}
+              </span>
+            </div>
             <button type="button" onClick={async () => {
               const c = cancelColSheet; setCancelColSheet(null);
               try {
                 const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
                 const data = await res.json().catch(() => ({}));
-                await refreshCurrentUser?.(); refreshCollectives?.();
                 if (res.ok) {
                   const end = data.subscription_period_end ?? null;
+                  // Optimistic update: flip subscription_status immediately so Visszaállítás appears
+                  setCollectiveSubs(prev => prev.map(s => s.collective_id === c.id ? { ...s, subscription_status: 'scheduled_cancel', subscription_period_end: end } : s));
+                  setSubReloadKey(k => k + 1);
                   setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: c.name });
                 }
+                await refreshCurrentUser?.(); refreshCollectives?.();
               } catch {}
             }} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
               {tk('menuCancelSub')}
@@ -1111,7 +1119,17 @@ export default function ElofizetesPageMobile() {
           <button onClick={() => setSubSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
         {subSheet?.type === 'cancelCol' && (
-          <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{tp('cancelCollectiveConfirmText', { name: subSheet.collective.name })}</span>
+          <div style={{ background: '#FFF8EC', border: '1px solid #F5C842', borderRadius: 16, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 15, fontWeight: 700, color: '#7A4F00' }}>
+              {tp('cancelCollectiveConfirmText', {
+                name: subSheet.collective.name,
+                date: subSheet.collective.subscription_period_end ? formatDate(subSheet.collective.subscription_period_end) : tk('endOfBillingPeriod'),
+              })}
+            </span>
+            <span style={{ fontSize: 13, color: '#7A4F00', lineHeight: 1.5 }}>
+              {tk('cancelCollectiveWarning')}
+            </span>
+          </div>
         )}
       </Sheet>
 
