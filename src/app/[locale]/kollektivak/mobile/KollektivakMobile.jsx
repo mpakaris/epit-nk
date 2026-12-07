@@ -51,7 +51,6 @@ function SheetRow({ icon, label, onClick, danger, disabled }) {
 // ── Collective body — rendered inside each open pod ───────────────────────────
 function CollectiveBody({ collective, transfers, colors, currentUser, t, onInvite, onDelete, onRemoveMember, onBlockMember, onRetract, onReInvite, onTransferResponse, blockingId, reInvitingId, retractingId, respondingTransferId }) {
   const { bg, fg } = colors;
-  const [menuOpen, setMenuOpen] = useState(false);
   const isOwner        = collective.my_role === 'owner';
   const isInclusive    = collective.is_inclusive ?? false;
   const colStatus      = collective.status ?? 'active';
@@ -263,13 +262,6 @@ function CollectiveBody({ collective, transfers, colors, currentUser, t, onInvit
             <Mail size={18} /> {t('menuInvite')}
           </button>
         )}
-        {isOwner && (
-          <button type="button" onClick={() => setMenuOpen(true)} aria-label="Műveletek" style={{ width: 52, height: 52, flexShrink: 0, border: 0, borderRadius: 26, background: 'rgba(255,255,255,0.14)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-              <path d="M5 12h.01M12 12h.01M19 12h.01" />
-            </svg>
-          </button>
-        )}
         {!isOwner && (
           <button type="button" onClick={() => onRemoveMember(collective, activeMembers.find(m => m.user_id === currentUser?.id))} style={{ flex: 1, height: 52, border: '1px solid rgba(255,255,255,0.3)', borderRadius: 26, background: 'transparent', color: 'rgba(255,255,255,0.8)', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <UserMinus size={18} /> {t('leaveCollective')}
@@ -277,17 +269,6 @@ function CollectiveBody({ collective, transfers, colors, currentUser, t, onInvit
         )}
       </div>
 
-      {/* Context menu sheet */}
-      <Sheet isOpen={menuOpen} onClose={() => setMenuOpen(false)}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingBottom: 4 }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{collective.name}</span>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{t('pageTitle')}</span>
-        </div>
-        {!collective.is_inclusive && (
-          <SheetRow icon={<ArrowUpRight size={20} />} label={t('menuManageSubscription')} onClick={() => { setMenuOpen(false); window.location.href = '/elofizetes'; }} />
-        )}
-        <SheetRow icon={<Trash2 size={20} />} label={t('menuDelete')} danger onClick={() => { setMenuOpen(false); onDelete(); }} />
-      </Sheet>
     </div>
   );
 }
@@ -364,6 +345,8 @@ export default function KollektivakMobile() {
   const [deleteConfirming,   setDeleteConfirming]   = useState(false);
   const [deleteBlockedModal, setDeleteBlockedModal] = useState(null);
 
+  const [colMenuId,            setColMenuId]            = useState(null); // collective id for context menu sheet
+
   const [reInvitingId,         setReInvitingId]         = useState(null);
   const [retractingId,         setRetractingId]         = useState(null);
   const [blockingId,           setBlockingId]           = useState(null);
@@ -383,14 +366,27 @@ export default function KollektivakMobile() {
     const pending = (c.pending_invitations || []).length;
     const trs     = transferRequests.filter(r => r.collective_id === c.id);
     const badge   = LIFECYCLE_BADGE[c.status] || LIFECYCLE_BADGE.active;
+    const isOwner = c.my_role === 'owner';
     return {
       id:        c.id,
       isPersonal: false,
       name:      c.name,
-      sub:       `${c.status !== 'active' ? badge.label + ' · ' : ''}${active.length} tag · ${c.my_role === 'owner' ? t('owner') : t(c.my_role)}`,
+      sub:       `${c.status !== 'active' ? badge.label + ' · ' : ''}${active.length} tag · ${isOwner ? t('owner') : t(c.my_role)}`,
       count:     active.length + pending,
       members:   active,
       _collective: { ...c, _transferRequests: trs },
+      stripRight: isOwner ? (
+        <button
+          type="button"
+          onClick={() => setColMenuId(c.id)}
+          aria-label="Műveletek"
+          style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: 'rgba(255,255,255,0.18)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+            <path d="M5 12h.01M12 12h.01M19 12h.01" />
+          </svg>
+        </button>
+      ) : null,
     };
   });
 
@@ -621,6 +617,24 @@ export default function KollektivakMobile() {
           onClose={() => setSheet(null)}
         />
       )}
+
+      {/* ── Collective context menu sheet ── */}
+      {(() => {
+        const menuCol = collectives.find(c => c.id === colMenuId);
+        if (!menuCol) return null;
+        return (
+          <Sheet isOpen={!!colMenuId} onClose={() => setColMenuId(null)} zIndex={80}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingBottom: 4 }}>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{menuCol.name}</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{t('pageTitle')}</span>
+            </div>
+            {!menuCol.is_inclusive && (
+              <SheetRow icon={<ArrowUpRight size={20} />} label={t('menuManageSubscription')} onClick={() => { setColMenuId(null); window.location.href = '/elofizetes'; }} />
+            )}
+            <SheetRow icon={<Trash2 size={20} />} label={t('menuDelete')} danger onClick={() => { setColMenuId(null); handleDelete(menuCol); }} />
+          </Sheet>
+        );
+      })()}
 
       {/* ── Create sheet ── */}
       <Sheet isOpen={createOpen} onClose={() => setCreateOpen(false)}>
