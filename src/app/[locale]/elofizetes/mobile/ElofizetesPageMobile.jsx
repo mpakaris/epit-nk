@@ -1050,12 +1050,14 @@ export default function ElofizetesPageMobile() {
                   </button>
                 );
               })}
-              <button type="button" disabled={!activateTier || activateTier === 'xl' || activatingCollective} onClick={() => handleActivateCollectiveMobile(activateSheet.id, activateTier)} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#B45309', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!activateTier || activateTier === 'xl') ? 0.4 : 1 }}>
-                {activatingCollective ? tk('loadingCheckout') : tk('proceedToPayment')}
-              </button>
-              <button type="button" onClick={() => setActivateSheet(null)} style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-                {tk('cancel')}
-              </button>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" onClick={() => setActivateSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <button type="button" disabled={!activateTier || activateTier === 'xl' || activatingCollective} onClick={() => handleActivateCollectiveMobile(activateSheet.id, activateTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B45309', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!activateTier || activateTier === 'xl') ? 0.4 : 1 }}>
+                  {activatingCollective ? tk('loadingCheckout') : tk('proceedToPayment')}
+                </button>
+              </div>
             </>
           );
         })()}
