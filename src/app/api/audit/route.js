@@ -51,9 +51,20 @@ export async function GET(request) {
   const channel  = searchParams.get('channel') || null;
   const device   = searchParams.get('device')  || null;
 
+  const EXCLUDED_USERS = [
+    'mpakaris@gmail.com',
+    'nikos.mpakaris@googlemail.com',
+    'nikos.mpakaris@gmail.com',
+    'okosszaki1@gmail.com',
+    'okosszaki2@gmail.com',
+    'okosszaki3@gmail.com',
+    'okosszaki4@gmail.com',
+  ];
+
   let q = admin
     .from('audit_logs')
     .select('*', { count: 'exact' })
+    .not('user_name', 'in', `(${EXCLUDED_USERS.map(e => `"${e}"`).join(',')})`)
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
 
