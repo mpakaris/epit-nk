@@ -55,19 +55,21 @@ export function useCollectives() {
   const actions = {
     async create(name) {
       const result = await createCollective(name);
-      if (result.ok) { await refresh(); refreshCollectives(); }
+      if (result.ok) { await refresh(); await refreshCollectives(); }
       return result;
     },
 
     async rename(id, name) {
       const result = await renameCollective(id, name);
-      if (result.ok) { await refresh(); refreshCollectives(); }
+      if (result.ok) { await refresh(); await refreshCollectives(); }
       return result;
     },
 
     async remove(id, transferDocs = false) {
+      setCollectives(prev => prev.filter(c => c.id !== id));
       const result = await deleteCollective(id, transferDocs);
-      if (result.ok) { await refresh(); refreshCollectives(); }
+      if (result.ok) { await refresh(); await refreshCollectives(); }
+      else { await refresh(); }
       return result;
     },
 

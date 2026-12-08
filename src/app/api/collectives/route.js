@@ -103,14 +103,14 @@ export async function GET(request) {
     for (const r of (inclusiveRows || [])) inclusiveMap[r.id] = r.is_inclusive ?? false;
   }
 
-  const collectives = (memberships || []).map(m => ({
+  const collectives = (memberships || []).filter(m => m.collectives && m.collectives.status !== 'deleted').map(m => ({
     id:                    m.collective_id,
     name:                  m.collectives?.name,
     created_at:            m.collectives?.created_at,
     status:                m.collectives?.status ?? 'active',
     collective_tier:          m.collectives?.collective_tier ?? null,
     creem_subscription_id:    m.collectives?.creem_subscription_id ?? null,
-    subscription_status:      m.collectives?.subscription_status ?? 'active',
+    subscription_status:      m.collectives?.subscription_status ?? null,
     subscription_period_end:  m.collectives?.subscription_period_end ?? null,
     is_inclusive:             m.collectives?.is_inclusive ?? inclusiveMap[m.collective_id] ?? false,
     color_slot:               m.collectives?.color_slot ?? null,

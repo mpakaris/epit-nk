@@ -959,7 +959,7 @@ export default function ElofizetesPageMobile() {
                           </button>
                         )}
                         {isFrozen && !isInclusive && (
-                          <button type="button" onClick={handleOpenPortal} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#B71C1C', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                          <button type="button" onClick={handleOpenPortal} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#0D9488', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
                             {tk('resumeSubscription')}
                           </button>
                         )}

@@ -1704,7 +1704,9 @@
     "seatsLabel": "Plätze",
     "activateSubtitle": "Wähle ein Paket, um das Kollektiv zu aktivieren.",
     "xlContactLink": "Kontakt →",
-    "monthlyPrice": "/Mo. + MwSt."
+    "monthlyPrice": "/Mo. + MwSt.",
+    "createSuccessMsg": "Das Kollektiv wurde erfolgreich erstellt! Du kannst es nach der Aktivierung des Abonnements verwenden.",
+    "createSuccessActivateBtn": "Abonnement aktivieren"
   },
   "profile": {
     "pageTitle": "Mein Profil",

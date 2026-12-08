@@ -124,6 +124,7 @@ export async function DELETE(req, { params }) {
     if (error) return Response.json({ error: error.message }, { status: 500 });
   } else {
     // not_activated: hard delete (no documents, no subscription)
+    await admin.from('collective_members').update({ status: 'left' }).eq('collective_id', id).eq('status', 'active');
     const { error } = await admin.from('collectives').delete().eq('id', id);
     if (error) return Response.json({ error: error.message }, { status: 500 });
   }

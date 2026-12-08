@@ -1623,7 +1623,9 @@
     "seatsLabel": "szék",
     "activateSubtitle": "Válassz egy csomagot a kollektíva aktiválásához.",
     "xlContactLink": "Kapcsolatfelvétel →",
-    "monthlyPrice": "/hó + ÁFA"
+    "monthlyPrice": "/hó + ÁFA",
+    "createSuccessMsg": "A kollektíva sikeresen létrejött! Az előfizetés aktiválásával tudod majd használni.",
+    "createSuccessActivateBtn": "Előfizetés aktiválása"
   },
   "profile": {
     "pageTitle": "Profilom",
