@@ -1704,7 +1704,9 @@
     "seatsLabel": "seats",
     "activateSubtitle": "Choose a plan to activate this collective.",
     "xlContactLink": "Contact us →",
-    "monthlyPrice": "/mo + VAT"
+    "monthlyPrice": "/mo + VAT",
+    "createSuccessMsg": "Collective created successfully! Activate a subscription to start using it.",
+    "createSuccessActivateBtn": "Activate subscription"
   },
   "profile": {
     "pageTitle": "My profile",

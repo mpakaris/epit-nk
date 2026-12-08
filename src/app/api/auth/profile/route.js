@@ -260,7 +260,7 @@ export async function GET(request) {
     .eq('user_id', effectiveUserId)
     .eq('status', 'active');
 
-  const collectives = (membershipsRaw || []).map(m => ({
+  const collectives = (membershipsRaw || []).filter(m => m.collectives && m.collectives.status !== 'deleted').map(m => ({
     collective_id:  m.collective_id,
     role:           m.role,
     name:           m.collectives?.name || null,

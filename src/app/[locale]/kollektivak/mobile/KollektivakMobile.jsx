@@ -326,7 +326,7 @@ export default function KollektivakMobile() {
   const t      = useTranslations('collectives');
   const tPods  = useTranslations('mobilePods');
   const router = useRouter();
-  const { currentUser, loading, dataReady, logout } = useApp();
+  const { currentUser, loading, dataReady, logout, activeCollectiveId, setActiveContext } = useApp();
   const { collectives, myInvitations, transferRequests, premiumSubScheduledCancel, fetching, actions } = useCollectives();
 
   const [activeId, setActiveId] = useState(null);
@@ -345,10 +345,11 @@ export default function KollektivakMobile() {
   const [notifList,   setNotifList]   = useState([]);
   const [notifUnread, setNotifUnread] = useState(0);
 
-  const [createOpen,  setCreateOpen]  = useState(false);
-  const [createName,  setCreateName]  = useState('');
-  const [creating,    setCreating]    = useState(false);
-  const [createError, setCreateError] = useState('');
+  const [createOpen,         setCreateOpen]         = useState(false);
+  const [createName,         setCreateName]         = useState('');
+  const [creating,           setCreating]           = useState(false);
+  const [createError,        setCreateError]        = useState('');
+  const [createSuccessSheet, setCreateSuccessSheet] = useState(false);
 
   const [inviteCollective, setInviteCollective] = useState(null);
   const [inviteEmail,      setInviteEmail]      = useState('');
@@ -371,14 +372,16 @@ export default function KollektivakMobile() {
   const [respondingInvAction,  setRespondingInvAction]  = useState(null);
   const [respondingTransferId, setRespondingTransferId] = useState(null);
 
-  if (loading || !dataReady || fetching) return <PageSpinner />;
+  const isInitialLoad = fetching && collectives.length === 0 && myInvitations.length === 0;
+  if (loading || !dataReady || isInitialLoad) return <PageSpinner />;
 
   const isPremium = isEffectivePremium(currentUser ?? {});
   const canCreateCollective = isPremium && !premiumSubScheduledCancel;
   const hasPendingCollective = collectives.some(c => c.my_role === 'owner' && c.status === 'not_activated');
 
-  // Build PodList workspace objects
-  const collectivePods = collectives.map(c => {
+  // Build PodList workspace objects — inclusive collective always first
+  const sortedCollectives = [...collectives].sort((a, b) => (b.is_inclusive ? 1 : 0) - (a.is_inclusive ? 1 : 0));
+  const collectivePods = sortedCollectives.map(c => {
     const active  = (c.members || []).filter(m => m.status === 'active');
     const pending = (c.pending_invitations || []).length;
     const trs     = transferRequests.filter(r => r.collective_id === c.id);
@@ -427,7 +430,7 @@ export default function KollektivakMobile() {
       return;
     }
     setCreateOpen(false); setCreateName('');
-    setAlertModal({ variant: 'success', title: t('createSuccess'), message: t('renameSuccessMsg') });
+    setCreateSuccessSheet(true);
   }
 
   async function handleInvite(e) {
@@ -488,19 +491,22 @@ export default function KollektivakMobile() {
 
   function handleDelete(collective) {
     if (collective.is_inclusive) { setAlertModal({ variant: 'warning', title: t('cantDeleteInclusiveTitle'), message: t('cantDeleteInclusiveMsg') }); return; }
-    const sub = collective.subscription_status ?? 'active';
-    if (sub === 'active' || sub === 'trialing' || sub === 'paused' || sub === 'past_due') { setDeleteBlockedModal({ name: collective.name }); return; }
+    if (collective.status !== 'not_activated') {
+      const sub = collective.subscription_status;
+      if (sub === 'active' || sub === 'trialing' || sub === 'paused' || sub === 'past_due') { setDeleteBlockedModal({ name: collective.name }); return; }
+    }
     setDeleteInput(''); setDeleteModal(collective);
   }
 
   async function executeDelete() {
     if (!deleteModal) return;
+    const deletedId = deleteModal.id;
     setDeleteConfirming(true);
-    const result = await actions.remove(deleteModal.id);
+    const result = await actions.remove(deletedId);
     setDeleteConfirming(false);
     if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
     setDeleteModal(null);
-    setAlertModal({ variant: 'success', title: t('deleteSuccess'), message: t('deleteSuccessMsg', { name: deleteModal.name }) });
+    if (activeCollectiveId === deletedId) setActiveContext(null);
   }
 
   async function handleTransferResponse(req, action) {
@@ -654,6 +660,29 @@ export default function KollektivakMobile() {
         );
       })()}
 
+      {/* ── Create success sheet ── */}
+      <Sheet isOpen={createSuccessSheet} onClose={() => setCreateSuccessSheet(false)}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '8px 0 4px' }}>
+          <div style={{ width: 60, height: 60, borderRadius: 20, background: '#E7F4EC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <CheckCircle2 size={30} color="#16A34A" />
+          </div>
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116', textAlign: 'center', lineHeight: 1.2 }}>
+            {t('createSuccess')}
+          </span>
+        </div>
+        <p style={{ fontSize: 15, color: '#5A5F68', lineHeight: 1.6, margin: 0, textAlign: 'center' }}>
+          {t('createSuccessMsg')}
+        </p>
+        <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+          <button type="button" onClick={() => setCreateSuccessSheet(false)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <X size={20} />
+          </button>
+          <button type="button" onClick={() => { setCreateSuccessSheet(false); router.push('/elofizetes'); }} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <Zap size={18} /> {t('createSuccessActivateBtn')}
+          </button>
+        </div>
+      </Sheet>
+
       {/* ── Create sheet ── */}
       <Sheet isOpen={createOpen} onClose={() => setCreateOpen(false)}>
         {canCreateCollective && (
@@ -707,12 +736,14 @@ export default function KollektivakMobile() {
                 style={{ height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: '#0E1116', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 10px 20px -16px rgba(14,17,22,0.4)', width: '100%', boxSizing: 'border-box', outline: 'none' }}
               />
             </label>
-            <button type="submit" disabled={!createName.trim() || creating} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: creating ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: creating ? 0.7 : 1, marginTop: 4 }}>
-              {creating ? <><Loader2 size={18} className="animate-spin" /> {t('creating')}</> : t('createBtn')}
-            </button>
-            <button type="button" onClick={() => setCreateOpen(false)} style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-              {t('cancel')}
-            </button>
+            <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+              <button type="button" onClick={() => setCreateOpen(false)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <X size={20} />
+              </button>
+              <button type="submit" disabled={!createName.trim() || creating} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: creating ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: creating ? 0.7 : 1 }}>
+                {creating ? <><Loader2 size={18} className="animate-spin" /> {t('creating')}</> : t('createBtn')}
+              </button>
+            </div>
           </form>
         )}
       </Sheet>
