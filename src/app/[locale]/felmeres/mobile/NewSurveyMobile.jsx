@@ -52,7 +52,7 @@ export default function NewSurveyMobile() {
   // Step 1: workspace, Step 2: option, Step 3+: depends on mode
   // precheck mode: 3=contact, 4=dictate, 5=review questions, 6=send
   const [step, setStep] = useState(1);
-  const [selectedWs, setSelectedWs] = useState('personal');
+  const [selectedWs, setSelectedWs] = useState(() => searchParams.get('ws') || 'personal');
   const [mode, setMode] = useState(null); // 'blank' | 'duplicate' | 'ai' | 'precheck'
 
   // Pre-check state

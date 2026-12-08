@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { seedCollectiveDocs } from '@/lib/seedCollectiveDocs';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
@@ -72,6 +73,8 @@ export async function POST(request) {
   if (memberErr) {
     console.error('[collectives/activate] member insert failed:', memberErr.message);
   }
+
+  await seedCollectiveDocs(admin, user.id, collective.id);
 
   logAudit({
     entityId:   collective.id,

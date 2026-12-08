@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import confetti from 'canvas-confetti';
-import { Sparkles, X, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import Sheet from '@/components/mobile/Sheet';
 
 const I18N = {
   hu: {
-    title:    'Üdvözlünk az OkosSzaki-ben!',
-    greeting: (name) => `Örülünk, hogy itt vagy${name ? `, ${name}` : ''}!`,
+    title:      'Üdvözlünk!',
+    greeting:   (name) => `Örülünk, hogy itt vagy${name ? `, ${name}` : ''}! 🎉`,
     trialBadge: '14 napos ingyenes Próbaidőszak',
     bullets: [
       'Korlátlan projektek, árajánlatok és felmérések',
@@ -17,11 +17,11 @@ const I18N = {
       'Nincs szükség bankkártyára',
     ],
     trialEnd: (date) => `A próbaidőszak ${date}-ig tart. Utána automatikusan az ingyenes Basic csomagra kerülsz — semmi meglepetés.`,
-    cta: 'Kezdjük el! 🚀',
+    cta: 'Kezdjük el!',
   },
   de: {
-    title:    'Willkommen bei OkosSzaki!',
-    greeting: (name) => `Schön, dass du da bist${name ? `, ${name}` : ''}!`,
+    title:      'Willkommen!',
+    greeting:   (name) => `Schön, dass du da bist${name ? `, ${name}` : ''}! 🎉`,
     trialBadge: '14-tägige kostenlose Testphase',
     bullets: [
       'Unbegrenzte Projekte, Angebote und Aufmaße',
@@ -30,11 +30,11 @@ const I18N = {
       'Keine Kreditkarte erforderlich',
     ],
     trialEnd: (date) => `Die Testphase läuft bis ${date}. Danach wechselst du automatisch zum kostenlosen Basic-Paket — keine Überraschungen.`,
-    cta: 'Los geht\'s! 🚀',
+    cta: 'Los geht\'s!',
   },
   en: {
-    title:    'Welcome to OkosSzaki!',
-    greeting: (name) => `We're glad you're here${name ? `, ${name}` : ''}!`,
+    title:      'Welcome!',
+    greeting:   (name) => `We're glad you're here${name ? `, ${name}` : ''}! 🎉`,
     trialBadge: '14-day free Trial',
     bullets: [
       'Unlimited projects, quotes and surveys',
@@ -43,7 +43,7 @@ const I18N = {
       'No credit card required',
     ],
     trialEnd: (date) => `Your trial runs until ${date}. After that you'll automatically switch to the free Basic plan — no surprises.`,
-    cta: 'Let\'s go! 🚀',
+    cta: 'Let\'s go!',
   },
 };
 
@@ -68,68 +68,65 @@ export default function WelcomeModal() {
   useEffect(() => {
     if (firedRef.current) return;
     firedRef.current = true;
-    confetti({ particleCount: 80, angle: 60,  spread: 70, origin: { x: 0, y: 0.7 }, colors: ['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6'] });
-    confetti({ particleCount: 80, angle: 120, spread: 70, origin: { x: 1, y: 0.7 }, colors: ['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6'] });
+    const colors = ['#6D3FD1', '#0A7F72', '#2F5BFF', '#FF8A2B', '#B8456B', '#fff'];
+    import('canvas-confetti').then(({ default: confetti }) => {
+      const end = Date.now() + 2800;
+      (function fire() {
+        confetti({ particleCount: 7, angle: 60,  spread: 55, origin: { x: 0 }, colors, zIndex: 10003 });
+        confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors, zIndex: 10003 });
+        if (Date.now() < end) requestAnimationFrame(fire);
+      })();
+    });
   }, []);
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 10002,
-      background: 'rgba(15,23,42,0.55)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '1.5rem',
-      animation: 'fadeIn .2s ease',
-    }}>
-      <style>{`@keyframes fadeIn{from{opacity:0}to{opacity:1}} @keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}`}</style>
-      <div style={{
-        background: '#fff', borderRadius: 20, maxWidth: 460, width: '100%',
-        padding: '2.25rem 2rem', textAlign: 'center', position: 'relative',
-        boxShadow: '0 24px 64px rgba(0,0,0,0.18)',
-        animation: 'popIn .28s cubic-bezier(.32,1,.6,1)',
-      }}>
+    <Sheet
+      isOpen
+      onClose={dismissWelcome}
+      ariaLabel="Üdvözlő üzenet"
+      zIndex={10002}
+      title={T.title}
+      footer={
         <button
           onClick={dismissWelcome}
-          style={{ position: 'absolute', top: '1rem', right: '1rem', background: '#f1f5f9', border: 'none', borderRadius: 8, width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-        >
-          <X size={14} color="#64748b" />
-        </button>
-
-        <div style={{ width: 64, height: 64, background: 'linear-gradient(135deg,#2563eb,#7c3aed)', borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.25rem' }}>
-          <Sparkles size={30} color="#fff" />
-        </div>
-
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.4rem', letterSpacing: '-0.03em' }}>
-          {T.title}
-        </h2>
-        <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-          {T.greeting(firstName)}
-        </p>
-
-        <div style={{ background: 'linear-gradient(135deg,#eff6ff,#f5f3ff)', border: '1px solid #c7d2fe', borderRadius: 14, padding: '1.25rem', marginBottom: '1.5rem', textAlign: 'left' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.85rem' }}>
-            <Sparkles size={16} color="#2563eb" />
-            <span style={{ fontWeight: 800, color: '#1e3a8a', fontSize: '0.9rem' }}>{T.trialBadge}</span>
-          </div>
-          {T.bullets.map(item => (
-            <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.4rem' }}>
-              <CheckCircle2 size={14} color="#2563eb" style={{ marginTop: 2, flexShrink: 0 }} />
-              <span style={{ fontSize: '0.83rem', color: '#334155', lineHeight: 1.5 }}>{item}</span>
-            </div>
-          ))}
-          {trialEnd && (
-            <p style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.75rem', marginBottom: 0, borderTop: '1px solid #c7d2fe', paddingTop: '0.65rem' }}>
-              {T.trialEnd(trialEnd)}
-            </p>
-          )}
-        </div>
-
-        <button
-          onClick={dismissWelcome}
-          style={{ width: '100%', padding: '0.85rem', background: '#0f172a', color: '#fff', fontWeight: 800, fontSize: '0.95rem', border: 'none', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit' }}
+          style={{
+            height: 60,
+            borderRadius: 30,
+            border: 'none',
+            background: 'linear-gradient(135deg, #E91E8C, #9333EA)',
+            color: '#fff',
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontWeight: 800,
+            fontSize: 17,
+            cursor: 'pointer',
+            width: '100%',
+            letterSpacing: '-0.01em',
+          }}
         >
           {T.cta}
         </button>
+      }
+    >
+      <p style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 15, color: 'var(--m-ink-2, #5A6070)', lineHeight: 1.5, marginTop: 2 }}>
+        {T.greeting(firstName)}
+      </p>
+
+      <div style={{ background: '#F0EBF8', borderRadius: 20, padding: '16px 16px 12px' }}>
+        <span style={{ display: 'block', fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: 13, color: '#6D3FD1', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 12 }}>
+          {T.trialBadge}
+        </span>
+        {T.bullets.map(item => (
+          <div key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 8 }}>
+            <CheckCircle2 size={16} color="#6D3FD1" style={{ marginTop: 1, flexShrink: 0 }} />
+            <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 14, color: 'var(--m-ink, #0E1116)', lineHeight: 1.5 }}>{item}</span>
+          </div>
+        ))}
+        {trialEnd && (
+          <p style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 12, color: 'var(--m-ink-2, #5A6070)', marginTop: 10, marginBottom: 0, borderTop: '1px solid #DDD6F0', paddingTop: 10, lineHeight: 1.5 }}>
+            {T.trialEnd(trialEnd)}
+          </p>
+        )}
       </div>
-    </div>
+    </Sheet>
   );
 }

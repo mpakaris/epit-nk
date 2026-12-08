@@ -29,7 +29,6 @@ export function AppProvider({ children }) {
   const [impersonatingCollectives, setImpersonatingCollectives] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showWelcome, setShowWelcome] = useState(false);
-  const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [collectives, setCollectives] = useState([]);
   const [allMemberships, setAllMemberships] = useState([]);
 
@@ -244,11 +243,6 @@ export function AppProvider({ children }) {
               document.cookie = `NEXT_LOCALE=${profile.locale};path=/;max-age=31536000;SameSite=Lax`;
             }
           }
-          // Show onboarding if locale or currency not yet set (skip for superadmin)
-          if (user.role !== 'superadmin' && (!profile?.locale || !profile?.currency)) {
-            setNeedsOnboarding(true);
-          }
-
           await refreshSupabaseData(user);
 
           const welcomeKey = `okosszaki_welcomed_${user.id}`;
@@ -370,14 +364,6 @@ export function AppProvider({ children }) {
           const uid = currentUser?.id;
           if (uid && typeof localStorage !== 'undefined') {
             localStorage.setItem(`okosszaki_welcomed_${uid}`, '1');
-          }
-        },
-        needsOnboarding,
-        completeOnboarding: (locale, currency) => {
-          setNeedsOnboarding(false);
-          setCurrentUser(u => u ? { ...u, locale, currency } : u);
-          if (typeof document !== 'undefined') {
-            document.cookie = `NEXT_LOCALE=${locale};path=/;max-age=31536000;SameSite=Lax`;
           }
         },
         userCurrency: (impersonating || currentUser)?.currency || 'HUF',

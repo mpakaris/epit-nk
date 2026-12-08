@@ -11,9 +11,9 @@ const STRIP_H   = 64;   // height of inactive pod header strip
 const STRIP_GAP = 8;    // gap between pods in the stack
 
 function useStackHeight() {
-  const [h, setH] = useState(900); // safe initial value near average phone
+  const [h, setH] = useState(720); // safe initial value near average phone
   useEffect(() => {
-    const calc = () => setH(Math.max(806, Math.round(window.innerHeight * 1.28)));
+    const calc = () => setH(Math.round(window.innerHeight * 0.85));
     calc();
     window.addEventListener('resize', calc);
     window.visualViewport?.addEventListener('resize', calc);
@@ -89,8 +89,6 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
 
   const STACK_H = useStackHeight();
 
-  // countCache removed — DashboardMobile now passes stableWorkspaces which
-  // always holds the last known data via wsSnapshot, so counts never drop to 0.
 
   const order = workspaces.map(w => w.id);
   const ai = order.indexOf(activeId);
@@ -132,6 +130,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
 
   return (
     <div style={{ position: 'relative', flexShrink: 0, height: STACK_H }}>
+      <style>{`@keyframes pod-spin { to { transform: rotate(360deg); } }`}</style>
       {workspaces.map((ws, i) => {
         const isActive = ws.id === activeId;
         const wsStatus      = ws.status || 'active';
@@ -149,6 +148,8 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
         const surveys  = (ws.surveys  || []).slice(0, 10).map(d => fmtDoc(d, 'survey',  ws.id, ws.clients));
         const quotes   = (ws.quotes   || []).slice(0, 10).map(d => fmtDoc(d, 'quote',   ws.id, ws.clients));
         const projects = (ws.projects || []).slice(0, 10).map(d => fmtDoc(d, 'project', ws.id, ws.clients));
+
+        const wsLoading = !!ws.isLoading;
         const allDocs  = [...surveys, ...quotes, ...projects].sort((a, b) => {
           const ia = (ws.surveys || []).concat(ws.quotes || [], ws.projects || []).findIndex(x => (x.title || x.name) === a.title);
           return 0;
@@ -227,7 +228,10 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                   ))}
                   {!isActive && (
                     <span style={{ marginLeft: memberInitials.length > 0 ? 8 : 0, minWidth: 26, height: 26, padding: '0 8px', boxSizing: 'border-box', borderRadius: 13, background: '#FFFFFF', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>
-                      {surveys.length + quotes.length + projects.length}
+                      {wsLoading
+                        ? <span style={{ width: 12, height: 12, border: '2px solid rgba(14,17,22,0.2)', borderTopColor: 'var(--m-ink)', borderRadius: '50%', animation: 'pod-spin 0.7s linear infinite' }} />
+                        : surveys.length + quotes.length + projects.length
+                      }
                     </span>
                   )}
                 </span>
@@ -302,7 +306,10 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                             {docIcon(type)}
                           </span>
                           <span style={{ opacity: 0.88, fontSize: 12 }}>{CAT_META[type].label}</span>
-                          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>{count}</span>
+                          {wsLoading
+                            ? <span style={{ width: 20, height: 20, border: '2.5px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', borderRadius: '50%', animation: 'pod-spin 0.7s linear infinite' }} />
+                            : <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>{count}</span>
+                          }
                         </button>
                       );
                     })}
