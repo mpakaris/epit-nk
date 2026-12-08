@@ -41,8 +41,9 @@ export default function NewProjectPage() {
   const collectives = (effectiveCollectives || []).map(c => ({ id: c.collective_id, name: c.name, role: c.role }));
 
   // Mobile step: 1 = workspace (only if has collectives), 2 = form
+  const wsParam = searchParams.get('ws') || null;
   const [mobileStep, setMobileStep] = useState(1);
-  const [collectiveId, setCollectiveId] = useState(null);
+  const [collectiveId, setCollectiveId] = useState(wsParam);
 
   const [name, setName]             = useState('');
   const [description, setDescription] = useState('');

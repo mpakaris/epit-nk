@@ -471,9 +471,13 @@ function DashboardMobileInner({ currentUser }) {
   // Merge live data with snapshot: show snapshot immediately while AppContext loads
   const stableWorkspaces = workspaces.map(ws => {
     const snap = wsSnapshot.current[ws.id];
-    if (!snap) return ws;
+    const liveCount = (ws.surveys?.length || 0) + (ws.quotes?.length || 0) + (ws.projects?.length || 0);
+    // No snapshot yet and no live data = still loading; show spinner instead of 0
+    const isLoading = !snap && liveCount === 0;
+    if (!snap) return { ...ws, isLoading };
     return {
       ...ws,
+      isLoading: false,
       surveys:  ws.surveys?.length  ? ws.surveys  : snap.surveys,
       quotes:   ws.quotes?.length   ? ws.quotes   : snap.quotes,
       projects: ws.projects?.length ? ws.projects : snap.projects,
@@ -543,7 +547,8 @@ function DashboardMobileInner({ currentUser }) {
   const handleCreateIn = useCallback((wsId, cat) => {
     const routes = { survey: '/felmeres/uj', quote: '/ajanlatok/uj', project: '/projektek/uj' };
     if (cat && routes[cat]) {
-      guardedNavigate(routes[cat]);
+      const ws = wsId && wsId !== 'personal' ? `?ws=${wsId}` : '';
+      guardedNavigate(`${routes[cat]}${ws}`);
     } else {
       setSheet('create');
     }
@@ -732,7 +737,7 @@ function DashboardMobileInner({ currentUser }) {
       {/* Sheets */}
       {sheet === 'create' && (
         <CreateSheet
-          activePod={{ name: activePod?.name, colors: activeColors }}
+          activePod={{ id: activePodId, name: activePod?.name, colors: activeColors }}
           onClose={() => setSheet(null)}
           onNavigate={guardedNavigate}
           onInvoice={handleSnapInvoice}

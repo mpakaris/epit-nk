@@ -3,11 +3,10 @@
 import { useApp } from '@/context/AppContext';
 import { usePathname } from 'next/navigation';
 import WelcomeModal from '@/components/WelcomeModal';
-import OnboardingModal from '@/components/OnboardingModal';
 import { PUBLIC_PREFIXES, PUBLIC_EXACT } from '@/lib/publicRoutes';
 
 export default function LoadingGate({ children }) {
-  const { loading, dataReady, showWelcome, needsOnboarding } = useApp();
+  const { loading, dataReady, showWelcome } = useApp();
   const pathname = usePathname();
   const isPublic = PUBLIC_EXACT.includes(pathname) || PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix));
 
@@ -33,7 +32,7 @@ export default function LoadingGate({ children }) {
   return (
     <>
       {children}
-      {needsOnboarding ? <OnboardingModal /> : showWelcome ? <WelcomeModal /> : null}
+      {showWelcome ? <WelcomeModal /> : null}
     </>
   );
 }

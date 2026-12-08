@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
+import { seedCollectiveDocs } from '@/lib/seedCollectiveDocs';
 
 export const dynamic = 'force-dynamic';
 
@@ -193,6 +194,7 @@ export async function GET(request) {
       role:          'owner',
       status:        'active',
     });
+    await seedCollectiveDocs(admin, userId, newId);
     collectives.push({
       id:                    newId,
       name:                  workspaceName,

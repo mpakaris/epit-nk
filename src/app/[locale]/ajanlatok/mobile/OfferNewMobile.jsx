@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
@@ -114,6 +114,7 @@ function SectionPicker({ label, items, selected, loading, onToggle, onAll, onNon
 export default function OfferNewMobile() {
   const t = useTranslations('quotes');
   const router = useRouter();
+  const searchParams = useSearchParams();
   const isOnline = useOnline();
   const {
     currentUser, surveys: allSurveys = [], clients = [],
@@ -125,6 +126,7 @@ export default function OfferNewMobile() {
   const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
 
   // ── Navigation stack ──────────────────────────────────────────────────────
+  const initialWs = searchParams.get('ws') || 'personal';
   const [stepStack, setStepStack] = useState(['workspace']);
   const step = stepStack[stepStack.length - 1];
   const goTo = (s) => setStepStack(prev => [...prev, s]);
@@ -135,7 +137,7 @@ export default function OfferNewMobile() {
   const handleClose = () => router.push(p('/ajanlatok'));
 
   // ── Form state ────────────────────────────────────────────────────────────
-  const [space,    setSpace]    = useState('personal');
+  const [space,    setSpace]    = useState(initialWs);
   const [origin,   setOrigin]   = useState(null); // 'blank' | 'survey' | 'duplicate'
   const [surveyId, setSurveyId] = useState(null);
   const [sourceQuoteId, setSourceQuoteId] = useState(null);
