@@ -1040,7 +1040,7 @@ export default function ElofizetesPageMobile() {
                 const isXl = tier.code === 'xl';
                 const isSelected = activateTier === tier.code;
                 return (
-                  <button key={tier.code} type="button" onClick={() => !isXl && setActivateTier(tier.code)} style={{ width: '100%', padding: '12px 16px', borderRadius: 18, border: `2px solid ${isSelected ? '#B45309' : '#EDEBE5'}`, background: isSelected ? '#FFF7ED' : '#fff', cursor: isXl ? 'default' : 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <button key={tier.code} type="button" onClick={() => !isXl && setActivateTier(tier.code)} style={{ width: '100%', padding: '12px 16px', borderRadius: 18, border: 0, background: '#fff', boxShadow: isSelected ? 'inset 0 0 0 2px #B45309' : 'none', cursor: isXl ? 'default' : 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 15, color: '#0E1116' }}>{tier.label}</div>
                       {tier.price && <div style={{ fontSize: 13, color: '#5A5F68' }}>{tier.price}{tk('perMonthVat')}</div>}
@@ -1050,7 +1050,7 @@ export default function ElofizetesPageMobile() {
                   </button>
                 );
               })}
-              <div style={{ display: 'flex', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 10, marginTop: 60 }}>
                 <button type="button" onClick={() => setActivateSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
