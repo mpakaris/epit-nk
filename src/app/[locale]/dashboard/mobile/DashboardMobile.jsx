@@ -20,6 +20,7 @@ import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext'
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
+import JarvisSheet from '@/components/mobile/JarvisSheet';
 
 // ─── Shared card shadow for white cards on dark body ──────────────────────────
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
@@ -309,7 +310,7 @@ function DashboardMobileInner({ currentUser }) {
   const p = (path) => isDemoMode ? `/demo${path}` : path;
   const fmt = (n) => formatMoney(n, userCurrency);
 
-  const [sheet, setSheet] = useState(null); // 'create'|'notifications'|'menu'|'day'|'inv'|'tr'|'pick-project'
+  const [sheet, setSheet] = useState(null); // 'create'|'notifications'|'menu'|'day'|'inv'|'tr'|'pick-project'|'jarvis'
   const [dayData, setDayData] = useState({ date: null, events: [] });
   const [pickTarget, setPickTarget]   = useState(null); // 'invoice' | 'diary'
   const [alertModal, setAlertModal]   = useState(null); // { title, message } | null
@@ -726,6 +727,35 @@ function DashboardMobileInner({ currentUser }) {
       {/* Bottom scrim */}
       <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, height: 150, background: 'linear-gradient(to bottom, rgba(237,235,229,0) 0%, var(--m-canvas) 62%)', pointerEvents: 'none' }} />
 
+      {/* JARVIS floating button — appears when compact (full header scrolled away) */}
+      <button
+        onClick={() => setSheet('jarvis')}
+        aria-label="JARVIS megnyitása"
+        style={{
+          position: 'fixed',
+          right: 20,
+          bottom: `calc(96px + env(safe-area-inset-bottom))`,
+          zIndex: 25,
+          width: 56, height: 56, borderRadius: '50%', border: 0, cursor: 'pointer',
+          background: '#1A1A2E',
+          boxShadow: '0 4px 20px rgba(185,28,28,0.45), 0 2px 8px rgba(0,0,0,0.4)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          opacity: compact ? 1 : 0,
+          transform: compact ? 'scale(1)' : 'scale(0.6)',
+          pointerEvents: compact ? 'auto' : 'none',
+          transition: 'opacity 0.25s ease, transform 0.25s ease',
+        }}
+      >
+        {/* Iron Man eyes glow */}
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M6 9C6 6.2 8.2 4 11 4H21C23.8 4 26 6.2 26 9V19C26 23.5 22 28 16 28C10 28 6 23.5 6 19V9Z" fill="#B91C1C" />
+          <path d="M10 4H22L23 11H9L10 4Z" fill="#991B1B" />
+          <path d="M7.5 13.5L12.5 11.5V14.5L7.5 15.5Z" fill="#FCD34D" />
+          <path d="M24.5 13.5L19.5 11.5V14.5L24.5 15.5Z" fill="#FCD34D" />
+          <rect x="12" y="22" width="8" height="2.5" rx="1.25" fill="#FCD34D" opacity="0.5" />
+        </svg>
+      </button>
+
       {/* Floating dock */}
       <Dock
         onCreatePress={() => setSheet('create')}
@@ -800,6 +830,7 @@ function DashboardMobileInner({ currentUser }) {
           t={tDash}
         />
       )}
+      {sheet === 'jarvis' && <JarvisSheet onClose={() => setSheet(null)} />}
       <AlertModal
         isOpen={!!alertModal}
         onClose={() => setAlertModal(null)}
