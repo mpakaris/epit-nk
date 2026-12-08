@@ -420,7 +420,7 @@ export default function CalendarMobile() {
         onNotifications={() => setActiveSheet('notif')}
       />
 
-      <div style={{ padding: '108px 16px 190px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top) + 66px) 16px 190px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
         {activeColl?.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
         {activeColl?.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={activeColl?.role === 'owner'} />}
