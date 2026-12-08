@@ -1043,7 +1043,7 @@ export default function ElofizetesPageMobile() {
                   <button key={tier.code} type="button" onClick={() => !isXl && setActivateTier(tier.code)} style={{ width: '100%', padding: '12px 16px', borderRadius: 18, border: `2px solid ${isSelected ? '#B45309' : '#EDEBE5'}`, background: isSelected ? '#FFF7ED' : '#fff', cursor: isXl ? 'default' : 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 15, color: '#0E1116' }}>{tier.label}</div>
-                      {tier.price && <div style={{ fontSize: 13, color: '#5A5F68' }}>{tier.price} + ÁFA{tk('perMonthVat')}</div>}
+                      {tier.price && <div style={{ fontSize: 13, color: '#5A5F68' }}>{tier.price}{tk('perMonthVat')}</div>}
                       {isXl && <a href="mailto:info@okosszaki.hu" style={{ fontSize: 13, color: '#2563eb' }}>{tk('xlContactLink')}</a>}
                     </div>
                     {isSelected && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10"/></svg>}
@@ -1102,7 +1102,7 @@ export default function ElofizetesPageMobile() {
                         {tier.label}
                         {isCurrent && <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: '#E7F4EC', color: '#14532D' }}>{t('currentPlan')}</span>}
                       </div>
-                      <div style={{ fontSize: 13, color: '#5A5F68' }}>{tier.price} + ÁFA{tk('perMonthVat')}</div>
+                      <div style={{ fontSize: 13, color: '#5A5F68' }}>{tier.price}{tk('perMonthVat')}</div>
                     </div>
                   </button>
                 );
