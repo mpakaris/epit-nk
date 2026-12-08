@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useTranslations } from 'next-intl';
-import Modal, { AlertModal } from '@/components/Modal';
+import { AlertModal } from '@/components/Modal';
+import Sheet from '@/components/mobile/Sheet';
 import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { Ruler, FileText, FolderKanban, CalendarDays, Plus, Loader2 } from 'lucide-react';
@@ -12,7 +13,6 @@ function todayStr() {
   return new Date().toISOString().split('T')[0];
 }
 
-// Pods-style input — no border, shadow only
 const INPUT = {
   width: '100%', boxSizing: 'border-box', height: 52,
   border: 0, borderRadius: 14,
@@ -90,8 +90,21 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
 
   if (successMsg) {
     return (
-      <Modal isOpen={isOpen} onClose={onClose} title={t('appointmentSaved')}>
-        <div style={{ textAlign: 'center', padding: '8px 0 16px' }}>
+      <Sheet
+        isOpen={isOpen}
+        onClose={onClose}
+        ariaLabel={t('appointmentSaved')}
+        title={t('appointmentSaved')}
+        footer={
+          <button
+            onClick={onClose}
+            style={{ height: 60, borderRadius: 30, border: 0, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}
+          >
+            {t('close')}
+          </button>
+        }
+      >
+        <div style={{ textAlign: 'center', padding: '8px 0 4px' }}>
           <div style={{
             width: 52, height: 52, borderRadius: '50%',
             background: 'var(--success-bg)', display: 'flex', alignItems: 'center',
@@ -99,143 +112,132 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
           }}>
             <CalendarDays size={24} color="var(--success-text)" />
           </div>
-          <p style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
+          <p style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--m-ink, #0E1116)', marginBottom: 6 }}>
             {t('appointmentRecorded')}
           </p>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '0.85rem', color: 'var(--m-ink-2, #5A6070)', lineHeight: 1.5 }}>
             {successMsg}
           </p>
         </div>
-        <button
-          style={{ width: '100%', height: 56, border: 0, borderRadius: 28, background: 'var(--primary)', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}
-          onClick={onClose}
-        >
-          {t('close')}
-        </button>
-      </Modal>
+      </Sheet>
     );
   }
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={onClose} title={t('newAppointment')}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-
-          {/* Title */}
-          <div>
-            <label className="form-label">{t('titleLabel')}</label>
-            <input
-              autoFocus
-              style={INPUT}
-              placeholder={t('titlePlaceholder')}
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && !showNewClient && handleSave()}
-            />
-          </div>
-
-          {/* Date + Time */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <div>
-              <label className="form-label">{t('dateLabel')}</label>
-              <input type="date" style={INPUT} value={date} onChange={e => setDate(e.target.value)} />
-            </div>
-            <div>
-              <label className="form-label">{t('timeLabel')}</label>
-              <input type="time" style={INPUT} value={time} onChange={e => setTime(e.target.value)} />
-            </div>
-          </div>
-
-          {/* Client */}
-          <div>
-            <label className="form-label">{t('clientLabel')}</label>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <select style={{ ...INPUT, flex: 1, paddingRight: 36 }} value={clientId} onChange={e => setClientId(e.target.value)}>
-                <option value="">{t('noClientOption')}</option>
-                {(clients || []).map(c => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => setShowNewClient(true)}
-                aria-label={t('newClientBtn')}
-                style={{ flexShrink: 0, width: 52, height: 52, border: 0, borderRadius: '50%', background: 'var(--primary)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                <Plus size={22} strokeWidth={2.5} />
-              </button>
-            </div>
-          </div>
-
-          {/* Link type */}
-          <div>
-            <label className="form-label">{t('createDocumentLabel')}</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
-              {LINK_TYPES.map(({ id, label, icon: Icon, color }) => {
-                const active = linkType === id;
-                const locked = !isPremium && id !== null;
-                return (
-                  <button
-                    key={String(id)}
-                    type="button"
-                    onClick={() => !locked && setLinkType(id)}
-                    disabled={locked}
-                    style={{
-                      padding: '8px 4px', borderRadius: 'var(--radius-md)',
-                      border: active ? `2px solid ${color || 'var(--border-subtle)'}` : '2px solid var(--border-subtle)',
-                      background: active ? (color ? `${color}18` : 'var(--bg-subtle)') : '#fff',
-                      cursor: locked ? 'not-allowed' : 'pointer',
-                      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
-                      opacity: locked ? 0.38 : 1,
-                    }}
-                  >
-                    {Icon
-                      ? <Icon size={16} color={active ? color : locked ? 'var(--text-muted)' : color} />
-                      : <CalendarDays size={16} color={active ? 'var(--text-primary)' : 'var(--text-muted)'} />
-                    }
-                    <span style={{ fontSize: 11, fontWeight: 700, color: active ? (color || 'var(--text-primary)') : locked ? 'var(--text-muted)' : color }}>
-                      {label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Save */}
+      <Sheet
+        isOpen={isOpen}
+        onClose={onClose}
+        ariaLabel={t('newAppointment')}
+        title={t('newAppointment')}
+        footer={
           <button
             onClick={handleSave}
             disabled={saving}
             style={{
-              width: '100%', height: 56, border: 0, borderRadius: 28,
-              background: saving ? 'var(--text-muted)' : 'var(--primary)',
+              height: 60, borderRadius: 30, border: 0,
+              background: saving ? '#9CA3AF' : 'var(--m-ink, #0E1116)',
               color: '#fff', fontSize: 16, fontWeight: 700,
-              cursor: saving ? 'default' : 'pointer', marginTop: 4,
+              cursor: saving ? 'default' : 'pointer', width: '100%',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             }}
           >
             {saving && <Loader2 size={16} className="animate-spin" />}
             {saving ? t('saving') : t('save')}
           </button>
-
+        }
+      >
+        {/* Title */}
+        <div>
+          <label className="form-label">{t('titleLabel')}</label>
+          <input
+            autoFocus
+            style={INPUT}
+            placeholder={t('titlePlaceholder')}
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && !showNewClient && handleSave()}
+          />
         </div>
-      </Modal>
 
-      {/* QuickClientSheet — rendered above the modal (zIndex 400 > modal 300) */}
+        {/* Date + Time */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <div>
+            <label className="form-label">{t('dateLabel')}</label>
+            <input type="date" style={INPUT} value={date} onChange={e => setDate(e.target.value)} />
+          </div>
+          <div>
+            <label className="form-label">{t('timeLabel')}</label>
+            <input type="time" style={INPUT} value={time} onChange={e => setTime(e.target.value)} />
+          </div>
+        </div>
+
+        {/* Client */}
+        <div>
+          <label className="form-label">{t('clientLabel')}</label>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <select style={{ ...INPUT, flex: 1, paddingRight: 36 }} value={clientId} onChange={e => setClientId(e.target.value)}>
+              <option value="">{t('noClientOption')}</option>
+              {(clients || []).map(c => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => setShowNewClient(true)}
+              aria-label={t('newClientBtn')}
+              style={{ flexShrink: 0, width: 52, height: 52, border: 0, borderRadius: 26, background: 'var(--m-ink, #0E1116)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Plus size={22} strokeWidth={2.5} />
+            </button>
+          </div>
+        </div>
+
+        {/* Link type */}
+        <div>
+          <label className="form-label">{t('createDocumentLabel')}</label>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+            {LINK_TYPES.map(({ id, label, icon: Icon, color }) => {
+              const active = linkType === id;
+              const locked = !isPremium && id !== null;
+              return (
+                <button
+                  key={String(id)}
+                  type="button"
+                  onClick={() => !locked && setLinkType(id)}
+                  disabled={locked}
+                  style={{
+                    padding: '8px 4px', borderRadius: 14,
+                    border: active ? `2px solid ${color || '#0E1116'}` : '2px solid rgba(14,17,22,0.1)',
+                    background: active ? (color ? `${color}18` : 'rgba(14,17,22,0.06)') : '#fff',
+                    cursor: locked ? 'not-allowed' : 'pointer',
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+                    opacity: locked ? 0.38 : 1,
+                  }}
+                >
+                  {Icon
+                    ? <Icon size={16} color={active ? color : locked ? '#9CA3AF' : color} />
+                    : <CalendarDays size={16} color={active ? '#0E1116' : '#9CA3AF'} />
+                  }
+                  <span style={{ fontSize: 11, fontWeight: 700, color: active ? (color || '#0E1116') : locked ? '#9CA3AF' : color }}>
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </Sheet>
+
+      {/* QuickClientSheet — stacks above this sheet */}
       {showNewClient && isOpen && (
-        <>
-          <div
-            onClick={() => setShowNewClient(false)}
-            style={{ position: 'fixed', inset: 0, zIndex: 395, background: 'rgba(14,17,22,0.4)' }}
-          />
-          <QuickClientSheet
-            zIndex={400}
-            createClient={createClient}
-            onCreated={client => { setClientId(client.id); setShowNewClient(false); }}
-            onBack={() => setShowNewClient(false)}
-            onClose={() => setShowNewClient(false)}
-          />
-        </>
+        <QuickClientSheet
+          zIndex={300}
+          createClient={createClient}
+          onCreated={client => { setClientId(client.id); setShowNewClient(false); }}
+          onBack={() => setShowNewClient(false)}
+          onClose={() => setShowNewClient(false)}
+        />
       )}
 
       <AlertModal
