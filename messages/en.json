@@ -3319,6 +3319,8 @@
     "recordingLabel": "Recording {n}",
     "voiceNotesEmpty": "Add voice recordings",
     "voiceNotesEmptySub": "AI will create the survey rooms and items based on the transcripts",
+    "aiDescriptionHint": "Describe the job, or tap the mic button to dictate.",
+    "aiDescriptionPlaceholder": "e.g. Full bathroom renovation, tiling + plumbing needed, 4 m² floor, 2.5 m ceiling height...",
     "generateBtn": "Create Survey",
     "generating": "AI is thinking...",
     "generatingHint": "Please do not close this page or navigate away.",

@@ -90,12 +90,10 @@ export default function NewSurveyMobile() {
   const [dupSearch, setDupSearch] = useState('');
   const [sourceSurveyId, setSourceSurveyId] = useState(null);
 
-  // AI voice notes state (step 4)
+  // AI description state (step 4) — typed or dictated, combined into one field
   const [aiSurveyId, setAiSurveyId] = useState(null);
-  const [voiceNotes, setVoiceNotes] = useState([]); // { id, text, created_at }[]
+  const [aiText, setAiText] = useState('');
   const [triggerCount, setTriggerCount] = useState(0);
-  const [editingNote, setEditingNote] = useState(null);
-  const [editText, setEditText] = useState('');
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState('');
 
@@ -221,52 +219,23 @@ export default function NewSurveyMobile() {
     }
   }, [sourceSurveyId, collectiveId, surveys, profile, router, isDemoMode, tS, t, dupGroups]);
 
-  // AI voice notes handlers
-  const handleAddRecording = useCallback(async (transcript) => {
-    const note = { id: crypto.randomUUID(), text: transcript, created_at: new Date().toISOString() };
-    const updated = [...voiceNotes, note];
-    setVoiceNotes(updated);
-    if (aiSurveyId) {
-      await fetch(`/api/surveys/${aiSurveyId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ voice_notes: updated }),
-      });
-    }
-  }, [voiceNotes, aiSurveyId]);
-
-  const handleSaveEdit = useCallback(async () => {
-    if (!editingNote) return;
-    const updated = voiceNotes.map(n => n.id === editingNote.id ? { ...n, text: editText } : n);
-    setVoiceNotes(updated);
-    setEditingNote(null);
-    if (aiSurveyId) {
-      await fetch(`/api/surveys/${aiSurveyId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ voice_notes: updated }),
-      });
-    }
-  }, [editingNote, editText, voiceNotes, aiSurveyId]);
-
-  const handleDeleteNote = useCallback(async (noteId) => {
-    const updated = voiceNotes.filter(n => n.id !== noteId);
-    setVoiceNotes(updated);
-    setEditingNote(null);
-    if (aiSurveyId) {
-      await fetch(`/api/surveys/${aiSurveyId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ voice_notes: updated }),
-      });
-    }
-  }, [voiceNotes, aiSurveyId]);
+  // AI description handlers — transcript appends to the shared text field
+  const handleAddRecording = useCallback((transcript) => {
+    setAiText(prev => prev ? `${prev} ${transcript}` : transcript);
+  }, []);
 
   const handleGenerate = useCallback(async () => {
-    if (!aiSurveyId) return;
+    if (!aiSurveyId || !aiText.trim()) return;
     setGenerating(true);
     setGenError('');
     try {
+      // Save the description as a single voice note, then generate
+      const note = [{ id: crypto.randomUUID(), text: aiText.trim(), created_at: new Date().toISOString() }];
+      await fetch(`/api/surveys/${aiSurveyId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice_notes: note }),
+      });
       const res = await fetch(`/api/surveys/${aiSurveyId}/generate-from-voice`, { method: 'POST' });
       if (!res.ok) {
         const { error: errMsg } = await res.json().catch(() => ({}));
@@ -279,7 +248,7 @@ export default function NewSurveyMobile() {
     } finally {
       setGenerating(false);
     }
-  }, [aiSurveyId, isDemoMode, router, t]);
+  }, [aiSurveyId, aiText, isDemoMode, router, t]);
 
   // ── Pre-check handlers ───────────────────────────────────────────────────
 
@@ -822,41 +791,38 @@ export default function NewSurveyMobile() {
           </div>
         )}
 
-        {/* Step 4: AI voice recordings */}
+        {/* Step 4: AI description — type or dictate */}
         {step === 4 && mode === 'ai' && (
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {voiceNotes.length === 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '48px 0 32px', gap: 16 }}>
-                <div style={{ width: 80, height: 80, borderRadius: 40, background: headerBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
-                </div>
-                <span style={{ fontSize: 20, fontWeight: 700, color: '#fff', textAlign: 'center' }}>{t('voiceNotesEmpty')}</span>
-                <span style={{ fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.65)', textAlign: 'center', lineHeight: 1.5, maxWidth: 280 }}>{t('voiceNotesEmptySub')}</span>
-              </div>
-            ) : (
-              voiceNotes.map((note, i) => (
-                <button key={note.id} type="button"
-                  onClick={() => { setEditingNote(note); setEditText(note.text); }}
-                  style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '16px', border: 0, borderRadius: 24, background: '#fff', color: 'var(--m-ink)', textAlign: 'left', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', cursor: 'pointer', width: '100%', boxSizing: 'border-box' }}>
-                  <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 22, background: '#D1FAF4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={headerBg} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
-                  </span>
-                  <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-                    <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 16, fontWeight: 700 }}>{t('recordingLabel', { n: i + 1 })}</span>
-                    <span style={{ fontSize: 14, fontWeight: 500, color: '#4A4F57', lineHeight: 1.4, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{note.text}</span>
-                  </span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9C5BA" strokeWidth="2.2" strokeLinecap="round" style={{ flexShrink: 0, marginTop: 4 }} aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-              ))
-            )}
-
-            {/* Add recording button */}
-            <button type="button" onClick={() => setTriggerCount(c => c + 1)}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '18px', border: '2px dashed rgba(2,132,199,0.6)', borderRadius: 24, background: 'rgba(2,132,199,0.12)', color: '#fff', cursor: 'pointer', boxSizing: 'border-box' }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
-              <span style={{ fontSize: 16, fontWeight: 700, color: '#fff' }}>{t('addRecordingBtn')}</span>
-            </button>
-
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>
+              {t('aiDescriptionHint')}
+            </p>
+            <div style={{ position: 'relative' }}>
+              <textarea
+                value={aiText}
+                onChange={e => setAiText(e.target.value)}
+                placeholder={t('aiDescriptionPlaceholder')}
+                style={{
+                  width: '100%', boxSizing: 'border-box',
+                  padding: '16px 60px 16px 16px',
+                  borderRadius: 20, border: 0,
+                  background: '#fff',
+                  fontSize: 16, fontWeight: 500, color: 'var(--m-ink)',
+                  lineHeight: 1.6, resize: 'none', outline: 'none',
+                  fontFamily: 'inherit',
+                  minHeight: 'calc(var(--100vh, 100dvh) - 420px)',
+                  overflowY: 'auto', display: 'block',
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setTriggerCount(c => c + 1)}
+                title={t('addRecordingBtn')}
+                style={{ position: 'absolute', right: 10, bottom: 10, width: 44, height: 44, border: 0, borderRadius: 22, background: headerBg, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+              </button>
+            </div>
             {genError && (
               <div style={{ padding: '12px 16px', borderRadius: 20, background: 'var(--m-danger-bg)', color: 'var(--m-danger)', fontSize: 14, fontWeight: 600 }}>{genError}</div>
             )}
@@ -952,33 +918,6 @@ export default function NewSurveyMobile() {
         </Sheet>
       )}
 
-      {/* Edit recording modal */}
-      {editingNote && (
-        <Sheet
-          onClose={() => setEditingNote(null)}
-          ariaLabel={t('editRecordingTitle')}
-          title={t('editRecordingTitle')}
-          height="92svh"
-          footer={
-            <div style={{ display: 'flex', gap: 10, width: '100%' }}>
-              <button type="button" onClick={() => handleDeleteNote(editingNote.id)} aria-label={t('deleteRecording')}
-                style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
-              </button>
-              <button type="button" onClick={handleSaveEdit}
-                style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-                {tc('save')}
-              </button>
-            </div>
-          }
-        >
-          <textarea
-            value={editText}
-            onChange={e => setEditText(e.target.value)}
-            style={{ width: '100%', flex: 1, boxSizing: 'border-box', padding: '14px 16px', borderRadius: 20, border: '1.5px solid #E5E2DB', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', lineHeight: 1.6, resize: 'none', outline: 'none', fontFamily: 'inherit', background: '#FAFAF8' }}
-          />
-        </Sheet>
-      )}
 
       {/* Sticky bottom bar */}
       <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 20, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${headerDeep} 65%, rgba(0,0,0,0))`, display: 'flex', gap: 10 }}>
@@ -1046,8 +985,8 @@ export default function NewSurveyMobile() {
               style={{ flexShrink: 0, height: 60, padding: '0 18px', border: 0, borderRadius: 30, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
               {t('skipAI')}
             </button>
-            <button onClick={handleGenerate} disabled={generating}
-              style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: generating ? 'default' : 'pointer', opacity: generating ? 0.7 : 1 }}>
+            <button onClick={handleGenerate} disabled={generating || !aiText.trim()}
+              style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (generating || !aiText.trim()) ? 'default' : 'pointer', opacity: (generating || !aiText.trim()) ? 0.5 : 1 }}>
               {generating ? t('generating') : t('generateBtn')}
               {!generating && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
             </button>

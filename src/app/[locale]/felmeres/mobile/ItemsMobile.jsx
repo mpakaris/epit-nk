@@ -88,16 +88,15 @@ function ItemRow({ item, onEdit }) {
     <button
       type="button"
       onClick={() => onEdit(item)}
-      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', width: '100%', textAlign: 'left', cursor: 'pointer', background: 'transparent', borderTop: '1px solid #ECEAE4', borderLeft: 0, borderRight: 0, borderBottom: 0 }}
+      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', width: '100%', textAlign: 'left', cursor: 'pointer', background: m.bg, borderTop: '2px solid #fff', borderLeft: 0, borderRight: 0, borderBottom: 0 }}
     >
-      <span style={{ width: 8, height: 8, borderRadius: 4, background: m.fg, flexShrink: 0 }} aria-hidden="true" />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {item.description}
         </div>
         {item.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 1 }}>{item.notes}</div>}
       </div>
-      <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap', flexShrink: 0 }}>
+      <span style={{ fontSize: 14, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap', flexShrink: 0 }}>
         {item.quantity != null ? String(Number(item.quantity).toLocaleString('hu-HU')) : ''}
         {item.unit ? ` ${item.unit}` : ''}
       </span>
@@ -105,35 +104,70 @@ function ItemRow({ item, onEdit }) {
   );
 }
 
-// ── Suggestion row ─────────────────────────────────────────────────────────────
+// ── Swipe-to-dismiss wrapper ───────────────────────────────────────────────────
 
-function SuggestionRow({ item, selected, onToggle, onReject, tM }) {
+function SwipeToDismiss({ onDismiss, children }) {
+  const [tx, setTx] = useState(0);
+  const startX = useRef(0);
+  const REVEAL  = 72;  // px where trash becomes visible
+  const SNAP    = 110; // px where auto-dismiss fires
+
+  return (
+    <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 18, marginBottom: 6 }}>
+      {/* Red trash zone revealed on swipe left */}
+      <div aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: REVEAL, background: '#EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 18 }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+      </div>
+      <div
+        onTouchStart={e => { startX.current = e.touches[0].clientX; }}
+        onTouchMove={e => {
+          const d = e.touches[0].clientX - startX.current;
+          if (d < 0) setTx(Math.max(d, -REVEAL));
+        }}
+        onTouchEnd={() => {
+          if (tx < -(SNAP - REVEAL)) onDismiss();
+          else setTx(0);
+        }}
+        style={{ transform: `translateX(${tx}px)`, transition: tx === 0 ? 'transform 0.22s ease' : 'none' }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ── Pending item row (AI suggestion, not yet confirmed) ────────────────────────
+
+function PendingItemRow({ item, onAccept, onDismiss }) {
   const m = TYPE_META[inferType(item)] || TYPE_META.other;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', boxSizing: 'border-box', border: `1.5px solid ${selected ? m.fg : m.border}`, borderRadius: 18, background: selected ? m.bg : '#fff', cursor: 'pointer', textAlign: 'left' }}
-      >
-        <span style={{ flexShrink: 0, width: 22, height: 22, borderRadius: 11, border: `2px solid ${selected ? m.fg : '#C9C5BA'}`, background: selected ? m.fg : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {selected && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>}
+    <SwipeToDismiss onDismiss={onDismiss}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px', background: '#F0FAF9', border: `1.5px dashed ${SURVEY_BG}`, borderRadius: 18, boxSizing: 'border-box' }}>
+        {/* AI sparkle indicator */}
+        <span aria-hidden="true" style={{ flexShrink: 0, width: 28, height: 28, borderRadius: 14, background: '#D9F2EE', color: SURVEY_BG, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
         </span>
+        {/* Description + qty */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.description}</div>
-          <div style={{ fontSize: 12, color: m.fg, fontWeight: 700, marginTop: 1 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: m.fg, marginTop: 1 }}>
             {item.quantity != null ? `${Number(item.quantity).toLocaleString('hu-HU')} ` : ''}
             {item.unit || ''}
+            {' · '}
+            <span style={{ color: '#5A5F68', fontWeight: 600 }}>{inferType(item)}</span>
           </div>
         </div>
-        <span style={{ flexShrink: 0, padding: '3px 8px', borderRadius: 10, background: m.bg, border: `1px solid ${m.border}`, fontSize: 11, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap' }}>
-          {inferType(item)}
-        </span>
-      </button>
-      <button type="button" onClick={onReject} aria-label={tM('itemsRejectBtn')} style={{ flexShrink: 0, width: 36, height: 36, border: 0, borderRadius: 18, background: '#F1F1F3', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
+        {/* Accept button */}
+        <button
+          type="button"
+          onClick={onAccept}
+          aria-label="Elfogad"
+          style={{ flexShrink: 0, width: 36, height: 36, border: 0, borderRadius: 18, background: SURVEY_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+        </button>
+      </div>
+    </SwipeToDismiss>
   );
 }
 
@@ -601,7 +635,6 @@ function ItemsMobileInner() {
   const [contextMenu,   setContextMenu]   = useState(false);
   const [templatePicker, setTemplatePicker] = useState(false);
   const [audioTrigger, setAudioTrigger] = useState(0);
-  const [comingSoon,   setComingSoon]   = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const autoTriggered = useRef(false);
 
@@ -611,9 +644,12 @@ function ItemsMobileInner() {
   const { openUpgrade } = useReadOnlyUpgrade();
   const entries = surveyEntriesBySurvey[surveyId] || [];
   const entry   = entries.find(e => e.id === entryId);
-  const allItems = (surveyItemsBySurvey[surveyId] || []).filter(i => i.entry_id === entryId);
+  const allItems    = (surveyItemsBySurvey[surveyId] || []).filter(i => i.entry_id === entryId);
   const confirmed   = allItems.filter(i => i.is_confirmed);
   const suggestions = allItems.filter(i => !i.is_confirmed);
+
+  // Holistic flat list sorted by sort_order — used when pending items exist
+  const holisticItems = [...allItems].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
   const grouped = TYPE_ORDER
     .map(type => ({ type, items: confirmed.filter(i => inferType(i) === type) }))
@@ -905,49 +941,43 @@ function ItemsMobileInner() {
             </div>
           )}
 
-          {/* AI suggestions checklist */}
+          {/* ── HOLISTIC VIEW: flat list when pending items exist ── */}
           {suggestions.length > 0 && (
-            <section style={{ background: '#fff', borderRadius: 26, overflow: 'hidden', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }}>
-              <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #ECEAE4' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={SURVEY_BG} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{tM('itemsSuggestionBadge')}</span>
-                </div>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" onClick={handleRejectAll} style={{ height: 32, padding: '0 12px', border: '1.5px solid #D5D2C8', borderRadius: 16, background: '#fff', color: '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                    {tM('itemsRejectAllBtn')}
-                  </button>
-                  <button type="button" onClick={handleAcceptAll} style={{ height: 32, padding: '0 12px', border: 0, borderRadius: 16, background: SURVEY_BG, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                    {tM('itemsAcceptAllBtn')}
-                  </button>
-                </div>
+            <>
+              {/* Accept all / Dismiss all banner */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 20, background: '#D9F2EE', border: `1px solid ${SURVEY_BG}22` }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={SURVEY_BG} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+                <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: SURVEY_INK }}>
+                  {suggestions.length} hiányzó tétel
+                </span>
+                <button type="button" onClick={handleRejectAll} style={{ height: 30, padding: '0 11px', border: `1.5px solid ${SURVEY_BG}44`, borderRadius: 15, background: '#fff', color: '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                  {tM('itemsRejectAllBtn')}
+                </button>
+                <button type="button" onClick={handleAcceptAll} style={{ height: 30, padding: '0 11px', border: 0, borderRadius: 15, background: SURVEY_BG, color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                  {tM('itemsAcceptAllBtn')}
+                </button>
               </div>
-              <div style={{ padding: '10px 12px 12px' }}>
-                {suggestions.map(item => (
-                  <SuggestionRow
-                    key={item.id}
-                    item={item}
-                    selected={selectedIds.has(item.id)}
-                    onToggle={() => toggleSelect(item.id)}
-                    onReject={() => handleRejectOne(item.id)}
-                    tM={tM}
-                  />
-                ))}
-                {selectedIds.size > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleAcceptSelected}
-                    style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: SURVEY_INK, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}
-                  >
-                    {tM('itemsConfirmAddBtn', { count: selectedIds.size })}
-                  </button>
+
+              {/* Interleaved list: confirmed white rows + pending teal rows */}
+              <section style={{ background: '#fff', borderRadius: 26, overflow: 'hidden', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)', padding: '10px 12px 12px' }}>
+                {holisticItems.map(item =>
+                  item.is_confirmed ? (
+                    <ItemRow key={item.id} item={item} onEdit={openEdit} />
+                  ) : (
+                    <PendingItemRow
+                      key={item.id}
+                      item={item}
+                      onAccept={() => updateSurveyItem(surveyId, item.id, { is_confirmed: true })}
+                      onDismiss={() => handleRejectOne(item.id)}
+                    />
+                  )
                 )}
-              </div>
-            </section>
+              </section>
+            </>
           )}
 
-          {/* Confirmed items grouped by type — collapsible pods */}
-          {grouped.map(({ type, items: typeItems }) => {
+          {/* ── GROUPED VIEW: pods by type when no pending items ── */}
+          {suggestions.length === 0 && grouped.map(({ type, items: typeItems }) => {
             const m      = TYPE_META[type] || TYPE_META.other;
             const isOpen = !!openPods[type];
             return (
@@ -997,9 +1027,10 @@ function ItemsMobileInner() {
         <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `24px 16px calc(16px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${SURVEY_DEEP} 65%, rgba(0,0,0,0))`, display: 'flex', gap: 10 }}>
           <button
             type="button"
-            onClick={() => setComingSoon(true)}
+            onClick={() => { if (isReadOnly) { openUpgrade(); return; } setAudioTrigger(c => c + 1); }}
             aria-label={tM('itemsDictateBtn')}
-            style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#fff', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}
+            disabled={isBusy}
+            style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#fff', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: isBusy ? 'default' : 'pointer', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)', opacity: isBusy ? 0.5 : 1 }}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 106 0v6a3 3 0 10-6 0zM5 11a7 7 0 0014 0M12 18v3"/></svg>
           </button>
@@ -1079,20 +1110,6 @@ function ItemsMobileInner() {
         </Sheet>
       )}
 
-      {/* Coming soon sheet */}
-      {comingSoon && (
-        <Sheet
-          onClose={() => setComingSoon(false)}
-          ariaLabel={tM('comingSoonTitle')}
-          footer={
-            <button onClick={() => setComingSoon(false)} style={{ height: 56, width: '100%', border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>{tc('ok')}</button>
-          }
-        >
-            <span style={{ fontSize: 36 }}>🎙️</span>
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, color: '#0E1116' }}>{tM('comingSoonTitle')}</span>
-            <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{tM('comingSoonDictate')}</span>
-        </Sheet>
-      )}
 
       <style>{`
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

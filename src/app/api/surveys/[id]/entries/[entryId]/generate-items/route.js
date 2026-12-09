@@ -1,10 +1,174 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { openaiChat } from '@/lib/aiService';
+import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
 const MODEL = 'gpt-4o';
+
+// Construction phase order — matches template_entries.section values
+const PHASES = [
+  { key: 'bontas',           label: 'Bontás / eltávolítás' },
+  { key: 'terulet_elokezes', label: 'Területvédelem / logisztika' },
+  { key: 'aljzat_elokezes',  label: 'Aljzat / felület előkészítés' },
+  { key: 'fo_munka',         label: 'Főmunka' },
+  { key: 'befejezas',        label: 'Befejezés / szerelvények' },
+  { key: 'takaritas',        label: 'Takarítás / hulladékszállítás' },
+];
+
+// ── Shared trade helpers ──────────────────────────────────────────────────────
+
+// Map trade keywords → trade slug. Order matters: more specific first.
+const TRADE_KEYWORDS = [
+  [/parketta|csiszol|lakkoz|olajoz/,                                 'parkettás'],
+  [/csempe|burkolat|padló|járólap|laminált|vinyl|spc|mozaik/,        'burkoló'],
+  [/fürd|zuhan|kád|mosdó|wc|csap|szifo|csatorna|vízvezeték|lefolyó/, 'vízszerelő'],
+  [/fűtés|kazán|radiátor|bojler|hőmérséklet|termosztat/,             'fűtésszerelő'],
+  [/festés|glett|vakolat|meszel|alapoz/,                             'festő'],
+  [/gipszkarton|álmennyezet|rigips/,                                  'gipszkartonos'],
+  [/kőműves|beton|falazás|téglá|vasbeton|aljzat/,                    'kőműves'],
+  [/villany|elektromos|konnekt|kapcsoló|elosztó|biztosít|vezeték/,   'villanyszerelő'],
+  [/gáz|gázvezeték|gázkazán/,                                         'gázszerelő'],
+  [/ács|tetőszer|szarufá|deszká|gerendá/,                            'ács'],
+];
+
+function detectTrade(text) {
+  const t = (text || '').toLowerCase();
+  for (const [re, trade] of TRADE_KEYWORDS) {
+    if (re.test(t)) return trade;
+  }
+  return null;
+}
+
+// ── Context helpers ───────────────────────────────────────────────────────────
+
+async function fetchExistingItems(admin, surveyId, entryId) {
+  const { data } = await admin.from('survey_entry_items')
+    .select('description, entry_type, sort_order')
+    .eq('survey_id', surveyId)
+    .eq('entry_id', entryId)
+    .eq('is_confirmed', true)
+    .order('sort_order');
+  return data || [];
+}
+
+function formatQuoteMatches(matches, label) {
+  return matches
+    .map(q => {
+      const body = q.content
+        .replace(/^#.*\n[\s\S]*?---\n\n/, '')
+        .replace(/Az árak.*$/m, '')
+        .replace(/Tisztelettel.*$/ms, '')
+        .trim()
+        .slice(0, 600);
+      return `${label}: "${q.file_name.replace(/_/g, ' ')}"\n${body}`;
+    })
+    .join('\n\n---\n\n');
+}
+
+async function fetchPastQuoteContext(admin, userId, queryText) {
+  try {
+    const { count } = await admin.from('uploaded_quotes')
+      .select('id', { count: 'exact', head: true })
+      .eq('owner_id', userId);
+
+    const { embedding } = await openaiEmbed({
+      text: queryText,
+      callType: 'survey_generate_items_context',
+      userId,
+    });
+
+    if (count) {
+      // User has their own quotes — use personal search (highest priority)
+      const { data: matches } = await admin.rpc('uploaded_quotes_personal_search', {
+        p_owner_id: userId,
+        query_embedding: embedding,
+        match_count: 3,
+      });
+      if (matches?.length) return formatQuoteMatches(matches, 'Saját korábbi ajánlatod');
+    }
+
+    // No personal quotes — fall back to platform quotes from same trade
+    const trade = detectTrade(queryText);
+    if (!trade) return '';
+
+    const { data: matches } = await admin.rpc('uploaded_quotes_trade_search', {
+      p_trade: trade,
+      query_embedding: embedding,
+      match_count: 2,
+      exclude_owner: userId,
+    });
+    if (!matches?.length) return '';
+    return formatQuoteMatches(matches, `Iparági példa (${trade})`);
+  } catch {
+    return '';
+  }
+}
+
+async function fetchTemplateContext(admin, entryName, entryDescription) {
+  try {
+    const combined = ((entryName || '') + ' ' + (entryDescription || '')).toLowerCase();
+
+    const trades = [...new Set(
+      TRADE_KEYWORDS.flatMap(([re, trade]) => re.test(combined) ? [trade] : [])
+    )];
+
+    let queryBuilder = admin.from('templates').select('id, name, trade').eq('is_platform', true).limit(4);
+
+    if (trades.length > 0) {
+      queryBuilder = queryBuilder.in('trade', trades);
+    } else {
+      const words = combined.split(/[\s,–\-\/]+/).filter(w => w.length > 3);
+      if (!words.length) return '';
+      let found = null;
+      for (const word of words.slice(0, 4)) {
+        const { data } = await admin.from('templates')
+          .select('id, name, trade').eq('is_platform', true)
+          .ilike('name', `%${word}%`).limit(3);
+        if (data?.length) { found = data; break; }
+      }
+      if (!found?.length) return '';
+      queryBuilder = { _preloaded: found };
+    }
+
+    const templates = queryBuilder._preloaded
+      ?? (await queryBuilder).data;
+    if (!templates?.length) return '';
+
+    // Fetch ALL sections so the AI sees the full construction workflow
+    const templateIds = templates.map(t => t.id);
+    const { data: entries } = await admin.from('template_entries')
+      .select('name, entry_type, unit, section')
+      .in('template_id', templateIds)
+      .order('sort_order');
+
+    if (!entries?.length) return '';
+
+    // Group entries by phase in construction order
+    const byPhase = {};
+    for (const e of entries) {
+      if (!byPhase[e.section]) byPhase[e.section] = [];
+      byPhase[e.section].push(e);
+    }
+
+    const lines = [];
+    for (const { key, label } of PHASES) {
+      const phaseItems = byPhase[key];
+      if (!phaseItems?.length) continue;
+      lines.push(`  [${label}]`);
+      for (const e of phaseItems) {
+        lines.push(`  - ${e.name} (${e.entry_type}${e.unit ? ', ' + e.unit : ''})`);
+      }
+    }
+
+    const tplNames = templates.map(t => t.name).join(' / ');
+    return `Iparági sablon munkamenete (${tplNames}):\n${lines.join('\n')}`;
+  } catch {
+    return '';
+  }
+}
+
+// ── Route ─────────────────────────────────────────────────────────────────────
 
 export async function POST(request, { params }) {
   const { id: surveyId, entryId } = await params;
@@ -15,19 +179,19 @@ export async function POST(request, { params }) {
   const { allowed: rlAllowed } = await globalRateLimit(`ai-call:${user.id}`, { limit: 30, windowSec: 3600 });
   if (!rlAllowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
 
-
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
   if (!profile) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
-  const { data: survey } = await admin.from('surveys').select('owner_id, collective_id, shared_with, created_by, is_read_only').eq('id', surveyId).is('deleted_at', null).single();
+  const { data: survey } = await admin.from('surveys')
+    .select('owner_id, collective_id, shared_with, created_by, is_read_only')
+    .eq('id', surveyId).is('deleted_at', null).single();
   if (!survey) return Response.json({ error: 'Not found' }, { status: 404 });
 
   if (profile.role !== 'superadmin') {
     const access = await checkSurveyAccess(admin, survey, user.id, surveyId);
     if (!access.allowed) return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
-
   if (profile.role !== 'superadmin' && survey.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });
 
@@ -36,53 +200,163 @@ export async function POST(request, { params }) {
     .eq('id', entryId).eq('survey_id', surveyId).single();
   if (!entry) return Response.json({ error: 'Helyiség nem található' }, { status: 404 });
 
+  // ── Gather context in parallel ────────────────────────────────────────────────
+  const queryText = [entry.name, entry.description].filter(Boolean).join(' — ');
 
+  const [existingItems, pastQuoteContext, templateContext] = await Promise.all([
+    fetchExistingItems(admin, surveyId, entryId),
+    fetchPastQuoteContext(admin, user.id, queryText),
+    fetchTemplateContext(admin, entry.name, entry.description),
+  ]);
+
+  // ── Dimensions (with assumption-based fallbacks) ──────────────────────────────
   const w = entry.width_m, l = entry.length_m, h = entry.height_m;
   const area = entry.size_m2 ?? (w && l ? w * l : null);
-  const perim = w && l ? 2 * (w + l) : null;
-  const wallM2 = perim && h ? (perim * h - (entry.window_count || 0) * 1.5 - (entry.door_count || 0) * 2.0) : null;
+
+  // If only area is known, assume square room to derive side length
+  const side   = area ? Math.sqrt(area) : null;
+  const effW   = w || (l && area ? area / l : side);
+  const effL   = l || (w && area ? area / w : side);
+  const effH   = h || 3.0; // standard ceiling height assumption when not specified
+  const perim  = effW && effL ? 2 * (effW + effL) : null;
+  const wallM2 = perim
+    ? Math.max(0, perim * effH - (entry.window_count || 0) * 1.5 - (entry.door_count || 0) * 2.0)
+    : null;
+  const assumed = !h || (!w && !l && area); // track whether we used assumptions
 
   const dimParts = [];
-  if (w && l) dimParts.push(`${w}×${l} m`);
-  if (area)   dimParts.push(`${area.toFixed(1)} m² alapterület`);
-  if (h)      dimParts.push(`${h} m belmagasság`);
-  if (wallM2) dimParts.push(`~${wallM2.toFixed(1)} m² falfelület`);
+  if (w && l)   dimParts.push(`${w}×${l} m`);
+  if (area)     dimParts.push(`${area.toFixed(1)} m² alapterület`);
+  if (h)        dimParts.push(`${h} m belmagasság`);
+  else          dimParts.push(`${effH} m belmagasság (feltételezett)`);
+  if (wallM2 != null) dimParts.push(`~${wallM2.toFixed(1)} m² falfelület${assumed ? ' (feltételezett)' : ''}`);
   if (entry.window_count) dimParts.push(`${entry.window_count} ablak`);
   if (entry.door_count)   dimParts.push(`${entry.door_count} ajtó`);
 
-  const systemPrompt = `Te egy tapasztalt magyar építőipari szakember asszisztense vagy. Precízen, tömören válaszolsz. Csak JSON-t adsz vissza, semmi mást.`;
+  // ── Build prompt ──────────────────────────────────────────────────────────────
+  const systemPrompt = `Te egy tapasztalt magyar építőipari vállalkozó vagy. Komplex munkákat tervezel meg. Csak JSON-t adsz vissza, semmi mást.
+
+MUNKATERV GONDOLKODÁSMÓD:
+Egy helyiség munkája sosem egyetlen tétel — mindig teljes munkafolyamat. Ha a vállalkozó azt mondja "csempézés + vízszerelés szükséges", az valójában ezt jelenti:
+  1. Bontás: régi csempe eltávolítása, régi csövek/szerelvények kibontása
+  2. Vízszerelési előkészítés: új csövek bekötése, tömlők elhelyezése
+  3. Faljavítás: falak javítása a csövezés után
+  4. Aljzat előkészítés: vízszigetelés, aljzategyengetés
+  5. Főmunka – csempézés: padló + fal csempézés, fugázás
+  6. Befejezés: szerelvények felszerelése (mosdó, WC, csap, zuhany)
+  7. Takarítás: törmelék elszállítása, helyszíntakarítás
+
+Mindig gondolj végig a TELJES munkamenetet az első csavartól az átadásig.`;
+
+  const existingBlock = existingItems.length
+    ? `Már meglévő tételek (NE duplikáld ezeket):\n${existingItems.map(i => `- ${i.description} (${i.entry_type})`).join('\n')}`
+    : '';
+
+  const contextBlock = [
+    existingBlock,
+    pastQuoteContext ? `A vállalkozó hasonló múltbeli ajánlataiból:\n${pastQuoteContext}` : '',
+    templateContext  ? `${templateContext}` : '',
+  ].filter(Boolean).join('\n\n');
+
+  // Available dimensions for local quantity computation
+  const ceilingArea = area; // ceiling ≈ floor plan
+  const paintArea   = wallM2 != null && area != null ? wallM2 + area : (wallM2 ?? area ?? null); // walls + ceiling
+  const totalArea   = area != null && wallM2 != null ? area + wallM2 : (area ?? wallM2 ?? null); // floor + walls (tiles)
+  const dims = {
+    floor_area:   area,
+    wall_area:    wallM2,
+    ceiling_area: ceilingArea,
+    paint_area:   paintArea,   // walls + ceiling — use for all painting work
+    total_area:   totalArea,   // floor + walls  — use for full tile (floor to ceiling)
+  };
 
   const userPrompt = `Helyiség: ${entry.name}${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
-Megjegyzés a felhasználótól: "${entry.description || '(nincs)'}"
+Feladat leírása: "${entry.description || '(nincs leírás — a helyiség nevéből következtess)'}"
+${contextBlock ? `\n${contextBlock}\n` : ''}
+FELADATOD: Adj vissza egy TELJES, RENDEZETT munkatervet ehhez a helyiséghez.
 
-Feladatod:
-1. MINDEN munkafázist és anyagot sorold fel, amit a felhasználó EXPLICIT említett VAGY ami az említett munkából KÖZVETLENÜL következik.
-   Példa: ha "burkolás" szerepel → add hozzá: csempe (m²), csempe ragasztó (zsák), fugázóanyag (zsák) ÉS csempézési munkadíj (m²).
-   Példa: ha "festés" szerepel → festék (l), alapozó (l) ÉS festési munkadíj (m²).
-   (source: "user_note")
+Szabályok:
+1. Gondold végig az összes munkafázist a bontástól a takarításig.
+2. Ha a feladat leírás két szakmát említ (pl. csempézés + vízszerelés), mindkettő ÖSSZES fázisát add hozzá.
+3. Ne duplikáld a már meglévő tételeket.
+4. Max 15 tétel összesen.
+5. Az "explicit" mező: true = a felhasználó KÖZVETLENÜL említette, false = ebből következik/hiányzik.
 
-2. Javasolj MAX 3 hiányzó tételt — előnyben a MUNKADÍJ tételek, mert a magyar vállalkozók profitja a munkadíjból jön, az anyag 1:1 áthárítás.
-   (source: "ai_suggestion")
+MENNYISÉG — az app számítja ki, te csak add meg a basis-t és a rate-t:
+- basis = melyik méretet kell használni:
+    "floor_area"   = padló m²       (${area      != null ? area.toFixed(1)      + ' m²' : 'ismeretlen'})
+    "wall_area"    = falfelület m²  (${wallM2    != null ? wallM2.toFixed(1)    + ' m²' : 'ismeretlen'})
+    "ceiling_area" = mennyezet m²   (${ceilingArea != null ? ceilingArea.toFixed(1) + ' m²' : 'ismeretlen'})
+    "paint_area"   = fal + mennyezet (${paintArea != null ? paintArea.toFixed(1) + ' m²' : 'ismeretlen'}) ← FESTÉSHEZ
+    "total_area"   = padló + fal    (${totalArea != null ? totalArea.toFixed(1) + ' m²' : 'ismeretlen'}) ← CSEMPÉZÉSHEZ
+    "fixed"        = nincs felületalap, a rate maga a mennyiség
+- rate = szorzó (hány egység / m²) VAGY fix mennyiség ha basis="fixed"
 
-3. Minden tételnél add meg a reális mennyiséget a méretek alapján.
+ANYAGMENNYISÉG TÁBLÁZAT (tudásbázis alapján, std 30×60 csempe feltételezve):
 
-entry_type és unit szabályok (KÖTELEZŐ):
-- "material" = anyag → unit: "m²", "db", "zsák", "kg", "l"
-- "labour" = munkadíj:
-    · Felületalapú munka (csempézés, festés, vakolás, glettelés, burkolás) → unit: "m²"
-    · Szerelési / összerakási munka (bútor, csap, ajtó, ablak, lámpa, radiátor) → unit: "h"
-    · Darabszámos munka (pl. konnektorbővítés, csatlakozó) → unit: "db"
-- "equipment" = gép/eszközbérlés → unit: "nap" vagy "db"
-- "transport" = szállítás → unit: "db" vagy "km"
-- "other" = egyéb
+[BURKOLÁS — MAPEI adatok]
+  Csempe / járólap padlóra (+10% veszteség)       → basis: floor_area,  rate: 1.1,  unit: m²
+  Csempe falra / padlótól mennyezetig (+10%)       → basis: total_area,  rate: 1.1,  unit: m²
+  Csemperagasztó (30×60, 6/10-es simító)           → basis: total_area,  rate: 5.0,  unit: kg
+  Fugázóanyag (30×60, 2mm hézag — Keracolor)       → basis: total_area,  rate: 0.2,  unit: kg
+  Vízszigetelő anyag (Mapelastic, 2 réteg+háló)   → basis: floor_area,  rate: 2.4,  unit: kg  ← csak padló+nedves zóna!
+  Aljzatkiegyenlítő (3mm réteg)                   → basis: floor_area,  rate: 4.5,  unit: kg
 
-Válasz szigorúan ebben a JSON formátumban (egyéb szöveg nélkül):
+[FESTÉS — Bekament/FestékBázis KB adatok]
+  Falfesték — frissítés (2 réteg, 3–4 m²/l)       → basis: paint_area,  rate: 0.3,  unit: l
+  Falfesték — teljes / rossz állapot (3 réteg)     → basis: paint_area,  rate: 0.45, unit: l
+  Alapozó (0,12–0,20 l/m²)                         → basis: paint_area,  rate: 0.15, unit: l
+  Glett (simítás, 1–2 vékony réteg)                → basis: paint_area,  rate: 0.5,  unit: kg
+  Glett (teljes elsimítás, rossz felület, 3 réteg) → basis: paint_area,  rate: 2.0,  unit: kg
+  Festési munkadíj — frissítés                     → basis: paint_area,  rate: 1.0,  unit: m²
+  Festési munkadíj — teljes / 2 réteg              → basis: paint_area,  rate: 2.0,  unit: m²
+
+[VAKOLÁS — Mapei/Baumit KB adatok]
+  Gipsz vakolat (1,5cm réteg, 1,5–1,6 kg/m²/mm)  → basis: wall_area,   rate: 22.0, unit: kg
+  Vakolási munkadíj                                → basis: wall_area,   rate: 1.0,  unit: m²
+
+[GIPSZKARTON — Knauf rendszer]
+  Gipszkarton lap (+10% veszteség)                 → basis: wall_area,   rate: 1.1,  unit: m²
+  Gipszkarton fugázó glett (csatlakozások+felület) → basis: wall_area,   rate: 0.8,  unit: kg
+  Gipszkarton munkadíj (kiépítés)                  → basis: wall_area,   rate: 1.0,  unit: m²
+
+[PARKETTA / LAMINÁLT — Mapei KB]
+  Parketta / laminált lap (+10%)                   → basis: floor_area,  rate: 1.1,  unit: m²
+  Parketta ragasztó (500–700 g/m²)                 → basis: floor_area,  rate: 0.6,  unit: kg
+  Alátét lemez (laminált alá)                      → basis: floor_area,  rate: 1.1,  unit: m²
+  Parketta fektetési munkadíj                      → basis: floor_area,  rate: 1.0,  unit: m²
+
+[VÍZSZERELÉS / FŰTÉS — becsült értékek]
+  Csőcsere / vízszerelési munkadíj                 → basis: fixed, rate: 6,   unit: h  (fürdőszoba teljes)
+  Csap / szelep csere                              → basis: fixed, rate: 1,   unit: h
+  WC + mosdó + csaptelep + zuhany beépítés        → basis: fixed, rate: 8,   unit: h
+  Radiátor csere (1 db)                            → basis: fixed, rate: 2,   unit: h
+  Bojler / kazán csere                             → basis: fixed, rate: 4,   unit: h
+  Ajtó / ablak beépítés                            → basis: fixed, rate: 3,   unit: h
+
+[ÁLTALÁNOS]
+  Bontási munkadíj (csempe, vakolat, gipszkarton) → basis: total_area,  rate: 1.0,  unit: m²
+  Hulladék elszállítás                             → basis: fixed, rate: 1,   unit: nap
+  Takarítás                                        → basis: fixed, rate: 1,   unit: h
+
+entry_type szabályok:
+- "material" = anyag → unit: "m²", "kg", "l", "db", "zsák", "m"
+- "labour" = munkadíj → felületmunka: unit "m²" | szerelési munka: unit "h" | db-os: unit "db"
+- "equipment" = gépbérlés → unit: "nap"
+- "transport" = szállítás → unit: "nap" vagy "db"
+
+Válasz KIZÁRÓLAG ebben a JSON formátumban:
 {
-  "from_notes": [
-    { "description": "string", "quantity": number|null, "unit": "string|null", "entry_type": "material|labour|equipment|transport|other" }
-  ],
-  "suggestions": [
-    { "description": "string", "quantity": number|null, "unit": "string|null", "entry_type": "material|labour|equipment|transport|other" }
+  "work_program": [
+    {
+      "phase": "bontas|elokezes|fo_munka|befejezas|takaritas",
+      "description": "string",
+      "entry_type": "material|labour|equipment|transport|other",
+      "unit": "string",
+      "basis": "floor_area|wall_area|total_area|fixed",
+      "rate": number,
+      "explicit": true|false
+    }
   ]
 }`;
 
@@ -90,7 +364,7 @@ Válasz szigorúan ebben a JSON formátumban (egyéb szöveg nélkül):
   try {
     const { content } = await openaiChat({
       messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
-      model: MODEL, temperature: 0.3, maxTokens: 1500,
+      model: MODEL, temperature: 0.3, maxTokens: 2000,
       callType: 'generate_items', userId: user.id,
       entityType: 'survey', entityId: surveyId,
     });
@@ -100,27 +374,44 @@ Válasz szigorúan ebben a JSON formátumban (egyéb szöveg nélkül):
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }
 
-  const fromNotes   = (aiData.from_notes   || []).map(i => ({ ...i, source: 'user_note',      is_confirmed: true  }));
-  const suggestions = (aiData.suggestions  || []).slice(0, 3).map(i => ({ ...i, source: 'ai_suggestion',  is_confirmed: false }));
+  const workProgram = (aiData.work_program || []).slice(0, 15);
+  const validTypes  = new Set(['material', 'labour', 'equipment', 'transport', 'other']);
 
-  // Persist all items to DB
-  const validTypes = new Set(['material', 'labour', 'equipment', 'transport', 'other']);
-  const toInsert = [...fromNotes, ...suggestions].map((item, idx) => ({
+  // Compute quantity locally from basis + rate — never trust AI arithmetic
+  function computeQty(basis, rate) {
+    if (rate == null) return 1;
+    const r = Number(rate);
+    if (!isFinite(r) || r <= 0) return 1;
+    if (basis === 'fixed') return Math.round(r * 10) / 10;
+    const dim = dims[basis];
+    if (dim == null) return Math.round(r * 10) / 10; // no dimension → use rate as-is (fixed fallback)
+    return Math.round(dim * r * 10) / 10;
+  }
+
+  // Start sort_order after existing items so confirmed items stay at top
+  const existingMaxSort = existingItems.length
+    ? Math.max(...existingItems.map(i => i.sort_order ?? 0))
+    : -1;
+
+  const toInsert = workProgram.map((item, idx) => ({
     survey_id:    surveyId,
     entry_id:     entryId,
     owner_id:     user.id,
     created_by:   user.id,
-    description:  item.description,
-    quantity:     item.quantity != null ? Number(item.quantity) : null,
+    description:  (item.description || '').trim(),
+    quantity:     computeQty(item.basis, item.rate),
     unit:         item.unit || null,
-    entry_type:   validTypes.has(item.entry_type) ? item.entry_type : 'material',
-    source:       item.source,
-    is_confirmed: item.is_confirmed,
-    sort_order:   idx,
-  }));
+    entry_type:   validTypes.has(item.entry_type) ? item.entry_type : 'other',
+    source:       item.explicit ? 'user_note' : 'ai_suggestion',
+    is_confirmed: item.explicit === true,
+    sort_order:   existingMaxSort + 1 + idx,
+  })).filter(i => i.description);
 
   const { data: inserted, error: insertErr } = await admin.from('survey_entry_items').insert(toInsert).select();
   if (insertErr) return Response.json({ error: insertErr.message }, { status: 500 });
 
-  return Response.json({ items: inserted, from_notes: fromNotes, suggestions });
+  const confirmed  = (inserted || []).filter(i => i.is_confirmed);
+  const pending    = (inserted || []).filter(i => !i.is_confirmed);
+
+  return Response.json({ items: inserted, confirmed, pending });
 }
