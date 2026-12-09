@@ -1,159 +1,171 @@
-# Session Summary — Survey AI Context Engine
-_Branch: Jarvis | Date: 2026-12-09_
+# Session Summary — Survey AI Context Engine + Material Pricing + Labour Rates
+_Branch: Jarvis | Last updated: 2026-12-09_
 
 ---
 
-## What was built this session
+## What was built
 
 ### 1. Survey Creation — NewSurveyMobile Step 4 (AI mode)
 **File:** `src/app/[locale]/felmeres/mobile/NewSurveyMobile.jsx`
 
-- Replaced multi-note voice recording list with a **single textarea** (type OR dictate)
-- Mic button in bottom-right of textarea appends transcript to field (like pre-check Step 3)
-- Generate button saves textarea content as one voice_note, then calls `generate-from-voice`
-- Removed: voiceNotes[], editingNote, editText state + edit recording sheet
-- Added: aiText string state, handleAddRecording appends to aiText
+- Single textarea (type OR dictate) → calls `generate-from-voice`
+- Multi-section support: prompt can describe multiple rooms, LLM creates one entry per room
 
 ---
 
-### 2. generate-from-voice — 3-Layer Context + Phase Prompting
+### 2. generate-from-voice — LLM route (voice OR text prompt)
 **File:** `src/app/api/surveys/[id]/generate-from-voice/route.js`
 
-**Context pipeline (all graceful fallbacks):**
-1. `fetchUserTemplateContext` — user's own templates
-2. `fetchPlatformTemplateContext` — platform templates matched by TRADE_KEYWORDS regex; presents all 6 phases (bontas/terulet_elokezes/aljzat_elokezes/fo_munka/befejezas/takaritas) in construction order
-3. `fetchPastQuoteContext` — vector search: personal quotes first; if none → `uploaded_quotes_trade_search` (platform community quotes fallback)
+**Context pipeline:** userTemplates → platformTemplates (all 6 phases) → pastQuotes (personal → platform fallback)
 
-**Prompt improvements:**
-- Construction phase mindset: bontás → csőcsere → faljavítás → vízszigetelés → csempézés → szerelvények → takarítás
-- Wall area formula: assume square room if no W/L (side=√area), assume 3m height if none
-- Ceiling included in painting: (fal + mennyezet) × rate
-- Grouping rule: "Új WC+mosdó+csaptelep+zuhany = EGY labour tétel (8h), not 4 items"
-- Null quantity fallback: `quantity: item.quantity ?? 1` — nothing ever blank
-- **Material rates from KB** (MAPEI/Bekament/Knauf/Baumit):
-  - Csemperagasztó (30×60): 5 kg/m²
-  - Fugázóanyag (30×60, 2mm): 0.2 kg/m²
-  - Vízszigetelő (Mapelastic, 2 layers): 2.4 kg/m² floor only, unit: kg
-  - Festék (2 réteg): 0.3 l/m² | Alapozó: 0.15 l/m²
-  - Glett (simítás): 0.5 kg/m² | Glett (teljes): 2.0 kg/m²
-  - Gipsz vakolat (1.5cm): 22 kg/m² | Parketta ragasztó: 0.6 kg/m²
+**Prompt rules added this session:**
+- Area-based labour (m²): festés, glettelés, vakolás, csempézés, burkolás, fugázás, gipszkarton, szigetelés, parketta, csiszolás
+- Hourly/piece labour (h/db): vízszerelés, villanyszerelés (db!), fűtésszerelés, ajtó/ablak beépítés
+- Material quantity rates baked in (MAPEI/Bekament/Knauf/Baumit)
+
+**Price lookup on insert:** `fetchMaterialPrices()` for materials + `fetchLabourRates()` for labour — both from `src/lib/surveyPricing.js`
 
 ---
 
-### 3. generate-items — basis/rate Local Computation
+### 3. generate-items route — room-level AI
 **File:** `src/app/api/surveys/[id]/entries/[entryId]/generate-items/route.js`
 
-**Key architectural change:** AI returns `basis` + `rate`, app computes quantity locally.
-```js
-computeQty("total_area", 5.0) → dims.total_area × 5.0 = exact kg
-```
-AI never does arithmetic — eliminates hallucinated quantities.
-
-**6 dimension bases** (with fallbacks):
-- `floor_area` = area (or √area × √area if no dims)
-- `wall_area` = perim × effH − windows×1.5 − doors×2 (effH = h || 3.0m)
-- `ceiling_area` = area (ceiling ≈ floor plan)
-- `paint_area` = wall_area + ceiling_area ← painting
-- `total_area` = floor_area + wall_area ← full tile
-- `fixed` = rate is the quantity directly
-
-**Context pipeline:**
-1. `fetchExistingItems` — dedup against confirmed items
-2. `fetchPastQuoteContext` — personal RAG → platform trade fallback
-3. `fetchTemplateContext` — TRADE_KEYWORDS detection → all 6 template phases
-
-**Response format** (new):
-```json
-{ "work_program": [{ "phase", "description", "entry_type", "unit", "basis", "rate", "explicit" }] }
-```
-`explicit: true` → `is_confirmed: true` | `explicit: false` → pending for user review
+- Same labour unit rules added to prompt
+- Same price lookup (material + labour) on insert
 
 ---
 
-### 4. ItemsMobile.jsx — Holistic Pending Items UI
-**File:** `src/app/[locale]/felmeres/mobile/ItemsMobile.jsx`
+### 4. src/lib/surveyPricing.js — shared pricing module
+**New file.** Used by both generation routes.
 
-- **SwipeToDismiss** wrapper — swipe left reveals red trash, auto-dismiss past 110px
-- **PendingItemRow** — teal dashed border (`#F0FAF9` bg), sparkle icon, green ✓ accept button
-- **Holistic view** (when pending items exist): flat list sorted by sort_order, confirmed + pending interleaved, Accept All / Dismiss All banner
-- **Grouped pods view** (no pending): existing collapsible pods by type, unchanged
-- **Mic button** wired (was "coming soon") — triggers AudioRecorder directly
+- `fetchMaterialPrices(admin, workItems)` — keyword search against `pricing_products`, median price, bag weight extraction (all data is `price_unit = 'db'`)
+- `fetchLabourRates(admin, workItems)` — keyword match against `labour_rates` table, returns default rate per unit
 
 ---
 
-### 5. SurveyDetailMobile.jsx — Type-Colored Item Rows
-**File:** `src/app/[locale]/felmeres/mobile/SurveyDetailMobile.jsx`
+### 5. Labour Rates — DB + API + Superadmin UI
+**Migration:** `supabase/migrations/198_labour_rates.sql`
+**API:** `src/app/api/labour-rates/route.js` (GET all active, PUT superadmin update)
+**Superadmin page:** `src/app/[locale]/superadmin/labour-rates/page.js`
+**Nav tile:** added to `src/app/[locale]/superadmin/page.js`
 
-- Removed hardcoded teal dot (`background: '#0A7F72'`)
-- Each row: `background = ITEM_TYPE_BG[entry_type]` (blue=material, orange=labour, etc.)
-- Quantity text: `color = ITEM_TYPE_FG[entry_type]`
-- Added `ITEM_TYPE_BG` + `ITEM_TYPE_FG` constants inline
+Default rates (2026 HU market, higher-end round numbers):
+- Festés frissítés: 2 000 Ft/m² | Festés teljes: 3 000 Ft/m² | Alapozás: 600 Ft/m²
+- Glettelés: 2 000 Ft/m² | Vakolás: 5 000 Ft/m² | Csempézés (fal): 13 000 Ft/m²
+- Burkolás (padló): 12 000 Ft/m² | Fugázás: 1 200 Ft/m² | Bontás: 5 000 Ft/m²
+- Gipszkarton: 8 000 Ft/m² | Parketta fektetés: 5 500 Ft/m² | Csiszolás+lakkozás: 8 000 Ft/m²
+- Szigetelés: 6 500 Ft/m² | Vízszerelés: 12 000 Ft/h | Villanyszerelés: 12 000 Ft/h
+- Fűtésszerelés: 12 000 Ft/h | Általános kézi: 9 000 Ft/h | Konnektor: 10 000 Ft/db
+- Radiátor csere: 40 000 Ft/db | Ajtó: 30 000 Ft/db | Ablak: 30 000 Ft/db
 
 ---
 
-## What still needs to be done
+### 6. DB Migrations Applied This Session
 
-### PRIORITY 1: Pricing feature (±20% on-the-spot estimate)
-The user's core business ask: contractors want to give a rough price estimate on-site.
+| Migration | What |
+|---|---|
+| 195 | `survey_entry_items.suggested_price_huf`, `is_price_estimated` |
+| 196 | `survey_entry_items.pricing_product_id/name/url/image_url` |
+| 197 | `survey_entry_items.suggested_unit_price_huf` (per-unit, enables formula display) |
+| 198 | `labour_rates` table with seed data |
 
-**Plan:**
-- Add `suggested_unit_price_huf` to `generate-items` work_program items (material price from Bauhaus KB + labour rate from uploaded quotes)
-- The dc scripts (`dc-extract-local.mjs`, `dc-embed.mjs`) already scrape Bauhaus/Weber prices and embed them
-- Query `POST /api/knowledge-base/search` for current material prices during generation
-- Add `labour_rate_huf` from uploaded quotes similarity search
-- Show in ItemsMobile as "becsült ár: X Ft" per item, faded/editable
-- Total estimate shown at bottom of section
+---
 
-**Implementation touch points:**
-- `generate-items/route.js` — add price lookup, include in response
-- `ItemsMobile.jsx` — show price column in ItemRow and PendingItemRow
-- New translation keys for price display
+### 7. Item Card Design (ItemsMobile + SurveyDetailMobile)
+
+**ItemsMobile.jsx:**
+- Each item = independent rounded card, type icon (cube/wrench/truck/gear), type-colored bg, shadow, no borders
+- `ProductSubCard` — white inset below material items: thumbnail + name + `qty × unit_price = ~total Ft`
+- Labour/equipment items: simple price line `qty × rate = ~total` (no sub-card)
+- `SwipeToDismiss` exported for reuse in SurveyDetailMobile
+- `ItemSheet` — unit price input (Egységár) for labour/equipment, live total calculation
+
+**SurveyDetailMobile.jsx:**
+- Same card design inline in room cards
+- Swipe-to-delete with confirmation Sheet (shows item name, red Törlés / grey Mégsem)
+- Optimistic delete: `pendingDeleteIds` removes item from list + sums immediately on confirmation
+- Cost summary below items: **Anyagköltség** / **Munkadíj** / **Becsült összköltség** (grand total only shown when both > 0)
+- Skeleton loader (4 pulsing bars) while `detailLoading` is true and room card is open
+
+---
+
+### 8. Key gotchas discovered
+- `pricing_products` prices EVERYTHING as `price_unit = 'db'` — must extract kg/l from product name string
+- Two-word keywords often fail DB search → retry with first word only
+- Labour rates in `labour_rates` use `TEXT[]` keywords array — match with `.some(kw => desc.includes(kw))`
+
+---
+
+## What still needs to be done — NEXT AGENT
+
+### PRIORITY 1: Soft delete on survey_entry_items + Section diktálás as delta prompt
+
+**Context:** Currently items are hard-deleted. When the user swipes-to-delete an item and then uses the section's "Diktálás" button to generate more items, the AI can re-introduce the deleted item because there's no memory of what was explicitly removed.
+
+**Thing 1 — Soft delete:**
+- Migration: `ADD COLUMN deleted_at TIMESTAMPTZ DEFAULT NULL` to `survey_entry_items`
+- Update all delete calls to `.update({ deleted_at: new Date().toISOString() })` instead of `.delete()`
+- Update all list queries to filter `.is('deleted_at', null)`
+- Affected routes: `src/app/api/surveys/[id]/items/[itemId]/route.js` (DELETE handler), `src/app/api/surveys/[id]/items/route.js` (GET handler)
+- Affected context: `src/context/actions/surveyActions.js` `deleteSurveyItem` function
+- SurveyDetailMobile `onDeleteItem` already calls `deleteSurveyItem` — no change needed there
+
+**Thing 2 — Section diktálás becomes a delta prompt (voice OR text):**
+
+The "Diktálás" button on each room card in SurveyDetailMobile currently opens AudioRecorder only. It should become a combined prompt input (same pattern as NewSurveyMobile step 4 — textarea + mic button) that calls `generate-items` route.
+
+Behavior:
+- **No items in section:** generates full work program (current behavior)
+- **Has items:** AI sees existing confirmed items (dedup) + soft-deleted item descriptions ("do NOT re-add") + user's delta prompt → appends only new items
+
+Changes needed to `generate-items/route.js`:
+1. `fetchExistingItems` already fetches confirmed items for deduplication — keep this
+2. Add `fetchDeletedItems(admin, surveyId, entryId)` — selects `description` where `deleted_at IS NOT NULL`
+3. Add deleted items to the prompt as a new block: `"Ezeket a tételeket a felhasználó szándékosan törölte — NE add vissza őket:\n- Régi csempe eltávolítása\n- ..."`
+
+Changes needed to SurveyDetailMobile.jsx RoomCard:
+- Replace the dictate-only button with a small prompt input area (collapsed by default, expand on tap or mic press)
+- On submit (voice or text): call `generate-items` route with the transcript/text as the entry description delta
+- Current `handleRoomTranscript` function in `SurveyDetailMobileInner` already does the right thing — just needs the UI to also accept text input
 
 ### PRIORITY 2: Quote generation from Survey
 User explicitly said: "once we nail /survey, we go to /quote"
-
 - Survey items → Quote line items (mapping by entry_type)
+- Prices already computed → pre-fill quote entry unit prices
 - Apply platform templates to quote sections
-- AI-assisted quote from survey data with pricing
 
-### PRIORITY 3: Perfect item interleaving
-Currently pending items appear after all confirmed items (not perfectly interleaved).
-Future: assign fractional sort_orders based on AI's complete_section order.
-Not blocking — holistic flat list is good enough for v1.
-
-### MINOR: generate-from-voice still uses AI arithmetic
-Unlike `generate-items` (which uses local `computeQty`), `generate-from-voice` still asks the AI to calculate quantities. The AI mostly gets it right now but could drift. Future: also apply basis/rate approach here by extracting room dimensions from voice transcript before calling the AI.
+### PRIORITY 3: Price editing UX
+When user swaps a product in ItemSheet, `suggested_price_huf` should auto-recalculate from the new product's price × quantity. Currently requires manual edit.
 
 ---
 
 ## Architecture quick reference
 
 ```
-NewSurveyMobile (step 4 AI)
-  → textarea + mic → aiText
-  → PATCH voice_notes → POST generate-from-voice
-       context: userTemplates + platformTemplates(all phases) + pastQuotes(personal→platform fallback)
-       prompt: construction phases + material rates from KB
-       result: entries[] with items[], quantity computed by AI
+NewSurvey (step 4) / Section diktálás
+  → POST generate-from-voice (multi-section) OR generate-items (single room)
+       context: templates + pastQuotes + existing items (dedup) + deleted items (avoid)
+       price lookup: fetchMaterialPrices() + fetchLabourRates() from surveyPricing.js
+       inserts: survey_entry_items with suggested_*_price_huf + pricing_product_* + labour rate
 
-ItemsMobile (?mode=dictate or ?mode=ai)
-  → AudioRecorder / direct → handleTranscript / handleGenerateDirect
-  → POST generate-items/[entryId]
-       context: existingItems(dedup) + pastQuotes(personal→platform) + templateContext(all phases)
-       prompt: construction phases + basis/rate table
-       AI returns: work_program[{basis, rate, explicit}]
-       App computes: computeQty(basis, rate) → deterministic quantity
-       explicit:true → is_confirmed:true | explicit:false → pending (swipe/accept UI)
+UI:
+  ItemsMobile: card-based, SwipeToDismiss for pending, ProductSubCard for materials
+  SurveyDetailMobile: same cards, swipe-to-delete with confirm sheet, cost summary
+  Superadmin /labour-rates: edit default rates, toggle active/inactive
 ```
 
-## Key files changed this session
+## Key files
 ```
+src/lib/surveyPricing.js                                          ← fetchMaterialPrices + fetchLabourRates
 src/app/[locale]/felmeres/mobile/NewSurveyMobile.jsx
-src/app/[locale]/felmeres/mobile/ItemsMobile.jsx
+src/app/[locale]/felmeres/mobile/ItemsMobile.jsx                  ← SwipeToDismiss exported
 src/app/[locale]/felmeres/mobile/SurveyDetailMobile.jsx
 src/app/api/surveys/[id]/generate-from-voice/route.js
 src/app/api/surveys/[id]/entries/[entryId]/generate-items/route.js
-messages/hu.json (aiDescriptionHint, aiDescriptionPlaceholder)
-messages/de.json (same)
-messages/en.json (same)
+src/app/api/surveys/[id]/items/route.js
+src/app/api/surveys/[id]/items/[itemId]/route.js
+src/app/api/labour-rates/route.js
+src/app/[locale]/superadmin/labour-rates/page.js
+supabase/migrations/195–198_*.sql
+messages/hu.json + de.json + en.json
 ```

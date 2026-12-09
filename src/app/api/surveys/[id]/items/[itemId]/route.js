@@ -49,7 +49,9 @@ export async function PUT(request, { params }) {
   }
 
   const body = await request.json();
-  const allowed = ['description', 'quantity', 'unit', 'notes', 'entry_type', 'is_confirmed', 'sort_order'];
+  const allowed = ['description', 'quantity', 'unit', 'notes', 'entry_type', 'is_confirmed', 'sort_order',
+    'suggested_unit_price_huf', 'suggested_price_huf', 'is_price_estimated',
+    'pricing_product_id', 'pricing_product_name', 'pricing_product_url', 'pricing_product_image_url'];
   const update = {};
   for (const k of allowed) if (k in body) update[k] = body[k];
   if ('description' in update) {

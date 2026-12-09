@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { fetchMaterialPrices, fetchLabourRates } from '@/lib/surveyPricing';
 
 const MODEL = 'gpt-4o';
 
@@ -341,9 +342,25 @@ ANYAGMENNYISÉG TÁBLÁZAT (tudásbázis alapján, std 30×60 csempe feltételez
 
 entry_type szabályok:
 - "material" = anyag → unit: "m²", "kg", "l", "db", "zsák", "m"
-- "labour" = munkadíj → felületmunka: unit "m²" | szerelési munka: unit "h" | db-os: unit "db"
 - "equipment" = gépbérlés → unit: "nap"
 - "transport" = szállítás → unit: "nap" vagy "db"
+
+MUNKADÍJ (labour) — MELYIK SZAKMÁNÁL m² és melyiknél h/db:
+
+  m²-es munkadíj (basis: wall_area / floor_area / paint_area / total_area; unit: "m²"):
+    festés, alapozás, glettelés/simítás, vakolás,
+    csempézés (fal), burkolás/járólapozás (padló), fugázás,
+    gipszkarton kiépítés, szigetelés (homlokzat, padló),
+    parketta/laminált/vinyl/SPC fektetés,
+    parkettacsiszolás, lakkozás, olajozás,
+    bontási munkadíj (csempe, vakolat, gipszkarton eltávolítása)
+
+  Darabos/óradíjas munkadíj (basis: "fixed"; unit: "h" vagy "db"):
+    vízszerelés (csőcsere, bekötés, lefolyó),
+    villanyszerelés (konnektorok, kapcsolók, elosztó — db),
+    fűtésszerelés (radiátor, kazán, bojler — db vagy h),
+    ajtó/ablak beépítés (db),
+    WC/mosdó/csaptelep/zuhanykabin beépítés (együtt: h)
 
 Válasz KIZÁRÓLAG ebben a JSON formátumban:
 {
@@ -384,28 +401,51 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
     if (!isFinite(r) || r <= 0) return 1;
     if (basis === 'fixed') return Math.round(r * 10) / 10;
     const dim = dims[basis];
-    if (dim == null) return Math.round(r * 10) / 10; // no dimension → use rate as-is (fixed fallback)
+    if (dim == null) return Math.round(r * 10) / 10;
     return Math.round(dim * r * 10) / 10;
   }
+
+  // Best-effort price lookups — material from pricing_products, labour from labour_rates
+  let materialLookups = {};
+  let labourLookups   = {};
+  try {
+    [materialLookups, labourLookups] = await Promise.all([
+      fetchMaterialPrices(admin, workProgram),
+      fetchLabourRates(admin, workProgram),
+    ]);
+  } catch {}
 
   // Start sort_order after existing items so confirmed items stay at top
   const existingMaxSort = existingItems.length
     ? Math.max(...existingItems.map(i => i.sort_order ?? 0))
     : -1;
 
-  const toInsert = workProgram.map((item, idx) => ({
-    survey_id:    surveyId,
-    entry_id:     entryId,
-    owner_id:     user.id,
-    created_by:   user.id,
-    description:  (item.description || '').trim(),
-    quantity:     computeQty(item.basis, item.rate),
-    unit:         item.unit || null,
-    entry_type:   validTypes.has(item.entry_type) ? item.entry_type : 'other',
-    source:       item.explicit ? 'user_note' : 'ai_suggestion',
-    is_confirmed: item.explicit === true,
-    sort_order:   existingMaxSort + 1 + idx,
-  })).filter(i => i.description);
+  const toInsert = workProgram.map((item, idx) => {
+    const qty        = computeQty(item.basis, item.rate);
+    const entryType  = validTypes.has(item.entry_type) ? item.entry_type : 'other';
+    const isMaterial = entryType === 'material';
+    const lookup     = isMaterial ? (materialLookups[idx] ?? null) : (labourLookups[idx] ?? null);
+    return {
+      survey_id:                 surveyId,
+      entry_id:                  entryId,
+      owner_id:                  user.id,
+      created_by:                user.id,
+      description:               (item.description || '').trim(),
+      quantity:                  qty,
+      unit:                      item.unit || null,
+      entry_type:                entryType,
+      source:                    item.explicit ? 'user_note' : 'ai_suggestion',
+      is_confirmed:              item.explicit === true,
+      sort_order:                existingMaxSort + 1 + idx,
+      suggested_unit_price_huf:  lookup ? Math.round(lookup.unitPrice)      : null,
+      suggested_price_huf:       lookup ? Math.round(qty * lookup.unitPrice) : null,
+      is_price_estimated:        lookup !== null,
+      pricing_product_id:        isMaterial ? (lookup?.productId        ?? null) : null,
+      pricing_product_name:      isMaterial ? (lookup?.productName      ?? null) : null,
+      pricing_product_url:       isMaterial ? (lookup?.productUrl       ?? null) : null,
+      pricing_product_image_url: isMaterial ? (lookup?.productImageUrl  ?? null) : null,
+    };
+  }).filter(i => i.description);
 
   const { data: inserted, error: insertErr } = await admin.from('survey_entry_items').insert(toInsert).select();
   if (insertErr) return Response.json({ error: insertErr.message }, { status: 500 });
