@@ -4,6 +4,7 @@ import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { logAudit } from '@/lib/audit';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { fetchMaterialPrices, fetchLabourRates } from '@/lib/surveyPricing';
 
 // ── Context helpers ───────────────────────────────────────────────────────────
 
@@ -265,9 +266,26 @@ Minden azonosított helyiségre/munkaterületre:
 
 entry_type és unit szabályok:
 - "material" = fizikai anyagok → unit: "m²", "kg", "l", "db", "zsák", "m"
-- "labour" = munkadíj → felületmunka: "m²" | szerelési munka: "h" | darabos: "db"
 - "equipment" = gépbérlés → "nap"
 - "other" = egyéb
+
+MUNKADÍJ (labour) — MELYIK SZAKMÁNÁL m² és melyiknél h/db:
+
+  m²-es munkadíj (felületarányos — mindig quantity = számított területként add meg):
+    festés, alapozás, glettelés/simítás, vakolás,
+    csempézés (fal), burkolás/járólapozás (padló), fugázás,
+    gipszkarton kiépítés, szigetelés (homlokzat, padló),
+    parketta/laminált/vinyl/SPC fektetés,
+    parkettacsiszolás, lakkozás, olajozás,
+    bontási munkadíj (csempe, vakolat, gipszkarton eltávolítása)
+
+  Darabos/óradíjas munkadíj (specifikus, nem felületarányos — unit: "h" vagy "db"):
+    vízszerelés (csőcsere, bekötés, lefolyó),
+    villanyszerelés (konnektorok, kapcsolók, elosztó — db-ban számold),
+    fűtésszerelés (radiátor, kazán, bojler — db vagy h),
+    ajtó/ablak beépítés (db),
+    WC/mosdó/csaptelep/zuhanykabin beépítés (együtt: h),
+    álmennyezet (m²)
 
 CSOPORTOSÍTÁS — NE bontsd szét egy tételre ezeket:
 ✓ "Új WC, mosdó, csaptelep és zuhanykabin beépítése" → EGY labour tétel, unit: "h", quantity: 8
@@ -297,9 +315,12 @@ GIPSZKARTON (Knauf): lap (+10%) = falfelület × 1,1 m² | fugázóglett = falfe
 PARKETTA/LAMINÁLT (Mapei KB):
   lap (+10%) = padló × 1,1 m² | ragasztó = padló × 0,6 kg | alátét = padló × 1,1 m²
 
-VÍZSZERELÉS/FŰTÉS (becsült):
+VÍZSZERELÉS (becsült, unit: "h"):
   csap csere: 1h | WC+mosdó+csap+zuhany együtt: 8h | teljes fürdőszoba csőcsere: 6h
   radiátor csere: 2h | bojler/kazán: 4h | ajtó/ablak beépítés: 3h
+
+VILLANYSZERELÉS (unit: "db" — darabszám alapján):
+  konnektor / kapcsoló beépítés: 1 db/db | elosztó csere: 1h
 
 ÁLTALÁNOS: hulladék elszállítás: 1 nap | takarítás: 1h | bontás munkadíj: m²-enként
 
@@ -386,19 +407,38 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
       continue;
     }
 
-    const toInsert = items.map((item, j) => ({
-      survey_id:    surveyId,
-      entry_id:     entry.id,
-      owner_id:     user.id,
-      created_by:   user.id,
-      description:  item.description,
-      quantity:     item.quantity != null ? Number(item.quantity) : 1,
-      unit:         item.unit || null,
-      entry_type:   validTypes.has(item.entry_type) ? item.entry_type : 'material',
-      source:       'user_note',
-      is_confirmed: true,
-      sort_order:   j,
-    }));
+    let materialLookups = {};
+    let labourLookups   = {};
+    try { [materialLookups, labourLookups] = await Promise.all([
+      fetchMaterialPrices(admin, items),
+      fetchLabourRates(admin, items),
+    ]); } catch {}
+
+    const toInsert = items.map((item, j) => {
+      const isMaterial = (validTypes.has(item.entry_type) ? item.entry_type : 'material') === 'material';
+      const lookup     = isMaterial ? (materialLookups[j] ?? null) : (labourLookups[j] ?? null);
+      const qty        = item.quantity != null ? Number(item.quantity) : 1;
+      return {
+        survey_id:                 surveyId,
+        entry_id:                  entry.id,
+        owner_id:                  user.id,
+        created_by:                user.id,
+        description:               item.description,
+        quantity:                  qty,
+        unit:                      item.unit || null,
+        entry_type:                validTypes.has(item.entry_type) ? item.entry_type : 'material',
+        source:                    'user_note',
+        is_confirmed:              true,
+        sort_order:                j,
+        suggested_unit_price_huf:  lookup ? Math.round(lookup.unitPrice)      : null,
+        suggested_price_huf:       lookup ? Math.round(qty * lookup.unitPrice) : null,
+        is_price_estimated:        lookup !== null,
+        pricing_product_id:        isMaterial ? (lookup?.productId        ?? null) : null,
+        pricing_product_name:      isMaterial ? (lookup?.productName      ?? null) : null,
+        pricing_product_url:       isMaterial ? (lookup?.productUrl       ?? null) : null,
+        pricing_product_image_url: isMaterial ? (lookup?.productImageUrl  ?? null) : null,
+      };
+    });
 
     console.log('[generate-from-voice] inserting', toInsert.length, 'items for entry:', e.name);
     const { data: ins, error: itemsErr } = await admin.from('survey_entry_items').insert(toInsert).select('id');

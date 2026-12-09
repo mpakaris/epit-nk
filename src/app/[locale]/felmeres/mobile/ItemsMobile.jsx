@@ -80,33 +80,113 @@ function TypeChip({ type, label, active, onClick, small }) {
   );
 }
 
-// ── Item row (confirmed list) ──────────────────────────────────────────────────
+// ── Type icons ────────────────────────────────────────────────────────────────
+
+const TYPE_ICON_BG = {
+  material:  '#DBEAFE',
+  labour:    '#FEE2CC',
+  equipment: '#E0F2FE',
+  transport: '#F3E8FF',
+  other:     '#F1F5F9',
+};
+
+function TypeIcon({ type, fg }) {
+  const icons = {
+    material:  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+    labour:    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>,
+    equipment: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
+    transport: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>,
+    other:     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>,
+  };
+  return icons[type] || icons.other;
+}
+
+// ── Shared product sub-card ────────────────────────────────────────────────────
+
+function ProductSubCard({ item, fgColor, tM }) {
+  if (!item.pricing_product_name) return null;
+  const hasPrice     = item.suggested_price_huf != null;
+  const hasUnitPrice = item.suggested_unit_price_huf != null && item.quantity != null;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: '#fff', borderRadius: 10 }}>
+      <div style={{ width: 44, height: 44, borderRadius: 8, background: '#F1F1F3', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {item.pricing_product_image_url
+          ? <img src={item.pricing_product_image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H8l-2 4h12z"/></svg>
+        }
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, color: '#5A5F68', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {item.pricing_product_name}
+        </div>
+        {hasPrice && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 3 }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: fgColor }}>
+              {hasUnitPrice
+                ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}`
+                : ''}
+            </span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', flexShrink: 0 }}>
+              {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Item card (confirmed list) ─────────────────────────────────────────────────
 
 function ItemRow({ item, onEdit }) {
-  const m = TYPE_META[inferType(item)] || TYPE_META.other;
+  const tM   = useTranslations('mobilePods');
+  const type = inferType(item);
+  const m    = TYPE_META[type] || TYPE_META.other;
   return (
     <button
       type="button"
       onClick={() => onEdit(item)}
-      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', width: '100%', textAlign: 'left', cursor: 'pointer', background: m.bg, borderTop: '2px solid #fff', borderLeft: 0, borderRight: 0, borderBottom: 0 }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 14px', width: '100%', textAlign: 'left', cursor: 'pointer', background: m.bg, border: 0, borderRadius: 16, boxSizing: 'border-box', boxShadow: '0 2px 8px -2px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)' }}
     >
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {item.description}
+      {/* Main row: icon · description · qty */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+        <div style={{ width: 36, height: 36, borderRadius: 10, background: TYPE_ICON_BG[type] || '#F1F5F9', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <TypeIcon type={type} fg={m.fg} />
         </div>
-        {item.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 1 }}>{item.notes}</div>}
+        <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.35 }}>
+            {item.description}
+          </div>
+          {item.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 2 }}>{item.notes}</div>}
+        </div>
+        <div style={{ flexShrink: 0, paddingTop: 1, fontSize: 15, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap' }}>
+          {item.quantity != null ? Number(item.quantity).toLocaleString('hu-HU') : ''}
+          {item.unit ? ` ${item.unit}` : ''}
+        </div>
       </div>
-      <span style={{ fontSize: 14, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap', flexShrink: 0 }}>
-        {item.quantity != null ? String(Number(item.quantity).toLocaleString('hu-HU')) : ''}
-        {item.unit ? ` ${item.unit}` : ''}
-      </span>
+      {/* Material: white product sub-card */}
+      {type === 'material' && <ProductSubCard item={item} fgColor={m.fg} tM={tM} />}
+
+      {/* Labour/equipment: simple price line */}
+      {type !== 'material' && item.suggested_price_huf != null && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 46 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>
+            {item.quantity != null && item.suggested_unit_price_huf != null
+              ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}`
+              : ''}
+          </span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap' }}>
+            {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
+          </span>
+        </div>
+      )}
     </button>
   );
 }
 
 // ── Swipe-to-dismiss wrapper ───────────────────────────────────────────────────
 
-function SwipeToDismiss({ onDismiss, children }) {
+export function SwipeToDismiss({ onDismiss, children }) {
   const [tx, setTx] = useState(0);
   const startX = useRef(0);
   const REVEAL  = 72;  // px where trash becomes visible
@@ -139,33 +219,57 @@ function SwipeToDismiss({ onDismiss, children }) {
 // ── Pending item row (AI suggestion, not yet confirmed) ────────────────────────
 
 function PendingItemRow({ item, onAccept, onDismiss }) {
-  const m = TYPE_META[inferType(item)] || TYPE_META.other;
+  const tM   = useTranslations('mobilePods');
+  const type = inferType(item);
+  const m    = TYPE_META[type] || TYPE_META.other;
   return (
     <SwipeToDismiss onDismiss={onDismiss}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 12px', background: '#F0FAF9', border: `1.5px dashed ${SURVEY_BG}`, borderRadius: 18, boxSizing: 'border-box' }}>
-        {/* AI sparkle indicator */}
-        <span aria-hidden="true" style={{ flexShrink: 0, width: 28, height: 28, borderRadius: 14, background: '#D9F2EE', color: SURVEY_BG, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
-        </span>
-        {/* Description + qty */}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.description}</div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: m.fg, marginTop: 1 }}>
-            {item.quantity != null ? `${Number(item.quantity).toLocaleString('hu-HU')} ` : ''}
-            {item.unit || ''}
-            {' · '}
-            <span style={{ color: '#5A5F68', fontWeight: 600 }}>{inferType(item)}</span>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 14px', background: '#F0FAF9', border: `1.5px dashed ${SURVEY_BG}`, borderRadius: 16, boxSizing: 'border-box', boxShadow: '0 2px 8px -2px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)' }}>
+        {/* Main row */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          {/* AI sparkle */}
+          <div style={{ width: 36, height: 36, borderRadius: 10, background: '#D9F2EE', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: SURVEY_BG }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+          </div>
+          <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.35 }}>{item.description}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>{inferType(item)}</div>
+          </div>
+          <div style={{ flexShrink: 0, paddingTop: 1, fontSize: 15, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap' }}>
+            {item.quantity != null ? Number(item.quantity).toLocaleString('hu-HU') : ''}
+            {item.unit ? ` ${item.unit}` : ''}
           </div>
         </div>
-        {/* Accept button */}
-        <button
-          type="button"
-          onClick={onAccept}
-          aria-label="Elfogad"
-          style={{ flexShrink: 0, width: 36, height: 36, border: 0, borderRadius: 18, background: SURVEY_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
-        </button>
+
+        {/* Material: product sub-card */}
+        {inferType(item) === 'material' && <ProductSubCard item={item} fgColor={SURVEY_BG} tM={tM} />}
+
+        {/* Labour/equipment: simple price line */}
+        {inferType(item) !== 'material' && item.suggested_price_huf != null && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 46 }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>
+              {item.quantity != null && item.suggested_unit_price_huf != null
+                ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}`
+                : ''}
+            </span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap' }}>
+              {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
+            </span>
+          </div>
+        )}
+
+        {/* Accept row */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            onClick={onAccept}
+            aria-label="Elfogad"
+            style={{ height: 34, padding: '0 16px', border: 0, borderRadius: 17, background: SURVEY_BG, color: '#fff', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            Elfogad
+          </button>
+        </div>
       </div>
     </SwipeToDismiss>
   );
@@ -182,6 +286,24 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
   const [notes, setNotes] = useState(initial?.notes || '');
   const [saving,   setSaving]   = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // Product link state (material only)
+  const [linkedProductId,    setLinkedProductId]    = useState(initial?.pricing_product_id        || null);
+  const [linkedProductName,  setLinkedProductName]  = useState(initial?.pricing_product_name      || null);
+  const [linkedProductUrl,   setLinkedProductUrl]   = useState(initial?.pricing_product_url       || null);
+  const [linkedProductImage, setLinkedProductImage] = useState(initial?.pricing_product_image_url || null);
+  const [showProductPicker,  setShowProductPicker]  = useState(false);
+  const [productQuery,       setProductQuery]       = useState('');
+  const [productResults,     setProductResults]     = useState([]);
+  const [productSearching,   setProductSearching]   = useState(false);
+
+  // Labour / equipment unit price — pre-filled from labour_rates if no existing value
+  const [unitPrice, setUnitPrice] = useState(
+    initial?.suggested_unit_price_huf != null ? String(Math.round(initial.suggested_unit_price_huf)) : ''
+  );
+  const labourTotal = Math.round((qty || 0) * (parseFloat(unitPrice) || 0));
+
+
   const canSave = !saving && !!desc.trim();
 
   const TYPE_LABELS = {
@@ -194,11 +316,49 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
 
   const handleTypeChange = (t) => { setType(t); if (!isEdit) setUnit(DEFAULT_UNIT[t]); };
 
+  const buildFields = () => {
+    const isLabour = type !== 'material';
+    const up = parseFloat(unitPrice) || null;
+    return {
+      description:               desc.trim(),
+      entry_type:                type,
+      quantity:                  qty || null,
+      unit:                      unit || null,
+      notes:                     notes.trim() || null,
+      // Labour/equipment: user-entered unit price
+      ...(isLabour && {
+        suggested_unit_price_huf: up,
+        suggested_price_huf:      up && qty ? Math.round(qty * up) : null,
+        is_price_estimated:       false,
+      }),
+      // Material: product link (auto-priced by AI)
+      ...(!isLabour && {
+        pricing_product_id:        linkedProductId   || null,
+        pricing_product_name:      linkedProductName || null,
+        pricing_product_url:       linkedProductUrl  || null,
+        pricing_product_image_url: linkedProductImage || null,
+      }),
+    };
+  };
+
+  const openProductPicker = () => {
+    const q = desc.trim();
+    setProductQuery(q);
+    setProductResults([]);
+    setShowProductPicker(true);
+    if (q.length >= 2) {
+      setProductSearching(true);
+      fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+        .then(r => r.json()).then(d => setProductResults(d.products || []))
+        .catch(() => {}).finally(() => setProductSearching(false));
+    }
+  };
+
   const handleSave = async () => {
     if (!desc.trim()) return;
     setSaving(true);
     try {
-      await onSave({ description: desc.trim(), entry_type: type, quantity: qty || null, unit: unit || null, notes: notes.trim() || null });
+      await onSave(buildFields());
       onClose();
     } catch {}
     setSaving(false);
@@ -208,7 +368,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
     if (!desc.trim()) return;
     setSaving(true);
     try {
-      await onSave({ description: desc.trim(), entry_type: type, quantity: qty || null, unit: unit || null, notes: notes.trim() || null });
+      await onSave(buildFields());
       setDesc('');
       setQty(0);
       setNotes('');
@@ -347,11 +507,151 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
         </div>
       </div>
 
+      {/* Unit price — labour / equipment only */}
+      {type !== 'material' && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tM('itemUnitPriceLabel')}</span>
+            <div style={{ position: 'relative' }}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                value={unitPrice}
+                onChange={e => setUnitPrice(e.target.value)}
+                onFocus={e => e.target.select()}
+                placeholder="0"
+                style={{ ...FLD, paddingRight: 36 }}
+              />
+              <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: '#8A8F97', pointerEvents: 'none' }}>Ft</span>
+            </div>
+          </label>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tM('itemTotalLabel')}</span>
+            <div style={{ position: 'relative', height: 56, borderRadius: 18, background: labourTotal > 0 ? '#D9F2EE' : '#F7F5EF', display: 'flex', alignItems: 'center', paddingLeft: 14, paddingRight: 36, boxSizing: 'border-box' }}>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: labourTotal > 0 ? 18 : 15, fontWeight: 700, letterSpacing: '-0.02em', color: labourTotal > 0 ? SURVEY_BG : '#B0ADA6', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {labourTotal > 0 ? labourTotal.toLocaleString('hu-HU') : '0'}
+              </span>
+              <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: labourTotal > 0 ? SURVEY_INK : '#B0ADA6', pointerEvents: 'none' }}>Ft</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Notes */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tS('itemsNotesLabel')}</span>
         <input style={{ ...FLD, height: 48, fontSize: 15 }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={tS('itemsNotesPlaceholder')} />
       </label>
+
+      {/* Product link — only shown for material items */}
+      {type === 'material' && (
+        <div style={{ borderRadius: 18, background: '#F7F5EF', overflow: 'hidden' }}>
+          {linkedProductId ? (
+            <>
+              <a
+                href={linkedProductUrl || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={e => { if (!linkedProductUrl) e.preventDefault(); }}
+                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', textDecoration: 'none', cursor: linkedProductUrl ? 'pointer' : 'default' }}
+              >
+                {linkedProductImage ? (
+                  <img src={linkedProductImage} alt={linkedProductName || ''} style={{ width: 44, height: 44, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
+                ) : (
+                  <div style={{ width: 44, height: 44, borderRadius: 8, background: '#D9F2EE', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={SURVEY_BG} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8l-2 4h12z"/></svg>
+                  </div>
+                )}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: SURVEY_BG, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 1 }}>{tM('itemLinkedProduct')}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{linkedProductName}</div>
+                </div>
+                {linkedProductUrl && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={SURVEY_BG} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>}
+              </a>
+              <div style={{ display: 'flex', gap: 6, padding: '0 10px 10px' }}>
+                <button type="button" onClick={openProductPicker}
+                  style={{ flex: 1, height: 32, border: 0, borderRadius: 16, background: '#fff', color: SURVEY_BG, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                  {tM('itemSwapProduct')}
+                </button>
+                <button type="button" onClick={() => { setLinkedProductId(null); setLinkedProductName(null); setLinkedProductImage(null); setLinkedProductUrl(null); }}
+                  style={{ flex: 1, height: 32, border: 0, borderRadius: 16, background: '#fff', color: '#B71C1C', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                  {tM('itemUnlinkProduct')}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button type="button" onClick={openProductPicker}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, width: '100%', border: 0, background: 'transparent', color: '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              {tM('itemSearchProduct')}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Product picker sheet */}
+      {showProductPicker && (
+        <Sheet title={tM('itemProductPickerTitle')} onClose={() => setShowProductPicker(false)} maxHeight="92svh" gap={10}>
+          <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet,#F5F5F5)', paddingBottom: 4 }}>
+            <div style={{ position: 'relative' }}>
+              <input
+                autoFocus
+                value={productQuery}
+                onChange={async e => {
+                  const q = e.target.value;
+                  setProductQuery(q);
+                  if (q.trim().length < 2) { setProductResults([]); return; }
+                  setProductSearching(true);
+                  try {
+                    const r = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
+                    setProductResults((await r.json()).products || []);
+                  } catch {}
+                  setProductSearching(false);
+                }}
+                placeholder={tM('itemProductPickerPlaceholder')}
+                style={{ ...FLD, fontSize: 15 }}
+              />
+              {productQuery && (
+                <button type="button" onClick={() => { setProductQuery(''); setProductResults([]); }} aria-label={tc('close')}
+                  style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', width: 30, height: 30, border: 0, borderRadius: 15, background: '#EDEBE5', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {!productSearching && productQuery.length >= 2 && productResults.length === 0 && (
+            <div style={{ fontSize: 13, color: '#8A8F97', textAlign: 'center', padding: '12px 0' }}>{tM('itemProductPickerEmpty')}</div>
+          )}
+
+          {productResults.map(p => (
+            <div key={p.id} style={{ display: 'flex', borderRadius: 14, overflow: 'hidden', background: '#fff', boxShadow: '0 2px 8px -3px rgba(0,0,0,0.15)', flexShrink: 0 }}>
+              <div style={{ width: 60, minHeight: 60, flexShrink: 0, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                {p.image_url
+                  ? <img src={p.image_url} alt="" style={{ width: 60, height: '100%', objectFit: 'cover' }} />
+                  : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8l-2 4h12z"/></svg>
+                }
+              </div>
+              <button type="button"
+                onClick={() => {
+                  setLinkedProductId(p.id);
+                  setLinkedProductName(p.name);
+                  setLinkedProductImage(p.image_url || null);
+                  setLinkedProductUrl(p.product_url || null);
+                  setShowProductPicker(false);
+                }}
+                style={{ flex: 1, border: 0, background: 'transparent', textAlign: 'left', padding: '10px 12px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>{p.name}</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: SURVEY_BG }}>
+                  {p.price_brutto?.toLocaleString('hu-HU')} Ft/{p.price_unit}
+                </span>
+              </button>
+            </div>
+          ))}
+        </Sheet>
+      )}
 
     </Sheet>
   );
@@ -369,8 +669,8 @@ function TemplateRow({ tmpl, onSelect, border }) {
         display: 'flex', alignItems: 'center', gap: 10,
         padding: '12px 0',
         background: 'transparent',
-        borderWidth: 0, borderStyle: 'solid', borderColor: 'transparent',
-        borderTopWidth: border ? 1 : 0, borderTopColor: '#ECEAE4',
+        borderWidth: 0,
+        marginTop: border ? 2 : 0,
         cursor: 'pointer', textAlign: 'left', width: '100%',
       }}
     >
@@ -443,11 +743,11 @@ export function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {entries.map((e, i) => {
             const m = TYPE_META[e.entry_type] || TYPE_META.other;
             return (
-              <div key={e.id || i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid #ECEAE4' }}>
+              <div key={e.id || i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0' }}>
                 <span style={{ width: 8, height: 8, borderRadius: 4, background: m.fg, flexShrink: 0 }} aria-hidden="true" />
                 <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
                 <span style={{ fontSize: 13, color: '#5A5F68', flexShrink: 0 }}>
@@ -958,8 +1258,8 @@ function ItemsMobileInner() {
                 </button>
               </div>
 
-              {/* Interleaved list: confirmed white rows + pending teal rows */}
-              <section style={{ background: '#fff', borderRadius: 26, overflow: 'hidden', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)', padding: '10px 12px 12px' }}>
+              {/* Interleaved list: confirmed cards + pending teal cards */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {holisticItems.map(item =>
                   item.is_confirmed ? (
                     <ItemRow key={item.id} item={item} onEdit={openEdit} />
@@ -972,7 +1272,7 @@ function ItemsMobileInner() {
                     />
                   )
                 )}
-              </section>
+              </div>
             </>
           )}
 
@@ -980,6 +1280,7 @@ function ItemsMobileInner() {
           {suggestions.length === 0 && grouped.map(({ type, items: typeItems }) => {
             const m      = TYPE_META[type] || TYPE_META.other;
             const isOpen = !!openPods[type];
+            const typeTotal = typeItems.reduce((s, i) => s + (i.suggested_price_huf || 0), 0);
             return (
               <section key={type} style={{ background: m.dark, borderRadius: 26, overflow: 'hidden', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 26px -14px rgba(0,0,0,0.7)` }}>
                 <button
@@ -994,13 +1295,18 @@ function ItemsMobileInner() {
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.7)', flexShrink: 0 }}>
                     {typeItems.length}×
                   </span>
+                  {typeTotal > 0 && (
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.55)', flexShrink: 0 }}>
+                      {tM('itemPriceHuf', { amount: Math.round(typeTotal).toLocaleString('hu-HU') })}
+                    </span>
+                  )}
                   <span style={{ flex: 1 }} />
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
                     <path d="M6 9l6 6 6-6"/>
                   </svg>
                 </button>
                 {isOpen && (
-                  <div style={{ margin: '0 10px 10px', borderRadius: 18, background: '#fff', overflow: 'hidden', padding: '0 12px 4px' }}>
+                  <div style={{ margin: '0 10px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                     {typeItems.map(item => (
                       <ItemRow key={item.id} item={item} onEdit={openEdit} />
                     ))}

@@ -21,7 +21,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider, ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import Sheet from '@/components/mobile/Sheet';
-import { ItemSheet } from './ItemsMobile';
+import { ItemSheet, SwipeToDismiss } from './ItemsMobile';
 import TemplatePicker from '@/app/[locale]/ajanlatok/mobile/TemplatePicker';
 
 const SURVEY_BG   = '#0A7F72';
@@ -189,7 +189,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
   );
 }
 
-function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDictate, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, index = 1, dictateStatus = 'idle', dictateError = '' }) {
+function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDeleteItem, onDictate, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, index = 1, dictateStatus = 'idle', dictateError = '', isLoading = false }) {
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
   const { currentUser } = useApp();
@@ -198,7 +198,9 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
   const atPhotoLimit  = !isEffectivePremium(currentUser || {}) && photoImgCount >= 3;
   const photoInputRef  = useRef(null);
   const galleryRef     = useRef(null);
-  const [showPicker, setShowPicker] = useState(false);
+  const [showPicker,       setShowPicker]       = useState(false);
+  const [confirmDeleteItem, setConfirmDeleteItem] = useState(null);
+  const [pendingDeleteIds,  setPendingDeleteIds]  = useState(new Set());
 
   const w = entry.width_m, l = entry.length_m, h = entry.height_m;
   const dimsLabel = w && l
@@ -217,7 +219,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
   const gradFor = (i) => PHOTO_GRADS[(GRAD_SEED.charCodeAt(i % GRAD_SEED.length) + i) % PHOTO_GRADS.length];
 
   return (
-    <article style={{ borderRadius: 26, background: '#fff', overflow: 'hidden', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30), 0 3px 6px -2px rgba(0,0,0,0.3)', borderTop: isNewEntry && survey.status === 'reopened' ? '2px solid #F2B56B' : '0' }}>
+    <article style={{ borderRadius: 26, background: '#fff', overflow: 'hidden', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)', borderTop: isNewEntry && survey.status === 'reopened' ? '2px solid #F2B56B' : '0' }}>
       {isNewEntry && survey.status === 'reopened' && (
         <div style={{ padding: '6px 16px', background: '#FFF1E0', color: '#8A4200', fontSize: 12, fontWeight: 700 }}>
           {tM('newReopenedBadge')}
@@ -253,6 +255,16 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
 
       {isOpen && (
         <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+
+          {/* Items loading skeleton */}
+          {isLoading && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {[72, 56, 80, 56].map((h, i) => (
+                <div key={i} style={{ height: h, borderRadius: 14, background: '#F1F1F3', animation: `pulse 1.5s ease-in-out ${i * 100}ms infinite` }} />
+              ))}
+            </div>
+          )}
+
           {/* Badges */}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {(entry.window_count > 0) && <Chip label={tM('roomWinBadge', { count: entry.window_count })} />}
@@ -391,29 +403,119 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
           )}
 
           {/* Inline items list */}
-          {items.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', borderRadius: 18, overflow: 'hidden' }}>
-              {items.map((item, i) => {
-                const bg = ITEM_TYPE_BG[item.entry_type] || ITEM_TYPE_BG.other;
-                const fg = ITEM_TYPE_FG[item.entry_type] || ITEM_TYPE_FG.other;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onEditItem?.(item)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: bg, border: 0, borderTop: i > 0 ? '2px solid #fff' : 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
-                  >
-                    <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.description}</span>
-                    {item.quantity != null && (
-                      <span style={{ fontSize: 13, fontWeight: 700, color: fg, flexShrink: 0 }}>
-                        {Number(item.quantity).toLocaleString('hu-HU')}{item.unit ? ` ${item.unit}` : ''}
-                      </span>
+          {items.length > 0 && (() => {
+            const visibleItems  = items.filter(i => !pendingDeleteIds.has(i.id));
+            const materialTotal = visibleItems.filter(i => i.entry_type === 'material').reduce((s, i) => s + (i.suggested_price_huf || 0), 0);
+            const labourTotal   = visibleItems.filter(i => i.entry_type !== 'material').reduce((s, i) => s + (i.suggested_price_huf || 0), 0);
+            const ICON_BG = { material:'#DBEAFE', labour:'#FEE2CC', equipment:'#E0F2FE', transport:'#F3E8FF', other:'#F1F5F9' };
+            return (
+              <>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {visibleItems.map(item => {
+                    const bg = ITEM_TYPE_BG[item.entry_type] || ITEM_TYPE_BG.other;
+                    const fg = ITEM_TYPE_FG[item.entry_type] || ITEM_TYPE_FG.other;
+                    const iconBg = ICON_BG[item.entry_type] || '#F1F5F9';
+                    const hasPrice = item.suggested_price_huf != null;
+                    const hasUnitPrice = item.suggested_unit_price_huf != null && item.quantity != null;
+                    return (
+                      <SwipeToDismiss key={item.id} onDismiss={() => setConfirmDeleteItem(item)}>
+                      <button
+                        type="button"
+                        onClick={() => onEditItem?.(item)}
+                        style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', background: bg, border: 0, borderRadius: 14, cursor: 'pointer', textAlign: 'left', width: '100%', boxSizing: 'border-box', boxShadow: '0 2px 6px -2px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04)' }}
+                      >
+                        {/* Main row */}
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                          <div style={{ width: 32, height: 32, borderRadius: 9, background: iconBg, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              {item.entry_type === 'material'
+                                ? <><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></>
+                                : item.entry_type === 'transport'
+                                  ? <><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></>
+                                  : <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+                              }
+                            </svg>
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', lineHeight: 1.3 }}>{item.description}</div>
+                          </div>
+                          <div style={{ flexShrink: 0, paddingTop: 1, fontSize: 14, fontWeight: 700, color: fg, whiteSpace: 'nowrap' }}>
+                            {item.quantity != null ? Number(item.quantity).toLocaleString('hu-HU') : ''}
+                            {item.unit ? ` ${item.unit}` : ''}
+                          </div>
+                        </div>
+                        {/* Labour/equipment: simple price line */}
+                        {item.entry_type !== 'material' && hasPrice && (
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40 }}>
+                            <span style={{ fontSize: 11, fontWeight: 600, color: '#8A8F97' }}>
+                              {hasUnitPrice ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}` : ''}
+                            </span>
+                            <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap' }}>
+                              {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Material: product sub-card */}
+                        {item.entry_type === 'material' && item.pricing_product_name && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 9px', background: '#fff', borderRadius: 9 }}>
+                            <div style={{ width: 36, height: 36, borderRadius: 7, background: '#F1F1F3', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              {item.pricing_product_image_url
+                                ? <img src={item.pricing_product_image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H8l-2 4h12z"/></svg>
+                              }
+                            </div>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontSize: 12, color: '#5A5F68', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.pricing_product_name}</div>
+                              {hasPrice && (
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
+                                  <span style={{ fontSize: 11, fontWeight: 700, color: fg }}>
+                                    {hasUnitPrice ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}` : ''}
+                                  </span>
+                                  <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', flexShrink: 0 }}>
+                                    {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </button>
+                      </SwipeToDismiss>
+                    );
+                  })}
+                </div>
+                {(materialTotal > 0 || labourTotal > 0) && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '10px 12px', borderRadius: 12, background: '#F7F5EF' }}>
+                    {materialTotal > 0 && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>{tM('roomMaterialCostLabel')}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: '#0E1116' }}>
+                          {tM('itemPriceHuf', { amount: Math.round(materialTotal).toLocaleString('hu-HU') })}
+                        </span>
+                      </div>
                     )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                    {labourTotal > 0 && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>{tM('roomLabourCostLabel')}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: '#0E1116' }}>
+                          {tM('itemPriceHuf', { amount: Math.round(labourTotal).toLocaleString('hu-HU') })}
+                        </span>
+                      </div>
+                    )}
+                    {materialTotal > 0 && labourTotal > 0 && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, paddingTop: 6, borderTop: '1px solid #E5E2DB' }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tM('roomTotalCostLabel')}</span>
+                        <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>
+                          {tM('itemPriceHuf', { amount: Math.round(materialTotal + labourTotal).toLocaleString('hu-HU') })}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            );
+          })()}
 
           {/* Add item button */}
           {onAddItem && (
@@ -429,30 +531,30 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
 
           {/* Per-section area summary */}
           {hasAreaData && (
-            <div style={{ padding: '10px 12px', borderRadius: 18, background: '#F7F6F2', display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ padding: '10px 12px', borderRadius: 18, background: '#F7F6F2', display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 4 }}>
                 {tS('areaSummaryHeader')}
               </span>
               {entryFloor > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: '1px solid #ECEAE4', color: '#0E1116' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: 'none', color: '#0E1116' }}>
                   <span>{tS('areaSummaryFloor')}</span>
                   <b>{f(entryFloor)} m²</b>
                 </div>
               )}
               {entryWallGross > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: '1px solid #ECEAE4', color: '#0E1116' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: 'none', color: '#0E1116' }}>
                   <span>{tS('areaSummaryWallGross')}</span>
                   <b>{f(entryWallGross)} m²</b>
                 </div>
               )}
               {(entryWin > 0 || entryDoor > 0) && entryWallGross > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: '1px solid #ECEAE4', color: '#9B1C1C' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: 'none', color: '#9B1C1C' }}>
                   <span>{tS('areaSummaryDeductions', { windowCount: entryWin, doorCount: entryDoor })}</span>
                   <b>−{f(entryOpenings)} m²</b>
                 </div>
               )}
               {entryWallNet > 0 && (entryWin > 0 || entryDoor > 0) && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: '1px solid #ECEAE4', color: '#0E1116' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: 'none', color: '#0E1116' }}>
                   <span>{tS('areaSummaryWallNet')}</span>
                   <b>{f(entryWallNet)} m²</b>
                 </div>
@@ -461,6 +563,43 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
             </div>
           )}
         </div>
+      )}
+
+      {/* Delete confirmation sheet */}
+      {confirmDeleteItem && (
+        <Sheet
+          onClose={() => setConfirmDeleteItem(null)}
+          ariaLabel={tM('itemDeleteConfirmTitle')}
+          footer={
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteItem(null)}
+                style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
+              >
+                {tM('itemDeleteConfirmCancel')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingDeleteIds(prev => new Set([...prev, confirmDeleteItem.id]));
+                  onDeleteItem?.(confirmDeleteItem);
+                  setConfirmDeleteItem(null);
+                }}
+                style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
+              >
+                {tM('itemDeleteConfirmBtn')}
+              </button>
+            </div>
+          }
+        >
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116', lineHeight: 1.2 }}>
+            {tM('itemDeleteConfirmTitle')}
+          </span>
+          <span style={{ fontSize: 15, color: '#4A4F57', lineHeight: 1.5 }}>
+            „{confirmDeleteItem.description}"
+          </span>
+        </Sheet>
       )}
     </article>
   );
@@ -683,7 +822,7 @@ function InfoPod({ isOpen, onToggle, title, headerRight, children }) {
       </button>
       <div className={`pod-anim${isOpen ? ' open' : ''}`}>
         <div>
-          <div style={{ borderTop: '1px solid #EDEBE5', padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {children}
           </div>
         </div>
@@ -1259,6 +1398,8 @@ function SurveyDetailMobileInner() {
                   items={surveyItems.filter(it => it.entry_id === entry.id && it.is_confirmed)}
                   onAddItem={() => { if (guardReadOnly()) return; setItemSheet({ mode: 'add', entryId: entry.id }); }}
                   onEditItem={(item) => { if (guardReadOnly()) return; setItemSheet({ mode: 'edit', item, entryId: entry.id }); }}
+                  onDeleteItem={(item) => { if (guardReadOnly()) return; deleteSurveyItem(id, item.id).catch(() => {}); }}
+                  isLoading={detailLoading}
                   onDictate={() => { if (guardReadOnly()) return; setDictateEntryId(entry.id); setDictateAudioTrig(n => n + 1); }}
                   dictateStatus={dictateEntryId === entry.id ? dictateAiStatus : 'idle'}
                   dictateError={dictateEntryId === entry.id ? dictateError : ''}
