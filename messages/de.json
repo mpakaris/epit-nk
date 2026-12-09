@@ -3319,6 +3319,8 @@
     "recordingLabel": "{n}. Aufnahme",
     "voiceNotesEmpty": "Sprachaufnahmen hinzufügen",
     "voiceNotesEmptySub": "Die KI erstellt anhand der Transkripte die Räume und Positionen des Aufmaßes",
+    "aiDescriptionHint": "Beschreibe die Arbeit oder drücke auf das Mikrofon-Symbol zum Diktieren.",
+    "aiDescriptionPlaceholder": "z.B. Badezimmer Komplettsanierung, Fliesen + Sanitär, 4 m² Boden, 2,5 m Raumhöhe...",
     "generateBtn": "Aufmaß erstellen",
     "generating": "KI denkt nach...",
     "generatingHint": "Bitte schließe die Seite nicht und navigiere nicht weg.",

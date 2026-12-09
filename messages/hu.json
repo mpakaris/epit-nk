@@ -3319,6 +3319,8 @@
     "recordingLabel": "{n}. felvétel",
     "voiceNotesEmpty": "Adj hozzá hangfelvételeket",
     "voiceNotesEmptySub": "Az AI az átiratok alapján létrehozza a felmérés helyiségeit és tételeit",
+    "aiDescriptionHint": "Írd le a munkát, vagy nyomj a mikrofon gombra és diktáld be.",
+    "aiDescriptionPlaceholder": "Pl.: Fürdőszoba teljes felújítás, csempézés és vízszerelés szükséges, 4 m² padló, 2,5 m belmagasság...",
     "generateBtn": "Felmérés létrehozása",
     "generating": "AI gondolkodik...",
     "generatingHint": "Kérjük, ne zárd be az oldalt és ne navigálj el.",

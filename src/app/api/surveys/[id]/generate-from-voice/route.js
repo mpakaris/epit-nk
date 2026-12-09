@@ -1,9 +1,164 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { openaiChat } from '@/lib/aiService';
+import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { logAudit } from '@/lib/audit';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+
+// ── Context helpers ───────────────────────────────────────────────────────────
+
+async function fetchUserTemplateContext(admin, userId) {
+  try {
+    const { data: templates } = await admin.from('templates')
+      .select('id, name, trade')
+      .eq('owner_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(8);
+    if (!templates?.length) return '';
+
+    const templateIds = templates.map(t => t.id);
+    const { data: entries } = await admin.from('template_entries')
+      .select('template_id, name, entry_type, section')
+      .in('template_id', templateIds)
+      .in('section', ['fo_munka', 'aljzat_elokezes'])
+      .order('sort_order');
+
+    if (!entries?.length) return '';
+
+    const byTemplate = {};
+    for (const e of entries) {
+      if (!byTemplate[e.template_id]) byTemplate[e.template_id] = [];
+      byTemplate[e.template_id].push(e.name);
+    }
+
+    return templates
+      .filter(t => byTemplate[t.id]?.length)
+      .map(t => `Sablon: "${t.name}" → ${byTemplate[t.id].slice(0, 6).join(', ')}`)
+      .join('\n');
+  } catch {
+    return '';
+  }
+}
+
+// Shared trade-keyword map (keep in sync with generate-items)
+const TRADE_KEYWORDS = [
+  [/parketta|csiszol|lakkoz|olajoz/,                                'parkettás'],
+  [/csempe|burkolat|padló|járólap|laminált|vinyl|spc|mozaik/,       'burkoló'],
+  [/fürd|zuhan|kád|mosdó|wc|csap|szifo|csatorna|vízvezeték|lefolyó/,'vízszerelő'],
+  [/fűtés|kazán|radiátor|bojler|hőmérséklet|termosztat/,            'fűtésszerelő'],
+  [/festés|glett|vakolat|meszel|alapoz/,                            'festő'],
+  [/gipszkarton|álmennyezet|rigips/,                                 'gipszkartonos'],
+  [/kőműves|beton|falazás|téglá|vasbeton|aljzat/,                   'kőműves'],
+  [/villany|elektromos|konnekt|kapcsoló|elosztó|biztosít|vezeték/,  'villanyszerelő'],
+  [/gáz|gázvezeték|gázkazán/,                                        'gázszerelő'],
+  [/ács|tetőszer|szarufá|deszká|gerendá/,                           'ács'],
+];
+
+async function fetchPlatformTemplateContext(admin, combinedText) {
+  try {
+    const text = combinedText.toLowerCase();
+    const trades = [...new Set(
+      TRADE_KEYWORDS.flatMap(([re, trade]) => re.test(text) ? [trade] : [])
+    )];
+
+    if (!trades.length) return '';
+
+    const { data: templates } = await admin.from('templates')
+      .select('id, name, trade')
+      .eq('is_platform', true)
+      .in('trade', trades)
+      .limit(5);
+    if (!templates?.length) return '';
+
+    const templateIds = templates.map(t => t.id);
+    const { data: entries } = await admin.from('template_entries')
+      .select('template_id, name, entry_type, section')
+      .in('template_id', templateIds)
+      .order('sort_order');
+
+    if (!entries?.length) return '';
+
+    // Group by template, then by phase in construction order
+    const PHASE_ORDER = ['bontas', 'terulet_elokezes', 'aljzat_elokezes', 'fo_munka', 'befejezas', 'takaritas'];
+    const PHASE_LABELS = {
+      bontas: 'Bontás', terulet_elokezes: 'Területvédelem',
+      aljzat_elokezes: 'Aljzat előkészítés', fo_munka: 'Főmunka',
+      befejezas: 'Befejezés', takaritas: 'Takarítás',
+    };
+
+    const byTemplate = {};
+    for (const e of entries) {
+      if (!byTemplate[e.template_id]) byTemplate[e.template_id] = {};
+      if (!byTemplate[e.template_id][e.section]) byTemplate[e.template_id][e.section] = [];
+      byTemplate[e.template_id][e.section].push(e.name);
+    }
+
+    return templates
+      .filter(t => byTemplate[t.id])
+      .map(t => {
+        const phases = PHASE_ORDER
+          .filter(p => byTemplate[t.id][p]?.length)
+          .map(p => `  [${PHASE_LABELS[p]}]: ${byTemplate[t.id][p].join(', ')}`);
+        return `Sablon: "${t.name}" (${t.trade})\n${phases.join('\n')}`;
+      })
+      .join('\n\n');
+  } catch {
+    return '';
+  }
+}
+
+function formatQuoteMatches(matches, label, maxChars = 500) {
+  return matches
+    .map(q => {
+      const body = q.content
+        .replace(/^#.*\n[\s\S]*?---\n\n/, '')
+        .replace(/Az árak.*$/m, '')
+        .replace(/Tisztelettel.*$/ms, '')
+        .trim()
+        .slice(0, maxChars);
+      return `${label}: "${q.file_name.replace(/_/g, ' ')}"\n${body}`;
+    })
+    .join('\n\n---\n\n');
+}
+
+async function fetchPastQuoteContext(admin, userId, combinedText) {
+  try {
+    const { count } = await admin.from('uploaded_quotes')
+      .select('id', { count: 'exact', head: true })
+      .eq('owner_id', userId);
+
+    const { embedding } = await openaiEmbed({
+      text: combinedText.slice(0, 500),
+      callType: 'survey_generate_voice_context',
+      userId,
+    });
+
+    if (count) {
+      // User has own quotes — use personal search
+      const { data: matches } = await admin.rpc('uploaded_quotes_personal_search', {
+        p_owner_id: userId,
+        query_embedding: embedding,
+        match_count: 2,
+      });
+      if (matches?.length) return formatQuoteMatches(matches, 'Saját korábbi ajánlatod');
+    }
+
+    // No personal quotes — fall back to platform quotes filtered by detected trade
+    const trade = TRADE_KEYWORDS.reduce((found, [re, t]) => found || (re.test(combinedText.toLowerCase()) ? t : null), null);
+    if (!trade) return '';
+
+    const { data: matches } = await admin.rpc('uploaded_quotes_trade_search', {
+      p_trade: trade,
+      query_embedding: embedding,
+      match_count: 2,
+      exclude_owner: userId,
+    });
+    if (!matches?.length) return '';
+    return formatQuoteMatches(matches, `Iparági példa (${trade})`);
+  } catch {
+    return '';
+  }
+}
 
 const MODEL = 'gpt-4o';
 
@@ -41,48 +196,114 @@ export async function POST(request, { params }) {
   if (notes.length === 0) return Response.json({ entries_count: 0, items_count: 0 });
 
   const transcripts = notes.map((n, i) => `Recording ${i + 1}: "${n.text.trim()}"`).join('\n\n');
+  const combinedText = notes.map(n => n.text.trim()).join(' ');
 
-  const systemPrompt = `You are a construction site survey assistant. You parse voice recording transcripts into a structured survey with rooms/areas and their work items.
+  // Gather context in parallel (all gracefully fail to empty string)
+  const [userTemplateCtx, platformTemplateCtx, pastQuoteCtx] = await Promise.all([
+    fetchUserTemplateContext(admin, user.id),
+    fetchPlatformTemplateContext(admin, combinedText),
+    fetchPastQuoteContext(admin, user.id, combinedText),
+  ]);
 
-CRITICAL RULES:
-1. Respond in the SAME LANGUAGE as the transcripts (if transcripts are in English, respond in English; if Hungarian, respond in Hungarian; etc.)
-2. EVERY entry MUST have a non-empty "items" array — never return an empty items array
-3. Return ONLY valid JSON with no extra text, no markdown, no code blocks
+  const contextBlock = [
+    userTemplateCtx    ? `A vállalkozó saját sablonjai:\n${userTemplateCtx}` : '',
+    platformTemplateCtx ? `Iparági szabvány sablonok:\n${platformTemplateCtx}` : '',
+    pastQuoteCtx        ? `Hasonló korábbi ajánlatok:\n${pastQuoteCtx}` : '',
+  ].filter(Boolean).join('\n\n');
 
-MATERIAL vs LABOUR — the most important distinction:
+  const systemPrompt = `Te egy tapasztalt magyar építőipari vállalkozó vagy. Hangfelvételek alapján felméréstervet készítesz helyiségekre és munkaterületekre.
+${contextBlock ? `\nKONTEXTUS — ezzel gazdagítsd a kimeneted:\n${contextBlock}\n` : ''}
 
-MATERIALS (entry_type: "material") — list every physical consumable SEPARATELY:
-  "needs painting" → Paint, Primer/base coat, Filler compound, Masking tape, Protective foil
-  "needs tiling"   → Tiles, Tile adhesive, Grout, Tile spacers, Waterproofing membrane (if wet room)
+KRITIKUS SZABÁLYOK:
+1. Válaszolj UGYANAZON A NYELVEN, mint a hangfelvételek (ha magyar → magyar, ha angol → angol).
+2. MINDEN bejegyzésnek (entry) NEM ÜRES "items" tömbje kell lennie.
+3. CSAK érvényes JSON-t adj vissza — semmi más szöveg, markdown, kódblokkok.
 
-LABOUR (entry_type: "labour") — group related micro-steps into ONE meaningful work item:
-  ✓ "Painting" covers: masking, covering furniture/floors with foil, applying primer, painting, cleanup — ONE item
-  ✓ "Tiling" covers: surface prep, adhesive spreading, laying tiles, grouting — ONE item
-  ✗ Do NOT make "Apply masking tape" or "Cover floor with foil" separate labour items — those are sub-steps
+MUNKAFÁZIS GONDOLKODÁSMÓD — ez a legfontosabb:
+Egy helyiség munkája mindig teljes munkafolyamat, nem egyetlen tétel.
+Ha a vállalkozó azt mondja "csempézés + vízszerelés", az ezeket jelenti:
+  1. Bontás: régi csempe eltávolítása, régi csövek/szerelvények kibontása
+  2. Vízszerelés: új csövek bekötése, tömlők elhelyezése
+  3. Faljavítás csövezés után: vakolat, alapozás
+  4. Aljzat előkészítés: vízszigetelés, aljzategyengetés
+  5. Főmunka – csempézés: padló + fal, fugázás
+  6. Befejezés: szerelvények felszerelése (mosdó, WC, csap, zuhany)
+  7. Takarítás: törmelék, hulladékszállítás
 
-WHEN TO SPLIT LABOUR into multiple items (only for genuinely distinct work phases):
-  "needs painting" → Wall surface preparation (filling cracks, sanding) + Wall painting — TWO labour items because prep and painting are distinct skills/invoicing phases
-  "needs tiling"   → Demolish old tiles + New tiling — TWO if demolition is mentioned
-  "needs plastering" → Plastering + Painting — TWO because they're different trades
+ANYAG vs MUNKADÍJ:
+ANYAG (material): minden fizikai fogyóeszköz KÜLÖN tételként
+  "csempézés" → csempe, csemperagasztó, fugázóanyag, vízszigetelő anyag, alapozó
+MUNKADÍJ (labour): egy megnevezés = egy számlázható munkafázis
+  ✓ "Csempézés" = aljzatelőkészítéstől a fugázásig — EGY tétel (m²)
+  ✓ "Vízszerelés" = csőcsere + szerelvény bekötés — EGY tétel (h vagy db)
+  ✗ NE csináld külön tétellé: "ragasztó felhordása", "takarásos előkészítés" — ezek részlépések
 
-RULE OF THUMB: separate labour items only when a skilled contractor would invoice them on separate line items.`;
+MUNKADÍJ FELOSZTÁSA (csak akkor, ha valóban külön számlázható fázis):
+  "csempézés" → Régi csempe bontása + Új csempézés (ha bontás is kell) — KETTŐ
+  "festés" → Felület előkészítés + Festés — KETTŐ (különböző szakasz)
 
-  const userPrompt = `Parse these voice recordings into a structured construction survey.
+FELÜLET SZÁMÍTÁS — mindig így számold:
+  Ha adott az alapterület (pl. 4 m²) de nincs méret → feltételezz négyzetes szobát: oldal = √(terület)
+  Ha nincs belmagasság → feltételezz 3 m-t
+  Falfelület = kerület × magasság − ablakok × 1,5 m² − ajtók × 2,0 m²
+  Példa: 4 m² padló → oldal = 2 m → kerület = 8 m → fal = 8 × 3 − 1,5 − 2,0 = 20,5 m²
+
+  CSEMPÉZÉS padlótól mennyezetig = padló + összes fal = 4 + 20,5 = 24,5 m²
+  FESTÉS = falfelület + mennyezet (mennyezet ≈ alapterület) = 20,5 + 4 = 24,5 m²
+    → Frissítés / 1 réteg: 24,5 m²
+    → Rossz állapot / 2 réteg: 24,5 × 2 = 49 m² (duplázd a mennyiséget!)
+  Soha ne add csak a padló területét fal- vagy festési munka mennyiségként.`;
+
+  const userPrompt = `Elemzd ezeket a hangfelvételeket és készíts belőlük felméréstervet.
 
 ${transcripts}
 
-For each room/area identified:
-- Extract its name (use "General" if unclear)
-- Extract any dimensions mentioned (width, length, height in meters; area in m²; window/door counts)
-- For each type of work mentioned, list all materials as individual items, then 1–3 labour items (grouped by work phase)
+Minden azonosított helyiségre/munkaterületre:
+- Állapítsd meg a nevét (ha nem egyértelmű: "Általános")
+- Rögzítsd a méreteket, ha elhangzottak (szélesség, hossz, magasság méterben; alapterület m²-ben; ablakok/ajtók darabszáma)
+- Minden említett munkához add meg a TELJES munkamenetet (bontástól befejezésig) — ne csak a főmunkát
 
-entry_type values:
-- "material" for physical consumables (paint, tiles, adhesive, foil, tape, etc.)
-- "labour" for work tasks (painting, tiling, plumbing, etc.)
-- "equipment" for machinery rental
-- "other" for anything else
+entry_type és unit szabályok:
+- "material" = fizikai anyagok → unit: "m²", "kg", "l", "db", "zsák", "m"
+- "labour" = munkadíj → felületmunka: "m²" | szerelési munka: "h" | darabos: "db"
+- "equipment" = gépbérlés → "nap"
+- "other" = egyéb
 
-Return ONLY this JSON (no other text):
+CSOPORTOSÍTÁS — NE bontsd szét egy tételre ezeket:
+✓ "Új WC, mosdó, csaptelep és zuhanykabin beépítése" → EGY labour tétel, unit: "h", quantity: 8
+✗ NE csináld: Új WC (1 db), Új mosdó (1 db), Új csaptelep (1 db) — ez számla-szinten szétbontás, nem felmérés
+
+ANYAGMENNYISÉG SZABÁLYOK — tudásbázis alapján (std 30×60 csempe; minden tételnél kötelező, soha ne hagyj null-t):
+
+BURKOLÁS (MAPEI adatok):
+  csempe/járólap padló (+10%)    = padlóterület × 1,1  | unit: m²
+  csempe fal+padló (+10%)        = (padló+fal) × 1,1   | unit: m²
+  csemperagasztó (30×60)         = (padló+fal) × 5 kg  | unit: kg
+  fugázóanyag (30×60, 2mm hézag) = (padló+fal) × 0,2 kg | unit: kg
+  vízszigetelő (Mapelastic)      = padló × 2,4 kg — CSAK padló+nedves zóna! | unit: kg
+  aljzatkiegyenlítő (3mm)        = padló × 4,5 kg      | unit: kg
+
+FESTÉS (Bekament/FestékBázis KB):
+  falfesték frissítés (2 réteg, 3–4 m²/l)  = (fal+mennyezet) × 0,3 l  | unit: l
+  falfesték teljes/rossz állapot (3 réteg)  = (fal+mennyezet) × 0,45 l | unit: l
+  alapozó                                   = (fal+mennyezet) × 0,15 l | unit: l
+  glett — simítás (1–2 vékony réteg)        = (fal+mennyezet) × 0,5 kg | unit: kg
+  glett — teljes elsimítás, rossz felület   = (fal+mennyezet) × 2,0 kg | unit: kg
+
+VAKOLÁS (Mapei/Baumit KB): gipsz vakolat 1,5cm = falfelület × 22 kg | unit: kg
+
+GIPSZKARTON (Knauf): lap (+10%) = falfelület × 1,1 m² | fugázóglett = falfelület × 0,8 kg
+
+PARKETTA/LAMINÁLT (Mapei KB):
+  lap (+10%) = padló × 1,1 m² | ragasztó = padló × 0,6 kg | alátét = padló × 1,1 m²
+
+VÍZSZERELÉS/FŰTÉS (becsült):
+  csap csere: 1h | WC+mosdó+csap+zuhany együtt: 8h | teljes fürdőszoba csőcsere: 6h
+  radiátor csere: 2h | bojler/kazán: 4h | ajtó/ablak beépítés: 3h
+
+ÁLTALÁNOS: hulladék elszállítás: 1 nap | takarítás: 1h | bontás munkadíj: m²-enként
+
+Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
 {
   "entries": [
     {
@@ -95,7 +316,7 @@ Return ONLY this JSON (no other text):
       "window_count": number or null,
       "door_count": number or null,
       "items": [
-        { "description": "string", "quantity": number or null, "unit": "string or null", "entry_type": "material|labour|equipment|other" }
+        { "description": "string", "quantity": number, "unit": "string", "entry_type": "material|labour|equipment|other" }
       ]
     }
   ]
@@ -171,7 +392,7 @@ Return ONLY this JSON (no other text):
       owner_id:     user.id,
       created_by:   user.id,
       description:  item.description,
-      quantity:     item.quantity != null ? Number(item.quantity) : null,
+      quantity:     item.quantity != null ? Number(item.quantity) : 1,
       unit:         item.unit || null,
       entry_type:   validTypes.has(item.entry_type) ? item.entry_type : 'material',
       source:       'user_note',

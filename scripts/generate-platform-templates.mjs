@@ -52,14 +52,17 @@ Exactly 6 sections in this order:
 `.trim();
 
 const TRADE_I18N = {
-  'burkoló':       { hu: 'Burkoló',         en: 'Tiler / Flooring',    de: 'Bodenleger / Fliesenleger' },
-  'festő':         { hu: 'Festő',           en: 'Painter',             de: 'Maler' },
-  'gipszkartonos': { hu: 'Gipszkartonos',   en: 'Drywall',             de: 'Trockenbauer' },
-  'kőműves':       { hu: 'Kőműves',         en: 'Mason / Plasterer',   de: 'Maurer / Putzer' },
-  'vízszerelő':    { hu: 'Vízszerelő',      en: 'Plumber',             de: 'Installateur' },
-  'villanyszerelő':{ hu: 'Villanyszerelő',  en: 'Electrician',         de: 'Elektriker' },
-  'ács':           { hu: 'Ács / Asztalos',  en: 'Carpenter / Joiner',  de: 'Zimmermann / Schreiner' },
-  'általános':     { hu: 'Általános',       en: 'General',             de: 'Allgemein' },
+  'burkoló':        { hu: 'Burkoló',          en: 'Tiler / Flooring',    de: 'Bodenleger / Fliesenleger' },
+  'festő':          { hu: 'Festő',            en: 'Painter',             de: 'Maler' },
+  'gipszkartonos':  { hu: 'Gipszkartonos',    en: 'Drywall',             de: 'Trockenbauer' },
+  'kőműves':        { hu: 'Kőműves',          en: 'Mason / Plasterer',   de: 'Maurer / Putzer' },
+  'vízszerelő':     { hu: 'Vízszerelő',       en: 'Plumber',             de: 'Installateur' },
+  'fűtésszerelő':   { hu: 'Fűtésszerelő',     en: 'Heating Engineer',    de: 'Heizungsbauer' },
+  'gázszerelő':     { hu: 'Gázszerelő',       en: 'Gas Engineer',        de: 'Gasinstallateur' },
+  'parkettás':      { hu: 'Parkettás',        en: 'Floor Finisher',      de: 'Parkettschleifer' },
+  'villanyszerelő': { hu: 'Villanyszerelő',   en: 'Electrician',         de: 'Elektriker' },
+  'ács':            { hu: 'Ács / Asztalos',   en: 'Carpenter / Joiner',  de: 'Zimmermann / Schreiner' },
+  'általános':      { hu: 'Általános',        en: 'General',             de: 'Allgemein' },
 };
 
 const SPECS = [
@@ -121,21 +124,24 @@ const SPECS = [
   { sort: 25, trade: 'kőműves', name: 'Glettelés – simító réteg',
     desc: 'Belső falak és mennyezet simítása gletteléssel, csiszolás és festésre kész felület kialakítása' },
   { sort: 26, trade: 'kőműves', name: 'Hőszigetelés – homlokzat EPS',
-    desc: 'Épület homlokzatának ETICS hőszigetelése EPS táblával, dübel, hálóágyazás, vakolat' },
+    desc: 'Épület homlokzatának ETICS hőszigetelése: grafitos EPS tábla ragasztás és dübel rögzítés (8db/m²); lábazati XPS szigetelés; üvegszálas dryvit háló + hálós élvédők; másodolás (alapvakolat 2. réteg); Baumit SiliconTop vagy egyenértékű nemesvakolat; nyílászárók spalettázása 2cm XPS-sel.' },
   { sort: 27, trade: 'kőműves', name: 'Falazás – válaszfal',
     desc: 'Belső válaszfal falazása kisblokkal vagy téglával, habarcsba rakás, felső lezárás' },
   { sort: 28, trade: 'kőműves', name: 'Esztrich / önterülő aljzat',
     desc: 'Száraz vagy folyékonyan terülő esztrich aljzat öntése belső helyiségbe, burkolatra kész sík felület' },
 
   // ── Vízszerelő (Plumber) ─────────────────────────────────────────────────────
-  { sort: 29, trade: 'vízszerelő', name: 'Fürdőszoba szerelés – komplett',
-    desc: 'Fürdőszoba teljes vízszerelési munkája: kád, mosdó, WC, zuhany, csaptelepek, csövezés, összekötések' },
-  { sort: 30, trade: 'vízszerelő', name: 'Vízvezeték felújítás – általános',
-    desc: 'Meglévő vízvezeték cseréje vagy felújítása, PEX vagy rézcsőre, idomokkal, lezárással, nyomáspróbával' },
-  { sort: 31, trade: 'vízszerelő', name: 'Kazáncsere / kondenzációs kazán',
-    desc: 'Régi kazán lebontása és kondenzációs gázkazán beépítése, füstgázcső, tágulási tartály, keringetőszivattyú' },
+  // Note: vízszerelő munkája 2 fázisban zajlik:
+  //   1. Alapszerelés (burkolás ELŐTT): csövek, csatornák, nyomáspróba → aljzat_elokezes szekció
+  //   2. Szerelvényezés (burkolás UTÁN): sarokszelepek, csaptelepek, berendezések → fo_munka szekció
+  { sort: 29, trade: 'vízszerelő', name: 'Fürdőszoba vizes alapszerelés és szerelvényezés',
+    desc: 'Fürdőszoba teljes vízszerelési munkája két fázisban. Alapszerelés (burkolás előtt): meglévő berendezések és csövek elbontása, munkaterület feltárása és vésések, vízkiállások kiépítése falban és padlóban (zuhany, kád, mosdó, WC, mosógép), csatornahálózat kiépítése, nyomáspróba. Szerelvényezés (burkolás után): sarokszelepek felrakása, csaptelepek szerelése, WC+tartály beszerelés, mosdó bekötés+szifon, zuhanykabin vagy kád beépítés+csaptelep, mosógép bekötés, bojler bekötés+beüzemelés, polcok+szekrények felrakása.' },
+  { sort: 30, trade: 'vízszerelő', name: 'Vízhálózat teljes csere – alapszerelés',
+    desc: 'Meglévő vízhálózat teljes cseréje: régi csőhálózat bontása, meglévő nyomvonalak feltárása; új PPR vagy PEX csőhálózat kiépítése minden kiálláshoz szakaszolásokkal; csatornák szükség szerinti cseréje; csövek szigetelése és rögzítése; nyomáspróba és vízvételi hely biztosítása a kőmuves munkák előtt; kerti csap kiépítése (ha szükséges). Majd szerelvényezés burkolás után: sarokszelepek, csaptelepek, bojler bekötés.' },
+  { sort: 31, trade: 'vízszerelő', name: 'Víz- és csatornahálózat alapszerelés – ház / nyaraló',
+    desc: 'Új vagy felújított ház teljes víz- és csatornahálózatának alapszerelése: vízóra aknától belső kiállásokig; csatorna lehelyezése minden vizes helyiségbe és a házon kívülre; csatorna rákötés emésztőbe vagy közcsatornára; vízhálózat kiépítése minden kiálláshoz; vésések, ásások, visszatemetés; hálózat nyomáspróbája és tesztelése; kerti csap kiépítése; vízóra akna megépítése (ha szükséges).' },
   { sort: 32, trade: 'vízszerelő', name: 'Konyhai víz + szifon',
-    desc: 'Konyhapult alatti vizes elosztó, mosogató bekötése, keverőcsap, szifon, mosogatógép csatlakozó' },
+    desc: 'Konyhapult alatti vizes elosztó kiépítése: sarokszelep felrakása, mosogató bekötése + szifon, keverőcsap felszerelése, mosogatógép csatlakozó kiépítése, vízóra áthelyezése (ha szükséges), csatlakozók szigetelése.' },
 
   // ── Villanyszerelő (Electrician) ─────────────────────────────────────────────
   { sort: 33, trade: 'villanyszerelő', name: 'Elektromos felújítás – szoba',
@@ -157,11 +163,37 @@ const SPECS = [
 
   // ── Általános / Komplex (General) ────────────────────────────────────────────
   { sort: 40, trade: 'általános', name: 'Teljes fürdőszoba felújítás',
-    desc: 'Komplett fürdőszoba felújítás: bontás, gipszkarton, vízszigetelés, csempézés, vízszerelés, burkolás, festés' },
+    desc: 'Komplett fürdőszoba felújítás: bontás (csempék, csövek, berendezések), törmelék elszállítás, gipszkarton + vízszigetelés, csempézés, vízszerelési alapszerelés (csövek, csatornák, nyomáspróba), majd szerelvényezés burkolás után (WC, mosdó, zuhany/kád, bojler, csaptelepek)' },
   { sort: 41, trade: 'általános', name: 'Teljes konyha felújítás',
-    desc: 'Konyha komplett felújítása: bontás, festés, burkolás, bútor beépítés, vízszerelés, elektromos munkák' },
+    desc: 'Konyha komplett felújítása: bontás + törmelék, faljavítások, glettelés + festés, padló csere, bútor beépítés, mosogató + csaptelep bekötés, mosogatógép csatlakozó, elektromos munkák' },
   { sort: 42, trade: 'általános', name: 'Szoba teljes bontás',
     desc: 'Szoba padló és falburkolat teljes bontása és elszállítása, törmelék kezelés, bontási munkák dokumentálása' },
+
+  // ── Fűtésszerelő (Heating Engineer) — hiányzott, valódi ajánlatokból ────────
+  // Minden fűtési munkában: kazán + fűtésosztó MINDIG együtt; kémény MINDIG kazán után;
+  // rendszer feltöltés + légtelenítés MINDIG az utolsó lépés (befejezas szekció).
+  { sort: 43, trade: 'fűtésszerelő', name: 'Fűtési rendszer korszerűsítés – komplett',
+    desc: 'Komplett fűtési rendszer felújítása: régi kazán, radiátorok és csövek bontása (bontas); hálózat csöveinek előkészítése, nyomvonalak kialakítása fal mentén vagy falban (aljzat_elokezes); radiátorok nyomvonalának kialakítása + felszerelése + bekötése; kondenzációs kazán + fűtésosztó + iszapleválasztó felszerelése (fo_munka, mindig együtt); kazán kémény kivezetés; fűtési hálózat összekötése a kazánnal; rendszer feltöltése, légtelenítése és beindítása (befejezas).' },
+  { sort: 44, trade: 'fűtésszerelő', name: 'Kondenzációs kazán csere',
+    desc: 'Régi kazán leszerelésse és eltávolítása; kondenzációs gázkazán felszerelése + fűtésosztó + tágulási tartály + keringetőszivattyú + iszapleválasztó; kémény / füstgázcső kivezetés; kazán bekötése a fűtési és melegvíz hálózatra; HMV hálózat átépítése az új kiállásokhoz; rendszer feltöltése, légtelenítése, beindítása, beüzemelés.' },
+  { sort: 45, trade: 'fűtésszerelő', name: 'Radiátor felszerelés + fűtésosztó',
+    desc: 'Radiátorok nyomvonalának kialakítása (csövek falon kívül vagy falban); radiátorok felszerelése + bekötése fűtésosztóra; fűtésosztó + iszapleválasztó + zárók felszerelése; fűtési hálózat összekötése a meglévő kazánnal; rendszer feltöltése, légtelenítése, beindítása. Törölközőszárítós radiátor opcionálisan.' },
+  { sort: 46, trade: 'fűtésszerelő', name: 'Bojler / melegvíztároló csere',
+    desc: 'Régi bojler leszerelésse és eltávolítása; új melegvíztároló (bojler) felszerelése fali állványra vagy tartályra; bekötése a hideg- és melegvíz hálózatra flexi csövekkel; leeresztő szelep + biztonsági szelep; elektromos csatlakoztatás; HMV és HHV hálózat szükség szerinti kibővítése; beüzemelés és ellenőrzés.' },
+
+  // ── Gázszerelő (Gas Engineer) — hiányzott ────────────────────────────────────
+  { sort: 47, trade: 'gázszerelő', name: 'Gázhálózat kiépítés / felújítás',
+    desc: 'Régi gázvezetékek bontása; új mérőhely + gázóra szekrény kiépítése; gázvezetékek lefektetése press-es technológiával (összeeépítés + nyomáspróba) minden fogyasztóig (tűzhely, kazán, bojler); elzárók felszerelése és fogyasztók rákötése; nyomáspróba + tömörségi próba; engedélyeztetésben segítségnyújtás (nem tartalmazza a gázszerelői beüzemelési díjat).' },
+
+  // ── Parkettás (Floor Finisher) — hiányzott ───────────────────────────────────
+  { sort: 48, trade: 'parkettás', name: 'Parketta csiszolás + lakkozás',
+    desc: 'Meglévő parketta teljes felújítása: parketta erősítő gyantázás szükség esetén; teljes felület csiszolása durva → finom sorrendben; szükség szerinti pótlás és repedések tömítése; négyszeri lakkozás PU lakkal (pl. Adesiv ICE 2K Selyem); szegélyléc felrakása ragasztóval (tölgy hagyományos vagy állított szegélyléc); szegélyszükséglet felmérés és anyagszámítás.' },
+
+  // ── Kőműves – új sablonok ────────────────────────────────────────────────────
+  { sort: 49, trade: 'kőműves', name: 'Terasz / járda / lépcső betonozás',
+    desc: 'Kültéri betonmunkák: tereprendezés + kitűzések; alap kiásása géppel + visszatemetés; összefüggő zsaluzat készítése (lépcsőkkel); sóderfeltöltés és tömörítés; vasbeton háló kiépítése; betonozás terasz + járda (kb. 7500 Ft/m²/0,1m vastagság); lépcsők betonozása; fagy elleni Kalcit adalék keveréskor.' },
+  { sort: 50, trade: 'kőműves', name: 'Kerítés építés',
+    desc: 'Kerítés kiépítése: tereprendezés + oszlophelyek kimérése; akácfa vagy betonoszlopok lefúrása (földfúrógéppel) és beállítása; feszítőhuzal rögzítés; drótháló (200cm magas) vagy léckerítés felrakása; kiskapu: zártszelvény keret elkészítése, kapupánt + zár beépítése; oszlopok bitumenes talpkezelése.' },
 ];
 
 // ── AI helpers ────────────────────────────────────────────────────────────────

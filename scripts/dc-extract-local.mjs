@@ -18,7 +18,7 @@ import { spawn } from 'child_process';
 
 const __dir  = dirname(fileURLToPath(import.meta.url));
 const KB_ROOT    = resolve(__dir, '../knowledgebasis');
-const KB_FOLDERS = { knauf: '1_Knauf', mapei: '2_Mapei', rigips: '3_Rigips', baumit: '4_Baumit', weber: '4_Weber', teka: '5_TEKA', gep: '6_Gep', festes: '7_Festes', vakolat: '8_Vakolat', parketta: '9_Parketta' };
+const KB_FOLDERS = { knauf: '1_Knauf', mapei: '2_Mapei', rigips: '3_Rigips', baumit: '4_Baumit', weber: '4_Weber', teka: '5_TEKA', gep: '6_Gep', festes: '7_Festes', vakolat: '8_Vakolat', parketta: '9_Parketta', quotes_seed: '10_Quotes' };
 
 const PYTHON_SCRIPT = `
 import sys, json, pdfplumber, io

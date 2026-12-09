@@ -28,6 +28,21 @@ const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
+const ITEM_TYPE_BG = {
+  material:  '#eff6ff',
+  labour:    '#fff7ed',
+  equipment: '#f0f9ff',
+  transport: '#fdf4ff',
+  other:     '#f1f5f9',
+};
+const ITEM_TYPE_FG = {
+  material:  '#1d4ed8',
+  labour:    '#c2410c',
+  equipment: '#0369a1',
+  transport: '#a21caf',
+  other:     '#475569',
+};
+
 const PHOTO_GRADS = [
   'linear-gradient(135deg,#D8C7B1,#B09A7F)',
   'linear-gradient(135deg,#C9CFDB,#9AA3B5)',
@@ -377,23 +392,26 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
 
           {/* Inline items list */}
           {items.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', borderRadius: 18, background: '#F7F5EF', overflow: 'hidden' }}>
-              {items.map((item, i) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onEditItem?.(item)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'transparent', border: 0, borderTop: i > 0 ? '1px solid #ECEAE4' : 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
-                >
-                  <span style={{ width: 8, height: 8, borderRadius: 4, flexShrink: 0, background: '#0A7F72' }} aria-hidden="true" />
-                  <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.description}</span>
-                  {item.quantity != null && (
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68', flexShrink: 0 }}>
-                      {Number(item.quantity).toLocaleString('hu-HU')}{item.unit ? ` ${item.unit}` : ''}
-                    </span>
-                  )}
-                </button>
-              ))}
+            <div style={{ display: 'flex', flexDirection: 'column', borderRadius: 18, overflow: 'hidden' }}>
+              {items.map((item, i) => {
+                const bg = ITEM_TYPE_BG[item.entry_type] || ITEM_TYPE_BG.other;
+                const fg = ITEM_TYPE_FG[item.entry_type] || ITEM_TYPE_FG.other;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onEditItem?.(item)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: bg, border: 0, borderTop: i > 0 ? '2px solid #fff' : 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
+                  >
+                    <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.description}</span>
+                    {item.quantity != null && (
+                      <span style={{ fontSize: 13, fontWeight: 700, color: fg, flexShrink: 0 }}>
+                        {Number(item.quantity).toLocaleString('hu-HU')}{item.unit ? ` ${item.unit}` : ''}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
 
