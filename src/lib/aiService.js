@@ -100,6 +100,7 @@ function logUsage(fields) {
     phone_number:   null,
     source:         'web',
     user_id:        fields.userId        || null,
+    session_id:     fields.sessionId     || null,
     provider:       fields.provider,
     model:          fields.model,
     call_type:      fields.callType,
@@ -130,6 +131,7 @@ export async function openaiChat({
   maxTokens       = 2000,
   responseFormat  = { type: 'json_object' },
   userId,
+  sessionId       = null,
   callType,
   entityType      = null,
   entityId        = null,
@@ -155,7 +157,7 @@ export async function openaiChat({
 
   const { costMicro, snapshot } = await tokenCostMicro(model, usage.prompt_tokens, usage.completion_tokens);
   logUsage({
-    userId, provider: 'openai', model, callType, entityType, entityId,
+    userId, sessionId, provider: 'openai', model, callType, entityType, entityId,
     promptText:    safePromptText(messages),
     responseText:  content,
     tokensIn:      usage.prompt_tokens,
@@ -178,6 +180,7 @@ export async function openaiEmbed({
   model      = 'text-embedding-3-small',
   dimensions = 512,
   userId,
+  sessionId  = null,
   callType   = 'embed',
   entityType = null,
   entityId   = null,
@@ -195,7 +198,7 @@ export async function openaiEmbed({
 
   const { costMicro: embedCost, snapshot: embedSnap } = await tokenCostMicro(model, usage.prompt_tokens, 0);
   logUsage({
-    userId, provider: 'openai', model, callType, entityType, entityId,
+    userId, sessionId, provider: 'openai', model, callType, entityType, entityId,
     promptText:   typeof input === 'string' ? input.slice(0, 500) : null,
     tokensIn:     usage.prompt_tokens,
     tokensOut:    0,
@@ -206,6 +209,43 @@ export async function openaiEmbed({
   if (!res.ok) throw new Error(raw.error?.message || `OpenAI embeddings error ${res.status}`);
 
   return { embedding: raw.data[0].embedding, usage, raw };
+}
+
+// Batch variant — embeds multiple strings in one API call and logs the total cost.
+// Returns raw.data as-is so callers can do embeddings[i].embedding.
+export async function openaiEmbedBatch({
+  inputs,
+  model      = 'text-embedding-3-small',
+  dimensions = 512,
+  userId,
+  sessionId  = null,
+  callType   = 'embed_batch',
+  entityType = null,
+  entityId   = null,
+}) {
+  if (!OPENAI_KEY) throw new Error('OpenAI not configured');
+
+  const res = await fetch('https://api.openai.com/v1/embeddings', {
+    method:  'POST',
+    headers: { Authorization: `Bearer ${OPENAI_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, input: inputs, dimensions }),
+  });
+
+  const raw   = await res.json();
+  const usage = raw.usage || {};
+
+  const { costMicro, snapshot } = await tokenCostMicro(model, usage.prompt_tokens, 0);
+  logUsage({
+    userId, sessionId, provider: 'openai', model, callType, entityType, entityId,
+    tokensIn:     usage.prompt_tokens,
+    tokensOut:    0,
+    costUsdMicro: costMicro,
+    rateSnapshot: snapshot,
+  });
+
+  if (!res.ok) throw new Error(raw.error?.message || `OpenAI embeddings error ${res.status}`);
+
+  return { raw, usage };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

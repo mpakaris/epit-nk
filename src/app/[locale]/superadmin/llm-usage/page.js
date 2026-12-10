@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
-import { ArrowLeft, Cpu, RefreshCw, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowLeft, Cpu, RefreshCw } from 'lucide-react';
 
 const PAGE_SIZE = 50;
 
@@ -63,14 +63,16 @@ function DetailModal({ row, onClose }) {
   return (
     <Modal isOpen={true} onClose={onClose} title="LLM Call Details" maxWidth="860px">
       {/* Overview */}
-      <section style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
+      <section style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
         <Field label="User"        value={user ? `${user.display_name || '—'} (${user.email || '—'})` : row.user_id || '–'} />
         <Field label="Timestamp"   value={fmtTs(row.created_at)} />
-        <Field label="Call type"   value={row.call_type} mono />
         <Field label="Source"      value={<Badge label={row.source || 'whatsapp'} colors={SOURCE_COLOR[row.source] || SOURCE_COLOR.web} />} />
+        <Field label="Call type"   value={row.call_type} mono />
         <Field label="Provider"    value={<Badge label={row.provider} colors={PROVIDER_COLOR[row.provider] || PROVIDER_COLOR.openai} />} />
         <Field label="Model"       value={row.model || '–'} mono />
-        <Field label="Entity"      value={row.entity_type ? `${row.entity_type} / ${(row.entity_id || '').slice(0, 8)}…` : '–'} mono />
+        <Field label="Entity type" value={row.entity_type || '–'} mono />
+        <Field label="Entity ID"   value={row.entity_id   || '–'} mono />
+        <Field label="Session ID"  value={row.session_id  || '–'} mono />
         <Field label="Phone / WA"  value={row.phone_number || '–'} />
       </section>
 
@@ -174,19 +176,161 @@ function UserSummary({ byUser, activeUserId, onSelect }) {
   );
 }
 
+// ── Shared row renderer ───────────────────────────────────────────────────────
+
+const TH_STYLE = { padding: '0.6rem 0.85rem', textAlign: 'left', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', whiteSpace: 'nowrap' };
+
+function UsageRow({ row, onDetail, indent }) {
+  return (
+    <tr
+      onClick={() => onDetail(row)}
+      style={{ borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer', transition: 'background 0.1s', background: indent ? 'var(--bg-subtle)' : '' }}
+      onMouseEnter={e => e.currentTarget.style.background = indent ? '#f0eef8' : 'var(--bg-subtle)'}
+      onMouseLeave={e => e.currentTarget.style.background = indent ? 'var(--bg-subtle)' : ''}
+    >
+      <td style={{ padding: '0.5rem 0.85rem', whiteSpace: 'nowrap', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: '0.75rem', paddingLeft: indent ? '2.2rem' : '0.85rem' }}>
+        {fmtTs(row.created_at)}
+      </td>
+      <td style={{ padding: '0.5rem 0.85rem', maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.8rem' }}>
+        {indent ? '↳' : ''}{row.profile?.display_name || row.profile?.email || row.user_id?.slice(0, 8) || '–'}
+      </td>
+      <td style={{ padding: '0.5rem 0.85rem' }}>
+        <Badge label={row.source || 'whatsapp'} colors={SOURCE_COLOR[row.source] || SOURCE_COLOR.web} />
+      </td>
+      <td style={{ padding: '0.5rem 0.85rem', fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--text-primary)' }}>
+        {row.call_type}
+      </td>
+      <td style={{ padding: '0.5rem 0.85rem' }}>
+        <Badge label={row.provider} colors={PROVIDER_COLOR[row.provider] || PROVIDER_COLOR.openai} />
+        <span style={{ marginLeft: '0.4rem', fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{row.model}</span>
+      </td>
+      <td style={{ padding: '0.5rem 0.85rem', fontFamily: 'monospace', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
+        {row.tokens_in || row.tokens_out
+          ? <>{fmtTokens(row.tokens_in)} <span style={{ color: 'var(--text-muted)' }}>/</span> {fmtTokens(row.tokens_out)}</>
+          : row.audio_seconds ? <span style={{ color: '#E65100' }}>{Number(row.audio_seconds).toFixed(1)}s</span>
+          : '–'}
+      </td>
+      <td style={{ padding: '0.5rem 0.85rem', fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 600, color: row.cost_usd_micro > 10000 ? 'var(--danger-text)' : 'var(--text-primary)' }}>
+        {fmtCost(row.cost_usd_micro)}
+      </td>
+      <td style={{ padding: '0.5rem 0.85rem', fontSize: '0.72rem', fontFamily: 'monospace', lineHeight: 1.4 }}>
+        {row.entity_type
+          ? <><span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{row.entity_type}</span>
+              {row.entity_id && <><br /><span style={{ color: 'var(--text-muted)' }}>{row.entity_id.slice(0, 8)}…</span></>}</>
+          : <span style={{ color: 'var(--text-muted)' }}>–</span>}
+      </td>
+    </tr>
+  );
+}
+
+function BundleRow({ bundle, onDetail }) {
+  const [open, setOpen] = useState(false);
+  const totalCost   = bundle.reduce((s, r) => s + (r.cost_usd_micro || 0), 0);
+  const totalTokens = bundle.reduce((s, r) => s + (r.tokens_total || 0), 0);
+  // The anchor call is the most expensive (usually the main o3 call)
+  const anchor = bundle.reduce((best, r) => (r.cost_usd_micro || 0) > (best.cost_usd_micro || 0) ? r : best, bundle[0]);
+  const user   = anchor.profile?.display_name || anchor.profile?.email || anchor.user_id?.slice(0, 8) || '–';
+  const callTypes = [...new Set(bundle.map(r => r.call_type))];
+
+  return (
+    <>
+      {/* Bundle header row */}
+      <tr
+        onClick={() => setOpen(o => !o)}
+        style={{ borderBottom: open ? 'none' : '1px solid var(--border-subtle)', cursor: 'pointer', background: '#f5f3ff', transition: 'background 0.1s' }}
+        onMouseEnter={e => e.currentTarget.style.background = '#ede9fe'}
+        onMouseLeave={e => e.currentTarget.style.background = '#f5f3ff'}
+      >
+        <td style={{ padding: '0.65rem 0.85rem', whiteSpace: 'nowrap', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: '0.75rem' }}>
+          <span style={{ marginRight: '0.4rem', fontSize: '0.7rem', color: '#7c3aed' }}>{open ? '▼' : '▶'}</span>
+          {fmtTs(anchor.created_at)}
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.8rem', fontWeight: 600 }}>{user}</td>
+        <td style={{ padding: '0.65rem 0.85rem' }}>
+          <Badge label={anchor.source || 'web'} colors={SOURCE_COLOR[anchor.source] || SOURCE_COLOR.web} />
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.75rem', color: '#7c3aed', fontWeight: 600 }}>
+          {bundle.length} calls · {callTypes.slice(0, 3).join(', ')}{callTypes.length > 3 ? '…' : ''}
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+          {fmtNum(totalTokens)} tokens total
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem' }} />
+        <td style={{ padding: '0.65rem 0.85rem', fontFamily: 'monospace', fontSize: '0.825rem', fontWeight: 700, color: totalCost > 10000 ? 'var(--danger-text)' : '#7c3aed' }}>
+          {fmtCost(totalCost)}
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.72rem', fontFamily: 'monospace', lineHeight: 1.4 }}>
+          {anchor.entity_type
+            ? <><span style={{ fontWeight: 700, color: '#7c3aed' }}>{anchor.entity_type}</span>
+                {anchor.entity_id && <><br /><span style={{ color: 'var(--text-muted)' }}>{anchor.entity_id.slice(0, 8)}…</span></>}</>
+            : <span style={{ color: 'var(--text-muted)' }}>–</span>}
+        </td>
+      </tr>
+      {/* Expanded child rows */}
+      {open && bundle.map(row => (
+        <UsageRow key={row.id} row={row} onDetail={onDetail} indent />
+      ))}
+      {open && <tr><td colSpan={8} style={{ borderBottom: '2px solid #7c3aed22', padding: 0 }} /></tr>}
+    </>
+  );
+}
+
+function RowList({ rows, onDetail }) {
+  // Group consecutive rows that share a session_id into bundles.
+  // Rows with no session_id stay as individual entries.
+  const groups = [];
+  const sessionMap = new Map();
+
+  for (const row of rows) {
+    if (!row.session_id) {
+      groups.push({ type: 'single', row });
+    } else {
+      if (!sessionMap.has(row.session_id)) {
+        const bundle = [];
+        sessionMap.set(row.session_id, bundle);
+        groups.push({ type: 'bundle', bundle });
+      }
+      sessionMap.get(row.session_id).push(row);
+    }
+  }
+
+  return (
+    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.825rem' }}>
+      <thead>
+        <tr style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)' }}>
+          {['Timestamp','User','Source','Call type / Bundle','Provider · Model','Tokens in/out','Cost','Entity'].map(h => (
+            <th key={h} style={TH_STYLE}>{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {groups.map((g, i) =>
+          g.type === 'single'
+            ? <UsageRow key={g.row.id} row={g.row} onDetail={onDetail} />
+            : <BundleRow key={g.bundle[0].session_id} bundle={g.bundle} onDetail={onDetail} />
+        )}
+      </tbody>
+    </table>
+  );
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function LLMUsagePage() {
   const { isSuperAdmin } = useApp();
 
-  const [rows,    setRows]    = useState([]);
-  const [total,   setTotal]   = useState(0);
+  const [allRows,   setAllRows]   = useState([]);
+  const [total,     setTotal]     = useState(0);
   const [totalCost, setTotalCost] = useState(0);
   const [totalTok,  setTotalTok]  = useState(0);
-  const [byUser,  setByUser]  = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [page,    setPage]    = useState(0);
-  const [detail,  setDetail]  = useState(null);
+  const [byUser,    setByUser]    = useState([]);
+  const [loading,     setLoading]     = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore,     setHasMore]     = useState(true);
+  const [detail,      setDetail]      = useState(null);
+  const offsetRef     = useRef(0);
+  const busyRef       = useRef(false);
+  const sentinelRef   = useRef(null);
 
   const [filterSource,   setFilterSource]   = useState('web');
   const [filterProvider, setFilterProvider] = useState('');
@@ -195,32 +339,76 @@ export default function LLMUsagePage() {
   const [filterTo,       setFilterTo]       = useState('');
   const [filterUserId,   setFilterUserId]   = useState('');
 
-  const fetchRows = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({ limit: PAGE_SIZE, offset: page * PAGE_SIZE });
-      if (filterSource)   params.set('source',    filterSource);
-      if (filterProvider) params.set('provider',  filterProvider);
-      if (filterCallType) params.set('callType',  filterCallType);
-      if (filterFrom)     params.set('from',      filterFrom + 'T00:00:00');
-      if (filterTo)       params.set('to',        filterTo   + 'T23:59:59');
-      if (filterUserId)   params.set('userId',    filterUserId);
+  const buildParams = useCallback((offset) => {
+    const p = new URLSearchParams({ limit: PAGE_SIZE, offset });
+    if (filterSource)   p.set('source',   filterSource);
+    if (filterProvider) p.set('provider', filterProvider);
+    if (filterCallType) p.set('callType', filterCallType);
+    if (filterFrom)     p.set('from',     filterFrom + 'T00:00:00');
+    if (filterTo)       p.set('to',       filterTo   + 'T23:59:59');
+    if (filterUserId)   p.set('userId',   filterUserId);
+    return p;
+  }, [filterSource, filterProvider, filterCallType, filterFrom, filterTo, filterUserId]);
 
-      const res = await fetch(`/api/superadmin/llm-usage?${params}`);
+  // Reset and fetch from scratch (filter change or manual refresh)
+  const fetchInitial = useCallback(async () => {
+    setLoading(true);
+    setAllRows([]);
+    offsetRef.current = 0;
+    setHasMore(true);
+    busyRef.current = false;
+    try {
+      const res = await fetch(`/api/superadmin/llm-usage?${buildParams(0)}`);
       if (res.ok) {
         const d = await res.json();
-        setRows(d.rows || []);
+        const rows = d.rows || [];
+        setAllRows(rows);
         setTotal(d.total || 0);
         setTotalCost(d.totalCostMicro || 0);
         setTotalTok(d.totalTokens || 0);
         setByUser(d.byUser || []);
+        setHasMore(rows.length === PAGE_SIZE);
+        offsetRef.current = rows.length;
       }
     } finally {
       setLoading(false);
     }
-  }, [page, filterSource, filterProvider, filterCallType, filterFrom, filterTo, filterUserId]);
+  }, [buildParams]);
 
-  useEffect(() => { fetchRows(); }, [fetchRows]);
+  // Append next page (called by IntersectionObserver)
+  const loadMore = useCallback(async () => {
+    if (busyRef.current || !hasMore || loading) return;
+    busyRef.current = true;
+    setLoadingMore(true);
+    try {
+      const res = await fetch(`/api/superadmin/llm-usage?${buildParams(offsetRef.current)}`);
+      if (res.ok) {
+        const d = await res.json();
+        const rows = d.rows || [];
+        setAllRows(prev => [...prev, ...rows]);
+        setHasMore(rows.length === PAGE_SIZE);
+        offsetRef.current += rows.length;
+      }
+    } finally {
+      busyRef.current = false;
+      setLoadingMore(false);
+    }
+  }, [buildParams, hasMore, loading]);
+
+  // Re-fetch when filters change
+  useEffect(() => { fetchInitial(); }, [fetchInitial]);
+
+  // IntersectionObserver — reconnects after every load so it re-fires if sentinel is still visible
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || !hasMore || loading || loadingMore) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) loadMore(); },
+      { rootMargin: '400px' }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loadMore, hasMore, loading, loadingMore]);
 
   if (!isSuperAdmin) {
     return (
@@ -230,8 +418,6 @@ export default function LLMUsagePage() {
       </div>
     );
   }
-
-  const totalPages = Math.ceil(total / PAGE_SIZE);
 
   return (
     <div className="container">
@@ -250,14 +436,14 @@ export default function LLMUsagePage() {
             <h1 className="page-title">LLM Usage</h1>
             <p className="page-subtitle">{fmtNum(total)} calls · {fmtCost(totalCost)} total · {fmtNum(totalTok)} tokens</p>
           </div>
-          <button type="button" onClick={() => { setPage(0); fetchRows(); }} className="btn btn-secondary btn-sm" disabled={loading}>
+          <button type="button" onClick={fetchInitial} className="btn btn-secondary btn-sm" disabled={loading}>
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
           </button>
         </div>
       </div>
 
       {/* Filters */}
-      <form onSubmit={e => { e.preventDefault(); setPage(0); fetchRows(); }} className="card" style={{ marginBottom: '1.25rem', padding: '1rem' }}>
+      <form onSubmit={e => { e.preventDefault(); fetchInitial(); }} className="card" style={{ marginBottom: '1.25rem', padding: '1rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(180px,100%),1fr))', gap: '0.65rem', alignItems: 'flex-end' }}>
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">Source</label>
@@ -289,18 +475,14 @@ export default function LLMUsagePage() {
           </div>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button type="submit" className="btn btn-primary btn-sm">Filter</button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setFilterSource('web'); setFilterProvider(''); setFilterCallType(''); setFilterFrom(''); setFilterTo(''); setFilterUserId(''); setPage(0); }}>Reset</button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setFilterSource('web'); setFilterProvider(''); setFilterCallType(''); setFilterFrom(''); setFilterTo(''); setFilterUserId(''); }}>Reset</button>
           </div>
         </div>
       </form>
 
       {/* Per-user breakdown */}
       {!filterUserId && byUser.length > 0 && (
-        <UserSummary
-          byUser={byUser}
-          activeUserId={filterUserId}
-          onSelect={(uid) => { setFilterUserId(uid); setPage(0); }}
-        />
+        <UserSummary byUser={byUser} activeUserId={filterUserId} onSelect={setFilterUserId} />
       )}
 
       {/* Active user filter banner */}
@@ -313,7 +495,7 @@ export default function LLMUsagePage() {
             <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--accent)', flex: 1 }}>
               Filtering by: <strong>{name}</strong> · {fmtCost(u.cost)} · {fmtNum(u.calls)} calls · {fmtNum(u.tokens)} tokens
             </span>
-            <button type="button" onClick={() => { setFilterUserId(''); setPage(0); }} style={{ border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--accent)', fontWeight: 700, fontSize: '0.825rem' }}>
+            <button type="button" onClick={() => setFilterUserId('')} style={{ border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--accent)', fontWeight: 700, fontSize: '0.825rem' }}>
               × Clear
             </button>
           </div>
@@ -327,75 +509,35 @@ export default function LLMUsagePage() {
             <RefreshCw size={22} className="animate-spin" style={{ marginBottom: '0.5rem' }} />
             <p style={{ margin: 0 }}>Loading…</p>
           </div>
-        ) : rows.length === 0 ? (
+        ) : allRows.length === 0 ? (
           <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>No records found.</div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.825rem' }}>
-            <thead>
-              <tr style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)' }}>
-                {['Timestamp','User','Source','Call type','Provider · Model','Tokens in/out','Cost','Entity'].map(h => (
-                  <th key={h} style={{ padding: '0.6rem 0.85rem', textAlign: 'left', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(row => (
-                <tr
-                  key={row.id}
-                  onClick={() => setDetail(row)}
-                  style={{ borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer', transition: 'background 0.1s' }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-subtle)'}
-                  onMouseLeave={e => e.currentTarget.style.background = ''}
-                >
-                  <td style={{ padding: '0.65rem 0.85rem', whiteSpace: 'nowrap', color: 'var(--text-secondary)', fontFamily: 'monospace', fontSize: '0.78rem' }}>
-                    {fmtTs(row.created_at)}
-                  </td>
-                  <td style={{ padding: '0.65rem 0.85rem', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {row.profile?.display_name || row.profile?.email || row.user_id?.slice(0, 8) || '–'}
-                  </td>
-                  <td style={{ padding: '0.65rem 0.85rem' }}>
-                    <Badge label={row.source || 'whatsapp'} colors={SOURCE_COLOR[row.source] || SOURCE_COLOR.web} />
-                  </td>
-                  <td style={{ padding: '0.65rem 0.85rem', fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--text-primary)' }}>
-                    {row.call_type}
-                  </td>
-                  <td style={{ padding: '0.65rem 0.85rem' }}>
-                    <Badge label={row.provider} colors={PROVIDER_COLOR[row.provider] || PROVIDER_COLOR.openai} />
-                    <span style={{ marginLeft: '0.4rem', fontSize: '0.78rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>{row.model}</span>
-                  </td>
-                  <td style={{ padding: '0.65rem 0.85rem', fontFamily: 'monospace', fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
-                    {row.tokens_in || row.tokens_out
-                      ? <>{fmtTokens(row.tokens_in)} <span style={{ color: 'var(--text-muted)' }}>/</span> {fmtTokens(row.tokens_out)}</>
-                      : row.audio_seconds
-                      ? <span style={{ color: '#E65100' }}>{Number(row.audio_seconds).toFixed(1)}s</span>
-                      : '–'}
-                  </td>
-                  <td style={{ padding: '0.65rem 0.85rem', fontFamily: 'monospace', fontSize: '0.78rem', fontWeight: 600, color: row.cost_usd_micro > 10000 ? 'var(--danger-text)' : 'var(--text-primary)' }}>
-                    {fmtCost(row.cost_usd_micro)}
-                  </td>
-                  <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.78rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                    {row.entity_type ? `${row.entity_type}` : '–'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <RowList rows={allRows} onDetail={setDetail} />
         )}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1rem', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-              Page {page + 1} of {totalPages} · {fmtNum(total)} total
+        {/* Sentinel — IntersectionObserver anchor */}
+        <div ref={sentinelRef} style={{ height: 1 }} />
+
+        {/* Load more footer */}
+        {!loading && allRows.length > 0 && (
+          <div style={{ padding: '0.75rem 1rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-subtle)' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              Showing {fmtNum(allRows.length)} of {fmtNum(total)}
             </span>
-            <div style={{ display: 'flex', gap: '0.4rem' }}>
-              <button className="btn btn-secondary btn-sm" onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0 || loading}>
-                <ChevronLeft size={14} /> Prev
+            {hasMore ? (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={loadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore
+                  ? <><RefreshCw size={13} className="animate-spin" /> Loading…</>
+                  : 'Load more'}
               </button>
-              <button className="btn btn-secondary btn-sm" onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1 || loading}>
-                Next <ChevronRight size={14} />
-              </button>
-            </div>
+            ) : (
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>All records loaded</span>
+            )}
           </div>
         )}
       </div>

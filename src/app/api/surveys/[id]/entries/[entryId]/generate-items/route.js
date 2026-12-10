@@ -199,7 +199,7 @@ export async function POST(request, { params }) {
   // Optional delta prompt — user typed/dictated additional work to add
   const body = await request.json().catch(() => ({}));
   const deltaPrompt = (body.deltaPrompt || '').trim();
-  const includeProducts = body.includeProducts === true;
+  const labourOnly = body.labourOnly === true;
 
   const { data: entry } = await admin.from('survey_entries')
     .select('id, name, description, width_m, length_m, height_m, size_m2, window_count, door_count')
@@ -215,12 +215,13 @@ export async function POST(request, { params }) {
   )];
 
   const openaiKey = process.env.OPEN_AI_OCR_KEY;
+  const sessionId = crypto.randomUUID();
 
   const [existingItems, pastQuoteContext, templateContext, kbContext] = await Promise.all([
     fetchExistingItems(admin, surveyId, entryId),
     fetchPastQuoteContext(admin, user.id, queryText),
     fetchTemplateContext(admin, entry.name, entry.description),
-    fetchKBContext(admin, openaiKey, detectedTrades, queryText),
+    fetchKBContext(admin, openaiKey, detectedTrades, queryText, user.id, sessionId, 'survey_entry', entryId),
   ]);
 
   // ── Dimensions (with assumption-based fallbacks) ──────────────────────────────
@@ -249,6 +250,7 @@ export async function POST(request, { params }) {
 
   // ── Build prompt ──────────────────────────────────────────────────────────────
   const systemPrompt = `Te egy tapasztalt magyar építőipari vállalkozó vagy. Komplex munkákat tervezel meg. Csak JSON-t adsz vissza, semmi mást.
+${labourOnly ? '\nFONTOS — CSAK MUNKADÍJ MÓD: Kizárólag munkadíj (labour), berendezés (equipment) és szállítás (transport) tételeket generálj. Anyag (material) tételeket NE adj. Ez KATA-kompatibilis, anyag nélküli munkaterv.\n' : ''}
 
 MUNKATERV GONDOLKODÁSMÓD:
 Egy helyiség munkája mindig teljes munkafolyamat. Ha a vállalkozó azt mondja "csempézés + vízszerelés szükséges", az ezeket jelenti:
@@ -267,6 +269,29 @@ ANYAG (material): minden fizikai fogyóeszköz — rövid, tárgyilagos megnevez
 MUNKADÍJ (labour): egy megnevezés = egy számlázható munkafázis
   ✓ "Csempézés fal és padló", "Teljes fürdőszoba csőcsere", "Bontás"
   ✗ NE bontsd szét: "ragasztó felhordása", "előkészítés" — ezek részlépések
+
+ANYAG ATOMICITÁSI SZABÁLY — KRITIKUS:
+Minden anyag (material) tétel = PONTOSAN EGY fizikai termék, amelyet önállóan lehet megvásárolni.
+Soha ne kombinálj több különálló terméket egyetlen tételbe — akkor sem, ha együtt szokták szerelni.
+  ✓ "WC-csésze"              → külön tétel
+  ✓ "WC-tartály"             → külön tétel
+  ✓ "WC-ülőke"               → külön tétel
+  ✗ "WC-csésze + WC-tartály" → TILOS — termékkeresés nem tud rá illeszteni
+  ✓ "Mosdó"                  → külön tétel
+  ✓ "Mosdó rögzítőkészlet"   → külön tétel (egységként értékesítik)
+  ✗ "Mosdó + rögzítőkészlet" → TILOS
+  ✓ "Radiátor"               → külön tétel
+  ✓ "Radiátorszelep"         → külön tétel
+  ✗ "Radiátor + szelepek"    → TILOS
+
+Munkadíjnál megengedett a csoportosítás:
+  ✓ "WC + mosdó + zuhany beépítés" → egy számlázható munkafázis = egy labour tétel (OK)
+
+NE vegyél fel apró fogyóeszközöket önálló tételként, ha a termékhez/csomagoláshoz mellékelve jönnek:
+  ✗ Rögzítőcsavar, tipli (ha a szerelvény doboztartalmazza)
+  ✗ Tömítőgyűrű (ha a csaptelep vagy szifon csomagtartalma)
+Vedd fel viszont minden olyan anyagot, amit külön kell megvásárolni:
+  ✓ Csemperagasztó, fugázó, vízszigetelő, festék, alapozó, glett, gipszkarton — mindig külön tétel
 
 MUNKADÍJ EGYSÉG:
   m²-es munkák: festés, alapozás, glettelés, vakolás, csempézés, burkolás, fugázás, gipszkarton, szigetelés, parketta/laminált, csiszolás, lakkozás, bontás
@@ -313,7 +338,7 @@ FELADATOD: ${deltaPrompt
 
 Szabályok:
 1. ANYAG tételek neve rövid és tárgyilagos — NEM "anyag" szóval végezve. ✓ "Csemperagasztó" ✗ "Csemperagasztó anyag"
-2. Max 30 tétel a "add" listában. Egy komplex helyiségnél (fürdő, konyha, teljes felújítás) használd ki a teljes keretet — minden munkafázist és anyagot vegyél fel.
+2. Max 50 tétel a "add" listában. Komplex helyiségnél (fürdő, konyha, teljes felújítás) adj meg minden munkafázist és anyagot külön tételként — a felhasználó maga törli, amit nem kell. Jobb több, mint kevesebb.
 3. Az "explicit" mező: true = a felhasználó közvetlenül kérte, false = szakmai következtetés.
 4. Ha nincs változás egy kategóriában, hagyd üresen ([] a listát).
 5. "remove" CSAK AKKOR, ha a vállalkozó SZÓBAN KIMONDTA hogy törölni akar valamit (pl. "vedd ki", "töröld", "nem kell"). Ha nem mondta, a "remove" lista MINDIG üres legyen.
@@ -455,8 +480,8 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
     const { content } = await openaiChat({
       messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
       model: MODEL, temperature: 0.3, maxTokens: 16000,
-      callType: 'generate_items', userId: user.id,
-      entityType: 'survey', entityId: surveyId,
+      callType: 'generate_items', userId: user.id, sessionId,
+      entityType: 'survey_entry', entityId: entryId,
     });
     aiData = JSON.parse(content);
   } catch (e) {
@@ -464,7 +489,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }
 
-  const toAdd    = (aiData.add    || []).slice(0, 15);
+  const toAdd    = (aiData.add    || []).slice(0, 50);
   const toUpdate = (aiData.update || []);
   const toRemove = (aiData.remove || []);
   const validTypes = new Set(['material', 'labour', 'equipment', 'transport', 'other']);
@@ -510,7 +535,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
       let priceLookup = {};
       try {
         const [ml, ll] = await Promise.all([
-          isMat && includeProducts ? fetchMaterialPrices(admin, itemForPricing, { openaiKey }) : Promise.resolve({}),
+          isMat && !labourOnly ? fetchMaterialPrices(admin, itemForPricing, { openaiKey, userId: user.id, sessionId, entityType: 'survey_entry', entityId: entryId }) : Promise.resolve({}),
           !isMat ? fetchLabourRates(admin, itemForPricing)   : Promise.resolve({}),
         ]);
         priceLookup = isMat ? ml : ll;
@@ -538,7 +563,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
   let labourLookups   = {};
   try {
     [materialLookups, labourLookups] = await Promise.all([
-      includeProducts ? fetchMaterialPrices(admin, toAdd, { openaiKey }) : Promise.resolve({}),
+      !labourOnly ? fetchMaterialPrices(admin, toAdd, { openaiKey, userId: user.id, sessionId, entityType: 'survey_entry', entityId: entryId }) : Promise.resolve({}),
       fetchLabourRates(admin, toAdd),
     ]);
   } catch {}

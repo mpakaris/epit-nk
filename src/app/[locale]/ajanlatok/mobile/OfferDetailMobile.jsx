@@ -45,6 +45,18 @@ const TYPE_COLORS = {
   other:     { bg: '#F1F1F3', fg: '#2B3038', icon: 'M5 12h.01M12 12h.01M19 12h.01' },
 };
 
+function AiDisclaimerCard({ text }) {
+  return (
+    <div style={{ background: '#FFF3E0', border: '1.5px solid #F59E0B', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start', maxWidth: 320, width: '100%', boxSizing: 'border-box' }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
+        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span style={{ fontSize: 13, fontWeight: 600, color: '#78350F', lineHeight: 1.5, textAlign: 'left' }}>{text}</span>
+    </div>
+  );
+}
+
 function InfoRow({ label, value }) {
   return (
     <span style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 15 }}>
@@ -130,10 +142,13 @@ function OfferDetailMobileInner({ quoteId }) {
   const togglePod = (key) => setOpenPods(prev => ({ general: false, sections: false, terms: false, [key]: !prev[key] }));
   const [itemSheet,         setItemSheet]         = useState(null); // null | { sectionId, entry: object|null }
   const [templatePicker,   setTemplatePicker]    = useState(null); // null | { sectionId, entryCount }
-  const [dictateSection,   setDictateSection]    = useState(null); // null | { sectionId, sectionName, hasEntries }
-  const [dictateAudioTrig, setDictateAudioTrig]  = useState(0);
-  const [dictateStatus,    setDictateStatus]     = useState(null); // null | 'processing' | 'confirm'
-  const [dictateEntries,   setDictateEntries]    = useState([]);
+  const [dictateSection,      setDictateSection]      = useState(null); // null | { sectionId, sectionName, hasEntries }
+  const [dictateStatus,       setDictateStatus]       = useState(null); // null | 'processing' | 'confirm'
+  const [dictateEntries,      setDictateEntries]      = useState([]);
+  const [dictatePromptText,   setDictatePromptText]   = useState('');
+  const [dictatePromptMicTrig,setDictatePromptMicTrig]= useState(0);
+  const [dictateGenerating,   setDictateGenerating]   = useState(false);
+  const [dictateLabourOnly,   setDictateLabourOnly]   = useState(false);
   const [sectionEditTarget, setSectionEditTarget] = useState(null); // null | 'new' | section obj
   const [metaForm, setMetaForm] = useState({});
   const [dupTitle, setDupTitle] = useState('');
@@ -326,14 +341,18 @@ function OfferDetailMobileInner({ quoteId }) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            section_id:       sectionId,
-            entry_type:       e.entry_type || 'other',
-            work_description: e.work_description,
-            quantity:         e.quantity ?? null,
-            unit:             e.unit || null,
-            unit_price:       up,
-            amount_huf:       amount,
-            notes:            e.notes || null,
+            section_id:                sectionId,
+            entry_type:                e.entry_type || 'other',
+            work_description:          e.work_description,
+            quantity:                  e.quantity ?? null,
+            unit:                      e.unit || null,
+            unit_price:                up,
+            amount_huf:                amount,
+            notes:                     e.notes || null,
+            pricing_product_id:        e.pricing_product_id        ?? null,
+            pricing_product_name:      e.pricing_product_name      ?? null,
+            pricing_product_url:       e.pricing_product_url       ?? null,
+            pricing_product_image_url: e.pricing_product_image_url ?? null,
           }),
         });
       }));
@@ -346,6 +365,34 @@ function OfferDetailMobileInner({ quoteId }) {
       setDictateEntries([]);
     }
   }, [dictateSection, dictateEntries, sections, quoteId, refreshSections, t]);
+
+  const handleDictateGenerate = useCallback(async () => {
+    if (!dictatePromptText.trim() || !dictateSection) return;
+    setDictateGenerating(true);
+    try {
+      const res = await fetch(`/api/quotes/${quoteId}/sections/${dictateSection.sectionId}/generate-entries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transcript: dictatePromptText.trim(), labourOnly: dictateLabourOnly }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('errorUnknown'));
+      const { entries } = await res.json();
+      const valid = (entries || []).filter(e => e.work_description?.trim());
+      if (!valid.length) throw new Error(tM('dictateNoEntries'));
+      setDictateEntries(valid);
+      if (dictateSection.hasEntries) {
+        setDictateStatus('confirm');
+      } else {
+        await insertDictateEntries('append', valid);
+      }
+    } catch (err) {
+      setAlertModal({ open: true, message: err.message });
+      setDictateSection(null);
+      setDictatePromptText('');
+    } finally {
+      setDictateGenerating(false);
+    }
+  }, [dictatePromptText, dictateSection, quoteId, t, tM, insertDictateEntries]);
 
   const handleSaveMeta = async () => {
     if (guardReadOnly()) return;
@@ -859,7 +906,7 @@ function OfferDetailMobileInner({ quoteId }) {
                       onEditEntry={(entry) => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
                       onDeleteEntry={(entryId) => { if (guardReadOnly()) return; handleEntryDelete(entryId).catch(() => {}); }}
                       onUseTemplate={() => { if (guardReadOnly()) return; setTemplatePicker({ sectionId: sec.id, entryCount: (sec.entries || []).length }); }}
-                      onDictate={() => { if (guardReadOnly()) return; setDictateSection({ sectionId: sec.id, sectionName: sec.name, hasEntries: (sec.entries || []).length > 0 }); setDictateAudioTrig(n => n + 1); }}
+                      onDictate={() => { if (guardReadOnly()) return; setDictateSection({ sectionId: sec.id, sectionName: sec.name, hasEntries: (sec.entries || []).length > 0 }); }}
                       onDims={() => setSectionEditTarget(sec)}
                       canEdit={canEdit}
                       isLocked={isLocked}
@@ -954,41 +1001,91 @@ function OfferDetailMobileInner({ quoteId }) {
         </div>
       </div>
 
-      {/* Dictate — hidden recorder, triggered from section context menu */}
-      {dictateSection && (
-        <AudioRecorder
-          size="sm"
-          externalTrigger={dictateAudioTrig}
-          hideTriggerButton={true}
-          hint={dictateSection.sectionName}
-          instructions={tAR('dictateInstructions')}
-          example={tAR('dictateExample')}
-          onTranscript={async (text) => {
-            const res = await fetch(`/api/quotes/${quoteId}/sections/${dictateSection.sectionId}/generate-entries`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ transcript: text }),
-            });
-            if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('errorUnknown'));
-            const { entries } = await res.json();
-            const valid = (entries || []).filter(e => e.work_description?.trim());
-            if (!valid.length) throw new Error(tM('dictateNoEntries'));
-            if (dictateSection.hasEntries) {
-              setDictateEntries(valid);
-              setDictateStatus('confirm');
-              // return immediately — AudioRecorder closes, confirm sheet opens
-            } else {
-              setDictateEntries(valid);
-              await insertDictateEntries('append', valid);
-              // await completes — AudioRecorder closes automatically
-            }
-          }}
-          onError={(msg) => {
-            setAlertModal({ open: true, message: msg });
-            setDictateSection(null);
-            setDictateStatus(null);
-          }}
-        />
+      {/* AI generating overlay — covers input sheet while o3 thinks */}
+      {dictateSection && dictateGenerating && (
+        <Sheet ariaLabel={tM('itemsAiWorking')} height="88svh" zIndex={300}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, padding: '0 24px' }}>
+            <div style={{ position: 'relative', width: 100, height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(109,63,209,0.15)', animation: 'ai-ring 1.6s ease-in-out infinite' }} />
+              <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--m-offer, #6D3FD1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              </div>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
+                {tM('itemsAiWorking')}
+              </span>
+              <AiDisclaimerCard text={tM('aiDisclaimer')} />
+            </div>
+          </div>
+          <style>{`@keyframes ai-ring{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.35);opacity:.15}}`}</style>
+        </Sheet>
+      )}
+
+      {/* Combined text + mic sheet — "Munkák leírása" */}
+      {dictateSection && !dictateStatus && !dictateGenerating && (
+        <Sheet
+          onClose={() => { setDictateSection(null); setDictatePromptText(''); }}
+          ariaLabel={tM('roomDescribeWork')}
+          maxHeight="92svh"
+          footer={
+            <button
+              type="button"
+              disabled={!dictatePromptText.trim() || dictateGenerating}
+              onClick={handleDictateGenerate}
+              style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: (dictatePromptText.trim() && !dictateGenerating) ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (dictatePromptText.trim() && !dictateGenerating) ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+            >
+              {dictateGenerating
+                ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }}><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0" opacity=".25"/><path d="M21 12a9 9 0 00-9-9"/></svg>
+                : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              }
+              {tM('itemsTextGenerateBtn')}
+            </button>
+          }
+        >
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>
+            {tM('roomDescribeWork')}
+          </span>
+          <span style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>
+            {tM('itemsTextInputPlaceholder')}
+          </span>
+          <div style={{ position: 'relative' }}>
+            <textarea
+              autoFocus
+              value={dictatePromptText}
+              onChange={e => setDictatePromptText(e.target.value)}
+              placeholder={tM('itemsTextInputPlaceholder')}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '16px 64px 16px 18px', borderRadius: 18, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: '#0E1116', lineHeight: 1.65, resize: 'none', outline: 'none', fontFamily: "'Plus Jakarta Sans', sans-serif", minHeight: 'calc(var(--vvh, 92svh) - 340px)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -12px rgba(14,17,22,0.4)' }}
+            />
+            <button
+              type="button"
+              onClick={() => setDictatePromptMicTrig(c => c + 1)}
+              aria-label={tM('itemsDictateBtn')}
+              style={{ position: 'absolute', right: 10, bottom: 10, width: 44, height: 44, border: 0, borderRadius: 22, background: 'var(--m-offer, #6D3FD1)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+            </button>
+          </div>
+          <AudioRecorder
+            hideTriggerButton
+            externalTrigger={dictatePromptMicTrig}
+            onTranscript={text => setDictatePromptText(prev => prev ? prev + ' ' + text : text)}
+            onError={() => {}}
+            hint={dictateSection.sectionName}
+          />
+          <button
+            type="button"
+            onClick={() => setDictateLabourOnly(p => !p)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+          >
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>
+              {dictateLabourOnly ? tM('labourOnlyLabel') : tM('labourAndMaterialLabel')}
+            </span>
+            <div style={{ width: 48, height: 28, borderRadius: 14, background: dictateLabourOnly ? 'var(--m-offer, #6D3FD1)' : '#D1D5DB', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
+              <div style={{ position: 'absolute', top: 4, left: dictateLabourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+            </div>
+          </button>
+        </Sheet>
       )}
 
       {/* Dictate confirm — replace or append? */}
@@ -1568,7 +1665,7 @@ function OfferDetailMobileInner({ quoteId }) {
           <Sheet onClose={() => setSectionMenuId(null)} ariaLabel={menuSec.name}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{menuSec.name}</span>
             <SheetRowInline icon="plus" label={tM('roomAddItem')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setItemSheet({ sectionId: sectionMenuId, entry: null }); }} />
-            {canEditSection && <SheetRowInline icon="mic" label={tM('roomDictate')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setDictateSection({ sectionId: sectionMenuId, sectionName: menuSec.name, hasEntries: entryCount > 0 }); setDictateAudioTrig(n => n + 1); }} />}
+            {canEditSection && <SheetRowInline icon="mic" label={tM('roomDictate')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setDictateSection({ sectionId: sectionMenuId, sectionName: menuSec.name, hasEntries: entryCount > 0 }); }} />}
             {canEditSection && <SheetRowInline icon="dims" label={tM('templateDimsMenu')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="edit" label={tc('edit')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => handleSectionDelete(sectionMenuId)} danger />}
@@ -2238,5 +2335,10 @@ function ToggleRow({ checked, onToggle, label, sub }) {
 const isTeam = false; // used in delete sheet — computed above in component
 
 export default function OfferDetailMobile({ quoteId }) {
-  return <ReadOnlyUpgradeMobileProvider><OfferDetailMobileInner quoteId={quoteId} /></ReadOnlyUpgradeMobileProvider>;
+  return (
+    <>
+      <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}`}</style>
+      <ReadOnlyUpgradeMobileProvider><OfferDetailMobileInner quoteId={quoteId} /></ReadOnlyUpgradeMobileProvider>
+    </>
+  );
 }

@@ -1,3 +1,5 @@
+import { openaiChat, openaiEmbed, openaiEmbedBatch } from '@/lib/aiService';
+
 // Shared material price lookup for survey item generation routes.
 // Queries pricing_products by keyword extracted from item description,
 // normalises db-priced products (price per bag/bucket → price per kg/l),
@@ -31,48 +33,152 @@ function buildPattern(keyword) {
     .replace(/[uúüű]/gi, '[uúüű]');
 }
 
-// Returns [{ unitPrice, product }] — keeps the product reference alongside its normalised price
+// Extract the product length in metres from a product name.
+// Handles: "3000mm" (profil), "4 m" (lumber/pipes), "2,5 m" etc.
+// Returns null if no reliable length found.
+function extractLengthM(name) {
+  // 1. Explicit meter value: "4 m", "2,5 m" — find the LAST one (avoids cross-sections like "80x70 mm ... 4 m")
+  const mMatches = [...name.matchAll(/(?<!\d)(\d+[,.]?\d*)\s*m(?!m|\d)/gi)];
+  if (mMatches.length) {
+    const val = parseFloat(mMatches[mMatches.length - 1][1].replace(',', '.'));
+    if (val >= 1 && val <= 20) return val; // sanity: 1–20 m product lengths only
+  }
+  // 2. Large mm value in name: "3000mm", "4000mm" — 4+ digits to exclude thicknesses like "12,5mm"
+  const mmMatches = [...name.matchAll(/(?<!\d)(\d{4,})\s*mm/gi)];
+  if (mmMatches.length) {
+    const mm = parseInt(mmMatches[mmMatches.length - 1][1]);
+    if (mm >= 1000 && mm <= 10000) return mm / 1000;
+  }
+  return null;
+}
+
+// Returns [{ unitPrice, product }] — keeps the product reference alongside its normalised price.
+// unitPrice may be null when conversion isn't possible; the product is still linked.
 function normaliseToPerUnit(products, itemUnit) {
   const results = [];
+  // Normalise unit strings for comparison (m² → m2, lowercase, trim)
+  const iUnit = (itemUnit || '').toLowerCase().replace('²', '2').trim();
+  const isM2  = iUnit === 'm2';
+  const isM   = iUnit === 'm';
+  const isKg  = iUnit === 'kg';
+  const isL   = iUnit === 'l';
+  const isZsak = iUnit === 'zsak' || iUnit === 'zsák';
+
   for (const p of products) {
-    const pu = p.price_unit;
-    if (pu === 'm2' && (itemUnit === 'm²' || itemUnit === 'm2')) {
-      results.push({ unitPrice: p.price_brutto, product: p });
-    } else if (pu === itemUnit) {
-      results.push({ unitPrice: p.price_brutto, product: p });
-    } else if (pu === 'db') {
-      if (itemUnit === 'kg') {
-        // 1. Structured column (migration 200) — most reliable
-        // 2. Regex fallback on name — catches products added before migration
-        // 3. No size found — link product anyway (image + name, price omitted)
-        const kgCol = p.package_size_kg ? Number(p.package_size_kg) : null;
-        const kgRx  = !kgCol && (() => { const m = p.name.match(/\b(\d+[,.]?\d*)\s*kg\b/i); return m ? parseFloat(m[1].replace(',', '.')) : null; })();
-        const kg    = kgCol || kgRx;
-        if (kg > 0) results.push({ unitPrice: p.price_brutto / kg, product: p });
-        else        results.push({ unitPrice: null, product: p });
-      } else if (itemUnit === 'l') {
-        const lCol = p.package_size_l ? Number(p.package_size_l) : null;
-        const lRx  = !lCol && (() => { const m = p.name.match(/\b(\d+[,.]?\d*)\s*l\b/i); return m ? parseFloat(m[1].replace(',', '.')) : null; })();
-        const vol  = lCol || lRx;
-        if (vol > 0) results.push({ unitPrice: p.price_brutto / vol, product: p });
-        else         results.push({ unitPrice: null, product: p });
-      } else if (itemUnit === 'zsák' || itemUnit === 'zsak') {
-        results.push({ unitPrice: p.price_brutto, product: p });
-      } else if (itemUnit === 'm²' || itemUnit === 'm2') {
-        // Panels sold per sheet: derive m² price from dimensions in product name.
-        const dim3 = p.name.match(/\b\d+[,.]?\d*\s*[×x]\s*(\d{3,4})\s*[×x]\s*(\d{3,4})\b/i);
-        const dim2 = !dim3 && p.name.match(/\b(\d{3,4})\s*[×x]\s*(\d{3,4})\b/i);
-        const match = dim3 || dim2;
-        if (match) {
-          const w = parseInt(dim3 ? dim3[1] : match[1]);
-          const l = parseInt(dim3 ? dim3[2] : match[2]);
-          const area = (w / 1000) * (l / 1000);
-          if (area > 0.5) results.push({ unitPrice: p.price_brutto / area, product: p });
-        } else {
-          results.push({ unitPrice: null, product: p });
-        }
-      }
+    const pu    = (p.price_unit || '').toLowerCase().replace('²', '2').trim();
+    const price = p.price_brutto;
+
+    // ── Direct unit match ─────────────────────────────────────────────────
+    if (pu === iUnit) {
+      results.push({ unitPrice: price, product: p });
+      continue;
     }
+
+    // fm (futóméter) = m: profiles, corner boards, lumber sold per linear metre
+    if (pu === 'fm' && isM) {
+      results.push({ unitPrice: price, product: p });
+      continue;
+    }
+
+    // ── db (per piece) conversions ────────────────────────────────────────
+    if (pu === 'db') {
+      if (isKg) {
+        const kg = p.package_size_kg
+          ? Number(p.package_size_kg)
+          : (() => { const m = p.name.match(/\b(\d+[,.]?\d*)\s*kg\b/i); return m ? parseFloat(m[1].replace(',', '.')) : null; })();
+        results.push({ unitPrice: kg > 0 ? price / kg : null, product: p });
+
+      } else if (isL) {
+        const lCol = p.package_size_l ? Number(p.package_size_l) : null;
+        const lRx  = !lCol && (() => { const m = p.name.match(/\b(\d+[,.]?\d*)\s*l\b(?!iter)/i); return m ? parseFloat(m[1].replace(',', '.')) : null; })();
+        // ml fallback: "310 ml" → 0.31 l
+        const mlRx = !(lCol || lRx) && (() => { const m = p.name.match(/\b(\d+)\s*ml\b/i); return m ? parseInt(m[1]) / 1000 : null; })();
+        const vol  = lCol || lRx || mlRx;
+        results.push({ unitPrice: vol > 0 ? price / vol : null, product: p });
+
+      } else if (isZsak) {
+        results.push({ unitPrice: price, product: p });
+
+      } else if (isM2) {
+        // 1. Explicit area text: "2,4m2/db", "3.3m2/darab", "1.2m2/tábla"
+        const m2Text = p.name.match(/(\d+[,.]?\d*)\s*m2?\s*\/\s*(?:db|darab|tábla)/i);
+        if (m2Text) {
+          const area = parseFloat(m2Text[1].replace(',', '.'));
+          results.push({ unitPrice: area > 0 ? price / area : null, product: p });
+        } else {
+          // 2. Dimension calculation: "12,5x1200x2000mm" or "1200x2000"
+          // Use (?<!\d)/(?!\d) — \b fails between letters and digits (e.g. "x1200")
+          const dim3 = p.name.match(/(?<!\d)\d+[,.]?\d*\s*[×x]\s*(\d{3,4})\s*[×x]\s*(\d{3,4})(?!\d)/i);
+          const dim2 = !dim3 && p.name.match(/(?<!\d)(\d{3,4})\s*[×x]\s*(\d{3,4})(?!\d)/i);
+          const match = dim3 || dim2;
+          if (match) {
+            const w = parseInt(dim3 ? dim3[1] : match[1]);
+            const l = parseInt(dim3 ? dim3[2] : match[2]);
+            const area = (w / 1000) * (l / 1000);
+            results.push({ unitPrice: area > 0.5 ? price / area : null, product: p });
+          } else {
+            results.push({ unitPrice: null, product: p });
+          }
+        }
+
+      } else if (isM) {
+        // Profils, pipes, gutters, gutters — length encoded in name
+        const lenM = extractLengthM(p.name);
+        results.push({ unitPrice: lenM > 0 ? price / lenM : null, product: p });
+
+      } else {
+        // All other unit mismatches — link without price so LLM can still match by name
+        results.push({ unitPrice: null, product: p });
+      }
+      continue;
+    }
+
+    // ── szal (lumber per piece, length in name) ───────────────────────────
+    if (pu === 'szal') {
+      if (isM) {
+        const lenM = extractLengthM(p.name);
+        results.push({ unitPrice: lenM > 0 ? price / lenM : null, product: p });
+      } else {
+        results.push({ unitPrice: null, product: p });
+      }
+      continue;
+    }
+
+    // ── tabla (OSB/board per panel) ───────────────────────────────────────
+    if (pu === 'tabla') {
+      // No dimensions in names — link without price; user sets manually
+      results.push({ unitPrice: null, product: p });
+      continue;
+    }
+
+    // ── tek (tekercs/roll) ────────────────────────────────────────────────
+    if (pu === 'tek') {
+      if (isM2) {
+        const m2Match = p.name.match(/(\d+[,.]?\d*)\s*m2?\b/i);
+        const area = m2Match ? parseFloat(m2Match[1].replace(',', '.')) : null;
+        results.push({ unitPrice: area > 0 ? price / area : null, product: p });
+      } else {
+        results.push({ unitPrice: null, product: p });
+      }
+      continue;
+    }
+
+    // ── zsak (bag with weight) ────────────────────────────────────────────
+    if (pu === 'zsak' || pu === 'zsák') {
+      if (isKg) {
+        const kgMatch = p.name.match(/\b(\d+[,.]?\d*)\s*kg\b/i);
+        const kg = kgMatch ? parseFloat(kgMatch[1].replace(',', '.')) : null;
+        results.push({ unitPrice: kg > 0 ? price / kg : null, product: p });
+      } else if (isZsak) {
+        results.push({ unitPrice: price, product: p });
+      } else {
+        results.push({ unitPrice: null, product: p });
+      }
+      continue;
+    }
+
+    // ── Everything else (T/tonne etc.) — link without price ──────────────
+    results.push({ unitPrice: null, product: p });
   }
   return results;
 }
@@ -90,18 +196,20 @@ function normaliseToPerUnit(products, itemUnit) {
 // queryText: the full description to embed for similarity search
 // Returns: string (formatted context block, empty string on failure)
 
-export async function fetchKBContext(admin, openaiKey, trades, queryText) {
-  if (!trades?.length || !queryText?.trim() || !openaiKey) return '';
+export async function fetchKBContext(admin, openaiKey, trades, queryText, userId = null, sessionId = null, entityType = null, entityId = null) {
+  if (!trades?.length || !queryText?.trim()) return '';
 
   try {
-    // Embed the query once
-    const embedRes = await fetch('https://api.openai.com/v1/embeddings', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'text-embedding-3-small', input: queryText.trim(), dimensions: 512 }),
+    const { embedding } = await openaiEmbed({
+      input:     queryText.trim(),
+      model:     'text-embedding-3-small',
+      dimensions: 512,
+      userId,
+      sessionId,
+      entityType,
+      entityId,
+      callType:  'kb_context_embed',
     });
-    if (!embedRes.ok) return '';
-    const { data: [{ embedding }] } = await embedRes.json();
 
     // Map trade → KB source filter keywords for diversity
     const TRADE_TO_KB_SOURCES = {
@@ -224,8 +332,8 @@ export async function fetchLabourRates(admin, workItems) {
 // ── LLM product validator ─────────────────────────────────────────────────────
 // Uses gpt-4.1-mini to pick the correct product from a list of candidates.
 // Returns the index of the best match, or -1 if none fit.
-async function llmPickProduct(itemDescription, candidates, openaiKey) {
-  if (!candidates.length || !openaiKey) return -1;
+async function llmPickProduct(itemDescription, candidates, userId = null, sessionId = null, entityType = null, entityId = null) {
+  if (!candidates.length) return -1;
   if (candidates.length === 1) return 0; // only one candidate — trust it
 
   const list = candidates
@@ -233,28 +341,28 @@ async function llmPickProduct(itemDescription, candidates, openaiKey) {
     .join('\n');
 
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4.1-mini',
-        max_tokens: 10,
-        temperature: 0,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a Hungarian construction product matcher. Reply ONLY with the number of the best-matching product, or -1 if none clearly match.',
-          },
-          {
-            role: 'user',
-            content: `Item: "${itemDescription}"\n\nCandidates:\n${list}`,
-          },
-        ],
-      }),
+    const { content } = await openaiChat({
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a Hungarian construction product matcher. Reply ONLY with the number of the best-matching product, or -1 if none clearly match.',
+        },
+        {
+          role: 'user',
+          content: `Item: "${itemDescription}"\n\nCandidates:\n${list}`,
+        },
+      ],
+      model:          'gpt-4.1-mini',
+      temperature:    0,
+      maxTokens:      10,
+      responseFormat: null,
+      userId,
+      sessionId,
+      entityType,
+      entityId,
+      callType:       'product_match',
     });
-    if (!res.ok) return 0;
-    const data = await res.json();
-    const pick = parseInt((data.choices?.[0]?.message?.content || '').trim(), 10);
+    const pick = parseInt(content.trim(), 10);
     return isNaN(pick) ? 0 : pick;
   } catch {
     return 0;
@@ -278,7 +386,13 @@ async function keywordSearch(admin, description, itemUnit) {
 
   let products = await runQuery(buildPattern(keyword));
   if (!products.length && keyword.includes(' ')) {
-    products = await runQuery(buildPattern(keyword.split(' ')[0]));
+    // Try each word last-to-first: last word is usually the product TYPE ("lap", "profil")
+    // while the first word is the material/brand ("Gipszkarton") — too broad as a sole fallback.
+    const words = keyword.split(' ').filter(w => w.length >= 3);
+    for (const word of [...words].reverse()) {
+      products = await runQuery(buildPattern(word));
+      if (products.length) break;
+    }
   }
   return products;
 }
@@ -286,7 +400,7 @@ async function keywordSearch(admin, description, itemUnit) {
 // workItems: array of { entry_type, unit, description }
 // openaiKey: used for vector search + LLM validation
 // Returns: { [idx]: { unitPrice, productId, productName, productUrl, productImageUrl } }
-export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) {
+export async function fetchMaterialPrices(admin, workItems, { openaiKey, userId = null, sessionId = null, entityType = null, entityId = null } = {}) {
   const results = {};
   const materialItems = workItems
     .map((item, idx) => ({ item, idx }))
@@ -296,20 +410,18 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
 
   // ── Step 1: batch embed all descriptions ────────────────────────────────────
   let embeddings = [];
-  if (openaiKey) {
-    try {
-      const descriptions = materialItems.map(({ item }) => item.description || '');
-      const embedRes = await fetch('https://api.openai.com/v1/embeddings', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'text-embedding-3-small', input: descriptions, dimensions: 512 }),
-      });
-      if (embedRes.ok) {
-        const body = await embedRes.json();
-        embeddings = body.data || [];
-      }
-    } catch { /* non-fatal */ }
-  }
+  try {
+    const descriptions = materialItems.map(({ item }) => item.description || '');
+    const { raw } = await openaiEmbedBatch({
+      inputs:    descriptions,
+      userId,
+      sessionId,
+      entityType,
+      entityId,
+      callType:  'product_search_embed',
+    });
+    embeddings = raw.data || [];
+  } catch { /* non-fatal */ }
 
   // ── Step 2: for each item — gather candidates, then LLM picks ───────────────
   await Promise.all(materialItems.map(async ({ item, idx }, i) => {
@@ -342,7 +454,7 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
       if (!candidates.length) return;
 
       // ── Step 3: LLM picks the best match ────────────────────────────────────
-      const pick = await llmPickProduct(item.description, candidates, openaiKey);
+      const pick = await llmPickProduct(item.description, candidates, userId, sessionId, entityType, entityId);
       if (pick < 0 || pick >= candidates.length) return; // LLM said none fit
 
       const { unitPrice, product } = candidates[pick];

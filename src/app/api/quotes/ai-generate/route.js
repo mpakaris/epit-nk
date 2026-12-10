@@ -56,6 +56,8 @@ export async function POST(request) {
       labourOnly: !!labourOnly,
       openaiKey,
       callType: 'ai_quote_generate',
+      entityType: 'quote',
+      entityId: null, // quote is created after the LLM call completes
     });
   } catch (err) {
     logAudit({ entityId: collective_id || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'quote.ai_generate_failed', targetType: 'quote', details: { error: err.message } });
