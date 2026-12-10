@@ -136,6 +136,12 @@ export async function POST(request) {
     targetName: data.title,
   });
 
+  // Auto-create a default first section with placeholder items — skipped when importing from survey
+  if (survey_id) {
+    // import-survey will populate sections from the survey entries instead
+    return Response.json({ quote: data, sections: [], entries: [] }, { status: 201 });
+  }
+
   // Auto-create a default first section with placeholder items (in the user's app language)
   const DEFAULT_SECTION_I18N = {
     hu: { section: 'Általános tételek és költségek', items: [

@@ -83,19 +83,30 @@ export async function POST(request, { params }) {
   if (surveyItems?.length) {
     const entryRows = surveyItems
       .filter(item => sectionMap[item.entry_id])
-      .map(item => ({
-        quote_id:         quoteId,
-        section_id:       sectionMap[item.entry_id],
-        survey_entry_id:  item.entry_id,
-        work_description: item.description,
-        entry_type:       item.entry_type || 'material',
-        quantity:         item.quantity   || null,
-        unit:             item.unit       || null,
-        unit_price:       null,
-        amount_huf:       0,
-        user_id:          user.id,
-        created_by_name:  profile.display_name || '',
-      }));
+      .map(item => {
+        const unitPrice = item.suggested_unit_price_huf ?? null;
+        const qty       = item.quantity != null ? Number(item.quantity) : null;
+        const amount    = item.suggested_price_huf
+          ? Math.round(item.suggested_price_huf)
+          : (unitPrice && qty ? Math.round(unitPrice * qty) : 0);
+        return {
+          quote_id:                   quoteId,
+          section_id:                 sectionMap[item.entry_id],
+          survey_entry_id:            item.entry_id,
+          work_description:           item.description,
+          entry_type:                 item.entry_type || 'material',
+          quantity:                   qty,
+          unit:                       item.unit       || null,
+          unit_price:                 unitPrice,
+          amount_huf:                 amount,
+          pricing_product_id:         item.pricing_product_id         || null,
+          pricing_product_name:       item.pricing_product_name       || null,
+          pricing_product_image_url:  item.pricing_product_image_url  || null,
+          pricing_product_url:        item.pricing_product_url        || null,
+          user_id:                    user.id,
+          created_by_name:            profile.display_name || '',
+        };
+      });
 
     if (entryRows.length) {
       const sourceItems = surveyItems.filter(item => sectionMap[item.entry_id]);

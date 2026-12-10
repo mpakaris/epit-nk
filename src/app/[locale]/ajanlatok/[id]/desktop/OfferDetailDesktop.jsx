@@ -312,6 +312,34 @@ function OfferDetailDesktopInner() {
     }
   }, [activeCollectiveId, dataReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Auto-import survey sections when quote is linked to a survey but has no sections yet
+  useEffect(() => {
+    if (!quote?.survey_id || sections.length > 0 || isDemoMode) return;
+    fetch(`/api/quotes/${id}/import-survey`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d?.sections?.length) return;
+        // Re-fetch with entries embedded so the detail view renders items
+        return fetch(`/api/quotes/${id}/sections`)
+          .then(r => r.ok ? r.json() : null)
+          .then(sd => {
+            if (!sd) return;
+            const sectionsClean = (sd.sections || []).map(s => { const { entries: _, ...rest } = s; return rest; });
+            const allEntries = [
+              ...(sd.sections || []).flatMap(s => s.entries || []),
+              ...(sd.unsectionedEntries || []),
+            ];
+            setFallbackSections(sectionsClean);
+            setFallbackEntries(allEntries);
+          });
+      })
+      .catch(() => {});
+  }, [quote?.survey_id, sections.length, isDemoMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (loading || !dataReady || fallbackFetching) return <PageSpinner />;
   if (!quote) return (
     <div className="dk-page dk-mod-quotes" style={wsStyle}>

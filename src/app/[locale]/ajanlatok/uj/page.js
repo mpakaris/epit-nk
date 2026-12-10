@@ -74,8 +74,8 @@ function NewQuotePageInner() {
   const tc = useTranslations('common');
   const {
     clients, surveys, loading, dataReady,
-    createQuote, createQuoteSection, createQuoteEntry, createClient,
-    fetchSurveyMedia, currentUser, effectiveCollectives,
+    createQuote, createClient,
+    currentUser, effectiveCollectives,
     activeCollectiveId, setActiveContext,
     isDemoMode,
   } = useApp();
@@ -195,40 +195,11 @@ function NewQuotePageInner() {
         });
       }
       if (surveyId) {
-        try {
-          const [mediaData, itemsRes] = await Promise.all([
-            fetchSurveyMedia(surveyId),
-            fetch(`/api/surveys/${surveyId}/items`),
-          ]);
-          const surveyItems = itemsRes.ok ? (await itemsRes.json()).items || [] : [];
-
-          for (const entry of (mediaData.entries || [])) {
-            const newSection = await createQuoteSection(quote.id, {
-              name: entry.name, description: entry.description || null,
-              width_m: entry.width_m ?? null, length_m: entry.length_m ?? null,
-              height_m: entry.height_m ?? null, window_count: entry.window_count ?? 0,
-              door_count: entry.door_count ?? 0, sort_order: entry.sort_order ?? 0,
-              survey_entry_id: entry.id,
-            });
-
-            const entryItems = surveyItems.filter(i => i.entry_id === entry.id);
-            for (const item of entryItems) {
-              await createQuoteEntry({
-                quoteId: quote.id,
-                userId: currentUser.id,
-                workDescription: item.description,
-                amountHuf: 0,
-                notes: item.notes || '',
-                entryType: item.entry_type || 'material',
-                quantity: item.quantity ?? null,
-                unit: item.unit || null,
-                unitPrice: null,
-                sectionId: newSection.id,
-              });
-            }
-          }
-          fetch(`/api/quotes/${quote.id}/copy-survey-media`, { method: 'POST' }).catch(() => {});
-        } catch {}
+        await fetch(`/api/quotes/${quote.id}/import-survey`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        }).catch(() => {});
       }
       // Switch to the workspace the offer was created in before navigating,
       // so the offer detail page opens in the right context.
