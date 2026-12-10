@@ -488,7 +488,7 @@ export default function OfferNewMobile() {
     const selectedOrigin = origin || 'blank';
 
     const handleOriginNext = () => {
-      if (selectedOrigin === 'ai')        goTo('ai-describe');
+      if (selectedOrigin === 'ai')        goTo('details');
       if (selectedOrigin === 'blank')     goTo('details');
       if (selectedOrigin === 'survey')    goTo('survey-pick');
       if (selectedOrigin === 'duplicate') goTo('quote-pick');
@@ -615,7 +615,13 @@ export default function OfferNewMobile() {
           </div>
         </div>
 
-        {bottomBar(t('offerStep1Btn'), !aiDescription.trim(), () => goTo('details'))}
+        {bottomBar(
+          saving ? AI_STEPS[aiStepIndex] : t('createQuoteAi'),
+          saving || !aiDescription.trim(),
+          handleAiCreate,
+          true,
+          saving,
+        )}
       </div>
     );
   }
@@ -843,20 +849,6 @@ export default function OfferNewMobile() {
               </div>
             </div>
 
-            {/* AI description preview */}
-            {origin === 'ai' && aiDescription && (
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 16px', borderRadius: 20, background: 'rgba(255,255,255,0.1)' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }}><path d="M12 2l1.6 4.8H18l-3.6 2.8 1.4 4.4L12 11.6 8.2 14l1.4-4.4L6 6.8h4.4z"/></svg>
-                <span style={{ fontSize: 13, fontWeight: 500, color: 'rgba(255,255,255,0.75)', flex: 1, lineHeight: 1.5, maxHeight: 72, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
-                  {aiDescription}
-                </span>
-                <button onClick={() => setStepStack(prev => [...prev.slice(0, -1), 'ai-describe'])}
-                  style={{ width: 32, height: 32, border: 0, borderRadius: 16, background: 'rgba(255,255,255,0.15)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                </button>
-              </div>
-            )}
-
             {/* Section picker — survey */}
             {origin === 'survey' && (surveyEntries.length > 0 || sectionsLoading) && (
               <SectionPicker
@@ -910,13 +902,11 @@ export default function OfferNewMobile() {
         </div>
 
         {bottomBar(
-          saving && origin === 'ai'
-            ? AI_STEPS[aiStepIndex]
-            : (origin === 'ai' ? t('createQuoteAi') : (saving ? '…' : t('createQuote'))),
+          saving ? '…' : (origin === 'ai' ? t('offerStep1Btn') : t('createQuote')),
           saving || !title.trim(),
-          handleCreate,
+          origin === 'ai' ? () => goTo('ai-describe') : handleCreate,
           true,
-          saving && origin === 'ai',
+          false,
         )}
 
         {newClientSheet && (
