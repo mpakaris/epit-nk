@@ -205,8 +205,8 @@ export function SwipeToDismiss({ onDismiss, children }) {
           if (d < 0) setTx(Math.max(d, -REVEAL));
         }}
         onTouchEnd={() => {
+          setTx(0);
           if (tx < -(SNAP - REVEAL)) onDismiss();
-          else setTx(0);
         }}
         style={{ transform: `translateX(${tx}px)`, transition: tx === 0 ? 'transform 0.22s ease' : 'none' }}
       >
