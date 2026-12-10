@@ -16,7 +16,7 @@ export async function POST(request) {
   const admin = createAdminClient();
   const { data: profile } = await admin
     .from('profiles')
-    .select('id, role, display_name, locale, offer_validity_days, offer_terms_text, payment_deadline_days, payment_method, deposit_percent, warranty_months')
+    .select('id, role, display_name, locale, is_subscription_premium, subscription_tier, trial_ends_at, offer_validity_days, offer_terms_text, payment_deadline_days, payment_method, deposit_percent, warranty_months')
     .eq('id', user.id)
     .single();
   if (!profile) return Response.json({ error: 'Forbidden' }, { status: 403 });
