@@ -25,32 +25,68 @@ export const TYPE_META  = {
 const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'csomag', 'm³', 'nap', 'h', 'km'];
 const DEFAULT_UNIT = 'db';
 
+// ─── Product sub-card (mirrors survey's ItemsMobile ProductSubCard) ───────────
+function ProductSubCard({ entry, fgColor }) {
+  if (!entry.pricing_product_name) return null;
+  const hasFormula = entry.unit_price != null && entry.quantity != null;
+  const hasTotal   = entry.amount_huf != null && entry.amount_huf > 0;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: '#fff', borderRadius: 10 }}>
+      <div style={{ width: 44, height: 44, borderRadius: 8, background: '#F1F1F3', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {entry.pricing_product_image_url
+          ? <img src={entry.pricing_product_image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+          : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H8l-2 4h12z"/></svg>
+        }
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, color: '#5A5F68', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {entry.pricing_product_name}
+        </div>
+        {hasTotal && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 3 }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: fgColor }}>
+              {hasFormula ? `${Number(entry.quantity).toLocaleString('hu-HU')} ${entry.unit || ''} × ${Math.round(entry.unit_price).toLocaleString('hu-HU')} Ft/${entry.unit || 'db'}` : ''}
+            </span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', flexShrink: 0 }}>
+              {Math.round(entry.amount_huf).toLocaleString('hu-HU')} Ft
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ─── Entry row ─────────────────────────────────────────────────────────────────
 export function EntryRow({ entry, onEdit, userCurrency }) {
-  const m   = TYPE_META[entry.entry_type] || TYPE_META.other;
-  const qty = entry.entry_type === 'material' || entry.entry_type === 'labour';
+  const m      = TYPE_META[entry.entry_type] || TYPE_META.other;
+  const isMat  = entry.entry_type === 'material';
+  const hasQty = entry.quantity != null && entry.unit_price != null;
   return (
-    <button type="button" onClick={() => onEdit(entry)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid #ECEAE4', width: '100%', border: 0, borderTop: '1px solid #ECEAE4', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}>
-      <span style={{ width: 8, height: 8, borderRadius: 4, background: m.fg, flexShrink: 0 }} aria-hidden="true" />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {entry.work_description}
+    <button type="button" onClick={() => onEdit(entry)} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 0', borderTop: '1px solid #ECEAE4', width: '100%', border: 0, borderTop: '1px solid #ECEAE4', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <span style={{ width: 8, height: 8, borderRadius: 4, background: m.fg, flexShrink: 0 }} aria-hidden="true" />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {entry.work_description}
+          </div>
+          {!isMat && hasQty && (
+            <div style={{ fontSize: 12, color: '#5A5F68', marginTop: 2 }}>
+              {entry.quantity} {entry.unit} × {formatMoney(entry.unit_price, userCurrency)}
+            </div>
+          )}
+          {!isMat && entry.amount_huf > 0 && !hasQty && (
+            <div style={{ fontSize: 12, color: '#5A5F68', marginTop: 2 }}>{formatMoney(entry.amount_huf, userCurrency)}</div>
+          )}
+          {entry.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 1 }}>{entry.notes}</div>}
         </div>
-        {qty && entry.quantity != null && entry.unit_price != null && (
-          <div style={{ fontSize: 12, color: '#5A5F68', marginTop: 2 }}>
-            {entry.quantity} {entry.unit} × {formatMoney(entry.unit_price, userCurrency)}
-          </div>
+        {!isMat && (
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.01em', fontSize: 16, color: '#0E1116', flexShrink: 0 }}>
+            {formatMoney(entry.amount_huf || 0, userCurrency)}
+          </span>
         )}
-        {entry.pricing_product_name && (
-          <div style={{ fontSize: 11, color: '#3B5BDB', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            🔗 {entry.pricing_product_name}
-          </div>
-        )}
-        {entry.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 1 }}>{entry.notes}</div>}
       </div>
-      <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.01em', fontSize: 16, color: '#0E1116', flexShrink: 0 }}>
-        {formatMoney(entry.amount_huf || 0, userCurrency)}
-      </span>
+      {isMat && <ProductSubCard entry={entry} fgColor={m.fg} />}
     </button>
   );
 }
