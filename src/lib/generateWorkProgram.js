@@ -217,6 +217,27 @@ MUNKADÍJ (labour): egy megnevezés = egy számlázható munkafázis
   ✓ "Vízszerelés" = csőcsere + szerelvény bekötés — EGY tétel (h vagy db)
   ✗ NE csináld külön tétellé: "ragasztó felhordása", "takarásos előkészítés" — ezek részlépések
 
+TÉTELEK SORRENDJE — KRITIKUS:
+A tételeket FELADATBLOKKONKÉNT add, NEM típus szerint csoportosítva.
+Minden feladathoz: először a munkadíj, utána az ahhoz tartozó anyagok.
+
+✓ HELYES sorrend (feladatblokkok):
+  Fal csempézés (labour, m²)
+  Csempe 30×60 (material, m²)
+  Csemperagasztó (material, kg)
+  Fugázóanyag (material, kg)
+  Vízszerelés (labour, h)
+  PEX cső (material, m)
+  Takarítás (labour, h)
+
+✗ HELYTELEN (típus szerint csoportosítva):
+  Fal csempézés (labour)
+  Vízszerelés (labour)
+  Takarítás (labour)
+  Csempe (material)
+  Csemperagasztó (material)
+  PEX cső (material)
+
 MUNKADÍJ FELOSZTÁSA (csak akkor, ha valóban külön számlázható fázis):
   "csempézés" → Régi csempe bontása + Új csempézés (ha bontás is kell) — KETTŐ
   "festés" → Felület előkészítés + Festés — KETTŐ (különböző szakasz)
