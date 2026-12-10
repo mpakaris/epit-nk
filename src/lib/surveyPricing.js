@@ -221,8 +221,70 @@ export async function fetchLabourRates(admin, workItems) {
   return results;
 }
 
+// ── LLM product validator ─────────────────────────────────────────────────────
+// Uses gpt-4.1-mini to pick the correct product from a list of candidates.
+// Returns the index of the best match, or -1 if none fit.
+async function llmPickProduct(itemDescription, candidates, openaiKey) {
+  if (!candidates.length || !openaiKey) return -1;
+  if (candidates.length === 1) return 0; // only one candidate — trust it
+
+  const list = candidates
+    .map((c, i) => `${i}. ${c.product.name} (${c.product.price_brutto} Ft/${c.product.price_unit})`)
+    .join('\n');
+
+  try {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'gpt-4.1-mini',
+        max_tokens: 10,
+        temperature: 0,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are a Hungarian construction product matcher. Reply ONLY with the number of the best-matching product, or -1 if none clearly match.',
+          },
+          {
+            role: 'user',
+            content: `Item: "${itemDescription}"\n\nCandidates:\n${list}`,
+          },
+        ],
+      }),
+    });
+    if (!res.ok) return 0;
+    const data = await res.json();
+    const pick = parseInt((data.choices?.[0]?.message?.content || '').trim(), 10);
+    return isNaN(pick) ? 0 : pick;
+  } catch {
+    return 0;
+  }
+}
+
+// ── Keyword search helper ─────────────────────────────────────────────────────
+async function keywordSearch(admin, description, itemUnit) {
+  const keyword = extractSearchKeyword(description);
+  if (!keyword || keyword.length < 3) return [];
+
+  const runQuery = async (pat) => {
+    let q = admin.from('pricing_products')
+      .select('id, name, price_brutto, price_unit, product_url, image_url, package_size_kg, package_size_l')
+      .filter('name', 'imatch', pat)
+      .limit(10);
+    if (itemUnit === 'db') q = q.eq('price_unit', 'db');
+    const { data } = await q;
+    return data || [];
+  };
+
+  let products = await runQuery(buildPattern(keyword));
+  if (!products.length && keyword.includes(' ')) {
+    products = await runQuery(buildPattern(keyword.split(' ')[0]));
+  }
+  return products;
+}
+
 // workItems: array of { entry_type, unit, description }
-// openaiKey: required for vector search; falls back to keyword search if absent
+// openaiKey: used for vector search + LLM validation
 // Returns: { [idx]: { unitPrice, productId, productName, productUrl, productImageUrl } }
 export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) {
   const results = {};
@@ -232,8 +294,8 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
 
   if (!materialItems.length) return results;
 
-  // ── Vector search (primary) ──────────────────────────────────────────────────
-  // Batch-embed all descriptions in one API call, then parallel vector searches.
+  // ── Step 1: batch embed all descriptions ────────────────────────────────────
+  let embeddings = [];
   if (openaiKey) {
     try {
       const descriptions = materialItems.map(({ item }) => item.description || '');
@@ -242,95 +304,48 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
         headers: { 'Authorization': `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: 'text-embedding-3-small', input: descriptions, dimensions: 512 }),
       });
-
       if (embedRes.ok) {
-        const { data: embeddings } = await embedRes.json();
-
-        await Promise.all(materialItems.map(async ({ item, idx }, i) => {
-          const embedding = embeddings[i]?.embedding;
-          if (!embedding) return;
-
-          const itemUnit = (item.unit || '').toLowerCase();
-
-          const { data: products } = await admin.rpc('pricing_vector_search', {
-            query_embedding: embedding,
-            match_threshold: 0.55,  // cosine distance (0.55 = similarity ≥ 0.45)
-            match_count: 20,
-          });
-          if (!products?.length) return;
-
-          const normalised = normaliseToPerUnit(products, itemUnit);
-          if (!normalised.length) return;
-
-          // Extract meaningful keywords from the item description
-          const itemKeywords = (item.description || '')
-            .toLowerCase()
-            .replace(/\([^)]*\)/g, '')
-            .split(/[\s,+×x\/]+/)
-            .map(w => w.replace(/[^a-záéíóöőúüűa-záéíóöőúüű-]/g, ''))
-            .filter(w => w.length >= 4 && !SKIP_WORDS.has(w));
-
-          // Re-rank by keyword overlap. HARD REJECT if no product has any keyword
-          // overlap — prevents completely wrong matches (e.g. csemperagasztó →
-          // WC-papír tartó just because both are in the bathroom product space).
-          const scored = normalised.map(entry => {
-            const pName = entry.product.name.toLowerCase();
-            const matches = itemKeywords.filter(kw => pName.includes(kw)).length;
-            const overlap = itemKeywords.length ? matches / itemKeywords.length : 0;
-            const hasPrice = entry.unitPrice != null ? 0.001 : 0;
-            return { ...entry, score: overlap + hasPrice };
-          });
-          scored.sort((a, b) => b.score - a.score);
-
-          // Require at least one keyword match — no match means no product linked
-          if (scored[0].score < 0.01) return;
-
-          const { unitPrice, product } = scored[0];
-          results[idx] = {
-            unitPrice,
-            productId:        product.id,
-            productName:      product.name,
-            productUrl:       product.product_url || null,
-            productImageUrl:  product.image_url   || null,
-          };
-        }));
-
-        return results;
+        const body = await embedRes.json();
+        embeddings = body.data || [];
       }
-    } catch {
-      // fall through to keyword search
-    }
+    } catch { /* non-fatal */ }
   }
 
-  // ── Keyword search (fallback when no openaiKey or embed failed) ──────────────
-  await Promise.all(materialItems.map(async ({ item, idx }) => {
+  // ── Step 2: for each item — gather candidates, then LLM picks ───────────────
+  await Promise.all(materialItems.map(async ({ item, idx }, i) => {
     try {
-      const keyword = extractSearchKeyword(item.description);
-      if (!keyword || keyword.length < 3) return;
-
       const itemUnit = (item.unit || '').toLowerCase();
+      const candidateMap = new Map(); // id → normalised entry (deduplicate)
 
-      const runQuery = async (pat) => {
-        let q = admin.from('pricing_products')
-          .select('id, name, price_brutto, price_unit, product_url, image_url')
-          .filter('name', 'imatch', pat)
-          .limit(12);
-        if (itemUnit === 'db') q = q.eq('price_unit', 'db');
-        const { data } = await q;
-        return data || [];
-      };
-
-      let products = await runQuery(buildPattern(keyword));
-      if (!products.length && keyword.includes(' ')) {
-        products = await runQuery(buildPattern(keyword.split(' ')[0]));
+      // Vector candidates
+      const embedding = embeddings[i]?.embedding;
+      if (embedding) {
+        const { data: vecProducts } = await admin.rpc('pricing_vector_search', {
+          query_embedding: embedding,
+          match_threshold: 0.55,
+          match_count: 10,
+        });
+        for (const entry of normaliseToPerUnit(vecProducts || [], itemUnit)) {
+          candidateMap.set(entry.product.id, entry);
+        }
       }
-      if (!products.length) return;
 
-      const normalised = normaliseToPerUnit(products, itemUnit);
-      if (!normalised.length) return;
+      // Keyword candidates (always run — fast, often better than vector)
+      const kwProducts = await keywordSearch(admin, item.description, itemUnit);
+      for (const entry of normaliseToPerUnit(kwProducts, itemUnit)) {
+        if (!candidateMap.has(entry.product.id)) {
+          candidateMap.set(entry.product.id, entry);
+        }
+      }
 
-      const sorted = [...normalised].sort((a, b) => a.unitPrice - b.unitPrice);
-      const { unitPrice, product } = sorted[Math.floor(sorted.length / 2)];
+      const candidates = [...candidateMap.values()].slice(0, 12);
+      if (!candidates.length) return;
+
+      // ── Step 3: LLM picks the best match ────────────────────────────────────
+      const pick = await llmPickProduct(item.description, candidates, openaiKey);
+      if (pick < 0 || pick >= candidates.length) return; // LLM said none fit
+
+      const { unitPrice, product } = candidates[pick];
       results[idx] = {
         unitPrice,
         productId:        product.id,
@@ -338,9 +353,7 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
         productUrl:       product.product_url || null,
         productImageUrl:  product.image_url   || null,
       };
-    } catch {
-      // best-effort
-    }
+    } catch { /* best-effort */ }
   }));
 
   return results;
