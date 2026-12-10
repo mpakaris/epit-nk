@@ -244,16 +244,32 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
 
           const { data: products } = await admin.rpc('pricing_vector_search', {
             query_embedding: embedding,
-            match_threshold: 0.45,
-            match_count: 10,
+            match_threshold: 0.70,  // cosine distance — higher = more liberal (was 0.45)
+            match_count: 20,
           });
           if (!products?.length) return;
 
           const normalised = normaliseToPerUnit(products, itemUnit);
           if (!normalised.length) return;
 
-          // Products are ordered by similarity; take the highest-similarity one that normalises.
-          const { unitPrice, product } = normalised[0];
+          // Re-rank by keyword overlap to avoid wrong-type matches
+          // (e.g. "mosdó csaptelep" matching "mosogató csaptelep").
+          const itemKeywords = (item.description || '')
+            .toLowerCase()
+            .replace(/\([^)]*\)/g, '')
+            .split(/[\s,+×x\/]+/)
+            .map(w => w.replace(/[^a-záéíóöőúüűa-záéíóöőúüű-]/g, ''))
+            .filter(w => w.length >= 4 && !SKIP_WORDS.has(w));
+
+          const scored = normalised.map(entry => {
+            const pName = entry.product.name.toLowerCase();
+            const matches = itemKeywords.filter(kw => pName.includes(kw)).length;
+            const overlap = itemKeywords.length ? matches / itemKeywords.length : 0;
+            return { ...entry, score: overlap };
+          });
+          scored.sort((a, b) => b.score - a.score);
+
+          const { unitPrice, product } = scored[0];
           results[idx] = {
             unitPrice,
             productId:        product.id,
