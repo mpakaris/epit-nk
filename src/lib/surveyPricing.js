@@ -42,23 +42,20 @@ function normaliseToPerUnit(products, itemUnit) {
       results.push({ unitPrice: p.price_brutto, product: p });
     } else if (pu === 'db') {
       if (itemUnit === 'kg') {
-        const m = p.name.match(/\b(\d+[,.]?\d*)\s*kg\b/i);
-        if (m) {
-          const kg = parseFloat(m[1].replace(',', '.'));
-          if (kg > 0) results.push({ unitPrice: p.price_brutto / kg, product: p });
-        } else {
-          // Weight not in product name — link the product anyway (image + name shown,
-          // price omitted). Infinitely better than showing no product at all.
-          results.push({ unitPrice: null, product: p });
-        }
+        // 1. Structured column (migration 200) — most reliable
+        // 2. Regex fallback on name — catches products added before migration
+        // 3. No size found — link product anyway (image + name, price omitted)
+        const kgCol = p.package_size_kg ? Number(p.package_size_kg) : null;
+        const kgRx  = !kgCol && (() => { const m = p.name.match(/\b(\d+[,.]?\d*)\s*kg\b/i); return m ? parseFloat(m[1].replace(',', '.')) : null; })();
+        const kg    = kgCol || kgRx;
+        if (kg > 0) results.push({ unitPrice: p.price_brutto / kg, product: p });
+        else        results.push({ unitPrice: null, product: p });
       } else if (itemUnit === 'l') {
-        const m = p.name.match(/\b(\d+[,.]?\d*)\s*l\b/i);
-        if (m) {
-          const vol = parseFloat(m[1].replace(',', '.'));
-          if (vol > 0) results.push({ unitPrice: p.price_brutto / vol, product: p });
-        } else {
-          results.push({ unitPrice: null, product: p });
-        }
+        const lCol = p.package_size_l ? Number(p.package_size_l) : null;
+        const lRx  = !lCol && (() => { const m = p.name.match(/\b(\d+[,.]?\d*)\s*l\b/i); return m ? parseFloat(m[1].replace(',', '.')) : null; })();
+        const vol  = lCol || lRx;
+        if (vol > 0) results.push({ unitPrice: p.price_brutto / vol, product: p });
+        else         results.push({ unitPrice: null, product: p });
       } else if (itemUnit === 'zsák' || itemUnit === 'zsak') {
         results.push({ unitPrice: p.price_brutto, product: p });
       } else if (itemUnit === 'm²' || itemUnit === 'm2') {
