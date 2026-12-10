@@ -15,21 +15,42 @@ const OFFER_DEEP = '#1C1038';
 export const OFFER_INK  = '#4A2796';
 
 export const TYPE_ORDER = ['material', 'labour', 'equipment', 'transport', 'other'];
+
+// Colors identical to survey's ItemsMobile — shared design system
 export const TYPE_META  = {
   material:  { bg: '#eff6ff', fg: '#1d4ed8', border: '#bfdbfe', dark: '#1e3a8a' },
-  labour:    { bg: '#ecfdf5', fg: '#047857', border: '#a7f3d0', dark: '#064e3b' },
-  equipment: { bg: '#fef2f2', fg: '#dc2626', border: '#fecaca', dark: '#7f1d1d' },
+  labour:    { bg: '#fff7ed', fg: '#c2410c', border: '#fed7aa', dark: '#7c2d12' },
+  equipment: { bg: '#f0f9ff', fg: '#0369a1', border: '#bae6fd', dark: '#0f4c5c' },
   transport: { bg: '#fdf4ff', fg: '#a21caf', border: '#f0abfc', dark: '#5c0a44' },
   other:     { bg: '#f1f5f9', fg: '#475569', border: '#cbd5e1', dark: '#1e293b' },
 };
+
+const TYPE_ICON_BG = {
+  material:  '#DBEAFE',
+  labour:    '#FEE2CC',
+  equipment: '#E0F2FE',
+  transport: '#F3E8FF',
+  other:     '#F1F5F9',
+};
+
+function TypeIcon({ type, fg }) {
+  const icons = {
+    material:  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+    labour:    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>,
+    equipment: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
+    transport: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>,
+    other:     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>,
+  };
+  return icons[type] || icons.other;
+}
 const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'csomag', 'm³', 'nap', 'h', 'km'];
 const DEFAULT_UNIT = 'db';
 
-// ─── Product sub-card (mirrors survey's ItemsMobile ProductSubCard) ───────────
+// ─── Product sub-card — same design as survey's ItemsMobile ──────────────────
 function ProductSubCard({ entry, fgColor }) {
-  const hasProduct = !!entry.pricing_product_name;
-  const hasFormula = entry.unit_price != null && entry.quantity != null;
-  const hasTotal   = entry.amount_huf != null && entry.amount_huf > 0;
+  const hasProduct  = !!entry.pricing_product_name;
+  const hasUnitPrice = entry.unit_price != null && entry.quantity != null;
+  const hasTotal     = entry.amount_huf != null && entry.amount_huf > 0;
   if (!hasProduct && !hasTotal) return null;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: '#fff', borderRadius: 10 }}>
@@ -48,7 +69,9 @@ function ProductSubCard({ entry, fgColor }) {
         {hasTotal && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: hasProduct ? 3 : 0 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: fgColor }}>
-              {hasFormula ? `${Number(entry.quantity).toLocaleString('hu-HU')} ${entry.unit || ''} × ${Math.round(entry.unit_price).toLocaleString('hu-HU')} Ft/${entry.unit || 'db'}` : ''}
+              {hasUnitPrice
+                ? `${Number(entry.quantity).toLocaleString('hu-HU')} ${entry.unit || ''} × ${Math.round(entry.unit_price).toLocaleString('hu-HU')} Ft/${entry.unit || 'db'}`
+                : ''}
             </span>
             <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', flexShrink: 0 }}>
               {Math.round(entry.amount_huf).toLocaleString('hu-HU')} Ft
@@ -60,36 +83,61 @@ function ProductSubCard({ entry, fgColor }) {
   );
 }
 
-// ─── Entry row ─────────────────────────────────────────────────────────────────
-export function EntryRow({ entry, onEdit, userCurrency }) {
-  const m      = TYPE_META[entry.entry_type] || TYPE_META.other;
-  const isMat  = entry.entry_type === 'material';
-  const hasQty = entry.quantity != null && entry.unit_price != null;
+// ─── Entry row — identical card design to survey's ItemRow ────────────────────
+export function EntryRow({ entry, onEdit }) {
+  const type = entry.entry_type || 'other';
+  const m    = TYPE_META[type] || TYPE_META.other;
+  const isMat = type === 'material';
+  const hasPrice = entry.amount_huf != null && entry.amount_huf > 0;
+  const hasFormula = entry.unit_price != null && entry.quantity != null;
+
   return (
-    <button type="button" onClick={() => onEdit(entry)} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 0', borderTop: '1px solid #ECEAE4', width: '100%', border: 0, borderTop: '1px solid #ECEAE4', background: 'transparent', cursor: 'pointer', textAlign: 'left' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ width: 8, height: 8, borderRadius: 4, background: m.fg, flexShrink: 0 }} aria-hidden="true" />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+    <button
+      type="button"
+      onClick={() => onEdit(entry)}
+      style={{
+        display: 'flex', flexDirection: 'column', gap: 8,
+        padding: '12px 14px', width: '100%', textAlign: 'left',
+        cursor: 'pointer', background: m.bg, border: 0, borderRadius: 16,
+        boxSizing: 'border-box',
+        boxShadow: '0 2px 8px -2px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)',
+      }}
+    >
+      {/* Top row: icon · description · qty */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+        <div style={{ width: 36, height: 36, borderRadius: 10, background: TYPE_ICON_BG[type] || '#F1F5F9', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <TypeIcon type={type} fg={m.fg} />
+        </div>
+        <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.35 }}>
             {entry.work_description}
           </div>
-          {!isMat && hasQty && (
-            <div style={{ fontSize: 12, color: '#5A5F68', marginTop: 2 }}>
-              {entry.quantity} {entry.unit} × {formatMoney(entry.unit_price, userCurrency)}
-            </div>
-          )}
-          {!isMat && entry.amount_huf > 0 && !hasQty && (
-            <div style={{ fontSize: 12, color: '#5A5F68', marginTop: 2 }}>{formatMoney(entry.amount_huf, userCurrency)}</div>
-          )}
-          {entry.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 1 }}>{entry.notes}</div>}
+          {entry.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 2 }}>{entry.notes}</div>}
         </div>
-        {!isMat && (
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.01em', fontSize: 16, color: '#0E1116', flexShrink: 0 }}>
-            {formatMoney(entry.amount_huf || 0, userCurrency)}
-          </span>
+        {/* Qty badge — same as survey */}
+        {entry.quantity != null && (
+          <div style={{ flexShrink: 0, paddingTop: 1, fontSize: 15, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap' }}>
+            {Number(entry.quantity).toLocaleString('hu-HU')}{entry.unit ? ` ${entry.unit}` : ''}
+          </div>
         )}
       </div>
+
+      {/* Material: product sub-card */}
       {isMat && <ProductSubCard entry={entry} fgColor={m.fg} />}
+
+      {/* Labour/equipment/etc: price formula line */}
+      {!isMat && hasPrice && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 46 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>
+            {hasFormula
+              ? `${Number(entry.quantity).toLocaleString('hu-HU')} ${entry.unit || ''} × ${Math.round(entry.unit_price).toLocaleString('hu-HU')} Ft/${entry.unit || 'db'}`
+              : ''}
+          </span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap' }}>
+            ~{Math.round(entry.amount_huf).toLocaleString('hu-HU')} Ft
+          </span>
+        </div>
+      )}
     </button>
   );
 }
