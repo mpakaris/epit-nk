@@ -27,9 +27,10 @@ const DEFAULT_UNIT = 'db';
 
 // ─── Product sub-card (mirrors survey's ItemsMobile ProductSubCard) ───────────
 function ProductSubCard({ entry, fgColor }) {
-  if (!entry.pricing_product_name) return null;
+  const hasProduct = !!entry.pricing_product_name;
   const hasFormula = entry.unit_price != null && entry.quantity != null;
   const hasTotal   = entry.amount_huf != null && entry.amount_huf > 0;
+  if (!hasProduct && !hasTotal) return null;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: '#fff', borderRadius: 10 }}>
       <div style={{ width: 44, height: 44, borderRadius: 8, background: '#F1F1F3', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -39,11 +40,13 @@ function ProductSubCard({ entry, fgColor }) {
         }
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, color: '#5A5F68', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {entry.pricing_product_name}
-        </div>
+        {hasProduct && (
+          <div style={{ fontSize: 13, color: '#5A5F68', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {entry.pricing_product_name}
+          </div>
+        )}
         {hasTotal && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 3 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: hasProduct ? 3 : 0 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: fgColor }}>
               {hasFormula ? `${Number(entry.quantity).toLocaleString('hu-HU')} ${entry.unit || ''} × ${Math.round(entry.unit_price).toLocaleString('hu-HU')} Ft/${entry.unit || 'db'}` : ''}
             </span>
