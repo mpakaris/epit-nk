@@ -268,7 +268,14 @@ GIPSZKARTON (Knauf): lap (+10%) = × 1,1 m² | fugázóglett = × 0,8 kg/m²
 PARKETTA/LAMINÁLT (Mapei): lap (+10%) = × 1,1 m² | ragasztó = × 0,6 kg/m² | alátét = × 1,1 m²
 VÍZSZERELÉS: csap csere 1h | WC+mosdó+csap+zuhany 8h | csőcsere 6h | radiátor csere 2h | bojler 4h
 VILLANYSZERELÉS: konnektor/kapcsoló 1 db/db
-ÁLTALÁNOS: hulladék elszállítás 1 nap | takarítás 1h
+ÁLTALÁNOS: hulladék elszállítás 1 nap (transport) | takarítás 1h (labour)
+
+entry_type útmutató:
+- material  = fizikai anyag, fogyóeszköz
+- labour    = munkadíj, emberi munka
+- transport = szállítás, hulladékszállítás, kiszállás, anyagszállítás
+- equipment = gépbérlés, eszközbérlés (pl. csempevágó, állványzat)
+- other     = minden egyéb
 
 Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
 {
@@ -283,7 +290,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
       "window_count": number or null,
       "door_count": number or null,
       "items": [
-        { "description": "string", "quantity": number, "unit": "string", "entry_type": "material|labour|equipment|other" }
+        { "description": "string", "quantity": number, "unit": "string", "entry_type": "material|labour|transport|equipment|other" }
       ]
     }
   ]
