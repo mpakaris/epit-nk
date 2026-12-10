@@ -3301,6 +3301,7 @@
     "createClient": "Create client",
     "filterAll": "All",
     "filterActive": "Active",
+    "filterDone": "Closed",
     "filterClosed": "Closed",
     "filterReopened": "Reopened",
     "filterInactive": "Inactive",

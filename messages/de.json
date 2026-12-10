@@ -3301,6 +3301,7 @@
     "createClient": "Kunde erstellen",
     "filterAll": "Alle",
     "filterActive": "Aktiv",
+    "filterDone": "Abgeschlossen",
     "filterClosed": "Abgeschlossen",
     "filterReopened": "Wiedereröffnet",
     "filterInactive": "Inaktiv",
