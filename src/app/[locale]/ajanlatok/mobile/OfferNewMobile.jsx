@@ -112,7 +112,8 @@ function SectionPicker({ label, items, selected, loading, onToggle, onAll, onNon
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function OfferNewMobile() {
-  const t = useTranslations('quotes');
+  const t  = useTranslations('quotes');
+  const tM = useTranslations('mobilePods');
   const router = useRouter();
   const searchParams = useSearchParams();
   const isOnline = useOnline();
@@ -163,6 +164,7 @@ export default function OfferNewMobile() {
 
   // ── AI describe state ─────────────────────────────────────────────────────
   const [aiDescription, setAiDescription] = useState('');
+  const [aiLabourOnly,  setAiLabourOnly]  = useState(false);
   const [dictTrigger,   setDictTrigger]   = useState(0);
   const [aiStepIndex,   setAiStepIndex]   = useState(0);
 
@@ -255,6 +257,7 @@ export default function OfferNewMobile() {
           client_id:     clientId || null,
           collective_id: space !== 'personal' ? space : null,
           tax_percent:   currentUser?.default_tax_percent ?? 27,
+          labourOnly:    aiLabourOnly,
         }),
       });
       if (!res.ok) {
@@ -276,7 +279,7 @@ export default function OfferNewMobile() {
     } finally {
       setSaving(false);
     }
-  }, [atLimit, title, aiDescription, clientId, space, currentUser, t, router, p, cacheQuote]);
+  }, [atLimit, title, aiDescription, aiLabourOnly, clientId, space, currentUser, t, router, p, cacheQuote]);
 
   // ── Create handler ────────────────────────────────────────────────────────
   const handleCreate = async () => {
@@ -555,7 +558,7 @@ export default function OfferNewMobile() {
           </header>
 
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>
               {t('aiDescribeGuide')}
             </p>
 
@@ -564,38 +567,42 @@ export default function OfferNewMobile() {
                 value={aiDescription}
                 onChange={e => setAiDescription(e.target.value)}
                 placeholder={t('aiDescribePlaceholder')}
-                rows={8}
                 style={{
                   width: '100%', boxSizing: 'border-box',
-                  minHeight: 180, padding: '14px 16px',
-                  border: 0, borderRadius: 20,
+                  padding: '16px 60px 16px 16px',
+                  borderRadius: 20, border: 0,
                   background: '#fff', color: '#0E1116',
-                  fontSize: 16, fontWeight: 500, lineHeight: 1.55,
-                  resize: 'vertical', fontFamily: 'inherit',
+                  fontSize: 16, fontWeight: 500, lineHeight: 1.6,
+                  resize: 'none', outline: 'none', fontFamily: 'inherit',
+                  minHeight: 'calc(var(--100vh, 100dvh) - 420px)',
+                  overflowY: 'auto', display: 'block',
                   boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)',
                   WebkitAppearance: 'none', appearance: 'none',
                 }}
                 aria-label={t('aiDescribeHeading')}
               />
+              <button
+                type="button"
+                onClick={() => setDictTrigger(n => n + 1)}
+                aria-label={t('aiDescribeDictateBtn')}
+                style={{ position: 'absolute', right: 10, bottom: 10, width: 44, height: 44, border: 0, borderRadius: 22, background: VIOLET.bg, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+              </button>
             </div>
 
+            {/* Labour / Material toggle */}
             <button
               type="button"
-              onClick={() => setDictTrigger(n => n + 1)}
-              style={{
-                width: '100%',
-                height: 56, padding: '0 20px',
-                border: 0, borderRadius: 28,
-                background: 'rgba(255,255,255,0.18)', color: '#fff',
-                fontSize: 16, fontWeight: 700, cursor: 'pointer',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-              }}
+              onClick={() => setAiLabourOnly(v => !v)}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
-              </svg>
-              {t('aiDescribeDictateBtn')}
+              <span style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>
+                {aiLabourOnly ? tM('labourOnlyLabel') : tM('labourAndMaterialLabel')}
+              </span>
+              <div style={{ width: 48, height: 28, borderRadius: 14, background: aiLabourOnly ? '#fff' : 'rgba(255,255,255,0.25)', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
+                <div style={{ position: 'absolute', top: 4, left: aiLabourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: aiLabourOnly ? VIOLET.bg : '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+              </div>
             </button>
 
             <AudioRecorder
