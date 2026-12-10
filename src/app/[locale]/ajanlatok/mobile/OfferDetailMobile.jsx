@@ -2099,11 +2099,9 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
                 {/* empty — add button below is enough */}
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {(sec.entries || []).map(entry => (
-                  <div key={entry.id} style={{ borderRadius: 14, background: (TYPE_META[entry.entry_type] || TYPE_META.other).bg, overflow: 'hidden', padding: '0 10px' }}>
-                    <EntryRow entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
-                  </div>
+                  <EntryRow key={entry.id} entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
                 ))}
               </div>
             )}
