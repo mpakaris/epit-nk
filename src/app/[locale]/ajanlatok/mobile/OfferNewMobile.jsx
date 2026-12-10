@@ -19,6 +19,18 @@ const VIOLET = {
   tint: '#EDE7FB', glass: 'rgba(255,255,255,0.18)', soft: 'rgba(255,255,255,0.88)',
 };
 
+function AiDisclaimerCard({ text }) {
+  return (
+    <div style={{ background: '#FFF3E0', border: '1.5px solid #F59E0B', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start', width: '100%', boxSizing: 'border-box', maxWidth: 320 }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
+        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span style={{ fontSize: 13, fontWeight: 600, color: '#78350F', lineHeight: 1.5, textAlign: 'left' }}>{text}</span>
+    </div>
+  );
+}
+
 const STATUS_COLOR = {
   draft:    { bg: '#F1F1F3', fg: '#5A5F68' },
   sent:     { bg: '#DBEAFE', fg: '#1D4ED8' },
@@ -634,13 +646,11 @@ export default function OfferNewMobile() {
                   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
                   {AI_STEPS[aiStepIndex]}
                 </span>
-                <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5, maxWidth: 280 }}>
-                  {t('aiDescribeGuide')}
-                </span>
+                <AiDisclaimerCard text={tM('aiDisclaimer')} />
               </div>
             </div>
             <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>

@@ -109,16 +109,19 @@ function formatQuoteMatches(matches, label, maxChars = 500) {
   }).join('\n\n---\n\n');
 }
 
-async function fetchPastQuoteContext(admin, userId, combinedText) {
+async function fetchPastQuoteContext(admin, userId, combinedText, sessionId = null, entityType = null, entityId = null) {
   try {
     const { count } = await admin.from('uploaded_quotes')
       .select('id', { count: 'exact', head: true })
       .eq('owner_id', userId);
 
     const { embedding } = await openaiEmbed({
-      text: combinedText.slice(0, 500),
+      input: combinedText.slice(0, 500),
       callType: 'work_program_context',
       userId,
+      sessionId,
+      entityType,
+      entityId,
     });
 
     if (count) {
@@ -168,8 +171,11 @@ export async function generateWorkProgram(admin, {
   labourOnly = false,
   openaiKey,
   callType = 'generate_work_program',
+  entityType = null,
+  entityId = null,
 }) {
   const combinedText = text.trim();
+  const sessionId = crypto.randomUUID();
 
   const detectedTrades = [...new Set(
     TRADE_KEYWORDS.flatMap(([re, trade]) => re.test(combinedText.toLowerCase()) ? [trade] : [])
@@ -178,8 +184,8 @@ export async function generateWorkProgram(admin, {
   const [userTemplateCtx, platformTemplateCtx, pastQuoteCtx, kbCtx] = await Promise.all([
     fetchUserTemplateContext(admin, userId),
     fetchPlatformTemplateContext(admin, combinedText),
-    fetchPastQuoteContext(admin, userId, combinedText),
-    fetchKBContext(admin, openaiKey, detectedTrades, combinedText),
+    fetchPastQuoteContext(admin, userId, combinedText, sessionId, entityType, entityId),
+    fetchKBContext(admin, openaiKey, detectedTrades, combinedText, userId, sessionId, entityType, entityId),
   ]);
 
   const contextBlock = [
@@ -216,6 +222,29 @@ MUNKADÍJ (labour): egy megnevezés = egy számlázható munkafázis
   ✓ "Csempézés" = aljzatelőkészítéstől a fugázásig — EGY tétel (m²)
   ✓ "Vízszerelés" = csőcsere + szerelvény bekötés — EGY tétel (h vagy db)
   ✗ NE csináld külön tétellé: "ragasztó felhordása", "takarásos előkészítés" — ezek részlépések
+
+ANYAG ATOMICITÁSI SZABÁLY — KRITIKUS:
+Minden anyag (material) tétel = PONTOSAN EGY fizikai termék, amelyet önállóan lehet megvásárolni.
+Soha ne kombinálj több különálló terméket egyetlen tételbe — akkor sem, ha együtt szokták szerelni.
+  ✓ "WC-csésze"              → külön tétel
+  ✓ "WC-tartály"             → külön tétel
+  ✓ "WC-ülőke"               → külön tétel
+  ✗ "WC-csésze + WC-tartály" → TILOS — termékkeresés nem tud rá illeszteni
+  ✓ "Mosdó"                  → külön tétel
+  ✓ "Mosdó rögzítőkészlet"   → külön tétel (egységként értékesítik)
+  ✗ "Mosdó + rögzítőkészlet" → TILOS
+  ✓ "Radiátor"               → külön tétel
+  ✓ "Radiátorszelep"         → külön tétel
+  ✗ "Radiátor + szelepek"    → TILOS
+
+Munkadíjnál megengedett a csoportosítás:
+  ✓ "WC + mosdó + zuhany beépítés" → egy számlázható munkafázis = egy labour tétel (OK)
+
+NE vegyél fel apró fogyóeszközöket önálló tételként, ha a termékhez/csomagoláshoz mellékelve jönnek:
+  ✗ Rögzítőcsavar, tipli (ha a szerelvény doboztartalmazza)
+  ✗ Tömítőgyűrű (ha a csaptelep vagy szifon csomagtartalma)
+Vedd fel viszont minden olyan anyagot, amit külön kell megvásárolni:
+  ✓ Csemperagasztó, fugázó, vízszigetelő, festék, alapozó, glett, gipszkarton — mindig külön tétel
 
 TÉTELEK SORRENDJE — KRITIKUS:
 A tételeket FELADATBLOKKONKÉNT add, NEM típus szerint csoportosítva.
@@ -320,7 +349,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
   const { content } = await openaiChat({
     messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
     model: MODEL, temperature: 0.3, maxTokens: 10000,
-    callType, userId,
+    callType, userId, sessionId, entityType, entityId,
   });
 
   const aiData = JSON.parse(content);
@@ -340,7 +369,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
     let labourLookups   = {};
     try {
       [materialLookups, labourLookups] = await Promise.all([
-        !labourOnly ? fetchMaterialPrices(admin, items, { openaiKey }) : Promise.resolve({}),
+        !labourOnly ? fetchMaterialPrices(admin, items, { openaiKey, userId, sessionId, entityType, entityId }) : Promise.resolve({}),
         fetchLabourRates(admin, items),
       ]);
     } catch { /* non-fatal */ }

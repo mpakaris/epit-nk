@@ -12,6 +12,18 @@ import AudioRecorder from '@/components/AudioRecorder';
 import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 
+function AiDisclaimerCard({ text }) {
+  return (
+    <div style={{ background: '#FFF3E0', border: '1.5px solid #F59E0B', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start', width: '100%', boxSizing: 'border-box', maxWidth: 320 }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
+        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span style={{ fontSize: 13, fontWeight: 600, color: '#78350F', lineHeight: 1.5, textAlign: 'left' }}>{text}</span>
+    </div>
+  );
+}
+
 const PC_FIXED_QUESTIONS = [
   {
     id: 'q_budget',
@@ -878,6 +890,7 @@ export default function NewSurveyMobile() {
               </div>
             </div>
             <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 24, fontWeight: 700, color: 'var(--m-ink)', textAlign: 'center' }}>{tP('generatingQuestions')}</span>
+            <AiDisclaimerCard text={t('aiDisclaimer')} />
           </div>
           <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>
         </Sheet>
@@ -922,13 +935,11 @@ export default function NewSurveyMobile() {
                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 4V2m0 2a7 7 0 010 14m0-14H9m6 14H9m6 0v2m-6-2v2m-6-9h2m14 0h2M5.6 6.4l1.4 1.4m9.6-1.4l-1.4 1.4M5.6 17.6l1.4-1.4m9.6 1.4l-1.4-1.4"/></svg>
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700, color: 'var(--m-ink)', lineHeight: 1.1 }}>
                 {t('generating')}
               </span>
-              <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5, maxWidth: 280 }}>
-                {t('generatingHint')}
-              </span>
+              <AiDisclaimerCard text={t('aiDisclaimer')} />
             </div>
           </div>
           <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>

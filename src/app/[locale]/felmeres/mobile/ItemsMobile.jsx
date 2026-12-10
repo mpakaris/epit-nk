@@ -1222,6 +1222,7 @@ function ItemsMobileInner() {
 
           {/* AI status bar */}
           {aiStatus !== 'idle' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ padding: '12px 16px', borderRadius: 20, background: aiStatus === 'error' ? '#FDECEC' : aiStatus === 'done' ? '#E7F4EC' : 'rgba(10,127,114,0.2)', border: `1px solid ${aiStatus === 'error' ? '#FECACA' : aiStatus === 'done' ? '#A7F3D0' : 'rgba(10,127,114,0.4)'}`, display: 'flex', alignItems: 'center', gap: 10 }}>
               {isBusy && (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }}>
@@ -1244,6 +1245,16 @@ function ItemsMobileInner() {
                   {tM('itemsRetry')}
                 </button>
               )}
+            </div>
+            {isBusy && (
+              <div style={{ background: '#FFF3E0', border: '1.5px solid #F59E0B', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
+                  <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#78350F', lineHeight: 1.5 }}>{tM('aiDisclaimer')}</span>
+              </div>
+            )}
             </div>
           )}
 
