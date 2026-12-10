@@ -36,7 +36,7 @@ export default function NewSurveyMobile() {
   const searchParams = useSearchParams();
   const {
     currentUser, collectives, clients, surveys,
-    createSurvey, createClient, isDemoMode, profile,
+    createSurvey, updateSurvey, createClient, isDemoMode, profile,
   } = useApp();
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
@@ -93,6 +93,7 @@ export default function NewSurveyMobile() {
   // AI description state (step 4) — typed or dictated, combined into one field
   const [aiSurveyId, setAiSurveyId] = useState(null);
   const [aiText, setAiText] = useState('');
+  const [labourOnly, setLabourOnly] = useState(false);
   const [triggerCount, setTriggerCount] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState('');
@@ -229,26 +230,28 @@ export default function NewSurveyMobile() {
     setGenerating(true);
     setGenError('');
     try {
-      // Save the description as a single voice note, then generate
+      // Save the description as a single voice note, then generate.
+      // updateSurvey also syncs the AppContext cache so the detail page sees voice_notes.
       const note = [{ id: crypto.randomUUID(), text: aiText.trim(), created_at: new Date().toISOString() }];
-      await fetch(`/api/surveys/${aiSurveyId}`, {
-        method: 'PATCH',
+      await updateSurvey(aiSurveyId, { voice_notes: note });
+      const res = await fetch(`/api/surveys/${aiSurveyId}/generate-from-voice`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ voice_notes: note }),
+        body: JSON.stringify({ labourOnly }),
       });
-      const res = await fetch(`/api/surveys/${aiSurveyId}/generate-from-voice`, { method: 'POST' });
       if (!res.ok) {
         const { error: errMsg } = await res.json().catch(() => ({}));
         setGenError(errMsg || t('voiceGenError'));
         return;
       }
+      setLabourOnly(false);
       router.push(isDemoMode ? `/demo/felmeres/${aiSurveyId}` : `/felmeres/${aiSurveyId}`);
     } catch (e) {
       setGenError(e.message || t('voiceGenError'));
     } finally {
       setGenerating(false);
     }
-  }, [aiSurveyId, aiText, isDemoMode, router, t]);
+  }, [aiSurveyId, aiText, labourOnly, isDemoMode, router, t]);
 
   // ── Pre-check handlers ───────────────────────────────────────────────────
 
@@ -823,6 +826,20 @@ export default function NewSurveyMobile() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
               </button>
             </div>
+            {/* Product pricing toggle */}
+            <button
+              type="button"
+              onClick={() => setLabourOnly(p => !p)}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+            >
+              <span style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>
+                {labourOnly ? t('labourOnlyLabel') : t('labourAndMaterialLabel')}
+              </span>
+              <div style={{ width: 48, height: 28, borderRadius: 14, background: labourOnly ? '#fff' : 'rgba(255,255,255,0.25)', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
+                <div style={{ position: 'absolute', top: 4, left: labourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: labourOnly ? headerBg : '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
+              </div>
+            </button>
+
             {genError && (
               <div style={{ padding: '12px 16px', borderRadius: 20, background: 'var(--m-danger-bg)', color: 'var(--m-danger)', fontSize: 14, fontWeight: 600 }}>{genError}</div>
             )}
@@ -977,13 +994,14 @@ export default function NewSurveyMobile() {
           </button>
         )}
 
-        {/* Step 4 AI: skip + generate */}
+        {/* Step 4 AI: back + generate */}
         {step === 4 && mode === 'ai' && (
           <>
             <button
-              onClick={() => router.push(isDemoMode ? `/demo/felmeres/${aiSurveyId}` : `/felmeres/${aiSurveyId}`)}
-              style={{ flexShrink: 0, height: 60, padding: '0 18px', border: 0, borderRadius: 30, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-              {t('skipAI')}
+              onClick={() => setStep(3)}
+              aria-label={t('backTo')}
+              style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: 'rgba(255,255,255,0.14)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
             <button onClick={handleGenerate} disabled={generating || !aiText.trim()}
               style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (generating || !aiText.trim()) ? 'default' : 'pointer', opacity: (generating || !aiText.trim()) ? 0.5 : 1 }}>

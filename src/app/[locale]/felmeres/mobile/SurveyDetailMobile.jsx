@@ -204,14 +204,14 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
   const [promptOpen,        setPromptOpen]        = useState(false);
   const [promptText,        setPromptText]        = useState('');
   const [promptMicTrig,     setPromptMicTrig]     = useState(0);
-  const [includeProducts,   setIncludeProducts]   = useState(false);
+  const [labourOnly,   setLabourOnly]   = useState(false);
 
   // Auto-close prompt sheet when generation finishes; reset product toggle for next request
   useEffect(() => {
     if (promptStatus === 'done') {
       setPromptOpen(false);
       setPromptText('');
-      setIncludeProducts(false);
+      setLabourOnly(false);
       onPromptDone?.();
     }
   }, [promptStatus]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -267,7 +267,8 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
         </button>
       </div>
 
-      {isOpen && (
+      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
+      <div>
         <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
           {/* Items loading skeleton */}
@@ -585,7 +586,8 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
             </div>
           )}
         </div>
-      )}
+      </div>
+      </div>
 
       {/* AI prompt Sheet — input mode */}
       {promptOpen && promptStatus === 'idle' && (
@@ -597,7 +599,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
             <button
               type="button"
               disabled={!promptText.trim()}
-              onClick={() => { if (!promptText.trim()) return; onPromptSubmit(promptText.trim(), includeProducts); }}
+              onClick={() => { if (!promptText.trim()) return; onPromptSubmit(promptText.trim(), labourOnly); }}
               style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: promptText.trim() ? SURVEY_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: promptText.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
@@ -638,15 +640,14 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
           {/* Product pricing toggle */}
           <button
             type="button"
-            onClick={() => setIncludeProducts(p => !p)}
+            onClick={() => setLabourOnly(p => !p)}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{tM('includeProductsLabel')}</span>
-              <span style={{ fontSize: 12, fontWeight: 500, color: '#5A5F68' }}>{tM('includeProductsHint')}</span>
-            </div>
-            <div style={{ width: 44, height: 26, borderRadius: 13, background: includeProducts ? SURVEY_BG : '#D1D5DB', position: 'relative', flexShrink: 0, transition: 'background 0.2s' }}>
-              <div style={{ position: 'absolute', top: 3, left: includeProducts ? 21 : 3, width: 20, height: 20, borderRadius: 10, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>
+              {labourOnly ? tM('labourOnlyLabel') : tM('labourAndMaterialLabel')}
+            </span>
+            <div style={{ width: 48, height: 28, borderRadius: 14, background: labourOnly ? SURVEY_BG : '#D1D5DB', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
+              <div style={{ position: 'absolute', top: 4, left: labourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
             </div>
           </button>
         </Sheet>
@@ -1171,7 +1172,7 @@ function SurveyDetailMobileInner() {
     if (itemSheet?.mode === 'edit') await deleteSurveyItem(id, itemSheet.item.id);
   };
 
-  const handleRoomTranscript = async (text, directEntryId, includeProducts = false) => {
+  const handleRoomTranscript = async (text, directEntryId, labourOnly = false) => {
     const entryId     = directEntryId || dictateEntryIdRef.current;
     const fromSheet   = !!directEntryId; // true = typed in sheet, false = voice mic
     if (!entryId) return;
@@ -1214,7 +1215,7 @@ function SurveyDetailMobileInner() {
       if (Object.keys(extraFields).length > 0) {
         await updateSurveyEntry(id, entryId, extraFields);
       }
-      await generateSurveyEntryItems(id, entryId, { deltaPrompt: description, includeProducts });
+      await generateSurveyEntryItems(id, entryId, { deltaPrompt: description, labourOnly });
       // Re-sync all survey state from DB so items are guaranteed in React state when the overlay closes.
       await fetchSurveyMedia(id).catch(() => {});
       setStatus('done');
