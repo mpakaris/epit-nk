@@ -1,5 +1,5 @@
 # Session Summary — Survey AI Context Engine + Material Pricing + Labour Rates
-_Branch: Jarvis | Last updated: 2026-12-09_
+_Branch: Jarvis | Last updated: 2026-12-10_
 
 ---
 
@@ -93,6 +93,113 @@ Default rates (2026 HU market, higher-end round numbers):
 - `pricing_products` prices EVERYTHING as `price_unit = 'db'` — must extract kg/l from product name string
 - Two-word keywords often fail DB search → retry with first word only
 - Labour rates in `labour_rates` use `TEXT[]` keywords array — match with `.some(kw => desc.includes(kw))`
+
+---
+
+---
+
+## Session 2 — 2026-12-10: Quality, Pricing & Model Upgrades
+
+### 1. Live state update fix — items not appearing after dictation
+**Files:** `SurveyDetailMobile.jsx`, `surveyActions.js`, `generate-items/route.js`
+
+- **Root cause A:** Items generated with `is_confirmed: false` (AI suggestions) were filtered out by RoomCard's `it.is_confirmed` filter. Fix: when `deltaPrompt` is set (user explicitly typed/spoke), all items now get `is_confirmed: true`.
+- **Root cause B:** `setSurveyItemsBySurvey` state update wasn't guaranteed to propagate before the overlay closed. Fix: `handleRoomTranscript` now awaits `fetchSurveyMedia(id)` after generation, ensuring state is synced from DB before `setStatus('done')`.
+- **Pending badge:** RoomCard now shows a "X javaslat" amber badge when unconfirmed (AI-only suggestion) items exist, so the user knows to tap through to review them.
+
+---
+
+### 2. Labour rate fallback — two-tier by context
+**File:** `src/lib/surveyPricing.js`
+
+Replaced flat fallback with keyword-detected two-tier system:
+
+| Unit | No trade signal | Trade/heavy signal |
+|---|---|---|
+| `h` | 9 000 Ft | 12 000 Ft (villany/víz/fűtés/gáz detected) |
+| `m²` | 3 000 Ft | 7 500 Ft (csempe/bontás/gipszkarton/parketta detected) |
+| `db` | 12 000 Ft | 30 000 Ft (radiátor/ajtó/ablak/kazán detected) |
+| `m` | 2 500 Ft | — |
+| `nap` | 60 000 Ft | — |
+
+Also fixed silent bug: previously `if (!rates?.length) return results` meant fallback never ran when `labour_rates` table was empty.
+
+---
+
+### 3. Material product search — vector embeddings
+**File:** `src/lib/surveyPricing.js`
+
+`fetchMaterialPrices` now uses `pricing_vector_search` RPC (which already existed with 512-dim embeddings on `pricing_products`) instead of brittle keyword regex. Flow:
+1. Batch-embed all material descriptions in one API call (`text-embedding-3-small`)
+2. Parallel `pricing_vector_search` per item (cosine distance threshold 0.45, top 10)
+3. `normaliseToPerUnit` handles unit conversion — including new **db→m² panel conversion** using sheet dimensions parsed from product name (e.g. "12.5x1200x2750" → 3.3 m²/sheet)
+4. Keyword search kept as fallback if embed fails
+
+This fixes the "Rigips gipszkartonlap" vs "Gipszkarton lap" mismatch — semantic search handles brand prefixes, compound vs separate words, unit variations.
+
+---
+
+### 4. fill-entry improvements
+**File:** `src/app/api/surveys/[id]/entries/[entryId]/fill-entry/route.js`
+
+- Added `size_m2` to extracted fields (e.g. "30 négyzetméteres szoba" → `size_m2: 30`)
+- Added disambiguation: `width_m`/`length_m` = ROOM dimensions only, not wall/partition dimensions
+- Added `door_count` extraction from renovation descriptions
+- Entry PATCH route (`entries/[entryId]/route.js`) now accepts `size_m2` directly
+- `handleRoomTranscript` forwards `size_m2` from fill-entry to `updateSurveyEntry`
+
+---
+
+### 5. generate-items prompt improvements
+**File:** `src/app/api/surveys/[id]/entries/[entryId]/generate-items/route.js`
+
+- **Rule 7 (explicit dimensions):** When user states explicit area/quantity ("összesen 36 m²"), LLM must use `basis:"fixed"` with that value — not compute from room dims. "összesen" = already the total, never halve it.
+- **Rule 8 (partition wall painting):** For rooms with a new partition, TWO painting items — existing walls (`basis:"paint_area"`) + new partition (`basis:"fixed"`).
+- **Rule 9 (demolition context):** Bontás only when materials are actually being removed. Infer from keywords: "leverem", "kibontás", "eltávolítás" = bontás; "új", "felépítés", "fektetés meglévőre" = no demolition. Basis depends on what's demolished (floor/wall/total).
+- **Gipszkarton table:** Added profil/keret and csavar items (missing "attachment" products).
+- **Hulladék:** Changed from `1 nap` → `3 h`. Takarítás `2 h`.
+- **Max items:** Raised from 10 → 30 (with note to use full capacity for complex rooms).
+- **maxTokens:** Raised to 16 000 to accommodate 30-item JSON output.
+
+---
+
+### 6. Model upgrades
+**Files:** `generate-items/route.js`, `generate-from-voice/route.js`, `fill-entry/route.js`, `src/lib/aiService.js`
+
+| Route | Before | After |
+|---|---|---|
+| Level 1 — `generate-from-voice` | gpt-4o | **o3** |
+| Level 2a — `fill-entry` | gpt-4o | **gpt-4.1** |
+| Level 2b — `generate-items` | gpt-4o | **o3** |
+
+`aiService.js` updated to auto-detect reasoning models (o1/o3/o4 prefix): drops `temperature`, uses `max_completion_tokens` instead of `max_tokens`.
+
+Quality improvement observed with o3: correct door unit (2 db instead of 6h), two painting items split correctly, no bogus full-room demolition, electrical work inferred from "körök kettéosztása", product matches improved.
+
+---
+
+### 7. AI cost tracking — per-model rates
+**Migration:** `supabase/migrations/199_ai_rates_per_model.sql`
+
+Added specific rows for o3, gpt-4.1, gpt-4.1-mini, gpt-4o, gpt-4o-mini, text-embedding-3-small. Previously all models fell back to gpt-6-luna rates ($0.10/$0.50 per 1M) — giving incorrect cost logs. Real o3 cost: ~$0.061/call (not $0.0037 as logged).
+
+---
+
+### 8. Product pricing toggle — per-request
+**Files:** `SurveyDetailMobile.jsx` (RoomCard), `surveyActions.js`, `generate-items/route.js`, locale files
+
+Toggle inside the prompt sheet (OFF by default, resets after each submit):
+- OFF → `fetchMaterialPrices` skipped entirely, labour-only output
+- ON → full material + labour pricing with vector search
+
+Rationale: Hungarian KATA contractors can only invoice labour. The survey estimate with materials is for the client's information only. Later in `/ajanlatok`, they can strip materials for the actual invoice.
+
+---
+
+### 9. ItemSheet — product price linking fix
+**File:** `ItemsMobile.jsx`
+
+When a product is selected from search in ItemSheet, `price_brutto` is now set as `unitPrice` state. `buildFields()` now includes `suggested_unit_price_huf`, `suggested_price_huf`, `is_price_estimated` for material items when a product is linked. Previously product linking did not update the item's price.
 
 ---
 

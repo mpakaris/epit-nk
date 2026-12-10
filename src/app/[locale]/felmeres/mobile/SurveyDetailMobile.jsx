@@ -189,7 +189,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
   );
 }
 
-function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDeleteItem, onDictate, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, index = 1, dictateStatus = 'idle', dictateError = '', isLoading = false }) {
+function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDeleteItem, onDictate, onPromptSubmit, onPromptDone, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, pendingCount = 0, index = 1, dictateStatus = 'idle', dictateError = '', promptStatus = 'idle', promptError = '', isLoading = false }) {
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
   const { currentUser } = useApp();
@@ -201,6 +201,20 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
   const [showPicker,       setShowPicker]       = useState(false);
   const [confirmDeleteItem, setConfirmDeleteItem] = useState(null);
   const [pendingDeleteIds,  setPendingDeleteIds]  = useState(new Set());
+  const [promptOpen,        setPromptOpen]        = useState(false);
+  const [promptText,        setPromptText]        = useState('');
+  const [promptMicTrig,     setPromptMicTrig]     = useState(0);
+  const [includeProducts,   setIncludeProducts]   = useState(false);
+
+  // Auto-close prompt sheet when generation finishes; reset product toggle for next request
+  useEffect(() => {
+    if (promptStatus === 'done') {
+      setPromptOpen(false);
+      setPromptText('');
+      setIncludeProducts(false);
+      onPromptDone?.();
+    }
+  }, [promptStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const w = entry.width_m, l = entry.length_m, h = entry.height_m;
   const dimsLabel = w && l
@@ -365,13 +379,21 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
 
           {/* Item count + action chips row */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
-              {tM('roomItemsBadge', { count: items.length })}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
+                {tM('roomItemsBadge', { count: items.length })}
+              </span>
+              {pendingCount > 0 && (
+                <span style={{ height: 20, padding: '0 7px', borderRadius: 10, background: '#FFF3CD', color: '#854D0E', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+                  {tM('roomPendingBadge', { count: pendingCount })}
+                </span>
+              )}
+            </div>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button type="button" onClick={onDictate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zM4.5 11.5A7.5 7.5 0 0012 19a7.5 7.5 0 007.5-7.5M12 19v4M8 23h8"/></svg>
-                {tM('roomDictate')}
+              <button type="button" onClick={() => setPromptOpen(true)} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+                {items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
               </button>
               <button type="button" onClick={onTemplate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
@@ -563,6 +585,104 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
             </div>
           )}
         </div>
+      )}
+
+      {/* AI prompt Sheet — input mode */}
+      {promptOpen && promptStatus === 'idle' && (
+        <Sheet
+          onClose={() => { setPromptOpen(false); setPromptText(''); }}
+          ariaLabel={items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
+          maxHeight="92svh"
+          footer={
+            <button
+              type="button"
+              disabled={!promptText.trim()}
+              onClick={() => { if (!promptText.trim()) return; onPromptSubmit(promptText.trim(), includeProducts); }}
+              style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: promptText.trim() ? SURVEY_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: promptText.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+              {tM('roomGenerateBtn')}
+            </button>
+          }
+        >
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>
+            {items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
+          </span>
+          <span style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>
+            {items.length === 0 ? tM('roomDescribeWorkHint') : tM('roomAddMoreHint')}
+          </span>
+          <div style={{ position: 'relative' }}>
+            <textarea
+              autoFocus
+              value={promptText}
+              onChange={e => setPromptText(e.target.value)}
+              placeholder={items.length === 0 ? tM('roomDescribeWorkPlaceholder') : tM('roomAddMorePlaceholder')}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '16px 64px 16px 18px', borderRadius: 18, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: '#0E1116', lineHeight: 1.65, resize: 'none', outline: 'none', fontFamily: "'Plus Jakarta Sans', sans-serif", minHeight: 'calc(var(--vvh, 92svh) - 340px)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -12px rgba(14,17,22,0.4)' }}
+            />
+            <button
+              type="button"
+              onClick={() => setPromptMicTrig(c => c + 1)}
+              aria-label={tM('roomDictate')}
+              style={{ position: 'absolute', right: 10, bottom: 10, width: 44, height: 44, border: 0, borderRadius: 22, background: SURVEY_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+            </button>
+          </div>
+          <AudioRecorder
+            hideTriggerButton
+            externalTrigger={promptMicTrig}
+            onTranscript={text => setPromptText(prev => prev ? prev + ' ' + text : text)}
+            onError={() => {}}
+          />
+
+          {/* Product pricing toggle */}
+          <button
+            type="button"
+            onClick={() => setIncludeProducts(p => !p)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{tM('includeProductsLabel')}</span>
+              <span style={{ fontSize: 12, fontWeight: 500, color: '#5A5F68' }}>{tM('includeProductsHint')}</span>
+            </div>
+            <div style={{ width: 44, height: 26, borderRadius: 13, background: includeProducts ? SURVEY_BG : '#D1D5DB', position: 'relative', flexShrink: 0, transition: 'background 0.2s' }}>
+              <div style={{ position: 'absolute', top: 3, left: includeProducts ? 21 : 3, width: 20, height: 20, borderRadius: 10, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+            </div>
+          </button>
+        </Sheet>
+      )}
+
+      {/* AI generating overlay — non-dismissable, same pattern as NewSurveyMobile */}
+      {promptOpen && (promptStatus === 'filling' || promptStatus === 'generating' || promptStatus === 'error') && (
+        <Sheet ariaLabel={tM('itemsAiWorking')} height="88svh" zIndex={300}>
+          {promptStatus === 'error' ? (
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, padding: '0 24px' }}>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#B71C1C', textAlign: 'center' }}>{tM('itemsAiError')}</span>
+              <span style={{ fontSize: 14, color: '#5A5F68', textAlign: 'center' }}>{promptError}</span>
+              <button type="button" onClick={() => { setPromptOpen(false); setPromptText(''); onPromptDone?.(); }} style={{ height: 48, padding: '0 24px', border: 0, borderRadius: 24, background: '#0E1116', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                {tM('itemsRetry')}
+              </button>
+            </div>
+          ) : (
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, padding: '0 24px' }}>
+              <div style={{ position: 'relative', width: 100, height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: `${SURVEY_BG}22`, animation: 'ai-ring 1.6s ease-in-out infinite' }} />
+                <div style={{ width: 72, height: 72, borderRadius: '50%', background: SURVEY_BG, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
+                <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
+                  {promptStatus === 'filling' ? tM('itemsListening') : tM('itemsAiWorking')}
+                </span>
+                <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5, maxWidth: 280 }}>
+                  {tM('roomGeneratingHint')}
+                </span>
+              </div>
+            </div>
+          )}
+          <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>
+        </Sheet>
       )}
 
       {/* Delete confirmation sheet */}
@@ -861,8 +981,10 @@ function SurveyDetailMobileInner() {
   const [templateSheet,  setTemplateSheet]  = useState(null); // null | { entryId }
   const [dictateEntryId,  setDictateEntryId]  = useState(null);
   const [dictateAudioTrig, setDictateAudioTrig] = useState(0);
-  const [dictateAiStatus, setDictateAiStatus] = useState('idle'); // idle|filling|generating|done|error
+  const [dictateAiStatus, setDictateAiStatus] = useState('idle'); // idle|filling|generating|done|error — for voice mic only
   const [dictateError,    setDictateError]    = useState('');
+  const [promptStatus,    setPromptStatus]    = useState('idle'); // idle|generating|done|error — for prompt sheet
+  const [promptError,     setPromptError]     = useState('');
   const dictateEntryIdRef = useRef(null);
   const [openSectionPods, setOpenSectionPods] = useState({ general: false, sections: true, transcripts: false });
   const toggleSectionPod = (key) => setOpenSectionPods(p => ({ general: false, sections: false, transcripts: false, [key]: !p[key] }));
@@ -1049,13 +1171,18 @@ function SurveyDetailMobileInner() {
     if (itemSheet?.mode === 'edit') await deleteSurveyItem(id, itemSheet.item.id);
   };
 
-  const handleRoomTranscript = async (text) => {
-    const entryId = dictateEntryIdRef.current;
+  const handleRoomTranscript = async (text, directEntryId, includeProducts = false) => {
+    const entryId     = directEntryId || dictateEntryIdRef.current;
+    const fromSheet   = !!directEntryId; // true = typed in sheet, false = voice mic
     if (!entryId) return;
-    setDictateAiStatus('filling');
-    setDictateError('');
 
-    // Save raw transcript to entry.voice_notes immediately (fire-and-forget)
+    const setStatus = fromSheet ? setPromptStatus : setDictateAiStatus;
+    const setErr    = fromSheet ? setPromptError  : setDictateError;
+
+    setStatus('filling');
+    setErr('');
+
+    // Save raw transcript to entry.voice_notes (fire-and-forget)
     const curEntry0 = (surveyEntriesBySurvey[id] || []).find(e => e.id === entryId);
     const existingNotes = curEntry0?.voice_notes || [];
     const newNote = { id: crypto.randomUUID(), text, created_at: new Date().toISOString() };
@@ -1075,27 +1202,29 @@ function SurveyDetailMobileInner() {
         if (f.width_m      != null) extraFields.width_m      = f.width_m;
         if (f.length_m     != null) extraFields.length_m     = f.length_m;
         if (f.height_m     != null) extraFields.height_m     = f.height_m;
+        if (f.size_m2      != null) extraFields.size_m2      = f.size_m2;
         if (f.window_count != null) extraFields.window_count = f.window_count;
         if (f.door_count   != null) extraFields.door_count   = f.door_count;
         if (f.description)           description = f.description;
       }
     } catch {}
 
-    setDictateAiStatus('generating');
+    setStatus('generating');
     try {
-      const curEntry = (surveyEntriesBySurvey[id] || []).find(e => e.id === entryId);
-      const existing = (curEntry?.description || '').trim();
-      const merged = existing ? existing + '\n\n' + description : description;
-      if (Object.keys(extraFields).length > 0 || description !== text) {
-        await updateSurveyEntry(id, entryId, { description: merged, ...extraFields });
+      if (Object.keys(extraFields).length > 0) {
+        await updateSurveyEntry(id, entryId, extraFields);
       }
-      await generateSurveyEntryItems(id, entryId);
-      setDictateAiStatus('done');
+      await generateSurveyEntryItems(id, entryId, { deltaPrompt: description, includeProducts });
+      // Re-sync all survey state from DB so items are guaranteed in React state when the overlay closes.
+      await fetchSurveyMedia(id).catch(() => {});
+      setStatus('done');
       setOpenRoomId(entryId);
-      setTimeout(() => setDictateAiStatus('idle'), 3000);
+      setTimeout(() => {
+        setStatus('idle');
+      }, 1500);
     } catch (e) {
-      setDictateError(e.message || tM('itemsAiError'));
-      setDictateAiStatus('error');
+      setErr(e.message || tM('itemsAiError'));
+      setStatus('error');
     }
   };
 
@@ -1396,11 +1525,16 @@ function SurveyDetailMobileInner() {
                   onToggle={() => setOpenRoomId(prev => prev === entry.id ? null : entry.id)}
                   onMore={() => { setActiveRoomId(entry.id); setActiveRoomName(entry.name); setSheet('room'); }}
                   items={surveyItems.filter(it => it.entry_id === entry.id && it.is_confirmed)}
+                  pendingCount={surveyItems.filter(it => it.entry_id === entry.id && !it.is_confirmed).length}
                   onAddItem={() => { if (guardReadOnly()) return; setItemSheet({ mode: 'add', entryId: entry.id }); }}
                   onEditItem={(item) => { if (guardReadOnly()) return; setItemSheet({ mode: 'edit', item, entryId: entry.id }); }}
                   onDeleteItem={(item) => { if (guardReadOnly()) return; deleteSurveyItem(id, item.id).catch(() => {}); }}
                   isLoading={detailLoading}
                   onDictate={() => { if (guardReadOnly()) return; setDictateEntryId(entry.id); setDictateAudioTrig(n => n + 1); }}
+                  onPromptSubmit={async (text, withProducts) => { if (guardReadOnly()) return; await handleRoomTranscript(text, entry.id, withProducts); }}
+                  promptStatus={promptStatus}
+                  promptError={promptError}
+                  onPromptDone={() => { setPromptStatus('idle'); setPromptError(''); }}
                   dictateStatus={dictateEntryId === entry.id ? dictateAiStatus : 'idle'}
                   dictateError={dictateEntryId === entry.id ? dictateError : ''}
                   onTemplate={() => { if (guardReadOnly()) return; setTemplateSheet({ entryId: entry.id }); }}

@@ -331,12 +331,17 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
         suggested_price_huf:      up && qty ? Math.round(qty * up) : null,
         is_price_estimated:       false,
       }),
-      // Material: product link (auto-priced by AI)
+      // Material: product link + price from selected product
       ...(!isLabour && {
         pricing_product_id:        linkedProductId   || null,
         pricing_product_name:      linkedProductName || null,
         pricing_product_url:       linkedProductUrl  || null,
         pricing_product_image_url: linkedProductImage || null,
+        ...(linkedProductId && up && {
+          suggested_unit_price_huf: up,
+          suggested_price_huf:      qty ? Math.round(qty * up) : null,
+          is_price_estimated:       true,
+        }),
       }),
     };
   };
@@ -639,6 +644,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
                   setLinkedProductName(p.name);
                   setLinkedProductImage(p.image_url || null);
                   setLinkedProductUrl(p.product_url || null);
+                  if (p.price_brutto) setUnitPrice(String(Math.round(p.price_brutto)));
                   setShowProductPicker(false);
                 }}
                 style={{ flex: 1, border: 0, background: 'transparent', textAlign: 'left', padding: '10px 12px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 2 }}

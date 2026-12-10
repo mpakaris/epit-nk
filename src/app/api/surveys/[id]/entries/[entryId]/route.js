@@ -52,18 +52,19 @@ export async function PATCH(request, { params }) {
   if (statusBlocked) return statusBlocked;
 
   const fields = await request.json();
-  const allowed = ['name', 'description', 'width_m', 'length_m', 'height_m', 'window_count', 'door_count', 'sort_order', 'voice_notes'];
+  const allowed = ['name', 'description', 'width_m', 'length_m', 'height_m', 'size_m2', 'window_count', 'door_count', 'sort_order', 'voice_notes'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
   if (update.name !== undefined) update.name = update.name?.trim();
   if ('name' in update && !update.name) return Response.json({ error: 'A hely neve kötelező' }, { status: 400 });
-  for (const f of ['width_m', 'length_m', 'height_m']) {
+  for (const f of ['width_m', 'length_m', 'height_m', 'size_m2']) {
     if (f in update) update[f] = update[f] != null && update[f] !== '' ? Number(update[f]) : null;
   }
   if ('width_m' in update || 'length_m' in update) {
     const w = update.width_m  ?? null;
     const l = update.length_m ?? null;
-    update.size_m2 = w > 0 && l > 0 ? w * l : null;
+    // Recompute size_m2 from explicit w×l; direct size_m2 write is preserved when only size_m2 is sent
+    if (w > 0 && l > 0) update.size_m2 = w * l;
   }
 
   const { data, error } = await ctx.admin.from('survey_entries').update(update).eq('id', entryId).eq('survey_id', surveyId).select().single();

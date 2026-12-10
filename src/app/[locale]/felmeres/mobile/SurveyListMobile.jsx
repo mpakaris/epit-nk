@@ -213,10 +213,10 @@ function DeleteSheet({ survey, isTeam, onConfirm, onClose }) {
       ariaLabel={t('deleteConfirmTitle')}
       footer={
         <div style={{ display: 'flex', gap: 10, width: '100%' }}>
-          <button onClick={onClose} style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-            {tM('cancel')}
+          <button onClick={onClose} aria-label={tM('cancel')} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
-          <button onClick={onConfirm} style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
+          <button onClick={onConfirm} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
             {t('deleteConfirmTitle')}
           </button>
         </div>
