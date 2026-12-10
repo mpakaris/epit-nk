@@ -3301,6 +3301,7 @@
     "createClient": "Ügyfél létrehozása",
     "filterAll": "Mind",
     "filterActive": "Aktív",
+    "filterDone": "Lezárt",
     "filterClosed": "Lezárt",
     "filterReopened": "Újranyitva",
     "filterInactive": "Inaktív",
