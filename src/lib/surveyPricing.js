@@ -254,7 +254,7 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
 
           const { data: products } = await admin.rpc('pricing_vector_search', {
             query_embedding: embedding,
-            match_threshold: 0.70,  // cosine distance — higher = more liberal (was 0.45)
+            match_threshold: 0.55,  // cosine distance (0.55 = similarity ≥ 0.45)
             match_count: 20,
           });
           if (!products?.length) return;
@@ -262,8 +262,7 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
           const normalised = normaliseToPerUnit(products, itemUnit);
           if (!normalised.length) return;
 
-          // Re-rank by keyword overlap to avoid wrong-type matches
-          // (e.g. "mosdó csaptelep" matching "mosogató csaptelep").
+          // Extract meaningful keywords from the item description
           const itemKeywords = (item.description || '')
             .toLowerCase()
             .replace(/\([^)]*\)/g, '')
@@ -271,15 +270,20 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
             .map(w => w.replace(/[^a-záéíóöőúüűa-záéíóöőúüű-]/g, ''))
             .filter(w => w.length >= 4 && !SKIP_WORDS.has(w));
 
+          // Re-rank by keyword overlap. HARD REJECT if no product has any keyword
+          // overlap — prevents completely wrong matches (e.g. csemperagasztó →
+          // WC-papír tartó just because both are in the bathroom product space).
           const scored = normalised.map(entry => {
             const pName = entry.product.name.toLowerCase();
             const matches = itemKeywords.filter(kw => pName.includes(kw)).length;
             const overlap = itemKeywords.length ? matches / itemKeywords.length : 0;
-            // Tiebreaker: prefer products with a resolved unit price over unpriced ones
             const hasPrice = entry.unitPrice != null ? 0.001 : 0;
             return { ...entry, score: overlap + hasPrice };
           });
           scored.sort((a, b) => b.score - a.score);
+
+          // Require at least one keyword match — no match means no product linked
+          if (scored[0].score < 0.01) return;
 
           const { unitPrice, product } = scored[0];
           results[idx] = {
