@@ -136,14 +136,15 @@ export async function openaiChat({
 }) {
   if (!OPENAI_KEY) throw new Error('OpenAI not configured');
 
+  const isReasoning = model.startsWith('o1') || model.startsWith('o3') || model.startsWith('o4');
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method:  'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_KEY}` },
     body: JSON.stringify({
       model,
       messages,
-      temperature,
-      max_tokens: maxTokens,
+      ...(isReasoning ? {} : { temperature }),
+      ...(isReasoning ? { max_completion_tokens: maxTokens } : { max_tokens: maxTokens }),
       ...(responseFormat ? { response_format: responseFormat } : {}),
     }),
   });

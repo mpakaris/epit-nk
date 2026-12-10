@@ -3,9 +3,9 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
-import { fetchMaterialPrices, fetchLabourRates } from '@/lib/surveyPricing';
+import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
 
-const MODEL = 'gpt-4o';
+const MODEL = 'o3';
 
 // Construction phase order — matches template_entries.section values
 const PHASES = [
@@ -45,7 +45,7 @@ function detectTrade(text) {
 
 async function fetchExistingItems(admin, surveyId, entryId) {
   const { data } = await admin.from('survey_entry_items')
-    .select('description, entry_type, sort_order')
+    .select('id, description, entry_type, unit, quantity, sort_order')
     .eq('survey_id', surveyId)
     .eq('entry_id', entryId)
     .eq('is_confirmed', true)
@@ -196,18 +196,31 @@ export async function POST(request, { params }) {
   if (profile.role !== 'superadmin' && survey.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });
 
+  // Optional delta prompt — user typed/dictated additional work to add
+  const body = await request.json().catch(() => ({}));
+  const deltaPrompt = (body.deltaPrompt || '').trim();
+  const includeProducts = body.includeProducts === true;
+
   const { data: entry } = await admin.from('survey_entries')
     .select('id, name, description, width_m, length_m, height_m, size_m2, window_count, door_count')
     .eq('id', entryId).eq('survey_id', surveyId).single();
   if (!entry) return Response.json({ error: 'Helyiség nem található' }, { status: 404 });
 
   // ── Gather context in parallel ────────────────────────────────────────────────
-  const queryText = [entry.name, entry.description].filter(Boolean).join(' — ');
+  const queryText = [entry.name, entry.description, deltaPrompt].filter(Boolean).join(' — ');
 
-  const [existingItems, pastQuoteContext, templateContext] = await Promise.all([
+  // Detect trades from description to target KB searches
+  const detectedTrades = [...new Set(
+    TRADE_KEYWORDS.flatMap(([re, trade]) => re.test(queryText.toLowerCase()) ? [trade] : [])
+  )];
+
+  const openaiKey = process.env.OPEN_AI_OCR_KEY;
+
+  const [existingItems, pastQuoteContext, templateContext, kbContext] = await Promise.all([
     fetchExistingItems(admin, surveyId, entryId),
     fetchPastQuoteContext(admin, user.id, queryText),
     fetchTemplateContext(admin, entry.name, entry.description),
+    fetchKBContext(admin, openaiKey, detectedTrades, queryText),
   ]);
 
   // ── Dimensions (with assumption-based fallbacks) ──────────────────────────────
@@ -238,16 +251,26 @@ export async function POST(request, { params }) {
   const systemPrompt = `Te egy tapasztalt magyar építőipari vállalkozó vagy. Komplex munkákat tervezel meg. Csak JSON-t adsz vissza, semmi mást.
 
 MUNKATERV GONDOLKODÁSMÓD:
-Egy helyiség munkája sosem egyetlen tétel — mindig teljes munkafolyamat. Ha a vállalkozó azt mondja "csempézés + vízszerelés szükséges", az valójában ezt jelenti:
+Egy helyiség munkája mindig teljes munkafolyamat. Ha a vállalkozó azt mondja "csempézés + vízszerelés szükséges", az ezeket jelenti:
   1. Bontás: régi csempe eltávolítása, régi csövek/szerelvények kibontása
-  2. Vízszerelési előkészítés: új csövek bekötése, tömlők elhelyezése
-  3. Faljavítás: falak javítása a csövezés után
+  2. Vízszerelés: új csövek bekötése, tömlők elhelyezése
+  3. Faljavítás csövezés után: vakolat, alapozás
   4. Aljzat előkészítés: vízszigetelés, aljzategyengetés
-  5. Főmunka – csempézés: padló + fal csempézés, fugázás
+  5. Főmunka – csempézés: padló + fal, fugázás
   6. Befejezés: szerelvények felszerelése (mosdó, WC, csap, zuhany)
-  7. Takarítás: törmelék elszállítása, helyszíntakarítás
+  7. Takarítás: törmelék, hulladékszállítás
 
-Mindig gondolj végig a TELJES munkamenetet az első csavartól az átadásig.`;
+ANYAG vs MUNKADÍJ:
+ANYAG (material): minden fizikai fogyóeszköz — rövid, tárgyilagos megnevezés, NEM "anyag" szóval végezve.
+  ✓ "Csemperagasztó", "Fugázó", "Falfesték", "Vízszigetelő", "Alapozó"
+  ✗ NE: "Csemperagasztó anyag", "Vízszigetelő anyag", "Festék anyag"
+MUNKADÍJ (labour): egy megnevezés = egy számlázható munkafázis
+  ✓ "Csempézés fal és padló", "Teljes fürdőszoba csőcsere", "Bontás"
+  ✗ NE bontsd szét: "ragasztó felhordása", "előkészítés" — ezek részlépések
+
+MUNKADÍJ EGYSÉG:
+  m²-es munkák: festés, alapozás, glettelés, vakolás, csempézés, burkolás, fugázás, gipszkarton, szigetelés, parketta/laminált, csiszolás, lakkozás, bontás
+  Óradíjas/darabos: vízszerelés (h), villanyszerelés (db), fűtésszerelés (h/db), ajtó/ablak beépítés (db), WC+mosdó+zuhany együtt (h)`;
 
   const existingBlock = existingItems.length
     ? `Már meglévő tételek (NE duplikáld ezeket):\n${existingItems.map(i => `- ${i.description} (${i.entry_type})`).join('\n')}`
@@ -255,7 +278,8 @@ Mindig gondolj végig a TELJES munkamenetet az első csavartól az átadásig.`;
 
   const contextBlock = [
     existingBlock,
-    pastQuoteContext ? `A vállalkozó hasonló múltbeli ajánlataiból:\n${pastQuoteContext}` : '',
+    kbContext       ? `MŰSZAKI TUDÁSBÁZIS (gyártói műszaki lapok — anyagmennyiség, eljárás, termékspecifikáció):\n${kbContext}` : '',
+    pastQuoteContext ? `Hasonló korábbi ajánlatok (ár- és tételreferencia):\n${pastQuoteContext}` : '',
     templateContext  ? `${templateContext}` : '',
   ].filter(Boolean).join('\n\n');
 
@@ -271,17 +295,44 @@ Mindig gondolj végig a TELJES munkamenetet az első csavartól az átadásig.`;
     total_area:   totalArea,   // floor + walls  — use for full tile (floor to ceiling)
   };
 
+  const existingForPrompt = existingItems.length
+    ? `Jelenlegi tételek (id-vel — ezekre hivatkozhatsz a diff-ben):\n${existingItems.map(i => `- id:"${i.id}" | ${i.entry_type} | ${i.quantity} ${i.unit} | "${i.description}"`).join('\n')}`
+    : 'Még nincsenek tételek ebben a helyiségben.';
+
   const userPrompt = `Helyiség: ${entry.name}${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
 Feladat leírása: "${entry.description || '(nincs leírás — a helyiség nevéből következtess)'}"
-${contextBlock ? `\n${contextBlock}\n` : ''}
-FELADATOD: Adj vissza egy TELJES, RENDEZETT munkatervet ehhez a helyiséghez.
+${deltaPrompt ? `\nA VÁLLALKOZÓ MOST EZT KÉRI: "${deltaPrompt}"` : ''}
+
+${existingForPrompt}
+
+${contextBlock || ''}
+
+FELADATOD: ${deltaPrompt
+  ? `Elemezd a jelenlegi tételeket és a vállalkozó kérését. Döntsd el melyik tételt kell hozzáadni, módosítani, vagy eltávolítani.`
+  : `Adj vissza egy TELJES, RENDEZETT munkatervet ehhez a helyiséghez. Gondold végig az összes munkafázist a bontástól a takarításig.`}
 
 Szabályok:
-1. Gondold végig az összes munkafázist a bontástól a takarításig.
-2. Ha a feladat leírás két szakmát említ (pl. csempézés + vízszerelés), mindkettő ÖSSZES fázisát add hozzá.
-3. Ne duplikáld a már meglévő tételeket.
-4. Max 15 tétel összesen.
-5. Az "explicit" mező: true = a felhasználó KÖZVETLENÜL említette, false = ebből következik/hiányzik.
+1. ANYAG tételek neve rövid és tárgyilagos — NEM "anyag" szóval végezve. ✓ "Csemperagasztó" ✗ "Csemperagasztó anyag"
+2. Max 30 tétel a "add" listában. Egy komplex helyiségnél (fürdő, konyha, teljes felújítás) használd ki a teljes keretet — minden munkafázist és anyagot vegyél fel.
+3. Az "explicit" mező: true = a felhasználó közvetlenül kérte, false = szakmai következtetés.
+4. Ha nincs változás egy kategóriában, hagyd üresen ([] a listát).
+5. "remove" CSAK AKKOR, ha a vállalkozó SZÓBAN KIMONDTA hogy törölni akar valamit (pl. "vedd ki", "töröld", "nem kell"). Ha nem mondta, a "remove" lista MINDIG üres legyen.
+6. Kétség esetén NE távolíts el semmit — csak hozzáadhatsz vagy módosíthatsz.
+7. EXPLICIT MENNYISÉG SZABÁLY (LEGFONTOSABB): Ha a vállalkozó kérés explicit területet, méretet vagy darabszámot tartalmaz, azt MINDIG basis="fixed"-ként add vissza, rate=az explicit érték. NE számold a helyiség méreteiből!
+   Példák: "összesen 36 m² gipszkarton mindkét oldalon" → basis:"fixed", rate:39.6 (hulladékkal 36×1.1), unit:"m²"
+           "30 m² padló laminált" → basis:"fixed", rate:33 (hulladékkal 30×1.1), unit:"m²"
+           "6×3 méter fal mindkét oldalán festés" → összfelület=36m², basis:"fixed", rate:36, unit:"m²"
+           "2 ajtó beépítése" → basis:"fixed", rate:2, unit:"db"
+   FONTOS: "összesen X m²" = a végső teljes érték, már tartalmazza mindkét oldalt. NE felezte meg!
+8. OSZTÓFAL FESTÉS SZABÁLY: Ha osztófalat építenek ÉS a meglévő szobát is festeni kell, adj KETTŐ festési tételt:
+   a) Meglévő falak: basis="paint_area" (ha ismert), vagy basis="fixed" az explicit értékkel
+   b) Új gipszkarton fal: basis="fixed", rate=az explicit kétoldalú terület
+9. BONTÁS SZABÁLY: Gondold végig mi cserélődik, és csak azt bontsd:
+   - Ha padlót cserélnek → padlóbontás (floor_area), DE CSAK ha nem új épület és nem mondták hogy nincs mit bontani
+   - Ha falicsempét/vakolatot cserélnek → falibontás (wall_area)
+   - Ha gipszkarton falat építenek (nem bontanak) → NE adj bontást az egész szobára
+   - Ha új építés → NE adj bontást egyáltalán
+   - A vállalkozó szavaiból következtess: "áttörés", "kibontás", "eltávolítás" = bontás; "új", "felépítés", "fektetés meglévőre" = nincs bontás
 
 MENNYISÉG — az app számítja ki, te csak add meg a basis-t és a rate-t:
 - basis = melyik méretet kell használni:
@@ -292,6 +343,15 @@ MENNYISÉG — az app számítja ki, te csak add meg a basis-t és a rate-t:
     "total_area"   = padló + fal    (${totalArea != null ? totalArea.toFixed(1) + ' m²' : 'ismeretlen'}) ← CSEMPÉZÉSHEZ
     "fixed"        = nincs felületalap, a rate maga a mennyiség
 - rate = szorzó (hány egység / m²) VAGY fix mennyiség ha basis="fixed"
+
+KRITIKUS SZABÁLY — ANYAG ÉS MUNKADÍJ MINDIG EGYÜTT:
+Minden munkafázishoz KÖTELEZŐ felsorolni az anyagokat IS. Nem elegendő csak a munkadíjat felvenni.
+  ✓ Téglafal építése (labour m²) + Tégla (material db) + Falazóhabarcs (material zsák)
+  ✓ Radiátor bekötése (labour h) + Radiátor (material db) + Rézcső / PEX cső (material m) + Csatlakozók (material db)
+  ✓ Vakolás (labour m²) + Gipsz vakolat (material kg)
+  ✓ Festés (labour m²) + Falfesték (material l) + Alapozó (material l) + Glett (material kg)
+  ✓ Ablak beépítés (labour db) + Ablak (material db) + Ablakpárkány (material db)
+  ✗ NE add csak a munkadíjat anyag nélkül — ez hiányos tervezés
 
 ANYAGMENNYISÉG TÁBLÁZAT (tudásbázis alapján, std 30×60 csempe feltételezve):
 
@@ -317,9 +377,11 @@ ANYAGMENNYISÉG TÁBLÁZAT (tudásbázis alapján, std 30×60 csempe feltételez
   Vakolási munkadíj                                → basis: wall_area,   rate: 1.0,  unit: m²
 
 [GIPSZKARTON — Knauf rendszer]
-  Gipszkarton lap (+10% veszteség)                 → basis: wall_area,   rate: 1.1,  unit: m²
-  Gipszkarton fugázó glett (csatlakozások+felület) → basis: wall_area,   rate: 0.8,  unit: kg
-  Gipszkarton munkadíj (kiépítés)                  → basis: wall_area,   rate: 1.0,  unit: m²
+  Gipszkarton lap (+10% veszteség)                 → ha explicit terület mondva: basis: fixed, rate: terület×1.1; egyébként: basis: wall_area, rate: 1.1,  unit: m²
+  Gipszkarton fém profil / keret (CD+UD)           → basis: wall_area,   rate: 1.5,  unit: m  (futóméter profilban)
+  Gipszkarton csavar                               → basis: wall_area,   rate: 20,   unit: db
+  Gipszkarton fugázó glett (csatlakozások+felület) → ha explicit: basis: fixed, rate: terület×0.8; egyébként: basis: wall_area, rate: 0.8, unit: kg
+  Gipszkarton munkadíj (kiépítés)                  → ha explicit: basis: fixed, rate: terület×1.0; egyébként: basis: wall_area, rate: 1.0, unit: m²
 
 [PARKETTA / LAMINÁLT — Mapei KB]
   Parketta / laminált lap (+10%)                   → basis: floor_area,  rate: 1.1,  unit: m²
@@ -336,9 +398,9 @@ ANYAGMENNYISÉG TÁBLÁZAT (tudásbázis alapján, std 30×60 csempe feltételez
   Ajtó / ablak beépítés                            → basis: fixed, rate: 3,   unit: h
 
 [ÁLTALÁNOS]
-  Bontási munkadíj (csempe, vakolat, gipszkarton) → basis: total_area,  rate: 1.0,  unit: m²
-  Hulladék elszállítás                             → basis: fixed, rate: 1,   unit: nap
-  Takarítás                                        → basis: fixed, rate: 1,   unit: h
+  Bontási munkadíj → a basis a körülményektől függ: padlóbontás=floor_area, falibontás=wall_area, teljes szoba=total_area, rate: 1.0, unit: m²
+  Hulladék elszállítás                             → basis: fixed, rate: 3,   unit: h
+  Takarítás                                        → basis: fixed, rate: 2,   unit: h
 
 entry_type szabályok:
 - "material" = anyag → unit: "m²", "kg", "l", "db", "zsák", "m"
@@ -362,9 +424,9 @@ MUNKADÍJ (labour) — MELYIK SZAKMÁNÁL m² és melyiknél h/db:
     ajtó/ablak beépítés (db),
     WC/mosdó/csaptelep/zuhanykabin beépítés (együtt: h)
 
-Válasz KIZÁRÓLAG ebben a JSON formátumban:
+Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
 {
-  "work_program": [
+  "add": [
     {
       "phase": "bontas|elokezes|fo_munka|befejezas|takaritas",
       "description": "string",
@@ -374,14 +436,25 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
       "rate": number,
       "explicit": true|false
     }
-  ]
+  ],
+  "update": [
+    {
+      "id": "existing-item-uuid",
+      "description": "string (optional)",
+      "basis": "floor_area|wall_area|total_area|fixed (optional)",
+      "rate": number,
+      "unit": "string (optional)",
+      "entry_type": "material|labour|equipment|transport|other (optional)"
+    }
+  ],
+  "remove": ["existing-item-uuid"]
 }`;
 
   let aiData;
   try {
     const { content } = await openaiChat({
       messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
-      model: MODEL, temperature: 0.3, maxTokens: 2000,
+      model: MODEL, temperature: 0.3, maxTokens: 16000,
       callType: 'generate_items', userId: user.id,
       entityType: 'survey', entityId: surveyId,
     });
@@ -391,8 +464,10 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }
 
-  const workProgram = (aiData.work_program || []).slice(0, 15);
-  const validTypes  = new Set(['material', 'labour', 'equipment', 'transport', 'other']);
+  const toAdd    = (aiData.add    || []).slice(0, 15);
+  const toUpdate = (aiData.update || []);
+  const toRemove = (aiData.remove || []);
+  const validTypes = new Set(['material', 'labour', 'equipment', 'transport', 'other']);
 
   // Compute quantity locally from basis + rate — never trust AI arithmetic
   function computeQty(basis, rate) {
@@ -405,22 +480,74 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
     return Math.round(dim * r * 10) / 10;
   }
 
-  // Best-effort price lookups — material from pricing_products, labour from labour_rates
+  // ── Apply removes ─────────────────────────────────────────────────────────────
+  const validExistingIds = new Set(existingItems.map(i => i.id));
+  const safeRemoveIds = toRemove.filter(id => validExistingIds.has(id));
+  if (safeRemoveIds.length) {
+    await admin.from('survey_entry_items')
+      .update({ deleted_at: new Date().toISOString() })
+      .in('id', safeRemoveIds);
+  }
+
+  // ── Apply updates ─────────────────────────────────────────────────────────────
+  for (const upd of toUpdate) {
+    if (!validExistingIds.has(upd.id)) continue;
+    const existing = existingItems.find(i => i.id === upd.id);
+    const patch = {};
+    if (upd.description) patch.description = upd.description.trim();
+    if (upd.unit)        patch.unit        = upd.unit;
+    if (upd.entry_type && validTypes.has(upd.entry_type)) patch.entry_type = upd.entry_type;
+    if (upd.basis != null && upd.rate != null) {
+      const qty = computeQty(upd.basis, upd.rate);
+      patch.quantity = qty;
+      // Re-price the updated item
+      const itemForPricing = [{
+        description: patch.description || existing?.description || '',
+        entry_type:  patch.entry_type  || existing?.entry_type  || 'material',
+        unit:        patch.unit        || existing?.unit         || '',
+      }];
+      const isMat = (patch.entry_type || existing?.entry_type) === 'material';
+      let priceLookup = {};
+      try {
+        const [ml, ll] = await Promise.all([
+          isMat && includeProducts ? fetchMaterialPrices(admin, itemForPricing, { openaiKey }) : Promise.resolve({}),
+          !isMat ? fetchLabourRates(admin, itemForPricing)   : Promise.resolve({}),
+        ]);
+        priceLookup = isMat ? ml : ll;
+      } catch {}
+      const lk = priceLookup[0] ?? null;
+      if (lk) {
+        patch.suggested_unit_price_huf = Math.round(lk.unitPrice);
+        patch.suggested_price_huf      = Math.round(qty * lk.unitPrice);
+        patch.is_price_estimated       = true;
+        if (isMat) {
+          patch.pricing_product_id        = lk.productId        ?? null;
+          patch.pricing_product_name      = lk.productName      ?? null;
+          patch.pricing_product_url       = lk.productUrl       ?? null;
+          patch.pricing_product_image_url = lk.productImageUrl  ?? null;
+        }
+      }
+    }
+    if (Object.keys(patch).length) {
+      await admin.from('survey_entry_items').update(patch).eq('id', upd.id);
+    }
+  }
+
+  // ── Insert new items ──────────────────────────────────────────────────────────
   let materialLookups = {};
   let labourLookups   = {};
   try {
     [materialLookups, labourLookups] = await Promise.all([
-      fetchMaterialPrices(admin, workProgram),
-      fetchLabourRates(admin, workProgram),
+      includeProducts ? fetchMaterialPrices(admin, toAdd, { openaiKey }) : Promise.resolve({}),
+      fetchLabourRates(admin, toAdd),
     ]);
   } catch {}
 
-  // Start sort_order after existing items so confirmed items stay at top
   const existingMaxSort = existingItems.length
     ? Math.max(...existingItems.map(i => i.sort_order ?? 0))
     : -1;
 
-  const toInsert = workProgram.map((item, idx) => {
+  const rows = toAdd.map((item, idx) => {
     const qty        = computeQty(item.basis, item.rate);
     const entryType  = validTypes.has(item.entry_type) ? item.entry_type : 'other';
     const isMaterial = entryType === 'material';
@@ -435,7 +562,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
       unit:                      item.unit || null,
       entry_type:                entryType,
       source:                    item.explicit ? 'user_note' : 'ai_suggestion',
-      is_confirmed:              item.explicit === true,
+      is_confirmed:              deltaPrompt ? true : item.explicit === true,
       sort_order:                existingMaxSort + 1 + idx,
       suggested_unit_price_huf:  lookup ? Math.round(lookup.unitPrice)      : null,
       suggested_price_huf:       lookup ? Math.round(qty * lookup.unitPrice) : null,
@@ -447,11 +574,21 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
     };
   }).filter(i => i.description);
 
-  const { data: inserted, error: insertErr } = await admin.from('survey_entry_items').insert(toInsert).select();
+  const { data: inserted, error: insertErr } = rows.length
+    ? await admin.from('survey_entry_items').insert(rows).select()
+    : { data: [], error: null };
   if (insertErr) return Response.json({ error: insertErr.message }, { status: 500 });
 
-  const confirmed  = (inserted || []).filter(i => i.is_confirmed);
-  const pending    = (inserted || []).filter(i => !i.is_confirmed);
+  // Return the full current item list for this entry so the client can sync state
+  const { data: allItems } = await admin.from('survey_entry_items')
+    .select('*')
+    .eq('survey_id', surveyId)
+    .eq('entry_id', entryId)
+    .is('deleted_at', null)
+    .order('sort_order');
 
-  return Response.json({ items: inserted, confirmed, pending });
+  const confirmed = (allItems || []).filter(i => i.is_confirmed);
+  const pending   = (allItems || []).filter(i => !i.is_confirmed);
+
+  return Response.json({ items: allItems || [], confirmed, pending, added: inserted?.length || 0, updated: toUpdate.length, removed: safeRemoveIds.length });
 }

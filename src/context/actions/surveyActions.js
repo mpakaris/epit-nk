@@ -255,14 +255,15 @@ export function makeSurveyActions({
     }));
   };
 
-  const generateSurveyEntryItems = async (surveyId, entryId) => {
+  const generateSurveyEntryItems = async (surveyId, entryId, { deltaPrompt, includeProducts = false } = {}) => {
     const res = await fetch(`/api/surveys/${surveyId}/entries/${entryId}/generate-items`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
+      body: JSON.stringify({ ...(deltaPrompt ? { deltaPrompt } : {}), includeProducts }),
     });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a tételek generálásakor');
+    // Route returns full current item list for the entry — replace to sync removes/updates
     if (data.items) {
       setSurveyItemsBySurvey(prev => ({
         ...prev,

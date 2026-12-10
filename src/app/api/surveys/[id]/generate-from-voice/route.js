@@ -4,7 +4,7 @@ import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { logAudit } from '@/lib/audit';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
-import { fetchMaterialPrices, fetchLabourRates } from '@/lib/surveyPricing';
+import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
 
 // ── Context helpers ───────────────────────────────────────────────────────────
 
@@ -161,7 +161,7 @@ async function fetchPastQuoteContext(admin, userId, combinedText) {
   }
 }
 
-const MODEL = 'gpt-4o';
+const MODEL = 'o3';
 
 export async function POST(request, { params }) {
   const { id: surveyId } = await params;
@@ -199,14 +199,22 @@ export async function POST(request, { params }) {
   const transcripts = notes.map((n, i) => `Recording ${i + 1}: "${n.text.trim()}"`).join('\n\n');
   const combinedText = notes.map(n => n.text.trim()).join(' ');
 
+  // Detect trades from the full transcript
+  const detectedTrades = [...new Set(
+    TRADE_KEYWORDS.flatMap(([re, trade]) => re.test(combinedText.toLowerCase()) ? [trade] : [])
+  )];
+  const openaiKey = process.env.OPEN_AI_OCR_KEY;
+
   // Gather context in parallel (all gracefully fail to empty string)
-  const [userTemplateCtx, platformTemplateCtx, pastQuoteCtx] = await Promise.all([
+  const [userTemplateCtx, platformTemplateCtx, pastQuoteCtx, kbCtx] = await Promise.all([
     fetchUserTemplateContext(admin, user.id),
     fetchPlatformTemplateContext(admin, combinedText),
     fetchPastQuoteContext(admin, user.id, combinedText),
+    fetchKBContext(admin, openaiKey, detectedTrades, combinedText),
   ]);
 
   const contextBlock = [
+    kbCtx              ? `MŰSZAKI TUDÁSBÁZIS (gyártói műszaki lapok):\n${kbCtx}` : '',
     userTemplateCtx    ? `A vállalkozó saját sablonjai:\n${userTemplateCtx}` : '',
     platformTemplateCtx ? `Iparági szabvány sablonok:\n${platformTemplateCtx}` : '',
     pastQuoteCtx        ? `Hasonló korábbi ajánlatok:\n${pastQuoteCtx}` : '',
@@ -347,7 +355,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
   try {
     const { content } = await openaiChat({
       messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
-      model: MODEL, temperature: 0.3, maxTokens: 3000,
+      model: MODEL, temperature: 0.3, maxTokens: 10000,
       callType: 'generate_from_voice', userId: user.id,
       entityType: 'survey', entityId: surveyId,
     });

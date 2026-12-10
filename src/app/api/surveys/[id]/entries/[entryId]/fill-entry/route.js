@@ -4,7 +4,7 @@ import { openaiChat } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
-const MODEL = 'gpt-4o';
+const MODEL = 'gpt-4.1';
 
 export async function POST(request, { params }) {
   const { id: surveyId, entryId } = await params;
@@ -49,19 +49,23 @@ export async function POST(request, { params }) {
 
 Hangfelvétel átirata: "${transcript}"
 
-Azonosítsd ki a méreti adatokat és írj tömör leírást a munkákról.
+Azonosítsd ki a HELYISÉG méreti adatait és írj tömör leírást a munkákról.
 
 Szabályok:
 - Csak azt add meg, amit az átiratban EXPLICITEN mondtak — ne becsülj
+- width_m és length_m: KIZÁRÓLAG a HELYISÉG oldalainak mérete (pl. "5 méter széles", "6 méter hosszú szoba"). Ha az átirat fal, osztófal, burkolat vagy más építési elem méretét mondja — az NEM a helyiség mérete, azt hagyd null-on.
+- size_m2: ha az átirat a HELYISÉG alapterületét mondja (pl. "30 négyzetméteres szoba", "30 m² helyiség") — add meg. Ha nincs ilyen, null.
+- height_m: a HELYISÉG belmagassága (mennyezet magassága). Ha egy fal magassága egyezik a belmagassággal, az arra is vonatkozhat.
+- door_count: a HELYISÉGBE BEÉPÍTENDŐ ÖSSZES ajtó száma (pl. "2 ajtót teszünk be" → 2)
 - A description: tömör, olvasható összefoglaló a munkákról és állapotokról (töltelékszavak nélkül)
-- Ha méret nincs az átiratban, azt null-ként add meg
-- Ablak/ajtó darabszám: csak egész szám
+- Ha adat nincs az átiratban, azt null-ként add meg
 
 Válasz KIZÁRÓLAG ebben a JSON formátumban:
 {
   "width_m":      number|null,
   "length_m":     number|null,
   "height_m":     number|null,
+  "size_m2":      number|null,
   "window_count": number|null,
   "door_count":   number|null,
   "description":  "string|null"
@@ -82,9 +86,10 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
   }
 
   const fields = {
-    width_m:      typeof aiData.width_m  === 'number' && isFinite(aiData.width_m)  ? aiData.width_m  : null,
-    length_m:     typeof aiData.length_m === 'number' && isFinite(aiData.length_m) ? aiData.length_m : null,
-    height_m:     typeof aiData.height_m === 'number' && isFinite(aiData.height_m) ? aiData.height_m : null,
+    width_m:      typeof aiData.width_m  === 'number' && isFinite(aiData.width_m)  && aiData.width_m  > 0 ? aiData.width_m  : null,
+    length_m:     typeof aiData.length_m === 'number' && isFinite(aiData.length_m) && aiData.length_m > 0 ? aiData.length_m : null,
+    height_m:     typeof aiData.height_m === 'number' && isFinite(aiData.height_m) && aiData.height_m > 0 ? aiData.height_m : null,
+    size_m2:      typeof aiData.size_m2  === 'number' && isFinite(aiData.size_m2)  && aiData.size_m2  > 0 ? aiData.size_m2  : null,
     window_count: typeof aiData.window_count === 'number' ? Math.round(aiData.window_count) : null,
     door_count:   typeof aiData.door_count   === 'number' ? Math.round(aiData.door_count)   : null,
     description:  typeof aiData.description === 'string'  ? aiData.description.substring(0, 1000) : null,
