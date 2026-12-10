@@ -43,15 +43,26 @@ function normaliseToPerUnit(products, itemUnit) {
     } else if (pu === 'db') {
       if (itemUnit === 'kg') {
         const m = p.name.match(/\b(\d+[,.]?\d*)\s*kg\b/i);
-        if (m) { const kg = parseFloat(m[1].replace(',', '.')); if (kg > 0) results.push({ unitPrice: p.price_brutto / kg, product: p }); }
+        if (m) {
+          const kg = parseFloat(m[1].replace(',', '.'));
+          if (kg > 0) results.push({ unitPrice: p.price_brutto / kg, product: p });
+        } else {
+          // Weight not in product name — link the product anyway (image + name shown,
+          // price omitted). Infinitely better than showing no product at all.
+          results.push({ unitPrice: null, product: p });
+        }
       } else if (itemUnit === 'l') {
         const m = p.name.match(/\b(\d+[,.]?\d*)\s*l\b/i);
-        if (m) { const vol = parseFloat(m[1].replace(',', '.')); if (vol > 0) results.push({ unitPrice: p.price_brutto / vol, product: p }); }
+        if (m) {
+          const vol = parseFloat(m[1].replace(',', '.'));
+          if (vol > 0) results.push({ unitPrice: p.price_brutto / vol, product: p });
+        } else {
+          results.push({ unitPrice: null, product: p });
+        }
       } else if (itemUnit === 'zsák' || itemUnit === 'zsak') {
         results.push({ unitPrice: p.price_brutto, product: p });
       } else if (itemUnit === 'm²' || itemUnit === 'm2') {
-        // Panels sold per sheet (db): derive m² price from dimensions in product name.
-        // Matches formats like "12.5x1200x2750", "9.5x1200x2000", "1200x2750" (mm).
+        // Panels sold per sheet: derive m² price from dimensions in product name.
         const dim3 = p.name.match(/\b\d+[,.]?\d*\s*[×x]\s*(\d{3,4})\s*[×x]\s*(\d{3,4})\b/i);
         const dim2 = !dim3 && p.name.match(/\b(\d{3,4})\s*[×x]\s*(\d{3,4})\b/i);
         const match = dim3 || dim2;
@@ -60,6 +71,8 @@ function normaliseToPerUnit(products, itemUnit) {
           const l = parseInt(dim3 ? dim3[2] : match[2]);
           const area = (w / 1000) * (l / 1000);
           if (area > 0.5) results.push({ unitPrice: p.price_brutto / area, product: p });
+        } else {
+          results.push({ unitPrice: null, product: p });
         }
       }
     }
@@ -265,7 +278,9 @@ export async function fetchMaterialPrices(admin, workItems, { openaiKey } = {}) 
             const pName = entry.product.name.toLowerCase();
             const matches = itemKeywords.filter(kw => pName.includes(kw)).length;
             const overlap = itemKeywords.length ? matches / itemKeywords.length : 0;
-            return { ...entry, score: overlap };
+            // Tiebreaker: prefer products with a resolved unit price over unpriced ones
+            const hasPrice = entry.unitPrice != null ? 0.001 : 0;
+            return { ...entry, score: overlap + hasPrice };
           });
           scored.sort((a, b) => b.score - a.score);
 
