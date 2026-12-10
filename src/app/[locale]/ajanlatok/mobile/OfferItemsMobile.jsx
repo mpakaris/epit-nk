@@ -16,6 +16,29 @@ export const OFFER_INK  = '#4A2796';
 
 export const TYPE_ORDER = ['material', 'labour', 'equipment', 'transport', 'other'];
 
+// ─── Swipe-to-dismiss (copied from survey's ItemsMobile) ─────────────────────
+export function SwipeToDismiss({ onDismiss, children }) {
+  const [tx, setTx] = useState(0);
+  const startX = useRef(0);
+  const REVEAL = 72;
+  const SNAP   = 110;
+  return (
+    <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 16 }}>
+      <div aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: REVEAL, background: '#EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 16 }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+      </div>
+      <div
+        onTouchStart={e => { startX.current = e.touches[0].clientX; }}
+        onTouchMove={e => { const d = e.touches[0].clientX - startX.current; if (d < 0) setTx(Math.max(d, -REVEAL)); }}
+        onTouchEnd={() => { if (tx < -(SNAP - REVEAL)) onDismiss(); else setTx(0); }}
+        style={{ transform: `translateX(${tx}px)`, transition: tx === 0 ? 'transform 0.22s ease' : 'none' }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 // Colors identical to survey's ItemsMobile — shared design system
 export const TYPE_META  = {
   material:  { bg: '#eff6ff', fg: '#1d4ed8', border: '#bfdbfe', dark: '#1e3a8a' },
