@@ -30,7 +30,7 @@ export function SwipeToDismiss({ onDismiss, children }) {
       <div
         onTouchStart={e => { startX.current = e.touches[0].clientX; }}
         onTouchMove={e => { const d = e.touches[0].clientX - startX.current; if (d < 0) setTx(Math.max(d, -REVEAL)); }}
-        onTouchEnd={() => { if (tx < -(SNAP - REVEAL)) onDismiss(); else setTx(0); }}
+        onTouchEnd={() => { setTx(0); if (tx < -(SNAP - REVEAL)) onDismiss(); }}
         style={{ transform: `translateX(${tx}px)`, transition: tx === 0 ? 'transform 0.22s ease' : 'none' }}
       >
         {children}
