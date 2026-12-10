@@ -203,6 +203,52 @@ When a product is selected from search in ItemSheet, `price_brutto` is now set a
 
 ---
 
+---
+
+## Session 3 — 2026-12-10: UX polish + Cost pod
+
+### 1. voice_notes cache bug fix — transcripts not showing on detail page
+**File:** `src/app/[locale]/felmeres/mobile/NewSurveyMobile.jsx`
+
+**Root cause:** `handleGenerate` used a raw `fetch` PATCH to save `voice_notes` to the survey before calling `generate-from-voice`. This updated the DB but left the AppContext `surveys` cache stale (the survey had been added by `createSurvey` with empty `voice_notes`). When the detail page loaded it found the survey in cache via `surveys.find(s => s.id === id)` and used that stale version — the transcript pod rendered nothing.
+
+**Fix:** Replaced the raw `fetch` PATCH with `updateSurvey(aiSurveyId, { voice_notes: note })` from AppContext, which both PATCHes the DB and updates `setSurveys(prev => prev.map(...))` with the returned survey. The transcript pod now shows the AI-creation prompt immediately on the detail page.
+
+---
+
+### 2. RoomCard open/close animation
+**File:** `src/app/[locale]/felmeres/mobile/SurveyDetailMobile.jsx`
+
+Replaced the `{isOpen && (...)}` conditional render on `RoomCard` with the existing `pod-anim` CSS grid utility (same pattern as `SectionPod` / `InfoPod`). The body now slides open/closed at 280 ms cubic-bezier — consistent with all other pods.
+
+Pattern used:
+```jsx
+<div className={`pod-anim${isOpen ? ' open' : ''}`}>
+  <div>  {/* bare div — overflow clip, no styles */}
+    <div style={{ padding: '0 14px 14px', ... }}>
+      {children}
+    </div>
+  </div>
+</div>
+```
+
+---
+
+### 3. Cost estimate pod
+**File:** `src/app/[locale]/felmeres/mobile/SurveyDetailMobile.jsx`
+
+Added a "Költségbecslés" `SectionPod` as **pod position 2** (before Sections & Items, after General).
+
+- Two cards side-by-side in a `grid 1fr 1fr` layout
+- **Munkadíj** card (orange wrench icon) — sums all `entry_type !== 'material'` items
+- **Anyagköltség** card (blue box icon) — sums all `entry_type === 'material'` items
+- Always visible — shows `0 Ft` in muted grey (`#B0ABA4`) when no prices exist
+- Totals clamped with `Math.max(0, ...)` — no minus signs possible
+- Reads from `surveyItemsBySurvey[id]` (already in AppContext, no extra fetch)
+- i18n keys: `costPodTitle`, `costLabourLabel`, `costMaterialLabel` in all 3 locale files
+
+---
+
 ## What still needs to be done — NEXT AGENT
 
 ### PRIORITY 1: Soft delete on survey_entry_items + Section diktálás as delta prompt
@@ -261,18 +307,70 @@ UI:
   Superadmin /labour-rates: edit default rates, toggle active/inactive
 ```
 
+---
+
+## Session 4 — 2026-12-10: Quote AI pipeline + product search overhaul
+
+### 1. Shared work-program service
+**File:** `src/lib/generateWorkProgram.js` (new)
+
+Extracted the survey `generate-from-voice` pipeline into a shared service. Both survey and quote generation now call `generateWorkProgram(admin, { text, userId, labourOnly, openaiKey })`. Returns structured `{ entries: [...] }` with priced items. `generate-from-voice` now delegates to it; `ai-generate` route replaced its 3-level gpt-4o-mini pipeline with this.
+
+### 2. Quote AI creation flow (OfferNewMobile)
+- Step order aligned to survey: workspace → mode → title/client → AI describe → generate
+- ai-describe step: tall textarea with mic button inside (bottom-right), Labour/Material toggle, generating Sheet overlay
+- `aiLabourOnly` state wired through to `ai-generate` API
+
+### 3. Survey import into quote — fixed
+**Root cause:** `POST /api/quotes` auto-creates a "Általános tételek és költségek" placeholder section for every new quote. `import-survey` has an early-return guard ("skip if sections already exist") → it always skipped. Fix: skip placeholder creation when `survey_id` is present. Also: `import-survey` now maps `suggested_unit_price_huf → unit_price` and `suggested_price_huf → amount_huf`.
+
+### 4. Product matching — LLM validation (biggest fix)
+**File:** `src/lib/surveyPricing.js`
+
+**Problem:** Vector search alone returns wrong products ("csemperagasztó" → WC paper holder) because embedding space groups all bathroom products together.
+
+**Architecture:**
+1. Batch-embed all material items (one API call)
+2. Per item: parallel vector search (10 candidates) + keyword text search (10 candidates), deduplicated
+3. **gpt-4.1-mini picks the correct product** from up to 12 candidates, or returns -1 (none fit)
+
+This was the architecture the old `ai-generate` route had — we removed it during refactor, now it's back as a shared service for both survey and quote.
+
+**Also fixed:**
+- `normaliseToPerUnit`: when db-priced product has no weight in name (can't derive kg price), link product anyway with `unitPrice=null` — image+name shown, price shown as `—`
+- Migration 200: `package_size_kg` + `package_size_l` columns on `pricing_products`, backfilled via Postgres `regexp_match` on existing names
+- `entry_type: "transport"` added to prompt JSON spec; hulladék elszállítás now purple not blue
+
+### 5. Quote item card design — unified with survey
+**File:** `src/app/[locale]/ajanlatok/mobile/OfferItemsMobile.jsx`
+
+`EntryRow` rewritten to exactly match survey's `ItemRow`: same colour tokens (labour=orange not green), same 36×36 icon chips with TypeIcon (wrench/box/gear/truck), same card shape with coloured bg + shadow, same ProductSubCard with image + name + qty×price formula.
+
+### 6. Auto-import survey sections into quote detail
+Both `OfferDetailMobile` and `OfferDetailDesktop` now auto-call `import-survey` on first open when `sections.length === 0 && quote.survey_id` — fixes existing quotes that were created before the import-survey flow was fixed.
+
+---
+
 ## Key files
 ```
-src/lib/surveyPricing.js                                          ← fetchMaterialPrices + fetchLabourRates
+src/lib/generateWorkProgram.js                                    ← shared o3 work-program pipeline (NEW)
+src/lib/surveyPricing.js                                          ← fetchMaterialPrices (vector+keyword+LLM) + fetchLabourRates
 src/app/[locale]/felmeres/mobile/NewSurveyMobile.jsx
 src/app/[locale]/felmeres/mobile/ItemsMobile.jsx                  ← SwipeToDismiss exported
 src/app/[locale]/felmeres/mobile/SurveyDetailMobile.jsx
-src/app/api/surveys/[id]/generate-from-voice/route.js
+src/app/[locale]/ajanlatok/mobile/OfferNewMobile.jsx              ← AI describe step + toggle
+src/app/[locale]/ajanlatok/mobile/OfferDetailMobile.jsx           ← auto-import, delete sheet
+src/app/[locale]/ajanlatok/mobile/OfferItemsMobile.jsx            ← EntryRow matches survey ItemRow design
+src/app/[locale]/ajanlatok/[id]/desktop/OfferDetailDesktop.jsx    ← auto-import
+src/app/[locale]/ajanlatok/uj/page.js                             ← uses import-survey instead of loop
+src/app/api/quotes/route.js                                        ← skip placeholder section when survey_id
+src/app/api/quotes/ai-generate/route.js                           ← o3 pipeline via generateWorkProgram
+src/app/api/quotes/[id]/import-survey/route.js                    ← maps prices, product fields
+src/app/api/surveys/[id]/generate-from-voice/route.js             ← delegates to generateWorkProgram
 src/app/api/surveys/[id]/entries/[entryId]/generate-items/route.js
 src/app/api/surveys/[id]/items/route.js
-src/app/api/surveys/[id]/items/[itemId]/route.js
 src/app/api/labour-rates/route.js
 src/app/[locale]/superadmin/labour-rates/page.js
-supabase/migrations/195–198_*.sql
+supabase/migrations/195–200_*.sql
 messages/hu.json + de.json + en.json
 ```
