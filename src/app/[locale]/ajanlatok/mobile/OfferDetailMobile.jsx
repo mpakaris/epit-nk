@@ -24,7 +24,7 @@ import { processMediaFile } from '@/lib/mediaGate';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
-import { EntryRow, OfferItemSheet, TYPE_META } from './OfferItemsMobile';
+import { EntryRow, OfferItemSheet, SwipeToDismiss, TYPE_META } from './OfferItemsMobile';
 import TemplatePicker from './TemplatePicker';
 import AudioRecorder from '@/components/AudioRecorder';
 
@@ -857,6 +857,7 @@ function OfferDetailMobileInner({ quoteId }) {
                       onMore={() => setSectionMenuId(sec.id)}
                       onAddEntry={() => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry: null }); }}
                       onEditEntry={(entry) => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
+                      onDeleteEntry={(entryId) => { if (guardReadOnly()) return; handleEntryDelete(entryId).catch(() => {}); }}
                       onUseTemplate={() => { if (guardReadOnly()) return; setTemplatePicker({ sectionId: sec.id, entryCount: (sec.entries || []).length }); }}
                       onDictate={() => { if (guardReadOnly()) return; setDictateSection({ sectionId: sec.id, sectionName: sec.name, hasEntries: (sec.entries || []).length > 0 }); setDictateAudioTrig(n => n + 1); }}
                       onDims={() => setSectionEditTarget(sec)}
@@ -1944,10 +1945,11 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
 }
 
 // ─── OfferRoomCard ────────────────────────────────────────────────────────────
-function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEditEntry, onUseTemplate, onDictate, onDims, canEdit, isLocked, userCurrency, tM,
+function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEditEntry, onDeleteEntry, onUseTemplate, onDictate, onDims, canEdit, isLocked, userCurrency, tM,
   sectionMedia = [], sectionDrawings = [], onMediaOpen, onSketchOpen, onAddSketch, onUploadMedia, onBeforeUpload }) {
   const tSD = useTranslations('surveyDetail');
   const photoInputRef = useRef(null);
+  const [confirmDeleteEntry, setConfirmDeleteEntry] = useState(null);
 
   const entryCount = (sec.entries || []).length;
   const secTotal   = (sec.entries || []).reduce((a, e) => a + Number(e.amount_huf || 0), 0);
@@ -2101,7 +2103,13 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {(sec.entries || []).map(entry => (
-                  <EntryRow key={entry.id} entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
+                  canEdit && !isLocked
+                    ? (
+                      <SwipeToDismiss key={entry.id} onDismiss={() => setConfirmDeleteEntry(entry)}>
+                        <EntryRow entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
+                      </SwipeToDismiss>
+                    )
+                    : <EntryRow key={entry.id} entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
                 ))}
               </div>
             )}
@@ -2143,6 +2151,33 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
         </div>
         </div>
       </div>
+
+      {/* Delete entry confirm sheet */}
+      {confirmDeleteEntry && (
+        <Sheet
+          onClose={() => setConfirmDeleteEntry(null)}
+          ariaLabel={tM('itemDeleteConfirmTitle')}
+          footer={
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" onClick={() => setConfirmDeleteEntry(null)} aria-label={tM('itemDeleteConfirmCancel')}
+                style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+              <button type="button" onClick={() => { onDeleteEntry?.(confirmDeleteEntry.id); setConfirmDeleteEntry(null); }}
+                style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
+                {tM('itemDeleteConfirmBtn')}
+              </button>
+            </div>
+          }
+        >
+          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: 'var(--m-ink)', lineHeight: 1.2 }}>
+            {tM('itemDeleteConfirmTitle')}
+          </span>
+          <span style={{ fontSize: 15, color: '#4A4F57', lineHeight: 1.5 }}>
+            „{confirmDeleteEntry.work_description}"
+          </span>
+        </Sheet>
+      )}
     </article>
   );
 }
