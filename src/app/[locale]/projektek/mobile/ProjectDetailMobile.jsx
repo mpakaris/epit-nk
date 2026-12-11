@@ -1678,6 +1678,8 @@ function ProjectDetailMobileInner({ projectId }) {
         const roomInvoices = projInvoices.filter(inv => isGeneral ? !inv.room_id : inv.room_id === room.id);
         const roomLabour   = projLabour.filter(le  => isGeneral ? !le.room_id  : le.room_id  === room.id);
         const CAT_LABEL_LOCAL = { material: tProj2('catMaterial'), labour: tProj2('catLabour'), equipment: tProj2('catTools'), delivery: tProj2('catDelivery'), parking: tProj2('catParking'), other: tProj2('catOther') };
+        const canEditRoom = !isGeneral && !isClosed && !isCollectiveFrozen && !isReadOnly &&
+          (showOwnerActions || room.created_by === currentUser?.id);
         return (
           <Sheet onClose={() => setOpenRoomSheet(null)} ariaLabel={room.name} maxHeight="88svh">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1687,6 +1689,22 @@ function ProjectDetailMobileInner({ projectId }) {
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: 'var(--m-ink)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {room.name}
               </span>
+              {canEditRoom && (
+                <button type="button"
+                  onClick={() => { setOpenRoomSheet(null); setEditingRoom(room); setRoomModalOpen(true); }}
+                  style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  aria-label={t('editProject')}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>
+                </button>
+              )}
+              {canEditRoom && (
+                <button type="button"
+                  onClick={() => { setOpenRoomSheet(null); handleDeleteRoom(room); }}
+                  style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#FDECEC', color: '#9B1C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  aria-label={t('deleteLabel')}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+                </button>
+              )}
             </div>
             {roomInvoices.length === 0 && roomLabour.length === 0 && (
               <span style={{ fontSize: 14, color: '#8A8F97' }}>{t('noInvoices')}</span>

@@ -133,7 +133,7 @@ export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, can
           </div>
         }
       >
-        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{title}</span>
+        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116', lineHeight: 1.1, marginTop: 20 }}>{title}</span>
         {error && <div style={{ background: '#FEF2F2', color: '#B91C1C', borderRadius: 14, padding: '10px 14px', fontSize: 14, fontWeight: 600 }}>{error}</div>}
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={LBL_M}>{t('roomNameLabel')}</span>
