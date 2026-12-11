@@ -2846,8 +2846,8 @@ function ProjectDetailMobileInner({ projectId }) {
         onClose={() => { setRoomModalOpen(false); setEditingRoom(null); }}
         room={editingRoom}
         onSave={handleSaveRoom}
-        canEdit={showOwnerActions}
-        onDelete={editingRoom && showOwnerActions ? () => { setRoomModalOpen(false); handleDeleteRoom(editingRoom); } : undefined}
+        canEdit={!isClosed && !isCollectiveFrozen && !isReadOnly}
+        onDelete={editingRoom && (showOwnerActions || editingRoom?.created_by === currentUser?.id) ? () => { setRoomModalOpen(false); handleDeleteRoom(editingRoom); } : undefined}
       />
     </div>
   );

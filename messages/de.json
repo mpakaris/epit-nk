@@ -2365,6 +2365,8 @@
     "milestonePh": "z.B. Material vor Ort",
     "roomEditTitle": "Abschnitt bearbeiten",
     "roomNewTitle": "Neuer Abschnitt",
+    "roomCreateBtn": "Erstellen",
+    "roomSaveBtn": "Speichern",
     "roomViewTitle": "Abschnittsdetails",
     "roomNameLabel": "Abschnittsname",
     "roomNamePh": "z.B. Küche, Garage, Garten...",
