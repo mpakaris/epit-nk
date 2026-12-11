@@ -3567,10 +3567,13 @@
       "project": "project",
       "document": "document"
     },
-    "promptMsgBasic": "This feature requires a Basic subscription.",
-    "promptMsgPremium": "This feature requires a Premium subscription.",
-    "promptBodyBasic": "The Basic plan includes unlimited documents, client portal and your own website.",
-    "promptBodyPremium": "The Premium plan includes AI features, pricing database, knowledge base and collectives.",
+    "tierLabels": {
+      "free": "Free",
+      "basic": "Basic",
+      "premium": "Premium"
+    },
+    "promptMsg": "This feature is not included in your {currentTierLabel} plan",
+    "promptBody": "Upgrade to {targetTierLabel} to access this feature.",
     "promptCtaBasic": "Activate Basic",
     "promptCtaPremium": "Activate Premium",
     "videoUploadPremiumOnly": "Video upload is only available on Premium."

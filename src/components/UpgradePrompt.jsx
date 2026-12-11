@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useMobile from '@/hooks/useMobile';
 import { useApp } from '@/context/AppContext';
+import { getEffectiveTier } from '@/lib/featureGates';
 import Modal from '@/components/Modal.jsx';
 import Sheet from '@/components/mobile/Sheet.jsx';
 
@@ -42,7 +43,7 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
   const [selfOpen, setSelfOpen] = useState(false);
   const t  = useTranslations('upgrade');
   const tc = useTranslations('common');
-  const { isDemoMode } = useApp();
+  const { isDemoMode, currentUser } = useApp();
   const isMobile = useMobile();
   const router = useRouter();
 
@@ -54,9 +55,13 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
   const isBasic = target === 'basic';
   const accentColor = color || (isBasic ? '#1E40AF' : '#5B21B6');
   const accentBg    = `${accentColor}22`;
-  const tierLabel   = isBasic ? t('promptCtaBasic')   : t('promptCtaPremium');
-  const msg         = isBasic ? t('promptMsgBasic')   : t('promptMsgPremium');
-  const body        = isBasic ? t('promptBodyBasic')  : t('promptBodyPremium');
+  const tierLabel   = isBasic ? t('promptCtaBasic') : t('promptCtaPremium');
+
+  const effectiveTier     = getEffectiveTier(currentUser);
+  const currentTierLabel  = t(`tierLabels.${effectiveTier}`);
+  const targetTierLabel   = t(`tierLabels.${target}`);
+  const msg  = t('promptMsg',  { currentTierLabel });
+  const body = t('promptBody', { targetTierLabel });
   const navPrefix   = isDemoMode ? '/demo' : '';
 
   const handleClose = () => controlled ? onClose() : setSelfOpen(false);
@@ -100,7 +105,7 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
         </div>
       }
     >
-      {sharedBody}
+      <div style={{ paddingTop: 25 }}>{sharedBody}</div>
     </Sheet>
   ) : (
     <Modal isOpen={open} onClose={handleClose} title={tierLabel} maxWidth={420}>

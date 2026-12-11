@@ -476,9 +476,9 @@ export default function OfferPrintPage() {
     const q = quotes.find(q => q.id === id);
     if (!q) return;
     const isOwner = q.owner_id === currentUser.id || q.created_by === currentUser.id;
-    const isKollektivOwner = collectives?.some(c => c.collective_id === q.collective_id && (c.role === 'owner' || c.role === 'admin'));
-    if (!isOwner && !isKollektivOwner) router.replace(`/ajanlatok/${id}`);
-  }, [dataReady, currentUser, id, quotes, collectives, isDemoMode, router]);
+    const isCollectiveMember = q.collective_id && collectives?.some(c => c.collective_id === q.collective_id);
+    if (!isOwner && !isCollectiveMember) router.replace(`${navPrefix}/ajanlatok/${id}`);
+  }, [dataReady, currentUser, id, quotes, collectives, isDemoMode, router, navPrefix]);
 
   if (loading || !dataReady || !profile) {
     return (
@@ -493,6 +493,10 @@ export default function OfferPrintPage() {
 
   const quote    = quotes.find(q => q.id === id);
   if (!quote) return <div style={{ padding: '2rem', fontFamily: FONT }}>{t('notFound')}</div>;
+
+  const isOwner        = currentUser && (quote.owner_id === currentUser.id || quote.created_by === currentUser.id);
+  const isKollektivOwner = collectives?.some(c => c.collective_id === quote.collective_id && (c.role === 'owner' || c.role === 'admin'));
+  const canOwnerAct    = isOwner || isKollektivOwner;
 
   const client   = clients.find(c => c.id === quote.client_id) || null;
   const sections = (freshSections ?? quoteSections.filter(s => s.quote_id === id)).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
@@ -522,7 +526,7 @@ export default function OfferPrintPage() {
 
   const handleDownload = () => {
     if (isDemoMode) { doDownload(); return; }
-    if (missing.length > 0) {
+    if (canOwnerAct && missing.length > 0) {
       if (!isMobile) { setShowMissingModal(true); return; }
       setMissingWarnSheet(true); return;
     }
@@ -587,7 +591,7 @@ export default function OfferPrintPage() {
       <div style={{ padding: isMobile ? '12px 16px 110px' : '24px 24px 48px', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
         {/* Missing fields strips (mobile only — desktop uses toolbar chips) */}
-        {isMobile && !isDemoMode && profileMissing.length > 0 && (
+        {isMobile && !isDemoMode && canOwnerAct && profileMissing.length > 0 && (
           <button type="button" className="no-print" onClick={() => setMissingSheet(true)}
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: '#fff', border: 0, borderRadius: 22, cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.3)' }}>
             <span style={{ width: 40, height: 40, borderRadius: 20, background: '#FFF1E0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -600,7 +604,7 @@ export default function OfferPrintPage() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
         )}
-        {isMobile && !isDemoMode && offerMissing.length > 0 && (
+        {isMobile && !isDemoMode && canOwnerAct && offerMissing.length > 0 && (
           <button type="button" className="no-print" onClick={() => setClientSheet(true)}
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: '#fff', border: 0, borderRadius: 22, cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.3)' }}>
             <span style={{ width: 40, height: 40, borderRadius: 20, background: '#FFF1E0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>

@@ -3567,10 +3567,13 @@
       "project": "Projekt",
       "document": "Dokument"
     },
-    "promptMsgBasic": "Diese Funktion erfordert ein Basic-Abonnement.",
-    "promptMsgPremium": "Diese Funktion erfordert ein Premium-Abonnement.",
-    "promptBodyBasic": "Der Basic-Plan enthält unbegrenzte Dokumente, Kundenportal und eigene Website.",
-    "promptBodyPremium": "Der Premium-Plan enthält KI-Funktionen, Preisdatenbank, Wissensdatenbank und Kollektive.",
+    "tierLabels": {
+      "free": "Kostenlos",
+      "basic": "Basis",
+      "premium": "Premium"
+    },
+    "promptMsg": "Diese Funktion ist im {currentTierLabel}-Paket nicht enthalten",
+    "promptBody": "Wechsle zum {targetTierLabel}-Paket, um diese Funktion zu nutzen.",
     "promptCtaBasic": "Basic aktivieren",
     "promptCtaPremium": "Premium aktivieren",
     "videoUploadPremiumOnly": "Video-Upload ist nur im Premium-Plan verfügbar."
