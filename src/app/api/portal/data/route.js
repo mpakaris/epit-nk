@@ -109,7 +109,7 @@ export async function GET(request) {
     // CP-09: portal-visible invoices with full fields
     projectIds.length
       ? admin.from('invoices')
-          .select('id, project_id, category, value_huf, description, created_at')
+          .select('id, project_id, category, value_huf, description, invoice_number, payment_type, fizetesi_datum, keltes_datum, invoice_status, sent_to_client_at, created_at')
           .in('project_id', projectIds)
           .eq('portal_visible', true)
           .is('deleted_at', null)

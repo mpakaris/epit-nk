@@ -33,6 +33,13 @@ CURRENCY DETECTION:
 - Return the ISO currency code: "HUF", "EUR", "USD", etc.
 - All monetary values must be in that detected currency — do NOT convert.
 
+METADATA EXTRACTION:
+- invoiceNumber: the invoice identifier (Számlaszám, Számla sorszáma, Invoice No., Rechnungsnummer, etc.). Return null if not found.
+- kelteDatum: the issue/creation date of the invoice (Kelt, Kiállítás dátuma, Rechnungsdatum, Issue date). Return as "YYYY-MM-DD" or null.
+- teljesitesDatum: the completion/performance date (Teljesítés dátuma, Leistungsdatum, Date of performance). Return as "YYYY-MM-DD" or null.
+- fizetesiDatum: the payment due date (Fizetési határidő, Fälligkeitsdatum, Payment due, Due date). Return as "YYYY-MM-DD" or null.
+- paymentType: classify as "eloleg" if the invoice is explicitly labelled as an advance/előleg/Anzahlung, "vegszamla" if explicitly a final invoice/végszámla/Schlussrechnung, otherwise null.
+
 EXTRACTION RULES — read carefully:
 - Only extract values that are CLEARLY and LEGIBLY printed on the invoice. Never guess, estimate, or calculate a value you cannot directly read.
 - If a unit price is not printed (only a line total is shown), set unitPrice to 0.
@@ -50,7 +57,7 @@ Hungarian invoice terms for reference:
 - ÁFA / AFA = VAT (skip as line item)
 - Fizetendő / Végösszeg = grand total`;
 
-    const RESPONSE_FORMAT = { type: 'json_schema', json_schema: { name: 'invoice_analysis', strict: true, schema: { type: 'object', properties: { currency: { type: 'string' }, lineItems: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, quantity: { type: 'number' }, unitPrice: { type: 'number' }, total: { type: 'number' } }, required: ['name', 'quantity', 'unitPrice', 'total'], additionalProperties: false } }, grandTotal: { type: 'number' } }, required: ['currency', 'lineItems', 'grandTotal'], additionalProperties: false } } };
+    const RESPONSE_FORMAT = { type: 'json_schema', json_schema: { name: 'invoice_analysis', strict: true, schema: { type: 'object', properties: { currency: { type: 'string' }, invoiceNumber: { type: ['string', 'null'] }, kelteDatum: { type: ['string', 'null'] }, teljesitesDatum: { type: ['string', 'null'] }, fizetesiDatum: { type: ['string', 'null'] }, paymentType: { type: ['string', 'null'] }, lineItems: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, quantity: { type: 'number' }, unitPrice: { type: 'number' }, total: { type: 'number' } }, required: ['name', 'quantity', 'unitPrice', 'total'], additionalProperties: false } }, grandTotal: { type: 'number' } }, required: ['currency', 'invoiceNumber', 'kelteDatum', 'teljesitesDatum', 'fizetesiDatum', 'paymentType', 'lineItems', 'grandTotal'], additionalProperties: false } } };
 
     let messages;
     if (pdfText) {
@@ -90,10 +97,18 @@ Hungarian invoice terms for reference:
 
     // Validate and sanitize — never trust external API responses
     const VALID_CURRENCIES = new Set(['HUF', 'EUR', 'USD', 'GBP', 'CHF', 'CZK', 'PLN', 'RON']);
-    const currency  = VALID_CURRENCIES.has(parsed.currency) ? parsed.currency : 'HUF';
-    const grandTotal = typeof parsed.grandTotal === 'number' && isFinite(parsed.grandTotal) && parsed.grandTotal >= 0
+    const VALID_PAYMENT_TYPES = new Set(['eloleg', 'vegszamla', 'reszlet', 'other']);
+    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+    const currency    = VALID_CURRENCIES.has(parsed.currency) ? parsed.currency : 'HUF';
+    const grandTotal  = typeof parsed.grandTotal === 'number' && isFinite(parsed.grandTotal) && parsed.grandTotal >= 0
       ? Math.round(parsed.grandTotal)
       : 0;
+    const invoiceNumber   = typeof parsed.invoiceNumber === 'string' && parsed.invoiceNumber.trim() ? parsed.invoiceNumber.trim().substring(0, 100) : null;
+    const kelteDatum      = typeof parsed.kelteDatum === 'string' && DATE_RE.test(parsed.kelteDatum) ? parsed.kelteDatum : null;
+    const teljesitesDatum = typeof parsed.teljesitesDatum === 'string' && DATE_RE.test(parsed.teljesitesDatum) ? parsed.teljesitesDatum : null;
+    const fizetesiDatum   = typeof parsed.fizetesiDatum === 'string' && DATE_RE.test(parsed.fizetesiDatum) ? parsed.fizetesiDatum : null;
+    const paymentType     = VALID_PAYMENT_TYPES.has(parsed.paymentType) ? parsed.paymentType : null;
     const rawItems  = Array.isArray(parsed.lineItems) ? parsed.lineItems.slice(0, 100) : [];
     const lineItems = rawItems.map(item => ({
       name:      String(item?.name ?? '').substring(0, 500),
@@ -102,7 +117,7 @@ Hungarian invoice terms for reference:
       total:     typeof item?.total === 'number' && isFinite(item.total) ? Math.round(item.total) : 0,
     }));
 
-    return NextResponse.json({ currency, lineItems, grandTotal });
+    return NextResponse.json({ currency, invoiceNumber, kelteDatum, teljesitesDatum, fizetesiDatum, paymentType, lineItems, grandTotal });
   } catch (err) {
     console.error('Invoice AI error:', err);
     return NextResponse.json({ currency: 'HUF', lineItems: [], grandTotal: 0 });

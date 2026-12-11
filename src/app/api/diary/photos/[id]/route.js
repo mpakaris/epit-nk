@@ -19,16 +19,30 @@ export async function DELETE(request, { params }) {
 
   if (!photo) return Response.json({ error: 'Photo not found or access denied' }, { status: 404 });
 
-  // Check permission: superadmin/admin can always delete; regular user only if they own the entry
+  // Check permission: superadmin/admin always; entry creator; or project owner
   const isSuperAdmin = profile.role === 'superadmin';
-  const isAdminRole = profile.role === 'admin';
+  const isAdminRole  = profile.role === 'admin';
   if (!isSuperAdmin && !isAdminRole && photo.entry_id) {
     const { data: entry } = await admin
       .from('diary_entries')
-      .select('created_by')
+      .select('created_by, project_id')
       .eq('id', photo.entry_id)
       .is('deleted_at', null).single();
-    if (!entry || entry.created_by !== profile.id) {
+    if (!entry) return Response.json({ error: 'Nincs jogosultsága törölni ezt a fotót' }, { status: 403 });
+
+    const isEntryCreator = entry.created_by === profile.id;
+    let isProjectOwner = false;
+    if (!isEntryCreator && entry.project_id) {
+      const { data: proj } = await admin.from('projects').select('owner_id, created_by, collective_id').eq('id', entry.project_id).single();
+      if (proj) {
+        isProjectOwner = proj.owner_id === profile.id || proj.created_by === profile.id;
+        if (!isProjectOwner && proj.collective_id) {
+          const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', proj.collective_id).eq('user_id', profile.id).eq('status', 'active').maybeSingle();
+          isProjectOwner = mem?.role === 'owner' || mem?.role === 'admin';
+        }
+      }
+    }
+    if (!isEntryCreator && !isProjectOwner) {
       logAudit({ userId: user.id, action: 'Diary photo delete denied', targetType: 'diary_photo', targetId: id, details: { error: 'Permission denied' } });
       return Response.json({ error: 'Nincs jogosultsága törölni ezt a fotót' }, { status: 403 });
     }
@@ -47,8 +61,7 @@ export async function DELETE(request, { params }) {
   const { error: delErr } = await admin
     .from('diary_photos')
     .delete()
-    .eq('id', id)
-    .eq('uploaded_by', user.id);
+    .eq('id', id);
 
   if (delErr) return Response.json({ error: delErr.message }, { status: 500 });
 

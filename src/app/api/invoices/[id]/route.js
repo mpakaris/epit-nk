@@ -51,7 +51,7 @@ export async function PATCH(request, { params }) {
   if (statusBlocked) return statusBlocked;
 
   const fields = await request.json();
-  const allowed = ['value_huf', 'category', 'description', 'room_id', 'ai_line_items', 'ai_total', 'image_url', 'storage_path', 'portal_visible', 'quantity', 'unit', 'unit_price'];
+  const allowed = ['value_huf', 'category', 'description', 'room_id', 'ai_line_items', 'ai_total', 'image_url', 'storage_path', 'portal_visible', 'quantity', 'unit', 'unit_price', 'invoice_number', 'keltes_datum', 'teljesites_datum', 'fizetesi_datum', 'payment_type', 'invoice_status'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
 

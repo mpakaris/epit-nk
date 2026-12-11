@@ -1842,6 +1842,7 @@ function ProjectDetailClientInner({
         isOpen={showQuickDiarySheet}
         onClose={() => setShowQuickDiarySheet(false)}
         projectId={project.id}
+        canPublish={isOwner || isKollektivOwner}
         onSuccess={() => {
           fetchDiaryEntries(project.id);
           setToast(t('diaryEntrySaved'));
