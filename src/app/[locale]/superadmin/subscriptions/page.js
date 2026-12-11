@@ -63,7 +63,7 @@ export default function SuperadminSubscriptionsPage() {
         body: JSON.stringify({ userId: user.id, tier }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       // Update local state to reflect new tier
       const isPremium = tier === 'premium';
       const now = new Date();
