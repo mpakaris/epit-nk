@@ -2652,7 +2652,11 @@
     "sectionPlanned": "planned:",
     "sectionInvCount": "{count} invoice",
     "sectionLabCount": "{count} labour",
-    "addSectionBtn": "Add Section"
+    "addSectionBtn": "Add Section",
+    "sectionDeleteTitle": "Delete section",
+    "sectionDeleteMsg": "Are you sure you want to delete this section?",
+    "sectionDeleteWithCostsMsg": "This section has {count} costs assigned to it. On delete, they will be moved to the general section where you can no longer edit them.",
+    "sectionDeleteBtn": "Delete"
   },
   "surveyDetail": {
     "contributorNote": "As a contributor, you can only add and edit your own rooms and items.",

@@ -2652,7 +2652,11 @@
     "sectionPlanned": "terv:",
     "sectionInvCount": "{count} számla",
     "sectionLabCount": "{count} munka",
-    "addSectionBtn": "Szekció hozzáadása"
+    "addSectionBtn": "Szekció hozzáadása",
+    "sectionDeleteTitle": "Szekció törlése",
+    "sectionDeleteMsg": "Biztosan törölni szeretnéd ezt a szekciót?",
+    "sectionDeleteWithCostsMsg": "Ehhez a szekcióhoz {count} kiadás van rendelve. Törlés esetén ezek az általános szekcióba kerülnek, ahol nem módosíthatod őket.",
+    "sectionDeleteBtn": "Törlés"
   },
   "surveyDetail": {
     "contributorNote": "Közreműködőként csak saját helyszíneket és tételeket adhatsz hozzá és módosíthatsz.",
