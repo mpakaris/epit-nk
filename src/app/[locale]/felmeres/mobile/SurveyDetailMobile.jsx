@@ -415,7 +415,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
                 {tM('roomUseTemplate')}
               </button>
-              {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
+              {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} color="#0A7F72" isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
             </div>
           </div>
 

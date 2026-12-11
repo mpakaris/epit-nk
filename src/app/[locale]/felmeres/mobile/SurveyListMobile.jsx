@@ -414,7 +414,7 @@ function SurveyListMobileInner() {
               {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
               {!ws.isPersonal && ws.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={ws.role === 'owner'} />}
               {/* Upgrade prompt for free-tier users on personal workspace */}
-              {ws.isPersonal && !canCreate && <UpgradePrompt target={upgradeTarget} variant="inline" />}
+              {ws.isPersonal && !canCreate && <UpgradePrompt target={upgradeTarget} variant="inline" color="#0A7F72" />}
               {/* Search */}
               <label style={{ position: 'relative', display: 'block' }}>
                 <span style={{ position: 'absolute', left: 18, top: '50%', marginTop: -10, color: '#5A5F68', display: 'flex' }}>

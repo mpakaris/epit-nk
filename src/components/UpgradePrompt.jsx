@@ -38,7 +38,7 @@ const STAR_ICON = (
  * @param {boolean}  [isOpen]   — controlled mode: open state
  * @param {function} [onClose]  — controlled mode: close handler
  */
-export default function UpgradePrompt({ target = 'premium', variant = 'inline', isOpen, onClose }) {
+export default function UpgradePrompt({ target = 'premium', variant = 'inline', isOpen, onClose, color }) {
   const [selfOpen, setSelfOpen] = useState(false);
   const t  = useTranslations('upgrade');
   const tc = useTranslations('common');
@@ -52,8 +52,8 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
   const setOpen = controlled ? onClose   : setSelfOpen;
 
   const isBasic = target === 'basic';
-  const accentColor = isBasic ? '#1E40AF' : '#5B21B6';
-  const accentBg    = isBasic ? '#EFF6FF' : '#F3F0FF';
+  const accentColor = color || (isBasic ? '#1E40AF' : '#5B21B6');
+  const accentBg    = `${accentColor}22`;
   const tierLabel   = isBasic ? t('promptCtaBasic')   : t('promptCtaPremium');
   const msg         = isBasic ? t('promptMsgBasic')   : t('promptMsgPremium');
   const body        = isBasic ? t('promptBodyBasic')  : t('promptBodyPremium');
