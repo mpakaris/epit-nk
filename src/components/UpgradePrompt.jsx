@@ -62,43 +62,59 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
   const handleClose = () => controlled ? onClose() : setSelfOpen(false);
   const handleCta   = () => { handleClose(); router.push(`${navPrefix}/elofizetes`); };
 
-  // ── Overlay content ───────────────────────────────────────────────────────
-  const overlayContent = (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, padding: isMobile ? '8px 0 4px' : '24px 8px 8px', textAlign: 'center' }}>
+  // ── Shared body ───────────────────────────────────────────────────────────
+  const sharedBody = (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
       <div style={{ width: 64, height: 64, borderRadius: 20, background: accentBg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor }}>
         {STAR_ICON}
       </div>
       <div>
-        <p style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.3 }}>
-          {msg}
-        </p>
-        <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>
-          {body}
-        </p>
+        <p style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.3 }}>{msg}</p>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{body}</p>
       </div>
-      <button
-        onClick={handleCta}
-        style={{ height: 52, padding: '0 28px', border: 0, borderRadius: 26, background: accentColor, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', width: '100%', maxWidth: 280 }}
-      >
-        {tierLabel}
-      </button>
-      <button
-        onClick={handleClose}
-        style={{ height: 44, padding: '0 20px', border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 600, cursor: 'pointer', width: '100%', maxWidth: 280 }}
-      >
-        {tc('cancel')}
-      </button>
     </div>
   );
 
   // ── Overlay ───────────────────────────────────────────────────────────────
   const overlay = isMobile ? (
-    <Sheet isOpen={open} onClose={handleClose} title={tierLabel}>
-      {overlayContent}
+    <Sheet
+      isOpen={open}
+      onClose={handleClose}
+      footer={
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button
+            type="button"
+            onClick={handleClose}
+            style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            aria-label={tc('cancel')}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <button
+            type="button"
+            onClick={handleCta}
+            style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: accentColor, color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
+          >
+            {tierLabel}
+          </button>
+        </div>
+      }
+    >
+      {sharedBody}
     </Sheet>
   ) : (
     <Modal isOpen={open} onClose={handleClose} title={tierLabel} maxWidth={420}>
-      {overlayContent}
+      <div style={{ padding: '8px 0 16px' }}>
+        {sharedBody}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24 }}>
+          <button onClick={handleCta} style={{ height: 52, border: 0, borderRadius: 26, background: accentColor, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
+            {tierLabel}
+          </button>
+          <button onClick={handleClose} style={{ height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 600, cursor: 'pointer', width: '100%' }}>
+            {tc('cancel')}
+          </button>
+        </div>
+      </div>
     </Modal>
   );
 
