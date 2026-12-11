@@ -367,6 +367,7 @@ function ProjectDetailMobileInner({ projectId }) {
   const [rooms, setRooms] = useState([]);
   const [sectionModalOpen, setSectionModalOpen] = useState(false);
   const [editingSection, setEditingSection] = useState(null);
+  const [confirmDeleteSection, setConfirmDeleteSection] = useState(null);
   const [invoiceSheet, setInvoiceSheet] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('sheet') === 'invoice') {
@@ -1678,7 +1679,7 @@ function ProjectDetailMobileInner({ projectId }) {
         const roomInvoices = projInvoices.filter(inv => isGeneral ? !inv.room_id : inv.room_id === room.id);
         const roomLabour   = projLabour.filter(le  => isGeneral ? !le.room_id  : le.room_id  === room.id);
         const CAT_LABEL_LOCAL = { material: tProj2('catMaterial'), labour: tProj2('catLabour'), equipment: tProj2('catTools'), delivery: tProj2('catDelivery'), parking: tProj2('catParking'), other: tProj2('catOther') };
-        const canEditSection = !isGeneral && showOwnerActions;
+        const canEditSection = !isGeneral && (showOwnerActions || room.created_by === currentUser?.id);
         return (
           <Sheet onClose={() => setOpenSectionSheet(null)} ariaLabel={room.name} maxHeight="88svh">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1698,7 +1699,7 @@ function ProjectDetailMobileInner({ projectId }) {
               )}
               {canEditSection && (
                 <button type="button"
-                  onClick={() => { setOpenSectionSheet(null); handleDeleteSection(room); }}
+                  onClick={() => { setOpenSectionSheet(null); setConfirmDeleteSection(room); }}
                   style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#FDECEC', color: '#9B1C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                   aria-label={t('deleteLabel')}>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
@@ -1736,6 +1737,46 @@ function ProjectDetailMobileInner({ projectId }) {
                 <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 15, color: 'var(--m-ink)', flexShrink: 0 }}>{formatMoney(Number(le.value_huf || 0), userCurrency)}</span>
               </div>
             ))}
+          </Sheet>
+        );
+      })()}
+
+      {/* Section delete confirm sheet */}
+      {confirmDeleteSection && (() => {
+        const sec = confirmDeleteSection;
+        const secInvoices = projInvoices.filter(inv => inv.room_id === sec.id);
+        const secLabour   = projLabour.filter(le  => le.room_id  === sec.id);
+        const costCount   = secInvoices.length + secLabour.length;
+        const hasCosts    = costCount > 0;
+        return (
+          <Sheet
+            onClose={() => setConfirmDeleteSection(null)}
+            ariaLabel={t('sectionDeleteTitle')}
+            footer={
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" onClick={() => setConfirmDeleteSection(null)}
+                  style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  aria-label={t('cancel')}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+                <button type="button" onClick={() => { setConfirmDeleteSection(null); handleDeleteSection(sec); }}
+                  style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
+                  {t('sectionDeleteBtn')}
+                </button>
+              </div>
+            }
+          >
+            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
+              {t('sectionDeleteTitle')}
+            </span>
+            <span style={{ fontSize: 15, fontWeight: 500, color: '#4A4F57', lineHeight: 1.5 }}>
+              {hasCosts ? t('sectionDeleteWithCostsMsg', { count: costCount }) : t('sectionDeleteMsg')}
+            </span>
+            {hasCosts && (
+              <div style={{ padding: '10px 14px', borderRadius: 16, background: '#FFF1E0', color: '#6B3300', fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
+                „{sec.name}" · {costCount} {costCount === 1 ? 'tétel' : 'tétel'}
+              </div>
+            )}
           </Sheet>
         );
       })()}

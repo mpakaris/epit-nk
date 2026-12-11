@@ -13,14 +13,18 @@ async function getCtx(projectId, userId) {
   const isOwner = project.owner_id === userId || project.created_by === userId;
 
   let isCollectiveMember = false;
+  let memberRole = null;
   if (!isSuperAdmin && !isOwner && project.collective_id) {
     const { data: mem } = await admin.from('collective_members')
-      .select('user_id').eq('collective_id', project.collective_id).eq('user_id', userId).eq('status', 'active').maybeSingle();
+      .select('user_id, role').eq('collective_id', project.collective_id).eq('user_id', userId).eq('status', 'active').maybeSingle();
     isCollectiveMember = !!mem;
+    memberRole = mem?.role || null;
   }
 
   if (!isSuperAdmin && !isOwner && !isCollectiveMember) return { err: 'Forbidden', status: 403 };
-  return { profile, admin, project };
+  const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+  const isContributor = isCollectiveMember && !isKollektivOwner;
+  return { profile, admin, project, isOwner, isKollektivOwner, isContributor };
 }
 
 export async function PATCH(request, { params }) {
@@ -34,6 +38,12 @@ export async function PATCH(request, { params }) {
 
   if (ctx.profile.role !== 'superadmin' && ctx.project.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
+
+  if (ctx.isContributor) {
+    const { data: room } = await ctx.admin.from('project_rooms').select('created_by').eq('id', roomId).single();
+    if (!room || room.created_by !== user.id)
+      return Response.json({ error: 'Csak a saját szekciót szerkesztheted.' }, { status: 403 });
+  }
 
   const body = await request.json();
   const allowed = ['name', 'size_m2', 'work_types', 'description', 'quoted_amount_net', 'sort_order'];
@@ -77,6 +87,12 @@ export async function DELETE(request, { params }) {
 
   if (ctx.profile.role !== 'superadmin' && ctx.project.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
+
+  if (ctx.isContributor) {
+    const { data: room } = await ctx.admin.from('project_rooms').select('created_by').eq('id', roomId).single();
+    if (!room || room.created_by !== user.id)
+      return Response.json({ error: 'Csak a saját szekciót törölheted.' }, { status: 403 });
+  }
 
   // Unassign all related entries before deleting the room (move to general/unassigned)
   await Promise.all([

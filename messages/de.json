@@ -2652,7 +2652,11 @@
     "sectionPlanned": "geplant:",
     "sectionInvCount": "{count} Rechnung",
     "sectionLabCount": "{count} Arbeit",
-    "addSectionBtn": "Abschnitt Hinzufügen"
+    "addSectionBtn": "Abschnitt Hinzufügen",
+    "sectionDeleteTitle": "Abschnitt löschen",
+    "sectionDeleteMsg": "Möchtest du diesen Abschnitt wirklich löschen?",
+    "sectionDeleteWithCostsMsg": "Diesem Abschnitt sind {count} Ausgaben zugeordnet. Beim Löschen werden sie in den allgemeinen Abschnitt verschoben, wo du sie nicht mehr bearbeiten kannst.",
+    "sectionDeleteBtn": "Löschen"
   },
   "surveyDetail": {
     "contributorNote": "Als Mitarbeiter kannst du nur eigene Räume und Positionen hinzufügen und bearbeiten.",
