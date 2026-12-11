@@ -3252,6 +3252,8 @@
     "projectPickerTitle": "Válassz projektet",
     "activationRequiredCreate": "Aktiválás szükséges",
     "activationRequiredCreateMsg": "Ez a munkaterület még nincs aktiválva. Aktiváld a Kollektívák menüben, majd próbáld újra.",
+    "contributorCannotCreate": "Nincs jogosultságod dokumentum létrehozásához",
+    "contributorCannotCreateMsg": "Csak a munkaterület tulajdonosa hozhat létre új dokumentumokat. Te hozzáadhatsz adatokat és szerkesztheted a saját bejegyzéseidet ebben a munkaterületen.",
     "noActiveProjectsCreate": "Nincs aktív projekt",
     "noActiveProjectsCreateMsg": "Először hozz létre egy projektet, hogy rögzíthess kiadást vagy naplóbejegyzést.",
     "myAccount": "Fiókom",

@@ -3252,6 +3252,8 @@
     "projectPickerTitle": "Choose a project",
     "activationRequiredCreate": "Activation required",
     "activationRequiredCreateMsg": "This workspace is not yet activated. Activate it in the Collectives menu and try again.",
+    "contributorCannotCreate": "You cannot create documents here",
+    "contributorCannotCreateMsg": "Only the workspace owner can create new documents. You can add data and edit your own entries in this workspace.",
     "noActiveProjectsCreate": "No active project",
     "noActiveProjectsCreateMsg": "Create a project first before adding invoices or diary entries.",
     "myAccount": "My account",

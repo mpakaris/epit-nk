@@ -507,10 +507,16 @@ function DashboardMobileInner({ currentUser }) {
 
   const guardedNavigate = useCallback((rawPath) => {
     setSheet(null);
+    // In a collective workspace: role check trumps subscription check.
+    // Contributors can add/edit their own entries but cannot create documents.
+    if (activeCollectiveId && activeColl && activeColl.role !== 'owner' && activeColl.role !== 'admin') {
+      setAlertModal({ title: tPods('contributorCannotCreate'), message: tPods('contributorCannotCreateMsg') });
+      return;
+    }
     if (isFrozen) { openContactOwner(); return; }
     if (!premium) { openUpgrade(); return; }
     router.push(isDemoMode ? `/demo${rawPath}` : rawPath);
-  }, [isFrozen, premium, openContactOwner, openUpgrade, isDemoMode, router]);
+  }, [activeCollectiveId, activeColl, isFrozen, premium, openContactOwner, openUpgrade, isDemoMode, router, tPods]);
 
   // Active projects eligible for invoice/diary creation.
   // Basic users: restricted to the seed project (the free starter project).

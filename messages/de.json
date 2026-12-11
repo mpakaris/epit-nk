@@ -3252,6 +3252,8 @@
     "projectPickerTitle": "Projekt auswählen",
     "activationRequiredCreate": "Aktivierung erforderlich",
     "activationRequiredCreateMsg": "Dieser Arbeitsbereich ist noch nicht aktiviert. Aktiviere ihn unter Kollektiven und versuche es erneut.",
+    "contributorCannotCreate": "Keine Berechtigung zum Erstellen von Dokumenten",
+    "contributorCannotCreateMsg": "Nur der Eigentümer des Arbeitsbereichs kann neue Dokumente erstellen. Du kannst in diesem Arbeitsbereich Daten hinzufügen und deine eigenen Einträge bearbeiten.",
     "noActiveProjectsCreate": "Kein aktives Projekt",
     "noActiveProjectsCreateMsg": "Erstelle zuerst ein Projekt, um Ausgaben oder Tagebucheinträge hinzuzufügen.",
     "myAccount": "Mein Konto",
