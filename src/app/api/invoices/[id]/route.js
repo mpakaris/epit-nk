@@ -93,6 +93,9 @@ export async function DELETE(request, { params }) {
   const statusBlockedDel = await checkCollectiveStatus(admin, project.collective_id);
   if (statusBlockedDel) return statusBlockedDel;
 
+  if (ctx.profile.role !== 'superadmin' && project.is_read_only)
+    return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
+
   const { error } = await admin.from('invoices').update({
     deleted_at:       new Date().toISOString(),
     deleted_by_name:  profile.display_name || user.email,
