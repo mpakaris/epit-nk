@@ -2281,7 +2281,7 @@
     "histActionClientInvoiceCreated": "Kiszámlázás: számla hozzáadva",
     "histActionClientInvoiceSent": "Számla elküldve ügyfélnek",
     "histDetailRecipient": "Küldés:",
-    "histActionRoomCreated": "Helyiség létrehozva",
+    "histActionRoomCreated": "Szekció létrehozva",
     "histActionRoomEdited": "Helyiség módosítva",
     "histActionRoomDeleted": "Helyiség törölve",
     "histActionInvoicePortalShown": "Számla megjelent a portálon",
