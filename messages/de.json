@@ -2653,6 +2653,7 @@
     "addSectionBtn": "Abschnitt Hinzufügen"
   },
   "surveyDetail": {
+    "contributorNote": "Als Mitarbeiter kannst du nur eigene Räume und Positionen hinzufügen und bearbeiten.",
     "readOnly": "🔒 Dieses Aufmaß ist schreibgeschützt.",
     "myOptions": "Meine Optionen →",
     "statusDone": "Abgeschlossen",

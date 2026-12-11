@@ -2653,6 +2653,7 @@
     "addSectionBtn": "Add Section"
   },
   "surveyDetail": {
+    "contributorNote": "As a contributor, you can only add and edit your own rooms and items.",
     "readOnly": "🔒 This survey is read-only.",
     "myOptions": "My options →",
     "statusDone": "Closed",
