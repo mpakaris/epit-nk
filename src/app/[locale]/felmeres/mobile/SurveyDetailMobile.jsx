@@ -196,7 +196,8 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
   const tS = useTranslations('surveyDetail');
   const { currentUser } = useApp();
   const { allowed: canUseAI } = useFeatureGate('ai_prompts');
-  const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
+  const { allowed: canUseTemplates, upgradeTarget: templateUpgradeTarget } = useFeatureGate('templates_manual');
+  const [templateUpgradeOpen, setTemplateUpgradeOpen] = useState(false);
   const { allowed: canUploadVideo } = useFeatureGate('video_upload');
   const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
   const allMedia = entry.media || [];
@@ -408,12 +409,13 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
               </button>
               <button
                 type="button"
-                onClick={() => canUseTemplates ? onTemplate?.() : undefined}
-                style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: canUseTemplates ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 4, opacity: canUseTemplates ? 1 : 0.4 }}
+                onClick={() => canUseTemplates ? onTemplate?.() : setTemplateUpgradeOpen(true)}
+                style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
               >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
                 {tM('roomUseTemplate')}
               </button>
+              {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
             </div>
           </div>
 
@@ -827,7 +829,7 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
       ariaLabel={t('propertyTitle')}
       maxHeight="94svh"
       gap={14}
-      footer={
+      footer={canEdit ? (
         <button
           type="button"
           onClick={() => saveAll().then(() => onClose())}
@@ -836,7 +838,7 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
         >
           {saving ? tc('saving') : tc('save')}
         </button>
-      }
+      ) : undefined}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116' }}>{t('propertyTitle')}</span>
@@ -861,17 +863,19 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
         </div>
       )}
 
-      {/* Dictation row */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 20, background: '#F7F5EF' }}>
-        <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: '#5A5F68', lineHeight: 1.4 }}>{t('propertyHint')}</span>
-        <AudioRecorder
-          disabled={aiStatus !== 'idle'}
-          hasContent={!!propNotes.trim()}
-          onTranscript={handleTranscript}
-          onError={() => setAiStatus('idle')}
-          hint={t('propertyHint')}
-        />
-      </div>
+      {/* Dictation row — only for editors (owner/admin) */}
+      {canEdit && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 20, background: '#F7F5EF' }}>
+          <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: '#5A5F68', lineHeight: 1.4 }}>{t('propertyHint')}</span>
+          <AudioRecorder
+            disabled={aiStatus !== 'idle'}
+            hasContent={!!propNotes.trim()}
+            onTranscript={handleTranscript}
+            onError={() => setAiStatus('idle')}
+            hint={t('propertyHint')}
+          />
+        </div>
+      )}
 
       {canEdit && (
         <>
@@ -1918,7 +1922,7 @@ function SurveyDetailMobileInner() {
                         <img src={item.thumbnail_url || item.drive_view_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       )}
                     </button>
-                    {showMemberActions && (
+                    {(isOwner || isKollektivOwner || item.uploaded_by === currentUser?.id) && (
                       <button type="button" onClick={() => { if (guardReadOnly()) return; deleteSurveyMedia(item.id, id, sheetEntry.id, 'photo'); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
                       </button>
@@ -1964,7 +1968,7 @@ function SurveyDetailMobileInner() {
                       style={{ width: '100%', height: '100%', padding: 8, boxSizing: 'border-box', border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                       dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;display:block;pointer-events:none"') || '' }}
                     />
-                    {showMemberActions && (
+                    {(isOwner || isKollektivOwner || d.created_by === currentUser?.id) && (
                       <button type="button" onClick={() => { if (guardReadOnly()) return; deleteSurveyDrawing(id, d.id); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
                       </button>
