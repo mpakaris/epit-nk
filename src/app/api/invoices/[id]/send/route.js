@@ -17,7 +17,7 @@ export async function POST(request, { params }) {
 
   const admin = createAdminClient();
   const [{ data: profile }, { data: invoice }] = await Promise.all([
-    admin.from('profiles').select('role, display_name, locale').eq('id', user.id).single(),
+    admin.from('profiles').select('role, display_name, locale, bank_account, bank_name, iban').eq('id', user.id).single(),
     admin.from('invoices')
       .select('id, project_id, value_huf, description, invoice_number, payment_type, fizetesi_datum, keltes_datum, is_approved, image_url, storage_path')
       .eq('id', id).is('deleted_at', null).single(),
@@ -43,7 +43,7 @@ export async function POST(request, { params }) {
       return Response.json({ error: 'Csak a projekt tulajdonosa küldhet számlát.' }, { status: 403 });
   }
 
-  if (!invoice.is_approved)
+  if (invoice.is_approved === false)
     return Response.json({ error: 'A számla még nincs jóváhagyva.' }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
@@ -85,12 +85,21 @@ export async function POST(request, { params }) {
     en: { number: 'Invoice No.', keltes: 'Issued', teljesites: 'Performed', fizetesi: 'Due date' },
   };
   const ml = META_LABELS[locale] || META_LABELS.hu;
+  const AMOUNT_LABEL = { hu: 'Fizetendő összeg', de: 'Zu zahlender Betrag', en: 'Amount due' };
+  const BANK_LABEL   = { hu: 'Bankszámlaszám', de: 'Bankkontonummer', en: 'Bank account' };
+  const BANK_NAME_LABEL = { hu: 'Bank', de: 'Bank', en: 'Bank' };
+  const IBAN_LABEL   = { hu: 'IBAN', de: 'IBAN', en: 'IBAN' };
+
   const metaRows = [
-    invoice.invoice_number ? `<tr><td style="padding:5px 0;color:#6B7080;width:160px;font-size:13px">${ml.number}</td><td style="padding:5px 0;font-weight:600;font-size:13px">${invoice.invoice_number}</td></tr>` : '',
-    invoice.keltes_datum   ? `<tr><td style="padding:5px 0;color:#6B7080;font-size:13px">${ml.keltes}</td><td style="padding:5px 0;font-weight:600;font-size:13px">${dateStr(invoice.keltes_datum)}</td></tr>` : '',
-    invoice.fizetesi_datum ? `<tr><td style="padding:5px 0;color:#6B7080;font-size:13px">${ml.fizetesi}</td><td style="padding:5px 0;font-weight:600;font-size:13px">${dateStr(invoice.fizetesi_datum)}</td></tr>` : '',
+    invoice.invoice_number ? `<tr><td style="padding:6px 0;color:#6B7080;width:170px;font-size:13px">${ml.number}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${invoice.invoice_number}</td></tr>` : '',
+    `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${AMOUNT_LABEL[locale] || AMOUNT_LABEL.hu}</td><td style="padding:6px 0;font-weight:700;font-size:15px;color:#0E1116">${fmt(invoice.value_huf)}</td></tr>`,
+    invoice.fizetesi_datum ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${ml.fizetesi}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${dateStr(invoice.fizetesi_datum)}</td></tr>` : '',
+    invoice.keltes_datum   ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${ml.keltes}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${dateStr(invoice.keltes_datum)}</td></tr>` : '',
+    profile.bank_account   ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${BANK_LABEL[locale] || BANK_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px;font-family:monospace">${profile.bank_account}</td></tr>` : '',
+    profile.bank_name      ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${BANK_NAME_LABEL[locale] || BANK_NAME_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${profile.bank_name}</td></tr>` : '',
+    profile.iban           ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${IBAN_LABEL[locale] || IBAN_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px;font-family:monospace">${profile.iban}</td></tr>` : '',
   ].filter(Boolean).join('');
-  const metaBlock = metaRows ? `<table style="width:100%;border-collapse:collapse;margin:16px 0 20px">${metaRows}</table>` : '';
+  const metaBlock = `<table style="width:100%;border-collapse:collapse;margin:16px 0 20px;border:1px solid #E5E3DC;border-radius:8px;overflow:hidden">${metaRows}</table>`;
 
   const customMessageBlock = customMessage
     ? `<div style="margin:16px 0 20px;padding:14px 16px;border-left:3px solid #263248;background:#F8F9FA;border-radius:0 8px 8px 0"><p style="margin:0;font-size:14px;color:#3A3F4A;line-height:1.7;white-space:pre-wrap">${customMessage.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p></div>`
@@ -126,11 +135,14 @@ export async function POST(request, { params }) {
 
   if (isPreview) return Response.json({ subject, html });
 
-  // Attach invoice image if available
+  // Attach invoice image if available — 8s timeout so the route never hangs
   const attachments = [];
   if (invoice.image_url) {
     try {
-      const fileRes = await fetch(invoice.image_url);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const fileRes = await fetch(invoice.image_url, { signal: ctrl.signal });
+      clearTimeout(timer);
       if (fileRes.ok) {
         const buffer = Buffer.from(await fileRes.arrayBuffer());
         const contentType = invoice.image_url.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg';
