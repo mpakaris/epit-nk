@@ -2538,6 +2538,7 @@
     "eigenleistungBadge": "Eigenleistung",
     "saveLabour": "Mentés",
     "noInvoices": "Nincsenek számlák",
+    "showMoreInvoices": "Még {count} számla",
     "noLabour": "Nincsenek munkadíj bejegyzések",
     "labourSearch": "Keresés a munkák között…",
     "deleteInvoice": "Számla törlése",

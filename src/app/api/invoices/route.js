@@ -2,6 +2,9 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { createNotification } from '@/lib/notificationService';
+import { sendEmail } from '@/lib/email';
+import { wrapEmail } from '@/lib/emailTemplates';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -85,6 +88,66 @@ export async function POST(request) {
     targetName: project.name,
     details:    { value_huf: Math.round(Number(valueHuf)), category, description: description || null },
   });
+
+  // Notify owner when a contributor uploads (never self-notify)
+  const ownerId = project.owner_id || project.created_by;
+  if (ownerId && ownerId !== user.id) {
+    (async () => {
+      try {
+        const { data: ownerProfile } = await admin.from('profiles').select('email, display_name, locale').eq('id', ownerId).single();
+        const locale       = ownerProfile?.locale || 'hu';
+        const uploaderName = callerProfile?.display_name || user.email;
+        const amount       = new Intl.NumberFormat('hu-HU').format(Math.round(Number(valueHuf)));
+        const projectUrl   = `${process.env.NEXT_PUBLIC_APP_URL}/projektek/${projectId}`;
+
+        const TITLES = {
+          hu: `Új számla: ${project.name}`,
+          de: `Neue Rechnung: ${project.name}`,
+          en: `New invoice: ${project.name}`,
+        };
+        const BODIES = {
+          hu: `${uploaderName} hozzáadott egy ${amount} Ft-os számlát.`,
+          de: `${uploaderName} hat eine Rechnung über ${amount} Ft hinzugefügt.`,
+          en: `${uploaderName} uploaded an invoice of ${amount} Ft.`,
+        };
+        const SUBJECTS = {
+          hu: `🧾 Új számla a(z) „${project.name}" projekthez`,
+          de: `🧾 Neue Rechnung zum Projekt „${project.name}"`,
+          en: `🧾 New invoice on project "${project.name}"`,
+        };
+
+        await createNotification(admin, {
+          userId:     ownerId,
+          type:       'invoice.added',
+          title:      TITLES[locale] || TITLES.hu,
+          body:       BODIES[locale] || BODIES.hu,
+          link:       projectUrl,
+          sourceType: 'project',
+          sourceId:   projectId,
+        });
+
+        if (ownerProfile?.email) {
+          const bodyHtml = `
+            <p style="margin:0 0 12px">${BODIES[locale] || BODIES.hu}</p>
+            <table style="width:100%;border-collapse:collapse;font-size:14px">
+              <tr><td style="padding:6px 0;color:#5A5F68;width:120px">${locale === 'de' ? 'Projekt' : locale === 'en' ? 'Project' : 'Projekt'}</td><td style="padding:6px 0;font-weight:600">${project.name}</td></tr>
+              <tr><td style="padding:6px 0;color:#5A5F68">${locale === 'de' ? 'Betrag' : locale === 'en' ? 'Amount' : 'Összeg'}</td><td style="padding:6px 0;font-weight:600">${amount} Ft</td></tr>
+              <tr><td style="padding:6px 0;color:#5A5F68">${locale === 'de' ? 'Kategorie' : locale === 'en' ? 'Category' : 'Kategória'}</td><td style="padding:6px 0;font-weight:600">${category || 'other'}</td></tr>
+              ${description ? `<tr><td style="padding:6px 0;color:#5A5F68">${locale === 'de' ? 'Beschreibung' : locale === 'en' ? 'Description' : 'Leírás'}</td><td style="padding:6px 0;font-weight:600">${description}</td></tr>` : ''}
+            </table>
+            <p style="margin:16px 0 0"><a href="${projectUrl}" style="display:inline-block;padding:10px 20px;background:#263248;color:#fff;border-radius:20px;text-decoration:none;font-weight:700;font-size:14px">${locale === 'de' ? 'Projekt öffnen' : locale === 'en' ? 'Open project' : 'Projekt megnyitása'} →</a></p>
+          `;
+          await sendEmail({
+            to:      [ownerProfile.email],
+            subject: SUBJECTS[locale] || SUBJECTS.hu,
+            html:    wrapEmail(bodyHtml, SUBJECTS[locale] || SUBJECTS.hu),
+          });
+        }
+      } catch (err) {
+        console.error('Invoice owner notification failed (non-fatal):', err.message);
+      }
+    })();
+  }
 
   return Response.json({ invoice: data }, { status: 201 });
 }
