@@ -3569,6 +3569,8 @@
     },
     "promptMsgBasic": "Diese Funktion erfordert ein Basic-Abonnement.",
     "promptMsgPremium": "Diese Funktion erfordert ein Premium-Abonnement.",
+    "promptBodyBasic": "Der Basic-Plan enthält unbegrenzte Dokumente, Kundenportal und eigene Website.",
+    "promptBodyPremium": "Der Premium-Plan enthält KI-Funktionen, Preisdatenbank, Wissensdatenbank und Kollektive.",
     "promptCtaBasic": "Basic aktivieren",
     "promptCtaPremium": "Premium aktivieren",
     "videoUploadPremiumOnly": "Video-Upload ist nur im Premium-Plan verfügbar."

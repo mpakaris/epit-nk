@@ -3569,6 +3569,8 @@
     },
     "promptMsgBasic": "Ez a funkció Alap előfizetést igényel.",
     "promptMsgPremium": "Ez a funkció Prémium előfizetést igényel.",
+    "promptBodyBasic": "Az Alap csomag korlátlan dokumentumokat, ügyfélportált és weboldalt tartalmaz.",
+    "promptBodyPremium": "A Prémium csomag AI funkciókat, árazási adatbázist, tudásbázist és kollektívákat tartalmaz.",
     "promptCtaBasic": "Alap aktiválása",
     "promptCtaPremium": "Prémium aktiválása",
     "videoUploadPremiumOnly": "Videó feltöltés csak Prémium csomagban elérhető."
