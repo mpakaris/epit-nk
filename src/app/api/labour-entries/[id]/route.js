@@ -62,7 +62,10 @@ export async function PATCH(request, { params }) {
   }
 
   const { data, error } = await admin.from('labour_entries').update(update).eq('id', id).select().single();
-  if (error) return Response.json({ error: error.message }, { status: 400 });
+  if (error) {
+    logAudit({ entityId: project.collective_id || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'labour.edit_failed', targetType: 'project', targetId: project.id, targetName: project.name, details: { entry_id: id, error: error.message } });
+    return Response.json({ error: error.message }, { status: 400 });
+  }
 
   const isPortalToggle = 'portal_visible' in update && Object.keys(update).length === 1;
   logAudit({
@@ -97,7 +100,10 @@ export async function DELETE(request, { params }) {
   if (statusBlockedDel) return statusBlockedDel;
 
   const { error } = await admin.from('labour_entries').delete().eq('id', id);
-  if (error) return Response.json({ error: error.message }, { status: 400 });
+  if (error) {
+    logAudit({ entityId: project.collective_id || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'labour.delete_failed', targetType: 'project', targetId: project.id, targetName: project.name, details: { entry_id: id, error: error.message } });
+    return Response.json({ error: error.message }, { status: 400 });
+  }
 
   logAudit({
     entityId:   project.collective_id || user.id,

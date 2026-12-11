@@ -41,7 +41,10 @@ export async function POST(request, { params }) {
     .update({ is_approved: true, approved_by: user.id, approved_at: new Date().toISOString() })
     .eq('id', id)
     .select().single();
-  if (error) return Response.json({ error: error.message }, { status: 400 });
+  if (error) {
+    logAudit({ entityId: project.collective_id || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'invoice.approve_failed', targetType: 'project', targetId: project.id, targetName: project.name, details: { invoice_id: id, error: error.message } });
+    return Response.json({ error: error.message }, { status: 400 });
+  }
 
   logAudit({
     entityId:   project.collective_id || user.id,

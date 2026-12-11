@@ -59,22 +59,30 @@ export async function PATCH(request, { params }) {
   for (const k of allowed) if (k in fields) update[k] = fields[k];
 
   const { data, error } = await admin.from('invoices').update(update).eq('id', id).select().single();
-  if (error) return Response.json({ error: error.message }, { status: 400 });
+  if (error) {
+    logAudit({ entityId: project.collective_id || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'invoice.edit_failed', targetType: 'project', targetId: project.id, targetName: project.name, details: { invoice_id: id, error: error.message } });
+    return Response.json({ error: error.message }, { status: 400 });
+  }
 
-  const isPortalToggle = 'portal_visible' in update && Object.keys(update).length === 1;
+  const isPortalToggle  = 'portal_visible' in update && Object.keys(update).length === 1;
+  const isStatusToggle  = 'invoice_status' in update && Object.keys(update).length === 1;
   logAudit({
     entityId:   project.collective_id || user.id,
     userId:     user.id,
     userName:   profile.display_name || user.email,
     action:     isPortalToggle
       ? (update.portal_visible ? 'invoice.portal_shown' : 'invoice.portal_hidden')
-      : 'invoice.edited',
+      : isStatusToggle
+        ? (update.invoice_status === 'paid' ? 'invoice.marked_paid' : 'invoice.marked_unpaid')
+        : 'invoice.edited',
     targetType: 'project',
     targetId:   project.id,
     targetName: project.name,
     details:    isPortalToggle
       ? { portal_visible: update.portal_visible, invoice_id: id }
-      : { value_huf: update.value_huf, category: update.category },
+      : isStatusToggle
+        ? { invoice_status: update.invoice_status, invoice_id: id }
+        : { value_huf: update.value_huf, category: update.category, invoice_id: id },
   });
 
   return Response.json({ invoice: data });
@@ -100,7 +108,10 @@ export async function DELETE(request, { params }) {
     deleted_at:       new Date().toISOString(),
     deleted_by_name:  profile.display_name || user.email,
   }).eq('id', id);
-  if (error) return Response.json({ error: error.message }, { status: 400 });
+  if (error) {
+    logAudit({ entityId: project.collective_id || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'invoice.delete_failed', targetType: 'project', targetId: project.id, targetName: project.name, details: { invoice_id: id, error: error.message } });
+    return Response.json({ error: error.message }, { status: 400 });
+  }
 
   logAudit({
     entityId:   project.collective_id || user.id,
