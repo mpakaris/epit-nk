@@ -68,6 +68,7 @@ export async function POST(request, { params }) {
 
   const { data: room, error: insertErr } = await ctx.admin.from('project_rooms').insert([{
     project_id: projectId,
+    created_by: user.id,
     name: name.trim(),
     size_m2: size_m2 != null && size_m2 !== '' ? Number(size_m2) : null,
     work_types: Array.isArray(work_types) ? work_types : [],
