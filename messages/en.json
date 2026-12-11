@@ -161,9 +161,10 @@
     "workspaces": "Workspaces",
     "personal": "Personal",
     "tierLabels": {
-      "premium": "Premium",
+      "free": "Free",
+      "basic": "Basic",
       "trial": "Trial",
-      "basic": "Basic"
+      "premium": "Premium"
     }
   },
   "bottomSheet": {
@@ -1907,7 +1908,8 @@
     "subActiveUntilLabel": "Premium active until",
     "subNextPaymentNone": "None (cancelled)",
     "subLoadingDetails": "Loading...",
-    "subBillingCyclesLabel": "Billing cycles"
+    "subBillingCyclesLabel": "Billing cycles",
+    "subscriptionBadgeFree": "Free"
   },
   "subscription": {
     "pageTitle": "Subscription",
@@ -3558,7 +3560,12 @@
       "quote": "quote",
       "project": "project",
       "document": "document"
-    }
+    },
+    "promptMsgBasic": "This feature requires a Basic subscription.",
+    "promptMsgPremium": "This feature requires a Premium subscription.",
+    "promptCtaBasic": "Activate Basic",
+    "promptCtaPremium": "Activate Premium",
+    "videoUploadPremiumOnly": "Video upload is only available on Premium."
   },
   "preCheck": {
     "createOptionLabel": "Client Pre-Check",

@@ -13,9 +13,11 @@ import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
+import UpgradePrompt from '@/components/UpgradePrompt';
 import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import Sheet from '@/components/mobile/Sheet';
 
@@ -67,6 +69,10 @@ export default function ProjectNewMobile() {
   const [newClientSheet, setNewClientSheet] = useState(false);
 
   const isPremium = isEffectivePremium(currentUser);
+
+  const { allowed: canCreateHere } = useFeatureGate('document_create', {
+    inCollective: space !== 'personal',
+  });
 
   const spaces = useMemo(() => {
     const list = [{ id: 'personal', name: t('personalWorkspace'), type: 'personal', ...PERSONAL_COLOR, icon: 'M5 11h14v10H5zM8 11V8a4 4 0 018 0v3' }];
@@ -221,6 +227,11 @@ export default function ProjectNewMobile() {
                 </span>
               </div>
             )}
+            {isShared && !canCreateHere && (
+              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                <UpgradePrompt target="premium" variant="inline" />
+              </div>
+            )}
           </div>
         )}
 
@@ -281,9 +292,9 @@ export default function ProjectNewMobile() {
           </button>
         )}
         <button
-          onClick={step === 1 ? () => setStep(2) : handleCreate}
-          disabled={saving || (step === 2 && (!name.trim() || !clientId))}
-          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', opacity: saving || (step === 2 && (!name.trim() || !clientId)) ? 0.45 : 1 }}
+          onClick={step === 1 ? (canCreateHere ? () => setStep(2) : undefined) : handleCreate}
+          disabled={saving || (step === 1 && isShared && !canCreateHere) || (step === 2 && (!name.trim() || !clientId || !canCreateHere))}
+          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', opacity: saving || (step === 1 && isShared && !canCreateHere) || (step === 2 && (!name.trim() || !clientId || !canCreateHere)) ? 0.45 : 1 }}
         >
           {step === 1 ? t('toNextStep') : (saving ? '…' : t('createProject'))}
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

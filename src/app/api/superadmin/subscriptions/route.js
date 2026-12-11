@@ -60,11 +60,11 @@ export async function PATCH(request) {
   const body = await request.json();
   const now = new Date().toISOString();
 
-  // Personal subscription update — accepts { userId, tier: 'basic' | 'trial' | 'premium' }
+  // Personal subscription update — accepts { userId, tier: 'free' | 'basic' | 'trial' | 'premium' }
   if (body.userId !== undefined) {
     const { userId, tier } = body;
-    if (!userId || !['basic', 'trial', 'premium'].includes(tier)) {
-      return Response.json({ error: "userId and tier ('basic'|'trial'|'premium') are required" }, { status: 400 });
+    if (!userId || !['free', 'basic', 'trial', 'premium'].includes(tier)) {
+      return Response.json({ error: "userId and tier ('free'|'basic'|'trial'|'premium') are required" }, { status: 400 });
     }
 
     const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
@@ -84,9 +84,17 @@ export async function PATCH(request) {
         subscription_tier: 'trial',
         trial_ends_at:     trialEnd.toISOString(),
       };
-    } else {
+    } else if (tier === 'basic') {
       profileUpdate = {
         subscription_tier: 'basic',
+        is_subscription_premium: false,
+        trial_ends_at:     null,
+      };
+    } else {
+      // tier === 'free'
+      profileUpdate = {
+        subscription_tier: 'free',
+        is_subscription_premium: false,
         trial_ends_at:     null,
       };
     }
@@ -99,6 +107,10 @@ export async function PATCH(request) {
       await clearDowngradeLock(userId, admin);
       await unfreezeInclusiveCollective(userId, admin);
     } else if (tier === 'basic') {
+      // Basic = unlimited documents — unlock everything, just no premium features
+      await clearDowngradeLock(userId, admin);
+    } else {
+      // tier === 'free': only seed docs writable, lock everything else
       await applyDowngradeLock(userId, admin);
     }
 
@@ -114,7 +126,7 @@ export async function PATCH(request) {
         product_family: 'premium', status: 'active', updated_at: now,
       });
     } else {
-      // For basic/trial: cancel any active Creem subscriptions
+      // For free/basic/trial: cancel any active Creem subscriptions
       const { data: activeSubs } = await admin.from('subscriptions')
         .select('creem_subscription_id')
         .eq('user_id', userId)

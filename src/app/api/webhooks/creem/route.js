@@ -164,7 +164,7 @@ async function revokePremium(admin, userId, subscriptionId) {
   }
 
   const { error } = await admin.from('profiles')
-    .update({ subscription_tier: 'basic' })
+    .update({ subscription_tier: 'free', is_subscription_premium: false, trial_ends_at: null })
     .eq('id', userId);
   logAudit({ userId, action: error ? 'Premium revoke failed' : 'Premium revoked', targetType: 'subscription', targetId: subscriptionId, details: error ? { error: error.message } : undefined });
 

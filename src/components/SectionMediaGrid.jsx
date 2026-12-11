@@ -6,9 +6,11 @@ import { useApp } from '@/context/AppContext';
 import { processMediaFile } from '@/lib/mediaGate';
 import Lightbox from '@/components/Lightbox';
 import CameraCapture from '@/components/CameraCapture';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 
 export default function SectionMediaGrid({ surveyId, surveyEntryId, isLocked, triggerUpload = 0, mediaItems }) {
   const { surveyEntriesBySurvey, uploadSurveyMedia, deleteSurveyMedia } = useApp();
+  const { allowed: canUploadVideo } = useFeatureGate('video_upload');
   const inputRef = React.useRef(null);
   const [lightbox, setLightbox] = React.useState(null);
   const [uploading, setUploading] = React.useState(false);
@@ -48,7 +50,7 @@ export default function SectionMediaGrid({ surveyId, surveyEntryId, isLocked, tr
 
   if (media.length === 0) return (
     <>
-      {!isLocked && <input ref={inputRef} type="file" accept="image/*,video/*" multiple onChange={handleFiles} style={{ display: 'none' }} />}
+      {!isLocked && <input ref={inputRef} type="file" accept={canUploadVideo ? 'image/*,video/*' : 'image/*'} multiple onChange={handleFiles} style={{ display: 'none' }} />}
     </>
   );
 
@@ -62,7 +64,7 @@ export default function SectionMediaGrid({ surveyId, surveyEntryId, isLocked, tr
           </span>
         )}
       </div>
-      {!isLocked && <input ref={inputRef} type="file" accept="image/*,video/*" multiple onChange={handleFiles} style={{ display: 'none' }} />}
+      {!isLocked && <input ref={inputRef} type="file" accept={canUploadVideo ? 'image/*,video/*' : 'image/*'} multiple onChange={handleFiles} style={{ display: 'none' }} />}
       {uploadErr && <p style={{ fontSize: '0.72rem', color: 'var(--danger-text)', margin: '0 0 0.35rem' }}>{uploadErr}</p>}
       <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
           {media.map((m, i) => {

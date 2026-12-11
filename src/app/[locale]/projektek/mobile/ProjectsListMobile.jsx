@@ -25,6 +25,8 @@ import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import Sheet from '@/components/mobile/Sheet';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 // ─── Project status config ────────────────────────────────────────────────────
 function projectStatusStyle(status, t) {
@@ -199,6 +201,7 @@ function ProjectsListMobileInner() {
 
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const isFrozen = activeColl?.status === 'frozen';
+  const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
 
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
@@ -380,6 +383,8 @@ function ProjectsListMobileInner() {
               <>
                 {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
                 {!ws.isPersonal && ws.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={ws.role === 'owner'} />}
+                {/* Upgrade prompt for free-tier users on personal workspace */}
+                {ws.isPersonal && !canCreate && <UpgradePrompt target={upgradeTarget} variant="inline" />}
                 {/* Basic limit banner inside personal pod */}
                 {ws.isPersonal && atBasicLimit && (
                   <div style={{ padding: '12px 14px', borderRadius: 20, background: '#FFF1E0', color: '#6B3300', fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>

@@ -7,6 +7,7 @@ import Modal from '@/components/Modal';
 import { processMediaFile } from '@/lib/mediaGate';
 import { Plus, Loader2, X, AlertCircle } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 
 /**
  * Reusable media gallery modal for both survey-level and section-level media.
@@ -30,6 +31,7 @@ export default function SurveyMediaModal({ isOpen, onClose, surveyId, entryId = 
   const [deleting,   setDeleting]   = useState(null);
   const [previewIdx, setPreviewIdx] = useState(null);
 
+  const { allowed: canUploadVideo } = useFeatureGate('video_upload');
   const items = mediaItems || [];
   const canDeleteItem = canDelete !== undefined ? canDelete : canEdit;
   const activePending = pendingQueue.filter(q => q.status === 'pending' || q.status === 'uploading' || q.status === 'error');
@@ -80,7 +82,7 @@ export default function SurveyMediaModal({ isOpen, onClose, surveyId, entryId = 
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={ts('desktop.detailMediaTitle')} maxWidth="600px">
-      <input ref={inputRef} type="file" accept="image/*,video/*,.pdf,.heic,.heif" multiple onChange={handleFiles} style={{ display: 'none' }} />
+      <input ref={inputRef} type="file" accept={canUploadVideo ? 'image/*,video/*,.pdf,.heic,.heif' : 'image/*,.pdf,.heic,.heif'} multiple onChange={handleFiles} style={{ display: 'none' }} />
 
       {/* Header: count + upload button */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>

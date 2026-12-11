@@ -80,9 +80,10 @@
     "workspaces": "Munkafelületek",
     "personal": "Személyes",
     "tierLabels": {
-      "premium": "Prémium",
+      "free": "Ingyenes",
+      "basic": "Alap",
       "trial": "Próba",
-      "basic": "Bázis"
+      "premium": "Prémium"
     }
   },
   "bottomSheet": {
@@ -1696,7 +1697,7 @@
     "newPasswordPlaceholder": "Min. 8 karakter, 1 nagybetű, 1 szám, 1 spec. karakter",
     "subscriptionBadgePremium": "⭐ Prémium",
     "subscriptionBadgeTrial": "🎁 Próba",
-    "subscriptionBadgeBasic": "Bázis",
+    "subscriptionBadgeBasic": "Alap",
     "trialBannerText": "Ingyenes próba aktív — még {days} nap van hátra.",
     "upgradeToPremium": "Váltás Prémiumra →",
     "upgradeToPremiumNow": "Váltás Prémiumra most →",
@@ -1826,7 +1827,8 @@
     "subActiveUntilLabel": "Prémium aktív eddig",
     "subNextPaymentNone": "Nincs (lemondva)",
     "subLoadingDetails": "Betöltés...",
-    "subBillingCyclesLabel": "Számlázási ciklusok"
+    "subBillingCyclesLabel": "Számlázási ciklusok",
+    "subscriptionBadgeFree": "Ingyenes"
   },
   "subscription": {
     "pageTitle": "Előfizetés",
@@ -3558,7 +3560,12 @@
       "quote": "ajánlat",
       "project": "projekt",
       "document": "dokumentum"
-    }
+    },
+    "promptMsgBasic": "Ez a funkció Alap előfizetést igényel.",
+    "promptMsgPremium": "Ez a funkció Prémium előfizetést igényel.",
+    "promptCtaBasic": "Alap aktiválása",
+    "promptCtaPremium": "Prémium aktiválása",
+    "videoUploadPremiumOnly": "Videó feltöltés csak Prémium csomagban elérhető."
   },
   "preCheck": {
     "createOptionLabel": "Ügyfél előzetes",

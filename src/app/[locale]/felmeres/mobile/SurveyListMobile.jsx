@@ -12,6 +12,8 @@ import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import useOnline from '@/hooks/useOnline';
 import Sheet from '@/components/mobile/Sheet';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 import PageHeader from '@/components/mobile/pods/PageHeader';
 import PodList from '@/components/mobile/pods/PodList';
@@ -245,6 +247,7 @@ function SurveyListMobileInner() {
   const p = (path) => isDemoMode ? `/demo${path}` : path;
   const atCreateLimit = !activeCollectiveId && !isEffectivePremium(currentUser || {}) && (surveys || []).filter(s => !s.collective_id).length >= 1;
   const isFrozen = activeColl?.status === 'frozen';
+  const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
 
   const [activePodId, setActivePodId] = useState('personal');
   const [podSwitching, setPodSwitching] = useState(false);
@@ -408,6 +411,8 @@ function SurveyListMobileInner() {
             <>
               {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
               {!ws.isPersonal && ws.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={ws.role === 'owner'} />}
+              {/* Upgrade prompt for free-tier users on personal workspace */}
+              {ws.isPersonal && !canCreate && <UpgradePrompt target={upgradeTarget} variant="inline" />}
               {/* Search */}
               <label style={{ position: 'relative', display: 'block' }}>
                 <span style={{ position: 'absolute', left: 18, top: '50%', marginTop: -10, color: '#5A5F68', display: 'flex' }}>

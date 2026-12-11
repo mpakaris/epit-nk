@@ -23,6 +23,8 @@ import { ReadOnlyUpgradeProvider, ReadOnlyUpgradeMobileProvider } from '@/contex
 import Sheet from '@/components/mobile/Sheet';
 import { ItemSheet, SwipeToDismiss } from './ItemsMobile';
 import TemplatePicker from '@/app/[locale]/ajanlatok/mobile/TemplatePicker';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
@@ -193,6 +195,10 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
   const { currentUser } = useApp();
+  const { allowed: canUseAI } = useFeatureGate('ai_prompts');
+  const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
+  const { allowed: canUploadVideo } = useFeatureGate('video_upload');
+  const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
   const allMedia = entry.media || [];
   const photoImgCount = allMedia.filter(m => m.mime_type?.startsWith('image/')).length;
   const atPhotoLimit  = !isEffectivePremium(currentUser || {}) && photoImgCount >= 3;
@@ -323,12 +329,12 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
                   {(!onAddMedia && atPhotoLimit) ? tM('roomPhotoLimitBtn') : tM('roomPhotoVideo')}
                 </button>
               )}
-              <input ref={photoInputRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }} onChange={e => {
+              <input ref={photoInputRef} type="file" accept={canUploadVideo ? 'image/*,video/*' : 'image/*'} multiple capture="environment" style={{ display: 'none' }} onChange={e => {
                 const raw = Array.from(e.target.files || []);
                 e.target.value = '';
                 if (raw.length && enqueue) enqueue(raw, { surveyId, entryId: entry.id, mediaType: 'photo' });
               }} />
-              <input ref={galleryRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }} onChange={e => {
+              <input ref={galleryRef} type="file" accept={canUploadVideo ? 'image/*,video/*' : 'image/*'} multiple style={{ display: 'none' }} onChange={e => {
                 const raw = Array.from(e.target.files || []);
                 e.target.value = '';
                 if (raw.length && enqueue) enqueue(raw, { surveyId, entryId: entry.id, mediaType: 'photo' });
@@ -392,11 +398,19 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
               )}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button type="button" onClick={() => setPromptOpen(true)} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <button
+                type="button"
+                onClick={() => canUseAI ? setPromptOpen(true) : setAiUpgradeOpen(true)}
+                style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
+              >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
                 {items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
               </button>
-              <button type="button" onClick={onTemplate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <button
+                type="button"
+                onClick={() => canUseTemplates ? onTemplate?.() : undefined}
+                style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: canUseTemplates ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 4, opacity: canUseTemplates ? 1 : 0.4 }}
+              >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
                 {tM('roomUseTemplate')}
               </button>
@@ -590,6 +604,8 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
       </div>
 
       {/* AI prompt Sheet — input mode */}
+      <UpgradePrompt target="premium" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />
+
       {promptOpen && promptStatus === 'idle' && (
         <Sheet
           onClose={() => { setPromptOpen(false); setPromptText(''); }}
@@ -973,6 +989,8 @@ function SurveyDetailMobileInner() {
   } = useApp();
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
+
+  const { allowed: canUploadVideoMain } = useFeatureGate('video_upload');
 
   const [detailLoading,  setDetailLoading]  = useState(true);
   const [sheet,          setSheet]          = useState(null);
@@ -1857,12 +1875,12 @@ function SurveyDetailMobileInner() {
                 <button type="button" onClick={() => { if (guardReadOnly()) return; setShowRoomMediaPicker(true); }} style={{ minHeight: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
                   {tM('roomPhotoVideo')}
                 </button>
-                <input ref={roomMediaInputRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }} onChange={e => {
+                <input ref={roomMediaInputRef} type="file" accept={canUploadVideoMain ? 'image/*,video/*' : 'image/*'} multiple capture="environment" style={{ display: 'none' }} onChange={e => {
                   const raw = Array.from(e.target.files || []);
                   e.target.value = '';
                   if (raw.length && enqueue) enqueue(raw, { surveyId: id, entryId: roomMediaSheet, mediaType: 'photo' });
                 }} />
-                <input ref={roomGalleryRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }} onChange={e => {
+                <input ref={roomGalleryRef} type="file" accept={canUploadVideoMain ? 'image/*,video/*' : 'image/*'} multiple style={{ display: 'none' }} onChange={e => {
                   const raw = Array.from(e.target.files || []);
                   e.target.value = '';
                   if (raw.length && enqueue) enqueue(raw, { surveyId: id, entryId: roomMediaSheet, mediaType: 'photo' });

@@ -26,6 +26,8 @@ import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import Sheet from '@/components/mobile/Sheet';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_STYLE = {
@@ -198,6 +200,7 @@ function OfferListMobileInner() {
 
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const isFrozen = activeColl?.status === 'frozen';
+  const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
 
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
@@ -352,6 +355,8 @@ function OfferListMobileInner() {
               <>
                 {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
                 {!ws.isPersonal && ws.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={ws.role === 'owner'} />}
+                {/* Upgrade prompt for free-tier users on personal workspace */}
+                {ws.isPersonal && !canCreate && <UpgradePrompt target={upgradeTarget} variant="inline" />}
                 {/* Search */}
                 <label style={{ position: 'relative', display: 'block' }}>
                   <span style={{ position: 'absolute', left: 18, top: '50%', marginTop: -10, color: '#5A5F68', display: 'flex' }} aria-hidden="true">

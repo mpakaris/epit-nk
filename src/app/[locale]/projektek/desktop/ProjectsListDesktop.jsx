@@ -17,6 +17,8 @@ import { useTransferRequests } from '@/hooks/useTransferRequests';
 import {
   Plus, Search, Loader2, FileText, X, FolderKanban, ArrowLeft, Lock,
 } from 'lucide-react';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 export default function ProjectsListDesktop() {
   const router = useRouter();
@@ -89,6 +91,16 @@ export default function ProjectsListDesktop() {
   const [collectiveModal,  setCollectiveModal]  = useState(false);
 
   const isFrozen = activeColl?.status === 'frozen';
+
+  // Header button gate — auto-detects active workspace.
+  const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
+  // Form gate — tracks the workspace selected in the picker (projEntityId).
+  // This correctly blocks step 1→2 advance and step 2 submit when the user
+  // picks a collective workspace but doesn't have Premium.
+  const { allowed: canCreateInPickedWs } = useFeatureGate('document_create', {
+    inCollective: !!(projEntityId),
+  });
+
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [deletedIds,    setDeletedIds]    = useState(new Set());
 
@@ -337,14 +349,19 @@ export default function ProjectsListDesktop() {
               style={{ paddingLeft: 42, borderRadius: 23, height: 44 }}
             />
           </label>
-          <button
-            onClick={isFrozen ? () => setCollectiveModal(true) : atCreateLimit ? () => setUpgradeModal({ docType: 'project' }) : openCreate}
-            className="dk-btn dk-btn-w"
-            type="button"
-          >
-            <Plus size={20} strokeWidth={2.6} aria-hidden="true" />
-            {t('new')}
-          </button>
+          {canCreate
+            ? (
+              <button
+                onClick={isFrozen ? () => setCollectiveModal(true) : atCreateLimit ? () => setUpgradeModal({ docType: 'project' }) : openCreate}
+                className="dk-btn dk-btn-w"
+                type="button"
+              >
+                <Plus size={20} strokeWidth={2.6} aria-hidden="true" />
+                {t('new')}
+              </button>
+            )
+            : <UpgradePrompt target={upgradeTarget} variant="inline" />
+          }
         </div>
       </header>
 
@@ -399,7 +416,13 @@ export default function ProjectsListDesktop() {
           selected={projEntityId}
           onChange={setProjEntityId}
           onClose={closeCreate}
-          onNext={() => setCreateStep(2)}
+          onNext={() => {
+            if (!canCreateInPickedWs) {
+              setUpgradeModal({ docType: 'project' });
+              return;
+            }
+            setCreateStep(2);
+          }}
           docType="project"
         />
       )}
@@ -586,12 +609,17 @@ export default function ProjectsListDesktop() {
                   </form>
                 </div>
 
-                <div style={{ padding: '0 16px 24px', flexShrink: 0 }}>
+                <div style={{ padding: '0 16px 24px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {!canCreateInPickedWs && (
+                    <div style={{ display: 'flex', justifyContent: 'center' }}>
+                      <UpgradePrompt target="premium" variant="inline" />
+                    </div>
+                  )}
                   <button
                     type="submit"
                     form="new-proj-form"
-                    disabled={isSubmitting || !projName.trim()}
-                    style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!projName.trim() || isSubmitting) ? 0.5 : 1 }}
+                    disabled={isSubmitting || !projName.trim() || !canCreateInPickedWs}
+                    style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!projName.trim() || isSubmitting || !canCreateInPickedWs) ? 0.5 : 1 }}
                   >
                     {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" />{t('creatingBtn')}</> : t('createBtn')}
                   </button>

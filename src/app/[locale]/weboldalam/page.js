@@ -15,6 +15,8 @@ import PageSpinner from '@/components/PageSpinner';
 import { COLOR_SCHEMES, TYPOGRAPHY } from '@/lib/websiteThemes';
 import { toSlug } from '@/lib/utils';
 import useMobile from '@/hooks/useMobile';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 import SlugSetup from './components/SlugSetup';
 import PillToggle from './components/PillToggle';
@@ -703,6 +705,7 @@ export default function WeboldaPage() {
   const t = useTranslations('website');
   const { currentUser, isSuperAdmin, impersonating, activeCollectiveId, dataReady } = useApp();
   const isMobile = useMobile();
+  const { allowed: canUseWebsite } = useFeatureGate('website');
   const [website,  setWebsite]  = useState(undefined); // undefined = loading
   const [sections, setSections] = useState([]);
 
@@ -718,6 +721,33 @@ export default function WeboldaPage() {
   }, [dataReady, currentUser, isSuperAdmin]);
 
   if (!dataReady || website === undefined) return <PageSpinner />;
+
+  // Gate: Free users cannot access the website builder at all (Basic+ required)
+  if (!isSuperAdmin && !canUseWebsite) {
+    if (!isMobile) {
+      return (
+        <div className="dk-page dk-mod-weboldalam">
+          <header className="dk-mh">
+            <span className="dk-gl" aria-hidden="true" />
+            <div style={{ flex: 1 }}>
+              <span className="dk-kick">{t('websiteLabel')}</span>
+              <h1 className="dk-h1">{t('pageHeading')}</h1>
+            </div>
+          </header>
+          <div className="dk-body" style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <div className="dk-card" style={{ padding: '40px 32px', maxWidth: 480 }}>
+              <UpgradePrompt target="basic" variant="banner" />
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div style={{ padding: 24 }}>
+        <UpgradePrompt target="basic" variant="banner" />
+      </div>
+    );
+  }
 
   if (isSuperAdmin && !impersonating) {
     if (!isMobile) {

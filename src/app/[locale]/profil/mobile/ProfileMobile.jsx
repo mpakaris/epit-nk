@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
 
 const BG      = '#44413B';
@@ -461,12 +461,19 @@ export default function ProfileMobile() {
   };
 
   // ── Derived display values ────────────────────────────────────────────────
-  const tierPill    = isPremium ? t('subscriptionBadgePremium') : (isOnTrial ? t('subscriptionBadgeTrial') : t('subscriptionBadgeBasic'));
+  const effectiveTier = getEffectiveTier(currentUser);
+  const tierPill    = effectiveTier === 'premium'
+    ? t(isOnTrial ? 'subscriptionBadgeTrial' : 'subscriptionBadgePremium')
+    : effectiveTier === 'basic'
+      ? t('subscriptionBadgeBasic')
+      : t('subscriptionBadgeFree');
   const initials    = getInitials(displayName || currentUser?.display_name || currentUser?.email || '');
   const localeLabel = { hu: 'Magyar', de: 'Deutsch', en: 'English' }[locale] || locale;
   const subRowSub   = isPremium
     ? (premiumIsScheduledCancel ? t('scheduledCancelNoDate') : (premiumRenewalAt ? t('subNextRenewal', { date: formatDate(premiumRenewalAt) }) : t('subRenewsMonthly')))
-    : (isOnTrial ? t('trialBannerText', { days: trialDays }) : t('planFree'));
+    : isOnTrial ? t('trialBannerText', { days: trialDays })
+    : effectiveTier === 'basic' ? t('subscriptionBadgeBasic')
+    : t('planFree');
   const subBadge    = premiumIsScheduledCancel
     ? { label: t('subCancels'), bg: '#FFF4E5', fg: '#6B3A00' }
     : { label: t('subActive'),  bg: '#E7F4EC', fg: '#14532D' };
