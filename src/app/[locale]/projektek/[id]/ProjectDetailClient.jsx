@@ -37,7 +37,7 @@ import LabourEditModal from './components/LabourEditModal';
 import InvoiceDetailDrawer from './components/InvoiceDetailDrawer';
 import PaymentPlanModal, { STATUS_DISPLAY } from './components/PaymentPlanModal';
 import WorkTypeSelector, { WORK_TYPES } from './components/WorkTypeSelector';
-import RoomModal from './components/RoomModal';
+import RoomModal from './components/SectionModal';
 import ProjectEditModal from './components/ProjectEditModal';
 import NewExpenseModal from './components/NewExpenseModal';
 import CollectiveChatSection from '@/components/CollectiveChatSection';
