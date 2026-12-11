@@ -381,15 +381,6 @@ function ProjectsListMobileInner() {
               <>
                 {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
                 {!ws.isPersonal && ws.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={ws.role === 'owner'} />}
-                {/* Upgrade prompt for free-tier users on personal workspace */}
-                {ws.isPersonal && !canCreate && <UpgradePrompt target={upgradeTarget} variant="inline" color="#263248" />}
-                {/* Basic limit banner inside personal pod */}
-                {ws.isPersonal && atBasicLimit && (
-                  <div style={{ padding: '12px 14px', borderRadius: 20, background: '#FFF1E0', color: '#6B3300', fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
-                    {t('basicLimitReached')} — <button onClick={() => openUpgrade()} style={{ background: 'none', border: 0, padding: 0, color: '#E65C00', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}>{t('upgradeToCreate')}</button>
-                  </div>
-                )}
-
                 {/* Search */}
                 <label style={{ position: 'relative', display: 'block' }}>
                   <span style={{ position: 'absolute', left: 18, top: '50%', marginTop: -10, color: '#5A5F68', display: 'flex' }} aria-hidden="true">
