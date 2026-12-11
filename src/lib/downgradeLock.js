@@ -1,23 +1,19 @@
 import { logAudit } from '@/lib/audit';
 
 /**
- * Applies the downgrade write-lock when a user's Premium/Trial access ends.
- * - For each doc type (surveys, quotes, projects): the oldest personal doc stays writable;
- *   all others get is_read_only = true.
- * - Downgrades subscription_tier to 'basic'.
+ * Applies the downgrade write-lock when a user's access drops to Free.
+ * - For each doc type (surveys, quotes, projects): the seed doc stays writable;
+ *   all non-seed docs get is_read_only = true.
  * - Freezes the user's inclusive collective (if any).
  * - Retracts pending invitations on frozen collectives.
+ *
+ * Does NOT set subscription_tier — the caller is responsible for writing the
+ * correct tier before calling this function.
  *
  * Safe to call multiple times — idempotent.
  */
 export async function applyDowngradeLock(userId, admin) {
-  // 1. Downgrade profile tier — clear trial fields so isEffectivePremium can't
-  //    accidentally grant access via a stale trial_ends_at.
-  await admin.from('profiles')
-    .update({ subscription_tier: 'basic', trial_ends_at: null })
-    .eq('id', userId);
-
-  // 2. For each doc type: keep the seed doc writable; lock all non-seed docs.
+  // 1. For each doc type: keep the seed doc writable; lock all non-seed docs.
   //    Fallback to "oldest" if no seed doc exists (defensive — seeds should always exist).
   for (const table of ['surveys', 'quotes', 'projects']) {
     const { data: docs } = await admin.from(table)
@@ -40,7 +36,7 @@ export async function applyDowngradeLock(userId, admin) {
       .in('id', toLock);
   }
 
-  // 3. Freeze inclusive collective (personal access revoked)
+  // 2. Freeze inclusive collective (personal access revoked)
   const { data: memberships } = await admin.from('collective_members')
     .select('collective_id')
     .eq('user_id', userId)
