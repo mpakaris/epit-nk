@@ -1766,7 +1766,7 @@ function ProjectDetailMobileInner({ projectId }) {
               </div>
             }
           >
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
+            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116', lineHeight: 1.1, marginTop: 25 }}>
               {t('sectionDeleteTitle')}
             </span>
             <span style={{ fontSize: 15, fontWeight: 500, color: '#4A4F57', lineHeight: 1.5 }}>
