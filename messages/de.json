@@ -2560,7 +2560,6 @@
     "confirmStatusChange": "Bestätigen",
     "paymentPlanEmpty": "Keine Rechnungen erfasst",
     "paymentPlanOwnerOnly": "Nur der Eigentümer verwaltet die Abrechnung.",
-    "memberUploadClientInvoice": "Lade deine Rechnung hoch — der Eigentümer sendet sie nach Freigabe an den Kunden.",
     "addPaymentItem": "Rechnung hinzufügen",
     "paymentLabelField": "Bezeichnung",
     "paymentLabelPlaceholder": "z.B. Anzahlung, Schlussrechnung",

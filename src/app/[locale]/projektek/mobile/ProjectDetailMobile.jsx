@@ -404,6 +404,7 @@ function ProjectDetailMobileInner({ projectId }) {
   }, []);
   const [invoiceItems, setInvoiceItems] = useState([]);
   const [savingInvoices, setSavingInvoices] = useState(false);
+  const [invoiceSheetMode, setInvoiceSheetMode] = useState('project'); // 'project' | 'client'
   const [sendInvoiceSheet, setSendInvoiceSheet] = useState(null); // invoice object
   const [sendCustomMsg, setSendCustomMsg] = useState('');
   const [sendToEmail, setSendToEmail] = useState('');
@@ -436,12 +437,12 @@ function ProjectDetailMobileInner({ projectId }) {
   const isClosed = project?.status === 'closed' || project?.status === 'expired';
   const showOwnerActions = (isOwner || isKollektivOwner) && !isClosed;
 
-  const projInvoices = useMemo(() => (invoices || []).filter(inv => inv.project_id === projectId && !inv.deleted_at), [invoices, projectId]);
+  const projInvoices       = useMemo(() => (invoices || []).filter(inv => inv.project_id === projectId && !inv.deleted_at), [invoices, projectId]);
+  const projCostInvoices   = useMemo(() => projInvoices.filter(inv => inv.invoice_target !== 'client'), [projInvoices]);
+  const projClientInvoices = useMemo(() => projInvoices.filter(inv => inv.invoice_target === 'client'), [projInvoices]);
   const filteredInvoices = useMemo(() => {
     setInvShowCount(5);
-    let list = projInvoices;
-    // Members see only their own invoices
-    if (isMember) list = list.filter(inv => inv.uploaded_by === currentUser?.id);
+    let list = projCostInvoices;
     if (invCatFilter) list = list.filter(inv => inv.category === invCatFilter);
     if (invUploaderFilter) list = list.filter(inv => inv.uploader_name === invUploaderFilter);
     if (invSearch.trim()) {
@@ -452,13 +453,18 @@ function ProjectDetailMobileInner({ projectId }) {
       );
     }
     return list;
-  }, [projInvoices, invCatFilter, invUploaderFilter, invSearch]);
+  }, [projCostInvoices, invCatFilter, invUploaderFilter, invSearch]);
+  const filteredClientInvoices = useMemo(() => {
+    let list = projClientInvoices;
+    if (isMember) list = list.filter(inv => inv.uploaded_by === currentUser?.id);
+    return list;
+  }, [projClientInvoices, isMember, currentUser]);
   const usedInvCats = ['material', 'labour', 'equipment', 'delivery', 'parking', 'other'];
   const invUploaders = useMemo(() => {
     const seen = new Map();
-    projInvoices.forEach(inv => { if (inv.uploader_name && !seen.has(inv.uploader_name)) seen.set(inv.uploader_name, true); });
+    projCostInvoices.forEach(inv => { if (inv.uploader_name && !seen.has(inv.uploader_name)) seen.set(inv.uploader_name, true); });
     return [...seen.keys()];
-  }, [projInvoices]);
+  }, [projCostInvoices]);
   const projLabour = useMemo(() => (labourEntries || []).filter(le => le.project_id === projectId && !le.deleted_at), [labourEntries, projectId]);
   const filteredLabour = useMemo(() => {
     if (!labourSearch.trim()) return projLabour;
@@ -488,12 +494,12 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const financials = useMemo(() => {
     if (!project) return { totalExpenses: 0, totalLabour: 0 };
-    return calculateProjectFinancials(project, projInvoices, projLabour);
-  }, [project, projInvoices, projLabour]);
+    return calculateProjectFinancials(project, projCostInvoices, projLabour);
+  }, [project, projCostInvoices, projLabour]);
 
   const sectionCosts = useMemo(() => {
     const byRoom = {};
-    for (const inv of projInvoices) {
+    for (const inv of projCostInvoices) {
       const key = inv.room_id || 'general';
       byRoom[key] = (byRoom[key] || 0) + Number(inv.value_huf || 0);
     }
@@ -503,11 +509,11 @@ function ProjectDetailMobileInner({ projectId }) {
       byRoom[key] = (byRoom[key] || 0) + Number(le.value_huf || 0);
     }
     return byRoom;
-  }, [projInvoices, projLabour]);
+  }, [projCostInvoices, projLabour]);
 
   const sectionCounts = useMemo(() => {
     const byRoom = {};
-    for (const inv of projInvoices) {
+    for (const inv of projCostInvoices) {
       const key = inv.room_id || 'general';
       if (!byRoom[key]) byRoom[key] = { inv: 0, lab: 0 };
       byRoom[key].inv++;
@@ -518,13 +524,13 @@ function ProjectDetailMobileInner({ projectId }) {
       byRoom[key].lab++;
     }
     return byRoom;
-  }, [projInvoices, projLabour]);
+  }, [projCostInvoices, projLabour]);
 
-  const totalSpent = (projInvoices.reduce((s, inv) => s + Number(inv.value_huf || 0), 0)) + (projLabour.filter(le => le.counts_as_expense !== false).reduce((s, le) => s + Number(le.value_huf || 0), 0));
+  const totalSpent = (projCostInvoices.reduce((s, inv) => s + Number(inv.value_huf || 0), 0)) + (projLabour.filter(le => le.counts_as_expense !== false).reduce((s, le) => s + Number(le.value_huf || 0), 0));
   // Split invoices: labour-category goes to the Labour card (user's earnings),
   // everything else (material, equipment, etc.) goes to the Costs card.
-  const totalInvoiceCosts  = projInvoices.filter(inv => inv.category !== 'labour').reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
-  const totalInvoiceLabour = projInvoices.filter(inv => inv.category === 'labour').reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
+  const totalInvoiceCosts  = projCostInvoices.filter(inv => inv.category !== 'labour').reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
+  const totalInvoiceLabour = projCostInvoices.filter(inv => inv.category === 'labour').reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
   const linkedQuote = useMemo(() => {
     const qId = project?.quote_id || project?.linked_quote_id;
     if (!qId) return null;
@@ -540,12 +546,12 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const chartEvents = useMemo(() => {
     const all = [
-      ...projInvoices.map(inv => ({ date: inv.date || inv.created_at?.slice(0, 10), value: Number(inv.value_huf || 0) })),
+      ...projCostInvoices.map(inv => ({ date: inv.date || inv.created_at?.slice(0, 10), value: Number(inv.value_huf || 0) })),
       ...projLabour.map(le => ({ date: le.date || le.created_at?.slice(0, 10), value: Number(le.value_huf || 0) })),
     ].filter(e => e.date && e.value > 0).sort((a, b) => a.date.localeCompare(b.date));
     let cum = 0;
     return all.map(e => ({ date: e.date, cumulative: cum += e.value }));
-  }, [projInvoices, projLabour]);
+  }, [projCostInvoices, projLabour]);
 
   const chartTarget = linkedOfferSubtotal != null ? linkedOfferSubtotal : (project?.cost_target || null);
 
@@ -745,12 +751,13 @@ function ProjectDetailMobileInner({ projectId }) {
           teljesitesDatum:  item.teljesitesDatum || null,
           fizetesiDatum:    item.fizetesiDatum || null,
           paymentType:      item.paymentType || null,
+          invoiceTarget:    invoiceSheetMode === 'client' ? 'client' : 'cost',
         });
       } catch { failed.push(item.file?.name || '?'); }
     }
     setSavingInvoices(false);
     if (failed.length) { setAlertModal({ open: true, message: tProj2('ocrFailed') }); }
-    else { setInvoiceSheet(false); setInvoiceItems([]); }
+    else { setInvoiceSheet(false); setInvoiceItems([]); setInvoiceSheetMode("project"); }
   };
 
   const openEditSheet = () => {
@@ -887,7 +894,6 @@ function ProjectDetailMobileInner({ projectId }) {
       setAlertModal({ open: true, message: error || t('saveError') });
       return;
     }
-    setAlertModal({ open: true, message: tProj2('approveInvoiceSuccess') });
     refreshSupabaseData?.();
     setInvDetailSheet(null);
   };
@@ -928,7 +934,7 @@ function ProjectDetailMobileInner({ projectId }) {
       setPreviewHtml(html);
       return;
     }
-    setAlertModal({ open: true, message: tProj2('sendSuccessMsg') });
+    setAlertModal({ open: true, message: t('sendSuccessMsg') });
     refreshSupabaseData?.();
     setSendInvoiceSheet(null);
     setSendCustomMsg('');
@@ -1544,8 +1550,8 @@ function ProjectDetailMobileInner({ projectId }) {
           >
 
           {/* Invoices */}
-          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: projInvoices.length === 0 ? '0 16px' : '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {projInvoices.length === 0 ? (
+          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: projCostInvoices.length === 0 ? '0 16px' : '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {projCostInvoices.length === 0 ? (
               <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('noInvoices')}</span>
             ) : (() => {
               const CAT_LABEL = {
@@ -1627,10 +1633,10 @@ function ProjectDetailMobileInner({ projectId }) {
                             <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                               <b style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{inv.description || '—'}</b>
                               {(isOwner || isKollektivOwner) && inv.is_approved === false && (
-                                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#FEF3C7', color: '#92400E', borderRadius: 6, padding: '1px 6px' }}>{tProj2('pendingApprovalBadge')}</span>
+                                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#FEF3C7', color: '#92400E', borderRadius: 6, padding: '1px 6px' }}>{t('pendingApprovalBadge')}</span>
                               )}
                               {inv.sent_to_client_at && (
-                                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#D1FAE5', color: '#065F46', borderRadius: 6, padding: '1px 6px' }}>{tProj2('invoiceAlreadySent')}</span>
+                                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#D1FAE5', color: '#065F46', borderRadius: 6, padding: '1px 6px' }}>{t('invoiceAlreadySent')}</span>
                               )}
                             </span>
                             <span style={{ fontSize: 11, fontWeight: 500, color: '#9A9690', marginTop: 1 }}>{subtitle}</span>
@@ -1651,7 +1657,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </div>
 
           {!isClosed && (
-            <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheetMode("project"); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               {t('addInvoice')}
             </button>
@@ -1734,51 +1740,45 @@ function ProjectDetailMobileInner({ projectId }) {
             summary={paymentPlan.length > 0 ? String(paymentPlan.length) : null}
           >
 
-          {/* Payment plan */}
-          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, padding: '0 16px', display: 'flex', flexDirection: 'column' }}>
-            {!(isOwner || isKollektivOwner) ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 0' }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', textAlign: 'center', lineHeight: 1.5 }}>{t('memberUploadClientInvoice')}</span>
-                {!isClosed && (
-                  <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheet(true); }}
-                    style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    {t('addInvoice')}
-                  </button>
-                )}
-              </div>
-            ) : loadingPayment ? (
-              <div style={{ height: 52, borderRadius: 14, background: '#F4F2EC', animation: 'pulse 1.4s infinite' }} />
-            ) : paymentPlan.length === 0 ? (
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('paymentPlanEmpty')}</span>
-            ) : paymentPlan.map((item, idx) => {
-              const SC = {
-                pending:   { bg: '#E3E7EE', fg: '#263248' },
-                sent:      { bg: '#E0F2FE', fg: '#0369A1' },
-                paid:      { bg: '#E7F4EC', fg: '#14532D' },
-                cancelled: { bg: '#FDECEC', fg: '#9B1C1C' },
-              }[item.status] || { bg: '#E3E7EE', fg: '#263248' };
-              const statusLabel = { paid: t('statusPaid'), sent: t('statusSent'), cancelled: t('statusCanceled'), pending: t('statusPending') }[item.status] || t('statusPending');
+          {/* Client invoices list */}
+          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, padding: filteredClientInvoices.length === 0 ? '0 16px' : '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {filteredClientInvoices.length === 0 ? (
+              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('noInvoices')}</span>
+            ) : filteredClientInvoices.map((inv, idx) => {
+              const cc = CAT_COLORS[inv.category] || CAT_COLORS.other;
               return (
-                <button key={item.id} type="button" onClick={() => openEditPayment(item)}
-                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', borderTop: idx > 0 ? '1px solid #E5E3DC' : 'none' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--m-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.label || '—'}</div>
-                    {item.due_date && <div style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97', marginTop: 2 }}>{formatDate(item.due_date)}</div>}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
-                    <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 15, color: 'var(--m-ink)' }}>{formatMoney(Number(item.amount_huf || 0), userCurrency)}</span>
-                    <span style={{ height: 20, padding: '0 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: SC.bg, color: SC.fg }}>{statusLabel}</span>
-                  </div>
+                <button key={inv.id} type="button" onClick={() => openInvoiceDetail(inv)}
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', borderTop: idx > 0 ? '1px solid #F0EEE8' : 'none' }}>
+                  <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: cc.bg, color: cc.fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
+                    <b style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{inv.description || inv.invoice_number || '—'}</b>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 1 }}>
+                      <span style={{ fontSize: 11, fontWeight: 500, color: '#9A9690' }}>
+                        {inv.fizetesi_datum ? formatDate(inv.fizetesi_datum) : formatDate(inv.created_at)}
+                      </span>
+                      {inv.invoice_status === 'paid' ? (
+                        <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#D1FAE5', color: '#065F46', borderRadius: 6, padding: '1px 6px' }}>{t('invoiceStatusPaid')}</span>
+                      ) : inv.sent_to_client_at ? (
+                        <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#E0F2FE', color: '#0369A1', borderRadius: 6, padding: '1px 6px' }}>{t('invoiceAlreadySent')}</span>
+                      ) : inv.is_approved === false ? (
+                        <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#FEF3C7', color: '#92400E', borderRadius: 6, padding: '1px 6px' }}>{t('pendingApprovalBadge')}</span>
+                      ) : (isOwner || isKollektivOwner) ? (
+                        <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#F1F5F9', color: '#5A6070', borderRadius: 6, padding: '1px 6px' }}>{t('approveInvoiceBtn')}</span>
+                      ) : null}
+                    </span>
+                  </span>
+                  <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 13, flexShrink: 0, color: 'var(--m-ink)' }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
                 </button>
               );
             })}
           </div>
 
-          {showOwnerActions && (
-            <button onClick={() => { if (guardReadOnly()) return; setPaymentSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+          {!isClosed && (
+            <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheetMode("client"); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              {t('addPaymentItem')}
+              {t('addInvoice')}
             </button>
           )}
           </SectionPod>
@@ -1789,7 +1789,7 @@ function ProjectDetailMobileInner({ projectId }) {
       {/* Add Invoice FAB */}
       {!isClosed && (
         <button
-          onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheet(true); }}
+          onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheetMode("project"); setInvoiceSheet(true); }}
           aria-label={t('addInvoice')}
           style={{
             position: 'fixed', zIndex: 25,
@@ -1821,7 +1821,7 @@ function ProjectDetailMobileInner({ projectId }) {
       {openSectionSheet && (() => {
         const room = openSectionSheet;
         const isGeneral    = room.id === 'general';
-        const roomInvoices = projInvoices.filter(inv => isGeneral ? !inv.room_id : inv.room_id === room.id);
+        const roomInvoices = projCostInvoices.filter(inv => isGeneral ? !inv.room_id : inv.room_id === room.id);
         const roomLabour   = projLabour.filter(le  => isGeneral ? !le.room_id  : le.room_id  === room.id);
         const CAT_LABEL_LOCAL = { material: tProj2('catMaterial'), labour: tProj2('catLabour'), equipment: tProj2('catTools'), delivery: tProj2('catDelivery'), parking: tProj2('catParking'), other: tProj2('catOther') };
         const canEditSection = !isGeneral && (showOwnerActions || room.created_by === currentUser?.id);
@@ -1892,7 +1892,7 @@ function ProjectDetailMobileInner({ projectId }) {
       {/* Section delete confirm sheet */}
       {confirmDeleteSection && (() => {
         const sec = confirmDeleteSection;
-        const secInvoices = projInvoices.filter(inv => inv.room_id === sec.id);
+        const secInvoices = projCostInvoices.filter(inv => inv.room_id === sec.id);
         const secLabour   = projLabour.filter(le  => le.room_id  === sec.id);
         const costCount   = secInvoices.length + secLabour.length;
         const hasCosts    = costCount > 0;
@@ -1931,10 +1931,10 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {/* Invoice sheet */}
       {invoiceSheet && (
-        <Sheet onClose={() => { setInvoiceSheet(false); setInvoiceItems([]); }} ariaLabel={t('addInvoice')} maxHeight="94svh">
+        <Sheet onClose={() => { setInvoiceSheet(false); setInvoiceItems([]); setInvoiceSheetMode("project"); }} ariaLabel={t('addInvoice')} maxHeight="94svh">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('addInvoice')}</span>
-              <CloseBtnDark onClick={() => { setInvoiceSheet(false); setInvoiceItems([]); }} />
+              <CloseBtnDark onClick={() => { setInvoiceSheet(false); setInvoiceItems([]); setInvoiceSheetMode("project"); }} />
             </div>
 
             {/* OCR info card */}
@@ -1965,17 +1965,21 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Upload buttons — hidden once items exist */}
             {invoiceItems.length === 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <button onClick={() => cameraRef.current?.click()} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>
-                  {tProj2('uploadCamera')}
-                </button>
-                <button onClick={() => galleryRef.current?.click()} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: '#E3E7EE', color: PROJ_BG, fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                {invoiceSheetMode === 'project' && (
+                  <button onClick={() => cameraRef.current?.click()} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>
+                    {tProj2('uploadCamera')}
+                  </button>
+                )}
+                <button onClick={() => galleryRef.current?.click()} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: invoiceSheetMode === 'client' ? PROJ_BG : '#E3E7EE', color: invoiceSheetMode === 'client' ? '#fff' : PROJ_BG, fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 15h6M9 12h6"/></svg>
                   {tProj2('uploadFile')}
                 </button>
-                <button onClick={() => setInvoiceItems(prev => [...prev, newInvoiceItem()])} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: 'rgba(38,50,72,0.08)', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                  {tProj2('manualEntry')}
-                </button>
+                {invoiceSheetMode === 'project' && (
+                  <button onClick={() => setInvoiceItems(prev => [...prev, newInvoiceItem()])} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: 'rgba(38,50,72,0.08)', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                    {tProj2('manualEntry')}
+                  </button>
+                )}
               </div>
             )}
 
@@ -2108,24 +2112,24 @@ function ProjectDetailMobileInner({ projectId }) {
 
                           {/* Invoice metadata */}
                           <div style={{ borderTop: '1px solid #E5E3DC', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            <input type="text" placeholder={tProj2('invoiceNumberPh')} value={item.invoiceNumber} onChange={e => updateInvoiceItem(item.localId, { invoiceNumber: e.target.value })}
+                            <input type="text" placeholder={t('invoiceNumberPh')} value={item.invoiceNumber} onChange={e => updateInvoiceItem(item.localId, { invoiceNumber: e.target.value })}
                               style={{ ...FLD, fontSize: 14 }} />
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('kelteDatumField')}</span>
+                                <span style={{ fontSize: 11, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('kelteDatumField')}</span>
                                 <input type="date" value={item.kelteDatum} onChange={e => updateInvoiceItem(item.localId, { kelteDatum: e.target.value })} style={{ ...FLD, fontSize: 14, color: item.kelteDatum ? 'var(--m-ink)' : '#8A8F97' }} />
                               </div>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('fizetesiDatumField')}</span>
+                                <span style={{ fontSize: 11, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('fizetesiDatumField')}</span>
                                 <input type="date" value={item.fizetesiDatum} onChange={e => updateInvoiceItem(item.localId, { fizetesiDatum: e.target.value })} style={{ ...FLD, fontSize: 14, color: item.fizetesiDatum ? 'var(--m-ink)' : '#8A8F97' }} />
                               </div>
                             </div>
                             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                               {[
-                                { id: 'eloleg', label: tProj2('paymentTypeEloleg') },
-                                { id: 'vegszamla', label: tProj2('paymentTypeVegszamla') },
-                                { id: 'reszlet', label: tProj2('paymentTypeReszlet') },
-                                { id: 'other', label: tProj2('paymentTypeOther') },
+                                { id: 'eloleg', label: t('paymentTypeEloleg') },
+                                { id: 'vegszamla', label: t('paymentTypeVegszamla') },
+                                { id: 'reszlet', label: t('paymentTypeReszlet') },
+                                { id: 'other', label: t('paymentTypeOther') },
                               ].map(pt => {
                                 const on = item.paymentType === pt.id;
                                 return (
@@ -2169,28 +2173,49 @@ function ProjectDetailMobileInner({ projectId }) {
         const CAT_LABEL_KEY = { material: 'catMaterial', labour: 'catLabour', equipment: 'catTools', delivery: 'catDelivery', parking: 'catParking', other: 'catOther' };
         const canEdit = !isClosed && ((isOwner || isKollektivOwner) || inv.uploaded_by === currentUser?.id);
         return (
-          <Sheet onClose={() => setInvDetailSheet(null)} ariaLabel={t('invoiceDetailTitle')} maxHeight="94svh">
-            {/* Header: amount + meta */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#8A8F97', display: 'block', marginBottom: 4 }}>{tProj(CAT_LABEL_KEY[inv.category] || 'catOther')}</span>
-                {canEdit ? (
-                  <div style={{ position: 'relative' }}>
-                    <input type="number" inputMode="numeric" min="1" value={invDetailValueHuf} onChange={e => setInvDetailValueHuf(e.target.value)}
-                      style={{ width: '100%', boxSizing: 'border-box', height: 52, border: 'none', borderRadius: 14, background: '#fff', paddingLeft: 14, paddingRight: 56, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 28, fontWeight: 700, color: 'var(--m-ink)', outline: 'none', boxShadow: 'none' }} />
-                    <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#8A8F97', fontSize: 14, pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
-                  </div>
-                ) : (
-                  <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 32, color: 'var(--m-ink)', display: 'block' }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
-                )}
+          <Sheet onClose={() => setInvDetailSheet(null)} ariaLabel={t('invoiceDetailTitle')} maxHeight="94svh" title={t('invoiceDetailTitle')}>
+            {/* Header card: title + amount */}
+            <div style={{ background: '#F7F5EF', borderRadius: 18, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#8A8F97' }}>{tProj(CAT_LABEL_KEY[inv.category] || 'catOther')}</span>
                 {(inv.date || (project?.collective_id && inv.uploader_name)) && (
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', display: 'block', marginTop: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>
                     {[inv.date ? formatDate(inv.date) : null, project?.collective_id && inv.uploader_name ? inv.uploader_name : null].filter(Boolean).join(' · ')}
                   </span>
                 )}
               </div>
-              <CloseBtnDark onClick={() => setInvDetailSheet(null)} />
+              {canEdit ? (
+                <input type="text" value={invDetailDesc} onChange={e => setInvDetailDesc(e.target.value)} placeholder={t('invoiceDescPh')}
+                  style={{ width: '100%', boxSizing: 'border-box', height: 44, border: 'none', borderRadius: 12, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 600, color: 'var(--m-ink)', outline: 'none', boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }} />
+              ) : inv.description ? (
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--m-ink)', lineHeight: 1.3 }}>{inv.description}</span>
+              ) : null}
+              {canEdit ? (
+                <div style={{ position: 'relative' }}>
+                  <input type="number" inputMode="numeric" min="1" value={invDetailValueHuf} onChange={e => setInvDetailValueHuf(e.target.value)}
+                    style={{ width: '100%', boxSizing: 'border-box', height: 52, border: 'none', borderRadius: 12, background: '#fff', paddingLeft: 14, paddingRight: 56, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 28, fontWeight: 700, color: 'var(--m-ink)', outline: 'none', boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }} />
+                  <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#8A8F97', fontSize: 14, pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
+                </div>
+              ) : (
+                <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 32, color: 'var(--m-ink)' }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
+              )}
             </div>
+
+            {/* Paid / Unpaid toggle switch — approved invoices, owner or own member invoice */}
+            {inv.is_approved !== false && ((isOwner || isKollektivOwner) || (isMember && inv.uploaded_by === currentUser?.id)) && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--m-ink)' }}>
+                  {inv.invoice_status === 'paid' ? t('invoiceStatusPaid') : t('invoiceStatusUnpaid')}
+                </span>
+                <button
+                  onClick={() => handleToggleInvStatus(inv)}
+                  disabled={togglingInvStatusId === inv.id}
+                  aria-pressed={inv.invoice_status === 'paid'}
+                  style={{ position: 'relative', width: 52, height: 30, borderRadius: 15, border: 0, background: inv.invoice_status === 'paid' ? '#059669' : '#D1D5DB', cursor: 'pointer', flexShrink: 0, transition: 'background 0.2s', padding: 0 }}>
+                  <span style={{ position: 'absolute', top: 3, left: inv.invoice_status === 'paid' ? 25 : 3, width: 24, height: 24, borderRadius: 12, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.25)', transition: 'left 0.2s', display: 'block' }} />
+                </button>
+              </div>
+            )}
 
             {/* Image or PDF */}
             {inv.image_url && (() => {
@@ -2223,16 +2248,6 @@ function ProjectDetailMobileInner({ projectId }) {
             })()}
 
             {/* Description */}
-            {canEdit ? (
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tProj('invoiceDescription')}</span>
-                <input type="text" value={invDetailDesc} onChange={e => setInvDetailDesc(e.target.value)} placeholder={t('invoiceDescPh')}
-                  style={{ width: '100%', boxSizing: 'border-box', height: 52, border: 0, borderRadius: 18, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', outline: 0, boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 8px 16px -10px rgba(14,17,22,0.3)' }} />
-              </label>
-            ) : inv.description ? (
-              <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--m-ink)' }}>{inv.description}</span>
-            ) : null}
-
             {/* Category chips */}
             {canEdit && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -2260,56 +2275,57 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Invoice metadata display */}
             {(inv.invoice_number || inv.fizetesi_datum || inv.payment_type) && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, background: '#F7F5EF', borderRadius: 14, padding: '10px 14px' }}>
-                {inv.invoice_number && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{tProj2('invoiceNumberField')}: <b>{inv.invoice_number}</b></span>}
-                {inv.fizetesi_datum && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{tProj2('fizetesiDatumField')}: <b>{new Date(inv.fizetesi_datum).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })}</b></span>}
-                {inv.payment_type && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{tProj2(`paymentType${inv.payment_type.charAt(0).toUpperCase() + inv.payment_type.slice(1)}`) || inv.payment_type}</span>}
+                {inv.invoice_number && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{t('invoiceNumberField')}: <b>{inv.invoice_number}</b></span>}
+                {inv.fizetesi_datum && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{t('fizetesiDatumField')}: <b>{new Date(inv.fizetesi_datum).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })}</b></span>}
+                {inv.payment_type && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{t(`paymentType${inv.payment_type.charAt(0).toUpperCase() + inv.payment_type.slice(1)}`) || inv.payment_type}</span>}
               </div>
             )}
 
-            {/* Member hint — invoice pending approval */}
-            {isMember && inv.is_approved === false && (
-              <div style={{ padding: '10px 14px', borderRadius: 12, background: '#FEF3C7', color: '#92400E', fontSize: 13, fontWeight: 600 }}>
-                {tProj2('memberInvoiceHint')}
-              </div>
+            {/* Member hint + delete for own pending invoice */}
+            {isMember && inv.is_approved === false && inv.uploaded_by === currentUser?.id && (
+              <>
+                <div style={{ padding: '10px 14px', borderRadius: 12, background: '#FEF3C7', color: '#92400E', fontSize: 13, fontWeight: 600 }}>
+                  {t('memberInvoiceHint')}
+                </div>
+                <button onClick={() => { setInvDetailSheet(null); handleDeleteInvoice(inv.id); }} aria-label={t('deleteInvoice')}
+                  style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', fontSize: 14, fontWeight: 700 }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+                  {t('deleteInvoice')}
+                </button>
+              </>
             )}
 
-            {/* Owner: approve button (only for unapproved member invoices) */}
+            {/* Owner: approve + delete for unapproved member invoices */}
             {(isOwner || isKollektivOwner) && inv.is_approved === false && (
-              <button onClick={() => handleApproveInvoice(inv.id)} disabled={approvingInvoiceId === inv.id}
-                style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: approvingInvoiceId === inv.id ? '#B9B5AA' : '#059669', color: '#fff', fontSize: 15, fontWeight: 700, cursor: approvingInvoiceId === inv.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                {approvingInvoiceId === inv.id ? '…' : tProj2('approveInvoiceBtn')}
-              </button>
-            )}
-
-            {/* Owner: send to client + paid toggle */}
-            {(isOwner || isKollektivOwner) && inv.is_approved !== false && !isClosed && (
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  onClick={() => { handleToggleInvStatus(inv); }}
-                  disabled={togglingInvStatusId === inv.id}
-                  style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: inv.invoice_status === 'paid' ? '#E3E7EE' : '#D1FAE5', color: inv.invoice_status === 'paid' ? PROJ_BG : '#065F46', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                  {togglingInvStatusId === inv.id ? '…' : inv.invoice_status === 'paid' ? tProj2('markAsUnpaidBtn') : tProj2('markAsPaidBtn')}
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button onClick={() => { setInvDetailSheet(null); handleDeleteInvoice(inv.id); }} aria-label={t('deleteInvoice')}
+                  style={{ flex: 2, height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
                 </button>
-                <button
-                  onClick={() => { setSendInvoiceSheet(inv); setSendCustomMsg(''); setSendToEmail(client?.email || ''); setPreviewHtml(null); setInvDetailSheet(null); }}
-                  style={{ flex: 2, height: 52, border: 0, borderRadius: 26, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-                  {tProj2('sendToClientBtn')}
+                <button onClick={() => handleApproveInvoice(inv.id)} disabled={approvingInvoiceId === inv.id}
+                  style={{ flex: 10, height: 52, border: 0, borderRadius: 26, background: approvingInvoiceId === inv.id ? '#B9B5AA' : '#059669', color: '#fff', fontSize: 15, fontWeight: 700, cursor: approvingInvoiceId === inv.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  {approvingInvoiceId === inv.id ? '…' : t('approveInvoiceBtn')}
                 </button>
               </div>
             )}
 
-            {/* Delete + Save row */}
-            {canEdit && (
-              <div style={{ display: 'flex', gap: 10 }}>
+            {/* Bottom actions — hidden when pending approval */}
+            {canEdit && inv.is_approved !== false && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 30 }}>
                 <button onClick={() => { setInvDetailSheet(null); handleDeleteInvoice(inv.id); }} aria-label={t('deleteInvoice')}
                   style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
                 </button>
                 <button onClick={handleSaveInvDetail} disabled={savingInvDetail}
-                  style={{ flex: 10, height: 56, border: 0, borderRadius: 28, background: savingInvDetail ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 16, fontWeight: 700, cursor: savingInvDetail ? 'default' : 'pointer' }}>
+                  style={{ flex: 8, height: 56, border: 0, borderRadius: 28, background: savingInvDetail ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: savingInvDetail ? 'default' : 'pointer' }}>
                   {savingInvDetail ? '…' : t('costTargetSave')}
                 </button>
+                {(isOwner || isKollektivOwner) && !isClosed && (
+                  <button onClick={() => { setSendInvoiceSheet(inv); setSendCustomMsg(''); setSendToEmail(client?.email || ''); setPreviewHtml(null); setInvDetailSheet(null); }}
+                    style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: inv.sent_to_client_at ? '#E3E7EE' : '#263248', color: inv.sent_to_client_at ? PROJ_BG : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                  </button>
+                )}
               </div>
             )}
           </Sheet>
@@ -2805,69 +2821,69 @@ function ProjectDetailMobileInner({ projectId }) {
         return (
           <Sheet
             onClose={() => { setSendInvoiceSheet(null); setPreviewHtml(null); }}
-            ariaLabel={tProj2('sendToClientSheet')}
+            ariaLabel={t('sendToClientSheet')}
             maxHeight="94svh"
             footer={
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button onClick={() => handleSendInvoice({ invoiceId: inv.id, preview: true })}
-                    style={{ flex: 1, height: 60, border: '2px solid #E5E3DC', borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-                    {tProj2('sendPreviewBtn')}
+                    style={{ flex: 6, height: 60, border: 0, borderRadius: 30, background: '#DBEAFE', color: '#1D4ED8', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                    {t('sendPreviewBtn')}
                   </button>
                   <button onClick={() => handleSendInvoice({ invoiceId: inv.id })} disabled={!canSend}
-                    style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: canSend ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 16, fontWeight: 700, cursor: canSend ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                    style={{ flex: 6, height: 60, border: 0, borderRadius: 30, background: canSend ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 16, fontWeight: 700, cursor: canSend ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                     {sendingInvoice ? '…' : (
                       <>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-                        {tProj2('sendDoSendBtn')}
+                        {t('sendDoSendBtn')}
                       </>
                     )}
                   </button>
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97', textAlign: 'center' }}>{tProj2('sendBccNote')}</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97', textAlign: 'center' }}>{t('sendBccNote')}</span>
               </div>
             }
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{tProj2('sendToClientSheet')}</span>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('sendToClientSheet')}</span>
               <CloseBtnDark onClick={() => { setSendInvoiceSheet(null); setPreviewHtml(null); }} />
             </div>
 
             {/* Invoice summary chip */}
-            <div style={{ background: '#fff', borderRadius: 14, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -10px rgba(14,17,22,0.25)' }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{inv.description || tProj2('invoiceNumberField')}</span>
-              <span style={{ fontSize: 15, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, color: PROJ_BG }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</span>
+            <div style={{ background: '#fff', borderRadius: 14, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -10px rgba(14,17,22,0.25)' }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)', flex: 1, minWidth: 0, lineHeight: 1.4 }}>{inv.description || t('invoiceNumberField')}</span>
+              <span style={{ fontSize: 15, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, color: PROJ_BG, flexShrink: 0, alignSelf: 'flex-start' }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</span>
             </div>
 
             {/* Email input */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('invoiceSendEmailLabel')}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('invoiceSendEmailLabel')}</span>
               <input type="email" autoComplete="email" value={sendToEmail} onChange={e => setSendToEmail(e.target.value)} placeholder="ugyfel@email.hu"
                 style={{ width: '100%', boxSizing: 'border-box', height: 52, border: 0, borderRadius: 18, background: '#fff', padding: '0 16px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0 }} />
               <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>
-                {client?.email ? tProj2('invoiceSendEmailPrefilled') : tProj2('invoiceSendNoEmailHint')}
+                {client?.email ? t('invoiceSendEmailPrefilled') : t('invoiceSendNoEmailHint')}
               </span>
             </label>
 
             {/* Custom message */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('sendCustomMessageLabel')}</span>
-              <textarea value={sendCustomMsg} onChange={e => setSendCustomMsg(e.target.value)} placeholder={tProj2('sendCustomMessagePh')} rows={4}
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('sendCustomMessageLabel')}</span>
+              <textarea value={sendCustomMsg} onChange={e => setSendCustomMsg(e.target.value)} placeholder={t('sendCustomMessagePh')} rows={4}
                 style={{ width: '100%', boxSizing: 'border-box', border: 0, borderRadius: 18, background: '#fff', padding: '14px 16px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0, resize: 'none', fontFamily: 'inherit', lineHeight: 1.6 }} />
             </label>
 
-            {/* Email preview */}
-            {previewHtml && (
-              <div>
-                <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('sendEmailPreviewTitle')}</span>
-                <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -10px rgba(14,17,22,0.25)' }}>
-                  <iframe srcDoc={previewHtml} style={{ width: '100%', height: 420, border: 'none', display: 'block' }} title="email preview" sandbox="allow-same-origin" />
-                </div>
-              </div>
-            )}
           </Sheet>
         );
       })()}
+
+      {/* Email preview sheet — stacks on top of send sheet, full screen */}
+      {previewHtml && (
+        <Sheet onClose={() => setPreviewHtml(null)} ariaLabel={t('sendEmailPreviewTitle')} title={t('sendEmailPreviewTitle')} maxHeight="92svh">
+          <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -10px rgba(14,17,22,0.25)' }}>
+            <iframe srcDoc={previewHtml} style={{ width: '100%', height: 840, border: 'none', display: 'block' }} title="email preview" sandbox="allow-same-origin" />
+          </div>
+        </Sheet>
+      )}
 
 
       {/* Diary add sheet */}

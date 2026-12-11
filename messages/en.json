@@ -2560,7 +2560,6 @@
     "confirmStatusChange": "Confirm",
     "paymentPlanEmpty": "No invoices recorded",
     "paymentPlanOwnerOnly": "Only the owner manages client invoicing.",
-    "memberUploadClientInvoice": "Upload your invoice — the owner will send it to the client after approval.",
     "addPaymentItem": "Add invoice",
     "paymentLabelField": "Label",
     "paymentLabelPlaceholder": "e.g. Deposit, Final invoice",

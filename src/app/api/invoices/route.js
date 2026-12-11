@@ -21,6 +21,7 @@ export async function POST(request) {
     roomId, aiLineItems, aiTotal,
     quantity, unit, unitPrice,
     invoiceNumber, kelteDatum, teljesitesDatum, fizetesiDatum, paymentType,
+    invoiceTarget,
   } = await request.json();
 
   if (!projectId) return Response.json({ error: 'A projekt megadása kötelező!' }, { status: 400 });
@@ -90,6 +91,7 @@ export async function POST(request) {
     teljesites_datum:    typeof teljesitesDatum === 'string' && DATE_RE.test(teljesitesDatum) ? teljesitesDatum : null,
     fizetesi_datum:      typeof fizetesiDatum === 'string' && DATE_RE.test(fizetesiDatum) ? fizetesiDatum : null,
     payment_type:        VALID_PAYMENT_TYPES.has(paymentType) ? paymentType : null,
+    invoice_target:      invoiceTarget === 'client' ? 'client' : 'cost',
     invoice_status:      'unpaid',
     is_approved:         autoApproved,
   }]).select().single();

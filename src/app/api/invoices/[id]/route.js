@@ -13,7 +13,7 @@ async function resolveAccess(user, invoiceId) {
 
   const { data: project } = await admin
     .from('projects')
-    .select('id, owner_id, created_by, collective_id, name')
+    .select('id, owner_id, created_by, collective_id, name, is_read_only')
     .eq('id', invoice.project_id)
     .is('deleted_at', null).single();
   if (!project) return null;
@@ -49,6 +49,9 @@ export async function PATCH(request, { params }) {
 
   const statusBlocked = await checkCollectiveStatus(admin, project.collective_id);
   if (statusBlocked) return statusBlocked;
+
+  if (ctx.profile.role !== 'superadmin' && project.is_read_only)
+    return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 
   const fields = await request.json();
   const allowed = ['value_huf', 'category', 'description', 'room_id', 'ai_line_items', 'ai_total', 'image_url', 'storage_path', 'portal_visible', 'quantity', 'unit', 'unit_price', 'invoice_number', 'keltes_datum', 'teljesites_datum', 'fizetesi_datum', 'payment_type', 'invoice_status'];
