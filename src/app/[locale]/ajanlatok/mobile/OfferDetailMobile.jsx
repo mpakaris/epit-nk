@@ -27,6 +27,8 @@ import Sheet from '@/components/mobile/Sheet';
 import { EntryRow, OfferItemSheet, SwipeToDismiss, TYPE_META } from './OfferItemsMobile';
 import TemplatePicker from './TemplatePicker';
 import AudioRecorder from '@/components/AudioRecorder';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
@@ -149,6 +151,8 @@ function OfferDetailMobileInner({ quoteId }) {
   const [dictatePromptMicTrig,setDictatePromptMicTrig]= useState(0);
   const [dictateGenerating,   setDictateGenerating]   = useState(false);
   const [dictateLabourOnly,   setDictateLabourOnly]   = useState(false);
+  const { allowed: canUseAI, upgradeTarget: aiUpgradeTarget } = useFeatureGate('ai_prompts');
+  const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
   const [sectionEditTarget, setSectionEditTarget] = useState(null); // null | 'new' | section obj
   const [metaForm, setMetaForm] = useState({});
   const [dupTitle, setDupTitle] = useState('');
@@ -831,7 +835,7 @@ function OfferDetailMobileInner({ quoteId }) {
                           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3"/></svg>
                         </button>
                       )}
-                      {showOwnerActions && (
+                      {!isLocked && !isCollectiveFrozen && (
                         <button type="button" onClick={() => { if (guardReadOnly()) return; setDocMediaMode('images'); }}
                           style={{ minHeight: 48, border: 0, borderRadius: 24, background: '#0E1116', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
                           {tM('roomPhotoVideo')}
@@ -856,7 +860,7 @@ function OfferDetailMobileInner({ quoteId }) {
                           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5L9 20H4v-5z"/></svg>
                         </button>
                       )}
-                      {showOwnerActions && (
+                      {!isLocked && !isCollectiveFrozen && (
                         <button type="button" onClick={() => { if (guardReadOnly()) return; setDocMediaMode('drawings'); }}
                           style={{ minHeight: 48, border: 0, borderRadius: 24, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
                           {tM('propAddSketch')}
@@ -937,7 +941,7 @@ function OfferDetailMobileInner({ quoteId }) {
                 })}
               </div>
             )}
-            {showOwnerActions && !loading && (
+            {!isLocked && !isCollectiveFrozen && !loading && (
               <button onClick={() => { if (guardReadOnly()) return; setSectionEditTarget('new'); }} style={{ width: '100%', height: 52, border: '1.5px dashed rgba(255,255,255,0.2)', borderRadius: 20, background: 'transparent', color: 'rgba(255,255,255,0.55)', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 {t('sectionNewTitle')}
@@ -1159,12 +1163,14 @@ function OfferDetailMobileInner({ quoteId }) {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zM14 2v6h6M4 13h16M8 17h8"/></svg>
           {t('actionPreview')}
         </button>
-        {/* Send — right, wider */}
-        <button aria-label={quote?.status === 'sent' ? t('actionResend') : t('actionSend')} onClick={() => { if (guardReadOnly()) return; openSendSheet(); }} disabled={!(isOwner || isKollektivOwner) || isLocked}
-          style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: (isOwner || isKollektivOwner) && !isLocked ? 'var(--m-offer, #6D3FD1)' : 'rgba(255,255,255,0.15)', color: '#fff', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: (isOwner || isKollektivOwner) && !isLocked ? 'pointer' : 'default', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
-          {quote?.status === 'sent' ? t('actionResend') : t('actionSend')}
-        </button>
+        {/* Send — right, wider (owners/admins only) */}
+        {canOwnerAct && (
+          <button aria-label={quote?.status === 'sent' ? t('actionResend') : t('actionSend')} onClick={() => { if (guardReadOnly()) return; openSendSheet(); }} disabled={isLocked}
+            style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: !isLocked ? 'var(--m-offer, #6D3FD1)' : 'rgba(255,255,255,0.15)', color: '#fff', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: !isLocked ? 'pointer' : 'default', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
+            {quote?.status === 'sent' ? t('actionResend') : t('actionSend')}
+          </button>
+        )}
       </div>
 
       {/* Sheets */}
@@ -1180,7 +1186,7 @@ function OfferDetailMobileInner({ quoteId }) {
           {showOwnerActions && <SheetRowInline icon="check" label={t('actionAccept')} onClick={() => { if (guardReadOnly()) return; setMode('accept'); }} success />}
           {showOwnerActions && <SheetRowInline icon="x" label={t('actionReject')} onClick={() => { if (guardReadOnly()) return; setMode('reject'); }} danger />}
           {isLocked && (isOwner || isKollektivOwner) && <SheetRowInline icon="reset" label={t('actionReset')} onClick={() => { if (guardReadOnly()) return; setMode('revert'); }} />}
-          <SheetRowInline icon="copy" label={t('actionCopy')} onClick={() => { if (guardReadOnly()) return; setMode('dup'); }} />
+          {showOwnerActions && <SheetRowInline icon="copy" label={t('actionCopy')} onClick={() => { if (guardReadOnly()) return; setMode('dup'); }} />}
           <SheetRowInline icon="hist" label={t('historyTitle')} onClick={async () => {
             setMode('hist');
             setHistLoading(true);
@@ -1435,7 +1441,7 @@ function OfferDetailMobileInner({ quoteId }) {
           <span style={{ fontSize: 15, fontWeight: 600, color: '#4A4F57', lineHeight: 1.4 }}>
             {quote?.status === 'accepted' ? t('offerLockedAccepted') : t('offerLockedRejected')}
           </span>
-          <SheetRowInline icon="copy" label={t('offerDuplicateAsNew')} onClick={() => { if (guardReadOnly()) return; setMode('dup'); }} />
+          {(isOwner || isKollektivOwner) && <SheetRowInline icon="copy" label={t('offerDuplicateAsNew')} onClick={() => { if (guardReadOnly()) return; setMode('dup'); }} />}
           {(isOwner || isKollektivOwner) && <SheetRowInline icon="reset" label={t('actionReset')} onClick={() => { if (guardReadOnly()) return; setMode('revert'); }} />}
           {quote?.status === 'accepted' && quote?.project_id && (
             <SheetRowInline icon="folder" label={t('viewProject')} onClick={() => { setMode(null); router.push(p(`/projektek/${quote.project_id}`)); }} />
@@ -1658,14 +1664,14 @@ function OfferDetailMobileInner({ quoteId }) {
       {sectionMenuId && (() => {
         const menuSec = sections.find(s => s.id === sectionMenuId);
         if (!menuSec) return null;
-        const isSectionMine   = menuSec.created_by === currentUser?.id;
-        const canEditSection  = !isLocked && ((isOwner || isKollektivOwner) || isSectionMine);
-        const entryCount      = (menuSec.entries || []).length;
+        const isSectionMine  = menuSec.created_by === currentUser?.id;
+        const canEditSection = !isLocked && ((isOwner || isKollektivOwner) || isSectionMine);
+        const entryCount     = (menuSec.entries || []).length;
         return (
           <Sheet onClose={() => setSectionMenuId(null)} ariaLabel={menuSec.name}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{menuSec.name}</span>
             <SheetRowInline icon="plus" label={tM('roomAddItem')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setItemSheet({ sectionId: sectionMenuId, entry: null }); }} />
-            {canEditSection && <SheetRowInline icon="mic" label={tM('roomDictate')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setDictateSection({ sectionId: sectionMenuId, sectionName: menuSec.name, hasEntries: entryCount > 0 }); }} />}
+            {canEditSection && <SheetRowInline icon="mic" label={tM('roomDictate')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); if (!canUseAI) { setAiUpgradeOpen(true); return; } setDictateSection({ sectionId: sectionMenuId, sectionName: menuSec.name, hasEntries: entryCount > 0 }); }} />}
             {canEditSection && <SheetRowInline icon="dims" label={tM('templateDimsMenu')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="edit" label={tc('edit')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => handleSectionDelete(sectionMenuId)} danger />}
@@ -1674,6 +1680,8 @@ function OfferDetailMobileInner({ quoteId }) {
           </Sheet>
         );
       })()}
+
+      {aiUpgradeOpen && <UpgradePrompt target={aiUpgradeTarget || 'premium'} color="#6D3FD1" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
 
       {/* ── Media / Drawings bottom drawer (Level 1 + Level 2) ──────────────── */}
       {(docMediaMode || sectionMediaCtx) && (() => {
@@ -2047,6 +2055,10 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
   const tSD = useTranslations('surveyDetail');
   const photoInputRef = useRef(null);
   const [confirmDeleteEntry, setConfirmDeleteEntry] = useState(null);
+  const { allowed: canUseAI } = useFeatureGate('ai_prompts');
+  const { allowed: canUseTemplates, upgradeTarget: templateUpgradeTarget } = useFeatureGate('templates_manual');
+  const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
+  const [templateUpgradeOpen, setTemplateUpgradeOpen] = useState(false);
 
   const entryCount = (sec.entries || []).length;
   const secTotal   = (sec.entries || []).reduce((a, e) => a + Number(e.amount_huf || 0), 0);
@@ -2163,13 +2175,11 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
                   </span>
                 )}
               </button>
-              {canEdit && (
-                <button type="button" onClick={onAddSketch}
-                  style={{ height: 34, border: '1.5px dashed #C9C5BA', borderRadius: 10, background: 'transparent', color: '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                  {tM('propAddSketch')}
-                </button>
-              )}
+              <button type="button" onClick={onAddSketch}
+                style={{ height: 34, border: '1.5px dashed #C9C5BA', borderRadius: 10, background: 'transparent', color: '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                {tM('propAddSketch')}
+              </button>
             </div>
 
           </div>
@@ -2180,16 +2190,18 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
               <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
                 {tM('roomItemsBadge', { count: entryCount })}
               </span>
-              {canEdit && !isLocked && (
+              {!isLocked && (
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" onClick={onDictate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <button type="button" onClick={() => canUseAI ? onDictate() : setAiUpgradeOpen(true)} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zM4.5 11.5A7.5 7.5 0 0012 19a7.5 7.5 0 007.5-7.5M12 19v4M8 23h8"/></svg>
                     {tM('roomDictate')}
                   </button>
-                  <button type="button" onClick={onUseTemplate} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <button type="button" onClick={() => canUseTemplates ? onUseTemplate() : setTemplateUpgradeOpen(true)} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
                     {tM('roomUseTemplate')}
                   </button>
+                  {aiUpgradeOpen && <UpgradePrompt target="premium" color="#6D3FD1" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
+                  {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} color="#6D3FD1" isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
                 </div>
               )}
             </div>

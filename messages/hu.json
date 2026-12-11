@@ -3567,10 +3567,13 @@
       "project": "projekt",
       "document": "dokumentum"
     },
-    "promptMsgBasic": "Ez a funkció Alap előfizetést igényel.",
-    "promptMsgPremium": "Ez a funkció Prémium előfizetést igényel.",
-    "promptBodyBasic": "Az Alap csomag korlátlan dokumentumokat, ügyfélportált és weboldalt tartalmaz.",
-    "promptBodyPremium": "A Prémium csomag AI funkciókat, árazási adatbázist, tudásbázist és kollektívákat tartalmaz.",
+    "tierLabels": {
+      "free": "Ingyenes",
+      "basic": "Alap",
+      "premium": "Prémium"
+    },
+    "promptMsg": "Ez a funkció nem szerepel a(z) {currentTierLabel} csomagodban",
+    "promptBody": "Váltj {targetTierLabel} csomagra, és azonnal hozzáférhetsz ehhez a funkcióhoz.",
     "promptCtaBasic": "Alap aktiválása",
     "promptCtaPremium": "Prémium aktiválása",
     "videoUploadPremiumOnly": "Videó feltöltés csak Prémium csomagban elérhető."

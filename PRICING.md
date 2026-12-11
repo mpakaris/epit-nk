@@ -17,6 +17,7 @@
 6. [Collective Lifecycle](#5-collective-lifecycle)
 7. [Access Gate Combinations](#5a-access-gate-combinations)
 8. [Roles & Permissions](#6-roles--permissions)
+   - [6a. Two-Gate Model — Permission vs. Subscription](#6a-two-gate-model--permission-vs-subscription)
 9. [Resource Limits](#7-resource-limits)
 10. [Gate Architecture](#8-gate-architecture)
 11. [DB Schema](#9-db-schema)
@@ -263,15 +264,72 @@ Every mutation passes a two-factor gate: **user tier** AND (in collective) **col
 |---|---|---|
 | Create project / survey / quote | ✅ | ❌ |
 | Read everything in collective | ✅ | ✅ |
+| Preview & download PDF of a quote | ✅ | ✅ |
 | Add diary entry / upload file | ✅ | ✅ (owner's media limits apply) |
-| Edit own entries | ✅ | ✅ |
-| Edit others' entries | ✅ | ❌ |
-| Delete anything | ✅ | ❌ |
-| Change quote status | ✅ | ❌ |
+| Create a section inside a quote | ✅ | ✅ |
+| Edit / delete own sections & entries | ✅ | ✅ |
+| Edit / delete others' sections & entries | ✅ | ❌ |
+| Duplicate a document | ✅ | ❌ |
+| Send a quote to client | ✅ | ❌ |
+| Change quote status (accept / reject) | ✅ | ❌ |
 | Invite / remove members | ✅ | ❌ |
 | Delete the collective | ✅ | ❌ |
 
 **Client ownership (GDPR):** `clients.owner_id` always personal — never shared. Contributors never own or manage clients.
+
+---
+
+### 6a. Two-Gate Model — Permission vs. Subscription
+
+Every user-facing action in a document passes through **two independent gates**. They are orthogonal — never conflate them.
+
+```
+┌────────────────────────────────────────────────────────────────┐
+│  Gate 1 — PERMISSION (role-based)                              │
+│  "Who is allowed to do this at all?"                           │
+│                                                                │
+│  Determined by: isOwner / isKollektivOwner / isSectionMine     │
+│  Source of truth: DB membership + created_by column            │
+│  Applies to: edit/delete section metadata, duplicate doc,      │
+│              send quote, change status, change doc title etc.  │
+└────────────────────────────────────────────────────────────────┘
+              ↓ (passed Gate 1)
+┌────────────────────────────────────────────────────────────────┐
+│  Gate 2 — SUBSCRIPTION (tier-based)                            │
+│  "Does this user's plan include this feature?"                 │
+│                                                                │
+│  Determined by: useFeatureGate() / checkGate()                 │
+│  Source of truth: featureGates.js → FEATURE_GATES              │
+│  Applies to: AI dictation, templates, video upload, etc.       │
+└────────────────────────────────────────────────────────────────┘
+```
+
+#### Rules
+
+1. **Permission gate is about role, not subscription.** A Premium contributor still cannot duplicate a quote — that is an owner-only action regardless of tier.
+
+2. **Subscription gate is about tier, not role.** An owner on the Free tier still cannot use AI dictation — that is a Premium feature regardless of role.
+
+3. **UI visibility follows permission; click behaviour follows subscription.**
+   - Subscription-gated buttons (AI, templates) are **always rendered** when the user has edit access to that item.
+   - Clicking them checks `useFeatureGate` and shows `<UpgradePrompt>` if the tier is insufficient.
+   - Permission-gated buttons (duplicate, send, delete section) are **hidden** when the user lacks the role. No disabled state — if the action is not yours, the button does not exist.
+
+4. **Context menus in /quote sections:**
+   - `canEditSection = !isLocked && (isOwner || isKollektivOwner || isSectionMine)` — gates edit/delete/dims rows.
+   - Dictate row is visible whenever `canEditSection` is true, **but its `onClick` routes through `useFeatureGate('ai_prompts')`** before calling `setDictateSection`. Free/Basic users get `<UpgradePrompt>`.
+   - Never use `canEditSection` as a proxy for subscription access. They answer different questions.
+
+5. **`<UpgradePrompt>` accent color follows the module**, not a fixed default:
+   - Survey (`/felmeres`): `color="#0A7F72"` (mint)
+   - Quote (`/ajanlatok`): `color="#6D3FD1"` (purple)
+   - Project (`/projektek`): `color="#263248"` (dark blue)
+   - The `color` prop must be passed explicitly at every call site. The component default is purple — an omitted `color` on a non-quote screen is a bug.
+
+6. **Preview page (`/ajanlatok/[id]/nyomtatas`):**
+   - Any collective member may access it (contributor can preview + download PDF).
+   - Missing-fields warnings and the fill-in sheets are shown **only to owners** — contributors see the document as-is.
+   - The Send action does not appear for contributors (hidden, not disabled).
 
 ---
 
@@ -460,6 +518,7 @@ Desktop → Modal. Mobile → Sheet. Both from existing components.
 - Mobile and desktop use the **same hook** — no separate versions.
 - Superadmins bypass all gates unconditionally.
 - AI buttons: always **visible and clickable** for Basic users. Click opens the upgrade Modal/Sheet.
+- **Permission ≠ Subscription.** See §6a for the two-gate model before writing any UI guard. The most common mistake is using `canEditSection` or `showOwnerActions` to hide subscription-gated features — wrong gate, wrong question.
 
 ---
 

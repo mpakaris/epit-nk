@@ -606,7 +606,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
       </div>
 
       {/* AI prompt Sheet — input mode */}
-      <UpgradePrompt target="premium" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />
+      <UpgradePrompt target="premium" color="#0A7F72" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />
 
       {promptOpen && promptStatus === 'idle' && (
         <Sheet
