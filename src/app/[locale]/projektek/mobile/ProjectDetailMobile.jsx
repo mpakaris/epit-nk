@@ -372,6 +372,7 @@ function ProjectDetailMobileInner({ projectId }) {
   const [deletingInvImage, setDeletingInvImage] = useState(false);
   const [expandedLabourId, setExpandedLabourId] = useState(null);
   const [expandedDiaryId, setExpandedDiaryId] = useState(null);
+  const [locallyDeletedDiaryIds, setLocallyDeletedDiaryIds] = useState(new Set());
   const [diaryDetailSheet, setDiaryDetailSheet] = useState(null);
   const [diaryDetailTitle, setDiaryDetailTitle] = useState('');
   const [diaryDetailBody, setDiaryDetailBody] = useState('');
@@ -474,7 +475,7 @@ function ProjectDetailMobileInner({ projectId }) {
       normalizeHU(le.description || le.notes).includes(q)
     );
   }, [projLabour, labourSearch]);
-  const diaryEntries = useMemo(() => (diaryEntriesByProject || {})[projectId] || [], [diaryEntriesByProject, projectId]);
+  const diaryEntries = useMemo(() => ((diaryEntriesByProject || {})[projectId] || []).filter(e => !locallyDeletedDiaryIds.has(e.id)), [diaryEntriesByProject, projectId, locallyDeletedDiaryIds]);
   const filteredDiary = useMemo(() => {
     setDiaryShowCount(5);
     const active = diaryEntries
@@ -985,6 +986,7 @@ function ProjectDetailMobileInner({ projectId }) {
       setAlertModal({ open: true, message: error || t('deleteError') });
       return;
     }
+    setLocallyDeletedDiaryIds(prev => new Set([...prev, entryId]));
     refreshSupabaseData?.();
   };
 
