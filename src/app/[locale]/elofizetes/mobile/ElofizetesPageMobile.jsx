@@ -7,7 +7,7 @@ import { useApp } from '@/context/AppContext';
 import { useCollectives } from '@/hooks/useCollectives';
 import { useTranslations } from 'next-intl';
 import { Check, Zap, Star, Building2, Clock, AlertCircle, CheckCircle2, X, Loader2 } from 'lucide-react';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
 import { createCollective } from '@/lib/collectivesService';
 import { podColor } from '@/lib/podColor';
 import Sheet from '@/components/mobile/Sheet';
@@ -79,7 +79,7 @@ function PlanCard({ plan, isCurrent, currentLabel, isOpen, onToggle, isLoading, 
               <span style={{ fontSize: 13, fontWeight: 600, color: '#9A3412', lineHeight: 1.45 }}>{lockedBanner}</span>
             </div>
           )}
-          {plan.cta && !lockedBanner && (
+          {plan.cta && !plan.noCta && !lockedBanner && (
             <button type="button" disabled={isCurrent || isLoading} onClick={onAction} style={{ width: '100%', height: 52, border: 0, borderRadius: 26, fontWeight: 700, fontSize: 15, cursor: isCurrent || isLoading ? 'default' : 'pointer', background: isCurrent ? '#F1F1F3' : resolvedColor, color: isCurrent ? '#8A8F98' : '#fff', opacity: isLoading ? 0.7 : 1, transition: 'opacity 0.15s' }}>
               {isCurrent ? t('currentPlan') : isLoading ? t('redirecting') : plan.cta}
             </button>
@@ -417,21 +417,49 @@ export default function ElofizetesPageMobile() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Derived state ─────────────────────────────────────────────────────────
-  const isPremium      = currentUser?.is_subscription_premium ?? false;
-  const isOnTrial      = !isPremium && currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date();
+  const isPremium        = currentUser?.is_subscription_premium ?? false;
+  const isOnTrial        = !isPremium && currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date();
   const effectivePremium = isEffectivePremium(currentUser ?? {});
-  const daysLeft       = isOnTrial ? Math.max(0, Math.ceil((new Date(currentUser.trial_ends_at) - new Date()) / 86400000)) : 0;
+  const effectiveTier    = getEffectiveTier(currentUser);
+  const daysLeft         = isOnTrial ? Math.max(0, Math.ceil((new Date(currentUser.trial_ends_at) - new Date()) / 86400000)) : 0;
 
   const PLANS = [
     {
-      key: 'basic', name: t('basic'), price: t('free'), priceNote: t('forever'), icon: Zap, color: '#6B7280',
-      note: isOnTrial ? t('trialCardNote') : undefined,
-      features: isOnTrial
-        ? [t('trialFeature1'), t('trialFeature2'), { text: t('trialFeature3'), highlight: true }, t('trialFeature4'), t('trialFeature5')]
-        : [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],
+      key: 'free',
+      name: t('free'), price: '0 Ft', priceNote: t('freePriceNote'), icon: Zap, color: '#6B7280',
+      features: [t('freeFeatures')],
+      noCta: true,
     },
-    { key: 'premium', name: t('premium'), price: t('premiumPrice'), priceNote: t('perMonthVat'), icon: Star, color: HEADER, highlight: true, productId: process.env.NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID, features: [t('premiumFeature1'), t('premiumFeature2'), { text: t('premiumFeature3'), highlight: true }, t('premiumFeature4'), t('premiumFeature5'), t('premiumFeature6')], cta: t('upgradeButton') },
-    { key: 'collective', name: t('collective'), price: t('collectivePriceLabel'), priceNote: t('perPackage'), icon: Building2, color: 'var(--accent)', features: [t('collectiveFeature1'), t('collectiveFeature2'), t('collectiveFeature3'), t('collectiveFeature4'), t('collectiveFeature5')], note: t('collectiveNote'), cta: t('startCollective'), createCollective: true },
+    {
+      key: 'basic',
+      name: t('basic'), price: '3 999 Ft', priceNote: t('perMonthVat'), icon: Zap, color: '#1D4ED8',
+      productId: process.env.NEXT_PUBLIC_CREEM_BASIC_PRODUCT_ID,
+      features: [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],
+      cta: t('basicCta'),
+    },
+    {
+      key: 'trial',
+      name: t('trial'), price: `${daysLeft} nap`, priceNote: t('trialActive'), icon: Clock, color: '#C2410C',
+      note: t('trialCardNote'),
+      features: [t('trialFeature1'), t('trialFeature2'), { text: t('trialFeature3'), highlight: true }, t('trialFeature4'), t('trialFeature5')],
+      cta: t('trialCta'),
+      productId: process.env.NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID,
+      highlight: isOnTrial,
+    },
+    {
+      key: 'premium',
+      name: t('premium'), price: t('premiumPrice'), priceNote: t('perMonthVat'), icon: Star, color: HEADER,
+      highlight: !isOnTrial,
+      productId: process.env.NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID,
+      features: [t('premiumFeature1'), t('premiumFeature2'), { text: t('premiumFeature3'), highlight: true }, t('premiumFeature4'), t('premiumFeature5'), t('premiumFeature6')],
+      cta: t('upgradeButton'),
+    },
+    {
+      key: 'collective',
+      name: t('collective'), price: t('collectivePriceLabel'), priceNote: t('perPackage'), icon: Building2, color: 'var(--accent)',
+      features: [t('collectiveFeature1'), t('collectiveFeature2'), t('collectiveFeature3'), t('collectiveFeature4'), t('collectiveFeature5')],
+      note: t('collectiveNote'), cta: t('startCollective'), createCollective: true,
+    },
   ];
 
   const subBadge       = premiumIsScheduledCancel
@@ -630,7 +658,7 @@ export default function ElofizetesPageMobile() {
             <ChevL />
           </button>
           <span style={{ height: 36, padding: '0 14px', borderRadius: 18, fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.18)', color: '#fff', maxWidth: '55%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {isOnTrial ? <><Clock size={12} color="#fff" /> {t('trialActive')} · {daysLeft}n</> : isPremium ? <><Star size={12} color="#FDE047" fill="#FDE047" /> {t('premium')}</> : <><Zap size={12} color="rgba(255,255,255,0.8)" /> {t('basic')}</>}
+            {isOnTrial ? <><Clock size={12} color="#fff" /> {t('trialActive')} · {daysLeft}n</> : isPremium ? <><Star size={12} color="#FDE047" fill="#FDE047" /> {t('premium')}</> : effectiveTier === 'basic' ? <><Zap size={12} color="rgba(255,255,255,0.8)" /> {t('basic')}</> : <><Zap size={12} color="rgba(255,255,255,0.8)" /> {t('free')}</>}
           </span>
           <button type="button" onClick={() => setMenuOpen(true)} aria-label="Műveletek" style={{ width: 48, height: 48, borderRadius: 24, border: 0, background: 'rgba(255,255,255,0.18)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" /></svg>
@@ -645,7 +673,7 @@ export default function ElofizetesPageMobile() {
       {menuOpen && (
         <>
           <button onClick={() => setMenuOpen(false)} aria-label="Bezárás" style={{ position: 'fixed', inset: 0, zIndex: 40, border: 0, padding: 0, background: 'rgba(14,17,22,.55)', cursor: 'pointer' }} />
-          <MenuSheet profile={currentUser} subscriptionLabel={isPremium ? t('premium') : isOnTrial ? t('trialActive') : t('basic')} onLogout={logout} onClose={() => setMenuOpen(false)} />
+          <MenuSheet profile={currentUser} subscriptionLabel={isPremium ? t('premium') : isOnTrial ? t('trialActive') : effectiveTier === 'basic' ? t('basic') : t('free')} onLogout={logout} onClose={() => setMenuOpen(false)} />
         </>
       )}
 
@@ -822,10 +850,17 @@ export default function ElofizetesPageMobile() {
 
         {/* ── Plan cards (upgrade options) ───────────────────────────────── */}
         {PLANS.filter(p => p.key !== 'collective').map(plan => {
-          const isCurrent    = (plan.key === 'basic' && (!effectivePremium || isOnTrial)) || (plan.key === 'premium' && isPremium);
-          const currentLabel = (isCurrent && plan.key === 'basic' && isOnTrial) ? t('trialBadge', { days: daysLeft }) : undefined;
+          const isCurrent =
+            (plan.key === 'free'    && effectiveTier === 'free') ||
+            (plan.key === 'basic'   && effectiveTier === 'basic') ||
+            (plan.key === 'trial'   && isOnTrial) ||
+            (plan.key === 'premium' && isPremium && !isOnTrial);
+          // Hide trial card when not on trial and not premium (avoid confusing free/basic users)
+          if (plan.key === 'trial' && !isOnTrial && !isPremium) return null;
+          // Hide free card's CTA button when user is not free
+          const noCta = plan.noCta || (plan.key === 'free' && effectiveTier !== 'free');
           return (
-            <PlanCard key={plan.key} plan={plan} isCurrent={isCurrent} currentLabel={currentLabel} isOpen={openPlan === plan.key} onToggle={() => setOpenPlan(prev => prev === plan.key ? null : plan.key)} isLoading={loadingPlan === plan.key} onAction={() => !isCurrent && handleCheckout(plan)} lockedBanner={null} t={t} />
+            <PlanCard key={plan.key} plan={{ ...plan, noCta }} isCurrent={isCurrent} isOpen={openPlan === plan.key} onToggle={() => setOpenPlan(prev => prev === plan.key ? null : plan.key)} isLoading={loadingPlan === plan.key} onAction={() => !isCurrent && !noCta && handleCheckout(plan)} lockedBanner={null} t={t} />
           );
         })}
         {(() => {
