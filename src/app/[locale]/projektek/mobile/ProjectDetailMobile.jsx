@@ -15,7 +15,7 @@ import { calculateProjectFinancials } from '@/lib/calculations';
 import { processMediaFile } from '@/lib/mediaGate';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
-import RoomModal from '@/app/[locale]/projektek/[id]/components/RoomModal';
+import SectionModal from '@/app/[locale]/projektek/[id]/components/SectionModal';
 import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider, ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
@@ -286,7 +286,7 @@ function ProjectDetailMobileInner({ projectId }) {
   }, []);
 
   const [openSectionPods, setOpenSectionPods] = useState({ overview: false, sections: false, expenses: true, diary: false, payments: false });
-  const [openRoomSheet, setOpenRoomSheet] = useState(null); // room object
+  const [openSectionSheet, setOpenSectionSheet] = useState(null); // room object
   const toggleSectionPod = (key) => setOpenSectionPods(prev => ({ overview: false, sections: false, expenses: false, diary: false, payments: false, [key]: !prev[key] }));
   const [openPods, setOpenPods] = useState({ client: false, info: false, costTarget: false, chart: false, invoices: true, labour: false, diary: false, payments: false, portal: false });
   const [projHistory, setProjHistory] = useState(null);
@@ -365,8 +365,8 @@ function ProjectDetailMobileInner({ projectId }) {
   const [loadingPayment, setLoadingPayment] = useState(false);
   const [shareLinks, setShareLinks] = useState([]);
   const [rooms, setRooms] = useState([]);
-  const [roomModalOpen, setRoomModalOpen] = useState(false);
-  const [editingRoom, setEditingRoom] = useState(null);
+  const [sectionModalOpen, setSectionModalOpen] = useState(false);
+  const [editingSection, setEditingSection] = useState(null);
   const [invoiceSheet, setInvoiceSheet] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('sheet') === 'invoice') {
@@ -539,16 +539,16 @@ function ProjectDetailMobileInner({ projectId }) {
 
   useEffect(() => { reloadRooms(); }, [reloadRooms]);
 
-  const handleSaveRoom = useCallback(async (fields) => {
-    if (editingRoom) {
-      await updateProjectRoom(projectId, editingRoom.id, fields);
+  const handleSaveSection = useCallback(async (fields) => {
+    if (editingSection) {
+      await updateProjectRoom(projectId, editingSection.id, fields);
     } else {
       await createProjectRoom(projectId, { ...fields, sort_order: rooms.length });
     }
     reloadRooms();
-  }, [editingRoom, projectId, rooms.length, updateProjectRoom, createProjectRoom, reloadRooms]);
+  }, [editingSection, projectId, rooms.length, updateProjectRoom, createProjectRoom, reloadRooms]);
 
-  const handleDeleteRoom = useCallback(async (room) => {
+  const handleDeleteSection = useCallback(async (room) => {
     await deleteProjectRoom(projectId, room.id);
     reloadRooms();
   }, [projectId, deleteProjectRoom, reloadRooms]);
@@ -1346,7 +1346,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 const hasItems = counts.inv > 0 || counts.lab > 0;
                 return (
                   <button type="button"
-                    onClick={() => setOpenRoomSheet({ id: 'general', name: t('sectionGeneral') })}
+                    onClick={() => setOpenSectionSheet({ id: 'general', name: t('sectionGeneral') })}
                     style={{ width: '100%', background: '#fff', borderRadius: 16, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, boxShadow: CARD_SHADOW, border: 0, textAlign: 'left', cursor: 'pointer' }}>
                     <span style={{ flexShrink: 0, width: 32, height: 32, borderRadius: 10, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>0</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -1375,7 +1375,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 const hasItems   = counts.inv > 0 || counts.lab > 0;
                 return (
                   <button key={room.id} type="button"
-                    onClick={() => setOpenRoomSheet(room)}
+                    onClick={() => setOpenSectionSheet(room)}
                     style={{ width: '100%', background: '#fff', borderRadius: 16, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, boxShadow: CARD_SHADOW, border: 0, textAlign: 'left', cursor: 'pointer' }}>
                     <span style={{ flexShrink: 0, width: 32, height: 32, borderRadius: 10, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>
                       {idx + 1}
@@ -1407,7 +1407,7 @@ function ProjectDetailMobileInner({ projectId }) {
               })}
             </div>
             {!isClosed && !isCollectiveFrozen && !isReadOnly && (
-              <button onClick={() => { if (guardReadOnly()) return; setEditingRoom(null); setRoomModalOpen(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', width: '100%' }}>
+              <button onClick={() => { if (guardReadOnly()) return; setEditingSection(null); setSectionModalOpen(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', width: '100%' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 {t('addSectionBtn')}
               </button>
@@ -1672,16 +1672,15 @@ function ProjectDetailMobileInner({ projectId }) {
       <input ref={galleryRef} type="file" accept="image/*,application/pdf" multiple style={{ display: 'none' }} onChange={e => { const files = Array.from(e.target.files); e.target.value = ''; if (files.length) handleInvoiceFiles(files); }} />
 
       {/* Room items sheet */}
-      {openRoomSheet && (() => {
-        const room = openRoomSheet;
+      {openSectionSheet && (() => {
+        const room = openSectionSheet;
         const isGeneral    = room.id === 'general';
         const roomInvoices = projInvoices.filter(inv => isGeneral ? !inv.room_id : inv.room_id === room.id);
         const roomLabour   = projLabour.filter(le  => isGeneral ? !le.room_id  : le.room_id  === room.id);
         const CAT_LABEL_LOCAL = { material: tProj2('catMaterial'), labour: tProj2('catLabour'), equipment: tProj2('catTools'), delivery: tProj2('catDelivery'), parking: tProj2('catParking'), other: tProj2('catOther') };
-        const canEditRoom = !isGeneral && !isClosed && !isCollectiveFrozen && !isReadOnly &&
-          (showOwnerActions || room.created_by === currentUser?.id);
+        const canEditSection = !isGeneral && showOwnerActions;
         return (
-          <Sheet onClose={() => setOpenRoomSheet(null)} ariaLabel={room.name} maxHeight="88svh">
+          <Sheet onClose={() => setOpenSectionSheet(null)} ariaLabel={room.name} maxHeight="88svh">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ width: 32, height: 32, borderRadius: 10, background: '#F1F1F3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#5A5F68', flexShrink: 0 }}>
                 {isGeneral ? 0 : rooms.indexOf(room) + 1}
@@ -1689,17 +1688,17 @@ function ProjectDetailMobileInner({ projectId }) {
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: 'var(--m-ink)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {room.name}
               </span>
-              {canEditRoom && (
+              {canEditSection && (
                 <button type="button"
-                  onClick={() => { setOpenRoomSheet(null); setEditingRoom(room); setRoomModalOpen(true); }}
+                  onClick={() => { setOpenSectionSheet(null); setEditingSection(room); setSectionModalOpen(true); }}
                   style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                   aria-label={t('editProject')}>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>
                 </button>
               )}
-              {canEditRoom && (
+              {canEditSection && (
                 <button type="button"
-                  onClick={() => { setOpenRoomSheet(null); handleDeleteRoom(room); }}
+                  onClick={() => { setOpenSectionSheet(null); handleDeleteSection(room); }}
                   style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#FDECEC', color: '#9B1C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                   aria-label={t('deleteLabel')}>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
@@ -1712,7 +1711,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {roomInvoices.map(inv => {
               const cc = CAT_COLORS[inv.category] || CAT_COLORS.other;
               return (
-                <button key={inv.id} type="button" onClick={() => { setOpenRoomSheet(null); openInvoiceDetail(inv); }}
+                <button key={inv.id} type="button" onClick={() => { setOpenSectionSheet(null); openInvoiceDetail(inv); }}
                   style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', border: 0, borderRadius: 16, background: '#fff', textAlign: 'left', cursor: 'pointer', boxShadow: '0 1px 0 rgba(14,17,22,.04),0 8px 18px -14px rgba(14,17,22,.35)' }}>
                   <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: cc.bg, color: cc.fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
@@ -2859,13 +2858,13 @@ function ProjectDetailMobileInner({ projectId }) {
         message={alertModal.message}
         type="error"
       />
-      <RoomModal
-        isOpen={roomModalOpen}
-        onClose={() => { setRoomModalOpen(false); setEditingRoom(null); }}
-        room={editingRoom}
-        onSave={handleSaveRoom}
+      <SectionModal
+        isOpen={sectionModalOpen}
+        onClose={() => { setSectionModalOpen(false); setEditingSection(null); }}
+        room={editingSection}
+        onSave={handleSaveSection}
         canEdit={!isClosed && !isCollectiveFrozen && !isReadOnly}
-        onDelete={editingRoom && (showOwnerActions || editingRoom?.created_by === currentUser?.id) ? () => { setRoomModalOpen(false); handleDeleteRoom(editingRoom); } : undefined}
+        onDelete={editingSection && (showOwnerActions || editingSection?.created_by === currentUser?.id) ? () => { setSectionModalOpen(false); handleDeleteSection(editingSection); } : undefined}
       />
     </div>
   );
