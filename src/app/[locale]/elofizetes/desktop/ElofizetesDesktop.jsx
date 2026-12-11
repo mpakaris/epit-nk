@@ -864,7 +864,7 @@ export default function ElofizetesDesktop() {
             <span style={{ flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>{t('collectiveTrialNote')}</span>
           </div>
         )}
-        {!effectivePremium && !isOnTrial && (
+        {!effectivePremium && !isOnTrial && !(appCollectives || []).some(c => c.role === 'owner' && c.is_inclusive) && (
           <div style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 16, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
             <Lock size={16} color="rgba(255,255,255,0.5)" style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.65)' }}>{t('collectiveLockedBanner')}</span>
@@ -873,7 +873,8 @@ export default function ElofizetesDesktop() {
             </Link>
           </div>
         )}
-        {effectivePremium && (() => {
+        {/* Show collective cards when premium OR when user owns a (possibly frozen) inclusive collective */}
+        {(effectivePremium || (appCollectives || []).some(c => c.role === 'owner' && c.is_inclusive)) && (() => {
           const ownedCollectives = (appCollectives || []).filter(c => c.role === 'owner');
           if (ownedCollectives.length === 0) return (
             <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 16, padding: '24px 20px', textAlign: 'center' }}>

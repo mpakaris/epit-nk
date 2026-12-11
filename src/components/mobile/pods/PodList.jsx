@@ -27,32 +27,35 @@ export default function PodList({
   onBack,
   renderBody,
   loadingId,
+  showHeader = true,
 }) {
   const t = useTranslations('mobilePods');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {/* Module heading with back arrow — the only navigation anchor on the page */}
-      <button
-        onClick={onBack}
-        style={{
-          display: 'flex', alignItems: 'center', gap: 6,
-          background: 'none', border: 0, padding: '0 0 4px 2px', cursor: 'pointer',
-          textAlign: 'left',
-        }}
-      >
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--m-ink, #0E1116)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M15 6l-6 6 6 6"/>
-        </svg>
-        <h1 style={{
-          margin: 0,
-          fontFamily: "'Bricolage Grotesque', sans-serif",
-          fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1,
-          color: 'var(--m-ink, #0E1116)',
-        }}>
-          {moduleLabel}
-        </h1>
-      </button>
+      {/* Module heading with back arrow — suppressed when showHeader=false */}
+      {showHeader && (
+        <button
+          onClick={onBack}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6,
+            background: 'none', border: 0, padding: '0 0 4px 2px', cursor: 'pointer',
+            textAlign: 'left',
+          }}
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--m-ink, #0E1116)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6"/>
+          </svg>
+          <h1 style={{
+            margin: 0,
+            fontFamily: "'Bricolage Grotesque', sans-serif",
+            fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1,
+            color: 'var(--m-ink, #0E1116)',
+          }}>
+            {moduleLabel}
+          </h1>
+        </button>
+      )}
 
       {workspaces.map(ws => {
         const isActive = ws.id === activeId;

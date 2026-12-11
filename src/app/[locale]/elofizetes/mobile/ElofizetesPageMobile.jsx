@@ -871,11 +871,14 @@ export default function ElofizetesPageMobile() {
         })()}
 
         {/* ── Section: Collectives ───────────────────────────────────────── */}
-        {effectivePremium && <h2 style={{ margin: '12px 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}>{tk('collectiveCardSectionTitle')}</h2>}
+        {/* Show when premium OR when the user owns a (possibly frozen) inclusive collective */}
+        {(effectivePremium || (appCollectives || []).some(c => c.role === 'owner' && c.is_inclusive)) && <h2 style={{ margin: '12px 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}>{tk('collectiveCardSectionTitle')}</h2>}
 
         {/* ── Collective cards ────────────────────────────────────────────── */}
-        {effectivePremium && (() => {
+        {(() => {
           const ownedCollectives = (appCollectives || []).filter(c => c.role === 'owner');
+          const hasOwnedInclusive = ownedCollectives.some(c => c.is_inclusive);
+          if (!effectivePremium && !hasOwnedInclusive) return null;
           if (!ownedCollectives.length) return null;
 
           const TIER_MAX   = { xs: 1, s: 3, m: 6, l: 9 };

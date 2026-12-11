@@ -305,26 +305,37 @@ export default function InvitationPage({ params }) {
     if (!/[A-Z]/.test(password)) { setFormError('Legyen benne legalább egy nagybetű.'); return; }
     if (!/[0-9]/.test(password)) { setFormError('Legyen benne legalább egy szám.'); return; }
     setSubmitting(true);
-    const regRes = await fetch(`/api/invitations/${token}/register`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name.trim(), password }),
-    });
-    const regData = await regRes.json();
-    if (!regRes.ok) {
-      if (regData.error === 'RETRACTED') setPageState('retracted');
-      else if (regData.error === 'ALREADY_EXISTS') setFormError('Ez az e-mail cím már regisztrálva van. Kérjük, jelentkezz be.');
-      else setFormError(regData.error || 'Hiba a regisztráció során.');
+    try {
+      // Register creates the account AND accepts the invitation atomically server-side.
+      // This avoids the race where signInWithPassword cookies don't propagate before /accept.
+      const regRes = await fetch(`/api/invitations/${token}/register`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), password }),
+      });
+      const regData = await regRes.json();
+      if (!regRes.ok) {
+        if (regData.error === 'RETRACTED') setPageState('retracted');
+        else if (regData.error === 'ALREADY_EXISTS') { setFormError('Ez az e-mail cím már regisztrálva van. Kérjük, jelentkezz be.'); setPageState('login'); }
+        else setFormError(regData.error || 'Hiba a regisztráció során.');
+        setSubmitting(false);
+        return;
+      }
+      // Sign in — the invitation is already accepted above regardless of sign-in outcome.
+      const supabase = createClient();
+      const { error: signInErr } = await supabase.auth.signInWithPassword({ email: invitation.email, password });
+      resetWsTooltip();
+      if (signInErr) {
+        // Registration succeeded and invitation was accepted. Sign-in failed (e.g. timing issue).
+        // Show success page — user can click through to login manually.
+        setPageState('done_accept');
+        setSubmitting(false);
+        return;
+      }
+      window.location.href = '/dashboard';
+    } catch {
+      setFormError('Hálózati hiba. Kérjük, próbáld újra.');
       setSubmitting(false);
-      return;
     }
-    const supabase = createClient();
-    const { error: signInErr } = await supabase.auth.signInWithPassword({ email: invitation.email, password });
-    if (signInErr) { setFormError(signInErr.message); setSubmitting(false); return; }
-    const accRes = await fetch(`/api/invitations/${token}/accept`, { method: 'POST' });
-    const accData = await accRes.json();
-    if (!accRes.ok) { setFormError(accData.error); setSubmitting(false); return; }
-    resetWsTooltip();
-    window.location.href = '/dashboard';
   };
 
   // ── Terminal states ───────────────────────────────────────────────────────

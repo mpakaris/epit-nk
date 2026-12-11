@@ -293,6 +293,7 @@ const IcoActivity = (
 function DashboardMobileInner({ currentUser }) {
   const tPods = useTranslations('mobilePods');
   const tDash = useTranslations('dashboard');
+  const tColl = useTranslations('collectives');
   const router = useRouter();
   // const locale = useLocale(); // MESSAGING DISABLED
   const {
@@ -445,6 +446,7 @@ function DashboardMobileInner({ currentUser }) {
         id: col.collective_id,
         isPersonal: false,
         _colorSlot: col.color_slot,
+        _role: memberRole,
         name: col.name,
         sub: `${tPods('collective')} · ${memberRole === 'owner' ? tPods('roleOwner') : memberRole === 'admin' ? tPods('roleAdmin') : tPods('roleContributor')}`,
         surveys:  surveys.filter(s => s.collective_id === col.collective_id),
@@ -639,24 +641,28 @@ function DashboardMobileInner({ currentUser }) {
             style={{
               padding: '12px 14px', border: 0, textAlign: 'left', cursor: 'pointer', width: '100%',
               borderRadius: 26, background: 'var(--m-ws-orange-tint)', color: 'var(--m-ink)',
-              display: 'flex', alignItems: 'center', gap: 12,
+              display: 'flex', flexDirection: 'column', gap: 10,
               boxShadow: CARD_SHADOW,
             }}
           >
-            <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 15, background: 'var(--m-ws-orange)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 8a3 3 0 106 0 3 3 0 10-6 0M3 20c0-3 2.7-5 6-5M21 20c0-3-2.7-5-6-5M7 20c0-2.2 2.2-4 5-4s5 1.8 5 4"/></svg>
-            </span>
-            <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}>
-              <b style={{ fontSize: 15 }}>
-                {pendingInvitations.length === 1
-                  ? tDash('invitedSingle', { name: pendingInvitations[0].collective_name })
-                  : tDash('invitedMultiple', { count: pendingInvitations.length })}
-              </b>
-              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink-2)' }}>
-                {pendingInvitations.length === 1 ? tDash('invitedBy', { name: pendingInvitations[0].inviter_name || tDash('unknown') }) : ''}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 15, background: 'var(--m-ws-orange)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 8a3 3 0 106 0 3 3 0 10-6 0M3 20c0-3 2.7-5 6-5M21 20c0-3-2.7-5-6-5M7 20c0-2.2 2.2-4 5-4s5 1.8 5 4"/></svg>
               </span>
-            </span>
-            <span style={{ flexShrink: 0, height: 40, padding: '0 14px', borderRadius: 20, background: 'var(--m-ink)', color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center' }}>{tDash('view')}</span>
+              <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}>
+                <b style={{ fontSize: 15 }}>
+                  {pendingInvitations.length === 1
+                    ? tDash('invitedSingle', { name: pendingInvitations[0].collective_name })
+                    : tDash('invitedMultiple', { count: pendingInvitations.length })}
+                </b>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink-2)' }}>
+                  {pendingInvitations.length === 1 ? tDash('invitedBy', { name: pendingInvitations[0].inviter_name || tDash('unknown') }) : ''}
+                </span>
+              </span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <span style={{ height: 40, padding: '0 14px', borderRadius: 20, background: 'var(--m-ink)', color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center' }}>{tDash('view')}</span>
+            </div>
           </button>
         )}
 
@@ -691,17 +697,26 @@ function DashboardMobileInner({ currentUser }) {
         {/* Weekly calendar */}
         <WeekCalendar events={calendarEvents} onDayPress={openDay} />
 
-        {/* Pod stack (always shown at bottom) */}
-        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--m-ink-2)', marginTop: 8 }}>
-          {tPods('workspacesTitle')}
-        </span>
-        <PodStack
-          workspaces={stableWorkspaces}
-          activeId={activePodId}
-          onActivate={handleActivate}
-          onCreateIn={handleCreateIn}
-          userCurrency={userCurrency}
-        />
+        {/* Pod stack — split into owned (personal + owner) and member sections */}
+        {stableWorkspaces.filter(ws => ws.isPersonal || ws._role === 'owner' || ws._role === 'admin').length > 0 && (() => {
+          const ownedWS  = stableWorkspaces.filter(ws => ws.isPersonal || ws._role === 'owner' || ws._role === 'admin');
+          const memberWS = stableWorkspaces.filter(ws => !ws.isPersonal && ws._role !== 'owner' && ws._role !== 'admin');
+          const ownedActiveId  = ownedWS.some(ws => ws.id === activePodId)  ? activePodId : null;
+          const memberActiveId = memberWS.some(ws => ws.id === activePodId) ? activePodId : null;
+          const slStyle = { fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--m-ink-2)' };
+          return (
+            <>
+              <span style={{ ...slStyle, marginTop: 8 }}>{tPods('workspacesTitle')}</span>
+              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} />
+              {memberWS.length > 0 && (
+                <>
+                  <span style={{ ...slStyle, marginTop: 16 }}>{tColl('invitedTo')}</span>
+                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} />
+                </>
+              )}
+            </>
+          );
+        })()}
 
         {/* Quick-link tiles */}
         <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--m-ink-2)', marginTop: 8 }}>{tPods('quicklinks')}</span>

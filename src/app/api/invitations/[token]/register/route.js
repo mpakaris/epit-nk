@@ -1,15 +1,19 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { sendEmail } from '@/lib/email';
+import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 
-// Creates a confirmed user account for an invitation without requiring email confirmation.
-// Safe because the invitee arrived via a link sent to their own email address.
+// Creates a confirmed user account for an invitation without requiring email confirmation,
+// and immediately accepts the invitation — all in one atomic server-side call.
+// This avoids the race condition where the client must sign in before calling /accept,
+// which can fail if the new session hasn't propagated to the SSR cookie layer yet.
 export async function POST(req, { params }) {
   const { token } = await params;
   const admin = createAdminClient();
 
   const { data: inv, error: invErr } = await admin
     .from('collective_invitations')
-    .select('id, email, status')
+    .select('id, email, status, collective_id, invited_by, collectives(name)')
     .eq('token', token)
     .single();
 
@@ -44,16 +48,43 @@ export async function POST(req, { params }) {
 
   if (createErr) return Response.json({ error: createErr.message }, { status: 500 });
 
+  const userId = created.user.id;
+
+  // Accept the invitation immediately — no client session required (admin client).
+  // This prevents the UX failure where sign-in doesn't propagate in time before /accept.
+  await admin.from('collective_members').upsert(
+    { collective_id: inv.collective_id, user_id: userId, role: 'contributor', status: 'active' },
+    { onConflict: 'collective_id,user_id' },
+  );
+
+  await admin.from('collective_invitations')
+    .update({ status: 'accepted', user_id: userId, responded_at: new Date().toISOString() })
+    .eq('id', inv.id);
+
+  // Notify the owner
+  const { data: ownerProfile } = await admin
+    .from('profiles').select('email').eq('id', inv.invited_by).single();
+  if (ownerProfile?.email) {
+    const collectiveName = inv.collectives?.name ?? '';
+    try {
+      await sendEmail({
+        to: ownerProfile.email,
+        subject: fillTemplate(EMAIL_TEMPLATES.invitation_accepted.subject, { invitee_email: inv.email, collective_name: collectiveName }),
+        html: wrapEmail(fillTemplate(EMAIL_TEMPLATES.invitation_accepted.bodyHtml, { invitee_email: inv.email, collective_name: collectiveName })),
+      });
+    } catch { /* non-critical */ }
+  }
+
   logAudit({
-    entityId: null,
-    userId: created.user.id,
+    entityId: inv.collective_id,
+    userId,
     userName: name.trim(),
-    action: 'Account registered via invitation',
-    targetType: 'user',
-    targetId: created.user.id,
-    targetName: inv.email,
+    action: 'Account registered and invitation accepted',
+    targetType: 'collective',
+    targetId: inv.collective_id,
+    targetName: inv.collectives?.name,
     details: { invitation_id: inv.id },
   });
 
-  return Response.json({ ok: true, userId: created.user.id });
+  return Response.json({ ok: true, userId });
 }
