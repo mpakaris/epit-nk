@@ -2365,6 +2365,8 @@
     "milestonePh": "e.g. Materials on site",
     "roomEditTitle": "Edit section",
     "roomNewTitle": "New section",
+    "roomCreateBtn": "Create",
+    "roomSaveBtn": "Save",
     "roomViewTitle": "Section details",
     "roomNameLabel": "Section name",
     "roomNamePh": "e.g. Kitchen, Garage, Garden...",

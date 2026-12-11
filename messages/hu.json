@@ -2365,6 +2365,8 @@
     "milestonePh": "pl. Anyag helyszínen",
     "roomEditTitle": "Szekció szerkesztése",
     "roomNewTitle": "Új szekció",
+    "roomCreateBtn": "Létrehozás",
+    "roomSaveBtn": "Mentés",
     "roomViewTitle": "Szekció részletei",
     "roomNameLabel": "Szekció neve",
     "roomNamePh": "pl. Konyha, Garázs, Kert...",
