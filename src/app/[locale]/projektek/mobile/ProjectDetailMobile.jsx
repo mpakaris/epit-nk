@@ -338,6 +338,7 @@ function ProjectDetailMobileInner({ projectId }) {
   const [invSearch, setInvSearch] = useState('');
   const [invCatFilter, setInvCatFilter] = useState(null);
   const [invUploaderFilter, setInvUploaderFilter] = useState(null);
+  const [invShowCount, setInvShowCount] = useState(5);
   const [expandedInvId, setExpandedInvId] = useState(null);
   const [invDetailSheet, setInvDetailSheet] = useState(null);
   const [invDetailDesc, setInvDetailDesc] = useState('');
@@ -406,6 +407,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const projInvoices = useMemo(() => (invoices || []).filter(inv => inv.project_id === projectId && !inv.deleted_at), [invoices, projectId]);
   const filteredInvoices = useMemo(() => {
+    setInvShowCount(5);
     let list = projInvoices;
     if (invCatFilter) list = list.filter(inv => inv.category === invCatFilter);
     if (invUploaderFilter) list = list.filter(inv => inv.uploader_name === invUploaderFilter);
@@ -1452,7 +1454,7 @@ function ProjectDetailMobileInner({ projectId }) {
                       value={invSearch}
                       onChange={e => setInvSearch(e.target.value)}
                       placeholder={tProj('invoiceSearch')}
-                      style={{ width: '100%', boxSizing: 'border-box', height: 44, border: '1.5px solid #E5E3DC', borderRadius: 22, background: '#F7F5EF', paddingLeft: 36, paddingRight: 12, fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', outline: 0 }}
+                      style={{ width: '100%', boxSizing: 'border-box', height: 44, border: 'none', borderRadius: 22, background: '#fff', paddingLeft: 36, paddingRight: 12, fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', outline: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}
                     />
                   </div>
 
@@ -1463,7 +1465,7 @@ function ProjectDetailMobileInner({ projectId }) {
                         const cc = cat ? CAT_COLORS[cat] || CAT_COLORS.other : null;
                         return (
                           <button key={cat ?? 'all'} type="button" onClick={() => setInvCatFilter(cat)}
-                            style={{ flexShrink: 0, height: 32, padding: '0 12px', border: `1.5px solid ${on ? (cc?.fg || PROJ_BG) : '#D5D2C8'}`, borderRadius: 16, background: on ? (cc?.bg || '#E3E7EE') : '#fff', color: on ? (cc?.fg || PROJ_BG) : '#4A4F57', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                            style={{ flexShrink: 0, height: 32, padding: '0 12px', border: 'none', borderRadius: 16, background: on ? (cc?.fg || PROJ_BG) : '#fff', color: on ? '#fff' : '#4A4F57', fontSize: 12, fontWeight: 700, cursor: 'pointer', boxShadow: on ? 'none' : '0 2px 8px rgba(0,0,0,0.08)' }}>
                             {cat ? CAT_LABEL[cat] : tProj('filterAll')}
                           </button>
                         );
@@ -1477,7 +1479,7 @@ function ProjectDetailMobileInner({ projectId }) {
                         const on = invUploaderFilter === name;
                         return (
                           <button key={name ?? 'all'} type="button" onClick={() => setInvUploaderFilter(name)}
-                            style={{ flexShrink: 0, height: 32, padding: '0 12px', border: `1.5px solid ${on ? PROJ_BG : '#D5D2C8'}`, borderRadius: 16, background: on ? '#E3E7EE' : '#fff', color: on ? PROJ_BG : '#4A4F57', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>
+                            style={{ flexShrink: 0, height: 32, padding: '0 12px', border: 'none', borderRadius: 16, background: on ? PROJ_BG : '#fff', color: on ? '#fff' : '#4A4F57', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, boxShadow: on ? 'none' : '0 2px 8px rgba(0,0,0,0.08)' }}>
                             {!name && (
                               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
                             )}
@@ -1488,10 +1490,10 @@ function ProjectDetailMobileInner({ projectId }) {
                     </div>
                   )}
 
-                  {/* Invoice list — capped at ~9 rows, then scrollable */}
+                  {/* Invoice list — 5 newest, then "show more" */}
                   {filteredInvoices.length === 0 ? (
                     <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', padding: '4px 2px' }}>{t('noInvoices')}</span>
-                  ) : <div className="scroll-x-hidden" style={{ overflowY: 'auto', overflowX: 'visible', maxHeight: 480, display: 'flex', flexDirection: 'column' }}>{filteredInvoices.map(inv => {
+                  ) : <div className="scroll-x-hidden" style={{ display: 'flex', flexDirection: 'column' }}>{filteredInvoices.slice(0, invShowCount).map(inv => {
                     const cc = CAT_COLORS[inv.category] || CAT_COLORS.other;
                     const isExpanded = expandedInvId === inv.id;
                     const hasImage = !!inv.image_url;
@@ -1511,15 +1513,19 @@ function ProjectDetailMobileInner({ projectId }) {
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
                           </span>
                           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                            <b style={{ fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{inv.description || '—'}</b>
+                            <b style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{inv.description || '—'}</b>
                             <span style={{ fontSize: 11, fontWeight: 500, color: '#9A9690', marginTop: 1 }}>{subtitle}</span>
                           </span>
-                          <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 16, flexShrink: 0, color: 'var(--m-ink)' }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
-                          {hasImage && <span style={{ flexShrink: 0, width: 8, height: 8, borderRadius: 4, background: PROJ_BG, opacity: 0.4 }} />}
+                          <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 13, flexShrink: 0, color: 'var(--m-ink)', marginLeft: 16 }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
                         </button>
                       </article>
                     );
                   })}</div>}
+                  {filteredInvoices.length > invShowCount && (
+                    <button onClick={() => setInvShowCount(n => n + 10)} style={{ width: '100%', height: 40, border: 0, borderRadius: 20, background: 'rgba(38,50,72,0.07)', color: PROJ_BG, fontSize: 13, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}>
+                      {t('showMoreInvoices', { count: filteredInvoices.length - invShowCount })}
+                    </button>
+                  )}
                 </>
               );
             })()}

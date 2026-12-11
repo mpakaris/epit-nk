@@ -2538,6 +2538,7 @@
     "eigenleistungBadge": "Eigenleistung",
     "saveLabour": "Save",
     "noInvoices": "No invoices",
+    "showMoreInvoices": "{count} more invoices",
     "noLabour": "No labour entries",
     "labourSearch": "Search labour entries…",
     "deleteInvoice": "Delete invoice",
