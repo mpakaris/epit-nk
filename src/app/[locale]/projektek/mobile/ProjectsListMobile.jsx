@@ -382,7 +382,7 @@ function ProjectsListMobileInner() {
                 {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
                 {!ws.isPersonal && ws.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={ws.role === 'owner'} />}
                 {/* Upgrade prompt for free-tier users on personal workspace */}
-                {ws.isPersonal && !canCreate && <UpgradePrompt target={upgradeTarget} variant="inline" />}
+                {ws.isPersonal && !canCreate && <UpgradePrompt target={upgradeTarget} variant="inline" color="#263248" />}
                 {/* Basic limit banner inside personal pod */}
                 {ws.isPersonal && atBasicLimit && (
                   <div style={{ padding: '12px 14px', borderRadius: 20, background: '#FFF1E0', color: '#6B3300', fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
