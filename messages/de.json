@@ -2535,7 +2535,7 @@
     "tapToOpen": "Tippen zum Öffnen",
     "noInvoiceImage": "Kein Bild angehängt",
     "deleteLabour": "Arbeitslohneintrag löschen",
-    "contributorCannotEditOthers": "Sie können nur eigene Einträge bearbeiten.",
+    "contributorCannotEditOthers": "Als Mitarbeiter kannst du nur eigene Einträge hinzufügen und bearbeiten.",
     "closedBanner": "Geschlossenes Projekt",
     "closedBannerSub": "Dieses Projekt ist geschlossen. Nur-Lesen-Modus.",
     "setActive": "Fortsetzen",

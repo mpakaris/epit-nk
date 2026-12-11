@@ -1183,7 +1183,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
         {/* Closed banner */}
         {isClosed && (
-          <div style={{ boxSizing: 'border-box', padding: '12px 16px', borderRadius: 22, background: 'rgba(183,28,28,0.75)', color: '#fff', display: 'flex', gap: 12, alignItems: 'center', fontSize: 14, fontWeight: 700 }}>
+          <div style={{ boxSizing: 'border-box', padding: '12px 16px', borderRadius: 22, background: '#FDECEC', color: '#9B1C1C', display: 'flex', gap: 12, alignItems: 'center', fontSize: 14, fontWeight: 700 }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg>
             <span style={{ flex: 1 }}>
               <span style={{ display: 'block' }}>{t('closedBanner')}</span>
@@ -1194,7 +1194,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
         {/* Contributor note */}
         {isMember && (
-          <div style={{ boxSizing: 'border-box', padding: '12px 16px', borderRadius: 22, background: 'rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.90)', display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
+          <div style={{ boxSizing: 'border-box', padding: '12px 16px', borderRadius: 22, background: '#E5EAF2', color: '#263248', display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }}><path d="M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
             <span>{t('contributorCannotEditOthers')}</span>
           </div>
@@ -1406,7 +1406,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 );
               })}
             </div>
-            {showOwnerActions && (
+            {!isClosed && !isCollectiveFrozen && !isReadOnly && (
               <button onClick={() => { if (guardReadOnly()) return; setEditingRoom(null); setRoomModalOpen(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', width: '100%' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 {t('addSectionBtn')}

@@ -2535,7 +2535,7 @@
     "tapToOpen": "Tap to open",
     "noInvoiceImage": "No image attached",
     "deleteLabour": "Delete labour entry",
-    "contributorCannotEditOthers": "You can only edit your own entries.",
+    "contributorCannotEditOthers": "As a contributor, you can only add and edit your own entries.",
     "closedBanner": "Closed project",
     "closedBannerSub": "This project is closed. View in read-only mode.",
     "setActive": "Resume",

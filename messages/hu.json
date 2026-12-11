@@ -2535,7 +2535,7 @@
     "tapToOpen": "Koppints a megnyitáshoz",
     "noInvoiceImage": "Nincs csatolt kép",
     "deleteLabour": "Munkadíj bejegyzés törlése",
-    "contributorCannotEditOthers": "Csak saját bejegyzéseidet módosíthatod.",
+    "contributorCannotEditOthers": "Közreműködőként csak saját bejegyzéseidet adhatsz hozzá és módosíthatsz.",
     "closedBanner": "Lezárt projekt",
     "closedBannerSub": "Ez a projekt lezárva. Csak olvasható módban tekintheted meg.",
     "setActive": "Folytatás",
