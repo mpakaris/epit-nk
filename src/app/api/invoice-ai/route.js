@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat } from '@/lib/aiService';
+import { checkGate } from '@/lib/checkGate';
+import { checkAndIncrementAiUsage } from '@/lib/aiUsage';
 
 export async function POST(request) {
   try {
@@ -9,21 +12,21 @@ export async function POST(request) {
     const { data: { user }, error: authErr } = await supabase.auth.getUser();
     if (authErr || !user) return NextResponse.json({ error: 'Unauthenticated' }, { status: 401 });
 
+    const admin = createAdminClient();
+    const { data: profile } = await admin.from('profiles').select('role, subscription_tier, is_subscription_premium, trial_ends_at').eq('id', user.id).single();
+    const gate = checkGate(profile, 'ai_prompts');
+    if (!gate.allowed) return NextResponse.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
+
+    const usage = await checkAndIncrementAiUsage(user.id);
+    if (!usage.allowed) return NextResponse.json({ error: `Elérted a havi AI-korlátot (${usage.limit} hívás). Jövő hónapban újraindul.`, upgrade_required: 'premium' }, { status: 429 });
+
     const { allowed } = await globalRateLimit(`invoice-ai:${user.id}`, { limit: 20, windowSec: 3600 });
     if (!allowed) return NextResponse.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
 
-    const { imageBase64 } = await request.json();
-    if (!imageBase64) return NextResponse.json({ error: 'No image provided' }, { status: 400 });
+    const { imageBase64, pdfText } = await request.json();
+    if (!imageBase64 && !pdfText) return NextResponse.json({ error: 'No content provided' }, { status: 400 });
 
-    const mimeType = imageBase64.startsWith('data:')
-      ? imageBase64.split(';')[0].split(':')[1]
-      : 'image/jpeg';
-    const base64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
-
-    const messages = [
-          {
-            role: 'system',
-            content: `You are an expert at reading invoices and receipts from any country.
+    const SYSTEM_PROMPT = `You are an expert at reading invoices and receipts from any country.
 
 CURRENCY DETECTION:
 - Detect the currency from the invoice (look for Ft, HUF, Forint, €, EUR, $, USD, etc.)
@@ -45,40 +48,43 @@ Hungarian invoice terms for reference:
 - Egységár / Nettó egységár = unit price
 - Összeg / Sor összeg / Bruttó = line total (prefer brutto)
 - ÁFA / AFA = VAT (skip as line item)
-- Fizetendő / Végösszeg = grand total`,
-          },
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: 'Extract all line items and the grand total from this invoice.',
-              },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: `data:${mimeType};base64,${base64}`,
-                  detail: 'high',
-                },
-              },
-            ],
-          },
-        ];
+- Fizetendő / Végösszeg = grand total`;
+
+    const RESPONSE_FORMAT = { type: 'json_schema', json_schema: { name: 'invoice_analysis', strict: true, schema: { type: 'object', properties: { currency: { type: 'string' }, lineItems: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, quantity: { type: 'number' }, unitPrice: { type: 'number' }, total: { type: 'number' } }, required: ['name', 'quantity', 'unitPrice', 'total'], additionalProperties: false } }, grandTotal: { type: 'number' } }, required: ['currency', 'lineItems', 'grandTotal'], additionalProperties: false } } };
+
+    let messages;
+    if (pdfText) {
+      console.log('[invoice-ai] PDF text path — chars:', pdfText.length);
+      messages = [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: `Extract all line items and the grand total from this invoice text:\n\n${pdfText}` },
+      ];
+    } else {
+      const mimeType = imageBase64.startsWith('data:') ? imageBase64.split(';')[0].split(':')[1] : 'image/jpeg';
+      const base64   = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+      console.log('[invoice-ai] image path —', { mimeType, estimatedKB: Math.round(base64.length * 0.75 / 1024) });
+      messages = [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: [
+          { type: 'text', text: 'Extract all line items and the grand total from this invoice.' },
+          { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64}`, detail: 'high' } },
+        ]},
+      ];
+    }
 
     let parsed;
     try {
+      const model = pdfText ? 'gpt-4o-mini' : 'gpt-4o';
       const { content } = await openaiChat({
-        messages,
-        model: 'gpt-4o',
-        temperature: 0,
-        maxTokens: 2000,
-        responseFormat: { type: 'json_schema', json_schema: { name: 'invoice_analysis', strict: true, schema: { type: 'object', properties: { currency: { type: 'string' }, lineItems: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, quantity: { type: 'number' }, unitPrice: { type: 'number' }, total: { type: 'number' } }, required: ['name', 'quantity', 'unitPrice', 'total'], additionalProperties: false } }, grandTotal: { type: 'number' } }, required: ['currency', 'lineItems', 'grandTotal'], additionalProperties: false } } },
-        callType: 'invoice_ocr',
-        userId: user.id,
-        entityType: 'invoice',
+        messages, model, temperature: 0, maxTokens: 2000,
+        responseFormat: RESPONSE_FORMAT,
+        callType: 'invoice_ocr', userId: user.id, entityType: 'invoice',
       });
+      console.log('[invoice-ai] OpenAI raw response:', content);
       parsed = JSON.parse(content);
-    } catch {
+      console.log('[invoice-ai] parsed result:', JSON.stringify(parsed, null, 2));
+    } catch (err) {
+      console.error('[invoice-ai] OpenAI call failed:', err?.message || err);
       return NextResponse.json({ vendor: '', currency: 'HUF', lineItems: [], grandTotal: 0 });
     }
 

@@ -916,6 +916,11 @@
     "uploadFile": "File",
     "processingOcr": "Processing...",
     "ocrFailed": "Could not read. Please fill in manually.",
+    "ocrPremiumTitle": "Automatic receipt analysis active",
+    "ocrPremiumSub": "The uploaded file will be automatically processed and line items extracted.",
+    "ocrBasicTitle": "Automatic analysis not available",
+    "ocrBasicSub": "With a Premium subscription, line items and totals are extracted automatically.",
+    "ocrUpgradeBtn": "Premium",
     "invoiceAmount": "Amount (HUF) *",
     "invoiceAmountHint": "Enter in forint",
     "invoiceForeignCurrencyWarning": "Foreign currency detected. Please enter in forint.",
@@ -2110,7 +2115,12 @@
       "saveExpenseBtn": "Save expense",
       "nextBtn": "Next",
       "amountRequired": "Please enter the expense amount!",
-      "errorSaving": "An error occurred"
+      "errorSaving": "An error occurred",
+      "ocrPremiumTitle": "Automatic receipt analysis active",
+      "ocrPremiumSub": "The uploaded file will be automatically processed and line items extracted.",
+      "ocrBasicTitle": "Automatic analysis not available",
+      "ocrBasicSub": "With a Premium subscription, line items and totals are extracted automatically.",
+      "ocrUpgradeBtn": "Premium"
     },
     "itemCard": {
       "typeSurvey": "Survey",

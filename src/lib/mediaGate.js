@@ -4,6 +4,9 @@ const TARGET_OUTPUT_BYTES   = 400 * 1024;         // 400 KB target output
 const MAX_OUTPUT_BYTES      = 800 * 1024;         // 800 KB absolute max output
 const MAX_DIM = 1920;
 
+const OCR_MAX_DIM    = 1200;
+const OCR_MAX_BYTES  = 400 * 1024;  // 400 KB hard cap for OCR payloads
+
 /**
  * Central media gate — call this on every file before uploading to R2.
  *
@@ -36,6 +39,66 @@ export async function processMediaFile(file) {
 
 export async function processMediaFiles(files) {
   return Promise.all(files.map(processMediaFile));
+}
+
+/**
+ * Prepare a file for invoice OCR.
+ * Returns { type: 'pdf', text: string } or { type: 'image', dataUrl: string }, or null on failure.
+ *
+ * PDFs:   text extracted via pdfjs — send as text to OpenAI, no vision needed
+ * Images: compressed to WebP ≤ 1200 px — send as image_url to OpenAI Vision
+ */
+export async function prepareForOcr(file) {
+  if (file.type === 'application/pdf') {
+    try {
+      const { pdfToText } = await import('./pdfToImage');
+      const text = await pdfToText(file);
+      if (!text) return null;
+      return { type: 'pdf', text };
+    } catch {
+      return null;
+    }
+  }
+
+  if (file.type.startsWith('image/')) {
+    const dataUrl = await compressImageForOcr(file);
+    if (!dataUrl) return null;
+    return { type: 'image', dataUrl };
+  }
+
+  return null;
+}
+
+function compressImageForOcr(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, OCR_MAX_DIM / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth  * scale);
+      const h = Math.round(img.naturalHeight * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width  = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const tryAt = (quality) => {
+        canvas.toBlob((blob) => {
+          if (!blob) { resolve(null); return; }
+          if (blob.size <= OCR_MAX_BYTES || quality <= 0.40) {
+            const reader = new FileReader();
+            reader.onloadend = () => { canvas.width = 0; resolve(reader.result); };
+            reader.readAsDataURL(blob);
+          } else {
+            tryAt(Math.max(0.40, quality - 0.08));
+          }
+        }, 'image/jpeg', quality);
+      };
+      tryAt(0.80);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
 }
 
 // ── internal ──────────────────────────────────────────────────────────────────
