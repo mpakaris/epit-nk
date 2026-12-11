@@ -11,7 +11,7 @@ import {
   FileText, Receipt, Coins, Globe, CreditCard, Image, Mail, Loader2,
   Skull, Search, X, Wrench, LayoutDashboard, ClipboardList,
   BarChart3, Settings, BookOpen, Camera, MessageCircle,
-  Send, Bell, Info, AlertTriangle, Megaphone, ChevronDown, Database, Cpu,
+  Send, Bell, Info, AlertTriangle, Megaphone, ChevronDown, Database, Cpu, BrainCircuit,
 } from 'lucide-react';
 
 // ── Navigation cards definition ────────────────────────────────────────────
@@ -30,6 +30,7 @@ const NAV_CARDS = [
   { title: 'LLM Usage',       desc: 'All AI calls — tokens, cost, prompts',       icon: Cpu,           href: '/superadmin/llm-usage',       color: '#7c3aed' },
   { title: 'AI Pricing',      desc: 'Edit OpenAI & ElevenLabs cost rates',         icon: Coins,         href: '/superadmin/ai-pricing',      color: '#d97706' },
   { title: 'Labour Rates',   desc: 'Default unit prices for survey item pre-fill', icon: Wrench,        href: '/superadmin/labour-rates',    color: '#0A7F72' },
+  { title: 'AI használat',  desc: 'Havi AI hívások felhasználónként',              icon: BrainCircuit,  href: '/superadmin/ai-usage',        color: '#7c3aed' },
 ];
 
 export default function SuperAdminPage() {

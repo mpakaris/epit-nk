@@ -6,7 +6,7 @@ import { Link as LocaleLink } from '@/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { podColor } from '@/lib/podColor';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
 import { AlertModal } from '@/components/Modal';
 import {
   User, KeyRound, LogOut, CheckCircle2, AlertCircle, Loader2,
@@ -288,11 +288,16 @@ export default function ProfileDesktop() {
 
   // ── Derived ────────────────────────────────────────────────────────────────
   const initials   = getInitials(displayName || currentUser?.display_name);
-  const tierLabel  = isPremium ? t('subscriptionBadgePremium') : isOnTrial ? t('subscriptionBadgeTrial') : t('subscriptionBadgeBasic');
-  const tierBadge  = isPremium
-    ? { background: '#fef9c3', color: '#854d0e' }
-    : isOnTrial
-    ? { background: '#fff7ed', color: '#c2410c' }
+  const effectiveTier = getEffectiveTier(currentUser);
+  const tierLabel  = effectiveTier === 'premium'
+    ? t(isOnTrial ? 'subscriptionBadgeTrial' : 'subscriptionBadgePremium')
+    : effectiveTier === 'basic'
+      ? t('subscriptionBadgeBasic')
+      : t('subscriptionBadgeFree');
+  const tierBadge  = effectiveTier === 'premium'
+    ? (isOnTrial ? { background: '#fff7ed', color: '#c2410c' } : { background: '#fef9c3', color: '#854d0e' })
+    : effectiveTier === 'basic'
+    ? { background: '#EFF6FF', color: '#1E40AF' }
     : { background: '#F0F0F2', color: '#5A5F68' };
 
   if (loadingProfile) {
@@ -748,7 +753,7 @@ export default function ProfileDesktop() {
             <div className="dk-card" style={{ padding: '20px 24px', borderTop: '3px solid #FBBABA' }}>
               <PodTitle>{t('dangerZone')}</PodTitle>
               <p style={{ fontSize: 13, color: '#5A5F68', fontWeight: 600, margin: '0 0 14px', lineHeight: 1.6 }}>
-                {isPremium ? t('dangerWarningPremium') : t('dangerWarningBasic')}
+                {effectiveTier === 'premium' ? t('dangerWarningPremium') : t('dangerWarningBasic')}
               </p>
               {!deleteOpen ? (
                 <button

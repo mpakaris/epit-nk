@@ -72,6 +72,7 @@ export default function SuperadminSubscriptionsPage() {
         is_subscription_premium: isPremium,
         subscription_tier: tier,
         trial_ends_at: tier === 'trial' ? new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString() : null,
+        ...(tier === 'free' || tier === 'basic' ? { is_subscription_premium: false } : {}),
       } : u));
       setSuccessMsg(`${user.display_name} → ${tier}`);
       setTimeout(() => setSuccessMsg(''), 3000);
@@ -202,7 +203,7 @@ export default function SuperadminSubscriptionsPage() {
           {[
             { key: 'all', label: 'All' },
             { key: 'premium', label: 'Premium' },
-            { key: 'free', label: 'Basic' },
+            { key: 'free', label: 'Free/Basic' },
             { key: 'collective', label: 'Collective' },
           ].map(f => (
             <button
@@ -266,13 +267,15 @@ export default function SuperadminSubscriptionsPage() {
                       ) : (
                         <div style={{ display: 'flex', gap: 3, justifyContent: 'center' }}>
                           {[
-                            { key: 'basic',   label: 'Basic',   bg: '#F1F5F9', color: '#475569', activeBg: '#334155', activeColor: '#fff' },
+                            { key: 'free',    label: 'Free',    bg: '#F1F5F9', color: '#64748b', activeBg: '#64748b', activeColor: '#fff' },
+                            { key: 'basic',   label: 'Basic',   bg: '#EFF6FF', color: '#1D4ED8', activeBg: '#2563EB', activeColor: '#fff' },
                             { key: 'trial',   label: 'Trial',   bg: '#FFF7ED', color: '#C2410C', activeBg: '#EA580C', activeColor: '#fff' },
                             { key: 'premium', label: 'Premium', bg: '#FFFBEB', color: '#B45309', activeBg: '#D97706', activeColor: '#fff' },
                           ].map(opt => {
                             const effectiveTier = u.is_subscription_premium ? 'premium'
                               : (u.trial_ends_at && new Date(u.trial_ends_at) > new Date()) ? 'trial'
-                              : 'basic';
+                              : (u.subscription_tier === 'basic') ? 'basic'
+                              : 'free';
                             const isActive = effectiveTier === opt.key;
                             return (
                               <button

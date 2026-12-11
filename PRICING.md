@@ -1,9 +1,9 @@
 # OkosSzaki — Pricing, Roles & Permissions
 
-> **Status:** Active reference. Payment flow production-ready. Collective tier enforcement, seed documents, and media limits implemented.
-> **Last updated:** 2026-12-07
+> **Status:** Active reference. 3-tier model (Free / Basic / Premium) live as of 2026-12-11.
 > **Payment provider:** Creem.io — Merchant of Record, handles billing, tax, and payouts.
-> **Critical reading:** §4a (Checkout detection flow) documents hard-won bugs — read before touching any checkout code.
+> **Gate architecture:** See §8 — the single source of truth for all feature access control. Never bypass it.
+> **Critical reading:** §4a (Checkout detection flow) — read before touching any checkout code.
 
 ---
 
@@ -13,239 +13,172 @@
 2. [Trial Logic](#2-trial-logic)
 3. [Collective Packages](#3-collective-packages)
 4. [Billing Model](#4-billing-model)
-5. [Collective Lifecycle](#5-collective-lifecycle)
-6. [Roles & Permissions](#6-roles--permissions)
-7. [Resource Limits](#7-resource-limits)
-8. [DB Schema](#8-db-schema)
-9. [User Stories](#9-user-stories)
-10. [Implementation Checklist](#10-implementation-checklist)
+5. [Checkout Detection Flow](#4a-checkout-detection-flow)
+6. [Collective Lifecycle](#5-collective-lifecycle)
+7. [Access Gate Combinations](#5a-access-gate-combinations)
+8. [Roles & Permissions](#6-roles--permissions)
+9. [Resource Limits](#7-resource-limits)
+10. [Gate Architecture](#8-gate-architecture)
+11. [DB Schema](#9-db-schema)
+12. [Implementation Checklist](#10-implementation-checklist)
 
 ---
 
 ## 1. Subscription Tiers
 
-### Personal account tiers
-
-| Tier | Monthly price | Documents | Media | Collectives |
+| | **Free** | **Basic** | **Trial** | **Premium** |
 |---|---|---|---|---|
-| **Bázis** (Basic) | Ingyenes | 1 Survey · 1 Quote · 1 Project (seed only) | 3 photos/section · no video | None (read-only on inclusive) |
-| **Próba** (Trial) | Ingyenes (14 nap) | Unlimited | Same as Premium | Same as Premium |
-| **Prémium** | 7.990 Ft + ÁFA | Unlimited | 20 photos · 5 videos/section | 1 inclusive XS collective |
+| **Price** | Ingyenes | 3.999 Ft + ÁFA/hó | Ingyenes (14 nap) | 7.999 Ft + ÁFA/hó |
+| **DB value** | `'free'` | `'basic'` | `'trial'` | `'premium'` |
+| **Documents** | 3 seed only | Unlimited | Unlimited | Unlimited |
+| **Survey / Quote / Project** | Seed only | ✅ | ✅ | ✅ |
+| **Pre-check** | ❌ | ✅ | ✅ | ✅ |
+| **Client management + Portal** | ❌ | ✅ | ✅ | ✅ |
+| **Calendar** | ❌ | ✅ | ✅ | ✅ |
+| **Website builder** | ❌ | ✅ | ✅ | ✅ |
+| **Templates (manual)** | ❌ | 5 max | Unlimited | Unlimited |
+| **Templates (AI-generated)** | ❌ | ❌ | ✅ | ✅ |
+| **Images / section** | ❌ | 10 (WebP) | 25 (WebP) | 25 (WebP) |
+| **Images / document total** | ❌ | 20 | 100 | 100 |
+| **Video upload** | ❌ | ❌ | ✅ | ✅ |
+| **AI calls / month** | ❌ | ❌ | 20 | 20 |
+| **Pricing DB** | ❌ | ❌ | ✅ | ✅ |
+| **Knowledge DB** | ❌ | ❌ | ✅ | ✅ |
+| **Upload Quotes (AI style learning)** | ❌ | ❌ | ✅ | ✅ |
+| **Collectives** | ❌ | ❌ | 1 (owner + 1 seat) | 1 (owner + 1 seat) |
+| **Extra collective seats** | ❌ | ❌ | 1.500 Ft/seat/hó | 1.500 Ft/seat/hó |
 
 ### Key rules
 
-- Trial is identical to Premium in every way. It auto-assigns to every first-time registrant for 14 days.
-- After Trial expires: account drops to Basic. No data deleted. Excess documents become read-only (see §7).
-- Basic users **can be invited as contributors** into someone else's collective without upgrading.
-- Inside a collective, contributors use the **owner's media limits** (not their own Basic limits).
-- Basic document limits and media limits apply only in the **personal workspace** (`collective_id IS NULL`).
-- Basic users cannot access any collective workspace — including the inclusive XS — which stays frozen until they upgrade.
-- Premium includes 1 XS inclusive collective (owner + 1 collaborator), auto-created on registration.
-- Additional collectives or upgrading the inclusive collective requires a paid package (§3).
-- Superadmin can manually override `is_subscription_premium` and `subscription_tier` for any user.
+- **Free** — only the 3 pre-seeded documents (`is_seed = true`) are writable. All creation routes, templates, and feature routes return 403.
+- **Basic** — full document workflow, no AI, no Pricing/Knowledge DB, no collectives, max 5 manual templates.
+- **Premium** — full product: AI, all DBs, unlimited templates, videos, 1 inclusive collective.
+- **Trial** — identical to Premium for 14 days. Non-repeatable per email. On expiry → **Free** (not Basic).
+- Inside a collective: **owner's limits apply** to all contributors regardless of their own personal tier.
+- Seed documents (`is_seed = true`) cannot be deleted. Always writable regardless of tier.
+- Superadmins bypass all gates.
+- Creating documents inside a collective workspace always requires **Premium**, even for Basic users.
+
+### DB migration note (applied 2026-12-10)
+
+Old `'basic'` DB value (unpaid, no payment) has been backfilled to `'free'`. New `'basic'` = paid 3.999 Ft tier. Migration: `supabase/migrations/202_three_tier_subscription.sql`.
 
 ---
 
 ## 2. Trial Logic
 
-- Every **first-time registration** gets a 14-day free Trial.
-- Trial is tracked at the **email level** in `trial_emails` — prevents re-registration abuse.
-- Trial behaves identically to Premium: unlimited resources, collective access, full media limits.
-- `isEffectivePremium(profile)` in `src/lib/subscriptionLimits.js` returns `true` for both paid Premium and an active Trial.
-- On expiry: account silently downgrades to Basic. No data is deleted. Downgrade write-lock applies (see §7).
-- Trial days configurable in `pricing_config` (key: `trial_days`, default: 14).
-
-### Trial expiry UX
-
-- `/elofizetes` shows a yellow banner with days remaining while on Trial.
-- On expiry, upgrade prompt shown when user next hits a Basic limit.
+- Every **first-time registration** gets a 14-day free Trial (full Premium access).
+- Trial tracked at **email level** in `trial_emails` — prevents re-registration abuse.
+- Trial = Full Premium: unlimited docs, 20 AI calls/month, collectives, Pricing DB, Knowledge DB, full templates, videos.
+- **AI calls during trial: 20/month** (same as paid Premium). Resets on calendar month boundary.
+- `isEffectivePremium(profile)` returns `true` for both paid Premium and an active Trial.
+- On expiry WITHOUT upgrading: account drops to **Free** (not Basic). `applyDowngradeLock` fires: non-seed docs become `is_read_only = true`.
 
 ---
 
 ## 3. Collective Packages
 
-### Inclusive collective (XS — in every Premium)
+### Inclusive collective (every Premium)
 
-- Auto-created on registration (during the Trial period).
-- **Cannot be deleted — ever.** (marked `is_inclusive = true` in DB)
-- Goes read-only (frozen) when Premium lapses; auto-reactivates when Premium resumes.
-- Default size: owner + 1 collaborator (2 total). No separate charge.
-- Can be upgraded to S / M / L by purchasing a collective package subscription. Full package price applies — no discount for the included free seat. Downgrading back to XS cancels the package subscription; collective reverts to 1+1.
+- 1 collective included: **owner + 1 collaborator seat** = 2 people total. Auto-created on first Premium activation.
+- Cannot be deleted. Goes frozen when Premium lapses. Marked `is_inclusive = true` in DB.
+- Owner IS counted in this 2-person allowance — no extra charge.
 
-### Paid packages (add-on on top of Premium)
+### Extra seats (add-on, requires active Premium)
 
-Fixed price per package. Owner is never counted as a seat.
+| | Price |
+|---|---|
+| **Extra collaborator seat** | 1.500 Ft/seat/hó + ÁFA |
 
-| Package | Collaborators (excl. owner) | Total members | Monthly price | Total with Premium |
-|---|---|---|---|---|
-| **S** | 3 | 4 | 4.500 Ft + ÁFA | 12.490 Ft + ÁFA |
-| **M** | 6 | 7 | 9.000 Ft + ÁFA | 16.990 Ft + ÁFA |
-| **L** | 9 | 10 | 13.500 Ft + ÁFA | 21.490 Ft + ÁFA |
-
-For teams larger than L: custom quote (contact us).
-
-### Seat counting rules
-
-- Owner is never counted as a seat.
-- Both `active` and `invited` members count toward the seat limit.
-- Basic users count as a full seat when invited.
-- At capacity: invite is blocked with an upgrade prompt.
-
-### Changing plan (upgrade or downgrade)
-
-Both handled via "Csomag módosítása" in `/elofizetes` — one modal showing all tiers with the current one highlighted. Owner picks the new tier → Creem checkout → `subscription.updated` webhook → `collectives.collective_tier` updated.
-
-**Upgrade (e.g. S → M):** no checks required. New seats available immediately after payment.
-
-**Downgrade (e.g. M → S):** blocked if current active member count exceeds the target tier's seat limit. Owner must remove excess members in `/kollektivak` first. Error shown inline in the modal: *"Távolíts el X tagot a kollektívából, mielőtt kisebb csomagra váltasz."* with a link to `/kollektivak`. Once member count fits, downgrade proceeds.
+- Both `active` and `invited` members count toward seat usage.
+- At capacity: invite blocked with upgrade prompt.
 
 ---
 
 ## 4. Billing Model
 
-### Two separate Creem subscriptions per owner
+### Creem products
 
-| Subscription | Creem product | What it covers |
+| Creem product ID | Price | What it covers |
 |---|---|---|
-| Premium personal | `okosszaki_premium` | Personal account + 1 included XS collective |
-| Collective package | `okosszaki_kollektiv_s` / `_m` / `_l` | Paid collective workspace (or inclusive collective upgrade) |
+| `okosszaki_basic` (`prod_6egsWa8SiuyfxQH19Kssey`) | 3.999 Ft/hó | Basic personal account |
+| `okosszaki_premium` (`prod_35hkq49GbmLE0OJ7s7jJ86`) | 7.999 Ft/hó | Premium + 1 inclusive collective |
+| `okosszaki_extra_seat` | 1.500 Ft/seat/hó | Extra collective seat (add-on) |
 
-Separate subscriptions so the owner can dissolve a paid collective without canceling Premium.
+Env vars: `NEXT_PUBLIC_CREEM_BASIC_PRODUCT_ID`, `NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID`.
 
-### Payment UX flow for collectives
+### Webhook events
 
-- **Discovery:** in `/kollektivak` — blocked action triggers in-context upgrade prompt.
-- **Payment:** always completed in `/elofizetes` (single billing hub). No payment UI in `/kollektivak`.
-
-### Webhook events (Creem)
-
-| Event | Action in app |
+| Event | Action |
 |---|---|
-| `checkout.completed` | Activate Premium or collective tier |
+| `checkout.completed` | Set `subscription_tier = 'basic'` or `'premium'` based on `product_id` |
 | `subscription.paid` | Confirm active, clear grace period |
-| `subscription.active` | Ensure correct tier active |
-| `subscription.updated` | Update `collective_tier` on upgrade/downgrade |
-| `subscription.canceled` | Freeze at end of billing period |
-| `subscription.expired` | Freeze immediately |
-| `subscription.paused` | Freeze |
-| `subscription.payment_failed` | Start grace period (default 5 days) |
+| `subscription.updated` | Handle plan change |
+| `subscription.canceled` | Mark `scheduled_cancel` — no downgrade yet |
+| `subscription.expired` | `revokePremium()` → `subscription_tier = 'free'` + `applyDowngradeLock` + freeze collectives |
+| `subscription.paused` | Same as expired |
+| `subscription.payment_failed` | Start grace period (5 days) |
 
-### Grace period on payment failure
+### Grace period
 
-- Do not freeze immediately on first failure — Creem retries automatically.
-- Set `subscription_grace_until = NOW() + grace_days` on profiles/collectives.
-- Freeze only when `grace_until < NOW()` without a successful payment.
-- Dashboard shows warning: *"Fizetési probléma — rendezd a számlázást X napon belül."*
+`subscription_grace_until = NOW() + 5 days`. Freeze only after grace expires.
 
 ---
 
 ## 4a. Checkout Detection Flow — Critical Implementation Notes
 
-This section documents the exact mechanism by which the app detects a successful Creem payment and closes the checkout modal. **Read this before touching any checkout code.** Two hard-to-find bugs were introduced and fixed here; both are documented so they are not reintroduced.
+Read before touching any checkout code. Two hard-to-find bugs documented here — do not reintroduce.
 
 ### Architecture: single shared iframe
 
-Both Premium and Collective checkouts render inside **one shared iframe** (`checkoutIframeUrl` state in `ElofizetesPageMobile.jsx` and `ElofizetesDesktop.jsx`). There is no separate `collectiveCheckoutUrl`. Previously there were two iframes — this was a bug source and has been unified.
+Both Basic and Premium checkouts use one shared `checkoutIframeUrl` state. The correct close handler is chosen at render time:
 
-The iframe is dismissed by one of two close handlers:
-- **Premium:** `closeCheckoutIframe`
-- **Collective:** `closeCollectiveCheckoutMobile` / `closeCollectiveCheckoutDesktop`
-
-The correct handler is chosen at render time:
 ```js
 const onClose = activatingCollective ? closeCollectiveCheckoutMobile : closeCheckoutIframe;
 ```
 
-**Never hardcode one handler for both flows.** `activatingCollective` is the discriminator.
+Never hardcode one handler for both flows.
 
-### Three detection paths (in priority order)
+### Three detection paths (priority order)
 
-After the user pays in the Creem iframe, the app detects success via three independent paths:
+**Path 1 — localStorage (400ms poll):** Creem redirects iframe to `/checkout-popup-success?checkout_type=<type>` → page writes `localStorage.setItem('creem_checkout_done', ...)`.
 
-#### Path 1 — localStorage (400ms poll)
-Creem redirects the iframe to `successUrl` = `/checkout-popup-success?checkout_type=<type>`. That page writes to `localStorage.setItem('creem_checkout_done', JSON.stringify({ checkoutType, ... }))`. The parent window polls every 400ms and reads it.
+**Path 2 — postMessage:** Same success page sends `window.parent.postMessage(...)`.
 
-Works when: Creem auto-redirects the iframe to our success page (the typical case for Premium).
-
-#### Path 2 — postMessage
-The same `/checkout-popup-success` page sends `window.parent.postMessage({ type: 'creem_checkout_success', checkoutType, ... })`. The parent listens with `window.addEventListener('message', ...)`.
-
-Works when: success page loads in the iframe (same condition as Path 1).
-
-#### Path 3 — webhook poll (1.5s interval)
-The app polls `GET /api/auth/profile?real=1` every 1.5 seconds. After Creem fires `checkout.completed` or `subscription.paid`, the webhook handler updates `collectives.status = 'active'` in the DB. The poll detects this and closes the modal.
-
-**This is the only path that works for Collective subscriptions** because Creem does not reliably redirect the iframe to `successUrl` for addon/subscription products — it may show its own success screen and not navigate.
+**Path 3 — webhook poll (1.5s):** App polls `GET /api/auth/profile?real=1` every 1.5s. After Creem fires `checkout.completed`, webhook updates DB. Poll detects change. **Only reliable path for Collective subscriptions.**
 
 ### Critical bug #1 — wrong field in webhook poll (DO NOT REINTRODUCE)
 
-`GET /api/auth/profile?real=1` returns `{ profile, collectives, premiumSub, ownedCollectiveSubs }`.
-
-`collectives` is a **top-level field**, NOT nested inside `profile`.
+`collectives` is a **top-level field** in the profile response, NOT nested inside `profile`:
 
 ```js
-// WRONG — profile is { subscription_tier, is_subscription_premium, ... }
-// profile.collectives is ALWAYS undefined — this is what killed collective checkout auto-close
+// WRONG
 const { profile } = await r.json();
-profile?.collectives.find(c => c.collective_id === collectiveId)  // ← undefined.find()
+profile?.collectives.find(...)   // always undefined
 
 // CORRECT
 const { collectives: profileCollectives } = await r.json();
-profileCollectives.find(c => c.collective_id === collectiveId)
+profileCollectives.find(...)
 ```
-
-Premium worked despite this bug because it checks `profile.is_subscription_premium` which IS on the profile object. Collective was silently broken for a long time — the webhook poll ran every 1.5s indefinitely, the modal never closed, and the user had no way to recover gracefully.
 
 ### Critical bug #2 — X button calling wrong close handler (DO NOT REINTRODUCE)
 
-Before the unified iframe, the X button on the checkout overlay always called `closeCheckoutIframe` (the premium handler). `closeCheckoutIframe` does NOT set `activatingCollective = false`. This meant:
+Always: `onClose = activatingCollective ? closeCollectiveCheckout : closeCheckoutIframe`.
 
-1. User pays → Creem success screen in iframe → modal doesn't auto-close (bug #1)
-2. User manually clicks X → `closeCheckoutIframe` fires → `checkoutIframeUrl = null` → iframe disappears
-3. The activate sheet (tier picker) reappears — but `activatingCollective` is still `true`
-4. Sheet's `onClose` guard: `() => !activatingCollective && setActivateSheet(null)` → never fires
-5. Sheet is **permanently stuck open** with no way to close it
-6. Eventually `refreshCurrentUser` (called inside `closeCheckoutIframe`) triggers a re-render that updates the page, but the sheet stays open
+### Robustness requirements for collective checkout handler
 
-**Fix:** `onClose = activatingCollective ? closeCollectiveCheckoutMobile : closeCheckoutIframe`. Always dispatch to the handler that owns the current checkout context.
-
-### Robustness requirements for the collective checkout handler
-
-The collective checkout handler (`handleActivateCollectiveMobile`) must mirror the premium handler's robustness. All of these are required:
-
-| Feature | Why |
+| Requirement | Why |
 |---|---|
-| `colActivated` boolean guard | Prevents all three detection paths from calling `onColSuccess` multiple times |
-| `window.removeEventListener` on cleanup | Without this, stale listeners from previous checkouts accumulate |
-| 90-second timeout → `setActivationBanner('pending')` | Without a timeout, if all three paths fail, the iframe stays open **forever** |
-| `setActivatingCollective(false)` before any `await` | Ensures the activate sheet becomes closeable immediately when the user clicks X, even before async cleanup finishes |
-| `setActivationBanner('success')` on `onColSuccess` | User gets positive feedback (same confetti sheet as Premium) |
-
-### Tab-fallback redirect
-
-If Creem opens the success URL in the top-level window (not inside the iframe), the whole app unloads and reloads at `/checkout-popup-success?checkout_type=<type>`. This page detects `inTab` and redirects:
-
-```js
-payload.checkoutType === 'collective_activate'
-  ? `/elofizetes?collective_activated=1&...`
-  : ...
-```
-
-The `/elofizetes` page detects `?collective_activated` on mount and clears the checkout state + shows success banner.
-
-**Do not remove the `collective_activate` case from `checkout-popup-success/page.js`** — without it, the tab-fallback redirect goes to `/profil`, the localStorage signal is never sent, and the checkout stays open.
+| `colActivated` boolean guard | Prevents all 3 paths calling `onColSuccess` multiple times |
+| `window.removeEventListener` on cleanup | Stale listeners accumulate |
+| 90s timeout → `setActivationBanner('pending')` | Prevents infinite open iframe |
+| `setActivatingCollective(false)` before any `await` | Sheet closeable immediately on X |
 
 ### Resetting a user for testing
 
-When testing the collective checkout flow repeatedly, the user's DB state must be fully reset between runs. The following must ALL be cleared:
-
 ```sql
-DELETE FROM subscriptions WHERE collective_id IN (SELECT id FROM collectives WHERE owner_id = '<user_id>');
-DELETE FROM subscriptions WHERE user_id = '<user_id>';
-DELETE FROM collective_members WHERE collective_id IN (SELECT id FROM collectives WHERE owner_id = '<user_id>');
-DELETE FROM collectives WHERE id IN (SELECT collective_id FROM collective_members WHERE user_id = '<user_id>' AND role = 'owner');
 UPDATE profiles SET
-  subscription_tier = 'basic',
+  subscription_tier = 'free',
   is_subscription_premium = false,
   creem_customer_id = NULL,
   trial_ends_at = NULL,
@@ -253,8 +186,6 @@ UPDATE profiles SET
   active_collective_id = NULL
 WHERE id = '<user_id>';
 ```
-
-If `active_collective_id` is not reset and the collective no longer exists, `PATCH /api/auth/context` returns 403 on every workspace switch. The route now self-heals (resets to personal and returns 200), but resetting it manually is cleaner.
 
 ---
 
@@ -264,191 +195,69 @@ If `active_collective_id` is not reset and the collective no longer exists, `PAT
 
 | Status | Meaning |
 |---|---|
-| `not_activated` | Created by owner, never paid for |
+| `not_activated` | Created, never paid |
 | `active` | Live, subscription paid |
-| `frozen` | Was active; subscription ended or Premium lapsed |
+| `frozen` | Subscription ended or Premium lapsed |
 | `deleted` | Soft-deleted, permanent |
 
-The inclusive collective (`is_inclusive = true`) is always created as `active` and only transitions to `frozen`. It never has `not_activated` status and can never be deleted.
-
-### Creation flow for paid collectives
-
-1. Owner clicks "+ Új kollektíva" in `/kollektivak` → names it → confirms.
-2. Collective created with `status = 'not_activated'`. Appears as a pod in the sidebar (visually locked).
-3. All pages in that workspace context show: *"Ez a munkaterület nincs aktiválva."* + "Aktiválás" button → `/elofizetes`.
-4. Invite flow also blocked: *"Aktiváld a kollektívát az első meghívás előtt."*
-5. In `/elofizetes`: collective shown with its name, status "Nem aktivált", tier picker (S / M / L) + Creem checkout.
-6. After payment: Creem `checkout.completed` webhook → `status = 'active'`, `collective_tier` set. Collective fully unlocked.
-
-**Only 1 `not_activated` collective allowed at a time.** The "+ Új kollektíva" button is disabled while any `not_activated` collective exists. Owner must either activate or delete it first.
+Inclusive collective (`is_inclusive = true`): only `active` ↔ `frozen`. Never `not_activated`, never deletable.
 
 ### State transitions
 
 ```
-[Owner creates collective]
-         │
-         ▼
-   NOT_ACTIVATED ──── Owner deletes ──► hard delete (no data exists)
-         │
-         │ Payment completed (Creem webhook)
-         ▼
-      ACTIVE ──── Owner cancels subscription (in /elofizetes) ────► FROZEN (read-only)
-    (full r/w)    OR Premium lapses                                       │
-                                                                         │── Reactivate ──► ACTIVE
-                                                                         │
-                                                                         └── Delete ──► DELETED (permanent)
-
-      ACTIVE ──── Owner attempts delete ──► BLOCKED ("Lemondás szükséges a törléshez")
-
-Inclusive (XS) collective: ACTIVE ↔ FROZEN only. Never not_activated, never deletable.
+NOT_ACTIVATED ── delete ──► hard delete (no data)
+      │
+      │ Payment (Creem webhook)
+      ▼
+   ACTIVE ── cancel sub / Premium lapses ──► FROZEN ── reactivate ──► ACTIVE
+                                                    └── delete ──► DELETED
+   ACTIVE ── attempt delete ──► BLOCKED ("Lemondás szükséges")
 ```
 
 ### Rules
 
-- **Not activated** → owner can delete it (hard delete — no data). Cannot invite, cannot use. Only 1 allowed at a time.
-- **Active** → cannot be deleted. Must cancel subscription in `/elofizetes` first.
-- **Frozen** → all members can read; nobody can write. Owner can delete.
-- **Deleted** → permanent. Owner prompted to transfer documents to personal workspace as permanently read-only.
-- Reactivating Premium **auto-unfreezes the inclusive XS collective** but does NOT auto-unfreeze paid collectives (owner must reactivate the collective subscription separately).
-- **Premium revoked with a `not_activated` collective pending** → auto-delete it (it has no data and cannot be activated without Premium).
+- **Not activated:** owner can hard-delete. Cannot invite or use. Only 1 allowed at a time.
+- **Active:** cannot delete. Must cancel subscription first.
+- **Frozen:** all members read-only. Owner can delete.
+- Reactivating Premium auto-unfreezes inclusive collective only. Paid collectives: manual reactivation.
+- **Premium revoked with `not_activated` collective pending:** auto-delete it.
 
-### Activation flow in /elofizetes
+### Workspace status display rules
 
-- Collective shown with name + "Nem aktivált" badge.
-- Owner picks tier: S / M / L.
-- Creem checkout launched for the chosen package.
-- On `checkout.completed` webhook: `status = 'active'`, `collective_tier` set, seats available.
-
-### On deletion of a frozen collective: document transfer
-
-- Prompt: *"Átmásolod az adatokat a személyes munkaterületedre?"*
-- If yes: projects, quotes, surveys transfer to owner's personal workspace as **permanently read-only**. Irreversible regardless of future subscription status.
-- If no: soft-delete all collective documents.
-- Cascade soft-delete `collective_members` (status → `'left'`).
-
-### Access matrix per status
-
-| Action | Not activated | Active | Frozen | Deleted |
-|---|---|---|---|---|
-| Read collective data | ❌ | ✅ all members | ✅ all members | ❌ |
-| Create document | ❌ | ✅ owner only | ❌ | ❌ |
-| Add diary entry / upload | ❌ | ✅ all members | ❌ | ❌ |
-| Edit own entries | ❌ | ✅ all members | ❌ | ❌ |
-| Edit others' entries | ❌ | ✅ owner only | ❌ | ❌ |
-| Delete document | ❌ | ✅ owner only | ❌ | ❌ |
-| Invite new members | ❌ | ✅ owner | ❌ | ❌ |
-| Delete the collective | ✅ owner (hard delete) | ❌ (cancel sub first) | ✅ owner | — |
-| Activate | ✅ owner → /elofizetes | — | — | ❌ |
-| Reactivate | — | — | ✅ owner (via Creem) | ❌ permanent |
-
-### Not-activated UX
-
-- Sidebar pod visible but visually locked (greyed, lock icon).
-- Every page in that workspace: *"Ez a munkaterület nincs aktiválva."* + "Aktiválás" button → `/elofizetes`.
-- In `/kollektivak`: "Aktiválás" + "Törlés" buttons. No other actions.
-
-### Frozen UX
-
-- Sidebar: 🔒 "Felfüggesztett" badge.
-- Banner: *"Ez a kollektíva felfüggesztve. Az adatok olvashatók, de nem szerkeszthetők."*
-- Owner sees: "Előfizetés folytatása" (→ Creem portal) + "Kollektíva törlése".
-- Pending invitations auto-retracted on freeze.
+Frozen / not-activated messages appear **only inside the pod** (PodStack body, document list pages, document detail pages). **Never on the dashboard.** Dashboard used to show banners — these were removed 2026-12-11.
 
 ---
 
-## 5a. Access Gate Combinations & Error Modals
+## 5a. Access Gate Combinations
 
-Every mutation (create / edit / delete / upload) must pass a two-factor gate: the **user's personal tier** AND the **collective's subscription status**. These are independent checks that produce distinct error modals.
+Every mutation passes a two-factor gate: **user tier** AND (in collective) **collective status**.
 
-### Combined access matrix
-
-| Context | User tier | Collective status | Write allowed? | Error modal |
+| Context | User tier | Collective status | Write allowed? | Error |
 |---|---|---|---|---|
-| Personal | Trial / Premium | — | ✅ | — |
-| Personal | Basic | — | ❌ | **PremiumModal** |
+| Personal | Premium / Trial | — | ✅ | — |
+| Personal | Basic | — | ✅ (within Basic limits) | UpgradePrompt if limit hit |
+| Personal | Free | — | ❌ (seed docs only) | UpgradePrompt → Basic |
 | Collective | any | `active` | ✅ | — |
-| Collective | any | `frozen` | ❌ | **CollectiveSubscriptionModal** |
-| Collective | any | `not_activated` | ❌ | Activation prompt (existing) |
-
-**Key rule:** A contributor's own personal tier never restricts collective access. Only `collective.status` matters in collective context. A Basic contributor in an active collective writes freely.
-
-**Key rule:** An owner cannot fall back to Basic while holding active collectives. The system blocks Premium cancellation if active collectives exist. Therefore `frozen` always means the owner deliberately canceled the collective subscription — never a cascade from their personal tier dropping.
-
-### Two error modals
-
-#### PremiumModal
-- **Trigger:** User is Basic (not `isEffectivePremium`) and attempts any write in personal context.
-- **Message:** *"Ez a funkció Prémium előfizetést igényel."*
-- **CTA:** "Prémium aktiválása" → `/elofizetes`
-- **Secondary:** "Mégse"
-
-#### CollectiveSubscriptionModal
-- **Trigger:** Collective `status = 'frozen'` (or `not_activated`) and user attempts any write in that collective context.
-- **Message:** *"Ez a kollektíva jelenleg felfüggesztett. Az adatok olvashatók, de szerkesztéshez az előfizetést meg kell újítani."*
-- **CTA:** "Előfizetés kezelése" → `/elofizetes` (owner only); contributors see message only.
-- **Secondary:** "Mégse"
+| Collective | Free / Basic | `active` | ❌ (collective requires Premium) | UpgradePrompt → Premium |
+| Collective | Premium | `frozen` | ❌ | CollectiveSubscriptionModal |
+| Collective | any | `not_activated` | ❌ | Activation prompt |
 
 ### API error response format
 
-Mutation routes return a typed error so the client can route to the correct modal:
-
 ```json
-// Personal basic block
+{ "error": "...", "upgrade_required": "basic" }
 { "error": "...", "upgrade_required": "premium" }
-
-// Collective frozen block
 { "error": "...", "upgrade_required": "collective", "collective_id": "<uuid>" }
-```
-
-### Client-side detection pattern
-
-```js
-if (!res.ok) {
-  const body = await res.json().catch(() => ({}));
-  if (body.upgrade_required === 'premium') {
-    setPremiumModalOpen(true);
-  } else if (body.upgrade_required === 'collective') {
-    setCollectiveModalOpen(true);
-  } else {
-    setAlert({ open: true, message: body.error || 'Hiba történt. Kérjük, próbáld újra.' });
-  }
-  return;
-}
-```
-
-### Where to add the collective status check (API routes)
-
-Every mutation route that already checks `is_read_only` must also check `collective.status` when in collective context:
-
-```js
-// After fetching the parent document:
-if (doc.collective_id) {
-  const { data: collective } = await admin.from('collectives')
-    .select('status')
-    .eq('id', doc.collective_id)
-    .single();
-  if (collective?.status !== 'active')
-    return Response.json({ error: 'Ez a kollektíva felfüggesztett.', upgrade_required: 'collective', collective_id: doc.collective_id }, { status: 403 });
-}
-// Then check is_read_only as before:
-if (profile.role !== 'superadmin' && doc.is_read_only)
-  return Response.json({ error: '...', upgrade_required: 'premium', read_only: true }, { status: 403 });
 ```
 
 ---
 
 ## 6. Roles & Permissions
 
-### Collective roles
-
 | Role | Description |
 |---|---|
 | `owner` | Created the collective; pays the bill; full control |
 | `contributor` | Invited worker; can add their own work, cannot create/delete documents |
-
-No `admin` role. The owner is the single authority in a collective.
-
-### Permission matrix
 
 | Action | Owner | Contributor |
 |---|---|---|
@@ -458,477 +267,328 @@ No `admin` role. The owner is the single authority in a collective.
 | Edit own entries | ✅ | ✅ |
 | Edit others' entries | ✅ | ❌ |
 | Delete anything | ✅ | ❌ |
-| Change quote status (send / accept / reject) | ✅ | ❌ |
-| Toggle show_to_client | ✅ | ❌ |
+| Change quote status | ✅ | ❌ |
 | Invite / remove members | ✅ | ❌ |
 | Delete the collective | ✅ | ❌ |
 
-### Client ownership (GDPR)
-
-- `clients.owner_id` is always personal — never shared across a collective.
-- Contributors never own or manage clients.
-- The Owner is the single point of contact toward the client.
-
-### Dormant features (schema ready, logic not active)
-
-- **Approval queue** (`status: pending | approved`) — defaults to `approved` for everyone.
-- **Per-project assignment** — all contributors see all collective projects by default.
+**Client ownership (GDPR):** `clients.owner_id` always personal — never shared. Contributors never own or manage clients.
 
 ---
 
 ## 7. Resource Limits
 
-### Document limits (personal workspace only)
+### Document creation (personal workspace)
 
-Enforced at the **API level** in POST handlers. Client-side also disables creation buttons and shows upgrade prompts. Limits do **not** apply inside collectives (owner's Premium covers collective usage).
-
-| Resource | Basic | Trial / Premium | Config key |
+| Resource | Free | Basic | Trial / Premium |
 |---|---|---|---|
-| Felmérések (Surveys) | 1 | Unlimited | `basic_max_surveys` |
-| Ajánlatok (Quotes) | 1 | Unlimited | `basic_max_quotes` |
-| Projektek (Projects) | 1 | Unlimited | `basic_max_projects` |
-| Sections per document | 10 | Unlimited | `basic_max_sections` |
-| Items per section | 100 | 100 | `max_items_per_section` |
+| Surveys | 3 seeds only | Unlimited | Unlimited |
+| Quotes | 3 seeds only | Unlimited | Unlimited |
+| Projects | 3 seeds only | Unlimited | Unlimited |
+| Sections per document | ❌ | 10 max | Unlimited |
+| Items per section | ❌ | 100 (safety ceiling) | 100 (safety ceiling) |
+| Manual templates | ❌ | 5 max | Unlimited |
 
-- Soft-deleted records (`deleted_at IS NOT NULL`) do **not** count toward the limit.
-- Superadmins are never limited.
-- `checkPersonalLimit(admin, userId, table, configKey)` in `src/lib/subscriptionLimits.js` performs count + config lookup in parallel.
-- Seed documents (`is_seed = true`) count toward the limit but are always writable (see §7c).
-- The 100-item cap per section applies to **all tiers** — it is a safety ceiling, not a tier differentiator.
+Limits do NOT apply inside collectives (owner's Premium covers collective usage).
 
-### Error response on limit reached (HTTP 403)
+### Media limits
 
-```json
-{ "error": "Bázis csomagban maximum 1 felmérés hozható létre. Váltj Prémiumra a korlátlan használathoz." }
-```
+Images converted to WebP client-side (`src/lib/mediaGate.js`). Limits enforced per-section AND per-document.
 
-### Media limits (per section)
+| Tier | Photos / section | Photos / document | Videos | Photo input max | Video max |
+|---|---|---|---|---|---|
+| **Free** | ❌ | ❌ | ❌ | — | — |
+| **Basic** | 10 | 20 total | ❌ | 20 MB | — |
+| **Trial / Premium** | 25 | 100 total | 5 | 20 MB | 10 MB |
 
-Images are always converted to WebP on upload (via `sharp`). Videos are stored as-is; size is enforced server-side at upload time.
+In collective context: **owner's limits apply** regardless of contributor's personal tier.
 
-| Tier | Photos per section | Videos per section | Max photo size | Max video size |
-|---|---|---|---|---|
-| **Basic** | 3 | ❌ | 5 MB | — |
-| **Trial / Premium** | 20 | 5 | 10 MB | 50 MB |
+### AI usage
 
-- In collective context: **owner's limits apply** regardless of contributor's personal tier.
-- Read-only documents (see §7c): no new uploads permitted.
-- Config keys: `basic_max_photos`, `premium_max_photos`, `premium_max_videos`, `basic_photo_size_mb`, `premium_photo_size_mb`, `premium_video_size_mb`.
+| Tier | Calls / month | Reset |
+|---|---|---|
+| Free | 0 | — |
+| Basic | 0 | — |
+| Trial | 20 | 1st of each month 00:00 UTC |
+| Premium | 20 | 1st of each month 00:00 UTC |
 
-### Seed documents
+Tracked in `ai_usage` table. No physical row deletion — new `year_month` row starts at 0 automatically.
 
-On every new user registration, **3 seed documents** are created in the personal workspace:
-- 1 Survey (`is_seed = true`)
-- 1 Quote (`is_seed = true`)
-- 1 Project (`is_seed = true`)
+### Downgrade write-lock (`applyDowngradeLock`)
 
-On inclusive collective creation, the same 3 seed documents are created in the collective workspace.
+Triggered when: subscription expires → `'free'`, or SA sets tier to `'free'`.
 
-Seed documents are **pre-populated with example content** (1–2 sections, 2–3 items each) so the app is never empty on first login.
+- Seed documents (`is_seed = true`): always stay writable.
+- All other personal documents: `is_read_only = true`.
+- **Basic** does NOT trigger the lock — Basic has unlimited docs. `clearDowngradeLock` is called instead.
+- Upgrading to Basic or Premium: `clearDowngradeLock` → all personal docs unlocked.
 
-**Seed documents cannot be deleted.** The delete button is hidden in the UI; the API blocks soft-delete on `is_seed = true` records. The user can fully edit their content — rename, clear sections, replace all items — but the document itself persists.
+### pricing_config keys (DB)
 
-Seed documents count as the user's 1 allowed document per type on Basic. They serve as the permanently writable document on downgrade (see §7c).
-
-### Downgrade write-lock
-
-When a user downgrades from Trial/Premium to Basic and has more than 1 document of a given type:
-
-- The **oldest document per type** (`created_at ASC`) becomes the **writable document** — always.
-- All other documents of that type become **read-only** (`is_read_only = true`).
-- Read-only means: no edits, no new entries, no uploads. Full read access retained. "Insert coins to continue" UX.
-- Documents transferred from a deleted collective are also permanently read-only, regardless of subscription.
-
-Since seed documents are always the oldest (created at registration), they are always the writable document on Basic. This is intentional.
-
-The write-lock is applied by the downgrade handler (triggered by `revokePremium()` or Trial expiry).
+| key | value |
+|---|---|
+| `basic_monthly_huf` | 3999 |
+| `premium_monthly_huf` | 7999 |
+| `extra_seat_huf` | 1500 |
+| `basic_max_sections` | 10 |
+| `max_items_per_section` | 100 |
+| `basic_max_photos_per_section` | 10 |
+| `basic_max_photos_per_document` | 20 |
+| `premium_max_photos_per_section` | 25 |
+| `premium_max_photos_per_document` | 100 |
+| `premium_max_videos` | 5 |
+| `basic_photo_size_mb` | 20 |
+| `premium_video_size_mb` | 10 |
+| `basic_max_templates` | 5 |
+| `ai_monthly_prompts` | 20 |
+| `trial_days` | 14 |
+| `payment_grace_days` | 5 |
 
 ---
 
-## 8. DB Schema
+## 8. Gate Architecture
+
+### The problem this solves
+
+Previously: permission checks scattered across 30+ API routes and UI components, mobile and desktop done separately. Adding a new tier rule = hunting through dozens of files. This is the fix.
+
+### Single source of truth: `src/lib/featureGates.js`
+
+**This is the ONLY file to edit when tier rules change.**
+
+```js
+export const TIER_RANK = { free: 0, basic: 1, premium: 2 };
+
+export function getEffectiveTier(profile) {
+  // Pure function — no server deps. Safe for client + server.
+  if (!profile) return 'free';
+  if (profile.role === 'superadmin') return 'premium';
+  if (profile.subscription_tier === 'premium' || profile.is_subscription_premium) return 'premium';
+  if (profile.trial_ends_at && new Date(profile.trial_ends_at) > new Date()) return 'premium';
+  if (profile.subscription_tier === 'basic') return 'basic';
+  return 'free';
+}
+
+export const FEATURE_GATES = {
+  document_create:    { minTier: 'basic', collectiveMinTier: 'premium' },
+  pre_check:          { minTier: 'basic' },
+  client_portal:      { minTier: 'basic' },
+  website:            { minTier: 'basic' },
+  calendar:           { minTier: 'basic' },
+  templates_manual:   { minTier: 'basic', limit: 5 },
+  templates_ai:       { minTier: 'premium' },
+  video_upload:       { minTier: 'premium' },
+  ai_prompts:         { minTier: 'premium', limit: 20 },
+  upload_quotes:      { minTier: 'premium' },
+  pricing_db:         { minTier: 'premium' },
+  knowledge_db:       { minTier: 'premium' },
+  collective_access:  { minTier: 'premium' },
+};
+```
+
+`collectiveMinTier` — applies when the action is in a collective workspace. `document_create` requires Basic in personal, Premium in collective.
+
+### `getEffectiveTier` location
+
+Lives in `featureGates.js` (not `subscriptionLimits.js`) — pure function, no server imports, safe for client components. `subscriptionLimits.js` re-exports it for backwards compatibility:
+
+```js
+// subscriptionLimits.js
+export { getEffectiveTier } from './featureGates';
+export function isEffectivePremium(profile) { return getEffectiveTier(profile) === 'premium'; }
+```
+
+**Never check `subscription_tier` directly** in routes or components. Always use `getEffectiveTier()` or the gate utilities below.
+
+### Backend: `src/lib/checkGate.js`
+
+```js
+checkGate(profile, feature, { inCollective: boolean })
+// Returns { allowed: true } or { allowed: false, upgradeTarget, error }
+// Superadmins always pass. inCollective defaults to false.
+```
+
+Usage in every API route:
+```js
+const gate = checkGate(profile, 'ai_prompts');
+if (!gate.allowed)
+  return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
+
+// Collective context (document belongs to a collective):
+const gate = checkGate(profile, 'document_create', { inCollective: !!doc.collective_id });
+```
+
+### Frontend: `src/hooks/useFeatureGate.js`
+
+```js
+useFeatureGate(feature, { inCollective?: boolean })
+// Returns { allowed, upgradeTarget, effectiveTier, inCollective, limit }
+// Auto-detects activeCollectiveId from AppContext.
+// Pass inCollective explicitly in create-document forms where user picks a workspace.
+```
+
+Usage in every component (mobile and desktop — same hook):
+```jsx
+const { allowed, upgradeTarget } = useFeatureGate('ai_prompts');
+// AI buttons: always visible, onClick triggers upgrade overlay when !allowed
+// Create buttons: replaced with <UpgradePrompt> when !allowed
+
+// Create form with workspace picker:
+const { allowed } = useFeatureGate('document_create', { inCollective: selectedWs !== 'personal' });
+```
+
+### Upgrade UI: `src/components/UpgradePrompt.jsx`
+
+Two modes:
+
+```jsx
+// Self-contained: renders its own trigger button
+<UpgradePrompt target="premium" variant="inline" />
+<UpgradePrompt target="premium" variant="button" />
+
+// Controlled: parent's button opens the overlay
+const [open, setOpen] = useState(false);
+<button onClick={allowed ? doThing : () => setOpen(true)}>Feature</button>
+<UpgradePrompt target="premium" isOpen={open} onClose={() => setOpen(false)} />
+```
+
+Desktop → Modal. Mobile → Sheet. Both from existing components.
+
+### Rules
+
+- **Never** check `subscription_tier` directly in routes or components.
+- **Never** add tier logic outside `featureGates.js`. Add it there, everything else picks it up.
+- Mobile and desktop use the **same hook** — no separate versions.
+- Superadmins bypass all gates unconditionally.
+- AI buttons: always **visible and clickable** for Basic users. Click opens the upgrade Modal/Sheet.
+
+---
+
+## 9. DB Schema
 
 ### profiles (key subscription fields)
 
 ```sql
-subscription_tier        TEXT NOT NULL DEFAULT 'basic'
-                         CHECK (subscription_tier IN ('basic', 'trial', 'premium'))
-                         -- THE source of truth for all subscription state
+subscription_tier        TEXT NOT NULL DEFAULT 'free'
+                         CHECK (subscription_tier IN ('free', 'basic', 'trial', 'premium'))
+                         -- 'free'    = no payment (was 'basic' before migration 202)
+                         -- 'basic'   = paid 3.999 Ft/hó, unlimited docs, no AI
+                         -- 'trial'   = free 14-day trial (full Premium)
+                         -- 'premium' = paid 7.999 Ft/hó, full product
 is_subscription_premium  BOOLEAN DEFAULT false
-                         -- AUTO-SYNCED by DB trigger trg_sync_is_subscription_premium
-                         -- Always equals (subscription_tier = 'premium')
-                         -- Do NOT set this directly — set subscription_tier instead
-trial_ends_at            TIMESTAMPTZ      -- required for trial access; null = no trial
-subscription_grace_until TIMESTAMPTZ      -- grace period after payment failure
-creem_customer_id        TEXT             -- stored on first activation/webhook
+                         -- AUTO-SYNCED by DB trigger. Always = (subscription_tier = 'premium').
+                         -- Do NOT set directly — set subscription_tier instead.
+trial_ends_at            TIMESTAMPTZ
+subscription_grace_until TIMESTAMPTZ
+creem_customer_id        TEXT
 ```
 
-#### Subscription state truth table
+### Subscription state truth table
 
-| subscription_tier | trial_ends_at | isEffectivePremium() | Meaning |
+| subscription_tier | trial_ends_at | getEffectiveTier() | Meaning |
 |---|---|---|---|
-| `'basic'` | null | false | Free basic plan |
-| `'trial'` | future | **true** | Active trial (Premium features) |
-| `'trial'` | past / null | false | Expired trial (treated as Basic) |
-| `'premium'` | any | **true** | Paid premium |
+| `'free'` | null | `'free'` | No payment, seed docs only |
+| `'basic'` | any | `'basic'` | Paid Basic plan |
+| `'trial'` | future | `'premium'` | Active trial |
+| `'trial'` | past / null | `'free'` | Expired trial → Free |
+| `'premium'` | any | `'premium'` | Paid Premium |
 
-#### isEffectivePremium() — the single feature gate
-
-```js
-// src/lib/subscriptionLimits.js
-function isEffectivePremium(profile) {
-  if (profile.subscription_tier === 'premium' || profile.is_subscription_premium) return true;
-  if (profile.trial_ends_at && new Date(profile.trial_ends_at) > new Date()) return true;
-  return false;
-}
-```
-
-**Never check `subscription_tier` directly** for feature gating. Always call `isEffectivePremium()`.
-
-#### How to change a user's subscription (code)
+### How to change a user's subscription (code)
 
 ```js
-// Grant premium (webhook/admin)
+// Grant Basic (webhook / SA console)
+await admin.from('profiles').update({ subscription_tier: 'basic' }).eq('id', userId);
+await clearDowngradeLock(userId, admin);  // Basic = unlimited docs
+
+// Grant Premium (webhook / SA console)
 await admin.from('profiles').update({ subscription_tier: 'premium' }).eq('id', userId);
-// DB trigger auto-sets is_subscription_premium = true
+await clearDowngradeLock(userId, admin);
+await unfreezeInclusiveCollective(userId, admin);
 
-// Revoke premium / downgrade (webhook/admin)
-await admin.from('profiles').update({ subscription_tier: 'basic', trial_ends_at: null }).eq('id', userId);
-// DB trigger auto-sets is_subscription_premium = false
-
-// Grant trial (admin)
-await admin.from('profiles').update({
-  subscription_tier: 'trial',
-  trial_ends_at: new Date(Date.now() + 14 * 86400000).toISOString(),
-}).eq('id', userId);
-// DB trigger auto-sets is_subscription_premium = false (trial ≠ paid premium)
+// Revoke to Free (webhook on expiry / SA console)
+await admin.from('profiles')
+  .update({ subscription_tier: 'free', is_subscription_premium: false, trial_ends_at: null })
+  .eq('id', userId);
+await applyDowngradeLock(userId, admin);  // lock non-seed docs
+// freeze inclusive collective separately
 ```
 
-### trial_emails
+### ai_usage
 
 ```sql
-CREATE TABLE public.trial_emails (
-  email            TEXT PRIMARY KEY,
-  user_id          UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
-  trial_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+CREATE TABLE public.ai_usage (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  year_month TEXT NOT NULL,       -- 'YYYY-MM'
+  call_count INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, year_month)
 );
-```
-
-One row per email address, ever. Prevents re-registration from re-triggering the Trial.
-
-### surveys / quotes / projects (new fields)
-
-```sql
-is_seed      BOOLEAN NOT NULL DEFAULT false   -- seed document, cannot be deleted
-is_read_only BOOLEAN NOT NULL DEFAULT false   -- set by downgrade handler or collective transfer
+-- RLS: deny all direct access — admin client only
 ```
 
 ### collectives (key fields)
 
 ```sql
-id               UUID PRIMARY KEY
-name             TEXT
-is_inclusive     BOOLEAN DEFAULT false
-status           TEXT NOT NULL DEFAULT 'not_activated'
-                 CHECK (status IN ('not_activated', 'active', 'frozen', 'deleted'))
-                 -- inclusive collective is always created as 'active', never 'not_activated'
-collective_tier  TEXT CHECK (collective_tier IN ('xs', 's', 'm', 'l'))
-                 -- xs = owner+1 (included), s = owner+3, m = owner+6, l = owner+9
-deleted_at       TIMESTAMPTZ
-created_at       TIMESTAMPTZ
+id              UUID PRIMARY KEY
+name            TEXT
+is_inclusive    BOOLEAN DEFAULT false
+status          TEXT CHECK (status IN ('not_activated', 'active', 'frozen', 'deleted'))
+collective_tier TEXT CHECK (collective_tier IN ('xs', 'custom'))
+deleted_at      TIMESTAMPTZ
 ```
-
-### pricing_config (seeded values)
-
-| key | value | label |
-|---|---|---|
-| `premium_monthly_huf` | 7990 | Prémium előfizetés (Ft/hó) |
-| `collective_s_huf` | 4500 | S csomag — 3 együttműködő |
-| `collective_m_huf` | 9000 | M csomag — 6 együttműködő |
-| `collective_l_huf` | 13500 | L csomag — 9 együttműködő |
-| `collective_s_seats` | 3 | S csomag: max együttműködők |
-| `collective_m_seats` | 6 | M csomag: max együttműködők |
-| `collective_l_seats` | 9 | L csomag: max együttműködők |
-| `basic_max_surveys` | 1 | Bázis: max felmérések száma |
-| `basic_max_quotes` | 1 | Bázis: max ajánlatok száma |
-| `basic_max_projects` | 1 | Bázis: max projektek száma |
-| `basic_max_sections` | 10 | Bázis: max szekció/dokumentum |
-| `max_items_per_section` | 100 | Minden csomag: max tétel/szekció (biztonsági korlát) |
-| `basic_max_photos` | 3 | Bázis: max fotó/szekció |
-| `premium_max_photos` | 20 | Prémium: max fotó/szekció |
-| `premium_max_videos` | 5 | Prémium: max videó/szekció |
-| `basic_photo_size_mb` | 5 | Bázis: max fotó mérete (MB) |
-| `premium_photo_size_mb` | 10 | Prémium: max fotó mérete (MB) |
-| `premium_video_size_mb` | 50 | Prémium: max videó mérete (MB) |
-| `trial_days` | 14 | Ingyenes próbaidő (nap) |
-| `payment_grace_days` | 5 | Fizetési hiba türelmi idő (nap) |
-
----
-
-## 9. User Stories
-
-### US-01 — New registration gets Trial + seed documents + inclusive collective
-> As a new user, I get 14 days of free Trial, 3 pre-populated seed documents, and 1 XS inclusive collective with its own 3 seed documents.
-
-AC:
-- `subscription_tier = 'trial'`, `trial_ends_at = NOW() + 14 days`
-- 3 seed documents created in personal workspace (`is_seed = true`, pre-populated with example content)
-- Inclusive collective (`is_inclusive = true`) created as `active` with owner as sole member
-- 3 seed documents created in inclusive collective workspace
-- All Premium features available; no credit card required
-
----
-
-### US-02 — Re-registration does not reset Trial
-> Re-registering with the same email starts directly on Basic.
-
-AC: `trial_emails` check; `subscription_tier = 'basic'`; seed documents still created; no error shown to user.
-
----
-
-### US-03 — Trial expiry → downgrade write-lock applied
-> When Trial expires, Basic plan applies. Documents beyond the 1-per-type limit become read-only.
-
-AC:
-- `isEffectivePremium` returns false
-- For each document type: oldest document stays writable; all others set `is_read_only = true`
-- Read-only documents show a lock indicator + upgrade prompt
-- Inclusive collective frozen (Basic cannot access collectives)
-- `/elofizetes` shows Basic with upgrade CTA
-
----
-
-### US-04 — Premium upgrade
-> User upgrades via `/elofizetes` → Creem checkout → webhook sets premium.
-
-AC: Creem webhook sets `is_subscription_premium = true`; `is_read_only` cleared on personal documents; inclusive collective unfrozen; UI reflects without page reload.
-
----
-
-### US-05 — Basic document creation blocked
-> Basic user cannot create a second survey/quote/project in personal workspace.
-
-AC: HTTP 403 + *"Bázis csomagban maximum 1 felmérés hozható létre. Váltj Prémiumra a korlátlan használathoz."* Client-side button disabled with upgrade tooltip.
-
----
-
-### US-06 — Basic media upload blocked (photos over limit)
-> Basic user cannot upload a 4th photo to a section.
-
-AC: Upload rejected (HTTP 403); client-side shows *"Bázis csomagban szekciónként maximum 3 fotó tölthető fel."* + upgrade CTA.
-
----
-
-### US-07 — Basic video upload blocked
-> Basic user cannot upload any video.
-
-AC: Upload rejected on file type check (HTTP 403); *"Videó feltöltés csak Prémium csomagban elérhető."*
-
----
-
-### US-08 — Read-only document cannot be edited
-> Basic user (post-downgrade) cannot edit a read-only document.
-
-AC: All inputs disabled; banner: *"Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik."* No new uploads permitted.
-
----
-
-### US-09 — Seed document cannot be deleted
-> User cannot delete a seed document.
-
-AC: Delete button hidden in UI; API returns HTTP 403 on soft-delete attempt for `is_seed = true`.
-
----
-
-### US-10 — Creating an additional collective requires Premium
-> Basic users cannot create additional collectives.
-
-AC: Blocked at API + UI with *"Prémium előfizetés szükséges."*
-
----
-
-### US-11 — Invite up to seat limit
-> Owner is blocked from inviting beyond the collective tier's seat count.
-
-AC: HTTP 403 + *"Elérted a csomag taglétszám-korlátját."* + upgrade CTA. Active + invited both count.
-
----
-
-### US-12 — Downgrade blocked by seat count
-> Owner cannot downgrade collective package if active members exceed the target tier's seat count.
-
-AC: Downgrade blocked; UI shows *"Távolíts el X tagot a csomag csökkentéséhez."* with link to `/kollektivak`.
-
----
-
-### US-13 — Cancel collective subscription → frozen
-> Owner cancels in `/elofizetes` → collective goes read-only at end of billing period.
-
-AC: `collectives.status = 'frozen'`; pending invitations retracted; frozen banner shown; write operations return HTTP 403; owner sees "Előfizetés folytatása" + "Kollektíva törlése".
-
----
-
-### US-14 — Premium lapses → inclusive collective frozen
-> When Premium is cancelled/expired, the inclusive XS collective goes read-only.
-
-AC: Webhook sets `is_subscription_premium = false` → auto-freeze inclusive collective. Reactivating Premium auto-unfreezes inclusive collective only; paid collectives require manual reactivation.
-
----
-
-### US-15 — Delete a frozen collective (with document transfer)
-> Owner deletes a frozen collective. Prompted to transfer documents to personal as read-only.
-
-AC: Only available when `status = 'frozen'`. ConfirmModal. Transfer sets `is_read_only = true` on transferred documents (irreversible). `collectives.status = 'deleted'`, `deleted_at = NOW()`. Soft-delete non-transferred collective documents. All members lose access.
-
----
-
-### US-16 — Active collective cannot be deleted
-> Owner must cancel the collective subscription before deleting.
-
-AC: Delete button disabled when `status = 'active'`. Message: *"Lemondás szükséges a törléshez."*
-
----
-
-### US-17 — Inclusive collective cannot be deleted
-> The XS inclusive collective has no delete option, ever.
-
-AC: Delete action not shown for `is_inclusive = true` collectives.
-
----
-
-### US-18 — Reactivate a frozen paid collective
-> Owner reactivates via Creem → collective resumes from where it left off.
-
-AC: `collectives.status = 'active'`; existing data accessible; members regain write access; retracted invitations NOT auto-resent.
-
----
-
-### US-19 — Payment failure grace period
-> Transient payment failure gives a 5-day grace period before freeze.
-
-AC: `subscription_grace_until = NOW() + 5 days`; account functional during grace; dashboard warning banner; freeze only if grace expires without successful payment.
-
----
-
-### US-20 — Basic user as contributor in collective
-> Basic user can join a collective and contribute without hitting personal limits inside it.
-
-AC: No paywall on invitation acceptance; collective context uses owner's Premium limits for media; contributor cannot create or delete documents; personal workspace remains capped.
-
----
-
-### US-21 — Member leaves a collective
-> Member can leave voluntarily; their entries remain in the collective.
-
-AC: `collective_members.status = 'left'`; member loses access; their entries stay; vacated seat immediately available.
-
----
-
-### US-22 — Upgrade inclusive collective to paid package
-> Owner upgrades the inclusive XS collective to S/M/L to invite more collaborators.
-
-AC: Creem checkout for chosen package → `collective_tier` updated; additional seats available immediately. Full package price charged — no discount for the included free seat. On package cancellation: `collective_tier` reverts to `xs`, excess members blocked from access (not auto-removed — owner must manage).
 
 ---
 
 ## 10. Implementation Checklist
 
-### Done
+### Phase 1 — Gate Architecture + DB ✅
 
-- [x] `profiles.subscription_tier`, `trial_started_at`, `trial_ends_at` added
-- [x] `trial_emails` table created
-- [x] `pricing_config` table created and seeded
-- [x] `handle_new_user` trigger for Trial assignment + email-level abuse prevention
-- [x] `isEffectivePremium()` and `checkPersonalLimit()` in `src/lib/subscriptionLimits.js`
-- [x] Basic limits enforced in `POST /api/surveys`, `/api/quotes`, `/api/projects`
-- [x] AppContext passes `subscription_tier`, `trial_ends_at`
-- [x] `/elofizetes` with Creem checkout + webhooks live for Premium
-- [x] `profiles.creem_customer_id` stored on activation
-- [x] `/superadmin/pricing` and `/superadmin/subscriptions`
-- [x] Superadmin premium toggle syncs `subscription_tier`
+- [x] `src/lib/featureGates.js` — `TIER_RANK`, `getEffectiveTier`, `FEATURE_GATES`
+- [x] `src/hooks/useFeatureGate.js` — frontend hook, collective-context-aware
+- [x] `src/lib/checkGate.js` — backend guard with `inCollective` support
+- [x] `src/lib/subscriptionLimits.js` — re-exports `getEffectiveTier`, `isEffectivePremium` delegates
+- [x] `src/lib/aiUsage.js` — `checkAndIncrementAiUsage`, `getAiUsage`
+- [x] Migration 202 applied — new tier CHECK, backfill, `ai_usage` table, `pricing_config`
 
-### Pending — DB (migration needed)
+### Phase 2 — Billing ✅
 
-- [x] Add `is_seed BOOLEAN DEFAULT false` to `surveys`, `quotes`, `projects` — migration 163
-- [x] Add `is_read_only BOOLEAN DEFAULT false` to `surveys`, `quotes`, `projects` — migration 163
-- [x] Add `collectives.status` CHECK ('not_activated' | 'active' | 'frozen' | 'deleted') — migration 159
-- [x] Add `collectives.collective_tier` CHECK ('xs' | 's' | 'm' | 'l') — migration 159
-- [x] Add `collectives.deleted_at` — migration 159
-- [x] Add `profiles.subscription_grace_until` — migration 163
-- [x] Update `pricing_config`: set `basic_max_surveys/quotes/projects = 1`, add all media limit keys, remove deprecated `seat_monthly_huf` — migration 163
-- [x] Remove deprecated `collectives.subscription_type` and `collectives.seat_count` — migration 164
+- [x] `POST /api/checkout` — passes `productId` from client (no route change needed)
+- [x] `POST /api/webhooks/creem` — `grantPremium(tier)` accepts tier param; `revokePremium` writes `'free'`
+- [x] `/elofizetes` desktop + mobile — 3-tier pricing cards (Free / Basic / Premium)
+- [x] `NEXT_PUBLIC_CREEM_BASIC_PRODUCT_ID` added to `.env.local` and Vercel
 
-### Pending — Seed documents
+### Phase 3 — API Sweep ✅
 
-- [x] Seed docs created in `handle_new_user` trigger — personal + collective (migration 163)
-- [x] Block soft-delete on `is_seed = true` in surveys/quotes/projects DELETE API routes
-- [x] Hide delete button in UI for seed documents (all desktop + mobile views)
-- [x] Pre-populate seed docs with example content — trigger updated in migration 164
+- [x] Survey / Quote / Project creation routes — `checkGate(profile, 'document_create')`
+- [x] Media upload routes — per-section + per-document limits, video gate
+- [x] Template routes (`/api/sablonok`) — gate + 5-template Basic limit
+- [x] 16 AI routes — `checkGate('ai_prompts')` + `checkAndIncrementAiUsage`
+- [x] `GET /api/ai/usage` — returns monthly usage for current user
+- [x] Collective creation route — `checkGate('collective_access')`
+- [x] Website, Pricing DB, Knowledge DB routes — gated
 
-### Pending — Downgrade write-lock
+### Phase 4 — Frontend Sweep ✅
 
-- [x] `applyDowngradeLock(userId, admin)` in `src/lib/downgradeLock.js`
-- [x] `clearDowngradeLock(userId, admin)` in `src/lib/downgradeLock.js`
-- [x] Trial expiry detection in `GET /api/auth/profile` → calls `applyDowngradeLock` lazily
-- [x] `revokePremium()` calls `applyDowngradeLock`; `grantPremium()` calls `clearDowngradeLock`
-- [x] `is_read_only` guard on PATCH in surveys/[id], quotes/[id], projects/[id] (HTTP 403)
-- [x] `ReadOnlyBanner` component + shown in survey/quote/project detail pages (mobile + desktop)
-- [x] `canEdit`/`canManage` flags updated to include `!isReadOnly` in all detail views
-- [x] Read-only guard in sub-resource POST routes (sections, entries, media uploads)
+- [x] `src/components/UpgradePrompt.jsx` — self-contained + controlled (isOpen/onClose) modes
+- [x] `src/components/CollectiveSubscriptionModal.jsx` — Sheet on mobile, Modal on desktop
+- [x] Survey / Quote / Project list pages (mobile + desktop) — creation button gated
+- [x] Create-document forms (NewSurveyMobile, NewSurveyDesktop, OfferNewMobile, OfferListDesktop, ProjectNewMobile, ProjectsListDesktop) — collective workspace selection gated
+- [x] AI buttons (DashboardMobile JARVIS, SurveyDetailMobile prompt chip) — always visible, upgrade overlay on click for Basic/Free
+- [x] Template management — gate + 5-limit counter for Basic
+- [x] Media upload — video gate client-side (`accept` attribute)
+- [x] Website builder, Pricing DB, Knowledge DB — entry points gated
+- [x] Dashboard (mobile + desktop) — workspace status banners removed; messages live only inside pods
+- [x] Profile pages (mobile + desktop) — 4-tier badge (Free / Alap / Próba / Prémium)
 
-### Pending — Media limits
+### Phase 5 — Admin ✅
 
-- [x] Image upload route: check `basic_max_photos` / `premium_max_photos` per section, enforce `basic_photo_size_mb` / `premium_photo_size_mb` — `surveys/upload` + `quotes/[id]/media`
-- [x] Image conversion: `sharp` → WebP, resize to max 2000px width
-- [x] Video upload route: check `premium_max_videos` per section, enforce `premium_video_size_mb`; reject video for Basic
-- [x] `getMediaLimits(profile, inCollective, ownerProfile)` helper — `src/lib/subscriptionLimits.js`
-- [x] Client-side: disable upload button when at limit, show tier-aware error
+- [x] `/api/superadmin/subscriptions` — 4-way tier selector (free/basic/trial/premium); Basic → `clearDowngradeLock`, Free → `applyDowngradeLock`
+- [x] `/superadmin/subscriptions` page — 4-pill tier selector
+- [x] `/api/superadmin/ai-usage` + `/superadmin/ai-usage` page — monthly AI usage dashboard
 
-### Pending — Basic limits (update from 5→1)
+### Bug fixes applied post-implementation
 
-- [x] Update `pricing_config` rows: `basic_max_surveys = 1`, `basic_max_quotes = 1`, `basic_max_projects = 1` — migration 163
-- [x] Add `pricing_config` rows: `basic_max_sections = 10`, `max_items_per_section = 100` — migration 163
-- [x] Enforce `basic_max_sections` in section POST handlers for Basic users (personal workspace)
-- [x] Enforce `max_items_per_section = 100` in item POST handlers for all tiers (quote_entries only; survey_items table pending migration)
-- [x] Error messages use dynamic `limit` from pricing_config
-
-### Pending — Collective lifecycle
-
-- [x] `not_activated` status: all write routes + invite return 403 with activation prompt
-- [x] `not_activated` status: disable "+ Új kollektíva" button when one exists (API 409 + UI disabled)
-- [x] `not_activated` collective: hard delete allowed (no data, no sub to cancel)
-- [x] Auto-delete `not_activated` collectives when `revokePremium()` fires
-- [x] Activation flow in `/elofizetes`: tier picker → Creem checkout → webhook sets `active`
-- [x] Block delete on active collective; show "Lemondás szükséges" message (API 409)
-- [x] Block delete on inclusive collective (`is_inclusive = true`) — no delete button shown
-- [x] Document transfer prompt on deletion of frozen collective — `KollektivakDesktop` + `DELETE /api/collectives/[id]`
-- [x] All collective write routes: check `status = 'active'` before mutations (HTTP 403 if frozen/not_activated)
-- [x] Auto-retract pending invitations on freeze
-- [x] Auto-freeze owner's inclusive collective when `is_subscription_premium` becomes false
-- [x] Auto-unfreeze inclusive collective when Premium resumes (paid collectives: manual reactivation only)
-- [x] Not-activated pod in sidebar: visually locked (greyed, lock icon) — desktop + mobile
-- [x] Not-activated workspace pages: "Aktiválás" banner instead of content
-- [x] Frozen banner component in collective layout
-
-### Pending — /elofizetes UI
-
-- [x] One card per collective: name, status badge, tier, seat usage (e.g. "2/4 szék"), monthly cost, next billing date
-- [x] Inclusive XS collective card: "Included in Premium" label — no action menu unless upgrading
-- [x] Active paid collective card: action menu with "Csomag módosítása" + "Lemondás"
-- [x] "Csomag módosítása" modal: all tiers listed, current highlighted; downgrade blocked inline if member count exceeds target tier
-- [x] "Lemondás": ConfirmModal → Creem API cancel → frozen at billing period end
-- [x] Not-activated collective card: "Aktiválás" button (tier picker → Creem checkout)
-- [x] Frozen collective card: "Előfizetés folytatása" button (→ Creem portal)
-
-### Pending — /kollektivak UI
-
-- [x] In-context upsell when creating additional collective (Basic user) → route to /elofizetes
-- [x] Seat usage shown per collective
-- [x] Delete button: hidden for inclusive; active blocked with modal
-- [x] Frozen state: read-only badge + reactivation CTA — non-inclusive frozen banner added
-
-### Pending — Creem products (create in dashboard)
-
-- [ ] `okosszaki_premium` — 7.990 Ft/month
-- [ ] `okosszaki_kollektiv_s` — 4.500 Ft/month (3 collaborators)
-- [ ] `okosszaki_kollektiv_m` — 9.000 Ft/month (6 collaborators)
-- [ ] `okosszaki_kollektiv_l` — 13.500 Ft/month (9 collaborators)
+- **`revokePremium` wrote `'basic'`** — fixed to write `'free'` (webhook handler)
+- **SA console applied `applyDowngradeLock` for Basic** — fixed: Basic → `clearDowngradeLock`, only Free → `applyDowngradeLock`
+- **`getEffectiveTier` in `subscriptionLimits.js` caused client build error** — moved canonical implementation to `featureGates.js` (no server deps); `subscriptionLimits.js` re-exports it
+- **Dashboard showed workspace frozen/not-activated banners** — removed; workspace status now only inside the pod

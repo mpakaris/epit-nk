@@ -15,6 +15,8 @@ import SurveyMediaModal from '@/components/survey/SurveyMediaModal';
 import SurveyDrawingsModal from '@/components/survey/SurveyDrawingsModal';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import { Search, Plus, Trash2, X, ArrowRightLeft, Camera, Edit3, MoreHorizontal, Lock } from 'lucide-react';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 const GRID = '20px 2.4fr 1.8fr 1.4fr 44px';
 
@@ -68,6 +70,8 @@ export default function SurveyListDesktop() {
   const [collectiveModal, setCollectiveModal]   = useState(false);
 
   const isFrozen = activeColl?.status === 'frozen';
+
+  const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
 
   const allSurveys = useMemo(() => surveys || [], [surveys]);
 
@@ -184,13 +188,18 @@ export default function SurveyListDesktop() {
               style={{ paddingLeft: 42, width: '100%', borderRadius: 23, height: 44 }}
             />
           </label>
-          <button
-            className="dk-btn dk-btn-w"
-            onClick={() => isFrozen ? setCollectiveModal(true) : atCreateLimit ? setUpgradeModal({ docType: 'survey' }) : router.push(p('/felmeres/uj'))}
-          >
-            <Plus size={20} aria-hidden="true" />
-            {t('new')}
-          </button>
+          {canCreate
+            ? (
+              <button
+                className="dk-btn dk-btn-w"
+                onClick={() => isFrozen ? setCollectiveModal(true) : atCreateLimit ? setUpgradeModal({ docType: 'survey' }) : router.push(p('/felmeres/uj'))}
+              >
+                <Plus size={20} aria-hidden="true" />
+                {t('new')}
+              </button>
+            )
+            : <UpgradePrompt target={upgradeTarget} variant="inline" />
+          }
         </div>
       </header>
 

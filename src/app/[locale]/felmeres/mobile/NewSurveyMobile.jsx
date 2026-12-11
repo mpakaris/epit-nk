@@ -11,6 +11,8 @@ import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import AudioRecorder from '@/components/AudioRecorder';
 import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 function AiDisclaimerCard({ text }) {
   return (
@@ -111,6 +113,10 @@ export default function NewSurveyMobile() {
   const [genError, setGenError] = useState('');
 
   const collectiveId = selectedWs === 'personal' ? null : selectedWs;
+
+  const { allowed: canCreateHere } = useFeatureGate('document_create', {
+    inCollective: selectedWs !== 'personal',
+  });
 
   const loadDupSurveys = useCallback(async () => {
     setDupLoading(true);
@@ -474,6 +480,12 @@ export default function NewSurveyMobile() {
                   <b>{t('shareWarning')}</b><br/>
                   {t('shareWarningBody')}
                 </span>
+              </div>
+            )}
+
+            {selectedWs !== 'personal' && !canCreateHere && (
+              <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+                <UpgradePrompt target="premium" variant="inline" />
               </div>
             )}
           </div>
@@ -971,8 +983,8 @@ export default function NewSurveyMobile() {
         {step < 3 && (
           <button
             onClick={() => setStep(step === 1 && mode === 'precheck' ? 3 : step + 1)}
-            disabled={saving}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1 }}>
+            disabled={saving || (step === 1 && !canCreateHere && selectedWs !== 'personal')}
+            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (saving || (step === 1 && !canCreateHere && selectedWs !== 'personal')) ? 'default' : 'pointer', opacity: (saving || (step === 1 && !canCreateHere && selectedWs !== 'personal')) ? 0.4 : 1 }}>
             {t('continueBtn')}
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
@@ -980,8 +992,8 @@ export default function NewSurveyMobile() {
 
         {/* Step 3 blank: submit */}
         {step === 3 && mode === 'blank' && (
-          <button onClick={handleSubmitBlank} disabled={saving}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1 }}>
+          <button onClick={handleSubmitBlank} disabled={saving || !canCreateHere}
+            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (saving || !canCreateHere) ? 'default' : 'pointer', opacity: (saving || !canCreateHere) ? 0.4 : 1 }}>
             {saving ? tS('saving') : t('startSurvey')}
             {!saving && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
           </button>
@@ -989,8 +1001,8 @@ export default function NewSurveyMobile() {
 
         {/* Step 3 AI: advance to voice screen */}
         {step === 3 && mode === 'ai' && (
-          <button onClick={handleSubmitAI} disabled={saving}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1 }}>
+          <button onClick={handleSubmitAI} disabled={saving || !canCreateHere}
+            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (saving || !canCreateHere) ? 'default' : 'pointer', opacity: (saving || !canCreateHere) ? 0.4 : 1 }}>
             {saving ? tS('saving') : t('continueBtn')}
             {!saving && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
           </button>
@@ -998,8 +1010,8 @@ export default function NewSurveyMobile() {
 
         {/* Step 3 duplicate: duplicate button */}
         {step === 3 && mode === 'duplicate' && (
-          <button onClick={handleDuplicate} disabled={saving || !sourceSurveyId}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (saving || !sourceSurveyId) ? 'default' : 'pointer', opacity: (saving || !sourceSurveyId) ? 0.5 : 1 }}>
+          <button onClick={handleDuplicate} disabled={saving || !sourceSurveyId || !canCreateHere}
+            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (saving || !sourceSurveyId || !canCreateHere) ? 'default' : 'pointer', opacity: (saving || !sourceSurveyId || !canCreateHere) ? 0.5 : 1 }}>
             {saving ? tS('saving') : tS('duplicateBtn')}
             {!saving && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
           </button>

@@ -19,6 +19,8 @@ import SharingBanner from '@/components/mobile/SharingBanner';
 import RoomChips from '@/components/mobile/RoomChips';
 import useMobile from '@/hooks/useMobile';
 import { formatDate } from '@/lib/constants';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 function NewClientModal({ isOpen, onClose, onCreate }) {
   const t = useTranslations('surveys');
@@ -93,6 +95,7 @@ export default function NewSurveyPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showNewClientModal, setShowNewClientModal] = useState(false);
   const [upgradeModal, setUpgradeModal] = useState(null);
+  const [upgradeGate, setUpgradeGate] = useState(false);
 
   // Duplicate mode state — grouped by workspace
   const [dupGroups, setDupGroups] = useState([]); // { id, name, surveys, colors }[]
@@ -100,6 +103,10 @@ export default function NewSurveyPage() {
   const [dupLoading, setDupLoading] = useState(false);
   const [dupSearch, setDupSearch] = useState('');
   const [sourceSurveyId, setSourceSurveyId] = useState(null);
+
+  const { allowed: canCreateHere } = useFeatureGate('document_create', {
+    inCollective: !!collectiveId,
+  });
 
   if (loading) return <PageSpinner />;
   if (!currentUser) return <div className="container" style={{ paddingTop: '3rem', textAlign: 'center', color: 'var(--danger-text)' }}>{t('unauthorized')}</div>;
@@ -211,14 +218,24 @@ export default function NewSurveyPage() {
   // ── Step 1: Workspace picker (only if has collectives) ──
   if (collectives.length > 0 && mobileStep === 1) {
     return (
-      <WorkspacePicker
-        collectives={collectives}
-        selected={collectiveId}
-        onChange={setCollectiveId}
-        onClose={() => router.back()}
-        onNext={() => setMobileStep(2)}
-        docType="survey"
-      />
+      <>
+        <WorkspacePicker
+          collectives={collectives}
+          selected={collectiveId}
+          onChange={(id) => { setCollectiveId(id); setUpgradeGate(false); }}
+          onClose={() => router.back()}
+          onNext={() => {
+            if (collectiveId && !canCreateHere) { setUpgradeGate(true); return; }
+            setMobileStep(2);
+          }}
+          docType="survey"
+        />
+        {upgradeGate && (
+          <div style={{ position: 'fixed', bottom: 100, left: '50%', transform: 'translateX(-50%)', zIndex: 200 }}>
+            <UpgradePrompt target="premium" variant="inline" />
+          </div>
+        )}
+      </>
     );
   }
 
@@ -273,6 +290,12 @@ export default function NewSurveyPage() {
                 <p style={{ fontSize: 15, fontWeight: 500, color: '#475569', marginBottom: 24, lineHeight: '22px' }}>
                   {selectedCollective ? selectedCollective.name : t('desktop.workspacePersonal')}
                 </p>
+
+                {collectiveId && !canCreateHere && (
+                  <div style={{ marginBottom: 16 }}>
+                    <UpgradePrompt target="premium" variant="inline" />
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {/* Blank */}
@@ -368,9 +391,10 @@ export default function NewSurveyPage() {
                   </form>
                 </div>
 
-                <div style={{ padding: '0 16px 24px', flexShrink: 0 }}>
-                  <button type="submit" form="new-survey-form" disabled={isSubmitting || !title.trim()}
-                    style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: (!title.trim() || isSubmitting) ? 0.5 : 1 }}>
+                <div style={{ padding: '0 16px 24px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {collectiveId && !canCreateHere && <UpgradePrompt target="premium" variant="inline" />}
+                  <button type="submit" form="new-survey-form" disabled={isSubmitting || !title.trim() || !canCreateHere}
+                    style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: (!title.trim() || isSubmitting || !canCreateHere) ? 0.5 : 1 }}>
                     {isSubmitting ? t('saving') : t('createSurvey')}
                   </button>
                 </div>
@@ -455,9 +479,10 @@ export default function NewSurveyPage() {
                   )}
                 </div>
 
-                <div style={{ padding: '0 16px 24px', flexShrink: 0 }}>
-                  <button type="button" onClick={handleDuplicate} disabled={isSubmitting || !sourceSurveyId}
-                    style={{ width: '100%', height: 56, borderRadius: 999, background: '#6D3FD1', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!sourceSurveyId || isSubmitting) ? 0.5 : 1 }}>
+                <div style={{ padding: '0 16px 24px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {collectiveId && !canCreateHere && <UpgradePrompt target="premium" variant="inline" />}
+                  <button type="button" onClick={handleDuplicate} disabled={isSubmitting || !sourceSurveyId || !canCreateHere}
+                    style={{ width: '100%', height: 56, borderRadius: 999, background: '#6D3FD1', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!sourceSurveyId || isSubmitting || !canCreateHere) ? 0.5 : 1 }}>
                     {isSubmitting ? <><Loader2 size={18} className="animate-spin" />{t('saving')}</> : <><Copy size={18} />{t('duplicateBtn')}</>}
                   </button>
                 </div>
@@ -660,9 +685,10 @@ export default function NewSurveyPage() {
             </div>
           )}
 
-          <div className="show-mobile" style={{ marginTop: 8 }}>
-            <button type="button" onClick={handleDuplicate} disabled={isSubmitting || !sourceSurveyId}
-              style={{ width: '100%', height: 56, borderRadius: 999, background: '#6D3FD1', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!sourceSurveyId || isSubmitting) ? 0.5 : 1 }}>
+          <div className="show-mobile" style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {collectiveId && !canCreateHere && <UpgradePrompt target="premium" variant="inline" />}
+            <button type="button" onClick={handleDuplicate} disabled={isSubmitting || !sourceSurveyId || !canCreateHere}
+              style={{ width: '100%', height: 56, borderRadius: 999, background: '#6D3FD1', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!sourceSurveyId || isSubmitting || !canCreateHere) ? 0.5 : 1 }}>
               {isSubmitting ? t('saving') : t('duplicateBtn')}
             </button>
           </div>
@@ -712,8 +738,9 @@ export default function NewSurveyPage() {
             </div>
           </div>
 
-          <div className="show-mobile" style={{ marginTop: 24 }}>
-            <button type="submit" disabled={isSubmitting} style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
+          <div className="show-mobile" style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {collectiveId && !canCreateHere && <UpgradePrompt target="premium" variant="inline" />}
+            <button type="submit" disabled={isSubmitting || !canCreateHere} style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: (!canCreateHere || isSubmitting) ? 0.5 : 1 }}>
               {isSubmitting ? t('saving') : t('startSurvey')}
             </button>
           </div>

@@ -161,9 +161,10 @@
     "workspaces": "Arbeitsbereiche",
     "personal": "Persönlich",
     "tierLabels": {
-      "premium": "Premium",
+      "free": "Kostenlos",
+      "basic": "Basic",
       "trial": "Testphase",
-      "basic": "Basis"
+      "premium": "Premium"
     }
   },
   "bottomSheet": {
@@ -1777,7 +1778,7 @@
     "newPasswordPlaceholder": "Min. 8 Zeichen, 1 Großbuchstabe, 1 Zahl, 1 Sonderzeichen",
     "subscriptionBadgePremium": "⭐ Premium",
     "subscriptionBadgeTrial": "🎁 Testphase",
-    "subscriptionBadgeBasic": "Basis",
+    "subscriptionBadgeBasic": "Basic",
     "trialBannerText": "Kostenlose Testphase aktiv — noch {days} Tage.",
     "upgradeToPremium": "Zu Premium wechseln →",
     "upgradeToPremiumNow": "Jetzt zu Premium wechseln →",
@@ -1907,7 +1908,8 @@
     "subActiveUntilLabel": "Premium aktiv bis",
     "subNextPaymentNone": "Keine (gekündigt)",
     "subLoadingDetails": "Lädt...",
-    "subBillingCyclesLabel": "Abrechnungszyklen"
+    "subBillingCyclesLabel": "Abrechnungszyklen",
+    "subscriptionBadgeFree": "Kostenlos"
   },
   "subscription": {
     "pageTitle": "Abonnement",
@@ -3558,7 +3560,12 @@
       "quote": "Angebot",
       "project": "Projekt",
       "document": "Dokument"
-    }
+    },
+    "promptMsgBasic": "Diese Funktion erfordert ein Basic-Abonnement.",
+    "promptMsgPremium": "Diese Funktion erfordert ein Premium-Abonnement.",
+    "promptCtaBasic": "Basic aktivieren",
+    "promptCtaPremium": "Premium aktivieren",
+    "videoUploadPremiumOnly": "Video-Upload ist nur im Premium-Plan verfügbar."
   },
   "preCheck": {
     "createOptionLabel": "Kunden-Vorabcheck",

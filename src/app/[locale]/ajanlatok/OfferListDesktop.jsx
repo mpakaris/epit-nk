@@ -14,6 +14,8 @@ import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import { Search, Plus, Trash2, X, ArrowRightLeft, MoreHorizontal, Lock } from 'lucide-react';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 const GRID = '2.2fr 1.4fr 1.1fr 110px 90px 90px 40px';
 
@@ -50,6 +52,8 @@ export default function OfferListDesktop() {
   const [collectiveModal, setCollectiveModal]   = useState(false);
 
   const isFrozen = activeColl?.status === 'frozen';
+
+  const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
 
   const allQuotes = useMemo(() => quotes || [], [quotes]);
 
@@ -148,13 +152,18 @@ export default function OfferListDesktop() {
               style={{ paddingLeft: 42, width: '100%', borderRadius: 23, height: 44 }}
             />
           </label>
-          <button
-            className="dk-btn dk-btn-w"
-            onClick={() => isFrozen ? setCollectiveModal(true) : atCreateLimit ? setUpgradeModal({ docType: 'quote' }) : router.push(p('/ajanlatok/uj'))}
-          >
-            <Plus size={20} aria-hidden="true" />
-            {t('new')}
-          </button>
+          {canCreate
+            ? (
+              <button
+                className="dk-btn dk-btn-w"
+                onClick={() => isFrozen ? setCollectiveModal(true) : atCreateLimit ? setUpgradeModal({ docType: 'quote' }) : router.push(p('/ajanlatok/uj'))}
+              >
+                <Plus size={20} aria-hidden="true" />
+                {t('new')}
+              </button>
+            )
+            : <UpgradePrompt target={upgradeTarget} variant="inline" />
+          }
         </div>
       </header>
 

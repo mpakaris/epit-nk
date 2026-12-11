@@ -7,9 +7,11 @@ import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
+import UpgradePrompt from '@/components/UpgradePrompt';
 import AudioRecorder from '@/components/AudioRecorder';
 import Sheet from '@/components/mobile/Sheet';
 import QuickClientSheet from './QuickClientSheet';
@@ -199,6 +201,12 @@ export default function OfferNewMobile() {
   const isPremium  = isEffectivePremium(currentUser);
   const quoteCount = useMemo(() => (quotes || []).filter(q => !q.deleted_at).length, [quotes]);
   const atLimit    = !isPremium && quoteCount >= 5;
+
+  // ── Collective gate — Basic users cannot create in a collective ───────────
+  const { allowed: canCreateHere, upgradeTarget: collectiveUpgradeTarget } = useFeatureGate(
+    'document_create',
+    { inCollective: space !== 'personal' },
+  );
 
   // ── Derived totals ────────────────────────────────────────────────────────
   // origin === 'blank': 3 steps; survey/duplicate/ai: 4 steps
@@ -454,9 +462,14 @@ export default function OfferNewMobile() {
                 </span>
               </div>
             )}
+            {space !== 'personal' && !canCreateHere && (
+              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                <UpgradePrompt target={collectiveUpgradeTarget || 'premium'} variant="inline" />
+              </div>
+            )}
           </div>
         </div>
-        {bottomBar(t('offerStep1Btn'), false, () => goTo('origin'), false)}
+        {bottomBar(t('offerStep1Btn'), !canCreateHere, () => goTo('origin'), false)}
       </div>
     );
   }
@@ -935,9 +948,16 @@ export default function OfferNewMobile() {
           </div>
         </div>
 
+        {!canCreateHere && (
+          <div style={{ position: 'fixed', zIndex: 21, left: 0, right: 0, bottom: 'calc(100px + env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+            <div style={{ pointerEvents: 'auto' }}>
+              <UpgradePrompt target={collectiveUpgradeTarget || 'premium'} variant="inline" />
+            </div>
+          </div>
+        )}
         {bottomBar(
           saving ? '…' : (origin === 'ai' ? t('offerStep1Btn') : t('createQuote')),
-          saving || !title.trim(),
+          saving || !title.trim() || !canCreateHere,
           origin === 'ai' ? () => goTo('ai-describe') : handleCreate,
           true,
           false,
