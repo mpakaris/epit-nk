@@ -92,9 +92,13 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
 
   const order = workspaces.map(w => w.id);
   const ai = order.indexOf(activeId);
-  const before = ai;
-  const after = order.length - 1 - ai;
-  const activeH = STACK_H - (before + after) * (STRIP_H + STRIP_GAP);
+  const hasActive = ai !== -1;
+  const before = hasActive ? ai : 0;
+  const after  = hasActive ? order.length - 1 - ai : 0;
+  const activeH    = STACK_H - (before + after) * (STRIP_H + STRIP_GAP);
+  // When no pod is active, collapse the stack to just the strip heights
+  const collapsedH = workspaces.length * STRIP_H + Math.max(0, workspaces.length - 1) * STRIP_GAP;
+  const totalH     = hasActive ? STACK_H : collapsedH;
 
   const CAT_META = {
     survey:  { label: t('surveys'),  pluralLabel: t('surveys'),  newLabel: t('newSurvey'),  route: 'felmeres' },
@@ -129,7 +133,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
   };
 
   return (
-    <div style={{ position: 'relative', flexShrink: 0, height: STACK_H }}>
+    <div style={{ position: 'relative', flexShrink: 0, height: totalH }}>
       <style>{`@keyframes pod-spin { to { transform: rotate(360deg); } }`}</style>
       {workspaces.map((ws, i) => {
         const isActive = ws.id === activeId;
@@ -140,7 +144,8 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
         const { bg, deep, fg, soft, glass, glow } = colors;
 
         let top, height;
-        if (i < ai)       { top = i * (STRIP_H + STRIP_GAP); height = STRIP_H; }
+        if (!hasActive)    { top = i * (STRIP_H + STRIP_GAP); height = STRIP_H; }
+        else if (i < ai)   { top = i * (STRIP_H + STRIP_GAP); height = STRIP_H; }
         else if (isActive) { top = before * (STRIP_H + STRIP_GAP); height = activeH; }
         else               { top = before * (STRIP_H + STRIP_GAP) + activeH + STRIP_GAP + (i - ai - 1) * (STRIP_H + STRIP_GAP); height = STRIP_H; }
 

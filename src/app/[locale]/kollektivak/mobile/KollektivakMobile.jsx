@@ -379,9 +379,12 @@ export default function KollektivakMobile() {
   const canCreateCollective = isPremium && !premiumSubScheduledCancel;
   const hasPendingCollective = collectives.some(c => c.my_role === 'owner' && c.status === 'not_activated');
 
-  // Build PodList workspace objects — inclusive collective always first
+  // Build PodList workspace objects — inclusive collective always first within each group
   const sortedCollectives = [...collectives].sort((a, b) => (b.is_inclusive ? 1 : 0) - (a.is_inclusive ? 1 : 0));
-  const collectivePods = sortedCollectives.map(c => {
+  const ownedCollectives  = sortedCollectives.filter(c => c.my_role === 'owner');
+  const memberCollectives = sortedCollectives.filter(c => c.my_role !== 'owner');
+
+  const makePod = c => {
     const active  = (c.members || []).filter(m => m.status === 'active');
     const pending = (c.pending_invitations || []).length;
     const trs     = transferRequests.filter(r => r.collective_id === c.id);
@@ -409,7 +412,11 @@ export default function KollektivakMobile() {
         </button>
       ) : null,
     };
-  });
+  };
+
+  const ownedPods  = ownedCollectives.map(makePod);
+  const memberPods = memberCollectives.map(makePod);
+  const collectivePods = [...ownedPods, ...memberPods]; // kept for Dock colour lookup
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
@@ -567,26 +574,54 @@ export default function KollektivakMobile() {
           </div>
         )}
 
-        {/* Pod list */}
-        {collectivePods.length > 0 ? (
-          <PodList
-            workspaces={collectivePods}
-            activeId={activeId}
-            onActivate={id => setActiveId(prev => prev === id ? null : id)}
-            moduleLabel={t('pageTitle')}
-            onBack={() => router.back()}
-            renderBody={(ws, colors) => (
-              <CollectiveBody
-                collective={ws._collective}
-                transfers={ws._collective._transferRequests}
-                colors={colors}
-                onInvite={() => { setInviteCollective(ws._collective); setInviteEmail(''); setInviteError(''); }}
-                onDelete={() => handleDelete(ws._collective)}
-                {...bodyProps}
+        {/* Pod list — split into Owner and Member sections */}
+        {collectivePods.length > 0 ? (() => {
+          const hasBoth = ownedPods.length > 0 && memberPods.length > 0;
+          const renderBody = (ws, colors) => (
+            <CollectiveBody
+              collective={ws._collective}
+              transfers={ws._collective._transferRequests}
+              colors={colors}
+              onInvite={() => { setInviteCollective(ws._collective); setInviteEmail(''); setInviteError(''); }}
+              onDelete={() => handleDelete(ws._collective)}
+              {...bodyProps}
+            />
+          );
+          const onActivate = id => setActiveId(prev => prev === id ? null : id);
+
+          if (!hasBoth) {
+            // Single section — use PodList normally (shows back button + title)
+            return (
+              <PodList
+                workspaces={collectivePods}
+                activeId={activeId}
+                onActivate={onActivate}
+                moduleLabel={t('pageTitle')}
+                onBack={() => router.back()}
+                renderBody={renderBody}
               />
-            )}
-          />
-        ) : isPremium && myInvitations.length === 0 && (
+            );
+          }
+
+          // Both sections — render page heading once, then two labeled groups
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {/* Page heading */}
+              <button onClick={() => router.back()} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 0, padding: '0 0 4px 2px', cursor: 'pointer', textAlign: 'left' }}>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--m-ink)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                <h1 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('pageTitle')}</h1>
+              </button>
+
+              {/* Owned collectives */}
+              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--m-ink-2)', paddingLeft: 2 }}>{t('createdByMe')}</div>
+              <PodList workspaces={ownedPods} activeId={activeId} onActivate={onActivate} moduleLabel="" onBack={null} renderBody={renderBody} showHeader={false} />
+
+              {/* Member collectives */}
+              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--m-ink-2)', paddingLeft: 2, marginTop: 6 }}>{t('invitedTo')}</div>
+              <PodList workspaces={memberPods} activeId={activeId} onActivate={onActivate} moduleLabel="" onBack={null} renderBody={renderBody} showHeader={false} />
+            </div>
+          );
+        })() : isPremium && myInvitations.length === 0 && (
           <div>
             <button onClick={() => router.back()} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 0, padding: '0 0 20px 2px', cursor: 'pointer' }}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--m-ink)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>

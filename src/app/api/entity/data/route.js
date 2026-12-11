@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { seedPersonalDocs } from '@/lib/seedPersonalDocs';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,7 +101,7 @@ export async function GET(request) {
     surveysQuery = surveysQuery.eq('collective_id', collectiveId);
   }
   const surveysRes = await surveysQuery;
-  const realSurveys = surveysRes.data || [];
+  let surveys = surveysRes.data || [];
 
   // ── Clients ───────────────────────────────────────────────────────────────
   // Clients are always personal — only the owner sees their own clients.
@@ -136,8 +137,22 @@ export async function GET(request) {
     }).filter(Boolean);
   }
 
-  const projects   = projectsRes.data || [];
-  const quotes     = quotesRes.data   || [];
+  let projects = projectsRes.data || [];
+  let quotes   = quotesRes.data   || [];
+
+  // Lazy personal seed creation — fires once for new users who bypassed onboarding
+  // (invited users, Google OAuth registrations, etc.)
+  if (isPersonal && projects.length === 0 && quotes.length === 0 && surveys.length === 0 && profile.role !== 'superadmin') {
+    const created = await seedPersonalDocs(admin, userId);
+    if (created) {
+      [surveys, quotes, projects] = await Promise.all([
+        admin.from('surveys').select('*').is('deleted_at', null).eq('owner_id', userId).is('collective_id', null).order('created_at', { ascending: false }).then(r => r.data || []),
+        admin.from('quotes').select('*').is('deleted_at', null).eq('owner_id', userId).is('collective_id', null).order('created_at', { ascending: false }).then(r => r.data || []),
+        admin.from('projects').select('*').is('deleted_at', null).eq('owner_id', userId).is('collective_id', null).order('created_at', { ascending: false }).then(r => r.data || []),
+      ]);
+    }
+  }
+
   const projectIds = projects.map(p => p.id);
   const quoteIds   = quotes.map(q => q.id);
 
@@ -201,7 +216,7 @@ export async function GET(request) {
   }));
 
   // ── Survey counts (layouts, photos, drawings, sections) + preview thumbnails
-  const surveyIds = realSurveys.map(s => s.id);
+  const surveyIds = surveys.map(s => s.id);
   const [surveyMediaCountRes, surveyDrawingCountRes, surveyEntryCountRes] = await Promise.all([
     surveyIds.length > 0
       ? admin.from('survey_media').select('survey_id, media_type, entry_id, mime_type, thumbnail_url, drive_view_url').in('survey_id', surveyIds)
@@ -239,7 +254,7 @@ export async function GET(request) {
     entryCounts[e.survey_id] = (entryCounts[e.survey_id] || 0) + 1;
   }
 
-  const surveysWithCounts = realSurveys.map(s => ({
+  const surveysWithCounts = surveys.map(s => ({
     ...s,
     _layout_count:   mediaCounts[s.id]?.layouts  || 0,
     _photo_count:    mediaCounts[s.id]?.photos    || 0,
