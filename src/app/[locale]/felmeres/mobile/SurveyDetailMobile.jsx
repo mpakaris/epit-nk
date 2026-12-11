@@ -410,7 +410,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
               <button
                 type="button"
                 onClick={() => canUseTemplates ? onTemplate?.() : setTemplateUpgradeOpen(true)}
-                style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
+                style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-survey-tint, #D1EDE9)', color: 'var(--m-survey-ink, #0A5C53)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
               >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
                 {tM('roomUseTemplate')}

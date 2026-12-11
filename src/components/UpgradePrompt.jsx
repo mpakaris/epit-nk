@@ -40,7 +40,8 @@ const STAR_ICON = (
  */
 export default function UpgradePrompt({ target = 'premium', variant = 'inline', isOpen, onClose }) {
   const [selfOpen, setSelfOpen] = useState(false);
-  const t = useTranslations('upgrade');
+  const t  = useTranslations('upgrade');
+  const tc = useTranslations('common');
   const { isDemoMode } = useApp();
   const isMobile = useMobile();
   const router = useRouter();
@@ -53,8 +54,9 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
   const isBasic = target === 'basic';
   const accentColor = isBasic ? '#1E40AF' : '#5B21B6';
   const accentBg    = isBasic ? '#EFF6FF' : '#F3F0FF';
-  const tierLabel   = isBasic ? t('promptCtaBasic') : t('promptCtaPremium');
-  const msg         = isBasic ? t('promptMsgBasic')  : t('promptMsgPremium');
+  const tierLabel   = isBasic ? t('promptCtaBasic')   : t('promptCtaPremium');
+  const msg         = isBasic ? t('promptMsgBasic')   : t('promptMsgPremium');
+  const body        = isBasic ? t('promptBodyBasic')  : t('promptBodyPremium');
   const navPrefix   = isDemoMode ? '/demo' : '';
 
   const handleClose = () => controlled ? onClose() : setSelfOpen(false);
@@ -71,9 +73,7 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
           {msg}
         </p>
         <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>
-          {isBasic
-            ? 'Az Alap csomag korlátlan dokumentumokat, ügyfélportált és weboldalt tartalmaz.'
-            : 'A Prémium csomag AI funkciókat, árazási adatbázist, tudásbázist és kollektívákat tartalmaz.'}
+          {body}
         </p>
       </div>
       <button
@@ -86,7 +86,7 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
         onClick={handleClose}
         style={{ height: 44, padding: '0 20px', border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 600, cursor: 'pointer', width: '100%', maxWidth: 280 }}
       >
-        Mégse
+        {tc('cancel')}
       </button>
     </div>
   );
