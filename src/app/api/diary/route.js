@@ -2,22 +2,24 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { sendEmail } from '@/lib/email';
+import { wrapEmail } from '@/lib/emailTemplates';
 
 async function getCallerAndProject(admin, userId, projectId) {
   const { data: profile } = await admin.from('profiles').select('id, role, display_name').eq('id', userId).single();
   if (!profile) return { err: 'Profile not found', status: 403 };
 
-  const { data: project } = await admin.from('projects').select('id, owner_id, collective_id, created_by, status').eq('id', projectId).is('deleted_at', null).single();
+  const { data: project } = await admin.from('projects').select('id, owner_id, collective_id, created_by, name, status').eq('id', projectId).is('deleted_at', null).single();
   if (!project) return { err: 'Project not found', status: 404 };
 
-  if (profile.role === 'superadmin') return { profile, project };
+  if (profile.role === 'superadmin') return { profile, project, isOwner: true };
 
   const isOwner = project.owner_id === userId || project.created_by === userId;
-  if (isOwner) return { profile, project };
+  if (isOwner) return { profile, project, isOwner: true };
 
   if (project.collective_id) {
     const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', project.collective_id).eq('user_id', userId).eq('status', 'active').maybeSingle();
-    if (mem) return { profile, project };
+    if (mem) return { profile, project, isOwner: false, memberRole: mem.role };
   }
 
   return { err: 'Forbidden', status: 403 };
@@ -82,6 +84,9 @@ export async function POST(request) {
   const statusBlocked = await checkCollectiveStatus(admin, ctx.project.collective_id);
   if (statusBlocked) return statusBlocked;
 
+  // Contributors cannot publish to client — owner reviews and publishes
+  const canPublish = ctx.isOwner;
+
   const { data: entry, error: insertErr } = await admin.from('diary_entries').insert([{
     project_id,
     created_by:    user.id,
@@ -92,7 +97,7 @@ export async function POST(request) {
     work_type:     work_type?.trim() || null,
     internal_note: internal_note?.trim() || null,
     client_note:   client_note?.trim() || null,
-    is_public:     Boolean(is_public),
+    is_public:     canPublish ? Boolean(is_public) : false,
     room_id:       room_id || null,
   }]).select().single();
 
@@ -116,8 +121,49 @@ export async function POST(request) {
     targetType: 'project',
     targetId:   project_id,
     targetName: title.trim(),
-    details:    { diary_entry_id: entry.id, title: title.trim(), is_public: Boolean(is_public) },
+    details:    { diary_entry_id: entry.id, title: title.trim(), is_public: entry.is_public },
   });
+
+  // Notify owner when a contributor creates a diary entry
+  if (!ctx.isOwner) {
+    const ownerId = ctx.project.owner_id || ctx.project.created_by;
+    (async () => {
+      try {
+        const [{ data: ownerProfile }, collectiveRes] = await Promise.all([
+          admin.from('profiles').select('email, display_name, locale').eq('id', ownerId).single(),
+          ctx.project.collective_id
+            ? admin.from('collectives').select('name').eq('id', ctx.project.collective_id).single()
+            : Promise.resolve({ data: null }),
+        ]);
+
+        if (!ownerProfile?.email) return;
+
+        const locale        = ownerProfile.locale || 'hu';
+        const memberName    = ctx.profile.display_name || user.email;
+        const projectName   = ctx.project.name;
+        const workspaceName = collectiveRes.data?.name || projectName;
+        const projectUrl    = `${process.env.NEXT_PUBLIC_APP_URL}/projektek/${project_id}`;
+
+        const SUBJECTS = {
+          hu: `📓 Új naplóbejegyzés: ${projectName}`,
+          de: `📓 Neuer Tagebucheintrag: ${projectName}`,
+          en: `📓 New diary entry: ${projectName}`,
+        };
+        const BODIES = {
+          hu: `<p style="margin:0 0 12px"><strong>${memberName}</strong> új naplóbejegyzést hozott létre a(z) <strong>${workspaceName}</strong> munkaterületen, a(z) <strong>${projectName}</strong> projektben.</p><p style="margin:0 0 16px;color:#5A5F68">Tekintsd meg a bejegyzést, és döntsd el, hogy megosztod-e az ügyféllel.</p>`,
+          de: `<p style="margin:0 0 12px"><strong>${memberName}</strong> hat einen neuen Tagebucheintrag im Arbeitsbereich <strong>${workspaceName}</strong> im Projekt <strong>${projectName}</strong> erstellt.</p><p style="margin:0 0 16px;color:#5A5F68">Sieh dir den Eintrag an und entscheide, ob du ihn mit dem Kunden teilen möchtest.</p>`,
+          en: `<p style="margin:0 0 12px"><strong>${memberName}</strong> created a new diary entry in workspace <strong>${workspaceName}</strong> in project <strong>${projectName}</strong>.</p><p style="margin:0 0 16px;color:#5A5F68">Check the diary entry and decide whether you want to share it with the client.</p>`,
+        };
+
+        const subject  = SUBJECTS[locale] || SUBJECTS.hu;
+        const bodyHtml = (BODIES[locale] || BODIES.hu) + `<p style="margin:0"><a href="${projectUrl}" style="display:inline-block;padding:10px 20px;background:#263248;color:#fff;border-radius:20px;text-decoration:none;font-weight:700;font-size:14px">${locale === 'de' ? 'Projekt öffnen' : locale === 'en' ? 'Open project' : 'Projekt megnyitása'} →</a></p>`;
+
+        await sendEmail({ to: [ownerProfile.email], subject, html: wrapEmail(bodyHtml, subject) });
+      } catch (err) {
+        console.error('Diary entry owner notification failed (non-fatal):', err.message);
+      }
+    })();
+  }
 
   return Response.json({ entry: { ...entry, photos } }, { status: 201 });
 }

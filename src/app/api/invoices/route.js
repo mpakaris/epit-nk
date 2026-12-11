@@ -20,6 +20,7 @@ export async function POST(request) {
     imageUrl, storagePath, ocrSuggestedValue,
     roomId, aiLineItems, aiTotal,
     quantity, unit, unitPrice,
+    invoiceNumber, kelteDatum, teljesitesDatum, fizetesiDatum, paymentType,
   } = await request.json();
 
   if (!projectId) return Response.json({ error: 'A projekt megadása kötelező!' }, { status: 400 });
@@ -55,6 +56,19 @@ export async function POST(request) {
 
   const { data: callerProfile } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
 
+  // Owner/admin: auto-approved. Collective member: requires approval.
+  const uploaderIsOwner = isSuperAdmin || isOwner;
+  let kollektivOwner = false;
+  if (!uploaderIsOwner && project.collective_id) {
+    const { data: mem } = await admin.from('collective_members').select('role')
+      .eq('collective_id', project.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
+    kollektivOwner = mem?.role === 'owner' || mem?.role === 'admin';
+  }
+  const autoApproved = uploaderIsOwner || kollektivOwner;
+
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const VALID_PAYMENT_TYPES = new Set(['eloleg', 'vegszamla', 'reszlet', 'other']);
+
   const { data, error } = await admin.from('invoices').insert([{
     project_id:          projectId,
     uploaded_by:         user.id,
@@ -71,6 +85,13 @@ export async function POST(request) {
     quantity:            quantity != null ? Number(quantity) : null,
     unit:                unit || null,
     unit_price:          unitPrice != null ? Number(unitPrice) : null,
+    invoice_number:      typeof invoiceNumber === 'string' && invoiceNumber.trim() ? invoiceNumber.trim().substring(0, 100) : null,
+    keltes_datum:        typeof kelteDatum === 'string' && DATE_RE.test(kelteDatum) ? kelteDatum : null,
+    teljesites_datum:    typeof teljesitesDatum === 'string' && DATE_RE.test(teljesitesDatum) ? teljesitesDatum : null,
+    fizetesi_datum:      typeof fizetesiDatum === 'string' && DATE_RE.test(fizetesiDatum) ? fizetesiDatum : null,
+    payment_type:        VALID_PAYMENT_TYPES.has(paymentType) ? paymentType : null,
+    invoice_status:      'unpaid',
+    is_approved:         autoApproved,
   }]).select().single();
 
   if (error) {

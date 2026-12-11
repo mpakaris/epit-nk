@@ -31,6 +31,25 @@ const PROJ_BG   = '#263248';
 const PROJ_DEEP = '#0B0F17';
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
+function generateVideoThumbnail(blobUrl) {
+  return new Promise((resolve) => {
+    const video = document.createElement('video');
+    video.muted = true; video.playsInline = true; video.src = blobUrl;
+    const done = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 160; canvas.height = 160;
+        canvas.getContext('2d').drawImage(video, 0, 0, 160, 160);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      } catch { resolve(null); }
+      video.src = '';
+    };
+    video.addEventListener('seeked', done, { once: true });
+    video.addEventListener('error', () => resolve(null), { once: true });
+    video.addEventListener('loadedmetadata', () => { video.currentTime = 0.1; }, { once: true });
+  });
+}
+
 function projectStatusStyle(status, t) {
   const s = status || 'active';
   const map = {
@@ -329,16 +348,20 @@ function ProjectDetailMobileInner({ projectId }) {
   const [noteText, setNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
   const paymentFileRef = useRef(null);
-  const [diaryForm, setDiaryForm] = useState({ title: '', date: '', workType: '', body: '', internalNote: '', isPublic: true });
+  const [diaryForm, setDiaryForm] = useState({ title: '', date: '', workType: '', body: '', internalNote: '', isPublic: false });
   const [diaryFiles, setDiaryFiles] = useState([]);
   const [diaryPreviews, setDiaryPreviews] = useState([]);
   const [savingDiary, setSavingDiary] = useState(false);
-  const diaryCameraRef = useRef(null);
+  const diaryCameraRef    = useRef(null);
+  const detailCameraRef   = useRef(null);
+  const detailGalleryRef  = useRef(null);
+  const [detailPhotoUploading, setDetailPhotoUploading] = useState(false);
   const diaryGalleryRef = useRef(null);
   const [invSearch, setInvSearch] = useState('');
   const [invCatFilter, setInvCatFilter] = useState(null);
   const [invUploaderFilter, setInvUploaderFilter] = useState(null);
   const [invShowCount, setInvShowCount] = useState(5);
+  const [diaryShowCount, setDiaryShowCount] = useState(5);
   const [expandedInvId, setExpandedInvId] = useState(null);
   const [invDetailSheet, setInvDetailSheet] = useState(null);
   const [invDetailDesc, setInvDetailDesc] = useState('');
@@ -357,6 +380,7 @@ function ProjectDetailMobileInner({ projectId }) {
   const [diaryDetailIsPublic, setDiaryDetailIsPublic] = useState(true);
   const [savingDiaryDetail, setSavingDiaryDetail] = useState(false);
   const [lightboxDiary, setLightboxDiary] = useState(null); // { photos, startIndex }
+  const [lightboxDiaryDraft, setLightboxDiaryDraft] = useState(null); // { items, startIndex } for draft gallery
   const [lightboxInv, setLightboxInv] = useState(null);
   const [lightboxPreview, setLightboxPreview] = useState(null); // blob URL for add-invoice sheet
   const [labourSheet, setLabourSheet] = useState(false);
@@ -380,6 +404,13 @@ function ProjectDetailMobileInner({ projectId }) {
   }, []);
   const [invoiceItems, setInvoiceItems] = useState([]);
   const [savingInvoices, setSavingInvoices] = useState(false);
+  const [sendInvoiceSheet, setSendInvoiceSheet] = useState(null); // invoice object
+  const [sendCustomMsg, setSendCustomMsg] = useState('');
+  const [sendToEmail, setSendToEmail] = useState('');
+  const [sendingInvoice, setSendingInvoice] = useState(false);
+  const [previewHtml, setPreviewHtml] = useState(null);
+  const [approvingInvoiceId, setApprovingInvoiceId] = useState(null);
+  const [togglingInvStatusId, setTogglingInvStatusId] = useState(null);
 
   const project = useMemo(() => (projects || []).find(pr => pr.id === projectId), [projects, projectId]);
   const client = useMemo(() => clients.find(c => c.id === project?.client_id), [clients, project]);
@@ -409,6 +440,8 @@ function ProjectDetailMobileInner({ projectId }) {
   const filteredInvoices = useMemo(() => {
     setInvShowCount(5);
     let list = projInvoices;
+    // Members see only their own invoices
+    if (isMember) list = list.filter(inv => inv.uploaded_by === currentUser?.id);
     if (invCatFilter) list = list.filter(inv => inv.category === invCatFilter);
     if (invUploaderFilter) list = list.filter(inv => inv.uploader_name === invUploaderFilter);
     if (invSearch.trim()) {
@@ -437,7 +470,13 @@ function ProjectDetailMobileInner({ projectId }) {
   }, [projLabour, labourSearch]);
   const diaryEntries = useMemo(() => (diaryEntriesByProject || {})[projectId] || [], [diaryEntriesByProject, projectId]);
   const filteredDiary = useMemo(() => {
-    const active = diaryEntries.filter(e => !e.deleted_at);
+    setDiaryShowCount(5);
+    const active = diaryEntries
+      .filter(e => !e.deleted_at)
+      .sort((a, b) => {
+        const d = (b.entry_date || b.created_at || '').localeCompare(a.entry_date || a.created_at || '');
+        return d !== 0 ? d : (b.created_at || '').localeCompare(a.created_at || '');
+      });
     if (!diarySearch.trim()) return active;
     const q = normalizeHU(diarySearch);
     return active.filter(e =>
@@ -605,6 +644,8 @@ function ProjectDetailMobileInner({ projectId }) {
     aiLineItems: null, aiTotal: null, aiCurrency: 'HUF', descriptionSuggestion: '',
     // line-item fields (manual entry only)
     qty: 1, unit: 'db', unitPrice: '',
+    // invoice metadata
+    invoiceNumber: '', kelteDatum: '', teljesitesDatum: '', fizetesiDatum: '', paymentType: '',
     ...overrides,
   });
 
@@ -646,6 +687,12 @@ function ProjectDetailMobileInner({ projectId }) {
       if (!update.valueHuf && ocrData?.suggestedValue > 0) {
         update.valueHuf = ocrData.suggestedValue.toString(); update.ocrValue = ocrData.suggestedValue;
       }
+      // Populate invoice metadata from OCR
+      if (aiData?.invoiceNumber) update.invoiceNumber = aiData.invoiceNumber;
+      if (aiData?.kelteDatum)      update.kelteDatum      = aiData.kelteDatum;
+      if (aiData?.teljesitesDatum) update.teljesitesDatum = aiData.teljesitesDatum;
+      if (aiData?.fizetesiDatum)   update.fizetesiDatum   = aiData.fizetesiDatum;
+      if (aiData?.paymentType)     update.paymentType     = aiData.paymentType;
       updateInvoiceItem(localId, update);
     } catch { updateInvoiceItem(localId, { status: 'error' }); }
   };
@@ -693,6 +740,11 @@ function ProjectDetailMobileInner({ projectId }) {
           aiTotal: item.aiTotal || null,
           ocrSuggestedValue: item.ocrValue,
           ...(isManual ? { quantity: Number(item.qty) || null, unit: item.unit || null, unitPrice: parseFloat(item.unitPrice) || null } : {}),
+          invoiceNumber:    item.invoiceNumber?.trim() || null,
+          kelteDatum:       item.kelteDatum || null,
+          teljesitesDatum:  item.teljesitesDatum || null,
+          fizetesiDatum:    item.fizetesiDatum || null,
+          paymentType:      item.paymentType || null,
         });
       } catch { failed.push(item.file?.name || '?'); }
     }
@@ -826,6 +878,65 @@ function ProjectDetailMobileInner({ projectId }) {
     refreshSupabaseData?.();
   };
 
+  const handleApproveInvoice = async (invoiceId) => {
+    setApprovingInvoiceId(invoiceId);
+    const res = await fetch(`/api/invoices/${invoiceId}/approve`, { method: 'POST' });
+    setApprovingInvoiceId(null);
+    if (!res.ok) {
+      const { error } = await res.json().catch(() => ({}));
+      setAlertModal({ open: true, message: error || t('saveError') });
+      return;
+    }
+    setAlertModal({ open: true, message: tProj2('approveInvoiceSuccess') });
+    refreshSupabaseData?.();
+    setInvDetailSheet(null);
+  };
+
+  const handleToggleInvStatus = async (inv) => {
+    const nextStatus = inv.invoice_status === 'paid' ? 'unpaid' : 'paid';
+    setTogglingInvStatusId(inv.id);
+    const res = await fetch(`/api/invoices/${inv.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ invoice_status: nextStatus }),
+    });
+    setTogglingInvStatusId(null);
+    if (!res.ok) return;
+    refreshSupabaseData?.();
+    setInvDetailSheet(prev => prev?.id === inv.id ? { ...prev, invoice_status: nextStatus } : prev);
+  };
+
+  const handleSendInvoice = async ({ invoiceId, preview = false }) => {
+    if (!preview) setSendingInvoice(true);
+    const res = await fetch(`/api/invoices/${invoiceId}/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        preview,
+        custom_message: sendCustomMsg.trim() || undefined,
+        to_email: sendToEmail.trim() || undefined,
+      }),
+    });
+    if (!preview) setSendingInvoice(false);
+    if (!res.ok) {
+      const { error } = await res.json().catch(() => ({}));
+      setAlertModal({ open: true, message: error || t('saveError') });
+      return;
+    }
+    if (preview) {
+      const { html } = await res.json();
+      setPreviewHtml(html);
+      return;
+    }
+    setAlertModal({ open: true, message: tProj2('sendSuccessMsg') });
+    refreshSupabaseData?.();
+    setSendInvoiceSheet(null);
+    setSendCustomMsg('');
+    setSendToEmail('');
+    setPreviewHtml(null);
+    setInvDetailSheet(null);
+  };
+
   const openDiaryDetail = useCallback((entry) => {
     setDiaryDetailSheet(entry);
     setDiaryDetailTitle(entry.title || '');
@@ -949,7 +1060,7 @@ function ProjectDetailMobileInner({ projectId }) {
   };
 
 
-  const handleSendInvoice = async (itemId, toEmail) => {
+  const handleSendPaymentItem = async (itemId, toEmail) => {
     if (guardReadOnly()) return;
     setSendingItemId(itemId);
     const res = await fetch(`/api/payment-plan/${itemId}/send`, {
@@ -1046,7 +1157,7 @@ function ProjectDetailMobileInner({ projectId }) {
         isPublic: diaryForm.isPublic,
       });
       setDiarySheet(false);
-      setDiaryForm({ title: '', date: '', workType: '', body: '', internalNote: '', isPublic: true });
+      setDiaryForm({ title: '', date: '', workType: '', body: '', internalNote: '', isPublic: false });
       setDiaryFiles([]);
       setDiaryPreviews([]);
     } catch (err) {
@@ -1433,9 +1544,9 @@ function ProjectDetailMobileInner({ projectId }) {
           >
 
           {/* Invoices */}
-          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: projInvoices.length === 0 ? '0 16px' : '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {projInvoices.length === 0 ? (
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('noInvoices')}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('noInvoices')}</span>
             ) : (() => {
               const CAT_LABEL = {
                 material: tProj('catMaterial'), labour: tProj('catLabour'), equipment: tProj('catTools'),
@@ -1492,7 +1603,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
                   {/* Invoice list — 5 newest, then "show more" */}
                   {filteredInvoices.length === 0 ? (
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', padding: '4px 2px' }}>{t('noInvoices')}</span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('noInvoices')}</span>
                   ) : <div className="scroll-x-hidden" style={{ display: 'flex', flexDirection: 'column' }}>{filteredInvoices.slice(0, invShowCount).map(inv => {
                     const cc = CAT_COLORS[inv.category] || CAT_COLORS.other;
                     const isExpanded = expandedInvId === inv.id;
@@ -1513,7 +1624,15 @@ function ProjectDetailMobileInner({ projectId }) {
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
                           </span>
                           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                            <b style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{inv.description || '—'}</b>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                              <b style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{inv.description || '—'}</b>
+                              {(isOwner || isKollektivOwner) && inv.is_approved === false && (
+                                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#FEF3C7', color: '#92400E', borderRadius: 6, padding: '1px 6px' }}>{tProj2('pendingApprovalBadge')}</span>
+                              )}
+                              {inv.sent_to_client_at && (
+                                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#D1FAE5', color: '#065F46', borderRadius: 6, padding: '1px 6px' }}>{tProj2('invoiceAlreadySent')}</span>
+                              )}
+                            </span>
                             <span style={{ fontSize: 11, fontWeight: 500, color: '#9A9690', marginTop: 1 }}>{subtitle}</span>
                           </span>
                           <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 13, flexShrink: 0, color: 'var(--m-ink)', marginLeft: 16 }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
@@ -1548,9 +1667,9 @@ function ProjectDetailMobileInner({ projectId }) {
           >
 
           {/* Diary entries */}
-          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: diaryEntries.filter(e => !e.deleted_at).length === 0 ? '0 16px' : '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {diaryEntries.filter(e => !e.deleted_at).length === 0 ? (
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{tDiary('noEntries')}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', display: 'block', textAlign: 'center', padding: '16px 0' }}>{tDiary('noEntries')}</span>
             ) : (
             <>
               <div style={{ position: 'relative' }}>
@@ -1562,12 +1681,12 @@ function ProjectDetailMobileInner({ projectId }) {
                   value={diarySearch}
                   onChange={e => setDiarySearch(e.target.value)}
                   placeholder={tDiary('diarySearch')}
-                  style={{ width: '100%', boxSizing: 'border-box', height: 44, border: '1.5px solid #E5E3DC', borderRadius: 22, background: '#F7F5EF', paddingLeft: 36, paddingRight: 12, fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', outline: 0 }}
+                  style={{ width: '100%', boxSizing: 'border-box', height: 44, border: 'none', borderRadius: 22, background: '#fff', paddingLeft: 36, paddingRight: 12, fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', outline: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}
                 />
               </div>
               {filteredDiary.length === 0
-                ? <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97' }}>{tDiary('noEntries')}</span>
-                : filteredDiary.map((entry, idx) => {
+                ? <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', display: 'block', textAlign: 'center', padding: '16px 0' }}>{tDiary('noEntries')}</span>
+                : filteredDiary.slice(0, diaryShowCount).map((entry, idx) => {
               const photos = (entry.photos || []).filter(p => !p.is_private);
               const subtitle = [entry.work_type, entry.entry_date ? formatDate(entry.entry_date) : null].filter(Boolean).join(' · ');
               return (
@@ -1587,11 +1706,15 @@ function ProjectDetailMobileInner({ projectId }) {
                     <span style={{ height: 20, padding: '0 8px', borderRadius: 10, fontSize: 10, fontWeight: 700, background: entry.is_public ? '#E7F4EC' : '#E3E7EE', color: entry.is_public ? '#14532D' : PROJ_BG, flexShrink: 0 }}>
                       {entry.is_public ? tDiary('publicBadge') : tDiary('privateBadge')}
                     </span>
-                    {photos.length > 0 && <span style={{ flexShrink: 0, width: 8, height: 8, borderRadius: 4, background: PROJ_BG, opacity: 0.4 }} />}
                   </button>
                 </article>
               );
             })}
+            {filteredDiary.length > diaryShowCount && (
+              <button onClick={() => setDiaryShowCount(n => n + 10)} style={{ width: '100%', height: 40, border: 0, borderRadius: 20, background: 'rgba(38,50,72,0.07)', color: PROJ_BG, fontSize: 13, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}>
+                {t('showMoreInvoices', { count: filteredDiary.length - diaryShowCount })}
+              </button>
+            )}
             </>)}
           </div>
 
@@ -1614,11 +1737,20 @@ function ProjectDetailMobileInner({ projectId }) {
           {/* Payment plan */}
           <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, padding: '0 16px', display: 'flex', flexDirection: 'column' }}>
             {!(isOwner || isKollektivOwner) ? (
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('paymentPlanOwnerOnly')}</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 0' }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', textAlign: 'center', lineHeight: 1.5 }}>{t('memberUploadClientInvoice')}</span>
+                {!isClosed && (
+                  <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheet(true); }}
+                    style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    {t('addInvoice')}
+                  </button>
+                )}
+              </div>
             ) : loadingPayment ? (
               <div style={{ height: 52, borderRadius: 14, background: '#F4F2EC', animation: 'pulse 1.4s infinite' }} />
             ) : paymentPlan.length === 0 ? (
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('paymentPlanEmpty')}</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('paymentPlanEmpty')}</span>
             ) : paymentPlan.map((item, idx) => {
               const SC = {
                 pending:   { bg: '#E3E7EE', fg: '#263248' },
@@ -1723,7 +1855,7 @@ function ProjectDetailMobileInner({ projectId }) {
               <span style={{ fontSize: 14, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{room.description}</span>
             )}
             {roomInvoices.length === 0 && roomLabour.length === 0 && (
-              <span style={{ fontSize: 14, color: '#8A8F97' }}>{t('noInvoices')}</span>
+              <span style={{ fontSize: 14, color: '#8A8F97', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('noInvoices')}</span>
             )}
             {roomInvoices.map(inv => {
               const cc = CAT_COLORS[inv.category] || CAT_COLORS.other;
@@ -1973,6 +2105,38 @@ function ProjectDetailMobileInner({ projectId }) {
                               {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                             </select>
                           )}
+
+                          {/* Invoice metadata */}
+                          <div style={{ borderTop: '1px solid #E5E3DC', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            <input type="text" placeholder={tProj2('invoiceNumberPh')} value={item.invoiceNumber} onChange={e => updateInvoiceItem(item.localId, { invoiceNumber: e.target.value })}
+                              style={{ ...FLD, fontSize: 14 }} />
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                <span style={{ fontSize: 11, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('kelteDatumField')}</span>
+                                <input type="date" value={item.kelteDatum} onChange={e => updateInvoiceItem(item.localId, { kelteDatum: e.target.value })} style={{ ...FLD, fontSize: 14, color: item.kelteDatum ? 'var(--m-ink)' : '#8A8F97' }} />
+                              </div>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                <span style={{ fontSize: 11, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('fizetesiDatumField')}</span>
+                                <input type="date" value={item.fizetesiDatum} onChange={e => updateInvoiceItem(item.localId, { fizetesiDatum: e.target.value })} style={{ ...FLD, fontSize: 14, color: item.fizetesiDatum ? 'var(--m-ink)' : '#8A8F97' }} />
+                              </div>
+                            </div>
+                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                              {[
+                                { id: 'eloleg', label: tProj2('paymentTypeEloleg') },
+                                { id: 'vegszamla', label: tProj2('paymentTypeVegszamla') },
+                                { id: 'reszlet', label: tProj2('paymentTypeReszlet') },
+                                { id: 'other', label: tProj2('paymentTypeOther') },
+                              ].map(pt => {
+                                const on = item.paymentType === pt.id;
+                                return (
+                                  <button key={pt.id} type="button" onClick={() => updateInvoiceItem(item.localId, { paymentType: on ? '' : pt.id })}
+                                    style={{ height: 34, padding: '0 12px', border: 'none', borderRadius: 17, fontSize: 12, fontWeight: 700, background: on ? PROJ_BG : '#fff', color: on ? '#fff' : '#5A5F68', cursor: 'pointer', boxShadow: on ? 'none' : '0 1px 3px rgba(0,0,0,0.08)' }}>
+                                    {pt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
                         </>
                       );
                     })()}
@@ -2093,6 +2257,48 @@ function ProjectDetailMobileInner({ projectId }) {
               </select>
             )}
 
+            {/* Invoice metadata display */}
+            {(inv.invoice_number || inv.fizetesi_datum || inv.payment_type) && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, background: '#F7F5EF', borderRadius: 14, padding: '10px 14px' }}>
+                {inv.invoice_number && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{tProj2('invoiceNumberField')}: <b>{inv.invoice_number}</b></span>}
+                {inv.fizetesi_datum && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{tProj2('fizetesiDatumField')}: <b>{new Date(inv.fizetesi_datum).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })}</b></span>}
+                {inv.payment_type && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink)' }}>{tProj2(`paymentType${inv.payment_type.charAt(0).toUpperCase() + inv.payment_type.slice(1)}`) || inv.payment_type}</span>}
+              </div>
+            )}
+
+            {/* Member hint — invoice pending approval */}
+            {isMember && inv.is_approved === false && (
+              <div style={{ padding: '10px 14px', borderRadius: 12, background: '#FEF3C7', color: '#92400E', fontSize: 13, fontWeight: 600 }}>
+                {tProj2('memberInvoiceHint')}
+              </div>
+            )}
+
+            {/* Owner: approve button (only for unapproved member invoices) */}
+            {(isOwner || isKollektivOwner) && inv.is_approved === false && (
+              <button onClick={() => handleApproveInvoice(inv.id)} disabled={approvingInvoiceId === inv.id}
+                style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: approvingInvoiceId === inv.id ? '#B9B5AA' : '#059669', color: '#fff', fontSize: 15, fontWeight: 700, cursor: approvingInvoiceId === inv.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                {approvingInvoiceId === inv.id ? '…' : tProj2('approveInvoiceBtn')}
+              </button>
+            )}
+
+            {/* Owner: send to client + paid toggle */}
+            {(isOwner || isKollektivOwner) && inv.is_approved !== false && !isClosed && (
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  onClick={() => { handleToggleInvStatus(inv); }}
+                  disabled={togglingInvStatusId === inv.id}
+                  style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: inv.invoice_status === 'paid' ? '#E3E7EE' : '#D1FAE5', color: inv.invoice_status === 'paid' ? PROJ_BG : '#065F46', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                  {togglingInvStatusId === inv.id ? '…' : inv.invoice_status === 'paid' ? tProj2('markAsUnpaidBtn') : tProj2('markAsPaidBtn')}
+                </button>
+                <button
+                  onClick={() => { setSendInvoiceSheet(inv); setSendCustomMsg(''); setSendToEmail(client?.email || ''); setPreviewHtml(null); setInvDetailSheet(null); }}
+                  style={{ flex: 2, height: 52, border: 0, borderRadius: 26, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                  {tProj2('sendToClientBtn')}
+                </button>
+              </div>
+            )}
+
             {/* Delete + Save row */}
             {canEdit && (
               <div style={{ display: 'flex', gap: 10 }}>
@@ -2131,14 +2337,53 @@ function ProjectDetailMobileInner({ projectId }) {
             </div>
 
             {/* Photos */}
-            {photos.length > 0 && (
+            {(photos.length > 0 || canEdit) && (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {photos.map((photo, idx) => (
-                  <button key={photo.id} type="button" onClick={() => setLightboxDiary({ photos, startIndex: idx })}
-                    style={{ width: 80, height: 80, borderRadius: 14, overflow: 'hidden', border: 0, background: '#F4F2EC', flexShrink: 0, padding: 0, cursor: 'pointer' }}>
-                    <img src={photo.thumbnail_url || photo.drive_view_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  </button>
+                  <div key={photo.id} style={{ position: 'relative', width: 80, height: 80, flexShrink: 0 }}>
+                    <button type="button" onClick={() => setLightboxDiary({ photos, startIndex: idx })}
+                      style={{ width: '100%', height: '100%', borderRadius: 14, overflow: 'hidden', border: 0, background: '#F4F2EC', padding: 0, cursor: 'pointer', display: 'block' }}>
+                      <img src={photo.thumbnail_url || photo.drive_view_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    </button>
+                    {canEdit && (
+                      <button type="button" onClick={async () => {
+                        const res = await fetch(`/api/diary/photos/${photo.id}`, { method: 'DELETE' });
+                        if (res.ok) setDiaryDetailSheet(prev => ({ ...prev, photos: (prev.photos || []).filter(p => p.id !== photo.id) }));
+                      }} style={{ position: 'absolute', top: 2, right: 2, width: 22, height: 22, border: 0, borderRadius: 11, background: 'rgba(0,0,0,0.55)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                      </button>
+                    )}
+                  </div>
                 ))}
+                {canEdit && (
+                  <>
+                    <button type="button" onClick={() => detailCameraRef.current?.click()} disabled={detailPhotoUploading}
+                      style={{ width: 80, height: 80, borderRadius: 14, border: '1.5px dashed #B0ADA6', background: 'transparent', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, cursor: 'pointer', flexShrink: 0 }}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A8F97" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                      {detailPhotoUploading && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8F97" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className="animate-spin"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>}
+                    </button>
+                    <input ref={detailCameraRef} type="file" accept="image/*,video/*" capture="environment" style={{ display: 'none' }} onChange={async e => {
+                      const files = Array.from(e.target.files || []); e.target.value = '';
+                      if (!files.length) return;
+                      setDetailPhotoUploading(true);
+                      try {
+                        const uploaded = await uploadDiaryPhotos(entry.project_id, files);
+                        await fetch(`/api/diary/${entry.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add_photo_ids: uploaded.map(p => p.id) }) });
+                        setDiaryDetailSheet(prev => ({ ...prev, photos: [...(prev.photos || []), ...uploaded] }));
+                      } catch {} finally { setDetailPhotoUploading(false); }
+                    }} />
+                    <input ref={detailGalleryRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }} onChange={async e => {
+                      const files = Array.from(e.target.files || []); e.target.value = '';
+                      if (!files.length) return;
+                      setDetailPhotoUploading(true);
+                      try {
+                        const uploaded = await uploadDiaryPhotos(entry.project_id, files);
+                        await fetch(`/api/diary/${entry.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add_photo_ids: uploaded.map(p => p.id) }) });
+                        setDiaryDetailSheet(prev => ({ ...prev, photos: [...(prev.photos || []), ...uploaded] }));
+                      } catch {} finally { setDetailPhotoUploading(false); }
+                    }} />
+                  </>
+                )}
               </div>
             )}
 
@@ -2163,6 +2408,20 @@ function ProjectDetailMobileInner({ projectId }) {
                     style={{ ...inp, height: 88, padding: '14px', resize: 'none' }} />
                 </label>
 
+                {/* Public toggle — owner only, same position as create sheet */}
+                {(isOwner || isKollektivOwner) && (
+                <button type="button" onClick={() => setDiaryDetailIsPublic(v => !v)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', boxSizing: 'border-box', padding: '14px 16px', border: 0, borderRadius: 20, background: diaryDetailIsPublic ? '#E8F4EC' : '#F7F5EF', cursor: 'pointer', textAlign: 'left' }}>
+                  <span style={{ flexShrink: 0, width: 36, height: 20, borderRadius: 10, background: diaryDetailIsPublic ? '#14532D' : '#B0ADA6', position: 'relative', transition: 'background 0.2s' }}>
+                    <span style={{ position: 'absolute', top: 2, left: diaryDetailIsPublic ? 18 : 2, width: 16, height: 16, borderRadius: 8, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+                  </span>
+                  <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
+                    <b style={{ fontSize: 14, color: diaryDetailIsPublic ? '#14532D' : 'var(--m-ink)' }}>{diaryDetailIsPublic ? tDiary('entryPublicOn') : tDiary('entryPublicOff')}</b>
+                    <span style={{ fontSize: 12, fontWeight: 500, color: '#5A5F68' }}>{tDiary('entryPublicHint')}</span>
+                  </span>
+                </button>
+                )}
+
                 {/* Internal note */}
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -2172,19 +2431,6 @@ function ProjectDetailMobileInner({ projectId }) {
                   <textarea value={diaryDetailInternalNote} onChange={e => setDiaryDetailInternalNote(e.target.value)} placeholder={tDiary('entryInternalNotePlaceholder')} rows={2}
                     style={{ ...inp, height: 72, padding: '14px', resize: 'none' }} />
                 </label>
-
-                {/* Public toggle */}
-                <div style={{ display: 'flex', gap: 8 }}>
-                  {[true, false].map(val => {
-                    const on = diaryDetailIsPublic === val;
-                    return (
-                      <button key={String(val)} onClick={() => setDiaryDetailIsPublic(val)} aria-pressed={on}
-                        style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: on ? (val ? '#E7F4EC' : '#E3E7EE') : '#fff', color: on ? (val ? '#14532D' : PROJ_BG) : '#5A5F68', fontSize: 14, fontWeight: 700, cursor: 'pointer', boxShadow: on ? 'none' : '0 1px 0 rgba(14,17,22,0.06), 0 8px 16px -10px rgba(14,17,22,0.3)' }}>
-                        {val ? tDiary('publicBadge') : tDiary('privateBadge')}
-                      </button>
-                    );
-                  })}
-                </div>
               </>
             ) : (
               <>
@@ -2552,70 +2798,74 @@ function ProjectDetailMobileInner({ projectId }) {
         </Sheet>
       )}
 
-      {/* Send invoice sheet */}
-      {sendConfirmItem && (() => {
-        const isSendingNow = sendingItemId === sendConfirmItem.id;
-        const canSendNow = !isSendingNow && invoiceSendEmail.trim().includes('@');
+      {/* Send invoice to client sheet */}
+      {sendInvoiceSheet && (() => {
+        const inv = sendInvoiceSheet;
+        const canSend = !sendingInvoice && (sendToEmail.trim().includes('@') || !!client?.email);
         return (
-        <Sheet
-          onClose={() => setSendConfirmItem(null)}
-          ariaLabel={t('sendInvoice')}
-          footer={
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => setSendConfirmItem(null)}
-                style={{ flex: 2, height: 60, border: 'none', borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </button>
-              <button
-                disabled={!canSendNow}
-                onClick={async () => {
-                  await handleSendInvoice(sendConfirmItem.id, invoiceSendEmail.trim());
-                  setSendConfirmItem(null);
-                }}
-                style={{ flex: 10, height: 60, border: 'none', borderRadius: 30, background: canSendNow ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSendNow ? 'pointer' : 'default' }}
-              >
-                {isSendingNow ? '…' : t('sendInvoice')}
-              </button>
-            </div>
-          }
-        >
+          <Sheet
+            onClose={() => { setSendInvoiceSheet(null); setPreviewHtml(null); }}
+            ariaLabel={tProj2('sendToClientSheet')}
+            maxHeight="94svh"
+            footer={
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button onClick={() => handleSendInvoice({ invoiceId: inv.id, preview: true })}
+                    style={{ flex: 1, height: 60, border: '2px solid #E5E3DC', borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                    {tProj2('sendPreviewBtn')}
+                  </button>
+                  <button onClick={() => handleSendInvoice({ invoiceId: inv.id })} disabled={!canSend}
+                    style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: canSend ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 16, fontWeight: 700, cursor: canSend ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                    {sendingInvoice ? '…' : (
+                      <>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                        {tProj2('sendDoSendBtn')}
+                      </>
+                    )}
+                  </button>
+                </div>
+                <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97', textAlign: 'center' }}>{tProj2('sendBccNote')}</span>
+              </div>
+            }
+          >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('sendInvoice')}</span>
-              <CloseBtnDark onClick={() => setSendConfirmItem(null)} />
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{tProj2('sendToClientSheet')}</span>
+              <CloseBtnDark onClick={() => { setSendInvoiceSheet(null); setPreviewHtml(null); }} />
             </div>
 
-            {/* Invoice summary */}
-            <div style={{ background: '#fff', borderRadius: 14, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#1A1F2B' }}>{sendConfirmItem.label}</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#263248' }}>{formatMoney(Number(sendConfirmItem.amount_huf || 0), userCurrency)}</span>
+            {/* Invoice summary chip */}
+            <div style={{ background: '#fff', borderRadius: 14, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -10px rgba(14,17,22,0.25)' }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{inv.description || tProj2('invoiceNumberField')}</span>
+              <span style={{ fontSize: 15, fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, color: PROJ_BG }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</span>
             </div>
-
-            {/* Client name */}
-            {client && (
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, color: '#5A5F68', padding: '0 2px' }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-                {client.name}
-              </span>
-            )}
 
             {/* Email input */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{t('invoiceSendEmailLabel')}</span>
-              <input
-                type="email"
-                autoComplete="email"
-                autoFocus
-                value={invoiceSendEmail}
-                onChange={e => setInvoiceSendEmail(e.target.value)}
-                placeholder="pl. ugyfel@email.hu"
-                style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0 }}
-              />
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('invoiceSendEmailLabel')}</span>
+              <input type="email" autoComplete="email" value={sendToEmail} onChange={e => setSendToEmail(e.target.value)} placeholder="ugyfel@email.hu"
+                style={{ width: '100%', boxSizing: 'border-box', height: 52, border: 0, borderRadius: 18, background: '#fff', padding: '0 16px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0 }} />
+              <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>
+                {client?.email ? tProj2('invoiceSendEmailPrefilled') : tProj2('invoiceSendNoEmailHint')}
+              </span>
             </label>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', padding: '0 2px' }}>
-              {client?.email ? t('invoiceSendEmailPrefilled') : t('invoiceSendNoEmailHint')}
-            </span>
 
-        </Sheet>
+            {/* Custom message */}
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('sendCustomMessageLabel')}</span>
+              <textarea value={sendCustomMsg} onChange={e => setSendCustomMsg(e.target.value)} placeholder={tProj2('sendCustomMessagePh')} rows={4}
+                style={{ width: '100%', boxSizing: 'border-box', border: 0, borderRadius: 18, background: '#fff', padding: '14px 16px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0, resize: 'none', fontFamily: 'inherit', lineHeight: 1.6 }} />
+            </label>
+
+            {/* Email preview */}
+            {previewHtml && (
+              <div>
+                <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('sendEmailPreviewTitle')}</span>
+                <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -10px rgba(14,17,22,0.25)' }}>
+                  <iframe srcDoc={previewHtml} style={{ width: '100%', height: 420, border: 'none', display: 'block' }} title="email preview" sandbox="allow-same-origin" />
+                </div>
+              </div>
+            )}
+          </Sheet>
         );
       })()}
 
@@ -2635,9 +2885,20 @@ function ProjectDetailMobileInner({ projectId }) {
           }
         >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{tDiary('addEntry')}</span>
+              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{tDiary('addEntry')}</span>
               <CloseBtnDark onClick={() => setDiarySheet(false)} />
             </div>
+
+            {/* Contributor note */}
+            {!isOwner && !isKollektivOwner && (
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', borderRadius: 12, background: 'rgba(100,116,139,0.08)', border: '1px solid rgba(100,116,139,0.2)' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2.5" strokeLinecap="round" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#334155', marginBottom: 2 }}>{tDiary('memberNoteTitle')}</div>
+                  <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.5 }}>{tDiary('memberNoteSub')}</div>
+                </div>
+              </div>
+            )}
 
             {/* Title */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -2660,15 +2921,14 @@ function ProjectDetailMobileInner({ projectId }) {
 
             {/* Public body */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6"/></svg>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>
                 {tDiary('clientMessage')}
               </span>
-              <textarea value={diaryForm.body} onChange={e => setDiaryForm(f => ({ ...f, body: e.target.value }))} placeholder={tDiary('entryBodyPlaceholder')} rows={3} style={{ width: '100%', boxSizing: 'border-box', height: 88, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
+              <textarea value={diaryForm.body} onChange={e => setDiaryForm(f => ({ ...f, body: e.target.value }))} placeholder={tDiary('entryBodyPlaceholder')} rows={3} style={{ width: '100%', boxSizing: 'border-box', height: 88, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
             </label>
 
-            {/* Is public toggle */}
-            <button type="button" onClick={() => setDiaryForm(f => ({ ...f, isPublic: !f.isPublic }))}
+            {/* Is public toggle — owner only */}
+            {(isOwner || isKollektivOwner) && <button type="button" onClick={() => setDiaryForm(f => ({ ...f, isPublic: !f.isPublic }))}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', boxSizing: 'border-box', padding: '14px 16px', border: 0, borderRadius: 20, background: diaryForm.isPublic ? '#E8F4EC' : '#F7F5EF', cursor: 'pointer', textAlign: 'left' }}>
               <span style={{ flexShrink: 0, width: 36, height: 20, borderRadius: 10, background: diaryForm.isPublic ? '#14532D' : '#B0ADA6', position: 'relative', transition: 'background 0.2s' }}>
                 <span style={{ position: 'absolute', top: 2, left: diaryForm.isPublic ? 18 : 2, width: 16, height: 16, borderRadius: 8, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
@@ -2677,7 +2937,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 <b style={{ fontSize: 14, color: diaryForm.isPublic ? '#14532D' : 'var(--m-ink)' }}>{diaryForm.isPublic ? tDiary('entryPublicOn') : tDiary('entryPublicOff')}</b>
                 <span style={{ fontSize: 12, fontWeight: 500, color: '#5A5F68' }}>{tDiary('entryPublicHint')}</span>
               </span>
-            </button>
+            </button>}
 
             {/* Private note */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -2686,7 +2946,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 {tDiary('entryInternalNote')}
                 <span style={{ marginLeft: 4, fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: '#dc2626', borderRadius: 4, padding: '1px 6px' }}>PRIVÁT</span>
               </span>
-              <textarea value={diaryForm.internalNote} onChange={e => setDiaryForm(f => ({ ...f, internalNote: e.target.value }))} placeholder={tDiary('entryInternalNotePlaceholder')} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
+              <textarea value={diaryForm.internalNote} onChange={e => setDiaryForm(f => ({ ...f, internalNote: e.target.value }))} placeholder={tDiary('entryInternalNotePlaceholder')} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
             </label>
 
             {/* Photo picker */}
@@ -2696,14 +2956,21 @@ function ProjectDetailMobileInner({ projectId }) {
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {diaryPreviews.map((p, i) => (
                     <div key={i} style={{ position: 'relative', width: 72, height: 72, borderRadius: 12, overflow: 'hidden', border: '1.5px solid #E5E3DC', background: '#F4F2EC', flexShrink: 0 }}>
-                      {p.isVideo ? (
-                        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={PROJ_BG} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 10l4.553-2.069A1 1 0 0121 8.879V15.12a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-                          <span style={{ fontSize: 9, fontWeight: 700, color: PROJ_BG, maxWidth: 60, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingLeft: 4, paddingRight: 4 }}>{p.name}</span>
-                        </div>
-                      ) : p.url ? (
-                        <img src={p.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      ) : null}
+                      <button type="button" onClick={() => setLightboxDiaryDraft({ items: diaryPreviews.map(x => ({ url: x.url, mime_type: x.isVideo ? 'video/mp4' : 'image/jpeg' })), startIndex: i })}
+                        style={{ width: '100%', height: '100%', border: 0, padding: 0, background: 'transparent', cursor: 'zoom-in', display: 'block' }}>
+                        {p.isVideo ? (
+                          <div style={{ width: '100%', height: '100%', background: '#000', position: 'relative' }}>
+                            {p.thumbnail
+                              ? <img src={p.thumbnail} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                              : null}
+                            <span style={{ position: 'absolute', bottom: 3, right: 4 }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                            </span>
+                          </div>
+                        ) : p.url ? (
+                          <img src={p.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                        ) : null}
+                      </button>
                       <button type="button" onClick={() => {
                         setDiaryFiles(prev => prev.filter((_, j) => j !== i));
                         setDiaryPreviews(prev => { const r = prev[i]; if (r?.url) URL.revokeObjectURL(r.url); return prev.filter((_, j) => j !== i); });
@@ -2734,7 +3001,13 @@ function ProjectDetailMobileInner({ projectId }) {
                 const toAdd = files.slice(0, remaining);
                 const processed = await Promise.all(toAdd.map(processMediaFile));
                 setDiaryFiles(prev => [...prev, ...processed]);
-                setDiaryPreviews(prev => [...prev, ...processed.map(f => ({ isVideo: f.type?.startsWith('video/'), url: f.type?.startsWith('video/') ? null : URL.createObjectURL(f), name: f.name }))]);
+                const previews = await Promise.all(processed.map(async f => {
+                  const url = URL.createObjectURL(f);
+                  const isVideo = f.type?.startsWith('video/');
+                  const thumbnail = isVideo ? await generateVideoThumbnail(url) : null;
+                  return { isVideo, url, thumbnail, name: f.name };
+                }));
+                setDiaryPreviews(prev => [...prev, ...previews]);
               }} />
               <input ref={diaryGalleryRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }} onChange={async e => {
                 const files = Array.from(e.target.files || []);
@@ -2744,7 +3017,13 @@ function ProjectDetailMobileInner({ projectId }) {
                 const toAdd = files.slice(0, remaining);
                 const processed = await Promise.all(toAdd.map(processMediaFile));
                 setDiaryFiles(prev => [...prev, ...processed]);
-                setDiaryPreviews(prev => [...prev, ...processed.map(f => ({ isVideo: f.type?.startsWith('video/'), url: f.type?.startsWith('video/') ? null : URL.createObjectURL(f), name: f.name }))]);
+                const previews = await Promise.all(processed.map(async f => {
+                  const url = URL.createObjectURL(f);
+                  const isVideo = f.type?.startsWith('video/');
+                  const thumbnail = isVideo ? await generateVideoThumbnail(url) : null;
+                  return { isVideo, url, thumbnail, name: f.name };
+                }));
+                setDiaryPreviews(prev => [...prev, ...previews]);
               }} />
             </div>
 
@@ -2934,6 +3213,14 @@ function ProjectDetailMobileInner({ projectId }) {
           media={[{ url: lightboxPreview, alt: '' }]}
           startIndex={0}
           onClose={() => setLightboxPreview(null)}
+        />
+      )}
+
+      {lightboxDiaryDraft && (
+        <Lightbox
+          media={lightboxDiaryDraft.items}
+          startIndex={lightboxDiaryDraft.startIndex}
+          onClose={() => setLightboxDiaryDraft(null)}
         />
       )}
 

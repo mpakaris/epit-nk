@@ -66,7 +66,11 @@ export async function PATCH(request, { params }) {
   if ('internal_note' in body) updateFields.internal_note = internal_note?.trim() || null;
   if ('client_note'   in body) updateFields.client_note   = client_note?.trim() || null;
   if ('entry_date'    in body) updateFields.entry_date    = entry_date || undefined;
-  if ('is_public'     in body) updateFields.is_public     = typeof is_public === 'boolean' ? is_public : undefined;
+  if ('is_public' in body) {
+    if (is_public === true && !entry.isKollektivOwner && !isSuperAdmin)
+      return Response.json({ error: 'Csak a projekt tulajdonosa teheti nyilvánossá a bejegyzést.' }, { status: 403 });
+    updateFields.is_public = typeof is_public === 'boolean' ? is_public : undefined;
+  }
   if ('room_id'       in body) updateFields.room_id       = room_id || null;
 
   if ('title' in updateFields && !updateFields.title)
@@ -140,6 +144,42 @@ export async function PATCH(request, { params }) {
         }
       }
     } catch { /* non-fatal — notification failure must not block the response */ }
+  }
+
+  // Notify the entry creator when owner publishes their entry (never self-notify)
+  if (wasVisibilityChange && is_public && entry.created_by && entry.created_by !== user.id) {
+    (async () => {
+      try {
+        const [{ data: creator }, { data: project }] = await Promise.all([
+          admin.from('profiles').select('email, display_name, locale').eq('id', entry.created_by).single(),
+          admin.from('projects').select('name').eq('id', entry.project_id).single(),
+        ]);
+        if (!creator?.email) return;
+
+        const locale      = creator.locale || 'hu';
+        const ownerName   = profile.display_name || user.email;
+        const entryTitle  = updated.title || entry.title;
+        const projectUrl  = `${process.env.NEXT_PUBLIC_APP_URL}/projektek/${entry.project_id}`;
+
+        const SUBJECTS = {
+          hu: `✅ Bejegyzésed megjelent az ügyfélnek: ${entryTitle}`,
+          de: `✅ Dein Eintrag wurde für den Kunden veröffentlicht: ${entryTitle}`,
+          en: `✅ Your entry was published to the client: ${entryTitle}`,
+        };
+        const BODIES = {
+          hu: `<p style="margin:0 0 12px"><strong>${ownerName}</strong> megosztotta a(z) <strong>${project?.name}</strong> projektben lévő bejegyzésedet az ügyféllel.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${entryTitle}</p>`,
+          de: `<p style="margin:0 0 12px"><strong>${ownerName}</strong> hat deinen Eintrag im Projekt <strong>${project?.name}</strong> mit dem Kunden geteilt.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${entryTitle}</p>`,
+          en: `<p style="margin:0 0 12px"><strong>${ownerName}</strong> shared your entry in project <strong>${project?.name}</strong> with the client.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${entryTitle}</p>`,
+        };
+
+        const subject  = SUBJECTS[locale] || SUBJECTS.hu;
+        const bodyHtml = (BODIES[locale] || BODIES.hu) + `<p style="margin:12px 0 0"><a href="${projectUrl}" style="display:inline-block;padding:10px 20px;background:#263248;color:#fff;border-radius:20px;text-decoration:none;font-weight:700;font-size:14px">${locale === 'de' ? 'Projekt öffnen' : locale === 'en' ? 'Open project' : 'Projekt megnyitása'} →</a></p>`;
+
+        await sendEmail({ to: [creator.email], subject, html: wrapEmail(bodyHtml, subject) });
+      } catch (err) {
+        console.error('Diary publish creator notification failed (non-fatal):', err.message);
+      }
+    })();
   }
 
   logAudit({

@@ -62,7 +62,7 @@ function AddPhotoButtons({ count, onCamera, onAddMedia, disabled, tCamera, tAddM
   );
 }
 
-export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess }) {
+export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess, canPublish = true }) {
   const { uploadDiaryPhotos, createDiaryEntry, projectRooms: ctxRooms } = useApp();
   const t       = useTranslations('mobile.quickDiary');
   const isMobile = useMobile();
@@ -269,6 +269,7 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess 
         </div>
       )}
 
+      {canPublish && (
       <div style={{ marginBottom: 18 }}>
         <button type="button" onClick={() => setIsPublic(v => !v)}
           style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', background: isPublic ? 'var(--success-bg)' : '#f8fafc', border: `2px solid ${isPublic ? 'var(--success-border)' : '#e2e8f0'}`, borderRadius: 14, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s' }}>
@@ -285,8 +286,9 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess 
           </div>
         </button>
       </div>
+      )}
 
-      {isPublic && (
+      {canPublish && isPublic && (
         <div style={{ marginBottom: 16 }}>
           <label style={S.label}>{t('clientMessageLabel')}</label>
           <textarea rows={3} className="form-control" placeholder={t('clientMessagePh')} value={clientNote} onChange={e => setClientNote(e.target.value)} style={{ resize: 'none' }} />
