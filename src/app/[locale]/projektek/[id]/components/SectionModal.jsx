@@ -51,6 +51,7 @@ export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, can
 
   useEffect(() => {
     if (!canEdit) return;
+    if (isMobile) return;
 
     if (!isEdit) {
       if (!name.trim() || creatingRef.current) return;

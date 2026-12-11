@@ -1233,7 +1233,7 @@ function ProjectDetailMobileInner({ projectId }) {
                   </span>
                 </span>
                 <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-                  <button onClick={handleCopyPortalLink} style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: '#E3E7EE', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                  <button onClick={handleCopyPortalLink} style={{ flex: 1, height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>
                     {copiedLink ? t('linkCopied') : t('portalCopyLink')}
                   </button>
@@ -1293,7 +1293,7 @@ function ProjectDetailMobileInner({ projectId }) {
                   </span>
                   <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 17, flexShrink: 0, color: PROJ_BG }}>{formatMoney(linkedOfferSubtotal, userCurrency)}</b>
                 </span>
-                <button onClick={() => router.push(p(`/ajanlatok/${linkedQuote.id}`))} style={{ height: 48, border: 0, borderRadius: 24, background: '#E3E7EE', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                <button onClick={() => router.push(p(`/ajanlatok/${linkedQuote.id}`))} style={{ height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                   {t('linkedOfferSubtotal')}
                 </button>
@@ -1408,7 +1408,7 @@ function ProjectDetailMobileInner({ projectId }) {
               })}
             </div>
             {!isClosed && !isCollectiveFrozen && !isReadOnly && (
-              <button onClick={() => { if (guardReadOnly()) return; setEditingSection(null); setSectionModalOpen(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', width: '100%' }}>
+              <button onClick={() => { if (guardReadOnly()) return; setEditingSection(null); setSectionModalOpen(true); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', width: '100%' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 {t('addSectionBtn')}
               </button>
@@ -1519,7 +1519,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </div>
 
           {!isClosed && (
-            <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               {t('addInvoice')}
             </button>
@@ -1583,7 +1583,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </div>
 
           {!isClosed && (
-            <button onClick={() => { if (guardReadOnly()) return; setDiarySheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <button onClick={() => { if (guardReadOnly()) return; setDiarySheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               {tDiary('addEntry')}
             </button>
@@ -1631,7 +1631,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </div>
 
           {showOwnerActions && (
-            <button onClick={() => { if (guardReadOnly()) return; setPaymentSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <button onClick={() => { if (guardReadOnly()) return; setPaymentSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               {t('addPaymentItem')}
             </button>
@@ -1706,6 +1706,9 @@ function ProjectDetailMobileInner({ projectId }) {
                 </button>
               )}
             </div>
+            {room.description && (
+              <span style={{ fontSize: 14, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5 }}>{room.description}</span>
+            )}
             {roomInvoices.length === 0 && roomLabour.length === 0 && (
               <span style={{ fontSize: 14, color: '#8A8F97' }}>{t('noInvoices')}</span>
             )}
