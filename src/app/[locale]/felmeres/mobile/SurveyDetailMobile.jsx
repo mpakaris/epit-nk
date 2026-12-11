@@ -1422,6 +1422,14 @@ function SurveyDetailMobileInner() {
           {isReadOnly && <ReadOnlyBanner />}
           {isCollectiveFrozen && !isReadOnly && <MobileWorkspaceFrozenBanner isOwner={isKollektivOwner || isOwner} />}
 
+          {/* Contributor note — collective workspace, non-owner */}
+          {!!survey.collective_id && !isOwner && !isKollektivOwner && (
+            <div style={{ boxSizing: 'border-box', padding: '12px 16px', borderRadius: 22, background: 'var(--m-survey-tint, #D1EDE9)', color: '#0A5C53', display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }}><path d="M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+              <span>{t('contributorNote')}</span>
+            </div>
+          )}
+
           {/* Locked banner */}
           {isDocLocked && (
             <div style={{ boxSizing: 'border-box', padding: '14px 16px', borderRadius: 22, background: '#FDECEC', color: '#9B1C1C', display: 'flex', alignItems: 'center', gap: 12 }}>

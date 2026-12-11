@@ -2653,6 +2653,7 @@
     "addSectionBtn": "Szekció hozzáadása"
   },
   "surveyDetail": {
+    "contributorNote": "Közreműködőként csak saját helyszíneket és tételeket adhatsz hozzá és módosíthatsz.",
     "readOnly": "🔒 Ez a felmérés csak olvasható.",
     "myOptions": "Lehetőségeim →",
     "statusDone": "Lezárt",
