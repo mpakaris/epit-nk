@@ -188,6 +188,7 @@ function DeleteSheet({ project, isTeam, onConfirm, onClose, t }) {
 function ProjectsListMobileInner() {
   const t     = useTranslations('projects');
   const tPods = useTranslations('mobilePods');
+  const tColl = useTranslations('collectives');
   const router = useRouter();
   const isOnline = useOnline();
   const {
@@ -342,14 +343,11 @@ function ProjectsListMobileInner() {
           </div>
         )}
 
-        <PodList
-          workspaces={workspaces}
-          activeId={activePodId}
-          onActivate={handleActivate}
-          loadingId={podSwitching ? activePodId : null}
-          moduleLabel={t('pageTitle')}
-          onBack={() => router.push(p('/dashboard'))}
-          renderBody={(ws) => {
+        {(() => {
+          const ownedWS  = workspaces.filter(ws => ws.isPersonal || ws.role === 'owner' || ws.role === 'admin');
+          const memberWS = workspaces.filter(ws => !ws.isPersonal && ws.role !== 'owner' && ws.role !== 'admin');
+          const sharedProps = { activeId: activePodId, onActivate: handleActivate, loadingId: podSwitching ? activePodId : null };
+          const body = (ws) => {
             const q = normalizeHU(search);
             const wsFiltered = (ws.projects || [])
               .filter(proj => {
@@ -457,13 +455,29 @@ function ProjectsListMobileInner() {
                 )}
               </>
             );
-          }}
-        />
+          };
+          return (
+            <>
+              <PodList workspaces={ownedWS} moduleLabel={t('pageTitle')} onBack={() => router.push(p('/dashboard'))} renderBody={body} {...sharedProps} />
+              {memberWS.length > 0 && (
+                <>
+                  <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--m-ink-2)', marginTop: 16 }}>{tColl('invitedTo')}</span>
+                  <PodList workspaces={memberWS} showHeader={false} moduleLabel="" onBack={null} renderBody={body} {...sharedProps} />
+                </>
+              )}
+            </>
+          );
+        })()}
       </div>
 
       <Dock
         activeTab="projects"
-        onCreatePress={() => isFrozen ? openContactOwner() : atCreateLimit ? openUpgrade() : router.push(p('/projektek/uj'))}
+        onCreatePress={() => {
+          if (activeCollectiveId && activeColl?.role !== 'owner' && activeColl?.role !== 'admin') { setActiveSheet('contributor-blocked'); return; }
+          if (isFrozen) { openContactOwner(); return; }
+          if (atCreateLimit) { openUpgrade(); return; }
+          router.push(p('/projektek/uj'));
+        }}
         activePodColor={{ plusBg: '#263248', plusFg: '#FFFFFF' }}
       />
 
@@ -494,6 +508,9 @@ function ProjectsListMobileInner() {
       {activeSheet === 'notif'    && <NotifSheet    onClose={() => setActiveSheet(null)} />}
       {activeSheet === 'messages' && <MessagesSheet onClose={() => setActiveSheet(null)} />}
       {activeSheet === 'menu'     && <MenuSheet     onClose={() => setActiveSheet(null)} />}
+      <Sheet isOpen={activeSheet === 'contributor-blocked'} onClose={() => setActiveSheet(null)} title={tPods('contributorCannotCreate')}>
+        <p style={{ fontSize: 15, color: '#5A5F68', lineHeight: 1.6, margin: 0 }}>{tPods('contributorCannotCreateMsg')}</p>
+      </Sheet>
     </div>
   );
 }

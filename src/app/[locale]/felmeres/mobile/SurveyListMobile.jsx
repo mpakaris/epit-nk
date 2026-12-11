@@ -235,7 +235,8 @@ function DeleteSheet({ survey, isTeam, onConfirm, onClose }) {
 }
 
 function SurveyListMobileInner() {
-  const t  = useTranslations('mobilePods');
+  const t     = useTranslations('mobilePods');
+  const tColl = useTranslations('collectives');
   const router = useRouter();
   const {
     surveys, clients, collectives,
@@ -400,14 +401,15 @@ function SurveyListMobileInner() {
 
 
 
-        <PodList
-          workspaces={workspaces}
-          activeId={activePodId}
-          onActivate={handleActivate}
-          loadingId={podSwitching ? activePodId : null}
-          moduleLabel={t('surveys')}
-          onBack={() => router.push(p('/dashboard'))}
-          renderBody={(ws) => (
+        {(() => {
+          const ownedWS  = workspaces.filter(ws => ws.isPersonal || ws.role === 'owner' || ws.role === 'admin');
+          const memberWS = workspaces.filter(ws => !ws.isPersonal && ws.role !== 'owner' && ws.role !== 'admin');
+          const sharedProps = {
+            activeId: activePodId,
+            onActivate: handleActivate,
+            loadingId: podSwitching ? activePodId : null,
+          };
+          const body = (ws) => (
             <>
               {!ws.isPersonal && ws.status === 'not_activated' && <MobileWorkspaceNotActivatedBanner />}
               {!ws.isPersonal && ws.status === 'frozen' && <MobileWorkspaceFrozenBanner isOwner={ws.role === 'owner'} />}
@@ -489,8 +491,19 @@ function SurveyListMobileInner() {
                 </div>
               )}
             </>
-          )}
-        />
+          );
+          return (
+            <>
+              <PodList workspaces={ownedWS} moduleLabel={t('surveys')} onBack={() => router.push(p('/dashboard'))} renderBody={body} {...sharedProps} />
+              {memberWS.length > 0 && (
+                <>
+                  <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--m-ink-2)', marginTop: 16 }}>{tColl('invitedTo')}</span>
+                  <PodList workspaces={memberWS} showHeader={false} moduleLabel="" onBack={null} renderBody={body} {...sharedProps} />
+                </>
+              )}
+            </>
+          );
+        })()}
       </div>
 
       {/* Bottom scrim */}
@@ -498,7 +511,12 @@ function SurveyListMobileInner() {
 
       {/* Dock */}
       <Dock
-        onCreatePress={() => isFrozen ? openContactOwner() : atCreateLimit ? openUpgrade() : router.push(p('/felmeres/uj'))}
+        onCreatePress={() => {
+          if (activeCollectiveId && activeColl?.role !== 'owner' && activeColl?.role !== 'admin') { setSheet('contributor-blocked'); return; }
+          if (isFrozen) { openContactOwner(); return; }
+          if (atCreateLimit) { openUpgrade(); return; }
+          router.push(p('/felmeres/uj'));
+        }}
         activePodColor={{ plusBg: '#0A7F72', plusFg: '#FFFFFF' }}
         activePodName={activeWs?.name}
         activeTab="surveys"
@@ -508,6 +526,9 @@ function SurveyListMobileInner() {
       {sheet === 'notifications' && <NotifSheet notifications={[]} onClose={() => setSheet(null)} />}
       {sheet === 'messages' && <MessagesSheet threads={[]} onClose={() => setSheet(null)} />}
       {sheet === 'menu' && <MenuSheet profile={currentUser} onLogout={() => { setSheet(null); logout(); }} onClose={() => setSheet(null)} />}
+      <Sheet isOpen={sheet === 'contributor-blocked'} onClose={() => setSheet(null)} title={t('contributorCannotCreate')}>
+        <p style={{ fontSize: 15, color: '#5A5F68', lineHeight: 1.6, margin: 0 }}>{t('contributorCannotCreateMsg')}</p>
+      </Sheet>
 
       {/* Survey action sheets */}
       {actionSurvey?.mode === 'action' && (

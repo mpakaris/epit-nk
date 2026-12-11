@@ -859,13 +859,9 @@ function DashboardMobileInner({ currentUser }) {
         />
       )}
       {sheet === 'jarvis' && <JarvisSheet onClose={() => setSheet(null)} />}
-      <AlertModal
-        isOpen={!!alertModal}
-        onClose={() => setAlertModal(null)}
-        variant="warning"
-        title={alertModal?.title}
-        message={alertModal?.message}
-      />
+      <Sheet isOpen={!!alertModal} onClose={() => setAlertModal(null)} title={alertModal?.title || ''}>
+        <p style={{ fontSize: 15, color: '#5A5F68', lineHeight: 1.6, margin: 0 }}>{alertModal?.message}</p>
+      </Sheet>
     </div>
   );
 }
