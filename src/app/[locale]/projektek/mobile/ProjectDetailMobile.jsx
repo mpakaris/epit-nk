@@ -12,7 +12,7 @@ import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate, LABOUR_UNITS, UNIT_I18N, MAX_DIARY_PHOTOS } from '@/lib/constants';
 import { normalizeHU } from '@/lib/utils';
 import { calculateProjectFinancials } from '@/lib/calculations';
-import { processMediaFile } from '@/lib/mediaGate';
+import { processMediaFile, prepareForOcr } from '@/lib/mediaGate';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import SectionModal from '@/app/[locale]/projektek/[id]/components/SectionModal';
@@ -391,6 +391,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const isOwner = project ? (project.owner_id === currentUser?.id || project.created_by === currentUser?.id) : false;
   const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+  const hasPremium = currentUser?.is_subscription_premium || (currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date());
   const isReadOnly  = !!project?.is_read_only;
   const isCollectiveFrozen = !!project?.collective_id && (userMemberships || []).find(m => m.collective_id === project.collective_id)?.status === 'frozen';
   const guardReadOnly = (flag = isReadOnly || isCollectiveFrozen) => {
@@ -619,12 +620,18 @@ function ProjectDetailMobileInner({ projectId }) {
   const processInvoiceItem = async (localId, file) => {
     updateInvoiceItem(localId, { status: 'processing' });
     try {
-      const reader = new FileReader();
-      const imageDataUrl = await new Promise((res, rej) => { reader.onloadend = () => res(reader.result); reader.onerror = rej; reader.readAsDataURL(file); });
-      const [ocrData, aiData] = await Promise.all([
-        fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: imageDataUrl }) }).then(r => r.json()).catch(() => null),
-        fetch('/api/invoice-ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64: imageDataUrl }) }).then(r => r.json()).catch(() => null),
-      ]);
+      const ocrResult = hasPremium ? await prepareForOcr(file) : null;
+      const [ocrData, aiData] = ocrResult
+        ? await Promise.all([
+            ocrResult.type === 'image'
+              ? fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: ocrResult.dataUrl }) }).then(r => r.json()).catch(() => null)
+              : Promise.resolve(null),
+            fetch('/api/invoice-ai', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(ocrResult.type === 'image' ? { imageBase64: ocrResult.dataUrl } : { pdfText: ocrResult.text }),
+            }).then(r => r.json()).catch(() => null),
+          ])
+        : [null, null];
       const update = { status: 'ready' };
       if (aiData?.lineItems?.length > 0) {
         const currency = aiData.currency || 'HUF';
@@ -632,7 +639,7 @@ function ProjectDetailMobileInner({ projectId }) {
         update.aiCurrency = currency; update.foreignCurrency = currency !== 'HUF';
         if (aiData.grandTotal > 0 && currency === 'HUF') update.valueHuf = Math.round(aiData.grandTotal).toString();
         const names = aiData.lineItems.map(i => i.name).filter(Boolean);
-        if (names.length) update.descriptionSuggestion = names.slice(0, 3).join(', ');
+        if (names.length) update.descriptionSuggestion = update.description = names.slice(0, 3).join(', ');
       }
       if (!update.valueHuf && ocrData?.suggestedValue > 0) {
         update.valueHuf = ocrData.suggestedValue.toString(); update.ocrValue = ocrData.suggestedValue;
@@ -1790,6 +1797,31 @@ function ProjectDetailMobileInner({ projectId }) {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('addInvoice')}</span>
               <CloseBtnDark onClick={() => { setInvoiceSheet(false); setInvoiceItems([]); }} />
+            </div>
+
+            {/* OCR info card */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', borderRadius: 12, background: hasPremium ? 'rgba(16,185,129,0.08)' : 'rgba(100,116,139,0.08)', border: `1px solid ${hasPremium ? 'rgba(16,185,129,0.25)' : 'rgba(100,116,139,0.2)'}` }}>
+              <span style={{ flexShrink: 0, marginTop: 2, color: hasPremium ? '#059669' : '#64748b' }}>
+                {hasPremium
+                  ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                }
+              </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: hasPremium ? '#059669' : '#334155', marginBottom: 2 }}>
+                  {hasPremium ? tProj2('ocrPremiumTitle') : tProj2('ocrBasicTitle')}
+                </div>
+                <div style={{ fontSize: 12, color: hasPremium ? '#064e3b' : '#64748b', lineHeight: 1.5 }}>
+                  {hasPremium ? tProj2('ocrPremiumSub') : tProj2('ocrBasicSub')}
+                </div>
+                {!hasPremium && (
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+                    <button onClick={() => router.push(p('/elofizetes'))} style={{ height: 32, padding: '0 14px', border: 'none', borderRadius: 16, background: PROJ_BG, color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                      {tProj2('ocrUpgradeBtn')} →
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Upload buttons — hidden once items exist */}

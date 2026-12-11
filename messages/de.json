@@ -916,6 +916,11 @@
     "uploadFile": "Datei",
     "processingOcr": "Verarbeitung...",
     "ocrFailed": "Konnte nicht gelesen werden. Bitte manuell ausfüllen.",
+    "ocrPremiumTitle": "Automatische Beleganalyse aktiv",
+    "ocrPremiumSub": "Die hochgeladene Datei wird automatisch verarbeitet und die Positionen werden extrahiert.",
+    "ocrBasicTitle": "Automatische Analyse nicht verfügbar",
+    "ocrBasicSub": "Mit einem Premium-Abonnement werden Positionen und Gesamtbetrag automatisch erkannt.",
+    "ocrUpgradeBtn": "Premium",
     "invoiceAmount": "Betrag (HUF) *",
     "invoiceAmountHint": "Bitte in Forint angeben",
     "invoiceForeignCurrencyWarning": "Fremdwährung erkannt. Bitte in Forint angeben.",
@@ -2110,7 +2115,12 @@
       "saveExpenseBtn": "Ausgabe speichern",
       "nextBtn": "Weiter",
       "amountRequired": "Bitte geben Sie den Ausgabenbetrag an!",
-      "errorSaving": "Fehler aufgetreten"
+      "errorSaving": "Fehler aufgetreten",
+      "ocrPremiumTitle": "Automatische Beleganalyse aktiv",
+      "ocrPremiumSub": "Die hochgeladene Datei wird automatisch verarbeitet und die Positionen werden extrahiert.",
+      "ocrBasicTitle": "Automatische Analyse nicht verfügbar",
+      "ocrBasicSub": "Mit einem Premium-Abonnement werden Positionen und Gesamtbetrag automatisch erkannt.",
+      "ocrUpgradeBtn": "Premium"
     },
     "itemCard": {
       "typeSurvey": "Aufmaß",

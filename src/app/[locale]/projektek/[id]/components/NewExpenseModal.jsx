@@ -6,9 +6,10 @@ import {
   AlertCircle, ChevronLeft, ChevronRight, Home, Upload, PenLine,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { INVOICE_CATEGORIES } from '@/lib/constants';
-import { processMediaFile } from '@/lib/mediaGate';
+import { processMediaFile, prepareForOcr } from '@/lib/mediaGate';
 import Modal from '@/components/Modal';
 
 const CAT_ICONS = {
@@ -38,7 +39,10 @@ export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onS
   const tQ = useTranslations('mobile.quickCost');
   const t  = useTranslations('projectDetail');
   const tP = useTranslations('projects');
-  const { createInvoice, uploadInvoiceImage } = useApp();
+  const { createInvoice, uploadInvoiceImage, currentUser, isDemoMode } = useApp();
+  const router = useRouter();
+  const navPrefix = isDemoMode ? '/demo' : '';
+  const hasPremium = currentUser?.is_subscription_premium || (currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date());
 
   // mode: null = picker, 'media' = with upload, 'manual' = no upload
   const [mode,       setMode]       = useState(null);
@@ -87,34 +91,40 @@ export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onS
     setFile(f);
     setPreview(URL.createObjectURL(f));
     setOcrValue(null); setAiItems(null); setAiTotal(null); setAiCurr('HUF');
+
+    if (!hasPremium) return;
+
     setScanning(true); setAiLoading(true); setError('');
 
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const dataUrl = reader.result;
-      const [ocrRes, aiRes] = await Promise.all([
-        fetch('/api/ocr',        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: dataUrl }) }).then(r => r.json()).catch(() => null),
-        fetch('/api/invoice-ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64: dataUrl }) }).then(r => r.json()).catch(() => null),
-      ]);
-      if (ocrRes?.suggestedValue > 0) { setOcrValue(ocrRes.suggestedValue); setAmount(ocrRes.suggestedValue.toString()); }
-      setScanning(false);
-      if (aiRes?.lineItems) {
-        const curr = aiRes.currency || 'HUF';
-        setAiCurr(curr); setAiItems(aiRes.lineItems);
-        const tot = aiRes.grandTotal || aiRes.lineItems.reduce((s, i) => s + (Number(i.total) || 0), 0);
-        setAiTotal(tot);
-        if (tot > 0 && curr === 'HUF') setAmount(Math.round(tot).toString());
-        setInvDesc(prev => {
-          if (prev) return prev;
-          const names = aiRes.lineItems.map(i => i.name).filter(Boolean);
-          if (!names.length) return prev;
-          const joined = names.slice(0, 4).join(', ');
-          return names.length > 4 ? joined + ', …' : joined;
-        });
-      } else { setAiItems([]); }
-      setAiLoading(false);
-    };
-    reader.readAsDataURL(f);
+    const ocrResult = await prepareForOcr(raw);
+    if (!ocrResult) { setScanning(false); setAiLoading(false); return; }
+
+    const [ocrRes, aiRes] = await Promise.all([
+      ocrResult.type === 'image'
+        ? fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: ocrResult.dataUrl }) }).then(r => r.json()).catch(() => null)
+        : Promise.resolve(null),
+      fetch('/api/invoice-ai', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ocrResult.type === 'image' ? { imageBase64: ocrResult.dataUrl } : { pdfText: ocrResult.text }),
+      }).then(r => r.json()).catch(() => null),
+    ]);
+    if (ocrRes?.suggestedValue > 0) { setOcrValue(ocrRes.suggestedValue); setAmount(ocrRes.suggestedValue.toString()); }
+    setScanning(false);
+    if (aiRes?.lineItems) {
+      const curr = aiRes.currency || 'HUF';
+      setAiCurr(curr); setAiItems(aiRes.lineItems);
+      const tot = aiRes.grandTotal || aiRes.lineItems.reduce((s, i) => s + (Number(i.total) || 0), 0);
+      setAiTotal(tot);
+      if (tot > 0 && curr === 'HUF') setAmount(Math.round(tot).toString());
+      setInvDesc(prev => {
+        if (prev) return prev;
+        const names = aiRes.lineItems.map(i => i.name).filter(Boolean);
+        if (!names.length) return prev;
+        const joined = names.slice(0, 4).join(', ');
+        return names.length > 4 ? joined + ', …' : joined;
+      });
+    } else { setAiItems([]); }
+    setAiLoading(false);
   };
 
   const handleFileChange = async (e) => {
@@ -165,6 +175,29 @@ export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onS
         <div style={{ fontSize: 20, fontWeight: 700, fontFamily: 'var(--font-heading, "Bricolage Grotesque")', color: '#0E1116', marginBottom: 4 }}>{tQ('photoHeading')}</div>
         <div style={{ fontSize: 14, color: '#5A5F68' }}>{tQ('photoSub')}</div>
       </div>
+
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', borderRadius: 12, background: hasPremium ? 'rgba(16,185,129,0.08)' : 'rgba(100,116,139,0.08)', border: `1px solid ${hasPremium ? 'rgba(16,185,129,0.25)' : 'rgba(100,116,139,0.2)'}` }}>
+        {hasPremium
+          ? <Check size={16} color="#059669" style={{ flexShrink: 0, marginTop: 2 }} />
+          : <AlertCircle size={16} color="#64748b" style={{ flexShrink: 0, marginTop: 2 }} />
+        }
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: hasPremium ? '#059669' : '#334155', marginBottom: 2 }}>
+            {hasPremium ? tQ('ocrPremiumTitle') : tQ('ocrBasicTitle')}
+          </div>
+          <div style={{ fontSize: 12, color: hasPremium ? '#064e3b' : '#64748b', lineHeight: 1.5 }}>
+            {hasPremium ? tQ('ocrPremiumSub') : tQ('ocrBasicSub')}
+          </div>
+          {!hasPremium && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+              <button onClick={() => router.push(`${navPrefix}/elofizetes`)} style={{ height: 32, padding: '0 14px', border: 'none', borderRadius: 16, background: '#0E1116', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                {tQ('ocrUpgradeBtn')} →
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       <input ref={galleryRef} type="file" accept="image/*,application/pdf" onChange={handleFileChange} style={{ display: 'none' }} />
 
       {!preview ? (

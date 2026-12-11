@@ -12,10 +12,35 @@ async function getPdfJs() {
 }
 
 /**
+ * Extract plain text from a PDF File using pdfjs text layer.
+ * Returns null on failure — caller handles gracefully.
+ */
+export async function pdfToText(file, maxPages = 10) {
+  try {
+    const pdfjs = await getPdfJs();
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+    const pageCount = Math.min(pdf.numPages, maxPages);
+    const parts = [];
+    for (let i = 1; i <= pageCount; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const text = content.items.map(item => item.str).join(' ').trim();
+      if (text) parts.push(text);
+    }
+    return parts.length ? parts.join('\n\n') : null;
+  } catch (err) {
+    console.warn('[pdfToText] failed:', err);
+    return null;
+  }
+}
+
+/**
  * Render up to `maxPages` pages of a PDF File to JPEG data URLs.
  * Returns an empty array on failure — caller handles gracefully (manual entry).
+ * scale: 2.0 for knowledge-base quality, 1.5 for invoice OCR
  */
-export async function pdfToImageDataUrls(file, maxPages = 3) {
+export async function pdfToImageDataUrls(file, maxPages = 3, scale = 2.0) {
   try {
     const pdfjs = await getPdfJs();
     const arrayBuffer = await file.arrayBuffer();
@@ -24,7 +49,7 @@ export async function pdfToImageDataUrls(file, maxPages = 3) {
     const results = [];
     for (let i = 1; i <= pageCount; i++) {
       const page = await pdf.getPage(i);
-      const viewport = page.getViewport({ scale: 2.0 });
+      const viewport = page.getViewport({ scale });
       const canvas = document.createElement('canvas');
       canvas.width  = viewport.width;
       canvas.height = viewport.height;

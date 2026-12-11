@@ -2,10 +2,11 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import Sheet, { SheetHandle } from '@/components/mobile/Sheet';
-import { processMediaFile } from '@/lib/mediaGate';
+import { processMediaFile, prepareForOcr } from '@/lib/mediaGate';
 import { INVOICE_CATEGORIES } from '@/lib/constants';
 import {
   Camera, Image as ImageIcon, X, Check, Loader2, AlertCircle,
@@ -33,7 +34,10 @@ const S = {
 };
 
 export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }) {
-  const { createInvoice, uploadInvoiceImage, projectRooms } = useApp();
+  const { createInvoice, uploadInvoiceImage, projectRooms, currentUser, isDemoMode } = useApp();
+  const router = useRouter();
+  const navPrefix = isDemoMode ? '/demo' : '';
+  const hasPremium = currentUser?.is_subscription_premium || (currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date());
   const t     = useTranslations('mobile.quickCost');
   const rooms = (projectRooms || []).filter(r => r.project_id === projectId);
 
@@ -79,14 +83,23 @@ export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }
     setFile(f);
     setPreview(URL.createObjectURL(f));
     setOcrValue(null); setAiItems(null); setAiTotal(null); setAiCurr('HUF');
+
+    if (!hasPremium) return;
+
     setScanning(true); setAiLoading(true); setError('');
 
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const dataUrl = reader.result;
+    const ocrResult = await prepareForOcr(raw);
+    if (!ocrResult) { setScanning(false); setAiLoading(false); return; }
+
+    {
       const [ocrRes, aiRes] = await Promise.all([
-        fetch('/api/ocr',        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: dataUrl }) }).then(r => r.json()).catch(() => null),
-        fetch('/api/invoice-ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64: dataUrl }) }).then(r => r.json()).catch(() => null),
+        ocrResult.type === 'image'
+          ? fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: ocrResult.dataUrl }) }).then(r => r.json()).catch(() => null)
+          : Promise.resolve(null),
+        fetch('/api/invoice-ai', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(ocrResult.type === 'image' ? { imageBase64: ocrResult.dataUrl } : { pdfText: ocrResult.text }),
+        }).then(r => r.json()).catch(() => null),
       ]);
 
       if (ocrRes?.suggestedValue > 0) {
@@ -113,8 +126,7 @@ export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }
         setAiItems([]);
       }
       setAiLoading(false);
-    };
-    reader.readAsDataURL(f);
+    }
   };
 
   const handleFileChange = async (e) => {
@@ -193,6 +205,28 @@ export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }
     <>
       <h2 style={S.heading}>{t('photoHeading')}</h2>
       <p style={S.sub}>{t('photoSub')}</p>
+
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', borderRadius: 12, background: hasPremium ? 'rgba(16,185,129,0.08)' : 'rgba(100,116,139,0.08)', border: `1px solid ${hasPremium ? 'rgba(16,185,129,0.25)' : 'rgba(100,116,139,0.2)'}`, marginBottom: 4 }}>
+        {hasPremium
+          ? <Check size={16} color="#059669" style={{ flexShrink: 0, marginTop: 2 }} />
+          : <AlertCircle size={16} color="#64748b" style={{ flexShrink: 0, marginTop: 2 }} />
+        }
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: hasPremium ? '#059669' : '#334155', marginBottom: 2 }}>
+            {hasPremium ? t('ocrPremiumTitle') : t('ocrBasicTitle')}
+          </div>
+          <div style={{ fontSize: 12, color: hasPremium ? '#064e3b' : '#64748b', lineHeight: 1.5 }}>
+            {hasPremium ? t('ocrPremiumSub') : t('ocrBasicSub')}
+          </div>
+          {!hasPremium && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+              <button onClick={() => router.push(`${navPrefix}/elofizetes`)} style={{ height: 32, padding: '0 14px', border: 'none', borderRadius: 16, background: '#0f172a', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                {t('ocrUpgradeBtn')} →
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
       <input ref={cameraRef}  type="file" accept="image/*" capture="environment" onChange={handleFileChange} style={{ display: 'none' }} />
       <input ref={galleryRef} type="file" accept="image/*,application/pdf" onChange={handleFileChange} style={{ display: 'none' }} />

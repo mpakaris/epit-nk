@@ -835,6 +835,11 @@
     "uploadFile": "Fájl",
     "processingOcr": "Feldolgozás...",
     "ocrFailed": "Nem sikerült beolvasni. Töltsd ki kézzel.",
+    "ocrPremiumTitle": "Automatikus bizonylatelemzés aktív",
+    "ocrPremiumSub": "A feltöltött fájl automatikusan feldolgozásra kerül, és a tételek összege kinyerésre kerül.",
+    "ocrBasicTitle": "Automatikus elemzés nem elérhető",
+    "ocrBasicSub": "Prémium előfizetéssel a bizonylat tételei és összege automatikusan kinyerődnek.",
+    "ocrUpgradeBtn": "Prémium",
     "invoiceAmount": "Összeg (HUF) *",
     "invoiceAmountHint": "Add meg forintban",
     "invoiceForeignCurrencyWarning": "Külföldi pénznem észlelve. Kérjük, forintban add meg az összeget.",
@@ -2110,7 +2115,12 @@
       "saveExpenseBtn": "Kiadás mentése",
       "nextBtn": "Következő",
       "amountRequired": "Adja meg a kiadás összegét!",
-      "errorSaving": "Hiba történt"
+      "errorSaving": "Hiba történt",
+      "ocrPremiumTitle": "Automatikus bizonylatelemzés aktív",
+      "ocrPremiumSub": "A feltöltött fájl automatikusan feldolgozásra kerül, és a tételek összege kinyerésre kerül.",
+      "ocrBasicTitle": "Automatikus elemzés nem elérhető",
+      "ocrBasicSub": "Prémium előfizetéssel a bizonylat tételei és összege automatikusan kinyerődnek.",
+      "ocrUpgradeBtn": "Prémium"
     },
     "itemCard": {
       "typeSurvey": "Felmérés",
