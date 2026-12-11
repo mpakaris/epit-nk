@@ -85,7 +85,8 @@ export function makeProjectActions({
 
   const createProjectRoom = async (projectId, { name, size_m2, work_types, description, quoted_amount_net, sort_order, source_section_id }) => {
     const proj = projects.find(p => p.id === projectId);
-    if (!isAdmin && proj?.owner_id !== uid && proj?.created_by !== uid) throw new Error('Nincs jogosultsága!');
+    const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
+    if (!isAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/projects/${projectId}/rooms`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -99,7 +100,8 @@ export function makeProjectActions({
 
   const updateProjectRoom = async (projectId, roomId, fields) => {
     const proj = projects.find(p => p.id === projectId);
-    if (!isAdmin && proj?.owner_id !== uid && proj?.created_by !== uid) throw new Error('Nincs jogosultsága!');
+    const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
+    if (!isAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/projects/${projectId}/rooms/${roomId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -113,7 +115,8 @@ export function makeProjectActions({
 
   const deleteProjectRoom = async (projectId, roomId) => {
     const proj = projects.find(p => p.id === projectId);
-    if (!isAdmin && proj?.owner_id !== uid && proj?.created_by !== uid) throw new Error('Nincs jogosultsága!');
+    const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
+    if (!isAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/projects/${projectId}/rooms/${roomId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a helyiség törlésekor');
