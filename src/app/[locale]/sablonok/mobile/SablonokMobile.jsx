@@ -280,7 +280,7 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
               type="button"
               onClick={async () => { setDuplicating(true); try { await onDuplicate(template); } catch {} setDuplicating(false); }}
               disabled={duplicating}
-              style={{ width: '100%', height: 54, border: 0, borderRadius: 27, background: '#E8E5DF', color: '#15181E', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: duplicating ? 0.6 : 1 }}>
+              style={{ width: '100%', height: 54, border: 0, borderRadius: 27, background: '#1E293B', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: duplicating ? 0.6 : 1 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               {duplicating ? '…' : t('duplicateBtn')}
             </button>
@@ -1671,26 +1671,27 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
     {confirmDel && (
       <Sheet
         onClose={() => setConfirmDel(false)}
-        ariaLabel={t('formDeleteTemplateBtn')}
+        title={t('formDeleteTemplateBtn')}
         maxHeight="auto"
         zIndex={402}
         footer={
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={() => setConfirmDel(false)}
-              style={{ flex: 1, height: 54, border: '2px solid #E5E7EB', borderRadius: 14, background: '#fff', fontSize: 15, fontWeight: 700, color: '#0E1116', cursor: 'pointer' }}>
-              {t('closeBtn')}
+            <button type="button" onClick={() => setConfirmDel(false)} aria-label={t('closeBtn')}
+              style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#F1F1F3', color: '#0E1116',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
             <button type="button" onClick={handleDelete} disabled={deleting}
-              style={{ flex: 1, height: 54, border: 0, borderRadius: 14, background: '#B71C1C', fontSize: 15, fontWeight: 700, color: '#fff', cursor: deleting ? 'default' : 'pointer', opacity: deleting ? 0.6 : 1 }}>
+              style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#7F1D1D', color: '#fff',
+                fontSize: 17, fontWeight: 700, cursor: deleting ? 'default' : 'pointer', opacity: deleting ? 0.6 : 1 }}>
               {deleting ? '…' : t('formDeleteTemplateBtn')}
             </button>
           </div>
         }
       >
-        <div style={{ padding: '8px 4px 4px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ fontSize: 18, fontWeight: 800, color: '#0E1116' }}>{t('formDeleteTemplateBtn')}</div>
-          <p style={{ margin: 0, fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('formDeleteConfirm')}</p>
-        </div>
+        <p style={{ margin: 0, fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>
+          {t('formDeleteConfirm')}
+        </p>
       </Sheet>
     )}
     <Sheet
