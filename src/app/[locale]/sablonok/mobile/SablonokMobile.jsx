@@ -45,7 +45,8 @@ const FORMULA_COLOR = {
 
 const TRADE_ORDER = [
   'burkoló', 'festő', 'gipszkartonos', 'kőműves',
-  'vízszerelő', 'villanyszerelő', 'ács', 'általános',
+  'vízszerelő', 'fűtésszerelő', 'gázszerelő', 'villanyszerelő',
+  'ács', 'parkettás', 'általános',
 ];
 
 const TRADE_I18N_KEY = {
@@ -67,6 +68,9 @@ const TRADE_COLOR = {
   'vízszerelő':     { bg: '#0369A1', fg: '#fff' },  // sky-700
   'villanyszerelő': { bg: '#B45309', fg: '#fff' },  // amber-700
   'ács':            { bg: '#15803D', fg: '#fff' },  // green-700
+  'fűtésszerelő':  { bg: '#0F766E', fg: '#fff' },  // teal-700
+  'gázszerelő':    { bg: '#4338CA', fg: '#fff' },  // indigo-700
+  'parkettás':     { bg: '#92400E', fg: '#fff' },  // brown/amber-800
   'általános':      { bg: '#374151', fg: '#fff' },  // gray-700
 };
 
@@ -167,7 +171,6 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
                   style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10,
                     padding: '0 14px', height: 48, background: sectionTint(color, 0.09),
                     border: 0, cursor: 'pointer', textAlign: 'left' }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 4, background: color, flexShrink: 0 }} aria-hidden="true" />
                   <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{sg.name}</span>
                   <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: sectionTint(color, 0.15),
                     color: color, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
@@ -340,12 +343,14 @@ function SuggestionCard({ template, onSelect, t }) {
         boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.5), 0 2px 4px -1px rgba(0,0,0,0.2)',
         position: 'relative' }}
     >
-      {/* AI badge */}
-      <span style={{ position: 'absolute', top: 10, right: 10, height: 18, padding: '0 7px',
-        borderRadius: 9, background: '#1E3A5F', color: '#fff', fontSize: 10, fontWeight: 800,
-        letterSpacing: '0.04em', display: 'inline-flex', alignItems: 'center' }}>
-        {t('offerAiBadge')}
-      </span>
+      {/* AI badge — only for suggestions */}
+      {template.source === 'ai_generated' && (
+        <span style={{ position: 'absolute', top: 10, right: 10, height: 18, padding: '0 7px',
+          borderRadius: 9, background: '#1E3A5F', color: '#fff', fontSize: 10, fontWeight: 800,
+          letterSpacing: '0.04em', display: 'inline-flex', alignItems: 'center' }}>
+          {t('offerAiBadge')}
+        </span>
+      )}
       {/* Name + chips */}
       <div style={{ paddingRight: 36 }}>
         <div style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)',
@@ -1069,7 +1074,6 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                   onClick={() => { setOpenTradePod(isOpen ? null : key); setOpenTemplate(null); }}
                   style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', height: 56,
                     background: tc.bg, border: 0, cursor: 'pointer', textAlign: 'left' }}>
-                  <span style={{ width: 10, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.3)', flexShrink: 0 }} aria-hidden="true" />
                   <span style={{ flex: 1, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-0.02em' }}>
                     {groups[key].label}
                   </span>
@@ -1150,7 +1154,6 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                                           padding: '0 12px', height: 42,
                                           background: sectionTint(color, 0.09),
                                           border: 0, cursor: 'pointer', textAlign: 'left' }}>
-                                        <span style={{ width: 7, height: 7, borderRadius: 4, background: color, flexShrink: 0 }} aria-hidden="true" />
                                         <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: '#0E1116' }}>{sg.name}</span>
                                         <span style={{ height: 18, padding: '0 7px', borderRadius: 9,
                                           background: sectionTint(color, 0.15), color: color,
@@ -1529,7 +1532,6 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                   <button type="button" onClick={() => setExpandedPreviewSection(isOpen ? null : k)}
                     style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px',
                       background: color, border: 0, cursor: 'pointer', textAlign: 'left' }}>
-                    <span style={{ width: 8, height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.5)', flexShrink: 0 }} aria-hidden="true" />
                     <span style={{ flex: 1, fontSize: 14, fontWeight: 800, color: '#fff' }}>{SECTION_LABELS[k]}</span>
                     <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: 'rgba(255,255,255,0.18)', color: '#fff',
                       fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>{items.length}</span>
@@ -1601,37 +1603,65 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
 
   const totalEntries = entries.length;
 
+  const deleteBtn = (
+    <button type="button" onClick={() => setConfirmDel(true)} aria-label={isApprove ? t('suggestionDeleteBtn') : t('formDeleteTemplateBtn')}
+      style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#7F1D1D', color: '#fff',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
+      </svg>
+    </button>
+  );
+
+  const saveBtn = (canSave) => (
+    <button type="button" onClick={handleSave} disabled={saving || !canSave}
+      style={{ flex: 8, height: 60, border: 0, borderRadius: 30,
+        background: (saving || !canSave) ? '#B9B5AA' : '#1E293B',
+        color: '#fff', fontSize: 17, fontWeight: 700,
+        cursor: (saving || !canSave) ? 'default' : 'pointer' }}>
+      {saving ? t('formSaving') : isApprove ? t('approveBtn') : t('formSaveTemplateBtn')}
+    </button>
+  );
+
   const manualFooter = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {error && (
         <div style={{ background: '#FDECEC', borderRadius: 12, padding: '10px 14px', fontSize: 13, fontWeight: 600, color: '#B71C1C' }}>{error}</div>
       )}
-      <div style={{ display: 'flex', gap: 8 }}>
-        {(mode === 'edit' || isApprove) && (
-          <button type="button" onClick={() => setConfirmDel(true)} aria-label={isApprove ? t('suggestionDeleteBtn') : t('formDeleteTemplateBtn')}
-            style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#7F1D1D', color: '#fff',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
-            </svg>
-          </button>
-        )}
-        {(isDirty || isApprove) && (
-          <button type="button" onClick={handleSave} disabled={saving || !name.trim()}
-            style={{ flex: 10, height: 60, border: 0, borderRadius: 30,
-              background: (saving || !name.trim()) ? '#B9B5AA' : '#1E293B',
-              color: '#fff', fontSize: 17, fontWeight: 700,
-              cursor: (saving || !name.trim()) ? 'default' : 'pointer' }}>
-            {saving ? t('formSaving') : isApprove ? t('approveBtn') : t('formSaveTemplateBtn')}
-          </button>
-        )}
-      </div>
-      {mode === 'edit' && onDuplicate && (
-        <button type="button" onClick={handleDuplicate} disabled={duplicating}
-          style={{ height: 54, border: 0, borderRadius: 27, background: '#E8E5DF', color: '#15181E', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: duplicating ? 0.6 : 1 }}>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          {duplicating ? '…' : t('duplicateBtn')}
-        </button>
+      {mode === 'edit' ? (
+        /* Edit: Delete | Save | Duplicate  2:8:2 */
+        <div style={{ display: 'flex', gap: 8 }}>
+          {deleteBtn}
+          {saveBtn(isDirty && !!name.trim())}
+          {onDuplicate && (
+            <button type="button" onClick={handleDuplicate} disabled={duplicating} aria-label={t('duplicateBtn')}
+              style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#E8E5DF', color: '#15181E',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: duplicating ? 'default' : 'pointer',
+                opacity: duplicating ? 0.5 : 1, flexShrink: 0 }}>
+              {duplicating ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
+                  style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              )}
+            </button>
+          )}
+        </div>
+      ) : isApprove ? (
+        /* Approve: Delete | Save  2:10 */
+        <div style={{ display: 'flex', gap: 8 }}>
+          {deleteBtn}
+          {saveBtn(!!name.trim())}
+        </div>
+      ) : (
+        /* Create: handled in start/name steps */
+        <PrimaryBtn onClick={handleSave} disabled={saving || !name.trim()}>
+          {saving ? t('formSaving') : t('formSaveTemplateBtn')}
+        </PrimaryBtn>
       )}
     </div>
   );
@@ -1759,7 +1789,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       )}
 
       {/* Section pods — edit mode only */}
-      {!isApprove && <div style={{ padding: '0 14px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {!isApprove && <div style={{ padding: '0 0 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {grouped.map(({ key, name: sectionDisplayName, entries: sectionEntries }) => {
           const sec      = TEMPLATE_SECTIONS.find(s => s.key === key);
           const isExp    = expandedSection === key;
@@ -1775,7 +1805,6 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedSection(prev => prev === key ? null : key); } }}
                 style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', height: 56, background: sec.color, color: sec.fg, cursor: 'pointer', userSelect: 'none' }}
               >
-                <span style={{ width: 10, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.3)', flexShrink: 0 }} aria-hidden="true" />
 
                 {/* Section name or inline rename input */}
                 {isRename ? (
@@ -1837,7 +1866,6 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                     return (
                       <button key={entry.id || idx} type="button" onClick={() => openEntryEdit(entry)}
                         style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '11px 16px', width: '100%', background: 'transparent', border: 0, borderTop: idx > 0 ? '1px solid rgba(0,0,0,0.07)' : 'none', cursor: 'pointer', textAlign: 'left' }}>
-                        <span style={{ width: 8, height: 8, borderRadius: 4, background: m.fg, flexShrink: 0, marginTop: 5 }} aria-hidden="true" />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.name}</div>
                           <div style={{ display: 'flex', gap: 5, marginTop: 3, alignItems: 'center' }}>
@@ -2624,7 +2652,13 @@ export default function SablonokMobile() {
                       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ marginBottom: 10 }}><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
                       <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{t('searchEmpty')}</p>
                     </div>
-                  ) : <TileGrid templates={searchResults} onSelect={handleUserSelect} t={t} showTrade={true} />
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                      {searchResults.map(tmpl => (
+                        <SuggestionCard key={tmpl.id} template={tmpl} onSelect={handleUserSelect} t={t} />
+                      ))}
+                    </div>
+                  )
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
 
@@ -2665,7 +2699,11 @@ export default function SablonokMobile() {
                               </button>
                             </div>
                           ) : (
-                            <TileGrid templates={finalTmpls} onSelect={openEdit} t={t} showTrade={true} />
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                              {finalTmpls.map(tmpl => (
+                                <SuggestionCard key={tmpl.id} template={tmpl} onSelect={openEdit} t={t} />
+                              ))}
+                            </div>
                           )}
                         </div>
                       )}
