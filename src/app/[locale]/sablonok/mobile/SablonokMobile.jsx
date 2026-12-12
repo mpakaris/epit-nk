@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -330,7 +330,7 @@ function TemplateTile({ template, onSelect, t, showTrade = false }) {
 
 function TileGrid({ templates, onSelect, t, showTrade = false }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
       {templates.map(tmpl => (
         <TemplateTile key={tmpl.id} template={tmpl} onSelect={onSelect} t={t} showTrade={showTrade} />
       ))}
@@ -494,7 +494,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
       </div>
 
       {/* Unit price + Total */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('formEntryPrice')}</span>
           <div style={{ position: 'relative' }}>
@@ -742,7 +742,8 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   useScrollLock(true); // always mounted when open; Sheet children handle their own lock too
 
   // Navigation stack — allows back-tracking through the stepper
-  const initStep = mode === 'edit' ? 'manual' : 'start';
+  const initStep   = (mode === 'edit' || mode === 'approve') ? 'manual' : 'start';
+  const isApprove  = mode === 'approve';
   const [stepStack, setStepStack] = useState([initStep]);
   const step = stepStack[stepStack.length - 1];
   const goTo = (s) => setStepStack(prev => [...prev, s]);
@@ -844,7 +845,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
         trade: trade.trim() || 'általános',
         section_names: Object.keys(sectionNamesCustom).length ? sectionNamesCustom : null,
         entries,
-      }, template?.id);
+      }, template?.id, isApprove);
       onClose();
     } catch (e) { setError(e.message || t('formNameRequired')); }
     finally { setSaving(false); }
@@ -995,7 +996,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                   style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', height: 56,
                     background: tc.bg, border: 0, cursor: 'pointer', textAlign: 'left' }}>
                   <span style={{ width: 10, height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.3)', flexShrink: 0 }} aria-hidden="true" />
-                  <span style={{ flex: 1, fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-0.01em' }}>
+                  <span style={{ flex: 1, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-0.02em' }}>
                     {groups[key].label}
                   </span>
                   <span style={{ height: 22, padding: '0 9px', borderRadius: 11, background: 'rgba(255,255,255,0.18)', color: '#fff', fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
@@ -1531,22 +1532,31 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       {error && (
         <div style={{ background: '#FDECEC', borderRadius: 12, padding: '10px 14px', fontSize: 13, fontWeight: 600, color: '#B71C1C' }}>{error}</div>
       )}
-      {isDirty && (
-        <PrimaryBtn onClick={handleSave} disabled={saving || !name.trim()}>
-          {saving ? t('formSaving') : t('formSaveTemplateBtn')}
-        </PrimaryBtn>
-      )}
+      <div style={{ display: 'flex', gap: 8 }}>
+        {(mode === 'edit' || isApprove) && (
+          <button type="button" onClick={() => setConfirmDel(true)} aria-label={isApprove ? t('suggestionDeleteBtn') : t('formDeleteTemplateBtn')}
+            style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#7F1D1D', color: '#fff',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
+            </svg>
+          </button>
+        )}
+        {(isDirty || isApprove) && (
+          <button type="button" onClick={handleSave} disabled={saving || !name.trim()}
+            style={{ flex: 10, height: 60, border: 0, borderRadius: 30,
+              background: (saving || !name.trim()) ? '#B9B5AA' : '#1E293B',
+              color: '#fff', fontSize: 17, fontWeight: 700,
+              cursor: (saving || !name.trim()) ? 'default' : 'pointer' }}>
+            {saving ? t('formSaving') : isApprove ? t('approveBtn') : t('formSaveTemplateBtn')}
+          </button>
+        )}
+      </div>
       {mode === 'edit' && onDuplicate && (
         <button type="button" onClick={handleDuplicate} disabled={duplicating}
           style={{ height: 54, border: 0, borderRadius: 27, background: '#E8E5DF', color: '#15181E', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: duplicating ? 0.6 : 1 }}>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           {duplicating ? '…' : t('duplicateBtn')}
-        </button>
-      )}
-      {mode === 'edit' && (
-        <button type="button" onClick={() => setConfirmDel(true)}
-          style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
-          {t('formDeleteTemplateBtn')}
         </button>
       )}
     </div>
@@ -1650,7 +1660,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                     style={{ flex: 1, background: 'rgba(255,255,255,0.18)', border: 0, borderRadius: 8, color: '#fff', fontSize: 15, fontWeight: 700, padding: '5px 10px', outline: 'none', fontFamily: "'Plus Jakarta Sans', sans-serif" }}
                   />
                 ) : (
-                  <span style={{ flex: 1, fontSize: 15, fontWeight: 800, letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ flex: 1, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 15, fontWeight: 800, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {sectionDisplayName}
                   </span>
                 )}
@@ -1738,43 +1748,47 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   );
 }
 
-// ─── OfferUploadsSection ──────────────────────────────────────────────────────
+// ─── QuoteGallerySheet ───────────────────────────────────────────────────────
 
-function OfferUploadsSection({ t, onGenerated }) {
-  const [uploads,     setUploads]     = useState([]);
-  const [loading,     setLoading]     = useState(true);
-  const [uploading,   setUploading]   = useState(false);
-  const [error,       setError]       = useState('');
-  const [deletingId,  setDeletingId]  = useState(null);
-  const [expanded,    setExpanded]    = useState(true);
-  const fileInputRef  = useRef(null);
+function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '', t }) {
+  const [uploads,    setUploads]    = useState([]);
+  const [loading,    setLoading]    = useState(true);
+  const [uploading,  setUploading]  = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [error,      setError]      = useState(initialError);
+  const fileInputRef = useRef(null);
+  const MAX = 20;
+  const MIN = 5;
 
-  const fetchUploads = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/uploaded-quotes');
-      if (res.ok) { const d = await res.json(); setUploads(d.uploads || []); }
-    } finally { setLoading(false); }
+  useEffect(() => {
+    let alive = true;
+    async function load() {
+      setLoading(true);
+      try {
+        const res = await fetch('/api/uploaded-quotes');
+        if (res.ok && alive) { const d = await res.json(); setUploads(d.uploads || []); }
+      } finally { if (alive) setLoading(false); }
+    }
+    load();
+    return () => { alive = false; };
   }, []);
-
-  useEffect(() => { fetchUploads(); }, [fetchUploads]);
 
   const handleFileChange = async (e) => {
     const fileList = Array.from(e.target.files || []);
     if (!fileList.length) return;
     e.target.value = '';
     setError('');
-
+    const remaining = MAX - uploads.length;
+    const toUpload = fileList.slice(0, remaining);
     const ACCEPTED_EXT = /\.(pdf|docx|doc|jpg|jpeg|png|webp|heic|heif)$/i;
-    const invalid = fileList.find(f => !ACCEPTED_EXT.test(f.name || ''));
+    const invalid = toUpload.find(f => !ACCEPTED_EXT.test(f.name || ''));
     if (invalid) { setError(t('offerInvalidType')); return; }
-    const tooBig = fileList.find(f => f.size > 10 * 1024 * 1024);
+    const tooBig = toUpload.find(f => f.size > 10 * 1024 * 1024);
     if (tooBig) { setError(t('offerFileTooLarge')); return; }
-
     setUploading(true);
     try {
       const fd = new FormData();
-      fileList.forEach(f => fd.append('file', f));
+      toUpload.forEach(f => fd.append('file', f));
       const res = await fetch('/api/uploaded-quotes', { method: 'POST', body: fd });
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || t('offerUploadError')); }
       const { uploaded, errors } = await res.json();
@@ -1794,41 +1808,371 @@ function OfferUploadsSection({ t, onGenerated }) {
     setDeletingId(null);
   };
 
-  const MIN_FOR_GENERATE = 3;
-  const canGenerate = uploads.length >= MIN_FOR_GENERATE;
+  const canAdd      = uploads.length < MAX && !uploading;
+  const canGenerate = uploads.length >= MIN && !uploading;
+  const need        = Math.max(0, MIN - uploads.length);
 
-  const [generating, setGenerating] = useState(false);
+  return (
+    <Sheet
+      onClose={onClose}
+      title={t('gallerySheetTitle')}
+      maxHeight="96svh"
+      zIndex={401}
+      gap={12}
+      footer={
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <button
+            type="button"
+            onClick={() => { setError(''); fileInputRef.current?.click(); }}
+            disabled={!canAdd}
+            style={{ height: 50, border: 0, borderRadius: 25,
+              background: canAdd ? '#1E3A5F' : '#E8E5DF',
+              color: canAdd ? '#fff' : '#94A3B8',
+              fontSize: 15, fontWeight: 700, cursor: canAdd ? 'pointer' : 'default',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }}
+          >
+            {uploading ? (
+              <>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
+                  style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+                {t('offerUploading')}
+              </>
+            ) : uploads.length >= MAX ? (
+              t('galleryMaxNote')
+            ) : (
+              <>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                {t('galleryAddBtn')}
+              </>
+            )}
+          </button>
 
-  const handleGenerate = async () => {
-    if (!canGenerate || generating) return;
+          {!canGenerate && need > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ flex: 1, height: 4, borderRadius: 2, background: '#E8E5DF', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${(uploads.length / MIN) * 100}%`,
+                  background: '#1E3A5F', borderRadius: 2, transition: 'width 0.3s' }} />
+              </div>
+              <span style={{ fontSize: 11, color: '#8A8F97', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                {t('galleryMinHint', { need })}
+              </span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onStartGenerate(uploads)}
+            disabled={!canGenerate}
+            style={{ height: 60, border: 0, borderRadius: 30,
+              background: canGenerate ? '#15181E' : '#B9B5AA',
+              color: '#fff', fontSize: 17, fontWeight: 700,
+              cursor: canGenerate ? 'pointer' : 'default', width: '100%' }}
+          >
+            {t('galleryGenerateBtn')}
+          </button>
+        </div>
+      }
+    >
+      {/* Info banner */}
+      <div style={{ background: '#EEF4FF', borderRadius: 16, padding: '14px 16px' }}>
+        <div style={{ fontSize: 11, fontWeight: 800, color: '#1E3A5F', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
+          {t('galleryInfoTitle')}
+        </div>
+        <p style={{ margin: 0, fontSize: 13, color: '#344D6E', lineHeight: 1.5 }}>
+          {t('galleryInfoDesc')}
+        </p>
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div style={{ background: '#FDECEC', borderRadius: 10, padding: '10px 14px',
+          fontSize: 13, fontWeight: 600, color: '#B71C1C' }}>
+          {error}
+        </div>
+      )}
+
+      {/* Count header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>
+          {t('galleryCountLabel', { count: uploads.length })}
+        </span>
+        <span style={{ fontSize: 11, fontWeight: 600, color: '#8A8F97' }}>
+          {t('galleryMaxNote')}
+        </span>
+      </div>
+
+      {/* Gallery list */}
+      {loading ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[0, 1, 2].map(i => (
+            <div key={i} style={{ height: 56, borderRadius: 14, background: '#F1F1F3',
+              animation: 'shimmer 1.4s ease-in-out infinite' }} />
+          ))}
+        </div>
+      ) : uploads.length === 0 ? (
+        <div style={{ padding: '32px 0', textAlign: 'center' }}>
+          <div style={{ width: 52, height: 52, borderRadius: 26, background: '#F1F1F3',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('offerNoUploads')}</p>
+          <p style={{ margin: 0, fontSize: 13, color: '#8A8F97' }}>{t('galleryEmptyHint')}</p>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {uploads.map(u => {
+            const isDeleting = deletingId === u.id;
+            return (
+              <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 10,
+                padding: '12px 14px', borderRadius: 14, background: '#fff',
+                boxShadow: '0 2px 8px -4px rgba(0,0,0,0.15)' }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: '#EEF4FF',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#0E1116',
+                    overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {u.file_name}
+                  </div>
+                  {(u.trade || u.file_format) && (
+                    <div style={{ marginTop: 3, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      {u.trade && (
+                        <span style={{ height: 18, padding: '0 7px', borderRadius: 9,
+                          background: '#E8E5DF', color: '#5A5F68', fontSize: 10, fontWeight: 700,
+                          display: 'inline-flex', alignItems: 'center' }}>
+                          {u.trade}
+                        </span>
+                      )}
+                      {u.file_format && u.file_format !== 'pdf_digital' && (
+                        <span style={{ height: 18, padding: '0 7px', borderRadius: 9,
+                          background: '#FEF3C7', color: '#92400E', fontSize: 10, fontWeight: 700,
+                          display: 'inline-flex', alignItems: 'center' }}>
+                          {u.file_format === 'pdf_scanned' ? 'scan' : u.file_format === 'image' ? 'kép' : u.file_format}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(u.id)}
+                  disabled={isDeleting}
+                  aria-label={t('offerDeleteBtn')}
+                  style={{ width: 34, height: 34, border: 0, borderRadius: 17,
+                    background: '#FDECEC', color: '#B71C1C',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    cursor: isDeleting ? 'default' : 'pointer', opacity: isDeleting ? 0.5 : 1,
+                    flexShrink: 0 }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+                    <path d="M10 11v6M14 11v6"/>
+                  </svg>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
+        multiple
+        onChange={handleFileChange}
+        style={{ display: 'none' }}
+        aria-hidden="true"
+      />
+    </Sheet>
+  );
+}
+
+// ─── GenerateProgressSheet ───────────────────────────────────────────────────
+
+function GenerateProgressSheet({ uploads, progressState, t }) {
+  const [stepIdx, setStepIdx] = useState(0);
+  const [history, setHistory] = useState([]);
+  const isDone  = progressState === 'done';
+  const isError = progressState === 'error';
+
+  // Build steps once — uploads and t are stable for the lifetime of this component
+  const steps = useMemo(() => {
+    const trunc = (name, max = 30) => name.length > max ? name.slice(0, max - 1) + '…' : name;
+    const result = [];
+    for (const u of uploads) result.push({ label: t('progressAnalyse', { name: trunc(u.file_name) }), duration: 1300 });
+    for (const u of uploads) result.push({ label: t('progressEmbed',   { name: trunc(u.file_name) }), duration: 1600 });
+    result.push({ label: t('progressCross'),    duration: 10000 });
+    result.push({ label: t('progressAssemble'), duration: 120000 });
+    return result;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // uploads/t are stable at mount — intentionally empty deps
+
+  useEffect(() => {
+    if (isDone || isError) return;
+    if (stepIdx >= steps.length - 1) return;
+    const timer = setTimeout(() => {
+      setHistory(prev => [...prev, steps[stepIdx]?.label].slice(-3));
+      setStepIdx(prev => prev + 1);
+    }, steps[stepIdx]?.duration || 2000);
+    return () => clearTimeout(timer);
+  }, [stepIdx, isDone, isError, steps]);
+
+  const currentLabel = steps[stepIdx]?.label || t('progressAssemble');
+
+  return (
+    <>
+      {/* Backdrop — not tappable to close */}
+      <div style={{ position: 'fixed', inset: 0, background: 'rgba(8,12,20,0.88)', zIndex: 500,
+        backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }} />
+
+      {/* Sheet panel */}
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 501,
+        background: '#0F1A2E', borderRadius: '32px 32px 0 0',
+        paddingBottom: 'max(28px, env(safe-area-inset-bottom))',
+        display: 'flex', flexDirection: 'column' }}>
+
+        {/* Handle */}
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '14px 0 0' }}>
+          <div style={{ width: 44, height: 5, borderRadius: 3, background: 'rgba(255,255,255,0.12)' }} />
+        </div>
+
+        {/* Body */}
+        <div style={{ padding: '24px 24px 20px', display: 'flex', flexDirection: 'column', gap: 20, alignItems: 'center' }}>
+
+          {/* Icon circle */}
+          <div style={{ width: 72, height: 72, borderRadius: 36,
+            background: isError ? 'rgba(220,38,38,0.15)' : isDone ? 'rgba(34,197,94,0.15)' : 'rgba(100,149,237,0.15)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            animation: (isDone || isError) ? 'none' : 'ai-pulse 2s ease-in-out infinite' }}>
+            {isError ? (
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            ) : isDone ? (
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+            ) : (
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6495ED" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2l1.6 4.8H18l-3.6 2.8 1.4 4.4L12 11.6 8.2 14l1.4-4.4L6 6.8h4.4z"/>
+                <circle cx="12" cy="20" r="1.5" fill="#6495ED" stroke="none"/>
+              </svg>
+            )}
+          </div>
+
+          {/* Title + subtitle */}
+          <div style={{ textAlign: 'center' }}>
+            <h2 style={{ margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif",
+              fontSize: 24, fontWeight: 700, color: '#fff', letterSpacing: '-0.02em' }}>
+              {isError ? t('progressErrorTitle') : isDone ? t('progressDoneTitle') : t('progressTitle')}
+            </h2>
+            {!isDone && !isError && (
+              <p style={{ margin: '6px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.45)' }}>
+                {t('progressSubtitle')}
+              </p>
+            )}
+          </div>
+
+          {/* Step log — only during active processing */}
+          {!isDone && !isError && (
+            <div style={{ width: '100%', background: 'rgba(255,255,255,0.05)',
+              borderRadius: 16, padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {history.slice(-2).map((label, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: 0.3 }}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B9E9A" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  <span style={{ fontSize: 11, color: '#B0C8D0', fontWeight: 600 }}>{label}</span>
+                </div>
+              ))}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6495ED" strokeWidth="2.2" strokeLinecap="round"
+                  style={{ animation: 'spin 1s linear infinite', flexShrink: 0 }} aria-hidden="true">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+                <span style={{ fontSize: 13, color: '#E8F0FF', fontWeight: 700 }}>{currentLabel}</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Warning bar — only during active processing */}
+        {!isDone && !isError && (
+          <div style={{ margin: '0 20px 4px', padding: '12px 16px',
+            background: 'rgba(234,179,8,0.10)', borderRadius: 14,
+            display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EAB308" strokeWidth="2.2"
+              strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span style={{ fontSize: 12, color: '#EAB308', fontWeight: 600, lineHeight: 1.5 }}>
+              {t('progressWarning')}
+            </span>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+// ─── AiGeneratorSection ──────────────────────────────────────────────────────
+
+function AiGeneratorSection({ t, onGenerated }) {
+  const [galleryOpen,       setGalleryOpen]       = useState(false);
+  const [generating,        setGenerating]        = useState(false);
+  const [generatingUploads, setGeneratingUploads] = useState([]);
+  const [progressState,     setProgressState]     = useState('working');
+  const [galleryError,      setGalleryError]      = useState('');
+
+  const handleStartGenerate = async (uploads) => {
+    setGeneratingUploads(uploads);
+    setGalleryOpen(false);
     setGenerating(true);
-    setError('');
+    setProgressState('working');
+    setGalleryError('');
     try {
       const res = await fetch('/api/uploaded-quotes/generate-templates', { method: 'POST' });
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || t('offerUploadError')); }
       const { templates } = await res.json();
-      if (templates?.length) onGenerated?.(templates);
-    } catch (err) { setError(err.message); }
-    finally { setGenerating(false); }
-  };
-
-  const formatSize = (bytes) => {
-    if (!bytes) return '';
-    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+      setProgressState('done');
+      await new Promise(r => setTimeout(r, 1800));
+      onGenerated?.(templates || []);
+    } catch (err) {
+      setProgressState('error');
+      await new Promise(r => setTimeout(r, 2200));
+      setGalleryError(err.message || t('offerUploadError'));
+      setGalleryOpen(true);
+    } finally {
+      setGenerating(false);
+      setProgressState('working');
+    }
   };
 
   return (
-    <div style={{ marginBottom: 16 }}>
-      {/* Card header */}
+    <>
+      {/* Entry button */}
       <button
         type="button"
-        onClick={() => setExpanded(p => !p)}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px',
-          background: '#1E3A5F', borderRadius: expanded ? '20px 20px 0 0' : 20,
-          border: 0, cursor: 'pointer', textAlign: 'left',
-          boxShadow: expanded ? 'none' : '0 4px 16px rgba(0,0,0,0.3)' }}>
-        <div style={{ width: 36, height: 36, borderRadius: 18, background: 'rgba(255,255,255,0.14)',
+        onClick={() => { setGalleryError(''); setGalleryOpen(true); }}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
+          background: '#1E3A5F', borderRadius: 20, border: 0, cursor: 'pointer', textAlign: 'left',
+          boxShadow: '0 4px 16px rgba(0,0,0,0.3)' }}
+      >
+        <div style={{ width: 38, height: 38, borderRadius: 19, background: 'rgba(255,255,255,0.14)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 2l1.6 4.8H18l-3.6 2.8 1.4 4.4L12 11.6 8.2 14l1.4-4.4L6 6.8h4.4z"/>
@@ -1837,202 +2181,40 @@ function OfferUploadsSection({ t, onGenerated }) {
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-            <span style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-0.01em' }}>
-              {t('offerUploadSectionTitle')}
+            <span style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-0.02em' }}>
+              {t('galleryOpenBtn')}
             </span>
-            <span style={{ height: 18, padding: '0 7px', borderRadius: 9, background: '#C4860A',
-              color: '#fff', fontSize: 10, fontWeight: 800, letterSpacing: '0.05em',
-              display: 'inline-flex', alignItems: 'center' }}>
+            <span style={{ height: 18, padding: '0 7px', borderRadius: 9, background: '#C4860A', color: '#fff',
+              fontSize: 10, fontWeight: 800, letterSpacing: '0.05em', display: 'inline-flex', alignItems: 'center' }}>
               {t('offerUploadBeta')}
             </span>
           </div>
-          {uploads.length > 0 && (
-            <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>
-              {t('offerUploadCount', { count: uploads.length })}
-            </div>
-          )}
+          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)', marginTop: 2 }}>
+            {t('galleryOpenSubtitle')}
+          </div>
         </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5" strokeLinecap="round"
-          style={{ transform: expanded ? 'rotate(90deg)' : 'rotate(0)', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
           <path d="M9 18l6-6-6-6"/>
         </svg>
       </button>
 
-      {/* Card body */}
-      {expanded && (
-        <div style={{ background: '#fff', borderRadius: '0 0 20px 20px', padding: '14px 16px 16px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-
-          {/* Description */}
-          <p style={{ margin: 0, fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>
-            {t('offerUploadSectionDesc')}
-          </p>
-
-          {/* Error banner */}
-          {error && (
-            <div style={{ background: '#FDECEC', borderRadius: 10, padding: '10px 14px',
-              fontSize: 13, fontWeight: 600, color: '#B71C1C' }}>
-              {error}
-            </div>
-          )}
-
-          {/* Upload list */}
-          {loading ? (
-            <div style={{ display: 'flex', gap: 10, flexDirection: 'column' }}>
-              {[0, 1].map(i => (
-                <div key={i} style={{ height: 48, borderRadius: 12, background: '#F1F1F3',
-                  animation: 'shimmer 1.4s ease-in-out infinite' }} />
-              ))}
-            </div>
-          ) : uploads.length === 0 ? (
-            <div style={{ padding: '16px 0 4px', textAlign: 'center' }}>
-              <div style={{ width: 44, height: 44, borderRadius: 22, background: '#F1F1F3',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                </svg>
-              </div>
-              <p style={{ margin: 0, fontSize: 13, color: '#8A8F97' }}>{t('offerNoUploads')}</p>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {uploads.map(u => {
-                const isDeleting = deletingId === u.id;
-                return (
-                  <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 10,
-                    padding: '10px 12px', borderRadius: 12, background: '#F7F5EF' }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 8, background: '#E8E5DF',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <polyline points="14 2 14 8 20 8"/>
-                      </svg>
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: '#0E1116',
-                        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {u.file_name}
-                      </div>
-                      {(u.trade || u.file_format) && (
-                        <div style={{ marginTop: 2, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                          {u.trade && (
-                            <span style={{ height: 18, padding: '0 7px', borderRadius: 9,
-                              background: '#E8E5DF', color: '#5A5F68', fontSize: 10, fontWeight: 700,
-                              display: 'inline-flex', alignItems: 'center' }}>
-                              {u.trade}
-                            </span>
-                          )}
-                          {u.file_format && u.file_format !== 'pdf_digital' && (
-                            <span style={{ height: 18, padding: '0 7px', borderRadius: 9,
-                              background: '#FEF3C7', color: '#92400E', fontSize: 10, fontWeight: 700,
-                              display: 'inline-flex', alignItems: 'center' }}>
-                              {u.file_format === 'pdf_scanned' ? 'scan' : u.file_format === 'image' ? 'kép' : u.file_format}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(u.id)}
-                      disabled={isDeleting}
-                      aria-label={t('offerDeleteBtn')}
-                      style={{ width: 32, height: 32, border: 0, borderRadius: 16,
-                        background: '#FDECEC', color: '#B71C1C',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: isDeleting ? 'default' : 'pointer', opacity: isDeleting ? 0.5 : 1,
-                        flexShrink: 0 }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true">
-                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
-                      </svg>
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Action buttons */}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              type="button"
-              onClick={() => { setError(''); fileInputRef.current?.click(); }}
-              disabled={uploading}
-              style={{ flex: 1, height: 48, border: 0, borderRadius: 24,
-                background: uploading ? '#B9B5AA' : '#1E3A5F', color: '#fff',
-                fontSize: 14, fontWeight: 700, cursor: uploading ? 'default' : 'pointer',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
-              {uploading ? (
-                <>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
-                    style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true">
-                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-                  </svg>
-                  {t('offerUploading')}
-                </>
-              ) : (
-                <>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-                  </svg>
-                  {t('offerUploadBtn')}
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleGenerate}
-              disabled={!canGenerate || generating}
-              title={canGenerate ? '' : t('offerGenerateHint')}
-              style={{ flex: 1, height: 48, border: 0, borderRadius: 24,
-                background: canGenerate ? '#0E1116' : '#E8E5DF',
-                color: canGenerate ? '#fff' : '#94A3B8',
-                fontSize: 14, fontWeight: 700, cursor: (canGenerate && !generating) ? 'pointer' : 'default',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
-                opacity: generating ? 0.7 : 1 }}>
-              {generating ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
-                  style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true">
-                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-                </svg>
-              ) : !canGenerate ? (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                </svg>
-              ) : null}
-              {generating ? t('offerUploading') : t('offerGenerateBtn')}
-            </button>
-          </div>
-
-          {/* Hint under generate button */}
-          {!canGenerate && uploads.length < MIN_FOR_GENERATE && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 2px' }}>
-              <div style={{ flex: 1, height: 4, borderRadius: 2, background: '#E8E5DF', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${(uploads.length / MIN_FOR_GENERATE) * 100}%`,
-                  background: '#1E3A5F', borderRadius: 2, transition: 'width 0.3s' }} />
-              </div>
-              <span style={{ fontSize: 11, color: '#8A8F97', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                {uploads.length}/{MIN_FOR_GENERATE}
-              </span>
-            </div>
-          )}
-
-          {/* Hidden file input */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
-            multiple
-            onChange={handleFileChange}
-            style={{ display: 'none' }}
-            aria-hidden="true"
-          />
-        </div>
+      {galleryOpen && (
+        <QuoteGallerySheet
+          onClose={() => setGalleryOpen(false)}
+          onStartGenerate={handleStartGenerate}
+          initialError={galleryError}
+          t={t}
+        />
       )}
-    </div>
+
+      {generating && (
+        <GenerateProgressSheet
+          uploads={generatingUploads}
+          progressState={progressState}
+          t={t}
+        />
+      )}
+    </>
   );
 }
 
@@ -2056,13 +2238,41 @@ export default function SablonokMobile() {
   const [formOpen,       setFormOpen]       = useState(false);
   const [formMode,       setFormMode]       = useState('create');
   const [formTemplate,   setFormTemplate]   = useState(null);
+  const [openPod, setOpenPod] = useState(1); // 1 | 2 | 3 | null
+  const togglePod = (n) => setOpenPod(prev => prev === n ? null : n);
 
-  function openCreate() { setFormTemplate(null); setFormMode('create'); setFormOpen(true); }
-  function openEdit(tmpl) { setFormTemplate(tmpl); setFormMode('edit'); setFormOpen(true); }
+  // Split user templates: suggestions (ai_generated, pending review) vs finalized
+  const finalTmpls  = userTmpls.filter(tmpl => tmpl.source !== 'ai_generated');
+  const suggestions = userTmpls.filter(tmpl => tmpl.source === 'ai_generated');
 
-  async function handleSaveTemplate({ name, trade, section_names, entries }, id) {
+  // One-time generator: hidden after first successful generation
+  const storageKey = currentUser?.id ? `sablonok_ai_used_${currentUser.id}` : null;
+  const [generatorUsed, setGeneratorUsed] = useState(() =>
+    storageKey && typeof window !== 'undefined' ? localStorage.getItem(storageKey) === '1' : false
+  );
+  // Mark generator as used and open POD 2 when suggestions exist
+  useEffect(() => {
+    if (suggestions.length > 0) {
+      if (storageKey) localStorage.setItem(storageKey, '1');
+      const timer = setTimeout(() => {
+        setGeneratorUsed(true);
+        setOpenPod(2);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggestions.length]);
+
+  function openCreate()       { setFormTemplate(null); setFormMode('create');  setFormOpen(true); }
+  function openEdit(tmpl)     { setFormTemplate(tmpl); setFormMode('edit');    setFormOpen(true); }
+  function openApprove(tmpl)  { setFormTemplate(tmpl); setFormMode('approve'); setFormOpen(true); }
+  function handleUserSelect(tmpl) { tmpl.source === 'ai_generated' ? openApprove(tmpl) : openEdit(tmpl); }
+
+  async function handleSaveTemplate({ name, trade, section_names, entries }, id, approve = false) {
     if (id) {
-      const res = await fetch(`/api/sablonok/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, trade, section_names, entries }) });
+      const body = { name, trade, section_names, entries };
+      if (approve) body.source = 'manual';
+      const res = await fetch(`/api/sablonok/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
       await fetchTemplates();
     } else {
@@ -2285,49 +2495,146 @@ export default function SablonokMobile() {
           {tab === 'user' && (
             isPremium ? (
               <>
-                <OfferUploadsSection t={t} onGenerated={newTmpls => setUserTmpls(prev => [...newTmpls, ...prev])} />
                 {q ? (
                   searchResults.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '48px 24px', color: '#8A8F9A' }}>
                       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ marginBottom: 10 }}><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
                       <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{t('searchEmpty')}</p>
                     </div>
-                  ) : <TileGrid templates={searchResults} onSelect={openEdit} t={t} showTrade={true} />
-                ) : userTmpls.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '48px 24px', background: '#fff', borderRadius: 20, marginTop: 10, boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.4)' }}>
-                    <div style={{ fontSize: 40, marginBottom: 12 }}>📋</div>
-                    <p style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{t('emptyUserTitle')}</p>
-                    <p style={{ margin: '0 0 20px', fontSize: 13, color: '#5A5F68' }}>{t('emptyUserSubtitle')}</p>
-                    <button onClick={openCreate} style={{ height: 44, padding: '0 24px', borderRadius: 22, border: 0, background: '#0E1116', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-                      {t('newTemplateBtn')}
-                    </button>
-                  </div>
-                ) : (() => {
-                  const generalTmpls = userTmpls.filter(t => t.is_general);
-                  const tradeTmpls   = userTmpls.filter(t => !t.is_general);
-                  return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                      {generalTmpls.length > 0 && (
-                        <div>
-                          <div style={{ fontSize: 11, fontWeight: 800, color: '#5A5F68', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: 10, paddingLeft: 4 }}>
-                            {t('offerGeneralSection')}
-                          </div>
-                          <TileGrid templates={generalTmpls} onSelect={openEdit} t={t} showTrade={true} />
-                        </div>
-                      )}
-                      {tradeTmpls.length > 0 && (
-                        <div>
-                          {generalTmpls.length > 0 && (
-                            <div style={{ fontSize: 11, fontWeight: 800, color: '#5A5F68', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: 10, paddingLeft: 4 }}>
-                              {t('offerTradeSection')}
+                  ) : <TileGrid templates={searchResults} onSelect={handleUserSelect} t={t} showTrade={true} />
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+
+                    {/* ── POD 1: Sablonok (finalized / approved only) ── */}
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => togglePod(1)}
+                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 54,
+                          background: '#15181E', color: '#fff', border: 0,
+                          borderRadius: openPod === 1 ? '20px 20px 0 0' : '20px',
+                          cursor: 'pointer', textAlign: 'left',
+                          boxShadow: openPod === 1 ? 'none' : '0 4px 16px rgba(0,0,0,0.3)' }}>
+                        <span style={{ flex: 1, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 15, fontWeight: 800, letterSpacing: '-0.02em' }}>{t('pod1Title')}</span>
+                        <span style={{ height: 22, padding: '0 9px', borderRadius: 11, background: 'rgba(255,255,255,0.18)', color: '#fff', fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                          {t('templateCount', { count: finalTmpls.length })}
+                        </span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5" strokeLinecap="round"
+                          style={{ transform: openPod === 1 ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+                          <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                      </button>
+                      {openPod === 1 && (
+                        <div style={{ background: '#0D0F13', padding: '18px 14px 22px', borderRadius: '0 0 20px 20px', boxShadow: '0 6px 20px rgba(0,0,0,0.25)', minHeight: 72 }}>
+                          {loading ? (
+                            <div style={{ display: 'flex', justifyContent: 'center', padding: '24px 0' }}>
+                              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }}>
+                                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                              </svg>
                             </div>
+                          ) : finalTmpls.length === 0 ? (
+                            <div style={{ textAlign: 'center', padding: '24px 16px' }}>
+                              <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700, color: '#fff' }}>{t('pod1EmptyTitle')}</p>
+                              <p style={{ margin: '0 0 16px', fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 1.4 }}>{t('pod1EmptySub')}</p>
+                              <button type="button" onClick={openCreate}
+                                style={{ height: 40, padding: '0 20px', borderRadius: 20, border: 0, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                                {t('newTemplateBtn')}
+                              </button>
+                            </div>
+                          ) : (
+                            <TileGrid templates={finalTmpls} onSelect={openEdit} t={t} showTrade={true} />
                           )}
-                          <TileGrid templates={tradeTmpls} onSelect={openEdit} t={t} />
                         </div>
                       )}
                     </div>
-                  );
-                })()}
+
+                    {/* ── POD 2: Generator + unapproved suggestions ── */}
+                    {(!generatorUsed || suggestions.length > 0) && (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => togglePod(2)}
+                          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 54,
+                            background: '#1E3A5F', color: '#fff', border: 0,
+                            borderRadius: openPod === 2 ? '20px 20px 0 0' : '20px',
+                            cursor: 'pointer', textAlign: 'left',
+                            boxShadow: openPod === 2 ? 'none' : '0 4px 16px rgba(0,0,0,0.3)' }}>
+                          <span style={{ flex: 1, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 15, fontWeight: 800, letterSpacing: '-0.02em' }}>{t('pod2Title')}</span>
+                          {suggestions.length > 0 && (
+                            <span style={{ height: 22, padding: '0 9px', borderRadius: 11, background: 'rgba(255,255,255,0.18)', color: '#fff', fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                              {t('pod2Count', { count: suggestions.length })}
+                            </span>
+                          )}
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5" strokeLinecap="round"
+                            style={{ transform: openPod === 2 ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+                            <path d="M9 18l6-6-6-6"/>
+                          </svg>
+                        </button>
+                        {openPod === 2 && (
+                          <div style={{ background: '#0A1225', padding: '18px 14px 22px', borderRadius: '0 0 20px 20px', boxShadow: '0 6px 20px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: 18 }}>
+                            {!generatorUsed && (
+                              <AiGeneratorSection t={t} onGenerated={newTmpls => {
+                                setUserTmpls(prev => [...newTmpls, ...prev]);
+                                if (storageKey) localStorage.setItem(storageKey, '1');
+                                setGeneratorUsed(true);
+                              }} />
+                            )}
+                            {suggestions.length > 0 ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                <p style={{ margin: 0, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 16, fontWeight: 700, color: '#fff', letterSpacing: '-0.01em', paddingLeft: 2 }}>
+                                  {t('suggestionsHeader')}
+                                </p>
+                                <TileGrid templates={suggestions} onSelect={openApprove} t={t} showTrade={true} />
+                              </div>
+                            ) : !generatorUsed && (
+                              <div style={{ textAlign: 'center', padding: '8px 16px 16px' }}>
+                                <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>{t('pod2EmptyTitle')}</p>
+                                <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.3)', lineHeight: 1.4 }}>{t('pod2EmptySub')}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* ── POD 3: Sablon Ajánlások (placeholder) ── */}
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => togglePod(3)}
+                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 54,
+                          background: '#1F2D3D', color: '#fff', border: 0,
+                          borderRadius: openPod === 3 ? '20px 20px 0 0' : '20px',
+                          cursor: 'pointer', textAlign: 'left',
+                          boxShadow: openPod === 3 ? 'none' : '0 4px 16px rgba(0,0,0,0.3)' }}>
+                        <span style={{ flex: 1, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 15, fontWeight: 800, letterSpacing: '-0.02em' }}>{t('pod3Title')}</span>
+                        <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: 'rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                          {t('pod3Badge')}
+                        </span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2.5" strokeLinecap="round"
+                          style={{ transform: openPod === 3 ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+                          <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                      </button>
+                      {openPod === 3 && (
+                        <div style={{ background: '#131C26', padding: 12, borderRadius: '0 0 20px 20px', boxShadow: '0 6px 20px rgba(0,0,0,0.25)' }}>
+                          <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 16, padding: '18px 16px', display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+                            <div style={{ width: 40, height: 40, borderRadius: 20, background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                              </svg>
+                            </div>
+                            <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.5)', lineHeight: 1.55 }}>
+                              {t('pod3CardText')}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                  </div>
+                )}
               </>
             ) : (
               <div style={{ background: '#fff', borderRadius: 20, padding: '28px 20px', marginTop: 10, boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.4)', textAlign: 'center' }}>
@@ -2371,6 +2678,8 @@ export default function SablonokMobile() {
 
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes ai-pulse { 0%,100%{opacity:0.7;transform:scale(1)} 50%{opacity:1;transform:scale(1.06)} }
+        @keyframes shimmer { 0%{opacity:.45} 60%{opacity:1} 100%{opacity:.45} }
         input[type=search]::-webkit-search-cancel-button { display: none; }
       `}</style>
       <UpgradeModal isOpen={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
