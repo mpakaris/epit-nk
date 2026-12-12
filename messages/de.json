@@ -3133,6 +3133,8 @@
     "suggestionDeleteBtn": "Vorschlag löschen",
     "suggestionsLabel": "Vorschläge",
     "suggestionsHeader": "Vorlagenvorschläge basierend auf deinen Angeboten",
+    "suggestionRationaleLabel": "Warum empfehlen wir das?",
+    "suggestionQuoteCount": "Angeboten",
     "pod3Title": "Vorlagen-Empfehlungen",
     "pod3Badge": "DEMNÄCHST",
     "pod3CardText": "Hier informieren wir dich, wenn Änderungen an deinen Vorlagen sinnvoll wären. Keine Sorge – du erhältst eine E-Mail, sobald unser Algorithmus eine Empfehlung hat."

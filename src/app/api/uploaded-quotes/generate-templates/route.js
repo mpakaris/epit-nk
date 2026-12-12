@@ -87,7 +87,7 @@ CSAK valid json, semmi más szöveg:
       "trade": "szakma neve VAGY 'általános'",
       "is_general": false,
       "backed_by_count": 3,
-      "description": "1 mondatos leírás — mi teszi egyedivé ezt a sablont",
+      "description": "1-2 mondatos indoklás magyarul: MIÉRT javaslod ezt a sablont — hivatkozz konkrét feltöltött ajánlatnevekre (pl. 'Klotz Kitti és Horváth Bianka ajánlatából'), hány esetben jelent meg, és milyen tipikus munkát fed le. Legyen személyes és konkrét.",
       "entries": [
         {
           "name": "tétel neve (rövid, szakmai magyar)",

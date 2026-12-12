@@ -326,6 +326,65 @@ function TemplateTile({ template, onSelect, t, showTrade = false }) {
   );
 }
 
+// ─── SuggestionCard — full-width card for AI-generated suggestions in POD 2 ──
+
+function SuggestionCard({ template, onSelect, t }) {
+  const tc = TRADE_COLOR[template.trade_key || template.trade] || TRADE_COLOR['általános'];
+  const nEntries = (template.template_entries || []).length;
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(template)}
+      style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '14px', borderRadius: 20,
+        border: 0, background: '#fff', textAlign: 'left', cursor: 'pointer', width: '100%',
+        boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.5), 0 2px 4px -1px rgba(0,0,0,0.2)',
+        position: 'relative' }}
+    >
+      {/* AI badge */}
+      <span style={{ position: 'absolute', top: 10, right: 10, height: 18, padding: '0 7px',
+        borderRadius: 9, background: '#1E3A5F', color: '#fff', fontSize: 10, fontWeight: 800,
+        letterSpacing: '0.04em', display: 'inline-flex', alignItems: 'center' }}>
+        {t('offerAiBadge')}
+      </span>
+      {/* Name + chips */}
+      <div style={{ paddingRight: 36 }}>
+        <div style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)',
+          fontSize: 15, fontWeight: 800, color: '#0E1116', lineHeight: 1.3, marginBottom: 7 }}>
+          {template.name}
+        </div>
+        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+          <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: tc.bg, color: tc.fg,
+            fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+            {template.trade}
+          </span>
+          <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: '#E8E5DF', color: '#5A5F68',
+            fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+            {nEntries} {t('aiPreviewItemsShort')}
+          </span>
+          {template.quote_count > 0 && (
+            <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: '#EEF4FF', color: '#1E3A5F',
+              fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+              {template.quote_count} {t('suggestionQuoteCount')}
+            </span>
+          )}
+        </div>
+      </div>
+      {/* Rationale box */}
+      {template.description && (
+        <div style={{ background: '#F0F4FF', borderRadius: 12, padding: '10px 12px' }}>
+          <div style={{ fontSize: 10, fontWeight: 800, color: '#1E3A5F', textTransform: 'uppercase',
+            letterSpacing: '0.07em', marginBottom: 5 }}>
+            {t('suggestionRationaleLabel')}
+          </div>
+          <p style={{ margin: 0, fontSize: 13, color: '#344D6E', lineHeight: 1.5 }}>
+            {template.description}
+          </p>
+        </div>
+      )}
+    </button>
+  );
+}
+
 // ─── TileGrid ─────────────────────────────────────────────────────────────────
 
 function TileGrid({ templates, onSelect, t, showTrade = false }) {
@@ -2643,11 +2702,13 @@ export default function SablonokMobile() {
                               }} />
                             )}
                             {suggestions.length > 0 ? (
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                                 <p style={{ margin: 0, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 16, fontWeight: 700, color: '#fff', letterSpacing: '-0.01em', paddingLeft: 2 }}>
                                   {t('suggestionsHeader')}
                                 </p>
-                                <TileGrid templates={suggestions} onSelect={openApprove} t={t} showTrade={true} />
+                                {suggestions.map(tmpl => (
+                                  <SuggestionCard key={tmpl.id} template={tmpl} onSelect={openApprove} t={t} />
+                                ))}
                               </div>
                             ) : !generatorUsed && (
                               <div style={{ textAlign: 'center', padding: '8px 16px 16px' }}>
