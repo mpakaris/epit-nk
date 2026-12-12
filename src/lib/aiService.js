@@ -130,6 +130,7 @@ export async function openaiChat({
   temperature     = 0.3,
   maxTokens       = 2000,
   responseFormat  = { type: 'json_object' },
+  reasoningEffort = 'medium', // 'low' | 'medium' | 'high' — Responses API only
   userId,
   sessionId       = null,
   callType,
@@ -138,37 +139,79 @@ export async function openaiChat({
 }) {
   if (!OPENAI_KEY) throw new Error('OpenAI not configured');
 
-  const isReasoning = model.startsWith('o1') || model.startsWith('o3') || model.startsWith('o4');
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_KEY}` },
-    body: JSON.stringify({
-      model,
-      messages,
-      ...(isReasoning ? {} : { temperature }),
-      ...(isReasoning ? { max_completion_tokens: maxTokens } : { max_tokens: maxTokens }),
-      ...(responseFormat ? { response_format: responseFormat } : {}),
-    }),
-  });
+  const isLegacy = model.startsWith('gpt-4') || model.startsWith('o1') || model.startsWith('o3') || model.startsWith('o4');
+  const isNewGen = !isLegacy; // gpt-5.x, gpt-6.x → Responses API
 
-  const raw     = await res.json();
-  const content = raw.choices?.[0]?.message?.content || '';
-  const usage   = raw.usage || {};
+  let res, raw, content, tokensIn, tokensOut;
 
-  const { costMicro, snapshot } = await tokenCostMicro(model, usage.prompt_tokens, usage.completion_tokens);
-  logUsage({
-    userId, sessionId, provider: 'openai', model, callType, entityType, entityId,
-    promptText:    safePromptText(messages),
-    responseText:  content,
-    tokensIn:      usage.prompt_tokens,
-    tokensOut:     usage.completion_tokens,
-    costUsdMicro:  costMicro,
-    rateSnapshot:  snapshot,
-  });
+  if (isNewGen) {
+    // ── Responses API (/v1/responses) ────────────────────────────────────────
+    // Extract system message → instructions; remaining → input array
+    const systemMsg = messages.find(m => m.role === 'system');
+    const inputMsgs = messages
+      .filter(m => m.role !== 'system')
+      .map(m => ({ role: m.role, content: m.content }));
+
+    res = await fetch('https://api.openai.com/v1/responses', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_KEY}` },
+      body: JSON.stringify({
+        model,
+        input:            inputMsgs,
+        ...(systemMsg ? { instructions: systemMsg.content } : {}),
+        reasoning:        { effort: reasoningEffort },
+        max_output_tokens: maxTokens,
+        ...(responseFormat ? { text: { format: responseFormat } } : {}),
+      }),
+    });
+
+    raw = await res.json();
+
+    // Extract text: output[] → type:message → content[] → type:output_text
+    const msgItem  = (raw.output || []).find(o => o.type === 'message');
+    const textItem = (msgItem?.content || []).find(c => c.type === 'output_text');
+    content   = textItem?.text || '';
+    tokensIn  = raw.usage?.input_tokens  || 0;
+    tokensOut = raw.usage?.output_tokens || 0;
+
+  } else {
+    // ── Chat Completions API (/v1/chat/completions) ───────────────────────────
+    const isReasoning = model.startsWith('o1') || model.startsWith('o3') || model.startsWith('o4');
+
+    res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${OPENAI_KEY}` },
+      body: JSON.stringify({
+        model,
+        messages,
+        ...(isReasoning ? {} : { temperature }),
+        ...(isReasoning
+          ? { max_completion_tokens: maxTokens }
+          : { max_tokens: maxTokens }),
+        ...(responseFormat ? { response_format: responseFormat } : {}),
+      }),
+    });
+
+    raw = await res.json();
+    content   = raw.choices?.[0]?.message?.content || '';
+    tokensIn  = raw.usage?.prompt_tokens     || 0;
+    tokensOut = raw.usage?.completion_tokens || 0;
+  }
 
   if (!res.ok) throw new Error(raw.error?.message || `OpenAI error ${res.status}`);
 
-  return { content, usage, raw };
+  const { costMicro, snapshot } = await tokenCostMicro(model, tokensIn, tokensOut);
+  logUsage({
+    userId, sessionId, provider: 'openai', model, callType, entityType, entityId,
+    promptText:   safePromptText(messages),
+    responseText: content,
+    tokensIn,
+    tokensOut,
+    costUsdMicro: costMicro,
+    rateSnapshot: snapshot,
+  });
+
+  return { content, usage: raw.usage || {}, raw };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

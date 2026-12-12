@@ -109,5 +109,17 @@ export async function POST(request, { params }) {
     details: { template_id, template_name: template.name, section_id: sectionId, mode, entries_inserted: rows.length, has_dimensions: hasDimensions },
   });
 
+  // Track template usage for contractor analytics (best-effort, non-fatal)
+  admin.from('template_usage_events').insert([{
+    owner_id:    user.id,
+    template_id,
+    quote_id:    quoteId,
+    trade:       template.trade || null,
+    event_type:  'applied',
+    details:     { mode, entries_inserted: rows.length, section_id: sectionId },
+  }]).then(({ error }) => {
+    if (error) console.error('[apply-template] usage tracking failed:', error.message);
+  });
+
   return Response.json({ ok: true, inserted: rows.length, hasDimensions });
 }
