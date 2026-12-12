@@ -2316,22 +2316,14 @@ export default function SablonokMobile() {
   const finalTmpls  = userTmpls.filter(tmpl => tmpl.source !== 'ai_generated');
   const suggestions = userTmpls.filter(tmpl => tmpl.source === 'ai_generated');
 
-  // One-time generator: hidden after first successful generation
-  const storageKey = currentUser?.id ? `sablonok_ai_used_${currentUser.id}` : null;
-  const [generatorUsed, setGeneratorUsed] = useState(() =>
-    storageKey && typeof window !== 'undefined' ? localStorage.getItem(storageKey) === '1' : false
-  );
-  // Mark generator as used and open POD 2 when suggestions exist
+  // One-time generator — driven by DB flag profiles.ai_templates_generated only
+  const [generatorUsed, setGeneratorUsed] = useState(false);
+  // Open POD 2 when suggestions exist
   useEffect(() => {
     if (suggestions.length > 0) {
-      if (storageKey) localStorage.setItem(storageKey, '1');
-      const timer = setTimeout(() => {
-        setGeneratorUsed(true);
-        setOpenPod(2);
-      }, 0);
+      const timer = setTimeout(() => setOpenPod(2), 0);
       return () => clearTimeout(timer);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suggestions.length]);
 
   function openCreate()       { setFormTemplate(null); setFormMode('create');  setFormOpen(true); }
@@ -2398,16 +2390,12 @@ export default function SablonokMobile() {
       if (res.ok) {
         setPlatform(data.platform || []);
         setUserTmpls(data.user || []);
-        if (data.ai_templates_generated) {
-          setGeneratorUsed(true);
-          if (storageKey) localStorage.setItem(storageKey, '1');
-        }
+        if (data.ai_templates_generated) setGeneratorUsed(true);
       }
     } finally {
       setLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey]);
+  }, []);
   useEffect(() => { fetchTemplates(); }, [fetchTemplates]);
 
   // Group by trade_key for ordered sections
@@ -2651,7 +2639,6 @@ export default function SablonokMobile() {
                             {!generatorUsed && (
                               <AiGeneratorSection t={t} onGenerated={newTmpls => {
                                 setUserTmpls(prev => [...newTmpls, ...prev]);
-                                if (storageKey) localStorage.setItem(storageKey, '1');
                                 setGeneratorUsed(true);
                               }} />
                             )}
