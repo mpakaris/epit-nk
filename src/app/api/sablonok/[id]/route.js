@@ -30,16 +30,19 @@ export async function PATCH(request, { params }) {
     return Response.json({ error: 'Nem található vagy nincs jogosultságod.' }, { status: 404 });
 
   const body = await request.json();
-  const { name, trade, description, section_names, entries = [] } = body;
+  const { name, trade, description, section_names, entries = [], source } = body;
   if (!name?.trim())
     return Response.json({ error: 'A sablon neve kötelező.' }, { status: 400 });
 
-  const { error: updErr } = await admin.from('templates').update({
+  const updateFields = {
     name: name.trim(),
     trade: (trade || 'általános').trim(),
     description: description?.trim() || null,
     section_names: section_names ?? null,
-  }).eq('id', id);
+  };
+  if (source === 'manual') updateFields.source = 'manual';
+
+  const { error: updErr } = await admin.from('templates').update(updateFields).eq('id', id);
 
   if (updErr) {
     logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,

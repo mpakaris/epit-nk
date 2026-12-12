@@ -30,7 +30,7 @@ export async function GET() {
   const locale = profile?.locale || 'hu';
 
   const ENTRY_FIELDS = 'id, sort_order, name, name_i18n, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, section, pricing_product_id, pricing_product_name';
-  const TEMPLATE_FIELDS = `id, trade, trade_i18n, name, name_i18n, description, description_i18n, section_names, sort_order, template_entries(${ENTRY_FIELDS})`;
+  const TEMPLATE_FIELDS = `id, trade, trade_i18n, name, name_i18n, description, description_i18n, section_names, sort_order, source, is_general, quote_count, template_entries(${ENTRY_FIELDS})`;
 
   const { data: platform } = await admin.from('templates')
     .select(TEMPLATE_FIELDS)
