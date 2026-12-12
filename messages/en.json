@@ -3133,6 +3133,8 @@
     "suggestionDeleteBtn": "Delete suggestion",
     "suggestionsLabel": "Suggestions",
     "suggestionsHeader": "Suggested Templates based on Quotes",
+    "suggestionRationaleLabel": "Why do we recommend this?",
+    "suggestionQuoteCount": "quotes",
     "pod3Title": "Template Recommendations",
     "pod3Badge": "COMING SOON",
     "pod3CardText": "We will notify you here when your templates need attention. Don't worry — you'll receive an email when our algorithm has a recommendation."

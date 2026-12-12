@@ -275,12 +275,69 @@ function BundleRow({ bundle, onDetail }) {
   );
 }
 
+// ── WorkflowRow — groups upload sessions + generate call into one cost line ───
+
+function WorkflowRow({ genGroup, uploadGroups, onDetail }) {
+  const [open, setOpen] = useState(false);
+  const genRows     = genGroup.type === 'single' ? [genGroup.row] : genGroup.bundle;
+  const uploadRows  = uploadGroups.flatMap(g => g.type === 'single' ? [g.row] : g.bundle);
+  const allRows     = [...genRows, ...uploadRows];
+  const totalCost   = allRows.reduce((s, r) => s + (r.cost_usd_micro || 0), 0);
+  const totalTokens = allRows.reduce((s, r) => s + (r.tokens_total  || 0), 0);
+  const anchor = genRows[0];
+  const user   = anchor?.profile?.display_name || anchor?.profile?.email || anchor?.user_id?.slice(0, 8) || '–';
+
+  return (
+    <>
+      <tr
+        onClick={() => setOpen(o => !o)}
+        style={{ cursor: 'pointer', background: '#fff7ed', borderBottom: open ? 'none' : '1px solid var(--border-subtle)' }}
+        onMouseEnter={e => e.currentTarget.style.background = '#ffedd5'}
+        onMouseLeave={e => e.currentTarget.style.background = '#fff7ed'}
+      >
+        <td style={{ padding: '0.65rem 0.85rem', fontFamily: 'monospace', fontSize: '0.75rem', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>
+          <span style={{ marginRight: '0.4rem', fontSize: '0.7rem', color: '#ea580c' }}>{open ? '▼' : '▶'}</span>
+          {fmtTs(anchor?.created_at)}
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.8rem', fontWeight: 600 }}>{user}</td>
+        <td style={{ padding: '0.65rem 0.85rem' }}>
+          <Badge label={anchor?.source || 'web'} colors={SOURCE_COLOR[anchor?.source] || SOURCE_COLOR.web} />
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.75rem', color: '#ea580c', fontWeight: 600 }}>
+          Template Generation · {uploadGroups.length} upload batch{uploadGroups.length !== 1 ? 'es' : ''} + generate
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+          {fmtNum(totalTokens)} tokens total
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem' }} />
+        <td style={{ padding: '0.65rem 0.85rem', fontFamily: 'monospace', fontSize: '0.825rem', fontWeight: 700, color: '#ea580c' }}>
+          {fmtCost(totalCost)}
+        </td>
+        <td style={{ padding: '0.65rem 0.85rem', fontSize: '0.72rem', fontFamily: 'monospace', color: '#ea580c', fontWeight: 700 }}>
+          workflow
+        </td>
+      </tr>
+      {open && (
+        <>
+          {genGroup.type === 'single'
+            ? <UsageRow row={genGroup.row} onDetail={onDetail} indent />
+            : <BundleRow bundle={genGroup.bundle} onDetail={onDetail} />}
+          {uploadGroups.map((g, i) =>
+            g.type === 'single'
+              ? <UsageRow key={g.row.id} row={g.row} onDetail={onDetail} indent />
+              : <BundleRow key={g.bundle[0]?.session_id || i} bundle={g.bundle} onDetail={onDetail} />
+          )}
+          <tr><td colSpan={8} style={{ borderBottom: '2px solid #ea580022', padding: 0 }} /></tr>
+        </>
+      )}
+    </>
+  );
+}
+
 function RowList({ rows, onDetail }) {
-  // Group consecutive rows that share a session_id into bundles.
-  // Rows with no session_id stay as individual entries.
+  // Step 1: group by session_id
   const groups = [];
   const sessionMap = new Map();
-
   for (const row of rows) {
     if (!row.session_id) {
       groups.push({ type: 'single', row });
@@ -294,6 +351,38 @@ function RowList({ rows, onDetail }) {
     }
   }
 
+  // Step 2: detect template generation workflows.
+  // Rows are sorted descending — generate call appears before its upload sessions.
+  const WINDOW_MS = 24 * 60 * 60 * 1000;
+  const usedIdxs  = new Set();
+  const final     = [];
+
+  for (let i = 0; i < groups.length; i++) {
+    if (usedIdxs.has(i)) continue;
+    const g = groups[i];
+    const anchor = g.type === 'single' ? g.row : g.bundle[0];
+
+    if (anchor?.call_type === 'generate_templates_from_quotes') {
+      const genTime = new Date(anchor.created_at).getTime();
+      const relatedIdxs = [];
+      for (let j = i + 1; j < groups.length; j++) {
+        if (usedIdxs.has(j)) continue;
+        const rg = groups[j];
+        const rAnchor = rg.type === 'single' ? rg.row : rg.bundle[0];
+        if (rAnchor.user_id !== anchor.user_id) continue;
+        if (genTime - new Date(rAnchor.created_at).getTime() > WINDOW_MS) break;
+        if (rAnchor.entity_type === 'uploaded_quote') relatedIdxs.push(j);
+      }
+      if (relatedIdxs.length > 0) {
+        usedIdxs.add(i);
+        relatedIdxs.forEach(j => usedIdxs.add(j));
+        final.push({ type: 'workflow', genGroup: g, uploadGroups: relatedIdxs.map(j => groups[j]) });
+        continue;
+      }
+    }
+    final.push(g);
+  }
+
   return (
     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.825rem' }}>
       <thead>
@@ -304,10 +393,12 @@ function RowList({ rows, onDetail }) {
         </tr>
       </thead>
       <tbody>
-        {groups.map((g, i) =>
-          g.type === 'single'
-            ? <UsageRow key={g.row.id} row={g.row} onDetail={onDetail} />
-            : <BundleRow key={g.bundle[0].session_id} bundle={g.bundle} onDetail={onDetail} />
+        {final.map((g, i) =>
+          g.type === 'workflow'
+            ? <WorkflowRow key={i} genGroup={g.genGroup} uploadGroups={g.uploadGroups} onDetail={onDetail} />
+            : g.type === 'single'
+              ? <UsageRow key={g.row.id} row={g.row} onDetail={onDetail} />
+              : <BundleRow key={g.bundle[0].session_id} bundle={g.bundle} onDetail={onDetail} />
         )}
       </tbody>
     </table>

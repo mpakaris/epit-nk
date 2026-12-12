@@ -3133,6 +3133,8 @@
     "suggestionDeleteBtn": "Javaslat törlése",
     "suggestionsLabel": "Javaslatok",
     "suggestionsHeader": "Ajánlataid alapján javasolt sablonok",
+    "suggestionRationaleLabel": "Miért ajánljuk?",
+    "suggestionQuoteCount": "ajánlatból",
     "pod3Title": "Sablon Ajánlások",
     "pod3Badge": "HAMAROSAN",
     "pod3CardText": "Ide fogjuk jelezni, ha szükséges változtatást tennünk a sablonokban. Ne aggódj – emailben értesítünk, ha az algoritmusunk javaslatot tesz."
