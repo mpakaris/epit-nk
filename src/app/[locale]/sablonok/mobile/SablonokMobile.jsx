@@ -107,7 +107,13 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
   const totalMaterial = entries.filter(e => e.entry_type === 'material').length;
   const totalLabour   = entries.filter(e => e.entry_type === 'labour').length;
   const tc = TRADE_COLOR[template.trade_key || template.trade] || TRADE_COLOR['általános'];
-  const sectionGroups = groupEntriesBySections(entries, template, locale).filter(sg => sg.entries.length > 0);
+  const isAiTemplate  = template.source === 'ai_generated';
+  const sectionGroups = isAiTemplate
+    ? []
+    : groupEntriesBySections(entries, template, locale).filter(sg => sg.entries.length > 0);
+  const flatEntries   = isAiTemplate
+    ? [...entries].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    : [];
 
   return (
     <>
@@ -216,7 +222,49 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
               </div>
             );
           })}
-          {sectionGroups.length === 0 && (
+          {/* Flat list for AI-generated templates — no section taxonomy */}
+          {isAiTemplate && flatEntries.length > 0 && (
+            <div style={{ borderRadius: 16, overflow: 'hidden', flexShrink: 0,
+              boxShadow: '0 2px 8px -4px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.06)' }}>
+              {flatEntries.map((entry, ei) => {
+                const ec = ENTRY_TYPE_COLOR[entry.entry_type] || ENTRY_TYPE_COLOR.other;
+                const fc = FORMULA_COLOR[entry.qty_formula] || FORMULA_COLOR.fixed;
+                return (
+                  <div key={entry.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 16px',
+                    background: '#fff', borderTop: ei === 0 ? 'none' : '1px solid #F5F3EE' }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', lineHeight: 1.3 }}>{entry.name}</div>
+                      <div style={{ display: 'flex', gap: 5, marginTop: 4, flexWrap: 'wrap' }}>
+                        <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: ec.bg, color: ec.fg,
+                          fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                          {t(ENTRY_TYPE_TKEY[entry.entry_type] || 'entryTypeOther')}
+                        </span>
+                        <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: fc.bg, color: fc.fg,
+                          fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                          {entry.qty_formula === 'fixed'
+                            ? `${entry.qty_rate} ${entry.unit}`
+                            : `${entry.qty_rate} ${entry.unit}/${t(FORMULA_TKEY[entry.qty_formula] || 'formulaArea')}`}
+                        </span>
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                      {entry.suggested_price_huf != null ? (
+                        <>
+                          <div style={{ fontSize: 13, fontWeight: 800, color: '#0E1116', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>
+                            {entry.suggested_price_huf.toLocaleString('hu-HU')} Ft
+                          </div>
+                          <div style={{ fontSize: 11, color: '#5A5F68', marginTop: 1 }}>/ {entry.unit}</div>
+                        </>
+                      ) : (
+                        <span style={{ fontSize: 12, color: '#94A3B8', fontStyle: 'italic' }}>{t('ownPrice')}</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {!isAiTemplate && sectionGroups.length === 0 && (
             <div style={{ padding: '20px', fontSize: 13, color: '#8A8F97', textAlign: 'center' }}>
               {t('aiPreviewEmpty')}
             </div>
@@ -247,12 +295,18 @@ function TemplateTile({ template, onSelect, t, showTrade = false }) {
   const entries  = template.template_entries || [];
   const nLabour  = entries.filter(e => e.entry_type === 'labour').length;
   const nMat     = entries.filter(e => e.entry_type === 'material').length;
+  const isAI     = template.source === 'ai_generated';
   return (
     <button
       onClick={() => onSelect(template)}
-      style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '14px 12px 12px', borderRadius: 20, border: 0, background: '#fff', textAlign: 'left', cursor: 'pointer', minHeight: 108, width: '100%', boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.5), 0 2px 4px -1px rgba(0,0,0,0.2)' }}
+      style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '14px 12px 12px', borderRadius: 20, border: 0, background: '#fff', textAlign: 'left', cursor: 'pointer', minHeight: 108, width: '100%', boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.5), 0 2px 4px -1px rgba(0,0,0,0.2)', position: 'relative' }}
     >
-      <span style={{ fontSize: 14, fontWeight: 800, color: '#0E1116', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+      {isAI && (
+        <span style={{ position: 'absolute', top: 10, right: 10, height: 18, padding: '0 7px', borderRadius: 9, background: '#1E3A5F', color: '#fff', fontSize: 10, fontWeight: 800, letterSpacing: '0.04em', display: 'inline-flex', alignItems: 'center' }}>
+          {t('offerAiBadge')}
+        </span>
+      )}
+      <span style={{ fontSize: 14, fontWeight: 800, color: '#0E1116', lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', paddingRight: isAI ? 28 : 0 }}>
         {template.name}
       </span>
       <div style={{ display: 'flex', gap: 5, marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -1684,6 +1738,304 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   );
 }
 
+// ─── OfferUploadsSection ──────────────────────────────────────────────────────
+
+function OfferUploadsSection({ t, onGenerated }) {
+  const [uploads,     setUploads]     = useState([]);
+  const [loading,     setLoading]     = useState(true);
+  const [uploading,   setUploading]   = useState(false);
+  const [error,       setError]       = useState('');
+  const [deletingId,  setDeletingId]  = useState(null);
+  const [expanded,    setExpanded]    = useState(true);
+  const fileInputRef  = useRef(null);
+
+  const fetchUploads = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/uploaded-quotes');
+      if (res.ok) { const d = await res.json(); setUploads(d.uploads || []); }
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { fetchUploads(); }, [fetchUploads]);
+
+  const handleFileChange = async (e) => {
+    const fileList = Array.from(e.target.files || []);
+    if (!fileList.length) return;
+    e.target.value = '';
+    setError('');
+
+    const ACCEPTED_EXT = /\.(pdf|docx|doc|jpg|jpeg|png|webp|heic|heif)$/i;
+    const invalid = fileList.find(f => !ACCEPTED_EXT.test(f.name || ''));
+    if (invalid) { setError(t('offerInvalidType')); return; }
+    const tooBig = fileList.find(f => f.size > 10 * 1024 * 1024);
+    if (tooBig) { setError(t('offerFileTooLarge')); return; }
+
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fileList.forEach(f => fd.append('file', f));
+      const res = await fetch('/api/uploaded-quotes', { method: 'POST', body: fd });
+      if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || t('offerUploadError')); }
+      const { uploaded, errors } = await res.json();
+      if (uploaded?.length) setUploads(prev => [...uploaded, ...prev]);
+      if (errors?.length) setError(errors.map(e => `${e.file_name}: ${e.error}`).join('\n'));
+    } catch (err) { setError(err.message || t('offerUploadError')); }
+    finally { setUploading(false); }
+  };
+
+  const handleDelete = async (id) => {
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/uploaded-quotes/${id}`, { method: 'DELETE' });
+      if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error); }
+      setUploads(prev => prev.filter(u => u.id !== id));
+    } catch {}
+    setDeletingId(null);
+  };
+
+  const MIN_FOR_GENERATE = 3;
+  const canGenerate = uploads.length >= MIN_FOR_GENERATE;
+
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerate = async () => {
+    if (!canGenerate || generating) return;
+    setGenerating(true);
+    setError('');
+    try {
+      const res = await fetch('/api/uploaded-quotes/generate-templates', { method: 'POST' });
+      if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || t('offerUploadError')); }
+      const { templates } = await res.json();
+      if (templates?.length) onGenerated?.(templates);
+    } catch (err) { setError(err.message); }
+    finally { setGenerating(false); }
+  };
+
+  const formatSize = (bytes) => {
+    if (!bytes) return '';
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  };
+
+  return (
+    <div style={{ marginBottom: 16 }}>
+      {/* Card header */}
+      <button
+        type="button"
+        onClick={() => setExpanded(p => !p)}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px',
+          background: '#1E3A5F', borderRadius: expanded ? '20px 20px 0 0' : 20,
+          border: 0, cursor: 'pointer', textAlign: 'left',
+          boxShadow: expanded ? 'none' : '0 4px 16px rgba(0,0,0,0.3)' }}>
+        <div style={{ width: 36, height: 36, borderRadius: 18, background: 'rgba(255,255,255,0.14)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 2l1.6 4.8H18l-3.6 2.8 1.4 4.4L12 11.6 8.2 14l1.4-4.4L6 6.8h4.4z"/>
+            <circle cx="12" cy="20" r="1.5" fill="#fff" stroke="none"/>
+          </svg>
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+            <span style={{ fontSize: 15, fontWeight: 800, color: '#fff', letterSpacing: '-0.01em' }}>
+              {t('offerUploadSectionTitle')}
+            </span>
+            <span style={{ height: 18, padding: '0 7px', borderRadius: 9, background: '#C4860A',
+              color: '#fff', fontSize: 10, fontWeight: 800, letterSpacing: '0.05em',
+              display: 'inline-flex', alignItems: 'center' }}>
+              {t('offerUploadBeta')}
+            </span>
+          </div>
+          {uploads.length > 0 && (
+            <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>
+              {t('offerUploadCount', { count: uploads.length })}
+            </div>
+          )}
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5" strokeLinecap="round"
+          style={{ transform: expanded ? 'rotate(90deg)' : 'rotate(0)', transition: 'transform 0.2s', flexShrink: 0 }} aria-hidden="true">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+
+      {/* Card body */}
+      {expanded && (
+        <div style={{ background: '#fff', borderRadius: '0 0 20px 20px', padding: '14px 16px 16px',
+          boxShadow: '0 4px 16px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+          {/* Description */}
+          <p style={{ margin: 0, fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>
+            {t('offerUploadSectionDesc')}
+          </p>
+
+          {/* Error banner */}
+          {error && (
+            <div style={{ background: '#FDECEC', borderRadius: 10, padding: '10px 14px',
+              fontSize: 13, fontWeight: 600, color: '#B71C1C' }}>
+              {error}
+            </div>
+          )}
+
+          {/* Upload list */}
+          {loading ? (
+            <div style={{ display: 'flex', gap: 10, flexDirection: 'column' }}>
+              {[0, 1].map(i => (
+                <div key={i} style={{ height: 48, borderRadius: 12, background: '#F1F1F3',
+                  animation: 'shimmer 1.4s ease-in-out infinite' }} />
+              ))}
+            </div>
+          ) : uploads.length === 0 ? (
+            <div style={{ padding: '16px 0 4px', textAlign: 'center' }}>
+              <div style={{ width: 44, height: 44, borderRadius: 22, background: '#F1F1F3',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 8px' }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <p style={{ margin: 0, fontSize: 13, color: '#8A8F97' }}>{t('offerNoUploads')}</p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {uploads.map(u => {
+                const isDeleting = deletingId === u.id;
+                return (
+                  <div key={u.id} style={{ display: 'flex', alignItems: 'center', gap: 10,
+                    padding: '10px 12px', borderRadius: 12, background: '#F7F5EF' }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 8, background: '#E8E5DF',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                      </svg>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: '#0E1116',
+                        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {u.file_name}
+                      </div>
+                      {(u.trade || u.file_format) && (
+                        <div style={{ marginTop: 2, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                          {u.trade && (
+                            <span style={{ height: 18, padding: '0 7px', borderRadius: 9,
+                              background: '#E8E5DF', color: '#5A5F68', fontSize: 10, fontWeight: 700,
+                              display: 'inline-flex', alignItems: 'center' }}>
+                              {u.trade}
+                            </span>
+                          )}
+                          {u.file_format && u.file_format !== 'pdf_digital' && (
+                            <span style={{ height: 18, padding: '0 7px', borderRadius: 9,
+                              background: '#FEF3C7', color: '#92400E', fontSize: 10, fontWeight: 700,
+                              display: 'inline-flex', alignItems: 'center' }}>
+                              {u.file_format === 'pdf_scanned' ? 'scan' : u.file_format === 'image' ? 'kép' : u.file_format}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(u.id)}
+                      disabled={isDeleting}
+                      aria-label={t('offerDeleteBtn')}
+                      style={{ width: 32, height: 32, border: 0, borderRadius: 16,
+                        background: '#FDECEC', color: '#B71C1C',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        cursor: isDeleting ? 'default' : 'pointer', opacity: isDeleting ? 0.5 : 1,
+                        flexShrink: 0 }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
+                      </svg>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Action buttons */}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => { setError(''); fileInputRef.current?.click(); }}
+              disabled={uploading}
+              style={{ flex: 1, height: 48, border: 0, borderRadius: 24,
+                background: uploading ? '#B9B5AA' : '#1E3A5F', color: '#fff',
+                fontSize: 14, fontWeight: 700, cursor: uploading ? 'default' : 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+              {uploading ? (
+                <>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
+                    style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                  </svg>
+                  {t('offerUploading')}
+                </>
+              ) : (
+                <>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  {t('offerUploadBtn')}
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={!canGenerate || generating}
+              title={canGenerate ? '' : t('offerGenerateHint')}
+              style={{ flex: 1, height: 48, border: 0, borderRadius: 24,
+                background: canGenerate ? '#0E1116' : '#E8E5DF',
+                color: canGenerate ? '#fff' : '#94A3B8',
+                fontSize: 14, fontWeight: 700, cursor: (canGenerate && !generating) ? 'pointer' : 'default',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+                opacity: generating ? 0.7 : 1 }}>
+              {generating ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"
+                  style={{ animation: 'spin 1s linear infinite' }} aria-hidden="true">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+              ) : !canGenerate ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              ) : null}
+              {generating ? t('offerUploading') : t('offerGenerateBtn')}
+            </button>
+          </div>
+
+          {/* Hint under generate button */}
+          {!canGenerate && uploads.length < MIN_FOR_GENERATE && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 2px' }}>
+              <div style={{ flex: 1, height: 4, borderRadius: 2, background: '#E8E5DF', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${(uploads.length / MIN_FOR_GENERATE) * 100}%`,
+                  background: '#1E3A5F', borderRadius: 2, transition: 'width 0.3s' }} />
+              </div>
+              <span style={{ fontSize: 11, color: '#8A8F97', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                {uploads.length}/{MIN_FOR_GENERATE}
+              </span>
+            </div>
+          )}
+
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
+            multiple
+            onChange={handleFileChange}
+            style={{ display: 'none' }}
+            aria-hidden="true"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Main page ───────────────────────────────────────────────────────────────
 
 export default function SablonokMobile() {
@@ -1932,23 +2284,51 @@ export default function SablonokMobile() {
           {/* My templates tab */}
           {tab === 'user' && (
             isPremium ? (
-              q ? (
-                searchResults.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '48px 24px', color: '#8A8F9A' }}>
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ marginBottom: 10 }}><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                    <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{t('searchEmpty')}</p>
+              <>
+                <OfferUploadsSection t={t} onGenerated={newTmpls => setUserTmpls(prev => [...newTmpls, ...prev])} />
+                {q ? (
+                  searchResults.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '48px 24px', color: '#8A8F9A' }}>
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ marginBottom: 10 }}><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                      <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{t('searchEmpty')}</p>
+                    </div>
+                  ) : <TileGrid templates={searchResults} onSelect={openEdit} t={t} showTrade={true} />
+                ) : userTmpls.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '48px 24px', background: '#fff', borderRadius: 20, marginTop: 10, boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.4)' }}>
+                    <div style={{ fontSize: 40, marginBottom: 12 }}>📋</div>
+                    <p style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{t('emptyUserTitle')}</p>
+                    <p style={{ margin: '0 0 20px', fontSize: 13, color: '#5A5F68' }}>{t('emptyUserSubtitle')}</p>
+                    <button onClick={openCreate} style={{ height: 44, padding: '0 24px', borderRadius: 22, border: 0, background: '#0E1116', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+                      {t('newTemplateBtn')}
+                    </button>
                   </div>
-                ) : <TileGrid templates={searchResults} onSelect={openEdit} t={t} showTrade={true} />
-              ) : userTmpls.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '48px 24px', background: '#fff', borderRadius: 20, marginTop: 10, boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.4)' }}>
-                  <div style={{ fontSize: 40, marginBottom: 12 }}>📋</div>
-                  <p style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{t('emptyUserTitle')}</p>
-                  <p style={{ margin: '0 0 20px', fontSize: 13, color: '#5A5F68' }}>{t('emptyUserSubtitle')}</p>
-                  <button onClick={openCreate} style={{ height: 44, padding: '0 24px', borderRadius: 22, border: 0, background: '#0E1116', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-                    {t('newTemplateBtn')}
-                  </button>
-                </div>
-              ) : <TileGrid templates={userTmpls} onSelect={openEdit} t={t} />
+                ) : (() => {
+                  const generalTmpls = userTmpls.filter(t => t.is_general);
+                  const tradeTmpls   = userTmpls.filter(t => !t.is_general);
+                  return (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                      {generalTmpls.length > 0 && (
+                        <div>
+                          <div style={{ fontSize: 11, fontWeight: 800, color: '#5A5F68', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: 10, paddingLeft: 4 }}>
+                            {t('offerGeneralSection')}
+                          </div>
+                          <TileGrid templates={generalTmpls} onSelect={openEdit} t={t} showTrade={true} />
+                        </div>
+                      )}
+                      {tradeTmpls.length > 0 && (
+                        <div>
+                          {generalTmpls.length > 0 && (
+                            <div style={{ fontSize: 11, fontWeight: 800, color: '#5A5F68', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: 10, paddingLeft: 4 }}>
+                              {t('offerTradeSection')}
+                            </div>
+                          )}
+                          <TileGrid templates={tradeTmpls} onSelect={openEdit} t={t} />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </>
             ) : (
               <div style={{ background: '#fff', borderRadius: 20, padding: '28px 20px', marginTop: 10, boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.4)', textAlign: 'center' }}>
                 <div style={{ width: 48, height: 48, borderRadius: 24, background: '#FFF8E1', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>

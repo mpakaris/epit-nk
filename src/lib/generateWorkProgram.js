@@ -7,7 +7,7 @@
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
 
-const MODEL = 'o3';
+const MODEL = 'gpt-6.2-sol';
 
 export const TRADE_KEYWORDS = [
   [/parketta|csiszol|lakkoz|olajoz/,                                'parkettás'],
@@ -282,7 +282,7 @@ FELÜLET SZÁMÍTÁS — mindig így számold:
     → Rossz állapot / 2 réteg: duplázd a mennyiséget!
   Soha ne add csak a padló területét fal- vagy festési munka mennyiségként.`;
 
-  const userPrompt = `Elemzd ezt a leírást és készíts belőle munkaprogramot.
+  const userPrompt = `Elemzd ezt a leírást és készíts belőle munkaprogramot JSON formátumban.
 
 Leírás: "${combinedText}"
 
@@ -348,7 +348,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
 
   const { content } = await openaiChat({
     messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
-    model: MODEL, temperature: 0.3, maxTokens: 10000,
+    model: MODEL, maxTokens: 10000, reasoningEffort: 'high',
     callType, userId, sessionId, entityType, entityId,
   });
 
