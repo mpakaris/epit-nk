@@ -1613,7 +1613,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       footer={manualFooter}
     >
       {/* Header area */}
-      <div style={{ paddingBottom: 14 }}>
+      <div style={{ paddingTop: 25, paddingBottom: 14 }}>
         {/* Row 1 — title + close */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
           {mode === 'create' && (
@@ -2398,11 +2398,16 @@ export default function SablonokMobile() {
       if (res.ok) {
         setPlatform(data.platform || []);
         setUserTmpls(data.user || []);
+        if (data.ai_templates_generated) {
+          setGeneratorUsed(true);
+          if (storageKey) localStorage.setItem(storageKey, '1');
+        }
       }
     } finally {
       setLoading(false);
     }
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
   useEffect(() => { fetchTemplates(); }, [fetchTemplates]);
 
   // Group by trade_key for ordered sections

@@ -24,7 +24,7 @@ export async function GET() {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles')
-    .select('active_collective_id, locale, is_subscription_premium, subscription_tier, trial_ends_at')
+    .select('active_collective_id, locale, is_subscription_premium, subscription_tier, trial_ends_at, ai_templates_generated')
     .eq('id', user.id).single();
 
   const locale = profile?.locale || 'hu';
@@ -48,8 +48,9 @@ export async function GET() {
   }
 
   return Response.json({
-    platform: resolveTemplates(platform, locale),
-    user:     resolveTemplates(userTemplates, locale),
+    platform:               resolveTemplates(platform, locale),
+    user:                   resolveTemplates(userTemplates, locale),
+    ai_templates_generated: profile?.ai_templates_generated ?? false,
   });
 }
 
