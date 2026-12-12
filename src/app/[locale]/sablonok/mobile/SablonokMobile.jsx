@@ -1613,16 +1613,16 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       footer={manualFooter}
     >
       {/* Header area */}
-      <div style={{ padding: '0 16px 14px' }}>
+      <div style={{ padding: '12px 16px 14px' }}>
         {/* Row 1 — title + close */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
           {mode === 'create' && (
             <button type="button" onClick={goBack}
               style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
           )}
-          <div style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: '#0E1116', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116', flex: 1, minWidth: 0, lineHeight: 1.25 }}>
             {name || (mode === 'edit' ? t('formEditTitle') : t('formCreateTitle'))}
           </div>
           <button type="button" onClick={onClose}
