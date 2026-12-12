@@ -371,12 +371,12 @@ function SuggestionCard({ template, onSelect, t }) {
       </div>
       {/* Rationale box */}
       {template.description && (
-        <div style={{ background: '#F0F4FF', borderRadius: 12, padding: '10px 12px' }}>
-          <div style={{ fontSize: 10, fontWeight: 800, color: '#1E3A5F', textTransform: 'uppercase',
+        <div style={{ background: '#F5F3EE', borderRadius: 12, padding: '10px 12px' }}>
+          <div style={{ fontSize: 10, fontWeight: 800, color: '#5A5F68', textTransform: 'uppercase',
             letterSpacing: '0.07em', marginBottom: 5 }}>
             {t('suggestionRationaleLabel')}
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: '#344D6E', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 13, color: '#0E1116', lineHeight: 1.5 }}>
             {template.description}
           </p>
         </div>
