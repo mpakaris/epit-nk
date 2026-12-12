@@ -398,24 +398,39 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
       zIndex={411}
       gap={12}
       footer={
-        <>
-          <button type="button" onClick={handleSave} disabled={!canSave}
-            style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? HEADER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', width: '100%' }}>
-            {saving ? t('formSaving') : t('formSaveBtn')}
-          </button>
-          {!isEdit && (
+        isEdit ? (
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" onClick={handleDelete} disabled={deleting} aria-label={t('formDeleteEntry')}
+              style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#7F1D1D', color: '#fff',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: deleting ? 'default' : 'pointer', opacity: deleting ? 0.6 : 1, flexShrink: 0 }}>
+              {deleting ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }}>
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+                  <path d="M10 11v6M14 11v6"/>
+                </svg>
+              )}
+            </button>
+            <button type="button" onClick={handleSave} disabled={!canSave}
+              style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: canSave ? '#1E293B' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
+              {saving ? t('formSaving') : t('formSaveBtn')}
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={handleSaveAndNext} disabled={!canSave}
-              style={{ height: 54, border: 0, borderRadius: 27, background: '#F1F1F3', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', opacity: canSave ? 1 : 0.5, width: '100%' }}>
+              style={{ flex: 6, height: 60, border: 0, borderRadius: 30, background: canSave ? '#F1F1F3' : '#E8E5DF', color: canSave ? '#0E1116' : '#B0ADA6', fontSize: 15, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
               {t('formAddBtn')}
             </button>
-          )}
-          {isEdit && (
-            <button type="button" onClick={handleDelete} disabled={deleting}
-              style={{ height: 54, border: 0, borderRadius: 27, background: '#FDECEC', color: '#B71C1C', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
-              {deleting ? '…' : t('formDeleteEntry')}
+            <button type="button" onClick={handleSave} disabled={!canSave}
+              style={{ flex: 6, height: 60, border: 0, borderRadius: 30, background: canSave ? '#1E293B' : '#B9B5AA', color: '#fff', fontSize: 15, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
+              {saving ? t('formSaving') : t('formSaveBtn')}
             </button>
-          )}
-        </>
+          </div>
+        )
       }
     >
       {/* Header */}
@@ -442,27 +457,27 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
         })}
       </div>
 
-      {/* Section picker — only shown when editing so user can move item between sections */}
-      {isEdit && <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('entrySection')}</span>
-        <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2, scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
-          {TEMPLATE_SECTIONS.map(sec => {
-            const isActive = section === sec.key;
-            return (
-              <button key={sec.key} type="button" onClick={() => setSection(sec.key)}
-                style={{ height: 36, padding: '0 12px', border: 0, borderRadius: 18, flexShrink: 0, background: isActive ? sec.color : '#F1F1F3', color: isActive ? sec.fg : '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background 0.15s, color 0.15s' }}>
-                {getSectionName({ section_names: {} }, sec.key, locale)}
-              </button>
-            );
-          })}
-        </div>
-      </div>}
-
       {/* Description */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('formEntryNameLabel')}</span>
         <input autoFocus={!isEdit} style={FLD} value={desc} onChange={e => setDesc(e.target.value)} placeholder={t('formEntryNamePlaceholder')} />
       </label>
+
+      {/* Section picker */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('entrySection')}</span>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+          {TEMPLATE_SECTIONS.map(sec => {
+            const isActive = section === sec.key;
+            return (
+              <button key={sec.key} type="button" onClick={() => setSection(sec.key)}
+                style={{ height: 36, padding: '0 8px', border: 0, borderRadius: 18, background: isActive ? sec.color : '#F1F1F3', color: isActive ? sec.fg : '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', transition: 'background 0.15s, color 0.15s' }}>
+                {getSectionName({ section_names: {} }, sec.key, locale)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Qty stepper + unit chips */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -1628,8 +1643,62 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
         </div>
       </div>
 
-      {/* Section pods */}
-      <div style={{ padding: '0 14px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {/* Approve mode: flat list with section chips */}
+      {isApprove && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <div style={{ background: '#fff', borderRadius: 20, overflow: 'hidden', boxShadow: '0 4px 20px rgba(0,0,0,0.12)' }}>
+            {[...entries].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)).map((entry, idx) => {
+              const m       = TYPE_META_FORM[entry.entry_type] || TYPE_META_FORM.other;
+              const typeKey = entry.entry_type === 'labour' ? 'typeLabour' : entry.entry_type === 'material' ? 'typeMaterial' : 'typeOther';
+              const sec     = TEMPLATE_SECTIONS.find(s => s.key === (entry.section || 'fo_munka'));
+              const hasPrice = entry.suggested_price_huf != null;
+              return (
+                <button key={entry.id || idx} type="button" onClick={() => openEntryEdit(entry)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', width: '100%',
+                    background: 'transparent', border: 0, borderTop: idx > 0 ? '1px solid #F1F0ED' : 'none',
+                    cursor: 'pointer', textAlign: 'left' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 5 }}>
+                      {entry.name}
+                    </div>
+                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                      <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: m.bg, color: m.fg, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                        {t(typeKey)}
+                      </span>
+                      {sec && (
+                        <span style={{ height: 20, padding: '0 8px', borderRadius: 10, background: `${sec.color}22`, color: sec.color, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
+                          {getSectionName({ section_names: {} }, entry.section || 'fo_munka', locale)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {hasPrice && (
+                    <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                      <div style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 13, color: '#0E1116', whiteSpace: 'nowrap' }}>
+                        {Number(entry.suggested_price_huf).toLocaleString('hu-HU')} Ft
+                      </div>
+                      <div style={{ fontSize: 11, color: '#8A8F97' }}>/ {entry.unit ?? 'db'}</div>
+                    </div>
+                  )}
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C0BDB8" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                    <path d="M9 18l6-6-6-6"/>
+                  </svg>
+                </button>
+              );
+            })}
+            <button type="button" onClick={() => openEntryNew('fo_munka')}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', width: '100%',
+                background: 'transparent', border: 0, borderTop: '1px solid #F1F0ED',
+                cursor: 'pointer', color: '#5A5F68', fontSize: 14, fontWeight: 700, textAlign: 'left' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              {t('addEntryInSection')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Section pods — edit mode only */}
+      {!isApprove && <div style={{ padding: '0 14px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {grouped.map(({ key, name: sectionDisplayName, entries: sectionEntries }) => {
           const sec      = TEMPLATE_SECTIONS.find(s => s.key === key);
           const isExp    = expandedSection === key;
@@ -1742,7 +1811,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
           );
         })}
 
-      </div>
+      </div>}
     </Sheet>
     </>
   );
