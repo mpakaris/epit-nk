@@ -1686,14 +1686,16 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
                 </button>
               );
             })}
-            <button type="button" onClick={() => openEntryNew('fo_munka')}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', width: '100%',
-                background: 'transparent', border: 0, borderTop: '1px solid #F1F0ED',
-                cursor: 'pointer', color: '#5A5F68', fontSize: 14, fontWeight: 700, textAlign: 'left' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              {t('addEntryInSection')}
-            </button>
           </div>
+          <button type="button" onClick={() => openEntryNew('fo_munka')}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+              height: 56, width: '100%', marginTop: 10,
+              border: '2px dashed rgba(0,0,0,0.18)', borderRadius: 20,
+              background: 'transparent', cursor: 'pointer',
+              color: '#5A5F68', fontSize: 15, fontWeight: 700 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            {t('addEntryInSection')}
+          </button>
         </div>
       )}
 
