@@ -227,6 +227,11 @@ export async function POST() {
     if (full) saved.push(full);
   }
 
+  // Permanent one-time flag — marks this user as having run AI generation
+  if (saved.length > 0) {
+    await admin.from('profiles').update({ ai_templates_generated: true }).eq('id', user.id);
+  }
+
   logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
     action: 'generate_templates.success', targetType: 'template',
     details: { quote_count: quotes.length, template_count: saved.length } });
