@@ -1613,7 +1613,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       footer={manualFooter}
     >
       {/* Header area */}
-      <div style={{ padding: '12px 16px 14px' }}>
+      <div style={{ paddingBottom: 14 }}>
         {/* Row 1 — title + close */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
           {mode === 'create' && (
