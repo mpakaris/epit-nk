@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { getEffectiveTier } from '@/lib/featureGates';
+import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 
 async function getAuth() {
@@ -21,8 +21,10 @@ export async function PATCH(request, { params }) {
     .select('display_name, is_subscription_premium, subscription_tier, trial_ends_at')
     .eq('id', user.id).single();
 
-  if (!isEffectivePremium(profile))
-    return Response.json({ error: 'Premium required.' }, { status: 403 });
+  // Basic+ required to edit any user template (Free tier is read-only)
+  const editGate = checkGate(profile, 'templates_own');
+  if (!editGate.allowed)
+    return Response.json({ error: editGate.error, upgrade_required: editGate.upgradeTarget }, { status: 403 });
 
   const { data: tmpl } = await admin.from('templates')
     .select('id, owner_id, is_platform').eq('id', id).single();
@@ -37,8 +39,7 @@ export async function PATCH(request, { params }) {
 
   // Approve action (ai_generated → manual): check Basic own-template limit
   if (source === 'manual' && tmpl.source === 'ai_generated') {
-    const tier = getEffectiveTier(profile);
-    if (tier !== 'premium') {
+    if (getEffectiveTier(profile) !== 'premium') {
       const { count } = await admin.from('templates')
         .select('id', { count: 'exact', head: true })
         .eq('is_platform', false)
