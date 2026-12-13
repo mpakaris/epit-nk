@@ -29,8 +29,8 @@ export const FEATURE_GATES = {
   calendar:               { minTier: 'basic' },
 
   // ── Templates ────────────────────────────────────────────────────
-  // Free+ can duplicate up to 5 platform templates
-  templates_duplicate:    { minTier: 'free',  limit: 5 },
+  // Basic+ can duplicate platform templates (up to 5)
+  templates_duplicate:    { minTier: 'basic', limit: 5 },
   // Basic+ can apply templates in survey/quote UI (no limit on apply)
   templates_manual:       { minTier: 'basic' },
   // Basic+ can create/approve own templates, limit 5
