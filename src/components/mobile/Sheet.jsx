@@ -164,7 +164,7 @@ export default function Sheet({
           <div style={{ flexShrink: 0, padding: hasTitleHeader ? '10px 16px 14px' : '10px 16px 0' }}>
             <SheetHandle />
             {hasTitleHeader && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 18 }}>
                 <span style={{ flex: 1, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
                   {title}
                 </span>
