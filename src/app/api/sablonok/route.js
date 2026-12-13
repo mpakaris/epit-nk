@@ -32,11 +32,12 @@ function applyLocks(templates, tier) {
 
   return templates.map(t => {
     if (t.source === 'ai_generated') return { ...t, locked: false };
+    // Free tier: all templates are read-only (copies are "saved for later" until upgrade)
+    if (tier === 'free') return { ...t, locked: true };
     if (t.source === 'duplicated') {
       return { ...t, locked: duplicated.indexOf(t) >= TEMPLATE_LIMIT };
     }
     if (t.source === 'manual') {
-      if (tier === 'free') return { ...t, locked: true };
       return { ...t, locked: own.indexOf(t) >= TEMPLATE_LIMIT };
     }
     return { ...t, locked: false };

@@ -951,6 +951,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   };
 
   const handleDuplicate = async () => {
+    if (locked) { setLockedUpgradeOpen(true); return; }
     setDuplicating(true);
     try { await onDuplicate(template); }
     catch {}
