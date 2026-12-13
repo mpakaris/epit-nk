@@ -8,7 +8,7 @@ import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext'
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import AudioRecorder from '@/components/AudioRecorder';
 import { UNIT_I18N } from '@/lib/constants';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 import PageSpinner from '@/components/PageSpinner';
 import Sheet from '@/components/mobile/Sheet';
 
@@ -929,6 +929,7 @@ function ItemsMobileInner() {
     generateSurveyEntryItems, updateSurveyEntry,
     isDemoMode, currentUser,
   } = useApp();
+  const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
 
@@ -1001,7 +1002,7 @@ function ItemsMobileInner() {
   const openAdd    = () => { if (isReadOnly) { openUpgrade(); return; } setAddSheet({ mode: 'add' });  setAnySheet(true); };
   const openEdit   = (item) => { if (isReadOnly) { openUpgrade(); return; } setAddSheet({ mode: 'edit', item }); setAnySheet(true); };
   const openContextMenu = () => { setContextMenu(true); setAnySheet(true); };
-  const openTemplatePicker = () => { if (isReadOnly) { openUpgrade(); return; } if (!isEffectivePremium(currentUser || {})) { openUpgrade(); return; } setContextMenu(false); setTemplatePicker(true); setAnySheet(true); };
+  const openTemplatePicker = () => { if (isReadOnly) { openUpgrade(); return; } if (!canUseTemplates) { openUpgrade(); return; } setContextMenu(false); setTemplatePicker(true); setAnySheet(true); };
 
   const handleApplyTemplateEntries = async (entries) => {
     if (isReadOnly) { openUpgrade(); return; }
@@ -1014,6 +1015,7 @@ function ItemsMobileInner() {
         unit: e.unit || null,
         source: 'manual',
         is_confirmed: true,
+        from_template: true,
       }).catch(() => {}))
     );
   };

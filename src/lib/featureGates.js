@@ -29,8 +29,14 @@ export const FEATURE_GATES = {
   calendar:               { minTier: 'basic' },
 
   // ── Templates ────────────────────────────────────────────────────
-  templates_manual:       { minTier: 'basic', limit: 5 },
-  templates_ai:           { minTier: 'premium' },
+  // Free+ can duplicate up to 5 platform templates
+  templates_duplicate:    { minTier: 'free',  limit: 5 },
+  // Basic+ can apply templates in survey/quote UI (no limit on apply)
+  templates_manual:       { minTier: 'basic' },
+  // Basic+ can create/approve own templates, limit 5
+  templates_own:          { minTier: 'basic', limit: 5 },
+  // Basic+ can run AI generation from uploaded quotes
+  templates_ai:           { minTier: 'basic' },
 
   // ── Media ────────────────────────────────────────────────────────
   video_upload:           { minTier: 'premium' },

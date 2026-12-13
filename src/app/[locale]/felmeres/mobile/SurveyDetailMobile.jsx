@@ -1266,6 +1266,7 @@ function SurveyDetailMobileInner() {
         unit: e.unit || null,
         source: 'manual',
         is_confirmed: true,
+        from_template: true,
       }).catch(() => {}))
     );
   };

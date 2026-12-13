@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { getEffectiveTier } from '@/lib/featureGates';
 import { UNIT_I18N } from '@/lib/constants';
 import { TEMPLATE_SECTIONS, groupEntriesBySections, getSectionName } from '@/lib/templateSections';
 import UpgradeModal from '@/components/UpgradeModal';
@@ -343,8 +344,18 @@ function SuggestionCard({ template, onSelect, t }) {
         boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.5), 0 2px 4px -1px rgba(0,0,0,0.2)',
         position: 'relative' }}
     >
-      {/* AI badge — only for suggestions */}
-      {template.source === 'ai_generated' && (
+      {/* Lock badge */}
+      {template.locked && (
+        <span style={{ position: 'absolute', top: 10, right: 10, height: 18, padding: '0 7px',
+          borderRadius: 9, background: '#374151', color: '#fff', fontSize: 10, fontWeight: 800,
+          letterSpacing: '0.04em', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17 11H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zM12 17a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5-6V9a5 5 0 0 0-10 0v2H5V9a7 7 0 1 1 14 0v2h-2z"/>
+          </svg>
+        </span>
+      )}
+      {/* AI badge — only for unlocked suggestions */}
+      {!template.locked && template.source === 'ai_generated' && (
         <span style={{ position: 'absolute', top: 10, right: 10, height: 18, padding: '0 7px',
           borderRadius: 9, background: '#1E3A5F', color: '#fff', fontSize: 10, fontWeight: 800,
           letterSpacing: '0.04em', display: 'inline-flex', alignItems: 'center' }}>
@@ -816,8 +827,10 @@ function PrimaryBtn({ onClick, disabled, children }) {
 
 // ─── TemplateFormSheet — multi-step stepper ───────────────────────────────────
 
-function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, onClose, onDuplicate, t }) {
+function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, onClose, onDuplicate, t, locked = false }) {
   const locale = useLocale();
+  const { isDemoMode } = useApp();
+  const [lockedUpgradeOpen, setLockedUpgradeOpen] = useState(false);
   useScrollLock(true); // always mounted when open; Sheet children handle their own lock too
 
   // Navigation stack — allows back-tracking through the stepper
@@ -891,8 +904,8 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
 
   // ─── Entry sheet handlers ───────────────────────────────────────────────────
 
-  const openEntryNew  = (sectionKey) => setEntrySheet({ section: sectionKey, entry: null });
-  const openEntryEdit = (entry)      => setEntrySheet({ section: entry.section || 'fo_munka', entry });
+  const openEntryNew  = (sectionKey) => { if (locked) { setLockedUpgradeOpen(true); return; } setEntrySheet({ section: sectionKey, entry: null }); };
+  const openEntryEdit = (entry)      => { if (locked) { setLockedUpgradeOpen(true); return; } setEntrySheet({ section: entry.section || 'fo_munka', entry }); };
 
   const handleSaveEntry = (fields) => {
     if (entrySheet.entry) {
@@ -916,6 +929,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
   // ─── Template save / delete ─────────────────────────────────────────────────
 
   const handleSave = async () => {
+    if (locked) { setLockedUpgradeOpen(true); return; }
     if (!name.trim()) { setError(t('formNameRequired')); return; }
     setSaving(true); setError('');
     try {
@@ -1668,6 +1682,18 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
 
   return (
     <>
+    {lockedUpgradeOpen && (
+      <Sheet isOpen onClose={() => setLockedUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} zIndex={403}>
+        <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
+        <a
+          href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
+          onClick={() => setLockedUpgradeOpen(false)}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}
+        >
+          {t('addTmplUpgradeCta')}
+        </a>
+      </Sheet>
+    )}
     {confirmDel && (
       <Sheet
         onClose={() => setConfirmDel(false)}
@@ -1720,6 +1746,13 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
+        {/* Locked read-only banner */}
+        {locked && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, padding: '8px 12px', borderRadius: 12, background: '#FFF3CD' }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#92610A" aria-hidden="true"><path d="M17 11H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zM12 17a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5-6V9a5 5 0 0 0-10 0v2H5V9a7 7 0 1 1 14 0v2h-2z"/></svg>
+            <span style={{ flex: 1, fontSize: 12, fontWeight: 600, color: '#92610A', lineHeight: 1.4 }}>{t('lockedReadOnly')}</span>
+          </div>
+        )}
         {/* Row 2 — trade chip + items chip */}
         <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
           {trade && (
@@ -2290,12 +2323,14 @@ function GenerateProgressSheet({ uploads, progressState, t }) {
 
 // ─── AiGeneratorSection ──────────────────────────────────────────────────────
 
-function AiGeneratorSection({ t, onGenerated }) {
+function AiGeneratorSection({ t, onGenerated, canUseAI = true }) {
   const [galleryOpen,       setGalleryOpen]       = useState(false);
   const [generating,        setGenerating]        = useState(false);
   const [generatingUploads, setGeneratingUploads] = useState([]);
   const [progressState,     setProgressState]     = useState('working');
   const [galleryError,      setGalleryError]      = useState('');
+  const [aiUpgradeOpen,     setAiUpgradeOpen]     = useState(false);
+  const { isDemoMode } = useApp();
 
   const handleStartGenerate = async (uploads) => {
     setGeneratingUploads(uploads);
@@ -2326,7 +2361,7 @@ function AiGeneratorSection({ t, onGenerated }) {
       {/* Entry button */}
       <button
         type="button"
-        onClick={() => { setGalleryError(''); setGalleryOpen(true); }}
+        onClick={() => { if (!canUseAI) { setAiUpgradeOpen(true); return; } setGalleryError(''); setGalleryOpen(true); }}
         style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
           background: '#1E3A5F', borderRadius: 20, border: 0, cursor: 'pointer', textAlign: 'left',
           boxShadow: '0 4px 16px rgba(0,0,0,0.3)' }}
@@ -2373,6 +2408,19 @@ function AiGeneratorSection({ t, onGenerated }) {
           t={t}
         />
       )}
+
+      {aiUpgradeOpen && (
+        <Sheet isOpen onClose={() => setAiUpgradeOpen(false)} title={t('aiUpgradeTitle')}>
+          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('aiUpgradeBody')}</p>
+          <a
+            href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
+            onClick={() => setAiUpgradeOpen(false)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}
+          >
+            {t('addTmplUpgradeCta')}
+          </a>
+        </Sheet>
+      )}
     </>
   );
 }
@@ -2384,6 +2432,9 @@ export default function SablonokMobile() {
   const router = useRouter();
   const { currentUser, isDemoMode } = useApp();
   const isPremium = isEffectivePremium(currentUser ?? {});
+  const tier = getEffectiveTier(currentUser ?? {});
+  const canCreateOwn = tier !== 'free'; // Basic+ can create own templates
+  const canUseAI     = tier !== 'free'; // Basic+ can use AI generator
 
   const [platform, setPlatform]   = useState([]);
   const [userTmpls, setUserTmpls] = useState([]);
@@ -2404,8 +2455,6 @@ export default function SablonokMobile() {
   const finalTmpls  = userTmpls.filter(tmpl => tmpl.source !== 'ai_generated');
   const suggestions = userTmpls.filter(tmpl => tmpl.source === 'ai_generated');
 
-  // One-time generator — driven by DB flag profiles.ai_templates_generated only
-  const [generatorUsed, setGeneratorUsed] = useState(false);
   // Open POD 2 when suggestions exist
   useEffect(() => {
     if (suggestions.length > 0) {
@@ -2414,21 +2463,33 @@ export default function SablonokMobile() {
     }
   }, [suggestions.length]);
 
-  function openCreate()       { setFormTemplate(null); setFormMode('create');  setFormOpen(true); }
+  const [addTmplUpgradeOpen, setAddTmplUpgradeOpen] = useState(false);
+  function openCreate()          { setFormTemplate(null); setFormMode('create');  setFormOpen(true); }
+  function openAddTemplate()     { if (!canCreateOwn) { setAddTmplUpgradeOpen(true); return; } openCreate(); }
   function openEdit(tmpl)     { setFormTemplate(tmpl); setFormMode('edit');    setFormOpen(true); }
   function openApprove(tmpl)  { setFormTemplate(tmpl); setFormMode('approve'); setFormOpen(true); }
-  function handleUserSelect(tmpl) { tmpl.source === 'ai_generated' ? openApprove(tmpl) : openEdit(tmpl); }
+  function handleUserSelect(tmpl) {
+    tmpl.source === 'ai_generated' ? openApprove(tmpl) : openEdit(tmpl);
+  }
 
   async function handleSaveTemplate({ name, trade, section_names, entries }, id, approve = false) {
     if (id) {
       const body = { name, trade, section_names, entries };
       if (approve) body.source = 'manual';
       const res = await fetch(`/api/sablonok/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        if (d.limit_reached) { setUpgradeOpen(true); return; }
+        throw new Error(d.error);
+      }
       await fetchTemplates();
     } else {
       const res = await fetch('/api/sablonok', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, trade, section_names, entries }) });
-      if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        if (d.limit_reached) { setUpgradeOpen(true); return; }
+        throw new Error(d.error);
+      }
       await fetchTemplates();
     }
   }
@@ -2452,9 +2513,18 @@ export default function SablonokMobile() {
     const res = await fetch('/api/sablonok', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: `${template.name}_copy`, trade: template.trade_key || template.trade || 'általános', entries }),
+      body: JSON.stringify({
+        name: `${template.name}_copy`,
+        trade: template.trade_key || template.trade || 'általános',
+        entries,
+        source: 'duplicated',
+      }),
     });
-    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'Hiba történt'); }
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      if (d.limit_reached) { setUpgradeOpen(true); return; }
+      throw new Error(d.error || 'Hiba történt');
+    }
     await fetchTemplates();
     setTab('user');
     setSelected(null);
@@ -2478,7 +2548,6 @@ export default function SablonokMobile() {
       if (res.ok) {
         setPlatform(data.platform || []);
         setUserTmpls(data.user || []);
-        if (data.ai_templates_generated) setGeneratorUsed(true);
       }
     } finally {
       setLoading(false);
@@ -2522,8 +2591,8 @@ export default function SablonokMobile() {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
         <span style={{ flex: 1, fontSize: 16, fontWeight: 700, color: '#fff' }}>{t('title')}</span>
-        {tab === 'user' && isPremium && (
-          <button onClick={openCreate} aria-label={t('addTemplateBtn')} style={{ width: 36, height: 36, borderRadius: 18, border: 0, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', marginRight: 4 }}>
+        {tab === 'user' && (
+          <button onClick={openAddTemplate} aria-label={t('addTemplateBtn')} style={{ width: 36, height: 36, borderRadius: 18, border: 0, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', marginRight: 4 }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </button>
         )}
@@ -2554,8 +2623,8 @@ export default function SablonokMobile() {
                 ? t('templateCount', { count: userTmpls.length })
                 : platform.length > 0 ? t('templateCount', { count: platform.length }) : ''}
             </span>
-            {tab === 'user' && isPremium ? (
-              <button onClick={openCreate} aria-label={t('addTemplateBtn')} style={{ ...BTN, background: 'rgba(255,255,255,0.18)' }}>
+            {tab === 'user' ? (
+              <button onClick={openAddTemplate} aria-label={t('addTemplateBtn')} style={{ ...BTN, background: 'rgba(255,255,255,0.18)' }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               </button>
             ) : (
@@ -2645,9 +2714,8 @@ export default function SablonokMobile() {
 
           {/* My templates tab */}
           {tab === 'user' && (
-            isPremium ? (
-              <>
-                {q ? (
+            <>
+              {q ? (
                   searchResults.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '48px 24px', color: '#8A8F9A' }}>
                       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" style={{ marginBottom: 10 }}><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -2668,7 +2736,7 @@ export default function SablonokMobile() {
                       <button
                         type="button"
                         onClick={() => togglePod(1)}
-                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 54,
+                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 68,
                           background: '#15181E', color: '#fff', border: 0,
                           borderRadius: openPod === 1 ? '20px 20px 0 0' : '20px',
                           cursor: 'pointer', textAlign: 'left',
@@ -2692,17 +2760,42 @@ export default function SablonokMobile() {
                             </div>
                           ) : finalTmpls.length === 0 ? (
                             <div style={{ textAlign: 'center', padding: '24px 16px' }}>
-                              <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700, color: '#fff' }}>{t('pod1EmptyTitle')}</p>
-                              <p style={{ margin: '0 0 16px', fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 1.4 }}>{t('pod1EmptySub')}</p>
-                              <button type="button" onClick={openCreate}
-                                style={{ height: 40, padding: '0 20px', borderRadius: 20, border: 0, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-                                {t('newTemplateBtn')}
-                              </button>
+                              {tier === 'free' ? (
+                                <>
+                                  <p style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 700, color: '#fff' }}>{t('pod1EmptyFreeTitle')}</p>
+                                  <p style={{ margin: '0 0 16px', fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>{t('pod1EmptyFreeSub')}</p>
+                                  <a href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'} style={{ display: 'inline-flex', alignItems: 'center', height: 40, padding: '0 20px', borderRadius: 20, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+                                    {t('upgradeCta')}
+                                  </a>
+                                </>
+                              ) : (
+                                <>
+                                  <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700, color: '#fff' }}>{t('pod1EmptyTitle')}</p>
+                                  <p style={{ margin: '0 0 16px', fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 1.4 }}>{t('pod1EmptySub')}</p>
+                                  <button type="button" onClick={openAddTemplate}
+                                    style={{ height: 40, padding: '0 20px', borderRadius: 20, border: 0, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                                    {t('newTemplateBtn')}
+                                  </button>
+                                </>
+                              )}
                             </div>
                           ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                              {finalTmpls.some(tmpl => tmpl.locked) && (
+                                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', borderRadius: 14, background: 'rgba(255,255,255,0.07)', marginBottom: 4 }}>
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="rgba(255,255,255,0.5)" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true"><path d="M17 11H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zM12 17a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5-6V9a5 5 0 0 0-10 0v2H5V9a7 7 0 1 1 14 0v2h-2z"/></svg>
+                                  <div style={{ flex: 1, minWidth: 0 }}>
+                                    <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5, display: 'block' }}>
+                                      {tier === 'free' ? t('lockedBannerFree') : t('lockedBanner', { count: finalTmpls.filter(tmpl => tmpl.locked).length })}
+                                    </span>
+                                    <a href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'} style={{ display: 'inline-flex', alignItems: 'center', marginTop: 8, height: 28, padding: '0 12px', borderRadius: 14, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 11, fontWeight: 700, textDecoration: 'none' }}>
+                                      {t('upgradeCta')}
+                                    </a>
+                                  </div>
+                                </div>
+                              )}
                               {finalTmpls.map(tmpl => (
-                                <SuggestionCard key={tmpl.id} template={tmpl} onSelect={openEdit} t={t} />
+                                <SuggestionCard key={tmpl.id} template={tmpl} onSelect={handleUserSelect} t={t} />
                               ))}
                             </div>
                           )}
@@ -2710,13 +2803,13 @@ export default function SablonokMobile() {
                       )}
                     </div>
 
-                    {/* ── POD 2: Generator + unapproved suggestions ── */}
-                    {(!generatorUsed || suggestions.length > 0) && (
+                    {/* ── POD 2: Generator + unapproved suggestions — always visible ── */}
+                    {true && (
                       <div>
                         <button
                           type="button"
                           onClick={() => togglePod(2)}
-                          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 54,
+                          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 68,
                             background: '#1E3A5F', color: '#fff', border: 0,
                             borderRadius: openPod === 2 ? '20px 20px 0 0' : '20px',
                             cursor: 'pointer', textAlign: 'left',
@@ -2734,12 +2827,9 @@ export default function SablonokMobile() {
                         </button>
                         {openPod === 2 && (
                           <div style={{ background: '#0A1225', padding: '18px 14px 22px', borderRadius: '0 0 20px 20px', boxShadow: '0 6px 20px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: 18 }}>
-                            {!generatorUsed && (
-                              <AiGeneratorSection t={t} onGenerated={newTmpls => {
+                            <AiGeneratorSection t={t} canUseAI={canUseAI} onGenerated={newTmpls => {
                                 setUserTmpls(prev => [...newTmpls, ...prev]);
-                                setGeneratorUsed(true);
                               }} />
-                            )}
                             {suggestions.length > 0 ? (
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                                 <p style={{ margin: 0, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 16, fontWeight: 700, color: '#fff', letterSpacing: '-0.01em', paddingLeft: 2 }}>
@@ -2749,12 +2839,7 @@ export default function SablonokMobile() {
                                   <SuggestionCard key={tmpl.id} template={tmpl} onSelect={openApprove} t={t} />
                                 ))}
                               </div>
-                            ) : !generatorUsed && (
-                              <div style={{ textAlign: 'center', padding: '8px 16px 16px' }}>
-                                <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>{t('pod2EmptyTitle')}</p>
-                                <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,0.3)', lineHeight: 1.4 }}>{t('pod2EmptySub')}</p>
-                              </div>
-                            )}
+                            ) : null}
                           </div>
                         )}
                       </div>
@@ -2765,7 +2850,7 @@ export default function SablonokMobile() {
                       <button
                         type="button"
                         onClick={() => togglePod(3)}
-                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 54,
+                        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', height: 68,
                           background: '#1F2D3D', color: '#fff', border: 0,
                           borderRadius: openPod === 3 ? '20px 20px 0 0' : '20px',
                           cursor: 'pointer', textAlign: 'left',
@@ -2799,19 +2884,7 @@ export default function SablonokMobile() {
                   </div>
                 )}
               </>
-            ) : (
-              <div style={{ background: '#fff', borderRadius: 20, padding: '28px 20px', marginTop: 10, boxShadow: 'inset 0 1px 0 #fff, 0 10px 20px -10px rgba(0,0,0,0.4)', textAlign: 'center' }}>
-                <div style={{ width: 48, height: 48, borderRadius: 24, background: '#FFF8E1', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
-                </div>
-                <p style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: '#0E1116' }}>{t('premiumTitle')}</p>
-                <p style={{ margin: '0 0 20px', fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>{t('premiumSubtitle')}</p>
-                <a href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'} style={{ display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 24px', borderRadius: 22, background: '#0E1116', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-                  {t('premiumCta')}
-                </a>
-              </div>
-            )
-          )}
+            )}
         </div>
       </div>
 
@@ -2820,7 +2893,7 @@ export default function SablonokMobile() {
         <TemplateDetailSheet
           template={selected}
           onClose={() => setSelected(null)}
-          onDuplicate={isPremium ? handleDuplicate : () => setUpgradeOpen(true)}
+          onDuplicate={handleDuplicate}
           t={t}
         />
       )}
@@ -2835,6 +2908,7 @@ export default function SablonokMobile() {
           onDelete={handleDeleteTemplate}
           onClose={() => setFormOpen(false)}
           onDuplicate={handleDuplicate}
+          locked={!!formTemplate?.locked}
           t={t}
         />
       )}
@@ -2846,6 +2920,38 @@ export default function SablonokMobile() {
         input[type=search]::-webkit-search-cancel-button { display: none; }
       `}</style>
       <UpgradeModal isOpen={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
+
+      {/* Add-template upgrade sheet — shown when Free user taps the + button */}
+      {addTmplUpgradeOpen && (
+        <Sheet isOpen onClose={() => setAddTmplUpgradeOpen(false)} title={t('addTmplUpgradeTitle')}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0 8px' }}>
+            <p style={{ margin: 0, fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 10, padding: '12px 14px', borderRadius: 14, background: '#F0EDE6' }}>
+                <span style={{ fontSize: 20 }}>⭐</span>
+                <div>
+                  <p style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('addTmplUpgradeBasicLabel')}</p>
+                  <p style={{ margin: 0, fontSize: 12, color: '#5A5F68' }}>{t('addTmplUpgradeBasicDesc')}</p>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 10, padding: '12px 14px', borderRadius: 14, background: '#F0EDE6' }}>
+                <span style={{ fontSize: 20 }}>🚀</span>
+                <div>
+                  <p style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('addTmplUpgradePremiumLabel')}</p>
+                  <p style={{ margin: 0, fontSize: 12, color: '#5A5F68' }}>{t('addTmplUpgradePremiumDesc')}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a
+            href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
+            onClick={() => setAddTmplUpgradeOpen(false)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none', margin: '8px 0 0' }}
+          >
+            {t('addTmplUpgradeCta')}
+          </a>
+        </Sheet>
+      )}
     </div>
   );
 }

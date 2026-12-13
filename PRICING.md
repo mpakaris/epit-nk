@@ -37,8 +37,9 @@
 | **Client management + Portal** | ❌ | ✅ | ✅ | ✅ |
 | **Calendar** | ❌ | ✅ | ✅ | ✅ |
 | **Website builder** | ❌ | ✅ | ✅ | ✅ |
-| **Templates (manual)** | ❌ | 5 max | Unlimited | Unlimited |
-| **Templates (AI-generated)** | ❌ | ❌ | ✅ | ✅ |
+| **Templates — Default copies** | 5 max | 5 max | Unlimited | Unlimited |
+| **Templates — Own** (manual + AI-approved) | ❌ | 5 max | Unlimited | Unlimited |
+| **Templates — AI generation** (upload quotes) | ❌ | ✅ | ✅ | ✅ |
 | **Images / section** | ❌ | 10 (WebP) | 25 (WebP) | 25 (WebP) |
 | **Images / document total** | ❌ | 20 | 100 | 100 |
 | **Video upload** | ❌ | ❌ | ✅ | ✅ |
@@ -52,7 +53,7 @@
 ### Key rules
 
 - **Free** — only the 3 pre-seeded documents (`is_seed = true`) are writable. All creation routes, templates, and feature routes return 403.
-- **Basic** — full document workflow, no AI, no Pricing/Knowledge DB, no collectives, max 5 manual templates.
+- **Basic** — full document workflow, no AI prompts, no Pricing/Knowledge DB, no collectives. Templates: 5 Default copies + 5 own (manual + AI-approved); AI Template Generation from uploaded quotes is included.
 - **Premium** — full product: AI, all DBs, unlimited templates, videos, 1 inclusive collective.
 - **Trial** — identical to Premium for 14 days. Non-repeatable per email. On expiry → **Free** (not Basic).
 - Inside a collective: **owner's limits apply** to all contributors regardless of their own personal tier.
@@ -344,9 +345,57 @@ Every user-facing action in a document passes through **two independent gates**.
 | Projects | 3 seeds only | Unlimited | Unlimited |
 | Sections per document | ❌ | 10 max | Unlimited |
 | Items per section | ❌ | 100 (safety ceiling) | 100 (safety ceiling) |
-| Manual templates | ❌ | 5 max | Unlimited |
 
 Limits do NOT apply inside collectives (owner's Premium covers collective usage).
+
+---
+
+### Templates
+
+Templates have two origin buckets with separate limits.
+
+| | Free | Basic | Trial / Premium |
+|---|---|---|---|
+| **Default copies** (duplicated from platform) | 5 max | 5 max | Unlimited |
+| **Own templates** (manual + AI-approved combined) | ❌ | 5 max | Unlimited |
+| **AI Template Generation** (upload quotes → suggestions) | ❌ | ✅ | ✅ |
+
+#### Source values (`templates.source`)
+
+| Value | Meaning |
+|---|---|
+| `'duplicated'` | Copied from a platform template via the Duplicate button |
+| `'manual'` | Created manually by the user, OR an AI suggestion the user approved |
+| `'ai_generated'` | Pending AI suggestion in POD 2 — not yet approved, not counted toward limits |
+
+#### Counting rules
+
+- **Default copies** (`source = 'duplicated'`): counted separately from own templates. Both Free and Basic are limited to 5.
+- **Own templates** (`source = 'manual'`): manually created + AI suggestions that have been approved both count toward the same 5-slot limit for Basic.
+- **Pending AI suggestions** (`source = 'ai_generated'`): these live in POD 2 and do NOT count toward any limit until the user taps "Mentés sablonba". The generation always runs regardless of tier limits — the limit is enforced only on the approve/save action.
+
+#### Downgrade from Premium → Basic or Free
+
+Templates are **never deleted on downgrade**. They are **locked**.
+
+- Templates sorted by `created_at ASC` — oldest ones stay unlocked (user keeps their earliest work).
+- Locked templates: **visible** in My Templates (read-only), cannot be edited, cannot be applied to new quotes/surveys, but CAN be deleted.
+- Deleting a locked template immediately unlocks the next one in line.
+- Clicking a locked template shows the UpgradePrompt sheet.
+
+| Downgraded to | Duplicated limit | Own limit |
+|---|---|---|
+| **Basic** | 5 (extras locked) | 5 (extras locked) |
+| **Free** | 5 (extras locked) | All locked |
+
+#### Gate keys
+
+| Gate | minTier | Limit | Used for |
+|---|---|---|---|
+| `templates_duplicate` | `'free'` | 5 | Duplicate from Default action |
+| `templates_manual` | `'basic'` | — | Apply template in survey/quote UI |
+| `templates_own` | `'basic'` | 5 | Create/approve own templates (POST + PATCH approve) |
+| `templates_ai` | `'basic'` | — | AI generation from uploaded quotes |
 
 ### Media limits
 

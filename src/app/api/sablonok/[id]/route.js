@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { getEffectiveTier } from '@/lib/featureGates';
 import { logAudit } from '@/lib/audit';
 
 async function getAuth() {
@@ -33,6 +34,25 @@ export async function PATCH(request, { params }) {
   const { name, trade, description, section_names, entries = [], source } = body;
   if (!name?.trim())
     return Response.json({ error: 'A sablon neve kötelező.' }, { status: 400 });
+
+  // Approve action (ai_generated → manual): check Basic own-template limit
+  if (source === 'manual' && tmpl.source === 'ai_generated') {
+    const tier = getEffectiveTier(profile);
+    if (tier !== 'premium') {
+      const { count } = await admin.from('templates')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_platform', false)
+        .eq('owner_id', user.id)
+        .eq('source', 'manual');
+      if ((count ?? 0) >= 5) {
+        return Response.json({
+          error: 'Elérted a sablonlimitet. Válts Prémiumra a korlátlan sablonokért.',
+          upgrade_required: 'premium',
+          limit_reached: true,
+        }, { status: 403 });
+      }
+    }
+  }
 
   const updateFields = {
     name: name.trim(),
