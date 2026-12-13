@@ -37,7 +37,7 @@
 | **Client management + Portal** | ❌ | ✅ | ✅ | ✅ |
 | **Calendar** | ❌ | ✅ | ✅ | ✅ |
 | **Website builder** | ❌ | ✅ | ✅ | ✅ |
-| **Templates — Default copies** | 5 max | 5 max | Unlimited | Unlimited |
+| **Templates — Default copies** | ❌ | 5 max | Unlimited | Unlimited |
 | **Templates — Own** (manual + AI-approved) | ❌ | 5 max | Unlimited | Unlimited |
 | **Templates — AI generation** (upload quotes) | ❌ | ✅ | ✅ | ✅ |
 | **Images / section** | ❌ | 10 (WebP) | 25 (WebP) | 25 (WebP) |
@@ -53,7 +53,7 @@
 ### Key rules
 
 - **Free** — only the 3 pre-seeded documents (`is_seed = true`) are writable. All creation routes, templates, and feature routes return 403.
-- **Basic** — full document workflow, no AI prompts, no Pricing/Knowledge DB, no collectives. Templates: 5 Default copies + 5 own (manual + AI-approved); AI Template Generation from uploaded quotes is included.
+- **Basic** — full document workflow, no AI prompts, no Pricing/Knowledge DB, no collectives. Templates: 5 Default copies + 5 own (manual + AI-approved) + AI Template Generation from uploaded quotes.
 - **Premium** — full product: AI, all DBs, unlimited templates, videos, 1 inclusive collective.
 - **Trial** — identical to Premium for 14 days. Non-repeatable per email. On expiry → **Free** (not Basic).
 - Inside a collective: **owner's limits apply** to all contributors regardless of their own personal tier.
@@ -356,7 +356,7 @@ Templates have two origin buckets with separate limits.
 
 | | Free | Basic | Trial / Premium |
 |---|---|---|---|
-| **Default copies** (duplicated from platform) | 5 max | 5 max | Unlimited |
+| **Default copies** (duplicated from platform) | ❌ | 5 max | Unlimited |
 | **Own templates** (manual + AI-approved combined) | ❌ | 5 max | Unlimited |
 | **AI Template Generation** (upload quotes → suggestions) | ❌ | ✅ | ✅ |
 
@@ -370,7 +370,7 @@ Templates have two origin buckets with separate limits.
 
 #### Counting rules
 
-- **Default copies** (`source = 'duplicated'`): counted separately from own templates. Both Free and Basic are limited to 5.
+- **Default copies** (`source = 'duplicated'`): Basic users get up to 5; Free users cannot duplicate at all.
 - **Own templates** (`source = 'manual'`): manually created + AI suggestions that have been approved both count toward the same 5-slot limit for Basic.
 - **Pending AI suggestions** (`source = 'ai_generated'`): these live in POD 2 and do NOT count toward any limit until the user taps "Mentés sablonba". The generation always runs regardless of tier limits — the limit is enforced only on the approve/save action.
 
@@ -386,13 +386,13 @@ Templates are **never deleted on downgrade**. They are **locked**.
 | Downgraded to | Duplicated limit | Own limit |
 |---|---|---|
 | **Basic** | 5 (extras locked) | 5 (extras locked) |
-| **Free** | 5 (extras locked) | All locked |
+| **Free** | All locked | All locked |
 
 #### Gate keys
 
 | Gate | minTier | Limit | Used for |
 |---|---|---|---|
-| `templates_duplicate` | `'free'` | 5 | Duplicate from Default action |
+| `templates_duplicate` | `'basic'` | 5 | Duplicate from Default action |
 | `templates_manual` | `'basic'` | — | Apply template in survey/quote UI |
 | `templates_own` | `'basic'` | 5 | Create/approve own templates (POST + PATCH approve) |
 | `templates_ai` | `'basic'` | — | AI generation from uploaded quotes |

@@ -2434,8 +2434,9 @@ export default function SablonokMobile() {
   const { currentUser, isDemoMode } = useApp();
   const isPremium = isEffectivePremium(currentUser ?? {});
   const tier = getEffectiveTier(currentUser ?? {});
-  const canCreateOwn = tier !== 'free'; // Basic+ can create own templates
-  const canUseAI     = tier !== 'free'; // Basic+ can use AI generator
+  const canCreateOwn  = tier !== 'free'; // Basic+ can create own templates
+  const canUseAI      = tier !== 'free'; // Basic+ can use AI generator
+  const canDuplicate  = tier !== 'free'; // Basic+ can duplicate platform templates
 
   const [platform, setPlatform]   = useState([]);
   const [userTmpls, setUserTmpls] = useState([]);
@@ -2502,6 +2503,7 @@ export default function SablonokMobile() {
   }
 
   async function handleDuplicate(template) {
+    if (!canDuplicate) { setUpgradeOpen(true); return; }
     const entries = (template.template_entries || []).map(e => ({
       name: e.name,
       entry_type: e.entry_type,
@@ -2523,7 +2525,7 @@ export default function SablonokMobile() {
     });
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
-      if (d.limit_reached) { setUpgradeOpen(true); return; }
+      if (d.limit_reached || d.upgrade_required) { setUpgradeOpen(true); return; }
       throw new Error(d.error || 'Hiba történt');
     }
     await fetchTemplates();
