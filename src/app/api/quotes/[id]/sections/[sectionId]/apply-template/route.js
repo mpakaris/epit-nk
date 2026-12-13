@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { checkGate } from '@/lib/checkGate';
 
 function calcQty(entry, sec) {
   const w = parseFloat(sec.width_m)  || 0;
@@ -33,7 +34,7 @@ export async function POST(request, { params }) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const admin = createAdminClient();
-  const { data: profile } = await admin.from('profiles').select('role, display_name').eq('id', user.id).single();
+  const { data: profile } = await admin.from('profiles').select('role, display_name, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', user.id).single();
   const isSuperAdmin = profile?.role === 'superadmin';
 
   const { data: quote } = await admin.from('quotes')
@@ -55,6 +56,10 @@ export async function POST(request, { params }) {
 
   const statusBlocked = await checkCollectiveStatus(admin, quote.collective_id);
   if (statusBlocked) return statusBlocked;
+
+  const templateGate = checkGate(profile, 'templates_manual');
+  if (!templateGate.allowed)
+    return Response.json({ error: templateGate.error, upgrade_required: templateGate.upgradeTarget }, { status: 403 });
 
   const body = await request.json();
   const { template_id, mode } = body;

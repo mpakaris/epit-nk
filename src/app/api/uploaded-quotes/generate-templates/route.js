@@ -114,8 +114,11 @@ export async function POST() {
     .select('display_name, active_collective_id, is_subscription_premium, subscription_tier, trial_ends_at')
     .eq('id', user.id).single();
 
-  if (!isEffectivePremium(profile))
-    return Response.json({ error: 'Premium előfizetés szükséges.' }, { status: 403 });
+  // Basic+ can use AI template generation (changed from Premium-only)
+  const { checkGate } = await import('@/lib/checkGate');
+  const gate = checkGate(profile, 'templates_ai');
+  if (!gate.allowed)
+    return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   const { allowed } = await globalRateLimit(`generate-templates:${user.id}`, { limit: 10, windowSec: 3600 });
   if (!allowed)

@@ -2,13 +2,14 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
+import { checkGate } from '@/lib/checkGate';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return { err: 'Unauthenticated', status: 401 };
   const admin = createAdminClient();
-  const { data: profile } = await admin.from('profiles').select('id, role, display_name').eq('id', user.id).single();
+  const { data: profile } = await admin.from('profiles').select('id, role, display_name, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', user.id).single();
   if (!profile) return { err: 'Forbidden', status: 403 };
   const { data: survey } = await admin.from('surveys').select('owner_id, collective_id, shared_with, created_by, is_read_only').eq('id', surveyId).is('deleted_at', null).single();
   if (!survey) return { err: 'Not found', status: 404 };
@@ -45,7 +46,13 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 
   const body = await request.json();
-  const { entry_id, description, quantity, unit, notes, entry_type = 'material', source = 'manual', is_confirmed = true, catalogue_item_id, sort_order = 0 } = body;
+  const { entry_id, description, quantity, unit, notes, entry_type = 'material', source = 'manual', is_confirmed = true, catalogue_item_id, sort_order = 0, from_template = false } = body;
+
+  if (from_template) {
+    const gate = checkGate(ctx.profile, 'templates_manual');
+    if (!gate.allowed)
+      return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
+  }
 
   if (!entry_id) return Response.json({ error: 'entry_id kötelező' }, { status: 400 });
   if (!description?.trim()) return Response.json({ error: 'A tétel leírása kötelező' }, { status: 400 });
