@@ -651,7 +651,7 @@ export default function ElofizetesPageMobile() {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div style={{ background: DEEP, minHeight: 'var(--100vh, 100dvh)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)' }}>
+    <div style={{ background: DEEP, minHeight: 'var(--100vh, 100dvh)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)', overflowX: 'hidden' }}>
       <style>{`@keyframes epspin{to{transform:rotate(360deg)}}`}</style>
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}

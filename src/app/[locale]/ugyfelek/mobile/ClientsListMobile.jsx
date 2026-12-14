@@ -270,7 +270,7 @@ export default function ClientsListMobile() {
   if (!dataReady) {
     return (
       <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)' }}>
-        <div style={{ background: CLIENTS_BG, padding: '64px 16px 24px', borderRadius: '0 0 32px 32px' }}>
+        <div style={{ background: CLIENTS_BG, padding: 'calc(env(safe-area-inset-top) + 20px) 16px 24px', borderRadius: '0 0 32px 32px' }}>
           <div style={{ height: 32, borderRadius: 8, background: 'rgba(255,255,255,0.14)', marginBottom: 10, width: '50%' }} />
           <div style={{ height: 20, borderRadius: 6, background: 'rgba(255,255,255,0.1)', width: '70%' }} />
         </div>
@@ -282,7 +282,7 @@ export default function ClientsListMobile() {
   }
 
   return (
-    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)', position: 'relative' }}>
+    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)', position: 'relative', overflowX: 'hidden' }}>
 
       {/* ── Workspace status banners ── */}
       {activeColl?.status === 'not_activated' && (
@@ -300,7 +300,7 @@ export default function ClientsListMobile() {
       )}
 
       {/* ── Header ── */}
-      <header style={{ background: CLIENTS_BG, padding: '20px 16px 20px', borderRadius: '0 0 32px 32px', position: 'relative', overflow: 'hidden' }}>
+      <header style={{ background: CLIENTS_BG, padding: 'max(20px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', position: 'relative', overflow: 'hidden' }}>
         <span aria-hidden style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
         {/* Top row: back + new */}
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>

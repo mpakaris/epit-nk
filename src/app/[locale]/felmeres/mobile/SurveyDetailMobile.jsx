@@ -1375,7 +1375,7 @@ function SurveyDetailMobileInner() {
         )}
 
         {/* ── Header ── */}
-        <header style={{ position: 'relative', overflow: 'hidden', background: SURVEY_BG, borderRadius: '0 0 32px 32px', boxSizing: 'border-box', padding: '18px 16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <header style={{ position: 'relative', overflow: 'hidden', background: SURVEY_BG, borderRadius: '0 0 32px 32px', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.10)', pointerEvents: 'none' }} />
 
           {/* Top row */}

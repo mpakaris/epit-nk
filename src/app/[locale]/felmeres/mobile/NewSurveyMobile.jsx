@@ -427,7 +427,7 @@ export default function NewSurveyMobile() {
       <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 170px)', background: headerDeep }}>
 
         {/* Document header */}
-        <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: headerBg, color: headerFg, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: headerBg, color: headerFg, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: headerGlow }} />
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <button onClick={() => router.back()} aria-label={t('close')} style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: headerGlass, color: headerFg, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>

@@ -353,7 +353,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   const publishSub = isPublished ? t('statusLive') : website.slug ? `okosszaki.hu/pro/${website.slug}` : t('statusNotPublished');
 
   return (
-    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
       <style>{`
         @keyframes wbspin{to{transform:rotate(360deg)}}
         .m-editor .form-label {
@@ -423,7 +423,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
       )}
 
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 22px', borderRadius: '0 0 32px 32px', background: HDR, color: '#fff', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 22px', borderRadius: '0 0 32px 32px', background: HDR, color: '#fff', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span aria-hidden style={{ position: 'absolute', right: -80, top: -100, width: 260, height: 260, borderRadius: 130, background: 'rgba(255,255,255,0.07)' }} />
 
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

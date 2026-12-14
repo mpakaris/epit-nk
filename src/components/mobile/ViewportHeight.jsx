@@ -18,9 +18,20 @@ export default function ViewportHeight() {
     set();
     window.addEventListener('resize', set);
     window.visualViewport?.addEventListener('resize', set);
+
+    // Force the body/html background to match the mobile canvas on ALL screen
+    // widths — the CSS @media rule only catches ≤767px but UA-detected mobile
+    // can render wider (some tablets). Without this, iOS rubber-band overscroll
+    // and Android bottom-nav zones show the desktop body background colour.
+    const prev = document.body.style.background;
+    document.body.style.background = '#EDEBE5';
+    document.documentElement.style.background = '#EDEBE5';
+
     return () => {
       window.removeEventListener('resize', set);
       window.visualViewport?.removeEventListener('resize', set);
+      document.body.style.background = prev;
+      document.documentElement.style.background = '';
     };
   }, []);
   return null;
