@@ -293,9 +293,13 @@ export default function ElofizetesPageMobile() {
     finally { setResumingCollectiveId(null); }
   }
 
-  const [portalLoading, setPortalLoading] = useState(false);
+  const [portalLoading,      setPortalLoading]      = useState(false);
+  const [portalConfirmOpen,  setPortalConfirmOpen]  = useState(false);
+
+  function openPortalConfirm() { setPortalConfirmOpen(true); }
 
   async function handleOpenPortal() {
+    setPortalConfirmOpen(false);
     setPortalLoading(true);
     try {
       const res  = await fetch('/api/billing/portal');
@@ -774,7 +778,7 @@ export default function ElofizetesPageMobile() {
 
               {/* Manage payment details */}
               {isPremium && (
-                <button onClick={handleOpenPortal} disabled={portalLoading} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, fontSize: 14, fontWeight: 700, cursor: portalLoading ? 'default' : 'pointer', background: '#1e3a8a', color: '#fff', opacity: portalLoading ? 0.6 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <button onClick={openPortalConfirm} disabled={portalLoading} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, fontSize: 14, fontWeight: 700, cursor: portalLoading ? 'default' : 'pointer', background: '#1e3a8a', color: '#fff', opacity: portalLoading ? 0.6 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   {portalLoading ? tp('portalOpening') : tp('managePayment')}
                 </button>
               )}
@@ -997,7 +1001,7 @@ export default function ElofizetesPageMobile() {
                           </button>
                         )}
                         {isFrozen && !isInclusive && (
-                          <button type="button" onClick={handleOpenPortal} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#0D9488', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                          <button type="button" onClick={openPortalConfirm} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#0D9488', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
                             {tk('resumeSubscription')}
                           </button>
                         )}
@@ -1448,6 +1452,36 @@ export default function ElofizetesPageMobile() {
         isOpen={resumedSheet}
         onClose={() => setResumedSheet(false)}
       />
+
+      {portalConfirmOpen && (
+        <Sheet isOpen onClose={() => setPortalConfirmOpen(false)} title={tp('portalConfirmTitle')}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', gap: 12, padding: '14px 16px', borderRadius: 16, background: '#F0F9FF', alignItems: 'flex-start' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0369A1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+              </svg>
+              <p style={{ margin: 0, fontSize: 14, color: '#0C4A6E', lineHeight: 1.6, fontWeight: 500 }}>
+                {tp('portalConfirmBody')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleOpenPortal}
+              disabled={portalLoading}
+              style={{ height: 60, border: 0, borderRadius: 30, background: '#1e3a8a', color: '#fff', fontSize: 15, fontWeight: 800, cursor: portalLoading ? 'default' : 'pointer', opacity: portalLoading ? 0.6 : 1 }}
+            >
+              {portalLoading ? tp('portalOpening') : tp('portalConfirmCta')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPortalConfirmOpen(false)}
+              style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: '#0E1116', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
+            >
+              {tp('portalConfirmCancel')}
+            </button>
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }
