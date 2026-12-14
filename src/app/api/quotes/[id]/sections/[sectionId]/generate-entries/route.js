@@ -6,7 +6,7 @@ import { logAudit } from '@/lib/audit';
 import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
 import { TRADE_KEYWORDS } from '@/lib/generateWorkProgram';
 
-const MODEL = 'o3';
+const MODEL = 'gpt-6.2-sol';
 
 export async function POST(request, { params }) {
   const { id: quoteId, sectionId } = await params;
@@ -121,7 +121,7 @@ Vedd fel minden anyagot, amit külön kell megvásárolni: csemperagasztó, fug�
 
 ÁR NEM A TE FELADATOD — soha ne adj meg árat. Az alkalmazás a saját adatbázisából veszi az árakat.`;
 
-  const userPrompt = `Szekció: "${section.name}"${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
+  const userPrompt = `JSON választ várunk. Szekció: "${section.name}"${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
 ${section.description ? `Leírás: "${section.description}"` : ''}
 
 A vállalkozó ezt mondta / írta:
