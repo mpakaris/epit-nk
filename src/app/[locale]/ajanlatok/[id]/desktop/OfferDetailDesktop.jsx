@@ -314,7 +314,7 @@ function OfferDetailDesktopInner() {
 
   // Auto-import survey sections when quote is linked to a survey but has no sections yet
   useEffect(() => {
-    if (!quote?.survey_id || sections.length > 0 || isDemoMode) return;
+    if (!quote?.survey_id || resolvedSections.length > 0 || isDemoMode) return;
     fetch(`/api/quotes/${id}/import-survey`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -338,7 +338,7 @@ function OfferDetailDesktopInner() {
           });
       })
       .catch(() => {});
-  }, [quote?.survey_id, sections.length, isDemoMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [quote?.survey_id, resolvedSections.length, isDemoMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading || !dataReady || fallbackFetching) return <PageSpinner />;
   if (!quote) return (
