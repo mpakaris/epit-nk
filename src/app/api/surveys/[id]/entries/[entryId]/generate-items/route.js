@@ -5,7 +5,7 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
 
-const MODEL = 'o3';
+const MODEL = 'gpt-6.2-sol';
 
 // Construction phase order — matches template_entries.section values
 const PHASES = [

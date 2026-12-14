@@ -754,7 +754,7 @@ function DashboardMobileInner({ currentUser }) {
       {/* JARVIS floating button — appears when compact (full header scrolled away).
           Only shown for Premium users (ai_prompts gate). */}
       {aiUpgradeOpen && <UpgradePrompt target="premium" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
-      {true && (
+      {false && (
         <button
           onClick={() => canUseAI ? setSheet('jarvis') : setAiUpgradeOpen(true)}
           aria-label="JARVIS megnyitása"

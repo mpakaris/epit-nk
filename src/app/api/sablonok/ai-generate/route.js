@@ -16,7 +16,7 @@ async function embed(text, userId) {
 
 async function gpt(messages, maxTokens = 1200, temperature = 0.2, userId) {
   const { content } = await openaiChat({
-    messages, model: 'gpt-4o-mini', maxTokens, temperature,
+    messages, model: 'gpt-5.2', maxTokens, temperature,
     userId, callType: 'ai_template_generate',
   });
   return JSON.parse(content);

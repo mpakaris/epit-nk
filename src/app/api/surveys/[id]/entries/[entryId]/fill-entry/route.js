@@ -4,7 +4,7 @@ import { openaiChat } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
-const MODEL = 'gpt-4.1';
+const MODEL = 'gpt-5.2';
 
 export async function POST(request, { params }) {
   const { id: surveyId, entryId } = await params;
