@@ -334,7 +334,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
   const shareCount = client.client_collective_shares?.length || 0;
 
   return (
-    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)', position: 'relative' }}>
+    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)', position: 'relative', overflowX: 'hidden' }}>
 
       {!isOnline && (
         <div role="alert" style={{ position: 'fixed', top: 56, left: 0, right: 0, zIndex: 50, background: '#B71C1C', color: '#fff', padding: '10px 16px', fontSize: 13, fontWeight: 700, textAlign: 'center' }}>
@@ -342,7 +342,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
         </div>
       )}
 
-      <header style={{ background: CLIENTS_BG, padding: '64px 16px 20px', borderRadius: '0 0 32px 32px', position: 'relative', overflow: 'hidden' }}>
+      <header style={{ background: CLIENTS_BG, padding: 'calc(env(safe-area-inset-top) + 20px) 16px 20px', borderRadius: '0 0 32px 32px', position: 'relative', overflow: 'hidden' }}>
         <span aria-hidden style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <button onClick={() => onClose ? onClose() : router.push(p('/ugyfelek'))} aria-label={t('backToClients')} style={{ width: 48, height: 48, borderRadius: 24, border: 0, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>

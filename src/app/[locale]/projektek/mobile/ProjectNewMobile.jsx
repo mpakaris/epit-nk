@@ -176,7 +176,7 @@ export default function ProjectNewMobile() {
 
       <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 180px)', background: PROJ_DEEP, minHeight: 'var(--100vh, 100dvh)' }}>
         {/* Header */}
-        <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: PROJ_BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: PROJ_BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <CloseBtn onClick={() => router.push(p('/projektek'))} />

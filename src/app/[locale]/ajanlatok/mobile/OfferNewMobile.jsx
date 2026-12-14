@@ -385,7 +385,7 @@ export default function OfferNewMobile() {
 
   const headerStyle = {
     position: 'relative', overflow: 'hidden', boxSizing: 'border-box',
-    padding: '18px 16px 20px', borderRadius: '0 0 32px 32px',
+    padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px',
     background: VIOLET.bg, color: VIOLET.fg,
     display: 'flex', flexDirection: 'column', gap: 12,
   };

@@ -500,13 +500,13 @@ export default function ProfileMobile() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
       <style>{`@keyframes mpspin{to{transform:rotate(360deg)}}`}</style>
       <Toast msg={toast} />
 
       {/* ── Overview — always visible ──────────────────────────────────── */}
       <div style={{ paddingBottom: 60 }}>
-        <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: '18px 16px 20px', borderRadius: '0 0 32px 32px', background: BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <button onClick={() => router.back()} aria-label="Vissza" style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}>
