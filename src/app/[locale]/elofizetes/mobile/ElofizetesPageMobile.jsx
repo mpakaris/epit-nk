@@ -1464,21 +1464,24 @@ export default function ElofizetesPageMobile() {
                 {tp('portalConfirmBody')}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleOpenPortal}
-              disabled={portalLoading}
-              style={{ height: 60, border: 0, borderRadius: 30, background: '#1e3a8a', color: '#fff', fontSize: 15, fontWeight: 800, cursor: portalLoading ? 'default' : 'pointer', opacity: portalLoading ? 0.6 : 1 }}
-            >
-              {portalLoading ? tp('portalOpening') : tp('portalConfirmCta')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPortalConfirmOpen(false)}
-              style={{ height: 52, border: 0, borderRadius: 26, background: '#EFEDE6', color: '#0E1116', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
-            >
-              {tp('portalConfirmCancel')}
-            </button>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => setPortalConfirmOpen(false)}
+                aria-label={tp('portalConfirmCancel')}
+                style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenPortal}
+                disabled={portalLoading}
+                style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#1e3a8a', color: '#fff', fontSize: 15, fontWeight: 800, cursor: portalLoading ? 'default' : 'pointer', opacity: portalLoading ? 0.6 : 1 }}
+              >
+                {portalLoading ? tp('portalOpening') : tp('portalConfirmCta')}
+              </button>
+            </div>
           </div>
         </Sheet>
       )}
