@@ -1013,6 +1013,8 @@ function ItemsMobileInner() {
         entry_type: e.entry_type,
         quantity: e.qty_rate || null,
         unit: e.unit || null,
+        suggested_unit_price_huf: e.suggested_price_huf ?? null,
+        suggested_price_huf: (e.qty_rate && e.suggested_price_huf) ? Math.round(e.qty_rate * e.suggested_price_huf) : (e.suggested_price_huf ?? null),
         source: 'manual',
         is_confirmed: true,
         from_template: true,
