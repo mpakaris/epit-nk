@@ -100,9 +100,11 @@ const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'h', 'nap', 'm³'
 
 // ─── TemplateDetailSheet ─────────────────────────────────────────────────────
 
-function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
-  const [duplicating,  setDuplicating]  = useState(false);
-  const [openSection,  setOpenSection]  = useState(null); // one at a time
+function TemplateDetailSheet({ template, onClose, onDuplicate, t, canDuplicate = true }) {
+  const [duplicating,       setDuplicating]       = useState(false);
+  const [openSection,       setOpenSection]        = useState(null); // one at a time
+  const [dupeUpgradeOpen,   setDupeUpgradeOpen]    = useState(false);
+  const { isDemoMode } = useApp();
   const locale = useLocale();
   useScrollLock(Boolean(template));
   if (!template) return null;
@@ -279,7 +281,7 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
           <div style={{ padding: '8px 20px 12px', flexShrink: 0, borderTop: '1px solid #F1F5F9' }}>
             <button
               type="button"
-              onClick={async () => { setDuplicating(true); try { await onDuplicate(template); } catch {} setDuplicating(false); }}
+              onClick={async () => { if (!canDuplicate) { setDupeUpgradeOpen(true); return; } setDuplicating(true); try { await onDuplicate(template); } catch {} setDuplicating(false); }}
               disabled={duplicating}
               style={{ width: '100%', height: 54, border: 0, borderRadius: 27, background: '#1E293B', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: duplicating ? 0.6 : 1 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -288,6 +290,19 @@ function TemplateDetailSheet({ template, onClose, onDuplicate, t }) {
           </div>
         )}
       </div>
+
+      {dupeUpgradeOpen && (
+        <Sheet isOpen onClose={() => setDupeUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} zIndex={402}>
+          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
+          <a
+            href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
+            onClick={() => setDupeUpgradeOpen(false)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}
+          >
+            {t('addTmplUpgradeCta')}
+          </a>
+        </Sheet>
+      )}
     </>
   );
 }
@@ -2897,6 +2912,7 @@ export default function SablonokMobile() {
           template={selected}
           onClose={() => setSelected(null)}
           onDuplicate={handleDuplicate}
+          canDuplicate={canDuplicate}
           t={t}
         />
       )}
