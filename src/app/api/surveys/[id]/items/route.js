@@ -46,7 +46,7 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 
   const body = await request.json();
-  const { entry_id, description, quantity, unit, notes, entry_type = 'material', source = 'manual', is_confirmed = true, catalogue_item_id, sort_order = 0, from_template = false } = body;
+  const { entry_id, description, quantity, unit, notes, entry_type = 'material', source = 'manual', is_confirmed = true, catalogue_item_id, sort_order = 0, from_template = false, suggested_unit_price_huf = null, suggested_price_huf = null } = body;
 
   if (from_template) {
     const gate = checkGate(ctx.profile, 'templates_manual');
@@ -72,8 +72,10 @@ export async function POST(request, { params }) {
     entry_type: ['material', 'labour', 'equipment', 'transport', 'other'].includes(entry_type) ? entry_type : 'material',
     source,
     is_confirmed,
-    catalogue_item_id: catalogue_item_id || null,
+    catalogue_item_id:        catalogue_item_id || null,
     sort_order,
+    suggested_unit_price_huf: suggested_unit_price_huf != null ? Number(suggested_unit_price_huf) : null,
+    suggested_price_huf:      suggested_price_huf != null ? Number(suggested_price_huf) : null,
   }]).select().single();
 
   if (error) {
