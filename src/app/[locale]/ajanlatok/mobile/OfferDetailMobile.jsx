@@ -594,7 +594,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
   if (!quote && !loading) {
     return (
-      <div className="pod-screen-dark m-root" style={{ minHeight: 'var(--100vh, 100dvh)', background: '#121110', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, padding: 24 }}>
+      <div className="pod-screen-dark m-screen-2 m-scroll" style={{ background: '#121110', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, padding: 24 }}>
         <span style={{ fontSize: 17, fontWeight: 700 }}>{t('notFound')}</span>
         <button onClick={() => router.push(p('/ajanlatok'))} style={{ height: 52, padding: '0 20px', border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{t('back')}</button>
       </div>
@@ -615,7 +615,7 @@ function OfferDetailMobileInner({ quoteId }) {
   })();
 
   return (
-    <div className="pod-screen-dark m-root" style={{ minHeight: 'var(--100vh, 100dvh)', background: '#121110', color: '#fff', fontFamily: 'var(--font-main, "Plus Jakarta Sans", system-ui, sans-serif)' }}>
+    <div className="pod-screen-dark m-screen-2" style={{ background: '#121110', color: '#fff' }}>
       {!isOnline && (
         <div style={{ position: 'sticky', top: 0, zIndex: 30, background: '#B71C1C', color: '#fff', padding: '10px 16px', fontSize: 14, fontWeight: 700, textAlign: 'center' }}>
           {t('offlineBanner')}
@@ -633,7 +633,7 @@ function OfferDetailMobileInner({ quoteId }) {
         </button>
       </div>
 
-      <div ref={scrollRef} style={{ overflowY: 'auto', minHeight: 'var(--100vh, 100dvh)', maxHeight: 'var(--100vh, 100dvh)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 200px)', background: '#121110' }}>
+      <div ref={scrollRef} className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 200px)', background: '#121110' }}>
         {/* Violet header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: 'var(--m-offer, #6D3FD1)', color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.10)' }} />

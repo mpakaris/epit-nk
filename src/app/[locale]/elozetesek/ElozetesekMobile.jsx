@@ -135,7 +135,7 @@ export default function ElozetesekMobile() {
   }, [sendPc]);
 
   return (
-    <div className="pod-screen" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)' }}>
+    <div className="pod-screen m-screen-1">
       <PageHeader
         onNotifications={() => setSheet('notifications')}
         onMenu={() => setSheet('menu')}
