@@ -500,7 +500,7 @@ export default function ProfileMobile() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: 'var(--100vh, 100dvh)', background: DEEP, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
+    <div className="m-screen-2 m-scroll" style={{ background: DEEP, color: '#fff' }}>
       <style>{`@keyframes mpspin{to{transform:rotate(360deg)}}`}</style>
       <Toast msg={toast} />
 

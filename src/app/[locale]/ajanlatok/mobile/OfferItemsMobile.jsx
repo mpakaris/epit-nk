@@ -744,10 +744,10 @@ function OfferItemsMobileInner() {
   };
 
   return (
-    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: OFFER_DEEP, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", overflowX: 'hidden' }}>
+    <div className="pod-screen-dark m-screen-2" style={{ background: OFFER_DEEP }}>
 
 
-      <div style={{ overflowY: 'auto', maxHeight: 'var(--100vh, 100dvh)', boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
+      <div className="m-scroll" style={{ boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: 'var(--m-canvas)' }}>
 
         {alertMsg && (
           <div style={{ position: 'sticky', top: 0, zIndex: 15, padding: '10px 16px', background: '#FDECEC', display: 'flex', alignItems: 'center', gap: 10 }}>

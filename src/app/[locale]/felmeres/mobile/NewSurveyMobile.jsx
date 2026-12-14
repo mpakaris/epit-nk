@@ -422,9 +422,9 @@ export default function NewSurveyMobile() {
   const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
   return (
-    <div className="pod-screen-dark" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: headerDeep, color: '#fff', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div className="pod-screen-dark m-screen-2" style={{ background: headerDeep, color: '#fff' }}>
       {/* Scrollable content */}
-      <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 170px)', background: headerDeep }}>
+      <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 170px)', background: headerDeep }}>
 
         {/* Document header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: headerBg, color: headerFg, display: 'flex', flexDirection: 'column', gap: 12 }}>

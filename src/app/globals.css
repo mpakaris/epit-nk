@@ -2266,6 +2266,50 @@ input[type="month"] {
   --m-cta:      60px;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────
+   MOBILE SCREEN LAYOUT CLASSES
+   Two page patterns. m-root is always height:100vh + overflow:hidden.
+   All page roots use height:100% — never minHeight/maxHeight with 100vh.
+
+   Screen 1  (PageHeader + Dock, sand background):
+     <div className="m-screen-1">…</div>
+
+   Screen 2  (custom coloured header, dark background):
+     <div className="m-screen-2" style={{ background: DEEP }}>   ← outer clip
+       <div className="m-scroll" style={{ background: DEEP }}>   ← inner scroll
+         <header>…</header>
+         …content…
+       </div>
+     </div>
+
+   Simple dark pages with no separate scroll container:
+     <div className="m-screen-2 m-scroll" style={{ background: DEEP }}>…</div>
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Screen 1 — full-height canvas page that scrolls directly */
+.m-screen-1 {
+  height: 100%;
+  background: var(--m-canvas);
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Screen 2 — outer viewport clip (combine with m-scroll on the inner div) */
+.m-screen-2 {
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Scroll container — used as the inner scroll div inside .m-screen-2,
+   OR on a simple dark page that scrolls directly (combine both classes) */
+.m-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
 /* ── Bottom sheet → desktop modal ── */
 /* Mobile: slides up from the bottom */
 .bs-panel {

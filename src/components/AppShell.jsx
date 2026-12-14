@@ -20,7 +20,7 @@ export default function AppShell({ children, isMobile }) {
   return (
     <LoadingGate>
       {isMobile ? (
-        <div className="m-root" style={{ minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)' }}>
+        <div className="m-root" style={{ height: 'var(--100vh, 100dvh)', overflow: 'hidden', background: 'var(--m-canvas)' }}>
           <ViewportHeight />
           {children}
         </div>

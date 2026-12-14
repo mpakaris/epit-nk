@@ -572,7 +572,7 @@ function DashboardMobileInner({ currentUser }) {
   // ── Loading skeleton ────────────────────────────────────────────────────────
   if (loading || !dataReady) {
     return (
-      <div className="pod-screen" style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 170px', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="pod-screen m-screen-1" style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 170px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {[1, 0].map((_, i) => (
           <div key={i} style={{ borderRadius: 28, overflow: 'hidden' }}>
             <div style={{ height: 72, background: 'rgba(14,17,22,0.1)', animation: 'pulse 1.5s ease-in-out infinite' }} />
@@ -591,7 +591,7 @@ function DashboardMobileInner({ currentUser }) {
 
   // ── Main render ─────────────────────────────────────────────────────────────
   return (
-    <div className="pod-screen" style={{ position: 'relative', minHeight: 'var(--100vh, 100dvh)', background: 'var(--m-canvas)', overflowX: 'hidden' }}>
+    <div className="pod-screen m-screen-1">
       {/* Top header */}
       <PageHeader
         onMessages={() => setSheet('messages')}

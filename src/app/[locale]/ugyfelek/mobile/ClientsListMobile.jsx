@@ -269,7 +269,7 @@ export default function ClientsListMobile() {
 
   if (!dataReady) {
     return (
-      <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)' }}>
+      <div className="pod-screen-dark m-screen-2 m-scroll" style={{ background: CLIENTS_DEEP }}>
         <div style={{ background: CLIENTS_BG, padding: 'calc(env(safe-area-inset-top) + 20px) 16px 24px', borderRadius: '0 0 32px 32px' }}>
           <div style={{ height: 32, borderRadius: 8, background: 'rgba(255,255,255,0.14)', marginBottom: 10, width: '50%' }} />
           <div style={{ height: 20, borderRadius: 6, background: 'rgba(255,255,255,0.1)', width: '70%' }} />
@@ -282,7 +282,7 @@ export default function ClientsListMobile() {
   }
 
   return (
-    <div className="pod-screen-dark" style={{ background: CLIENTS_DEEP, minHeight: 'var(--100vh, 100dvh)', position: 'relative', overflowX: 'hidden' }}>
+    <div className="pod-screen-dark m-screen-2 m-scroll" style={{ background: CLIENTS_DEEP }}>
 
       {/* ── Workspace status banners ── */}
       {activeColl?.status === 'not_activated' && (
