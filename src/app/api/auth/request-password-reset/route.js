@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import crypto from 'crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -60,7 +61,7 @@ export async function POST(request) {
   const html = wrapEmail(`
     <h2 style="font-size:1.2rem;font-weight:800;color:#0f172a;margin:0 0 0.75rem;">Jelszó visszaállítása</h2>
     <p style="color:#475569;font-size:0.875rem;line-height:1.65;margin:0 0 1.5rem;">
-      Jelszó visszaállítási kérést kaptunk a <strong>${email.trim()}</strong> e-mail címhez tartozó fiókhoz.<br>
+      Jelszó visszaállítási kérést kaptunk a <strong>${escapeHtml(email.trim())}</strong> e-mail címhez tartozó fiókhoz.<br>
       Kattints az alábbi gombra az új jelszó beállításához.
     </p>
     <a href="${resetLink}"

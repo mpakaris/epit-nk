@@ -35,7 +35,7 @@ npx vitest run --config vitest.unit.config.mjs   # safe tests, includes i18n
 
 **Do not run `npm test` or plain `npx vitest`.** The default config loads `.env.local` and deletes database records before and after every run.
 
-- Middleware is `proxy.js`, not `middleware.js`. The build uses `src/proxy.js`; the root `proxy.js` appears unused.
+- Middleware is `src/proxy.js`, not `middleware.js`. Its matcher must exclude API routes and static files.
 - i18n: next-intl v4, `localePrefix: 'never'`, `pathnames: {}` in `src/i18n/routing.js`. Do not change it (localized paths break production RSC). Locale comes from the `NEXT_LOCALE` cookie.
 - Migrations: `supabase/migrations/<NNN>_name.sql`, applied by hand in numeric order in the Supabase SQL Editor. No runner, and applied state is not tracked in the repo.
 

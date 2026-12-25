@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
+import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 
 export async function POST(req, { params }) {
@@ -67,18 +67,19 @@ export async function POST(req, { params }) {
   // Notify owner — fetch email via direct query to avoid ambiguous FK join
   const { data: ownerProfile } = await admin
     .from('profiles')
-    .select('email')
+    .select('email, locale')
     .eq('id', inv.invited_by)
     .single();
   const ownerEmail = ownerProfile?.email;
   if (ownerEmail) {
-    const tpl = EMAIL_TEMPLATES.invitation_accepted;
-    const vars = { invitee_email: inv.email, collective_name: inv.collectives?.name ?? '' };
+    const vars = { invitee_email: inv.email, collective_name: inv.collectives?.name ?? '', manage_url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://okosszaki.hu'}/kollektivak` };
+    const locale = ownerProfile.locale || 'hu';
+    const content = getEmailContent('invitation_accepted', locale, vars);
     try {
       await sendEmail({
         to: ownerEmail,
-        subject: fillTemplate(tpl.subject, vars),
-        html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)),
+        subject: content.subject,
+        html: wrapEmail(content.bodyHtml, content.subject, locale),
       });
     } catch { /* non-critical */ }
   }

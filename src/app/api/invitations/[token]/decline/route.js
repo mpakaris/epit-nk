@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
+import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 
 // No auth required — token is the proof of identity for declining
@@ -24,18 +24,19 @@ export async function POST(req, { params }) {
   // Notify owner — direct query avoids ambiguous FK join
   const { data: ownerProfile } = await admin
     .from('profiles')
-    .select('email')
+    .select('email, locale')
     .eq('id', inv.invited_by)
     .single();
   const ownerEmail = ownerProfile?.email;
   if (ownerEmail) {
-    const tpl = EMAIL_TEMPLATES.invitation_declined;
     const vars = { invitee_email: inv.email, collective_name: inv.collectives?.name ?? '' };
+    const locale = ownerProfile.locale || 'hu';
+    const content = getEmailContent('invitation_declined', locale, vars);
     try {
       await sendEmail({
         to: ownerEmail,
-        subject: fillTemplate(tpl.subject, vars),
-        html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)),
+        subject: content.subject,
+        html: wrapEmail(content.bodyHtml, content.subject, locale),
       });
     } catch { /* non-critical */ }
   }

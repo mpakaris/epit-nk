@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
+import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 
 // PATCH  — block or unblock a member (owner only)
@@ -57,27 +57,28 @@ export async function PATCH(req, { params }) {
 
   // Send notification email to the affected member (non-critical)
   const [memberProfileRes, collectiveRes, ownerProfileRes] = await Promise.all([
-    admin.from('profiles').select('email').eq('id', memberId).single(),
+    admin.from('profiles').select('email, locale').eq('id', memberId).single(),
     admin.from('collectives').select('name').eq('id', id).single(),
     admin.from('profiles').select('display_name').eq('id', user.id).single(),
   ]);
   const memberEmail    = memberProfileRes.data?.email;
+  const memberLocale   = memberProfileRes.data?.locale;
   const collectiveName = collectiveRes.data?.name ?? '';
   const ownerName      = ownerProfileRes.data?.display_name ?? 'A tulajdonos';
 
   if (memberEmail && action === 'block') {
-    const tpl = EMAIL_TEMPLATES.member_blocked;
     const vars = { owner_name: ownerName, collective_name: collectiveName };
     try {
-      await sendEmail({ to: memberEmail, subject: fillTemplate(tpl.subject, vars), html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)) });
+      const content = getEmailContent('member_blocked', memberLocale || 'hu', vars);
+      await sendEmail({ to: memberEmail, subject: content.subject, html: wrapEmail(content.bodyHtml, content.subject, memberLocale || 'hu') });
     } catch { /* non-critical */ }
   }
 
   if (memberEmail && action === 'unblock') {
-    const tpl  = EMAIL_TEMPLATES.member_unblocked;
     const vars = { owner_name: ownerName, collective_name: collectiveName, app_url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000' };
     try {
-      await sendEmail({ to: memberEmail, subject: fillTemplate(tpl.subject, vars), html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)) });
+      const content = getEmailContent('member_unblocked', memberLocale || 'hu', vars);
+      await sendEmail({ to: memberEmail, subject: content.subject, html: wrapEmail(content.bodyHtml, content.subject, memberLocale || 'hu') });
     } catch { /* non-critical */ }
   }
 
@@ -131,7 +132,7 @@ export async function DELETE(req, { params }) {
 
   // Fetch names + emails needed for notifications before deleting
   const [memberProfileRes, collectiveRes, ownerProfileRes] = await Promise.all([
-    admin.from('profiles').select('display_name, email').eq('id', memberId).single(),
+    admin.from('profiles').select('display_name, email, locale').eq('id', memberId).single(),
     admin.from('collectives').select('name').eq('id', id).single(),
     admin.from('profiles').select('display_name, email').eq('id', user.id).single(),
   ]);
@@ -145,6 +146,7 @@ export async function DELETE(req, { params }) {
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
   const memberEmail    = memberProfileRes.data?.email;
+  const memberLocale   = memberProfileRes.data?.locale;
   const memberName     = memberProfileRes.data?.display_name ?? memberEmail ?? 'Ismeretlen tag';
   const collectiveName = collectiveRes.data?.name ?? '';
   const ownerName      = ownerProfileRes.data?.display_name ?? 'A tulajdonos';
@@ -159,21 +161,21 @@ export async function DELETE(req, { params }) {
       .eq('role', 'owner')
       .eq('status', 'active');
 
-    const tpl  = EMAIL_TEMPLATES.member_left;
     const vars = { member_name: memberName, collective_name: collectiveName };
     for (const o of (owners || [])) {
       const email = o.profiles?.email;
       if (email) {
-        try { await sendEmail({ to: email, subject: fillTemplate(tpl.subject, vars), html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)) }); }
+        try { const content = getEmailContent('member_left', o.profiles.locale || 'hu', vars);
+      await sendEmail({ to: email, subject: content.subject, html: wrapEmail(content.bodyHtml, content.subject, o.profiles.locale || 'hu') }); }
         catch { /* non-critical */ }
       }
     }
   } else {
     // Owner removed member — notify the removed member
     if (memberEmail) {
-      const tpl  = EMAIL_TEMPLATES.member_removed;
       const vars = { owner_name: ownerName, collective_name: collectiveName };
-      try { await sendEmail({ to: memberEmail, subject: fillTemplate(tpl.subject, vars), html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)) }); }
+      try { const content = getEmailContent('member_removed', memberLocale || 'hu', vars);
+      await sendEmail({ to: memberEmail, subject: content.subject, html: wrapEmail(content.bodyHtml, content.subject, memberLocale || 'hu') }); }
       catch { /* non-critical */ }
     }
   }

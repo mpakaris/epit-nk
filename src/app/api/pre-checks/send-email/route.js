@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
@@ -15,8 +16,8 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const body = await request.json().catch(() => ({}));
-  const { id, link, email: emailOverride, clientId } = body;
-  if (!id || !link) return Response.json({ error: 'Hiányzó adatok.' }, { status: 400 });
+  const { id, email: emailOverride, clientId } = body;
+  if (!id) return Response.json({ error: 'Hiányzó adatok.' }, { status: 400 });
 
   const { data: preCheck } = await admin
     .from('pre_checks')
@@ -42,6 +43,9 @@ export async function POST(request) {
   const clientName = preCheck.contact_name || 'Kedves Érdeklődő';
   const contractorName = ownerProfile?.display_name || 'A szakember';
 
+  // Built here: a link from the request could point anywhere
+  const link = `${process.env.NEXT_PUBLIC_APP_URL || 'https://okosszaki.hu'}/precheck/${preCheck.token}`;
+
   await sendEmail({
     to:          toEmail,
     subject:     `OkosSzaki — Előzetes kérdőív: ${preCheck.title}`,
@@ -54,10 +58,10 @@ export async function POST(request) {
           <span style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5A5F68;">OkosSzaki</span>
         </div>
         <h1 style="font-size:24px;font-weight:700;margin:0 0 12px;">Rövid előzetes kérdőív</h1>
-        <p style="font-size:15px;color:#4A4F57;margin:0 0 8px;line-height:1.6;">${clientName},</p>
+        <p style="font-size:15px;color:#4A4F57;margin:0 0 8px;line-height:1.6;">${escapeHtml(clientName)},</p>
         <p style="font-size:15px;color:#4A4F57;margin:0 0 24px;line-height:1.6;">
-          <strong style="color:#0E1116;">${contractorName}</strong> ${questionCount} rövid kérdést küldött neked a következő munkával kapcsolatban:<br/>
-          <strong style="color:#0E1116;">${preCheck.title}</strong>
+          <strong style="color:#0E1116;">${escapeHtml(contractorName)}</strong> ${questionCount} rövid kérdést küldött neked a következő munkával kapcsolatban:<br/>
+          <strong style="color:#0E1116;">${escapeHtml(preCheck.title)}</strong>
         </p>
         <p style="font-size:15px;color:#4A4F57;margin:0 0 24px;line-height:1.6;">
           A kitöltés mindössze néhány percet vesz igénybe, és segít a szakembernek felkészülni a kiszállásra.

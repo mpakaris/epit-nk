@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -171,9 +172,9 @@ export async function PATCH(request, { params }) {
           en: `✅ Your entry was published to the client: ${entryTitle}`,
         };
         const BODIES = {
-          hu: `<p style="margin:0 0 12px"><strong>${ownerName}</strong> megosztotta a(z) <strong>${project?.name}</strong> projektben lévő bejegyzésedet az ügyféllel.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${entryTitle}</p>`,
-          de: `<p style="margin:0 0 12px"><strong>${ownerName}</strong> hat deinen Eintrag im Projekt <strong>${project?.name}</strong> mit dem Kunden geteilt.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${entryTitle}</p>`,
-          en: `<p style="margin:0 0 12px"><strong>${ownerName}</strong> shared your entry in project <strong>${project?.name}</strong> with the client.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${entryTitle}</p>`,
+          hu: `<p style="margin:0 0 12px"><strong>${escapeHtml(ownerName)}</strong> megosztotta a(z) <strong>${escapeHtml(project?.name)}</strong> projektben lévő bejegyzésedet az ügyféllel.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${escapeHtml(entryTitle)}</p>`,
+          de: `<p style="margin:0 0 12px"><strong>${escapeHtml(ownerName)}</strong> hat deinen Eintrag im Projekt <strong>${escapeHtml(project?.name)}</strong> mit dem Kunden geteilt.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${escapeHtml(entryTitle)}</p>`,
+          en: `<p style="margin:0 0 12px"><strong>${escapeHtml(ownerName)}</strong> shared your entry in project <strong>${escapeHtml(project?.name)}</strong> with the client.</p><p style="margin:0 0 4px;font-weight:600;color:#0E1116">${escapeHtml(entryTitle)}</p>`,
         };
 
         const subject  = SUBJECTS[locale] || SUBJECTS.hu;

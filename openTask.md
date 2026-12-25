@@ -183,13 +183,16 @@ Files: `A/elofizetes/**`, `src/lib/landingI18n.js`, `messages/*`, `A/superadmin/
 **F1. Client portal links are broken.** As a contractor I want "open/copy portal link" to work. Verified.
 - `/clients/[id]` does not exist; the portal is `/portal` (link format in `api/clients/[id]/send-portal/route.js`).
 - Fix `A/ajanlatok/mobile/OfferDetailMobile.jsx` (~479, ~766), `A/projektek/mobile/ProjectDetailMobile.jsx` (~609, ~1369), `src/lib/emailTestData.js`.
+- **Done 2026-12-26, not committed or tried** (`lib/portalLink.js`).
 
 **F2. Root `proxy.js` is not the one in use.** As a PWA user I want manifest and icons to load. Verified two files; runtime effect [unverified].
 - The build uses `src/proxy.js`, whose matcher does not exclude static files; the recent PWA fixes edited the root file.
 - Accept: one proxy file; `/manifest.json`, icons and `.webp` load without locale handling; `CLAUDE.md` names the right path (coordinate with E3).
+- **Done 2026-12-26, not committed:** one proxy file; static files checked on a local server.
 
 **F3. Stale data after edits.** As a team member I want to see updates without a hard reload. Verified.
 - `api/entity/data/route.js`: the ETag only looks at `created_at` of three tables, so edits can return 304.
+- **Not a real bug (2026-12-26):** every caller fetches with `cache: 'no-store'`, so no 304 could happen. The unused ETag is removed.
 
 **F4. Pre-Check does not prefill.** As a contractor I want the new survey or offer to start from the pre-check answers. Verified. **Done 2026-12-25, committed 2026-12-26, not tried.**
 - `A/elozetesek/[id]/PreCheckDetailMobile.jsx` (~265) only navigates. Pass the pre-check ID; prefill client and description in the mobile create forms.
@@ -207,6 +210,7 @@ Files: `A/elofizetes/**`, `src/lib/landingI18n.js`, `messages/*`, `A/superadmin/
 **F7. Members lose access to a reused survey.** `src/lib/surveyAccess.js` uses `.maybeSingle()`, which fails when one personal survey feeds two or more collective quotes. Verified by reading. **Done 2026-12-25, committed 2026-12-26, not tried.**
 
 **F8. Quote colour.** `DOC_COLOR.quote` in `components/mobile/pods/PodStack.jsx` is red (`#E11D48`); the owner confirmed purple (`#6D3FD1`). Check other mobile screens for the same red.
+- No longer applies (2026-12-26): that code is gone; the remaining `#E11D48` is a workspace colour.
 
 **F9. Mobile has no survey-to-quote button.** As a contractor I want to turn a survey into a quote in one tap. Verified. **Done 2026-12-25, committed 2026-12-26, not tried.**
 - The mobile survey screens do not link to `/ajanlatok/uj`, and `OfferNewMobile.jsx` ignores `from_survey` (the desktop branch reads it). Today: new quote, "from survey", pick it again. Do S10 with it.
@@ -215,6 +219,9 @@ Files: `A/elofizetes/**`, `src/lib/landingI18n.js`, `messages/*`, `A/superadmin/
 - `A/projektek/mobile/ProjectNewMobile.jsx` (~59) always starts on `personal` and ignores the `?ws=` from `DashboardMobile.jsx` (~562). Also skip the workspace step in the survey and quote flows when the workspace is known; pass `ws=personal` explicitly.
 
 **F11. Dashboard Pod shows wrong data.** Verified. `components/mobile/pods/PodStack.jsx`: "Continue where you left off" is not sorted by date (the sort returns 0, ~158); counts stop at 10 per type (~153). `DashboardMobile.jsx` (~483): an empty workspace without a snapshot shows a spinner instead of 0.
+- The first two points no longer apply after the pipeline redesign (2026-12-26). The spinner for an empty workspace is unchecked.
+
+**F12. Collective and invitation emails were never sent.** Renaming or deleting a collective also answered 500 after saving. The routes read templates from an object that only held the invitation one. **Fixed 2026-12-26, not committed or tried:** send each of these once.
 
 ## E5. Pricing tests (P2)
 

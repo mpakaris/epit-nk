@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
+import { fillTemplate, wrapEmail, EMAIL_TEMPLATES, fillHtml } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkGate } from '@/lib/checkGate';
@@ -148,7 +148,7 @@ export async function POST(req, { params }) {
         OkosSzaki fiókod van — egyszerűen jelentkezz be a meghívó elfogadásához.
        </div>`;
 
-  let bodyHtml = fillTemplate(tpl.bodyHtml, {
+  let bodyHtml = fillHtml(tpl.bodyHtml, {
     inviter_name:    inviterName,
     collective_name: collectiveName,
     note_block:      noteBlock,

@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
@@ -70,17 +71,17 @@ export async function POST(request, { params }) {
   const answersHtml = (answers || []).map(a => {
     const val = Array.isArray(a.value) ? a.value.join(', ') : (a.value || '—');
     return `<tr>
-      <td style="padding:10px 0;border-bottom:1px solid #F0F0F2;font-size:14px;color:#5A5F68;vertical-align:top;width:50%">${a.question_text}</td>
-      <td style="padding:10px 0 10px 16px;border-bottom:1px solid #F0F0F2;font-size:14px;font-weight:700;color:#0E1116;vertical-align:top">${val}</td>
+      <td style="padding:10px 0;border-bottom:1px solid #F0F0F2;font-size:14px;color:#5A5F68;vertical-align:top;width:50%">${escapeHtml(a.question_text)}</td>
+      <td style="padding:10px 0 10px 16px;border-bottom:1px solid #F0F0F2;font-size:14px;font-weight:700;color:#0E1116;vertical-align:top">${escapeHtml(val)}</td>
     </tr>`;
   }).join('');
 
   const noteHtml = client_note?.trim()
-    ? `<div style="margin-top:24px;padding:16px;background:#F8F8F6;border-radius:12px;font-size:14px;color:#4A4F57;line-height:1.6"><strong style="color:#0E1116;">Megjegyzés:</strong><br/>${client_note.trim()}</div>`
+    ? `<div style="margin-top:24px;padding:16px;background:#F8F8F6;border-radius:12px;font-size:14px;color:#4A4F57;line-height:1.6"><strong style="color:#0E1116;">Megjegyzés:</strong><br/>${escapeHtml(client_note.trim())}</div>`
     : '';
 
   await sendEmail({
-    to:          `${ownerProfile?.display_name || 'Szakember'} <${ownerEmail}>`,
+    to:          `${(ownerProfile?.display_name || 'Szakember').replace(/[<>",\r\n]/g, '')} <${ownerEmail}>`,
     subject:     `OkosSzaki — Kitöltött előzetes: ${preCheck.title}`,
     templateKey: 'pre_check_submitted',
     userId:      preCheck.owner_id,
@@ -92,7 +93,7 @@ export async function POST(request, { params }) {
         <h1 style="font-size:26px;font-weight:700;margin:0 0 8px;line-height:1.2;">Kitöltött előzetes érkezett</h1>
         <p style="font-size:15px;color:#4A4F57;margin:0 0 28px;line-height:1.6;">
           Az ügyfél kitöltötte a kérdőívet a következő munkához:<br/>
-          <strong style="color:#0E1116;font-size:17px;">${preCheck.title}</strong>
+          <strong style="color:#0E1116;font-size:17px;">${escapeHtml(preCheck.title)}</strong>
         </p>
         <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
           ${answersHtml}

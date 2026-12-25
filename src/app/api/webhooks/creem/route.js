@@ -48,7 +48,7 @@ async function grantPersonalPlan(admin, userId, subscriptionId, family, periodEn
           <tr><td style="padding:4px 0;color:#64748b;">userId</td><td style="padding:4px 0;font-weight:700;">${userId}</td></tr>
           <tr><td style="padding:4px 0;color:#64748b;">subscriptionId</td><td style="padding:4px 0;">${subscriptionId}</td></tr>
           <tr><td style="padding:4px 0;color:#64748b;">Csomag</td><td style="padding:4px 0;">${family}</td></tr>
-          <tr><td style="padding:4px 0;color:#64748b;">Hiba</td><td style="padding:4px 0;color:#dc2626;">${err.message}</td></tr>
+          <tr><td style="padding:4px 0;color:#64748b;">Hiba</td><td style="padding:4px 0;color:#dc2626;">${escapeHtml(err.message)}</td></tr>
         </table>
         <p style="color:#334155;font-size:14px;margin-top:12px;"><strong>Teendő:</strong> ellenőrizd a profilt a superadmin felületen.</p>`,
     }).catch(() => {});
@@ -423,8 +423,8 @@ export async function POST(request) {
           bodyHtml: `
             <h2 style="margin:0 0 16px;font-size:18px;color:#1e293b;">Új előfizetés érkezett</h2>
             <table style="width:100%;border-collapse:collapse;font-size:14px;color:#334155;">
-              <tr><td style="padding:6px 0;color:#64748b;width:140px;">Felhasználó</td><td style="padding:6px 0;font-weight:700;">${profile?.display_name || '—'}</td></tr>
-              <tr><td style="padding:6px 0;color:#64748b;">E-mail</td><td style="padding:6px 0;">${profile?.email || payload?.customer?.email || '—'}</td></tr>
+              <tr><td style="padding:6px 0;color:#64748b;width:140px;">Felhasználó</td><td style="padding:6px 0;font-weight:700;">${escapeHtml(profile?.display_name || '—')}</td></tr>
+              <tr><td style="padding:6px 0;color:#64748b;">E-mail</td><td style="padding:6px 0;">${escapeHtml(profile?.email || payload?.customer?.email)}</td></tr>
               <tr><td style="padding:6px 0;color:#64748b;">Csomag</td><td style="padding:6px 0;">${family} · ${productId || '—'}</td></tr>
               <tr><td style="padding:6px 0;color:#64748b;">Időpont</td><td style="padding:6px 0;">${new Date().toLocaleString('hu-HU')}</td></tr>
             </table>`,
@@ -496,8 +496,8 @@ export async function POST(request) {
           bodyHtml: `
             <h2 style="margin:0 0 16px;font-size:18px;color:#1e293b;">Előfizetés lemondva</h2>
             <table style="width:100%;border-collapse:collapse;font-size:14px;color:#334155;">
-              <tr><td style="padding:6px 0;color:#64748b;width:140px;">Felhasználó</td><td style="padding:6px 0;font-weight:700;">${profile?.display_name || '—'}</td></tr>
-              <tr><td style="padding:6px 0;color:#64748b;">E-mail</td><td style="padding:6px 0;">${profile?.email || payload?.customer?.email || '—'}</td></tr>
+              <tr><td style="padding:6px 0;color:#64748b;width:140px;">Felhasználó</td><td style="padding:6px 0;font-weight:700;">${escapeHtml(profile?.display_name || '—')}</td></tr>
+              <tr><td style="padding:6px 0;color:#64748b;">E-mail</td><td style="padding:6px 0;">${escapeHtml(profile?.email || payload?.customer?.email)}</td></tr>
               <tr><td style="padding:6px 0;color:#64748b;">Csomag</td><td style="padding:6px 0;">${family} · ${productId || '—'}</td></tr>
               <tr><td style="padding:6px 0;color:#64748b;">Időpont</td><td style="padding:6px 0;">${new Date().toLocaleString('hu-HU')}</td></tr>
             </table>`,

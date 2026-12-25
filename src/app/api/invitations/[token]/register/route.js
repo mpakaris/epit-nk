@@ -1,6 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
+import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 
 // Creates a confirmed user account for an invitation without requiring email confirmation,
@@ -63,14 +63,16 @@ export async function POST(req, { params }) {
 
   // Notify the owner
   const { data: ownerProfile } = await admin
-    .from('profiles').select('email').eq('id', inv.invited_by).single();
+    .from('profiles').select('email, locale').eq('id', inv.invited_by).single();
   if (ownerProfile?.email) {
     const collectiveName = inv.collectives?.name ?? '';
+    const locale = ownerProfile.locale || 'hu';
+    const content = getEmailContent('invitation_accepted', locale, { invitee_email: inv.email, collective_name: collectiveName, manage_url: `${process.env.NEXT_PUBLIC_APP_URL || 'https://okosszaki.hu'}/kollektivak` });
     try {
       await sendEmail({
         to: ownerProfile.email,
-        subject: fillTemplate(EMAIL_TEMPLATES.invitation_accepted.subject, { invitee_email: inv.email, collective_name: collectiveName }),
-        html: wrapEmail(fillTemplate(EMAIL_TEMPLATES.invitation_accepted.bodyHtml, { invitee_email: inv.email, collective_name: collectiveName })),
+        subject: content.subject,
+        html: wrapEmail(content.bodyHtml, content.subject, locale),
       });
     } catch { /* non-critical */ }
   }

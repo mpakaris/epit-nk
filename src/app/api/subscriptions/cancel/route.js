@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -319,7 +320,7 @@ export async function POST(request) {
             html: wrapEmail(`
               <h2 style="margin:0 0 12px;font-size:18px;color:#1e293b;">Kollektíva előfizetés lemondva</h2>
               <p style="color:#334155;font-size:14px;line-height:1.6;">
-                <strong>${ownerName}</strong> lemondta a(z) <strong>${col.name}</strong> kollektíva előfizetését.
+                <strong>${escapeHtml(ownerName)}</strong> lemondta a(z) <strong>${escapeHtml(col.name)}</strong> kollektíva előfizetését.
               </p>
               ${periodStr
                 ? `<p style="color:#334155;font-size:14px;line-height:1.6;">A hozzáférés <strong>${periodStr}</strong>-ig aktív marad.</p>`

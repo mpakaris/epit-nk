@@ -25,7 +25,7 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 9. Sharing is limited to active collective members (fixed 2026-12-26). Personal documents may still hold old `shared_with` entries: check once.
 10. No script Content Security Policy (`next.config.mjs` sets basic headers and framing rules only).
 11. Rate limits are per server instance unless Upstash is configured; There is no global API limit.
-12. User text is stored unsanitised. Check every HTML email that includes it.
+12. User text is stored unsanitised. Emails escape it (fixed 2026-12-26: `fillHtml`, `escapeHtml`); new HTML built as a string must too.
 13. Portal and WhatsApp codes use `Math.random`; attempts are limited by IP or phone, not per code.
 14. WhatsApp tools skip tier and read-only checks; linking has no subscription gate.
 15. Invoice AI output is only partly validated.

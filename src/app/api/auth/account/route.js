@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
+import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { softDeleteUser } from '@/lib/softDeleteUser';
 import { logAudit } from '@/lib/audit';
 
@@ -29,12 +29,11 @@ export async function DELETE() {
     .eq('user_id', user.id)
     .eq('status', 'active');
 
-  const tpl = EMAIL_TEMPLATES.member_account_deleted;
   for (const m of (memberships || [])) {
     const vars = { member_name: memberName, collective_name: m.collectives?.name ?? '' };
     const { data: owners } = await admin
       .from('collective_members')
-      .select('profiles(email)')
+      .select('profiles(email, locale)')
       .eq('collective_id', m.collective_id)
       .eq('role', 'owner')
       .eq('status', 'active')
@@ -42,7 +41,9 @@ export async function DELETE() {
     for (const o of (owners || [])) {
       const ownerEmail = o.profiles?.email;
       if (ownerEmail) {
-        try { await sendEmail({ to: ownerEmail, subject: fillTemplate(tpl.subject, vars), html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)) }); }
+        const locale = o.profiles.locale || 'hu';
+        const content = getEmailContent('member_account_deleted', locale, vars);
+        try { await sendEmail({ to: ownerEmail, subject: content.subject, html: wrapEmail(content.bodyHtml, content.subject, locale) }); }
         catch { /* non-critical */ }
       }
     }

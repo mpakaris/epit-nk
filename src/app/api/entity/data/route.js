@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { seedPersonalDocs } from '@/lib/seedPersonalDocs';
@@ -15,26 +14,6 @@ const PROFILE_COLS = [
   'default_tax_percent', 'wa_enabled', 'wa_phone_number', 'terms_pdf_name',
   'created_at', 'updated_at', 'deleted_at', 'scheduled_deletion_at',
 ].join(', ');
-
-// Cheap 3-query signal for ETag generation. Detects new record creations across
-// the three main document tables. Does NOT detect in-place updates (acceptable
-// trade-off — stale updates resolve on the next hard navigation).
-async function getLatestTimestamp(admin, userId, collectiveId) {
-  const isPersonal = !collectiveId;
-  const queries = ['projects', 'quotes', 'surveys'].map(table => {
-    let q = admin.from(table)
-      .select('created_at')
-      .is('deleted_at', null)
-      .order('created_at', { ascending: false })
-      .limit(1);
-    return isPersonal
-      ? q.eq('owner_id', userId).is('collective_id', null)
-      : q.eq('collective_id', collectiveId);
-  });
-  const results = await Promise.all(queries);
-  const ts = results.flatMap(r => r.data || []).map(r => r.created_at).filter(Boolean).sort().reverse()[0] || '';
-  return ts;
-}
 
 export async function GET(request) {
   const supabase = await createClient();
@@ -65,13 +44,6 @@ export async function GET(request) {
     collectiveId = profile.active_collective_id || null;
   }
   const isPersonal = !collectiveId;
-
-  // ── ETag — return 304 when nothing has changed ────────────────────────────
-  const latestTs = await getLatestTimestamp(admin, userId, collectiveId);
-  const etag = `"${crypto.createHash('sha256').update(`v2:${latestTs}:${userId}:${collectiveId || 'personal'}`).digest('hex')}"`;
-  if (request.headers.get('if-none-match') === etag) {
-    return new Response(null, { status: 304, headers: { ETag: etag } });
-  }
 
   // ── Projects ─────────────────────────────────────────────────────────────
   let projectsQuery = admin.from('projects').select('*').is('deleted_at', null).order('created_at', { ascending: false });
@@ -276,5 +248,5 @@ export async function GET(request) {
     projectRooms:  projectRoomsRes.data  || [],
     isPersonal,
     collectiveId,
-  }, { headers: { 'Cache-Control': 'private, no-cache', 'ETag': etag } });
+  }, { headers: { 'Cache-Control': 'private, no-cache' } });
 }

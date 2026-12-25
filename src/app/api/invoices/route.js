@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -155,12 +156,12 @@ export async function POST(request) {
 
         if (ownerProfile?.email) {
           const bodyHtml = `
-            <p style="margin:0 0 12px">${BODIES[locale] || BODIES.hu}</p>
+            <p style="margin:0 0 12px">${escapeHtml(BODIES[locale] || BODIES.hu)}</p>
             <table style="width:100%;border-collapse:collapse;font-size:14px">
-              <tr><td style="padding:6px 0;color:#5A5F68;width:120px">${locale === 'de' ? 'Projekt' : locale === 'en' ? 'Project' : 'Projekt'}</td><td style="padding:6px 0;font-weight:600">${project.name}</td></tr>
+              <tr><td style="padding:6px 0;color:#5A5F68;width:120px">${locale === 'de' ? 'Projekt' : locale === 'en' ? 'Project' : 'Projekt'}</td><td style="padding:6px 0;font-weight:600">${escapeHtml(project.name)}</td></tr>
               <tr><td style="padding:6px 0;color:#5A5F68">${locale === 'de' ? 'Betrag' : locale === 'en' ? 'Amount' : 'Összeg'}</td><td style="padding:6px 0;font-weight:600">${amount} Ft</td></tr>
-              <tr><td style="padding:6px 0;color:#5A5F68">${locale === 'de' ? 'Kategorie' : locale === 'en' ? 'Category' : 'Kategória'}</td><td style="padding:6px 0;font-weight:600">${category || 'other'}</td></tr>
-              ${description ? `<tr><td style="padding:6px 0;color:#5A5F68">${locale === 'de' ? 'Beschreibung' : locale === 'en' ? 'Description' : 'Leírás'}</td><td style="padding:6px 0;font-weight:600">${description}</td></tr>` : ''}
+              <tr><td style="padding:6px 0;color:#5A5F68">${locale === 'de' ? 'Kategorie' : locale === 'en' ? 'Category' : 'Kategória'}</td><td style="padding:6px 0;font-weight:600">${escapeHtml(category || 'other')}</td></tr>
+              ${description ? `<tr><td style="padding:6px 0;color:#5A5F68">${locale === 'de' ? 'Beschreibung' : locale === 'en' ? 'Description' : 'Leírás'}</td><td style="padding:6px 0;font-weight:600">${escapeHtml(description)}</td></tr>` : ''}
             </table>
             <p style="margin:16px 0 0"><a href="${projectUrl}" style="display:inline-block;padding:10px 20px;background:#263248;color:#fff;border-radius:20px;text-decoration:none;font-weight:700;font-size:14px">${locale === 'de' ? 'Projekt öffnen' : locale === 'en' ? 'Open project' : 'Projekt megnyitása'} →</a></p>
           `;

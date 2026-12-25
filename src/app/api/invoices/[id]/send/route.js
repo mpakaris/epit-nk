@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { fetchStoredFile } from '@/lib/storedFile';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -96,13 +97,13 @@ export async function POST(request, { params }) {
   const IBAN_LABEL   = { hu: 'IBAN', de: 'IBAN', en: 'IBAN' };
 
   const metaRows = [
-    invoice.invoice_number ? `<tr><td style="padding:6px 0;color:#6B7080;width:170px;font-size:13px">${ml.number}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${invoice.invoice_number}</td></tr>` : '',
+    invoice.invoice_number ? `<tr><td style="padding:6px 0;color:#6B7080;width:170px;font-size:13px">${ml.number}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${escapeHtml(invoice.invoice_number)}</td></tr>` : '',
     `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${AMOUNT_LABEL[locale] || AMOUNT_LABEL.hu}</td><td style="padding:6px 0;font-weight:700;font-size:15px;color:#0E1116">${fmt(invoice.value_huf)}</td></tr>`,
     invoice.fizetesi_datum ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${ml.fizetesi}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${dateStr(invoice.fizetesi_datum)}</td></tr>` : '',
     invoice.keltes_datum   ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${ml.keltes}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${dateStr(invoice.keltes_datum)}</td></tr>` : '',
-    profile.bank_account   ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${BANK_LABEL[locale] || BANK_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px;font-family:monospace">${profile.bank_account}</td></tr>` : '',
-    profile.bank_name      ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${BANK_NAME_LABEL[locale] || BANK_NAME_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${profile.bank_name}</td></tr>` : '',
-    profile.iban           ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${IBAN_LABEL[locale] || IBAN_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px;font-family:monospace">${profile.iban}</td></tr>` : '',
+    profile.bank_account   ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${BANK_LABEL[locale] || BANK_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px;font-family:monospace">${escapeHtml(profile.bank_account)}</td></tr>` : '',
+    profile.bank_name      ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${BANK_NAME_LABEL[locale] || BANK_NAME_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px">${escapeHtml(profile.bank_name)}</td></tr>` : '',
+    profile.iban           ? `<tr><td style="padding:6px 0;color:#6B7080;font-size:13px">${IBAN_LABEL[locale] || IBAN_LABEL.hu}</td><td style="padding:6px 0;font-weight:600;font-size:13px;font-family:monospace">${escapeHtml(profile.iban)}</td></tr>` : '',
   ].filter(Boolean).join('');
   const metaBlock = `<table style="width:100%;border-collapse:collapse;margin:16px 0 20px;border:1px solid #E5E3DC;border-radius:8px;overflow:hidden">${metaRows}</table>`;
 
@@ -118,9 +119,9 @@ export async function POST(request, { params }) {
   const subject = SUBJECTS[locale] || SUBJECTS.hu;
 
   const BODY_INTRO = {
-    hu: (cn) => `<h2 style="margin:0 0 20px;font-size:22px;font-weight:800;color:#0E1116;letter-spacing:-0.02em;">Számla</h2><p style="margin:0 0 16px;font-size:15px;color:#3A3F4A;line-height:1.6;">Kedves <strong style="color:#0E1116">${cn}</strong>!</p><p style="margin:0 0 4px;font-size:14px;color:#6B7080;line-height:1.7;">Csatolva megtalálja a(z) <strong style="color:#0E1116">${project.name}</strong> projekthez kiállított <strong style="color:#0E1116">${invoiceLabel}</strong> tárgyú számlát (<strong>${fmt(invoice.value_huf)}</strong>).</p>`,
-    de: (cn) => `<h2 style="margin:0 0 20px;font-size:22px;font-weight:800;color:#0E1116;letter-spacing:-0.02em;">Rechnung</h2><p style="margin:0 0 16px;font-size:15px;color:#3A3F4A;line-height:1.6;">Sehr geehrte/r <strong style="color:#0E1116">${cn}</strong>,</p><p style="margin:0 0 4px;font-size:14px;color:#6B7080;line-height:1.7;">anbei erhalten Sie die Rechnung <strong style="color:#0E1116">${invoiceLabel}</strong> (<strong>${fmt(invoice.value_huf)}</strong>) für das Projekt <strong style="color:#0E1116">${project.name}</strong>.</p>`,
-    en: (cn) => `<h2 style="margin:0 0 20px;font-size:22px;font-weight:800;color:#0E1116;letter-spacing:-0.02em;">Invoice</h2><p style="margin:0 0 16px;font-size:15px;color:#3A3F4A;line-height:1.6;">Dear <strong style="color:#0E1116">${cn}</strong>,</p><p style="margin:0 0 4px;font-size:14px;color:#6B7080;line-height:1.7;">Please find attached invoice <strong style="color:#0E1116">${invoiceLabel}</strong> (<strong>${fmt(invoice.value_huf)}</strong>) for project <strong style="color:#0E1116">${project.name}</strong>.</p>`,
+    hu: (cn) => `<h2 style="margin:0 0 20px;font-size:22px;font-weight:800;color:#0E1116;letter-spacing:-0.02em;">Számla</h2><p style="margin:0 0 16px;font-size:15px;color:#3A3F4A;line-height:1.6;">Kedves <strong style="color:#0E1116">${escapeHtml(cn)}</strong>!</p><p style="margin:0 0 4px;font-size:14px;color:#6B7080;line-height:1.7;">Csatolva megtalálja a(z) <strong style="color:#0E1116">${escapeHtml(project.name)}</strong> projekthez kiállított <strong style="color:#0E1116">${escapeHtml(invoiceLabel)}</strong> tárgyú számlát (<strong>${fmt(invoice.value_huf)}</strong>).</p>`,
+    de: (cn) => `<h2 style="margin:0 0 20px;font-size:22px;font-weight:800;color:#0E1116;letter-spacing:-0.02em;">Rechnung</h2><p style="margin:0 0 16px;font-size:15px;color:#3A3F4A;line-height:1.6;">Sehr geehrte/r <strong style="color:#0E1116">${escapeHtml(cn)}</strong>,</p><p style="margin:0 0 4px;font-size:14px;color:#6B7080;line-height:1.7;">anbei erhalten Sie die Rechnung <strong style="color:#0E1116">${escapeHtml(invoiceLabel)}</strong> (<strong>${fmt(invoice.value_huf)}</strong>) für das Projekt <strong style="color:#0E1116">${escapeHtml(project.name)}</strong>.</p>`,
+    en: (cn) => `<h2 style="margin:0 0 20px;font-size:22px;font-weight:800;color:#0E1116;letter-spacing:-0.02em;">Invoice</h2><p style="margin:0 0 16px;font-size:15px;color:#3A3F4A;line-height:1.6;">Dear <strong style="color:#0E1116">${escapeHtml(cn)}</strong>,</p><p style="margin:0 0 4px;font-size:14px;color:#6B7080;line-height:1.7;">Please find attached invoice <strong style="color:#0E1116">${escapeHtml(invoiceLabel)}</strong> (<strong>${fmt(invoice.value_huf)}</strong>) for project <strong style="color:#0E1116">${escapeHtml(project.name)}</strong>.</p>`,
   };
   const CLOSING = {
     hu: 'Kérdés esetén kérjük, forduljon hozzánk bizalommal!',
@@ -133,7 +134,7 @@ export async function POST(request, { params }) {
     metaBlock,
     customMessageBlock,
     `<p style="margin:0 0 28px;font-size:14px;color:#6B7080;line-height:1.7;">${CLOSING[locale] || CLOSING.hu}</p>`,
-    `<p style="margin:0;font-size:14px;color:#0E1116;font-weight:700;">${profile.display_name || ''}</p>`,
+    `<p style="margin:0;font-size:14px;color:#0E1116;font-weight:700;">${escapeHtml(profile.display_name || '')}</p>`,
   ].join('');
 
   const html = wrapEmail(bodyHtml + buildPortalCtaHtml(portalUrl, locale), subject, locale);

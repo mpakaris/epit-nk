@@ -6,6 +6,7 @@
  * client comments, history. Sticky action bar changes with status.
  */
 
+import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -485,7 +486,7 @@ function OfferDetailMobileInner({ quoteId }) {
   };
 
   const handleCopyLink = async () => {
-    const url = `${window.location.origin}/clients/${client?.id}`;
+    const url = portalLink(window.location.origin, client?.email);
     await navigator.clipboard.writeText(url).catch(() => {});
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
@@ -791,7 +792,7 @@ function OfferDetailMobileInner({ quoteId }) {
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>
                       {copiedLink ? t('copied') : t('copyLink')}
                     </button>
-                    <button onClick={() => window.open(`/clients/${client.id}`, '_blank')} style={{ flex: 1, minHeight: 52, border: 0, borderRadius: 26, background: 'var(--m-ink)', color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                    <button disabled={!client.email} onClick={() => window.open(portalPreviewLink(client.email), '_blank')} style={{ opacity: client.email ? 1 : 0.4, flex: 1, minHeight: 52, border: 0, borderRadius: 26, background: 'var(--m-ink)', color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                       {t('openPortal')}
                     </button>
                   </span>

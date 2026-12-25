@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
+import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 
 // PATCH — rename collective (owner only)
 // DELETE — delete collective (owner only)
@@ -52,14 +52,15 @@ export async function PATCH(req, { params }) {
   if (oldName && oldName !== data.name) {
     const { data: members } = await admin
       .from('collective_members')
-      .select('profiles(email)')
+      .select('profiles(email, locale)')
       .eq('collective_id', id)
       .eq('status', 'active');
-    const tpl  = EMAIL_TEMPLATES.collective_renamed;
     const vars = { old_name: oldName, new_name: data.name, manager_name: callerProfile?.display_name || user.email };
     for (const m of (members || [])) {
       const email = m.profiles?.email;
-      if (email) sendEmail({ to: email, subject: fillTemplate(tpl.subject, vars), html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)) })
+      if (!email) continue;
+      const content = getEmailContent('collective_renamed', m.profiles.locale || 'hu', vars);
+      sendEmail({ to: email, subject: content.subject, html: wrapEmail(content.bodyHtml, content.subject, m.profiles.locale || 'hu') })
         .catch(err => console.error('[collective_renamed email]', err.message));
     }
   }
@@ -145,12 +146,12 @@ export async function DELETE(req, { params }) {
 
   // Notify all members of deletion (non-critical, fire-and-forget)
   if (collectiveData?.name && members?.length) {
-    const tpl  = EMAIL_TEMPLATES.collective_deleted;
     const vars = { collective_name: collectiveData.name, owner_name: callerProfile?.display_name || user.email };
     for (const m of members) {
       const email = m.profiles?.email;
       if (email && email !== callerProfile?.email) {
-        sendEmail({ to: email, subject: fillTemplate(tpl.subject, vars), html: wrapEmail(fillTemplate(tpl.bodyHtml, vars)) })
+        const content = getEmailContent('collective_deleted', m.profiles.locale || 'hu', vars);
+        sendEmail({ to: email, subject: content.subject, html: wrapEmail(content.bodyHtml, content.subject, m.profiles.locale || 'hu') })
           .catch(err => console.error('[collective_deleted email]', err.message));
       }
     }

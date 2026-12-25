@@ -74,6 +74,6 @@ export function proxy(request) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon\\.ico|pro/|clients|p/|precheck/|invitations|auth|login|change-password|impressum|adatkezeles|aszf|about|checkout-popup-success|ertekeles|portal|demo).*)',
+    '/((?!api|_next/static|_next/image|.*\\.(?:webmanifest|json|webp|jpg|jpeg|png|gif|svg|ico|css|js|woff2?|ttf|txt|xml|mp4)$|pro/|clients|p/|precheck/|invitations|auth|login|change-password|impressum|adatkezeles|aszf|about|checkout-popup-success|ertekeles|portal|demo).*)',
   ],
 };

@@ -1,11 +1,20 @@
+import { escapeHtml } from './escapeHtml';
+
 const APP_NAME = process.env.GOOGLE_APP_NAME || 'OkosSzaki';
 const APP_URL  = process.env.NEXT_PUBLIC_APP_URL || 'https://okosszaki.hu';
 
 const VALID_LOCALES = ['hu', 'de', 'en'];
 function lang(locale) { return VALID_LOCALES.includes(locale) ? locale : 'hu'; }
 
+/** For subjects (plain text). For an HTML body use fillHtml. */
 export function fillTemplate(tpl, vars) {
   return tpl.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? '');
+}
+
+/** Escapes every value, except keys ending in _block or _html, which the server builds itself. */
+export function fillHtml(tpl, vars) {
+  return tpl.replace(/\{\{(\w+)\}\}/g, (_, key) =>
+    /_(block|html)$/.test(key) ? (vars[key] ?? '') : escapeHtml(vars[key]));
 }
 
 // ── Design tokens (email-safe) ────────────────────────────────────────────────
@@ -72,7 +81,7 @@ export function wrapEmail(bodyHtml, preheader = '', locale = 'hu') {
   </style>
 </head>
 <body style="margin:0;padding:0;background:${C.sand};font-family:'Plus Jakarta Sans',Arial,sans-serif;">
-  ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;color:transparent;">${preheader}</div>` : ''}
+  ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;color:transparent;">${escapeHtml(preheader)}</div>` : ''}
   <div class="ew" style="max-width:600px;width:100%;margin:40px auto;border-radius:24px;overflow:hidden;box-shadow:0 8px 32px rgba(14,17,22,0.12);">
 
     <!-- Header -->
@@ -163,6 +172,24 @@ ${divider()}
     },
   },
 
+  member_account_deleted: {
+    subject: {
+      hu: '{{member_name}} törölte a fiókját',
+      de: '{{member_name}} hat das Konto gelöscht',
+      en: '{{member_name}} deleted their account',
+    },
+    bodyHtml: {
+      hu: () => `
+<h2 style="margin:0 0 16px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">Tag törölte a fiókját</h2>
+<p style="margin:0;font-size:15px;color:${C.inkMid};line-height:1.6;"><strong style="color:${C.ink};">{{member_name}}</strong> törölte a fiókját, és így már nem tagja a(z) <strong style="color:${C.ink};">{{collective_name}}</strong> kollektívának.</p>`,
+      de: () => `
+<h2 style="margin:0 0 16px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">Konto eines Mitglieds gelöscht</h2>
+<p style="margin:0;font-size:15px;color:${C.inkMid};line-height:1.6;"><strong style="color:${C.ink};">{{member_name}}</strong> hat das Konto gelöscht und gehört nicht mehr zum Kollektiv <strong style="color:${C.ink};">{{collective_name}}</strong>.</p>`,
+      en: () => `
+<h2 style="margin:0 0 16px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">A member deleted their account</h2>
+<p style="margin:0;font-size:15px;color:${C.inkMid};line-height:1.6;"><strong style="color:${C.ink};">{{member_name}}</strong> deleted their account and is no longer part of <strong style="color:${C.ink};">{{collective_name}}</strong>.</p>`,
+    },
+  },
   member_left: {
     subject: {
       hu: '{{member_name}} kilépett a(z) {{collective_name}} kollektívából',
@@ -732,7 +759,7 @@ export function getEmailContent(templateId, locale = 'hu', vars = {}) {
 
   return {
     subject:  fillTemplate(rawSubject, vars),
-    bodyHtml: fillTemplate(rawBody, vars),
+    bodyHtml: fillHtml(rawBody, vars),
   };
 }
 
@@ -758,11 +785,11 @@ export function buildOfferDetailHtml({ sections, allEntries, netTotal, taxRate, 
       const t = TYPE_COLORS[e.entry_type] || TYPE_COLORS.other;
       return `<tr style="background:${i % 2 === 0 ? C.white : C.sand};">
         <td style="padding:8px 10px;font-size:12px;color:${C.ink};border-bottom:1px solid ${C.sandDark};">
-          ${e.work_description || ''}
+          ${escapeHtml(e.work_description)}
           <span style="display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:${t.bg};color:${t.color};margin-left:5px;">${TYPE_LABELS[e.entry_type] || 'Egyéb'}</span>
-          ${e.notes ? `<div style="font-size:11px;color:${C.inkMute};margin-top:1px;">${e.notes}</div>` : ''}
+          ${e.notes ? `<div style="font-size:11px;color:${C.inkMute};margin-top:1px;">${escapeHtml(e.notes)}</div>` : ''}
         </td>
-        <td style="padding:8px 10px;font-size:12px;color:${C.inkMute};text-align:right;white-space:nowrap;border-bottom:1px solid ${C.sandDark};">${e.quantity != null ? `${e.quantity} ${e.unit || 'db'}` : '—'}</td>
+        <td style="padding:8px 10px;font-size:12px;color:${C.inkMute};text-align:right;white-space:nowrap;border-bottom:1px solid ${C.sandDark};">${e.quantity != null ? `${e.quantity} ${escapeHtml(e.unit || 'db')}` : '—'}</td>
         <td style="padding:8px 10px;font-size:12px;color:${C.inkMute};text-align:right;white-space:nowrap;border-bottom:1px solid ${C.sandDark};">${e.unit_price != null ? fmt(e.unit_price) : '—'}</td>
         <td style="padding:8px 10px;font-size:12px;font-weight:700;color:${C.ink};text-align:right;white-space:nowrap;border-bottom:1px solid ${C.sandDark};">${fmt(e.amount_huf || 0)}</td>
       </tr>`;
@@ -770,7 +797,7 @@ export function buildOfferDetailHtml({ sections, allEntries, netTotal, taxRate, 
 
     return `<div style="margin-bottom:16px;">
       <div style="background:${C.navy};color:#fff;padding:9px 12px;border-radius:12px 12px 0 0;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;">
-        <span>${section.name || 'Általános'}</span><span style="opacity:0.7;">${fmt(sectionTotal)}</span>
+        <span>${escapeHtml(section.name || 'Általános')}</span><span style="opacity:0.7;">${fmt(sectionTotal)}</span>
       </div>
       <table style="width:100%;border-collapse:collapse;border:1px solid ${C.sandDark};border-top:none;border-radius:0 0 8px 8px;overflow:hidden;">
         <thead><tr style="background:${C.sand};">
@@ -830,6 +857,8 @@ export function buildPortalCtaHtml(portalUrl, locale = 'hu') {
 }
 
 export function buildDiaryNotificationHtml({ projectName, entryTitle, portalUrl, locale = 'hu' }) {
+  projectName = escapeHtml(projectName);
+  entryTitle = escapeHtml(entryTitle);
   const l = lang(locale);
   const copy = {
     hu: {
@@ -869,6 +898,10 @@ export function buildDiaryNotificationHtml({ projectName, entryTitle, portalUrl,
 }
 
 export function buildProjectStatusEmailHtml({ projectName, newStatusLabel, actorName, reason, projectUrl, locale = 'hu' }) {
+  projectName = escapeHtml(projectName);
+  newStatusLabel = escapeHtml(newStatusLabel);
+  actorName = escapeHtml(actorName);
+  reason = escapeHtml(reason);
   const STATUS_COLORS = {
     'Aktív': { bg: C.greenLight, text: C.green, border: '#A7D9D2' }, 'Active': { bg: C.greenLight, text: C.green, border: '#A7D9D2' }, 'Aktiv': { bg: C.greenLight, text: C.green, border: '#A7D9D2' },
     'Szüneteltetett': { bg: C.amberLight, text: C.amber, border: '#F5C97A' }, 'Paused': { bg: C.amberLight, text: C.amber, border: '#F5C97A' }, 'Pausiert': { bg: C.amberLight, text: C.amber, border: '#F5C97A' },

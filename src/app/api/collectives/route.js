@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -29,7 +30,7 @@ async function sendInclusiveFreezeEmails(admin, collective, memberUserIds) {
       html: wrapEmail(`
         <h2 style="margin:0 0 16px;font-size:18px;color:#1e293b;">Kollektíva felfüggesztve</h2>
         <p style="color:#334155;font-size:14px;line-height:1.6;">
-          A(z) <strong>${collective.name}</strong> inkluzív kollektíva felfüggesztésre került,
+          A(z) <strong>${escapeHtml(collective.name)}</strong> inkluzív kollektíva felfüggesztésre került,
           mivel az előfizetés / próbaidőszak lejárt.
         </p>
         <p style="color:#334155;font-size:14px;line-height:1.6;">

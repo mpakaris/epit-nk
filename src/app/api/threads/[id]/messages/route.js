@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -99,10 +100,10 @@ export async function POST(request, { params }) {
         ? `Válasz az ajánlatodra: ${quoteTitle}`
         : `Üzenet: ${contractorName}`;
       const html = `
-        <p>Kedves ${client.name}!</p>
-        <p><strong>${contractorName}</strong> válaszolt${quoteTitle ? ` az <em>${quoteTitle}</em> ajánlatodhoz kapcsolódó üzenetre` : ''}:</p>
+        <p>Kedves ${escapeHtml(client.name)}!</p>
+        <p><strong>${escapeHtml(contractorName)}</strong> válaszolt${quoteTitle ? ` az <em>${escapeHtml(quoteTitle)}</em> ajánlatodhoz kapcsolódó üzenetre` : ''}:</p>
         <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:16px;margin:16px 0;">
-          <p style="margin:0;white-space:pre-wrap;">${message.trim()}</p>
+          <p style="margin:0;white-space:pre-wrap;">${escapeHtml(message.trim())}</p>
         </div>
         <p><a href="${process.env.NEXT_PUBLIC_APP_URL}/portal" style="color:#2563eb;">Megtekintés és válasz a portálon</a></p>
       `;

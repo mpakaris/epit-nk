@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
@@ -106,20 +107,20 @@ export async function POST(request, { params }) {
       const subject  = quoteEmailSubject(action, contractorLocale, quote.title);
       const labels   = quoteEmailLabels(contractorLocale);
       const bodyHtml = `
-        <p>${labels.greeting(contractorName)}</p>
+        <p>${labels.greeting(escapeHtml(contractorName))}</p>
         ${quoteEmailIntro(action, contractorLocale)}
         <table style="width:100%;border-collapse:collapse;margin:16px 0;">
           <tr><td style="padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:700;width:120px;">${labels.quoteRow}</td>
-              <td style="padding:8px 12px;border:1px solid #e2e8f0;">${quote.title}</td></tr>
+              <td style="padding:8px 12px;border:1px solid #e2e8f0;">${escapeHtml(quote.title)}</td></tr>
           <tr><td style="padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;font-weight:700;">${labels.clientRow}</td>
-              <td style="padding:8px 12px;border:1px solid #e2e8f0;">${client.name} (${session.email})</td></tr>
+              <td style="padding:8px 12px;border:1px solid #e2e8f0;">${escapeHtml(client.name)} (${escapeHtml(session.email)})</td></tr>
         </table>
         ${comment.trim() ? `
           <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:16px;margin:16px 0;">
             <p style="margin:0 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#0369a1;">
               ${action === 'question' ? labels.msgLabel : labels.reasonLabel}
             </p>
-            <p style="margin:0;color:#0c4a6e;white-space:pre-wrap;">${comment.trim()}</p>
+            <p style="margin:0;color:#0c4a6e;white-space:pre-wrap;">${escapeHtml(comment.trim())}</p>
           </div>` : ''}
         <p style="color:#64748b;font-size:14px;">${labels.footer}</p>
       `;

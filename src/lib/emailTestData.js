@@ -79,7 +79,7 @@ function dummyVars(type, locale) {
     },
     portal_link_sent: {
       client_name: 'Minta Ügyfél', client_email: 'ugyfel@example.com',
-      portal_url: `${APP_URL}/clients/PREVIEW`,
+      portal_url: `${APP_URL}/portal`,
       sender_name: 'Nagy Péter',
     },
     trial_expiry_7: { display_name: 'Nagy Péter', trial_ends_date: dateForLocale, upgrade_url: upgrade },

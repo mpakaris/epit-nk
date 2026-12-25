@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escapeHtml';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -154,9 +155,9 @@ export async function POST(request) {
           en: `📓 New diary entry: ${projectName}`,
         };
         const BODIES = {
-          hu: `<p style="margin:0 0 12px"><strong>${memberName}</strong> új naplóbejegyzést hozott létre a(z) <strong>${workspaceName}</strong> munkaterületen, a(z) <strong>${projectName}</strong> projektben.</p><p style="margin:0 0 16px;color:#5A5F68">Tekintsd meg a bejegyzést, és döntsd el, hogy megosztod-e az ügyféllel.</p>`,
-          de: `<p style="margin:0 0 12px"><strong>${memberName}</strong> hat einen neuen Tagebucheintrag im Arbeitsbereich <strong>${workspaceName}</strong> im Projekt <strong>${projectName}</strong> erstellt.</p><p style="margin:0 0 16px;color:#5A5F68">Sieh dir den Eintrag an und entscheide, ob du ihn mit dem Kunden teilen möchtest.</p>`,
-          en: `<p style="margin:0 0 12px"><strong>${memberName}</strong> created a new diary entry in workspace <strong>${workspaceName}</strong> in project <strong>${projectName}</strong>.</p><p style="margin:0 0 16px;color:#5A5F68">Check the diary entry and decide whether you want to share it with the client.</p>`,
+          hu: `<p style="margin:0 0 12px"><strong>${escapeHtml(memberName)}</strong> új naplóbejegyzést hozott létre a(z) <strong>${escapeHtml(workspaceName)}</strong> munkaterületen, a(z) <strong>${escapeHtml(projectName)}</strong> projektben.</p><p style="margin:0 0 16px;color:#5A5F68">Tekintsd meg a bejegyzést, és döntsd el, hogy megosztod-e az ügyféllel.</p>`,
+          de: `<p style="margin:0 0 12px"><strong>${escapeHtml(memberName)}</strong> hat einen neuen Tagebucheintrag im Arbeitsbereich <strong>${escapeHtml(workspaceName)}</strong> im Projekt <strong>${escapeHtml(projectName)}</strong> erstellt.</p><p style="margin:0 0 16px;color:#5A5F68">Sieh dir den Eintrag an und entscheide, ob du ihn mit dem Kunden teilen möchtest.</p>`,
+          en: `<p style="margin:0 0 12px"><strong>${escapeHtml(memberName)}</strong> created a new diary entry in workspace <strong>${escapeHtml(workspaceName)}</strong> in project <strong>${escapeHtml(projectName)}</strong>.</p><p style="margin:0 0 16px;color:#5A5F68">Check the diary entry and decide whether you want to share it with the client.</p>`,
         };
 
         const subject  = SUBJECTS[locale] || SUBJECTS.hu;
