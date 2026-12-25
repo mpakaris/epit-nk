@@ -1,3 +1,5 @@
+import { isProjectClosed } from '@/lib/projectGroups';
+
 // The life cycle of a project card, lowest to highest.
 export const STEP_ORDER = ['precheck', 'survey', 'quote', 'project', 'followUp'];
 
@@ -12,6 +14,17 @@ export function addableSteps(group) {
   if (group.closed) return ['followUp'];
   const furthest = Math.max(...STEP_ORDER.map((step, i) => (group[LISTS[step]]?.length ? i : -1)));
   return STEP_ORDER.slice(furthest + 1);
+}
+
+// The status shown under each step. The lists arrive sorted, so the first document speaks for the step.
+export function stepStatuses({ prechecks, surveys, quotes, projects }) {
+  const [precheck, survey, quote, project] = [prechecks[0], surveys[0], quotes[0], projects[0]];
+  return {
+    precheck: precheck && (precheck.status === 'submitted' ? 'answered' : 'waiting'),
+    survey: survey && (survey.archived_at ? 'inactive' : survey.status === 'done' ? 'done' : 'open'),
+    quote: quote && (quote.status || 'draft'),
+    project: project && (isProjectClosed(project) ? 'closed' : project.status === 'paused' ? 'paused' : 'active'),
+  };
 }
 
 const NEW_PAGE = { survey: '/felmeres/uj', quote: '/ajanlatok/uj', project: '/projektek/uj' };

@@ -3363,16 +3363,7 @@
         "followUp": "Nachsorge"
       },
       "badge": {
-        "closed": "Abgeschlossen",
-        "active": "Aktiv",
-        "paused": "Pausiert",
-        "accepted": "Angenommen",
-        "sent": "Angebot gesendet",
-        "draft": "Angebot: Entwurf",
-        "rejected": "Abgelehnt",
-        "survey": "Aufmaß",
-        "precheck": "Anfrage",
-        "answered": "Anfrage: beantwortet"
+        "closed": "Abgeschlossen"
       },
       "filter": "Filter",
       "filterAll": "Alle",
@@ -3401,7 +3392,21 @@
       "renameTitle": "Projekt umbenennen",
       "renameNote": "Gesendete Angebote behalten ihren Namen.",
       "save": "Speichern",
-      "renameFailed": "Umbenennen hat nicht geklappt."
+      "renameFailed": "Umbenennen hat nicht geklappt.",
+      "stepStatus": {
+        "waiting": "Offen",
+        "answered": "Beantwortet",
+        "open": "Offen",
+        "done": "Fertig",
+        "inactive": "Inaktiv",
+        "draft": "Entwurf",
+        "sent": "Gesendet",
+        "accepted": "Angenommen",
+        "rejected": "Abgelehnt",
+        "active": "Aktiv",
+        "paused": "Pausiert",
+        "closed": "Beendet"
+      }
     },
     "sortNewest": "Neueste",
     "sortOldest": "Älteste",

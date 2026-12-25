@@ -3363,16 +3363,7 @@
         "followUp": "Utókövetés"
       },
       "badge": {
-        "closed": "Lezárt",
-        "active": "Aktív",
-        "paused": "Szünetel",
-        "accepted": "Elfogadva",
-        "sent": "Ajánlat elküldve",
-        "draft": "Ajánlat: tervezet",
-        "rejected": "Elutasítva",
-        "survey": "Felmérés",
-        "precheck": "Előzetes",
-        "answered": "Előzetes: kitöltve"
+        "closed": "Lezárt"
       },
       "filter": "Szűrő",
       "filterAll": "Mind",
@@ -3401,7 +3392,21 @@
       "renameTitle": "Projekt átnevezése",
       "renameNote": "Az elküldött ajánlatok megtartják a nevüket.",
       "save": "Mentés",
-      "renameFailed": "Az átnevezés nem sikerült."
+      "renameFailed": "Az átnevezés nem sikerült.",
+      "stepStatus": {
+        "waiting": "Várjuk",
+        "answered": "Kitöltve",
+        "open": "Nyitott",
+        "done": "Kész",
+        "inactive": "Inaktív",
+        "draft": "Tervezet",
+        "sent": "Elküldve",
+        "accepted": "Elfogadva",
+        "rejected": "Elutasítva",
+        "active": "Aktív",
+        "paused": "Szünetel",
+        "closed": "Lezárt"
+      }
     },
     "sortNewest": "Legújabb",
     "sortOldest": "Legrégebbi",

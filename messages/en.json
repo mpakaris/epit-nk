@@ -3363,16 +3363,7 @@
         "followUp": "Follow-up"
       },
       "badge": {
-        "closed": "Closed",
-        "active": "Active",
-        "paused": "Paused",
-        "accepted": "Accepted",
-        "sent": "Quote sent",
-        "draft": "Quote: draft",
-        "rejected": "Rejected",
-        "survey": "Survey",
-        "precheck": "Pre-check",
-        "answered": "Pre-check: answered"
+        "closed": "Closed"
       },
       "filter": "Filter",
       "filterAll": "All",
@@ -3401,7 +3392,21 @@
       "renameTitle": "Rename project",
       "renameNote": "Offers already sent keep their name.",
       "save": "Save",
-      "renameFailed": "Could not rename."
+      "renameFailed": "Could not rename.",
+      "stepStatus": {
+        "waiting": "Waiting",
+        "answered": "Answered",
+        "open": "Open",
+        "done": "Done",
+        "inactive": "Inactive",
+        "draft": "Draft",
+        "sent": "Sent",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "active": "Active",
+        "paused": "Paused",
+        "closed": "Closed"
+      }
     },
     "sortNewest": "Newest",
     "sortOldest": "Oldest",

@@ -1,4 +1,4 @@
-import { addableSteps, newDocumentPath } from '@/lib/cardSteps';
+import { addableSteps, newDocumentPath, stepStatuses } from '@/lib/cardSteps';
 
 const group = (extra) => ({ prechecks: [], surveys: [], quotes: [], projects: [], ...extra });
 const one = [{ id: 'x' }];
@@ -22,5 +22,16 @@ describe('newDocumentPath', () => {
   it('carries what the card knows', () => {
     const url = newDocumentPath('quote', { title: 'Bath & WC', jobId: 'j', surveyId: 's', quoteId: 'q' });
     expect(url).toBe('/ajanlatok/uj?from=card&title=Bath+%26+WC&ws=personal&job=j&survey=s');
+  });
+});
+
+describe('stepStatuses', () => {
+  it('gives each existing step its own status', () => {
+    const statuses = stepStatuses(group({ prechecks: [{ status: 'submitted' }], surveys: [{ status: 'done' }], quotes: [{ status: 'sent' }], projects: [{ status: 'active', closed_at: 'x' }] }));
+    expect(statuses).toEqual({ precheck: 'answered', survey: 'done', quote: 'sent', project: 'closed' });
+  });
+
+  it('leaves missing steps without one', () => {
+    expect(stepStatuses(group({ surveys: [{ status: 'active' }] }))).toEqual({ precheck: undefined, survey: 'open', quote: undefined, project: undefined });
   });
 });
