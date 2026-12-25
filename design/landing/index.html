@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OkosSzaki landing prototípus</title>
+<meta name="claude:search" content="Clickable Hungarian landing page prototype for OkosSzaki, a quoting and job app for contractors. Visitors open colour-coded workspace pods, tap a job and swipe through its stages from pre-check to client portal. Warm linen ground, dark pods, bold headings, plus pricing and FAQ. Also: landing page mock-up, product demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--canvas:#EDEBE5;--linen:#F7F5F0;--ink:#0E1116;--ink2:#4F545D;--line:#E4E1D9;--pre:#8F5410;--survey:#0A7F72;--offer:#6D3FD1;--project:#263248;--portal:#B8456B;--cobalt:#2F5BFF;
+--card:inset 0 1px 0 #fff,0 16px 26px -14px rgba(0,0,0,.7),0 3px 6px -2px rgba(0,0,0,.3);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--canvas);color:var(--ink);font:500 17px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,68px);font-weight:800;line-height:1}h2{font-size:clamp(32px,4vw,50px)}h3{font-size:22px}
+p{margin:0}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.wrap{max-width:1200px;margin:auto;padding-inline:20px}
+.lead{color:var(--ink2);font-size:18px;max-width:34em}
+section{padding-block:clamp(56px,8vw,104px)}
+.head{display:grid;gap:14px;margin-bottom:32px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 28px;border-radius:30px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;text-align:center;transition:transform .15s}
+.cta:active{transform:scale(.97)}.cta.w{background:#fff;color:var(--ink)}
+.note{font-size:14px;font-weight:600;color:var(--ink2)}
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+nav .logo{font:700 26px 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:inherit;text-decoration:none}.logo i{color:var(--cobalt);font-style:normal}
+nav div{display:flex;align-items:center;gap:26px}nav div a{color:inherit;text-decoration:none;font-weight:600;font-size:15px}
+nav button{min-height:44px;padding:0 18px;border-radius:22px;background:#fff;font-weight:700;font-size:15px}
+/* hero */
+.hero{padding-block:14px 56px;display:grid;gap:26px}
+.hero .txt{display:grid;gap:16px;justify-items:start}
+.hero .cta{width:100%}
+/* pods */
+.pods{display:grid;gap:8px}
+.pod{border-radius:28px;overflow:hidden;background:var(--deep);color:#fff;box-shadow:0 24px 40px -24px rgba(14,17,22,.5)}
+.strip{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 16px 10px 14px;background:var(--bg)}
+.strip::after{content:"";position:absolute;right:-90px;top:-130px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.strip .ic{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center}
+.strip b{display:block;font:700 20px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em}.strip small{display:block;font-size:13px;color:rgba(255,255,255,.86)}
+.strip>span:nth-child(2){flex:1}
+.strip .n{position:relative;z-index:1;min-width:28px;height:28px;border-radius:14px;background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px;transition:opacity .2s}
+.strip .chev{position:relative;z-index:1;transition:transform .4s var(--ease)}
+.open>.strip .chev{transform:rotate(180deg)}.open>.strip .n{opacity:0}
+.fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .5s var(--ease),visibility .5s}
+.fold>div{overflow:hidden}.open>.fold{grid-template-rows:1fr;visibility:visible}
+.body{padding:18px 14px 16px}
+/* demo */
+.jobs{display:grid;gap:10px}
+.hint{font-size:14px;font-weight:600;color:rgba(255,255,255,.8);padding:0 4px 12px}
+.job{width:100%;background:#fff;color:var(--ink);border-radius:20px;padding:13px 14px;box-shadow:var(--card);display:grid;gap:10px}
+.job .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.job b{font-size:16px;font-weight:700}
+.tag{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--c);border-radius:12px;padding:3px 10px}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.prog i{height:6px;border-radius:3px;background:#E3E2DE}.prog i.on{background:var(--c)}
+.back{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:17px;padding-inline:4px}
+.rail{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px -14px 0;padding:4px 14px 12px}.rail::-webkit-scrollbar,.track::-webkit-scrollbar{display:none}
+.rail button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;background:rgba(255,255,255,.12);font-size:14px;font-weight:700;transition:background .25s}
+.rail button[aria-current=true]{background:var(--c)}
+.track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-14px;padding:0 14px 26px;scroll-padding-inline:14px;overscroll-behavior-x:contain}
+.track>.scr{flex:0 0 91%;scroll-snap-align:start}
+.scr{background:#fff;color:var(--ink);border-radius:24px;overflow:hidden;box-shadow:var(--card);display:flex;flex-direction:column}
+.scr header{background:var(--c);color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.scr header span{font-size:13px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:12px}
+.scr .in{padding:6px 16px 16px;flex:1;display:flex;flex-direction:column}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}.row b{white-space:nowrap;font-weight:700}.row span small{display:block;color:var(--ink2);font-size:13px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:12px;margin-top:auto;font-size:14px;font-weight:600}.sum b{font:700 24px 'Bricolage Grotesque',sans-serif;white-space:nowrap}
+.bar{height:12px;border-radius:6px;background:#E3E7EE;overflow:hidden;margin:12px 0 4px}.bar i{display:block;height:100%;background:var(--c);border-radius:6px}
+.later{flex:1;display:grid;place-content:center;gap:8px;text-align:center;padding:26px 10px;font-size:15px;color:var(--ink2)}.later b{color:var(--ink);font-size:17px}
+.tick{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:15px;font-weight:600}.tick::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:3px solid #D5D2CA}.tick.d::before{background:var(--c);border-color:var(--c)}.tick.a::before{border-color:var(--c)}
+.sample{margin-top:10px;font-size:13px;color:var(--ink2)}
+/* make */
+.make{background:var(--offer);color:#fff}.make .lead{color:#EDE7FB}
+.steps{display:grid;gap:28px}
+.steps>div{display:grid;gap:12px;align-content:start}.steps p{color:#EDE7FB;font-size:16px}
+.voice{background:#4A2796;border-radius:24px 24px 24px 6px;padding:18px;font-weight:600;font-size:17px;color:#fff}
+.wave{display:flex;gap:3px;align-items:center;height:30px;margin-bottom:10px}.wave i{width:4px;border-radius:2px;background:#fff}
+.sent{background:#fff;color:var(--ink);border-radius:24px;padding:18px;display:grid;gap:12px;box-shadow:var(--card);font-size:15px}
+.sent .yes{background:#E7F4EC;color:#14532D;border-radius:16px;padding:12px 14px;font-weight:700}
+.quote{margin-top:44px;border-top:1px solid rgba(255,255,255,.28);padding-top:26px;display:grid;gap:10px}
+.quote q{quotes:"„" "”";font:700 clamp(22px,2.6vw,32px)/1.2 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em;max-width:26em}
+/* learn */
+.learn{display:grid;gap:36px;align-items:center}
+.learnpic{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.35fr);gap:8px;align-items:center}
+.files{display:grid}.files div{grid-area:1/1;background:#fff;border-radius:10px;aspect-ratio:3/4;padding:14px 12px;box-shadow:0 10px 24px -12px rgba(14,17,22,.45);font-size:13px;font-weight:700}
+.files{padding-top:64px}.files div:nth-child(1){transform:translateY(-64px) rotate(-3deg)}.files div:nth-child(2){transform:translateY(-30px) rotate(2deg)}.files div:nth-child(3){transform:rotate(-1deg)}
+.files div::after{content:"";display:block;margin-top:12px;height:55%;background:repeating-linear-gradient(#E4E1D9 0 5px,transparent 5px 14px)}
+/* features */
+.feat .body{display:grid;gap:18px;padding:22px 16px 20px}.feat .say{display:grid;gap:12px;align-content:start}.feat .say>p{color:rgba(255,255,255,.88)}
+.feat .say blockquote{margin:6px 0 0;font-size:15px;color:rgba(255,255,255,.88)}.feat blockquote b{display:block;color:#fff;margin-top:6px}
+/* tool */
+.tool{padding:0;background:var(--ink);color:#fff}.tool img{display:block;width:100%;height:clamp(250px,42vw,540px);object-fit:cover}
+.tool .wrap{padding-block:36px 60px;display:grid;gap:14px}.tool p{font-size:19px;color:#D9D7D0}
+/* price */
+.plans{display:grid;gap:14px}.plan{background:#fff;border-radius:28px;padding:26px 22px;display:grid;gap:16px;align-content:start}
+.plan.top{background:var(--ink);color:#fff}.price{font:800 38px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}.price small{font:600 14px 'Plus Jakarta Sans',sans-serif;letter-spacing:0;opacity:.8}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:16px}.plan li{padding-left:26px;position:relative}.plan li::before{content:"";position:absolute;left:4px;top:5px;width:6px;height:11px;border:solid var(--survey);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.plan.top li::before{border-color:#fff}
+.plan .cta{width:100%;margin-top:4px}
+.after{margin-top:18px;font-size:15px;color:var(--ink2);max-width:60ch}
+details{background:#fff;border-radius:20px;margin-bottom:8px}summary{list-style:none;cursor:pointer;padding:18px 20px;font-weight:700;display:flex;justify-content:space-between;gap:14px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;line-height:1}details[open] summary::after{content:"–"}details p{padding:0 20px 20px;color:var(--ink2);font-size:16px}
+.end{background:var(--ink);color:#fff;padding-bottom:40px}.end .wrap{display:grid;gap:20px;justify-items:start}.end .note{color:#C9C7C0}
+footer{width:100%;margin-top:56px;padding-top:22px;border-top:1px solid #333842;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:#C9C7C0}
+.stick{position:fixed;inset:auto 0 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--canvas);box-shadow:0 -10px 24px -14px rgba(14,17,22,.4);transform:translateY(120%);visibility:hidden;transition:transform .3s var(--ease),visibility .3s;z-index:5}.stick.on{transform:none;visibility:visible}.stick .cta{width:100%;min-height:56px}
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);background:var(--ink);color:#fff;border-radius:18px;padding:13px 18px;font-size:15px;font-weight:600;visibility:hidden;transition:transform .3s,visibility .3s;z-index:9;width:max-content;max-width:calc(100% - 32px)}#toast.on{transform:translate(-50%,0);visibility:visible}
+.dk{display:none!important}
+@media(min-width:768px){.stick{display:none}.hero .cta{width:auto}.wrap{padding-inline:32px}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.plans{grid-template-columns:1fr 1fr;max-width:860px}.plan{padding:32px}
+.feat .body{grid-template-columns:1fr 1fr;gap:36px;padding:32px}.feat .say h3{font-size:30px}.end .cta{width:auto}}
+@media(min-width:960px){.dk{display:inline!important}.hero{grid-template-columns:1fr 460px;gap:64px;align-items:center;min-height:min(760px,calc(100vh - 68px));padding-block:24px 64px}.hero .txt{gap:24px}
+.learn{grid-template-columns:1fr 1fr;gap:72px}.faq{display:grid;grid-template-columns:1fr 1.6fr;gap:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div class="wrap">
+<nav><a class="logo" href="#top" id="top">okosszaki<i>.</i></a><div><a class="dk" href="#lepesek">Funkciók</a><a class="dk" href="#arak">Árak</a><a class="dk" href="#kerdesek">Kérdések</a><button data-go="belépés">Belépés</button></div></nav>
+<main class="hero">
+<div class="txt"><h1>Az ajánlat ne az estédet vigye el.</h1>
+<p class="lead">Diktáld le a helyszínen. Az OkosSzaki a saját sablonjaidból összerakja, te csak átnézed és elküldöd.</p>
+<button class="cta" id="herocta" data-go="regisztráció">Kipróbálom 14 napig ingyen</button>
+<p class="note">Teljes Prémium. Bankkártya nem kell.</p></div>
+<div><div class="pods" id="demo"></div><p class="sample">Próbáld ki: koppints egy munkára, aztán húzd oldalra. (Mintaadatok)</p></div>
+</main></div>
+
+<section class="make"><div class="wrap"><div class="head"><h2>Elmondod. Összerakja. Elküldöd.</h2><p class="lead">Nem kell nulláról írni, és nem kell hozzá laptop.</p></div>
+<div class="steps">
+<div><h3>Diktálsz a helyszínen</h3><p>Úgy, ahogy egy kollégának mondanád.</p><div class="voice"><div class="wave" id="wave" aria-hidden="true"></div>„Fürdőszoba. Huszonnégy négyzet falicsempe, nyolc négyzet aljzatkiegyenlítés, meg a szaniterek szerelése.”</div></div>
+<div><h3>Megkapod a tételeket</h3><p>Mennyiséggel és árral, átnézésre készen.</p><div id="made"></div></div>
+<div><h3>Átnézed és mehet</h3><p>Az utolsó szó mindig a tiéd.</p><div class="sent"><b>Ajánlat: Fürdőszoba felújítás</b><span>Az ügyfél linken kapja meg, és a telefonján el is fogadhatja.</span><span class="yes">Kovács Éva elfogadta az ajánlatot</span></div></div>
+</div>
+<div class="quote"><q>Excelben csináltam az ajánlatokat, és folyton féltem, hogy elvétem a számolást. Most egy gombnyomással kész van, és profi is néz ki.</q><span>Martin, villanyszerelő</span></div>
+</div></section>
+
+<section><div class="wrap learn"><div class="head" style="margin:0"><h2>A te ajánlataidból tanul</h2><p class="lead">Töltsd fel a régi ajánlataidat: PDF, Word vagy akár fotó. Az OkosSzaki kiolvassa, hogyan építed fel őket, és sablont javasol belőlük. A következő ajánlatod már a te tételeiddel, a te szavaiddal indul.</p></div>
+<div class="learnpic"><div class="files" aria-hidden="true"><div>Ajánlat 2024</div><div>Tetőtér.docx</div><div>Fürdő.pdf</div></div><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h19M16 7l7 7-7 7"/></svg>
+<div class="scr" style="--c:var(--offer)"><header>Saját sablon</header><div class="in"><div class="row"><span>Bontás</span></div><div class="row"><span>Aljzatkiegyenlítés</span></div><div class="row"><span>Vízszigetelés</span></div><div class="row"><span>Burkolás</span></div><div class="row" style="border:0"><span>Szaniterek</span></div></div></div></div></div></section>
+
+<section id="lepesek" style="padding-top:0"><div class="wrap"><div class="head"><h2>Az első hívástól az átadásig</h2><p class="lead">Minden lépésnek megvan a helye. Nyisd ki, amelyik érdekel.</p></div><div class="pods feat" id="feat"></div></div></section>
+
+<section class="tool"><img src="van.jpg" alt="Kisteherautó műszerfala tele számlákkal, jegyzetekkel és egy mérőszalaggal"><div class="wrap"><h2>Jó szaki tudja: minden munkához megvan a jó szerszám.</h2><p>A papírmunkához az OkosSzaki.</p></div></section>
+
+<section id="arak"><div class="wrap"><div class="head"><h2>Először próbáld ki. Utána dönts.</h2><p class="lead">14 napig minden Prémium funkciót használhatsz, ingyen. Bankkártya nem kell.</p></div>
+<div class="plans"><div class="plan top"><h3>Prémium</h3><div class="price">7 999 Ft <small>+ ÁFA / hó</small></div><ul><li>Minden, ami az Alapban van</li><li>Diktálás és AI: havi 20 kérés</li><li>Tanul a régi ajánlataidból</li><li>Anyagárak és gyártói adatlapok</li><li>Korlátlan sablon, videók</li><li>Közös munkaterület még egy szakival</li></ul><button class="cta w" data-go="regisztráció">Kipróbálom 14 napig ingyen</button></div>
+<div class="plan"><h3>Alap</h3><div class="price">3 999 Ft <small>+ ÁFA / hó</small></div><ul><li>Korlátlan felmérés, ajánlat és projekt</li><li>Előszűrő kérdőív az ügyfélnek</li><li>Ügyfélportál és naptár</li><li>5 saját sablon</li><li>Saját bemutatkozó weboldal</li></ul></div></div>
+<p class="after">A 14 nap után nem vonunk le semmit. A munkáid megmaradnak és megnézheted őket, új munkához pedig választhatsz csomagot.</p></div></section>
+
+<section id="kerdesek" style="padding-top:0"><div class="wrap faq"><div class="head"><h2>Amit kérdezni szoktak</h2></div><div>
+<details open><summary>Mi történik 14 nap után?</summary><p>Semmit nem vonunk le, hiszen bankkártyát sem kérünk. A munkáid megmaradnak és megnézheted őket. Ha új munkát vinnél fel, választasz egy csomagot.</p></details>
+<details><summary>Nem vagyok számítógépes. Menni fog?</summary><p>Igen. Telefonra készült, nagy gombokkal. Ha üzenetet tudsz küldeni, ezt is tudod használni.</p></details>
+<details><summary>Az AI írja meg helyettem az ajánlatot?</summary><p>Az első változatot igen, a te sablonjaid alapján. Te átnézed, javítod, és te küldöd el. Nélküled semmi nem megy ki.</p></details>
+<details><summary>Dolgozhatok benne mással közösen?</summary><p>Igen. A Prémiumhoz jár egy közös munkaterület neked és még egy szakinak. További tag 1 500 Ft + ÁFA havonta.</p></details>
+</div></div></section>
+
+<section class="end"><div class="wrap"><h2>A következő ajánlatod már ne este készüljön.</h2><button class="cta w" id="endcta" data-go="regisztráció">Kipróbálom 14 napig ingyen</button><p class="note">Teljes Prémium. Bankkártya nem kell.</p>
+<footer><span>okosszaki.</span><span>Rólunk</span><span>Impresszum</span><span>Adatkezelés</span><span>ÁSZF</span><span>MPPM Consulting Kft.</span></footer></div></section>
+<div class="stick" id="stick"><button class="cta" data-go="regisztráció">Kipróbálom 14 napig ingyen</button></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ft=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0Ft';
+const svg=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const chev=`<span class="chev">${svg('<path d="M6 9l6 6 6-6"/>')}</span>`;
+const STAGES=[
+ {k:'pre',n:'Előszűrés',ic:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11l2 2 4-4"/>',deep:'#2B1803'},
+ {k:'survey',n:'Felmérés',ic:'<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',deep:'#06302C'},
+ {k:'offer',n:'Ajánlat',ic:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',deep:'#1C1038'},
+ {k:'project',n:'Projekt',ic:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',deep:'#0B0F17'},
+ {k:'portal',n:'Ügyfélportál',ic:'<path d="M4 5h16v11H9l-5 4z"/>',deep:'#2A0F1A'}];
+// at = the stage the job has reached
+const kovacs={t:'Kovács fürdőszoba',at:2,pre:[['Mekkora a helyiség?','8 m²'],['Mikor kezdődhet?','Március'],['Feltöltött fotók','4 db']],survey:[['Alapterület','8 m²'],['Falicsempe','24 m²'],['Belmagasság','2,50 m'],['Fotók','7 db']],
+ offer:[['Falicsempe burkolás','24 m² × 4 500 Ft',108000],['Aljzatkiegyenlítés','8 m² × 3 500 Ft',28000],['Szaniterek szerelése','1 db',85000]],ost:'Elküldve'};
+const bakos={t:'Bakos villa',at:4,pre:[['Mit újítanál fel?','Teljes ház'],['Lakott az épület?','Nem'],['Feltöltött fotók','9 db']],survey:[['Nappali','32 m²'],['Konyha','14 m²'],['Háló','18 m²'],['Fotók','16 db']],
+ offer:[['Festés, 2 réteg','300 m² × 1 200 Ft',360000],['Gipszkarton','200 m² × 3 200 Ft',640000],['Bontás, sittszállítás','1 db',240000]],ost:'Elfogadva',spent:806000,inv:[['Gipszkarton, profil','Számla fotóról',412000],['Festék, glett','Számla fotóról',186000],['Munkadíj','38 óra',208000]],
+ log:[['d','Ajánlat elfogadva'],['d','Bontás kész'],['a','Gipszkarton folyamatban'],['','Festés'],['','Átadás']]};
+const toth={t:'Tóth konyha',at:1,pre:[['Mekkora a helyiség?','14 m²'],['Marad a bútor?','Nem'],['Feltöltött fotók','3 db']],survey:[['Alapterület','14 m²'],['Hátfal burkolat','5 m²'],['Belmagasság','2,75 m'],['Fotók','2 db']]};
+const teto={t:'Petőfi u. tetőcsere',at:4,pre:[['Milyen a fedés?','Cserép'],['Hány éves?','40 év felett'],['Feltöltött fotók','6 db']],survey:[['Tetőfelület','120 m²'],['Ereszcsatorna','24 m'],['Fotók','11 db']],
+ offer:[['Cserépfedés','120 m² × 8 000 Ft',960000],['Ereszcsatorna','24 m × 7 500 Ft',180000]],ost:'Elfogadva',spent:399000,inv:[['Cserép, első szállítás','Számla fotóról',399000]],log:[['d','Ajánlat elfogadva'],['a','Bontás folyamatban'],['','Cserépfedés'],['','Átadás']]};
+const lepcso={t:'Társasházi lépcsőház',at:0,pre:[['Hány emelet?','4'],['Mi a feladat?','Festés, javítás'],['Feltöltött fotók','5 db']]};
+const PODS=[{n:'Személyes',s:'Csak te látod',bg:'#15181E',deep:'#0D0F13',ic:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',jobs:[kovacs,bakos,toth]},
+ {n:'Tetős csapat',s:'Közös munkaterület',bg:'#2F5BFF',deep:'#0E1840',ic:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/>',jobs:[teto,lepcso]}];
+const LATER=['','A helyszínen veszed fel a méreteket és a fotókat.','A felmérésből egy lépésben ajánlat lesz.','Ha az ügyfél elfogadja, innen követed a költségeket.','Az ügyfél itt látja majd, hol tart a munka.'];
+const row=(a,b,s)=>`<div class="row"><span>${a}${s?`<small>${s}</small>`:''}</span><b>${b}</b></div>`;
+const total=j=>j.offer.reduce((s,o)=>s+o[2],0);
+function screen(j,i){
+ const S=STAGES[i];let st='Kész',h;
+ if(i>j.at){st='Később';h=`<div class="later"><b>Itt még nem tart</b>${LATER[i]}</div>`}
+ else if(S.k==='pre'){st='Megválaszolva';h=j.pre.map(r=>row(...r)).join('')}
+ else if(S.k==='survey'){if(i===j.at)st='Folyamatban';h=j.survey.map(r=>row(...r)).join('')}
+ else if(S.k==='offer'){st=j.ost;h=j.offer.map(o=>row(o[0],ft(o[2]),o[1])).join('')+`<div class="sum">Nettó összesen<b>${ft(total(j))}</b></div>`}
+ else if(S.k==='project'){st='Aktív';const p=Math.round(j.spent/total(j)*100);h=`<div class="bar"><i style="width:${p}%"></i></div><div class="note">${p}% elköltve az ajánlatból</div>`+j.inv.map(o=>row(o[0],ft(o[2]),o[1])).join('')+`<div class="sum">Eddigi költség<b>${ft(j.spent)}</b></div>`}
+ else{st='Megosztva';h=j.log.map(([c,t])=>`<div class="tick ${c}">${t}</div>`).join('')}
+ return `<div class="scr" style="--c:var(--${S.k})"><header>${S.n}<span>${st}</span></header><div class="in">${h}</div></div>`}
+const strip=(p,extra)=>`<span class="ic">${svg(p.ic)}</span><span><b>${p.n}</b><small>${p.s}</small></span>${extra}`;
+// the stage a job is "in" for its label: portal runs alongside the project
+const stageOf=j=>Math.min(j.at,3);
+const list=(p)=>`<p class="hint">${p.jobs.length} munka, mind más szakaszban</p><div class="jobs">${p.jobs.map((j,i)=>{const s=stageOf(j);return `<button class="job" data-job="${i}" style="--c:var(--${STAGES[s].k})"><span class="top"><b>${j.t}</b><span class="tag">${STAGES[s].n}</span></span><span class="prog" aria-hidden="true">${STAGES.map((_,x)=>`<i class="${x<=s?'on':''}"></i>`).join('')}</span></button>`}).join('')}</div>`;
+const demo=$('#demo');
+demo.innerHTML=PODS.map((p,i)=>`<div class="pod${i?'':' open'}" style="--bg:${p.bg};--deep:${p.deep}"><button class="strip" aria-expanded="${!i}">${strip(p,`<span class="n">${p.jobs.length}</span>`)}</button><div class="fold"><div><div class="body">${list(p)}</div></div></div></div>`).join('');
+function accordion(root,after,canClose){$$('.pod',root).forEach((el,i,all)=>{$('.strip',el).addEventListener('click',()=>{const was=el.classList.contains('open');if(was&&!canClose)return after&&after(el,i);all.forEach(o=>{const on=o===el&&!was;o.classList.toggle('open',on);$('.strip',o).setAttribute('aria-expanded',on)});after&&after(el,i)})})}
+const showList=(el,i)=>{$('.body',el).innerHTML=list(PODS[i])};
+accordion(demo,showList,false);
+let auto=true;
+function openJob(el,i,ji,start,focus){
+ const j=PODS[i].jobs[ji],b=$('.body',el);
+ b.innerHTML=`<button class="back" aria-label="Vissza a munkákhoz">${svg('<path d="M15 5l-7 7 7 7"/>')}${j.t}</button><div class="rail">${STAGES.map((s,x)=>`<button data-s="${x}" style="--c:var(--${s.k})">${s.n}</button>`).join('')}</div><div class="track" tabindex="0" role="group" aria-label="A munka szakaszai">${STAGES.map((_,x)=>screen(j,x)).join('')}</div>`;
+ const tr=$('.track',b),rail=$('.rail',b),btn=$$('button',rail),cards=$$('.scr',tr);let cur=-1;
+ const go=(x,sm)=>tr.scrollTo({left:cards[x].offsetLeft-cards[0].offsetLeft,behavior:sm&&!calm?'smooth':'instant'});
+ const mark=()=>{const at=tr.scrollLeft+tr.scrollWidth*0,max=tr.scrollWidth-tr.clientWidth;let n=0,d=1e9;cards.forEach((c,x)=>{const v=Math.abs(Math.min(c.offsetLeft-cards[0].offsetLeft,max)-at);if(v<d){d=v;n=x}});if(n===cur)return;cur=n;btn.forEach((q,x)=>q.setAttribute('aria-current',x===n));rail.scrollTo({left:btn[n].offsetLeft-rail.offsetLeft-60,behavior:calm?'instant':'smooth'})};
+ tr.addEventListener('scroll',mark,{passive:true});
+ tr.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(Math.max(0,Math.min(4,cur+d)),true)}});
+ btn.forEach((q,x)=>q.addEventListener('click',()=>go(x,true)));
+ $('.back',b).addEventListener('click',()=>{showList(el,i);$(`[data-job="${ji}"]`,b).focus({preventScroll:true})});
+ go(start,false);mark();if(focus)$('.back',b).focus({preventScroll:true});return go}
+$$('.pod',demo).forEach((el,i)=>el.addEventListener('click',e=>{const q=e.target.closest('[data-job]');if(q){const ji=+q.dataset.job;openJob(el,i,ji,stageOf(PODS[i].jobs[ji]),true)}}));
+// one self-running pass, cancelled by the first touch
+['pointerdown','keydown'].forEach(n=>demo.addEventListener(n,()=>{auto=false},true));
+if(!calm){const seen=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;seen.disconnect();
+ setTimeout(()=>{if(!auto)return;const go=openJob($('.pod',demo),0,0,1,false);setTimeout(()=>auto&&go(2,true),1300)},2600)},{threshold:.45});seen.observe(demo)}
+// feature pods
+const F=[
+ {h:'Tudd, mire mész ki.',p:'Küldesz egy linket, az ügyfél válaszol és fotót tölt fel. Még indulás előtt látod, megéri-e az utat.',s:'Mielőtt autóba ülsz',j:toth},
+ {h:'Minden méret megvan, mire hazaérsz.',p:'Helyiségek, méretek, fotók egy helyen. Diktálhatod is, és ebből lesz az ajánlat.',s:'Méretek és fotók a helyszínen',j:toth,q:['Régen minden felmérés egy papírcetlin végzett. Most az ügyfél még jelen van, és már elküldtem az összes adatot. Semmi sem veszik el.','Alex, festő-mázoló']},
+ {h:'Még aznap elküldöd.',p:'Sablonból, felmérésből vagy diktálva. PDF-ben vagy linken megy ki, és látod, ha elfogadták.',s:'Percek alatt, telefonról',j:kovacs},
+ {h:'Látod, hol tart a pénz.',p:'Lefotózod a számlát, a rendszer beolvassa. Mindig tudod, mennyi ment el az ajánlatból.',s:'Számlák, költségek, napló',j:bakos,q:['Három projekten dolgozom egyszerre. Az OkosSzaki nélkül fogalmam sem lenne, melyiken mennyit kerestem. Most pontosan látom.','David, általános kivitelező']},
+ {h:'Kevesebb „Hol tart a munka?” hívás.',p:'Az ügyfél a saját linkjén látja a haladást és a fotókat. Regisztrálnia sem kell.',s:'Az ügyfél magától látja',j:bakos,q:['Az ügyfelektől most nem jönnek a napi „hol tartasz?” kérdések. Maguktól követik a portálon. Nekem is, nekik is jobb.','Markus, ács']}];
+$('#feat').innerHTML=F.map((f,i)=>{const S=STAGES[i],o=i===2;return `<div class="pod${o?' open':''}" style="--bg:var(--${S.k});--deep:${S.deep}"><button class="strip" aria-expanded="${o}">${strip({n:S.n,s:f.s,ic:S.ic},chev)}</button><div class="fold"><div><div class="body"><div class="say"><h3>${f.h}</h3><p>${f.p}</p>${f.q?`<blockquote>„${f.q[0]}”<b>${f.q[1]}</b></blockquote>`:''}</div>${screen(f.j,i)}</div></div></div></div>`}).join('');
+// keep the tapped pod in view when one above it closes
+accordion($('#feat'),el=>setTimeout(()=>{const t=el.getBoundingClientRect().top;if(t<0||t>innerHeight*.75)scrollTo({top:scrollY+t-16,behavior:calm?'instant':'smooth'})},calm?0:520),true);
+$('#made').innerHTML=screen({...kovacs,ost:'Vázlat'},2);
+$('#wave').innerHTML=[9,16,24,13,28,19,10,22,30,17,12,25,15,8,20,27,14,9,18,11].map(h=>`<i style="height:${h}px"></i>`).join('');
+let tt;$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{const t=$('#toast');t.textContent=`Prototípus: itt nyílik majd a ${b.dataset.go}.`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}));
+let a=true,z=false;const st=()=>$('#stick').classList.toggle('on',!a&&!z);
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.target.id==='herocta')a=e.isIntersecting||e.boundingClientRect.top>0;else z=e.isIntersecting||e.boundingClientRect.top<0});st()});io.observe($('#herocta'));io.observe($('#endcta'));
+}
+</script></body></html>

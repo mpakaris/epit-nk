@@ -1,0 +1,8 @@
+{
+    "i18n-ally.localesPaths": [
+        "messages",
+        "src/i18n",
+        "src/app/api/messages",
+        "src/app/api/threads/[id]/messages"
+    ]
+}
