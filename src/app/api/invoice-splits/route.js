@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 // PUT — replace all splits for one invoice
 export async function PUT(request) {
@@ -32,6 +33,9 @@ export async function PUT(request) {
       return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });
     }
   }
+
+  const readOnly = await checkReadOnly(admin, 'projects', invoice.project_id, profile.role);
+  if (readOnly) return readOnly;
 
   await admin.from('invoice_section_splits').delete().eq('invoice_id', invoice_id);
 

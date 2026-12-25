@@ -70,7 +70,7 @@ export default function ProjectNewMobile() {
 
   const isPremium = isEffectivePremium(currentUser);
 
-  const { allowed: canCreateHere } = useFeatureGate('document_create', {
+  const { allowed: canCreateHere, upgradeTarget } = useFeatureGate('document_create', {
     inCollective: space !== 'personal',
   });
 
@@ -227,9 +227,9 @@ export default function ProjectNewMobile() {
                 </span>
               </div>
             )}
-            {isShared && !canCreateHere && (
+            {!canCreateHere && (
               <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <UpgradePrompt target="premium" variant="inline" />
+                <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />
               </div>
             )}
           </div>
@@ -293,8 +293,8 @@ export default function ProjectNewMobile() {
         )}
         <button
           onClick={step === 1 ? (canCreateHere ? () => setStep(2) : undefined) : handleCreate}
-          disabled={saving || (step === 1 && isShared && !canCreateHere) || (step === 2 && (!name.trim() || !clientId || !canCreateHere))}
-          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', opacity: saving || (step === 1 && isShared && !canCreateHere) || (step === 2 && (!name.trim() || !clientId || !canCreateHere)) ? 0.45 : 1 }}
+          disabled={saving || (step === 1 && !canCreateHere) || (step === 2 && (!name.trim() || !clientId || !canCreateHere))}
+          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', opacity: saving || (step === 1 && !canCreateHere) || (step === 2 && (!name.trim() || !clientId || !canCreateHere)) ? 0.45 : 1 }}
         >
           {step === 1 ? t('toNextStep') : (saving ? '…' : t('createProject'))}
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

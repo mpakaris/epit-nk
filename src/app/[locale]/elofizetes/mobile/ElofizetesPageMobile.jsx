@@ -415,7 +415,7 @@ export default function ElofizetesPageMobile() {
     };
     if (subscriptionId) {
       fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId, customerId }) })
-        .then(res => finish(res.ok ? 'success' : 'error'))
+        .then(res => finish(res.ok ? 'success' : res.status === 503 ? 'pending' : 'error'))
         .catch(() => finish('error'));
     } else { finish('error'); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -588,7 +588,8 @@ export default function ElofizetesPageMobile() {
             cleanupCheckout();
             setActivationBanner('success');
             await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
-          } else if (r.status === 401) {
+          } else if (r.status === 401 || r.status === 503) {
+            // 503: not verifiable yet — the webhook grants it
             // Session expired — webhook poll will catch the premium grant, keep running
             console.warn('[checkout] activate 401: session expired, webhook poll will recover');
           } else {
@@ -615,7 +616,7 @@ export default function ElofizetesPageMobile() {
           const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
           const { profile } = await r.json();
-          if (profile?.is_subscription_premium) activate({ _fromWebhook: true });
+          if (plan.key === 'basic' ? profile?.subscription_tier === 'basic' : profile?.is_subscription_premium) activate({ _fromWebhook: true });
         } catch {}
       }, 3000);
 
@@ -639,7 +640,7 @@ export default function ElofizetesPageMobile() {
         if (d?.checkoutType === 'elofizetes_premium' && d?.subscriptionId) {
           setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done');
           fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: d.subscriptionId, customerId: d.customerId }) })
-            .then(async r => { setActivationBanner(r.ok ? 'success' : 'error'); if (r.ok) { await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); } })
+            .then(async r => { setActivationBanner(r.ok ? 'success' : r.status === 503 ? 'pending' : 'error'); if (r.ok) { await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); } })
             .catch(() => setActivationBanner('error'));
           setLoadingPlan(null); return;
         }
@@ -776,8 +777,8 @@ export default function ElofizetesPageMobile() {
                 </button>
               )}
 
-              {/* Manage payment details */}
-              {isPremium && (
+              {/* Manage payment details — Basic subscribers cancel here */}
+              {(isPremium || effectiveTier === 'basic') && (
                 <button onClick={openPortalConfirm} disabled={portalLoading} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, fontSize: 14, fontWeight: 700, cursor: portalLoading ? 'default' : 'pointer', background: '#1e3a8a', color: '#fff', opacity: portalLoading ? 0.6 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   {portalLoading ? tp('portalOpening') : tp('managePayment')}
                 </button>

@@ -4,8 +4,6 @@ import { getEffectiveTier } from '@/lib/featureGates';
 import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 
-const TEMPLATE_LIMIT  = 5; // per bucket (duplicated / own)
-
 function resolveTemplates(templates, locale) {
   return (templates || []).map(tmpl => ({
     ...tmpl,
@@ -20,28 +18,10 @@ function resolveTemplates(templates, locale) {
   }));
 }
 
-// Compute which user templates are locked based on tier limits.
-// Templates are sorted ASC before calling so the oldest ones stay unlocked.
+// Free: own templates are read-only ("saved for later" until upgrade). Basic and Premium: unlimited.
+// Pending AI suggestions are never locked.
 function applyLocks(templates, tier) {
-  if (tier === 'premium') return templates.map(t => ({ ...t, locked: false }));
-
-  // Split by bucket
-  const duplicated = templates.filter(t => t.source === 'duplicated');
-  const own        = templates.filter(t => t.source === 'manual');
-  // ai_generated (pending suggestions) are never locked
-
-  return templates.map(t => {
-    if (t.source === 'ai_generated') return { ...t, locked: false };
-    // Free tier: all templates are read-only (copies are "saved for later" until upgrade)
-    if (tier === 'free') return { ...t, locked: true };
-    if (t.source === 'duplicated') {
-      return { ...t, locked: duplicated.indexOf(t) >= TEMPLATE_LIMIT };
-    }
-    if (t.source === 'manual') {
-      return { ...t, locked: own.indexOf(t) >= TEMPLATE_LIMIT };
-    }
-    return { ...t, locked: false };
-  });
+  return templates.map(t => ({ ...t, locked: tier === 'free' && t.source !== 'ai_generated' }));
 }
 
 export async function GET() {
@@ -65,12 +45,12 @@ export async function GET() {
     .eq('is_platform', true)
     .order('sort_order');
 
-  // All tiers can have user templates (Free gets duplicated copies, Basic gets own too)
+  // All tiers can have user templates (Free keeps earlier ones read-only)
   const { data: rawUserTemplates } = await admin.from('templates')
     .select(TEMPLATE_FIELDS)
     .eq('is_platform', false)
     .eq('owner_id', user.id)
-    .order('created_at', { ascending: true }); // ASC so oldest stay unlocked on downgrade
+    .order('created_at', { ascending: true });
 
   const userTemplates = applyLocks(rawUserTemplates || [], tier);
 
@@ -98,29 +78,13 @@ export async function POST(request) {
   // Determine effective source
   const source = reqSource === 'duplicated' ? 'duplicated' : 'manual';
 
-  // Gate check: duplicating requires Free+, creating own requires Basic+
+  // Gate check: duplicating and creating own templates require Basic+
   const gateKey = source === 'duplicated' ? 'templates_duplicate' : 'templates_own';
   const gate = checkGate(profile, gateKey);
   if (!gate.allowed) {
     logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
       action: 'Template creation denied', targetType: 'template', details: { gate: gateKey, tier } });
     return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
-  }
-
-  // Count check for limited tiers
-  if (tier !== 'premium') {
-    const { count } = await admin.from('templates')
-      .select('id', { count: 'exact', head: true })
-      .eq('is_platform', false)
-      .eq('owner_id', user.id)
-      .eq('source', source);
-    if ((count ?? 0) >= TEMPLATE_LIMIT) {
-      return Response.json({
-        error: 'Elérted a sablonlimitet. Válts Prémiumra a korlátlan sablonokért.',
-        upgrade_required: 'premium',
-        limit_reached: true,
-      }, { status: 403 });
-    }
   }
 
   if (!trade?.trim() || !name?.trim())

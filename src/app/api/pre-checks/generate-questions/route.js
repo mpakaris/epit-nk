@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { checkGate } from '@/lib/checkGate';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 // Stateless: generates questions from title + text without creating a DB entry.
 export async function POST(request) {
@@ -10,6 +12,12 @@ export async function POST(request) {
 
   const { allowed } = await globalRateLimit(`ai-call:${user.id}`, { limit: 30, windowSec: 3600 });
   if (!allowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
+
+  const { data: tierProfile } = await createAdminClient().from('profiles')
+    .select('role, subscription_tier, is_subscription_premium, trial_ends_at')
+    .eq('id', user.id).single();
+  const gate = checkGate(tierProfile, 'pre_check');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
   const { title, text } = body;

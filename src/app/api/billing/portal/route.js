@@ -34,7 +34,7 @@ export async function GET() {
       .from('subscriptions')
       .select('creem_subscription_id')
       .eq('user_id', user.id)
-      .in('product_family', ['premium', 'bundle'])
+      .in('product_family', ['premium', 'bundle', 'basic'])
       .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due'])
       .order('created_at', { ascending: false })
       .limit(1)

@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { checkGate } from '@/lib/checkGate';
 import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { seedCollectiveDocs } from '@/lib/seedCollectiveDocs';
@@ -135,7 +135,7 @@ export async function GET(request) {
   // Skip entirely during god-mode impersonation — don't auto-create on behalf of another user.
   const isImpersonating = userId !== user.id;
   const isSuperAdmin    = profile?.role === 'superadmin';
-  const isEffPremium    = isSuperAdmin || isEffectivePremium(profile ?? {});
+  const isEffPremium    = checkGate(profile, 'collective_access').allowed;
   const hasInclusiveOwned = collectives.some(c => c.is_inclusive && c.my_role === 'owner');
 
   // Check if the user's premium subscription is scheduled_cancel (cancelled but still running).
@@ -260,7 +260,7 @@ export async function POST(req) {
 
   const isSuperAdmin = profile?.role === 'superadmin';
 
-  if (!isSuperAdmin && !isEffectivePremium(profile ?? {})) {
+  if (!checkGate(profile, 'collective_access').allowed) {
     return Response.json({ error: 'Prémium előfizetés szükséges.', code: 'PREMIUM_REQUIRED' }, { status: 403 });
   }
 

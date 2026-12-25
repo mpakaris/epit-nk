@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function DELETE(request, { params }) {
   const { id: itemId, fileId } = await params;
@@ -24,6 +25,10 @@ export async function DELETE(request, { params }) {
     .single();
 
   if (!file) return Response.json({ error: 'Fájl nem található' }, { status: 404 });
+
+  const { data: item } = await admin.from('payment_plan_items').select('project_id').eq('id', itemId).maybeSingle();
+  const readOnly = await checkReadOnly(admin, 'projects', item?.project_id, profile.role);
+  if (readOnly) return readOnly;
 
   if (file.storage_path) {
     try { await deleteFromR2(file.storage_path); } catch { /* continue even if R2 delete fails */ }

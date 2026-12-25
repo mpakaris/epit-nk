@@ -23,7 +23,7 @@ function buildUser(authUser, profile) {
     active_collective_id: profile?.active_collective_id || null,
     must_change_password: profile?.must_change_password ?? false,
     is_subscription_premium: profile?.is_subscription_premium ?? false,
-    subscription_tier: profile?.subscription_tier ?? 'basic',
+    subscription_tier: profile?.subscription_tier ?? 'free',
     trial_ends_at: profile?.trial_ends_at ?? null,
     default_tax_percent: profile?.default_tax_percent ?? 27,
   };

@@ -5,20 +5,22 @@ import { Camera, Plus, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { processMediaFile } from '@/lib/mediaGate';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { PHOTOS_PER_SECTION } from '@/lib/featureGates';
 
 /** Compact inline upload button used inside survey entry cards. */
 export default function InlineUpload({ surveyId, entryId, mediaType, label = 'Fotók', enqueue, iconOnly, photoCount }) {
-  const { uploadSurveyMedia, currentUser } = useApp();
+  const { uploadSurveyMedia } = useApp();
   const t = useTranslations('surveys');
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
-  const isPremium  = isEffectivePremium(currentUser || {});
-  const maxPhotos  = isPremium ? 20 : 3;
+  const { allowed: canVideo, effectiveTier, inCollective } = useFeatureGate('video_upload');
+  // In a collective the owner's tier counts (checked by the API).
+  const maxPhotos  = PHOTOS_PER_SECTION[inCollective ? 'premium' : effectiveTier];
   const atLimit    = mediaType === 'photo' && typeof photoCount === 'number' && photoCount >= maxPhotos;
-  const acceptAttr = isPremium ? 'image/*,video/*' : 'image/*';
+  const acceptAttr = canVideo ? 'image/*,video/*' : 'image/*';
 
   const handleFiles = async (e) => {
     const raw = Array.from(e.target.files || []);

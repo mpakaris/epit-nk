@@ -4,6 +4,7 @@ import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 const MODEL = 'gpt-6.2-sol';
 
@@ -205,6 +206,9 @@ export async function POST(request, { params }) {
     .select('id, name, description, width_m, length_m, height_m, size_m2, window_count, door_count')
     .eq('id', entryId).eq('survey_id', surveyId).single();
   if (!entry) return Response.json({ error: 'Helyiség nem található' }, { status: 404 });
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   // ── Gather context in parallel ────────────────────────────────────────────────
   const queryText = [entry.name, entry.description, deltaPrompt].filter(Boolean).join(' — ');

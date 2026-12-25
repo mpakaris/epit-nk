@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, deleteFromR2, r2PublicUrl } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { randomUUID } from 'crypto';
+import { readOnlyResponse } from '@/lib/readOnlyGuard';
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
@@ -28,6 +29,9 @@ export async function POST(request, { params }) {
   const { id } = await params;
   const ctx = await authorize(id);
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
+
+  const readOnly = readOnlyResponse(ctx.quote, ctx.profile?.role);
+  if (readOnly) return readOnly;
 
   const formData = await request.formData();
   const file = formData.get('file');
@@ -62,6 +66,9 @@ export async function PATCH(request, { params }) {
   const ctx = await authorize(id);
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
+  const readOnly = readOnlyResponse(ctx.quote, ctx.profile?.role);
+  if (readOnly) return readOnly;
+
   const body = await request.json().catch(() => ({}));
 
   // Toggle profile default
@@ -92,6 +99,9 @@ export async function DELETE(request, { params }) {
   const { id } = await params;
   const ctx = await authorize(id);
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
+
+  const readOnly = readOnlyResponse(ctx.quote, ctx.profile?.role);
+  if (readOnly) return readOnly;
 
   const fileId = new URL(request.url).searchParams.get('fileId');
   if (!fileId) return Response.json({ error: 'fileId required' }, { status: 400 });

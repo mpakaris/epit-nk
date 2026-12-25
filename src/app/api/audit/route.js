@@ -55,6 +55,7 @@ export async function GET(request) {
     'mpakaris@gmail.com',
     'nikos.mpakaris@googlemail.com',
     'nikos.mpakaris@gmail.com',
+    'nikos.mpakaris@mppm-consulting.com',
     'okosszaki1@gmail.com',
     'okosszaki2@gmail.com',
     'okosszaki3@gmail.com',

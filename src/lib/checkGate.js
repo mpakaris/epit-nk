@@ -39,3 +39,26 @@ export function checkGate(profile, feature, opts = {}) {
   }
   return { allowed: true };
 }
+
+/**
+ * API guard for creating a survey, quote or project (incl. duplicate / accept / appointment).
+ * Free creates nothing; Basic creates unlimited personal documents; collective needs Premium.
+ *
+ * @param {object}  profile      — the CALLER's profile, with role and tier fields
+ * @param {'survey'|'quote'|'project'} docType
+ * @param {boolean} inCollective — the new document lands in a collective workspace
+ * @returns {Response|null} 403 response when blocked, otherwise null
+ */
+export function documentCreateBlock(profile, docType, inCollective) {
+  const gate = checkGate(profile, 'document_create', { inCollective });
+  if (gate.allowed) return null;
+  return Response.json(
+    {
+      error: gate.upgradeTarget === 'premium'
+        ? 'Kollektívában dokumentum létrehozásához Prémium előfizetés szükséges.'
+        : 'Új dokumentum létrehozásához Alap vagy Prémium előfizetés szükséges.',
+      code: 'LIMIT_REACHED', docType, upgrade_required: gate.upgradeTarget,
+    },
+    { status: 403 }
+  );
+}

@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 async function getCallerAndProject(admin, userId, projectId) {
   const { data: profile } = await admin.from('profiles').select('id, role, display_name').eq('id', userId).single();
@@ -83,6 +84,9 @@ export async function POST(request) {
 
   const statusBlocked = await checkCollectiveStatus(admin, ctx.project.collective_id);
   if (statusBlocked) return statusBlocked;
+
+  const readOnly = await checkReadOnly(admin, 'projects', project_id, ctx.profile.role);
+  if (readOnly) return readOnly;
 
   // Contributors cannot publish to client — owner reviews and publishes
   const canPublish = ctx.isOwner;

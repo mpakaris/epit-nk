@@ -4,7 +4,9 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
-import { applyDowngradeLock, clearDowngradeLock } from '@/lib/downgradeLock';
+import { grantPlan, endPlan } from '@/lib/billing';
+import { retractPendingInvitations } from '@/lib/downgradeLock';
+import { familyForProduct, productIdOf, tierForFamily } from '@/lib/billingPlans';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
@@ -15,13 +17,8 @@ function verifySignature(payload, signature, secret) {
   return crypto.timingSafeEqual(Buffer.from(computed), Buffer.from(signature));
 }
 
-// ── Product family detection ─────────────────────────────────────────────────
-
-const ADDON_PRODUCT_IDS = [
-  process.env.NEXT_PUBLIC_CREEM_COLLECTIVE_SMALL_PRODUCT_ID,
-  process.env.NEXT_PUBLIC_CREEM_COLLECTIVE_MEDIUM_PRODUCT_ID,
-  process.env.NEXT_PUBLIC_CREEM_COLLECTIVE_LARGE_PRODUCT_ID,
-].filter(Boolean);
+// ── Collective add-on sizes ──────────────────────────────────────────────────
+// Product -> family mapping lives in lib/billingPlans.js.
 
 const PRODUCT_TO_TIER = {
   [process.env.NEXT_PUBLIC_CREEM_COLLECTIVE_SMALL_PRODUCT_ID]:  's',
@@ -29,55 +26,34 @@ const PRODUCT_TO_TIER = {
   [process.env.NEXT_PUBLIC_CREEM_COLLECTIVE_LARGE_PRODUCT_ID]:  'l',
 };
 
-function getProductFamily(productId) {
-  if (!productId) return 'unknown';
-  if (productId === process.env.NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID) return 'premium';
-  if (ADDON_PRODUCT_IDS.includes(productId)) return 'addon';
-  return 'unknown';
-}
-
 // ── Subscription helpers ─────────────────────────────────────────────────────
 
-async function upsertSubscription(admin, { userId, creemSubId, family, status, periodEnd = null }) {
-  if (!creemSubId) return;
-  const { error } = await admin.from('subscriptions').upsert({
-    user_id:               userId,
-    creem_subscription_id: creemSubId,
-    product_family:        family,
-    status,
-    period_end:            periodEnd,
-    updated_at:            new Date().toISOString(),
-  }, { onConflict: 'creem_subscription_id' });
-  if (error) console.error('[creem webhook] upsertSubscription error:', error.message);
-}
-
-async function grantPremium(admin, userId, subscriptionId, family = 'premium') {
-  await upsertSubscription(admin, { userId, creemSubId: subscriptionId, family, status: 'active' });
-  const { error } = await admin.from('profiles')
-    .update({ subscription_tier: 'premium' })
-    .eq('id', userId);
-  if (error) {
-    console.error('[creem webhook] grantPremium error:', error.message);
-    logAudit({ userId, action: 'Premium grant failed', targetType: 'subscription', targetId: subscriptionId, details: { error: error.message, family } });
+/** Returns false when the grant failed, so that the caller can ask Creem to retry. */
+async function grantPersonalPlan(admin, userId, subscriptionId, family, periodEnd = null) {
+  let tier;
+  try {
+    tier = await grantPlan(admin, { userId, subscriptionId, family, periodEnd });
+  } catch (err) {
+    console.error('[creem webhook] grant error:', err.message);
+    logAudit({ userId, action: 'Plan grant failed', targetType: 'subscription', targetId: subscriptionId, details: { error: err.message, family } });
     notifyAdmin({
-      subject: '🚨 Prémium aktiválás sikertelen — OkosSzaki',
+      subject: '🚨 Előfizetés aktiválás sikertelen — OkosSzaki',
       bodyHtml: `
-        <h2 style="margin:0 0 12px;font-size:18px;color:#991b1b;">Prémium aktiválás DB hiba</h2>
+        <h2 style="margin:0 0 12px;font-size:18px;color:#991b1b;">Előfizetés aktiválás DB hiba</h2>
         <p style="color:#334155;font-size:14px;">A felhasználó fizetett, de az adatbázis frissítése sikertelen volt.</p>
         <table style="font-size:13px;color:#334155;width:100%;border-collapse:collapse;">
           <tr><td style="padding:4px 0;color:#64748b;">userId</td><td style="padding:4px 0;font-weight:700;">${userId}</td></tr>
           <tr><td style="padding:4px 0;color:#64748b;">subscriptionId</td><td style="padding:4px 0;">${subscriptionId}</td></tr>
-          <tr><td style="padding:4px 0;color:#64748b;">Hiba</td><td style="padding:4px 0;color:#dc2626;">${error.message}</td></tr>
+          <tr><td style="padding:4px 0;color:#64748b;">Csomag</td><td style="padding:4px 0;">${family}</td></tr>
+          <tr><td style="padding:4px 0;color:#64748b;">Hiba</td><td style="padding:4px 0;color:#dc2626;">${err.message}</td></tr>
         </table>
-        <p style="color:#334155;font-size:14px;margin-top:12px;"><strong>Teendő:</strong> kézzel állítsd be a profilt premium-ra a superadmin felületen.</p>`,
+        <p style="color:#334155;font-size:14px;margin-top:12px;"><strong>Teendő:</strong> ellenőrizd a profilt a superadmin felületen.</p>`,
     }).catch(() => {});
-    return;
+    return false;
   }
-  console.log('[creem webhook] grantPremium OK for userId:', userId);
-  logAudit({ userId, action: 'Premium granted', targetType: 'subscription', targetId: subscriptionId, details: { family } });
-
-  // Clear downgrade write-lock on personal documents
-  await clearDowngradeLock(userId, admin);
+  console.log('[creem webhook] plan granted:', tier, 'userId:', userId);
+  logAudit({ userId, action: tier === 'basic' ? 'Basic granted' : 'Premium granted', targetType: 'subscription', targetId: subscriptionId, details: { family } });
+  if (tier !== 'premium') return true;
 
   // Ensure inclusive collective is active (create it if missing, reactivate if frozen)
   const { data: ownedMemberships } = await admin
@@ -147,29 +123,26 @@ async function grantPremium(admin, userId, subscriptionId, family = 'premium') {
       status:        'active',
     });
   }
+  return true;
 }
 
-async function revokePremium(admin, userId, subscriptionId) {
-  // Update the specific subscription row, or all active premium rows if no ID
-  if (subscriptionId) {
-    await admin.from('subscriptions')
-      .update({ status: 'canceled', updated_at: new Date().toISOString() })
-      .eq('creem_subscription_id', subscriptionId);
-  } else {
-    await admin.from('subscriptions')
-      .update({ status: 'canceled', updated_at: new Date().toISOString() })
-      .eq('user_id', userId)
-      .in('product_family', ['premium'])
-      .in('status', ['active', 'trialing', 'scheduled_cancel']);
+async function revokePersonalPlan(admin, userId, subscriptionId, family) {
+  let result;
+  try {
+    result = await endPlan(admin, { userId, subscriptionId, family });
+  } catch (err) {
+    console.error('[creem webhook] revoke error:', err.message);
+    logAudit({ userId, action: 'Plan revoke failed', targetType: 'subscription', targetId: subscriptionId, details: { error: err.message, family } });
+    return false;
   }
-
-  const { error } = await admin.from('profiles')
-    .update({ subscription_tier: 'free', is_subscription_premium: false, trial_ends_at: null })
-    .eq('id', userId);
-  logAudit({ userId, action: error ? 'Premium revoke failed' : 'Premium revoked', targetType: 'subscription', targetId: subscriptionId, details: error ? { error: error.message } : undefined });
-
-  // Apply downgrade write-lock on personal documents
-  if (!error) await applyDowngradeLock(userId, admin);
+  if (result === 'ignore') {
+    await notifyAdmin({
+      subject: '⚠️ Ismeretlen előfizetés szűnt meg — OkosSzaki',
+      bodyHtml: `<p style="color:#334155;font-size:14px;">A(z) ${subscriptionId} előfizetés termékét nem sikerült azonosítani, ezért semmi nem változott (userId: ${userId}). Ellenőrizd a Creem termékazonosítókat.</p>`,
+    });
+  }
+  // Paid collectives are only touched when the user falls all the way back to Free.
+  if (result !== 'free') return true;
 
   // Fetch all collectives owned by this user
   const { data: ownedMemberships } = await admin
@@ -180,7 +153,7 @@ async function revokePremium(admin, userId, subscriptionId) {
     .eq('status', 'active');
 
   const ownedIds = (ownedMemberships || []).map(m => m.collective_id);
-  if (!ownedIds.length) return;
+  if (!ownedIds.length) return true;
 
   const { data: ownedCollectives } = await admin
     .from('collectives')
@@ -205,14 +178,12 @@ async function revokePremium(admin, userId, subscriptionId) {
       .update({ subscription_status: 'canceled', status: 'frozen' })
       .in('id', toFreeze);
     // Auto-retract pending invitations
-    await admin.from('collective_members')
-      .update({ status: 'retracted' })
-      .in('collective_id', toFreeze)
-      .eq('status', 'invited');
+    await retractPendingInvitations(admin, toFreeze);
     for (const id of toFreeze) {
       logAudit({ userId, action: 'Collective frozen (premium revoked)', targetType: 'collective', targetId: id, details: { reason: 'premium_revoked' } });
     }
   }
+  return true;
 }
 
 function parsePeriodEnd(raw) {
@@ -299,10 +270,7 @@ export async function POST(request) {
     payload?.checkout?.metadata?.collectiveId ||
     null;
 
-  const productId =
-    payload?.product_id ||
-    payload?.product?.id ||
-    payload?.checkout?.product_id;
+  const productId = productIdOf(payload);
 
   // checkout.completed wraps the real subscription inside payload.subscription.
   // All other events (subscription.active, .paid, .canceled) ARE the subscription object,
@@ -335,7 +303,10 @@ export async function POST(request) {
     payload?.checkout?.customer?.email ||
     null;
 
-  const family = getProductFamily(productId);
+  const family = familyForProduct(productId);
+  const isPersonal = !!tierForFamily(family);
+  // Set when a plan change could not be written: answer 500 so that Creem retries.
+  let failed = false;
 
   // Fallback: resolve userId from stored creem_customer_id or email when metadata is missing
   let resolvedViaFallback = false;
@@ -384,7 +355,7 @@ export async function POST(request) {
     },
   });
 
-  if (!userId && eventType !== 'subscription.updated') {
+  if (!userId && !['subscription.update', 'subscription.updated'].includes(eventType)) {
     logAudit({
       action:     'Webhook userId missing',
       targetType: 'payment',
@@ -401,10 +372,10 @@ export async function POST(request) {
   switch (eventType) {
 
     case 'checkout.completed': {
-      if ((family === 'premium') && userId) {
-        await grantPremium(admin, userId, subscriptionId, family);
-      } else if (family === 'premium' && !userId) {
-        logAudit({ action: 'Checkout completed — premium not granted: userId missing', targetType: 'payment', targetId: subscriptionId, details: { event_type: eventType, product_id: productId } });
+      if (isPersonal && userId) {
+        failed = !(await grantPersonalPlan(admin, userId, subscriptionId, family));
+      } else if (isPersonal && !userId) {
+        logAudit({ action: 'Checkout completed — plan not granted: userId missing', targetType: 'payment', targetId: subscriptionId, details: { event_type: eventType, product_id: productId } });
       }
       if (family === 'addon' && collectiveId && subscriptionId) {
         const tierCode = PRODUCT_TO_TIER[productId] || null;
@@ -438,20 +409,16 @@ export async function POST(request) {
 
     case 'subscription.active':
     case 'subscription.paid': {
-      if ((family === 'premium') && userId) {
-        await grantPremium(admin, userId, subscriptionId, family);
-        // Reactivation — clear any pending account deletion + grace period
-        await admin.from('profiles').update({ scheduled_deletion_at: null, subscription_grace_until: null }).eq('id', userId);
-        // Save renewal date to subscriptions table
-        const premiumPeriodIso = parsePeriodEnd(periodEnd);
-        if (subscriptionId && premiumPeriodIso) {
-          await admin.from('subscriptions')
-            .update({ period_end: premiumPeriodIso, status: 'active', updated_at: new Date().toISOString() })
-            .eq('creem_subscription_id', subscriptionId);
+      if (isPersonal && userId) {
+        const periodIso = parsePeriodEnd(periodEnd);
+        failed = !(await grantPersonalPlan(admin, userId, subscriptionId, family, periodIso));
+        if (!failed) {
+          // Reactivation — clear any pending account deletion + grace period
+          await admin.from('profiles').update({ scheduled_deletion_at: null, subscription_grace_until: null }).eq('id', userId);
+          logAudit({ userId, action: `Subscription ${eventType}`, targetType: 'payment', targetId: subscriptionId, details: { family, period_end: periodIso, creem_status: payload?.status || null } });
         }
-        logAudit({ userId, action: `Subscription ${eventType}`, targetType: 'payment', targetId: subscriptionId, details: { family, period_end: premiumPeriodIso || null } });
-      } else if (family === 'premium' && !userId) {
-        logAudit({ action: `Subscription ${eventType} — userId missing`, targetType: 'payment', targetId: subscriptionId, details: { family, error: 'Cannot grant premium: userId not in payload' } });
+      } else if (isPersonal && !userId) {
+        logAudit({ action: `Subscription ${eventType} — userId missing`, targetType: 'payment', targetId: subscriptionId, details: { family, error: 'Cannot grant plan: userId not in payload' } });
       }
       if ((family === 'addon') && subscriptionId) {
         // checkout.completed stored the checkout ID (ch_xxx) in creem_subscription_id;
@@ -486,17 +453,14 @@ export async function POST(request) {
           const { data: frozenCollective } = await admin
             .from('collectives').select('id').eq('creem_subscription_id', subscriptionId).maybeSingle();
           if (frozenCollective?.id) {
-            await admin.from('collective_members')
-              .update({ status: 'retracted' })
-              .eq('collective_id', frozenCollective.id)
-              .eq('status', 'invited');
+            await retractPendingInvitations(admin, [frozenCollective.id]);
             logAudit({ userId: userId || null, action: 'Collective invitations retracted (addon canceled)', targetType: 'collective', targetId: frozenCollective.id, details: { subscription_id: subscriptionId } });
           }
           logAudit({ userId: userId || null, action: 'Addon subscription canceled', targetType: 'payment', targetId: subscriptionId, details: { family } });
         }
       } else {
-        if (userId) await revokePremium(admin, userId, subscriptionId);
-        else logAudit({ action: 'Subscription canceled — userId missing', targetType: 'payment', targetId: subscriptionId, details: { error: 'Cannot revoke premium: userId not in payload' } });
+        if (userId) failed = !(await revokePersonalPlan(admin, userId, subscriptionId, family));
+        else logAudit({ action: 'Subscription canceled — userId missing', targetType: 'payment', targetId: subscriptionId, details: { error: 'Cannot revoke plan: userId not in payload' } });
       }
       if (userId) {
         const profile = await getProfile(admin, userId);
@@ -525,17 +489,21 @@ export async function POST(request) {
         }
       } else {
         if (userId) {
-          await revokePremium(admin, userId, subscriptionId);
-          logAudit({ userId, action: `Premium subscription ${newStatus}`, targetType: 'payment', targetId: subscriptionId, details: { family } });
+          failed = !(await revokePersonalPlan(admin, userId, subscriptionId, family));
+          logAudit({ userId, action: `Personal subscription ${newStatus}`, targetType: 'payment', targetId: subscriptionId, details: { family } });
         } else {
-          logAudit({ action: `Subscription ${newStatus} — userId missing`, targetType: 'payment', targetId: subscriptionId, details: { error: 'Cannot revoke premium: userId not in payload' } });
+          logAudit({ action: `Subscription ${newStatus} — userId missing`, targetType: 'payment', targetId: subscriptionId, details: { error: 'Cannot revoke plan: userId not in payload' } });
         }
       }
       break;
     }
 
+    // Creem sends 'subscription.update' (a change without a status change, e.g. another product).
+    case 'subscription.update':
     case 'subscription.updated': {
-      if (family === 'addon' && productId && subscriptionId) {
+      if (isPersonal && userId && ['active', 'trialing'].includes(payload?.status)) {
+        failed = !(await grantPersonalPlan(admin, userId, subscriptionId, family, parsePeriodEnd(periodEnd)));
+      } else if (family === 'addon' && productId && subscriptionId) {
         const tierCode = PRODUCT_TO_TIER[productId] || null;
         if (tierCode) {
           await admin.from('collectives')
@@ -550,7 +518,7 @@ export async function POST(request) {
     }
 
     case 'subscription.payment_failed': {
-      if (family === 'premium' && userId) {
+      if (isPersonal && userId) {
         const { data: config } = await admin.from('pricing_config')
           .select('value').eq('key', 'payment_grace_days').single();
         const graceDays = Number(config?.value ?? 5);
@@ -577,5 +545,6 @@ export async function POST(request) {
       break;
   }
 
+  if (failed) return NextResponse.json({ error: 'Processing failed' }, { status: 500 });
   return NextResponse.json({ received: true });
 }

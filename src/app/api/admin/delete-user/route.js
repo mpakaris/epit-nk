@@ -13,7 +13,8 @@ export async function DELETE(request) {
     const { data: callerProfile } = await adminClient
       .from('profiles').select('role, active_collective_id, display_name').eq('id', caller.id).single();
 
-    if (!callerProfile || !['admin', 'superadmin'].includes(callerProfile.role))
+    // Superadmin only: an account spans workspaces, so no collective admin may take it over.
+    if (callerProfile?.role !== 'superadmin')
       return NextResponse.json({ error: 'Nincs jogosultsága!' }, { status: 403 });
 
     const { userId } = await request.json();
@@ -27,19 +28,8 @@ export async function DELETE(request) {
 
     if (!targetProfile) return NextResponse.json({ error: 'A felhasználó nem található!' }, { status: 404 });
 
-    if (callerProfile.role === 'superadmin') {
-      if (targetProfile.role === 'superadmin')
-        return NextResponse.json({ error: 'Superadmin nem távolítható el!' }, { status: 403 });
-    } else {
-      // Admin can only delete users in their active collective
-      if (callerProfile.active_collective_id) {
-        const { data: mem } = await adminClient.from('collective_members')
-          .select('user_id').eq('collective_id', callerProfile.active_collective_id).eq('user_id', userId).eq('status', 'active').maybeSingle();
-        if (!mem) return NextResponse.json({ error: 'Nincs jogosultsága más kollektíva felhasználójához!' }, { status: 403 });
-      }
-      if (targetProfile.role === 'admin')
-        return NextResponse.json({ error: 'Admin fiókot csak Superadmin távolíthat el!' }, { status: 403 });
-    }
+    if (targetProfile.role === 'superadmin')
+      return NextResponse.json({ error: 'Superadmin nem távolítható el!' }, { status: 403 });
 
     // ── Find all projects this user is a member of ────────────────────────────
     const { data: memberships } = await adminClient

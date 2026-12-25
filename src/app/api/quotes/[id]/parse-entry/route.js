@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 const MODEL = 'gpt-4o';
 
@@ -59,6 +60,9 @@ export async function POST(request, { params }) {
       if (parts.length) sectionContext = `\nSzekció: "${section.name}" (${parts.join(', ')})`;
     }
   }
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   const systemPrompt = `Te egy tapasztalt magyar építőipari szakember asszisztense vagy. Egyetlen árajánlat-tételt elemzel és strukturált JSON-t adsz vissza, semmi mást.`;
 

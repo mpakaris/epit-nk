@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import PageSpinner from '@/components/PageSpinner';
 import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import BottomSheet from '@/components/mobile/BottomSheet';
@@ -25,6 +24,7 @@ import { ItemSheet, SwipeToDismiss } from './ItemsMobile';
 import TemplatePicker from '@/app/[locale]/ajanlatok/mobile/TemplatePicker';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { PHOTOS_PER_SECTION } from '@/lib/featureGates';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
@@ -194,15 +194,16 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
 function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDeleteItem, onDictate, onPromptSubmit, onPromptDone, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, pendingCount = 0, index = 1, dictateStatus = 'idle', dictateError = '', promptStatus = 'idle', promptError = '', isLoading = false }) {
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
-  const { currentUser } = useApp();
   const { allowed: canUseAI } = useFeatureGate('ai_prompts');
   const { allowed: canUseTemplates, upgradeTarget: templateUpgradeTarget } = useFeatureGate('templates_manual');
   const [templateUpgradeOpen, setTemplateUpgradeOpen] = useState(false);
-  const { allowed: canUploadVideo } = useFeatureGate('video_upload');
+  const { allowed: canUploadVideo, effectiveTier, inCollective } = useFeatureGate('video_upload');
   const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
   const allMedia = entry.media || [];
   const photoImgCount = allMedia.filter(m => m.mime_type?.startsWith('image/')).length;
-  const atPhotoLimit  = !isEffectivePremium(currentUser || {}) && photoImgCount >= 3;
+  // In a collective the owner's tier counts (checked by the API).
+  const photoLimit    = PHOTOS_PER_SECTION[inCollective ? 'premium' : effectiveTier];
+  const atPhotoLimit  = photoImgCount >= photoLimit;
   const photoInputRef  = useRef(null);
   const galleryRef     = useRef(null);
   const [showPicker,       setShowPicker]       = useState(false);
@@ -327,7 +328,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
                   disabled={!onAddMedia && atPhotoLimit}
                   style={{ height: 34, border: '1.5px dashed #C9C5BA', borderRadius: 10, background: 'transparent', color: (!onAddMedia && atPhotoLimit) ? '#A0A0A0' : '#5A5F68', fontSize: 12, fontWeight: 700, cursor: (!onAddMedia && atPhotoLimit) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: (!onAddMedia && atPhotoLimit) ? 0.6 : 1 }}>
                   {!((!onAddMedia) && atPhotoLimit) && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>}
-                  {(!onAddMedia && atPhotoLimit) ? tM('roomPhotoLimitBtn') : tM('roomPhotoVideo')}
+                  {(!onAddMedia && atPhotoLimit) ? tM('roomPhotoLimitBtn', { limit: photoLimit }) : tM('roomPhotoVideo')}
                 </button>
               )}
               <input ref={photoInputRef} type="file" accept={canUploadVideo ? 'image/*,video/*' : 'image/*'} multiple capture="environment" style={{ display: 'none' }} onChange={e => {

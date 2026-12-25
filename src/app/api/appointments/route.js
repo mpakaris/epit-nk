@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isEffectivePremium, checkPersonalLimit } from '@/lib/subscriptionLimits';
+import { documentCreateBlock } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 
 export async function GET() {
@@ -58,6 +58,13 @@ export async function POST(request) {
       return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre időpontot.' }, { status: 403 });
   }
 
+  // Gate the linked document BEFORE anything is inserted
+  const linkedDocType = { felmeres: 'survey', ajanlat: 'quote', projekt: 'project' }[link_type];
+  if (linkedDocType) {
+    const createBlocked = documentCreateBlock(profile, linkedDocType, !!collectiveId);
+    if (createBlocked) return createBlocked;
+  }
+
   // Create the appointment
   const { data: appt, error: apptErr } = await admin.from('appointments').insert([{
     owner_id:      user.id,
@@ -77,13 +84,6 @@ export async function POST(request) {
   let linkedType = null;
 
   if (link_type === 'felmeres') {
-    if (!collectiveId && profile.role !== 'superadmin' && !isEffectivePremium(profile)) {
-      const check = await checkPersonalLimit(admin, user.id, 'surveys', 'basic_max_surveys');
-      if (!check.allowed) {
-        await admin.from('appointments').delete().eq('id', appt.id);
-        return Response.json({ error: `Bázis csomagban maximum ${check.limit} felmérés hozható létre.` }, { status: 403 });
-      }
-    }
     const { data: survey } = await admin.from('surveys').insert([{
       owner_id:      user.id,
       collective_id: collectiveId,
@@ -98,13 +98,6 @@ export async function POST(request) {
       linkedType = 'felmeres';
     }
   } else if (link_type === 'ajanlat') {
-    if (!collectiveId && profile.role !== 'superadmin' && !isEffectivePremium(profile)) {
-      const check = await checkPersonalLimit(admin, user.id, 'quotes', 'basic_max_quotes');
-      if (!check.allowed) {
-        await admin.from('appointments').delete().eq('id', appt.id);
-        return Response.json({ error: `Bázis csomagban maximum ${check.limit} ajánlat hozható létre.` }, { status: 403 });
-      }
-    }
     const { data: quote } = await admin.from('quotes').insert([{
       owner_id:      user.id,
       collective_id: collectiveId,
@@ -121,13 +114,6 @@ export async function POST(request) {
       linkedType = 'ajanlat';
     }
   } else if (link_type === 'projekt') {
-    if (!collectiveId && profile.role !== 'superadmin' && !isEffectivePremium(profile)) {
-      const check = await checkPersonalLimit(admin, user.id, 'projects', 'basic_max_projects');
-      if (!check.allowed) {
-        await admin.from('appointments').delete().eq('id', appt.id);
-        return Response.json({ error: `Bázis csomagban maximum ${check.limit} projekt hozható létre.` }, { status: 403 });
-      }
-    }
     const { data: project } = await admin.from('projects').insert([{
       owner_id:      user.id,
       collective_id: collectiveId,

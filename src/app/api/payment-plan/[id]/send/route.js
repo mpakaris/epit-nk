@@ -4,6 +4,7 @@ import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail, buildPortalCtaHtml } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function POST(request, { params }) {
   const { id: itemId } = await params;
@@ -43,6 +44,9 @@ export async function POST(request, { params }) {
       return Response.json({ error: 'Csak a projekt tulajdonosa küldhet számlát.' }, { status: 403 });
     }
   }
+
+  const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
+  if (readOnly) return readOnly;
 
   // Resolve recipient email — to_email body param overrides saved client email
   const body = await request.json().catch(() => ({}));

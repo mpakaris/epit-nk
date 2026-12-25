@@ -4,6 +4,7 @@ import { globalRateLimit }     from '@/lib/rateLimitGlobal';
 import { logAudit }            from '@/lib/audit';
 import { AI_SECTION_PROMPT_HU } from '@/lib/templateSections';
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 const SECTION_KEYS = ['bontas','terulet_elokezes','aljzat_elokezes','fo_munka','takaritas','befejezas'];
 
@@ -328,6 +329,9 @@ export async function POST(request) {
   const hourlyHuf = Math.max(1000, parseInt(hourly_rate) || 10000);
 
   if (!description?.trim()) return Response.json({ error: 'description kötelező' }, { status: 400 });
+
+  const aiBlocked = await aiPromptBlock(user.id, { count: phase !== 'analyze' });
+  if (aiBlocked) return aiBlocked;
 
   const admin = createAdminClient();
 

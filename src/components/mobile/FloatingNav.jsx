@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link as LocaleLink, usePathname, useRouter } from '@/navigation';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import {
@@ -58,6 +58,7 @@ function FloatingNavInner() {
     { label: t('newClient'),  path: '/ugyfelek/uj',  icon: BookUser },
   ];
 
+  const { allowed: canCreate } = useFeatureGate('document_create');
   const [expanded, setExpanded]     = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -68,8 +69,7 @@ function FloatingNavInner() {
 
   const activeColl      = (collectives || []).find(c => c.collective_id === activeCollectiveId);
   const isFrozen        = activeColl?.status === 'frozen';
-  const premium         = isEffectivePremium(currentUser || {});
-  const blockedByTier   = !premium;
+  const blockedByTier   = !canCreate;
 
   const LIMIT_BY_PATH = {
     '/felmeres/uj':  blockedByTier,

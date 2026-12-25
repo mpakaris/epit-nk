@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, r2PublicUrl } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 const MAX_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
 
@@ -35,6 +36,9 @@ export async function POST(request, { params }) {
     }
     if (!isOwner && !isKollektivOwner) return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });
   }
+
+  const readOnly = await checkReadOnly(admin, 'projects', item.project_id, profile.role);
+  if (readOnly) return readOnly;
 
   let formData;
   try { formData = await request.formData(); }

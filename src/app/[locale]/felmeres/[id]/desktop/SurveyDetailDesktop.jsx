@@ -20,7 +20,6 @@ import { useUploadQueue } from '@/hooks/useUploadQueue';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanners';
 import UpgradeModal from '@/components/UpgradeModal';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider, useReadOnlyUpgradeContext } from '@/context/ReadOnlyUpgradeContext';
 import {
@@ -47,6 +46,7 @@ const POD_COLORS = [
 function getPodColor(idx) { return POD_COLORS[idx % POD_COLORS.length]; }
 
 import { UNITS_BY_TYPE as ITEM_UNITS_BY_TYPE, DEFAULT_UNIT_BY_TYPE, getUnitLabel } from '@/lib/surveyUnits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 
 // ── AddItemModal ──────────────────────────────────────────────────────────────
 function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
@@ -1035,6 +1035,7 @@ function SurveyDetailDesktopInner() {
     createSurveyItem, updateSurveyItem, deleteSurveyItem,
     isDemoMode, contextSwitching,
   } = useApp();
+  const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
 
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = (path) => `${navPrefix}${path}`;
@@ -1326,7 +1327,7 @@ function SurveyDetailDesktopInner() {
                   onAddItem={eid => setAddItemEntryId(eid)}
                   onEditItem={item => setEditingItem(item)}
                   onRename={() => setEditingEntry({ id: entry.id, name: entry.name })}
-                  onApplyTemplate={() => { if (!isEffectivePremium(currentUser || {})) { openUpgrade(); return; } setModalEntry(entry); setShowApplyTemplate(true); }}
+                  onApplyTemplate={() => { if (!canUseTemplates) { openUpgrade(); return; } setModalEntry(entry); setShowApplyTemplate(true); }}
                   onMeasurements={() => { setModalEntry(entry); setMeasOpen(true); }}
                   onNotes={() => { setModalEntry(entry); setNotesOpen(true); }}
                   onMedia={() => { setModalEntry(entry); setMediaOpen(true); }}

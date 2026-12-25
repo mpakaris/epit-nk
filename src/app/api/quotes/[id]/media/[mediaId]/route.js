@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function DELETE(request, { params }) {
   const { id: quoteId, mediaId } = await params;
@@ -13,7 +14,7 @@ export async function DELETE(request, { params }) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const admin = createAdminClient();
-  const { data: profile } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
+  const { data: profile } = await admin.from('profiles').select('display_name, role').eq('id', user.id).single();
 
   const { data: quote } = await admin
     .from('quotes').select('id, owner_id, created_by, collective_id').eq('id', quoteId).is('deleted_at', null).single();
@@ -28,6 +29,9 @@ export async function DELETE(request, { params }) {
     if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
       return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
+
+  const readOnly = await checkReadOnly(admin, 'quotes', quoteId, profile?.role);
+  if (readOnly) return readOnly;
 
   const { data: item } = await admin
     .from('media_items').select('id, r2_key, document_id').eq('id', mediaId).single();

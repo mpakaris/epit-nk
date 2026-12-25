@@ -1,42 +1,63 @@
 import { logAudit } from '@/lib/audit';
+import { seedPersonalDocs } from '@/lib/seedPersonalDocs';
 
 /**
  * Applies the downgrade write-lock when a user's access drops to Free.
- * - For each doc type (surveys, quotes, projects): the seed doc stays writable;
- *   all non-seed docs get is_read_only = true.
+ * - Makes sure the seed documents exist first.
+ * - Locks every non-seed personal document (is_read_only = true). Seeds stay writable.
+ *   A type whose seed could not be created is left untouched.
  * - Freezes the user's inclusive collective (if any).
- * - Retracts pending invitations on frozen collectives.
  *
  * Does NOT set subscription_tier — the caller is responsible for writing the
- * correct tier before calling this function.
+ * correct tier before calling this function. Superadmins are never locked.
  *
  * Safe to call multiple times — idempotent.
  */
 export async function applyDowngradeLock(userId, admin) {
-  // 1. For each doc type: keep the seed doc writable; lock all non-seed docs.
-  //    Fallback to "oldest" if no seed doc exists (defensive — seeds should always exist).
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', userId).maybeSingle();
+  if (profile?.role === 'superadmin') return;
+
+  const { failed } = await seedPersonalDocs(admin, userId);
+
   for (const table of ['surveys', 'quotes', 'projects']) {
-    const { data: docs } = await admin.from(table)
-      .select('id, is_seed, created_at')
+    if (failed.includes(table)) {
+      console.error(`[applyDowngradeLock] no seed in ${table} for user ${userId}; not locking this type`);
+      continue;
+    }
+    const { error } = await admin.from(table)
+      .update({ is_read_only: true })
       .eq('owner_id', userId)
       .is('collective_id', null)
       .is('deleted_at', null)
-      .order('created_at', { ascending: true });
-
-    if (!docs || docs.length <= 1) continue;
-
-    const hasSeed = docs.some(d => d.is_seed);
-    const toLock = hasSeed
-      ? docs.filter(d => !d.is_seed).map(d => d.id)
-      : docs.slice(1).map(d => d.id); // fallback: keep oldest
-    if (toLock.length === 0) continue;
-
-    await admin.from(table)
-      .update({ is_read_only: true })
-      .in('id', toLock);
+      .eq('is_seed', false);
+    if (error) console.error(`[applyDowngradeLock] ${table} update failed for user ${userId}:`, error.message);
   }
 
-  // 2. Freeze inclusive collective (personal access revoked)
+  await freezeInclusiveCollective(userId, admin);
+
+  logAudit({ userId, action: 'Downgrade lock applied', targetType: 'user', targetId: userId, details: { reason: 'trial_expired_or_premium_revoked' } });
+}
+
+/**
+ * Retracts the open invitations of frozen collectives. Invitations live in
+ * collective_invitations; 'invited' member rows are legacy and need migration 213.
+ */
+export async function retractPendingInvitations(admin, collectiveIds) {
+  for (const [table, open] of [['collective_invitations', 'pending'], ['collective_members', 'invited']]) {
+    const { error } = await admin.from(table)
+      .update({ status: 'retracted' })
+      .in('collective_id', collectiveIds)
+      .eq('status', open);
+    if (error) console.error(`[retractPendingInvitations] ${table} update failed:`, error.message);
+  }
+}
+
+/**
+ * Freezes the user's active inclusive collective and retracts its pending invitations.
+ * The inclusive collective is part of Premium, so it applies to Free and Basic alike.
+ * Paid collectives are not touched. No-op when there is nothing to freeze.
+ */
+export async function freezeInclusiveCollective(userId, admin) {
   const { data: memberships } = await admin.from('collective_members')
     .select('collective_id')
     .eq('user_id', userId)
@@ -44,43 +65,37 @@ export async function applyDowngradeLock(userId, admin) {
     .eq('status', 'active');
 
   const ownedIds = (memberships || []).map(m => m.collective_id);
-  if (ownedIds.length > 0) {
-    const { data: collectives } = await admin.from('collectives')
-      .select('id, is_inclusive, status')
-      .in('id', ownedIds)
-      .is('deleted_at', null);
+  if (!ownedIds.length) return;
 
-    const inclusiveIds = (collectives || [])
-      .filter(c => c.is_inclusive && c.status === 'active')
-      .map(c => c.id);
+  const { data: collectives } = await admin.from('collectives')
+    .select('id, is_inclusive, status')
+    .in('id', ownedIds)
+    .is('deleted_at', null);
 
-    if (inclusiveIds.length > 0) {
-      await admin.from('collectives')
-        .update({ status: 'frozen', subscription_status: 'canceled' })
-        .in('id', inclusiveIds);
+  const inclusiveIds = (collectives || [])
+    .filter(c => c.is_inclusive && c.status === 'active')
+    .map(c => c.id);
+  if (!inclusiveIds.length) return;
 
-      // Retract pending invitations
-      await admin.from('collective_members')
-        .update({ status: 'retracted' })
-        .in('collective_id', inclusiveIds)
-        .eq('status', 'invited');
+  const { error } = await admin.from('collectives')
+    .update({ status: 'frozen', subscription_status: 'canceled' })
+    .in('id', inclusiveIds);
+  if (error) console.error(`[freezeInclusiveCollective] freeze failed for user ${userId}:`, error.message);
 
-      for (const id of inclusiveIds) {
-        logAudit({ userId, action: 'Inclusive collective frozen (trial expired)', targetType: 'collective', targetId: id, details: { reason: 'trial_expired' } });
-      }
-    }
+  await retractPendingInvitations(admin, inclusiveIds);
+
+  for (const id of inclusiveIds) {
+    logAudit({ userId, action: 'Inclusive collective frozen', targetType: 'collective', targetId: id, details: { reason: 'premium_access_ended' } });
   }
-
-  logAudit({ userId, action: 'Downgrade lock applied', targetType: 'user', targetId: userId, details: { reason: 'trial_expired_or_premium_revoked' } });
 }
 
 /**
- * Clears the downgrade write-lock when Premium is re-granted.
+ * Clears the downgrade write-lock when the user gets Basic or Premium access.
  * Sets is_read_only = false on all personal docs.
  * Does NOT unfreeze paid collectives — owner must reactivate those via Creem.
  * The inclusive collective is unfrozen by grantPremium() separately.
  */
-export async function clearDowngradeLock(userId, admin) {
+export async function clearDowngradeLock(userId, admin, reason = 'premium_granted') {
   for (const table of ['surveys', 'quotes', 'projects']) {
     const { error } = await admin.from(table)
       .update({ is_read_only: false })
@@ -91,7 +106,7 @@ export async function clearDowngradeLock(userId, admin) {
     if (error) console.error(`[clearDowngradeLock] ${table} update failed for user ${userId}:`, error.message);
   }
 
-  logAudit({ userId, action: 'Downgrade lock cleared', targetType: 'user', targetId: userId, details: { reason: 'premium_granted' } });
+  logAudit({ userId, action: 'Downgrade lock cleared', targetType: 'user', targetId: userId, details: { reason } });
 }
 
 /**

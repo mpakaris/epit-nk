@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { AlertModal } from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 import { Ruler, FileText, FolderKanban, CalendarDays, Plus, Loader2 } from 'lucide-react';
 
 function todayStr() {
@@ -24,11 +25,11 @@ const INPUT = {
 };
 
 export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
-  const { clients, createClient, currentUser } = useApp();
+  const { clients, createClient } = useApp();
   const t = useTranslations('calendar');
-  const isPremium = isEffectivePremium(currentUser || {});
-  const isPremiumRef = useRef(isPremium);
-  isPremiumRef.current = isPremium;
+  const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
+  const canCreateRef = useRef(canCreate);
+  canCreateRef.current = canCreate;
 
   const LINK_TYPES = [
     { id: null,       label: t('linkNone'),    icon: null          },
@@ -53,7 +54,7 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
       setDate(defaultDate || todayStr());
       setTime('09:00');
       setClientId('');
-      setLinkType(isPremiumRef.current ? 'felmeres' : null);
+      setLinkType(canCreateRef.current ? 'felmeres' : null);
       setSaving(false);
       setSuccessMsg('');
       setShowNewClient(false);
@@ -199,7 +200,7 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
             {LINK_TYPES.map(({ id, label, icon: Icon, color }) => {
               const active = linkType === id;
-              const locked = !isPremium && id !== null;
+              const locked = !canCreate && id !== null;
               return (
                 <button
                   key={String(id)}
@@ -226,6 +227,11 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
               );
             })}
           </div>
+          {!canCreate && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
+              <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />
+            </div>
+          )}
         </div>
       </Sheet>
 

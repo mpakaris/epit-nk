@@ -64,11 +64,8 @@ export default function LockedDocumentModal({
         body: JSON.stringify({ _action: 'unlock' }),
       });
       if (!res.ok) {
-        const { error, reason } = await res.json().catch(() => ({}));
-        if (reason === 'quota_exceeded')
-          setUnlockErr('Nincs szabad dokumentumhely. Törölj egy másik dokumentumot, vagy válts Prémiumra.');
-        else
-          setUnlockErr(error || 'Hiba történt. Próbáld újra.');
+        const { error } = await res.json().catch(() => ({}));
+        setUnlockErr(error || 'Hiba történt. Próbáld újra.');
         return;
       }
       onUnlocked?.();
@@ -133,7 +130,7 @@ export default function LockedDocumentModal({
               Megtartás személyes munkaterületen
             </div>
             <div style={{ fontSize: '0.775rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-              A dokumentum szerkeszthetővé válik — foglal egy helyet az előfizetésedből.
+              A dokumentum szerkeszthetővé válik (Alap vagy Prémium előfizetéssel).
             </div>
           </div>
         </button>
@@ -191,7 +188,7 @@ export default function LockedDocumentModal({
               Megtartás csak olvashatóként
             </div>
             <div style={{ fontSize: '0.775rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-              Nem foglal helyet az előfizetésedből. Bármikor visszatérhetsz ide.
+              Bármikor visszatérhetsz ide.
             </div>
           </div>
         </button>
@@ -216,7 +213,7 @@ export default function LockedDocumentModal({
               Törlés
             </div>
             <div style={{ fontSize: '0.775rem', color: 'var(--danger-text)', opacity: 0.8, marginTop: 2 }}>
-              Véglegesen törli a dokumentumot és felszabadít egy helyet.
+              Törli a dokumentumot.
             </div>
           </div>
         </button>

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { logAudit } from '@/lib/audit';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { freezeInclusiveCollective } from '@/lib/downgradeLock';
 
 export async function POST(request) {
   try {
@@ -19,22 +21,31 @@ export async function POST(request) {
     if (!callerProfile || !['admin', 'superadmin'].includes(callerProfile.role))
       return NextResponse.json({ error: 'Nincs jogosultsága!' }, { status: 403 });
 
-    const { displayName, email, password, role = 'user', collectiveId } = await request.json();
+    const { displayName, email, password, role = 'user', collectiveId, entityId } = await request.json();
 
     if (!displayName || !email || !password)
       return NextResponse.json({ error: 'Név, email cím és jelszó megadása kötelező!' }, { status: 400 });
 
-    let finalCollectiveId;
-    let finalRole;
+    const isSuper = callerProfile.role === 'superadmin';
+    if (isSuper && !['user', 'admin'].includes(role))
+      return NextResponse.json({ error: 'Érvénytelen szerepkör!' }, { status: 400 });
+    // Only a superadmin may create a platform admin.
+    const finalRole = isSuper ? role : 'user';
+    const finalCollectiveId = isSuper
+      ? (collectiveId || entityId || null)
+      : (callerProfile.active_collective_id || null);
 
-    if (callerProfile.role === 'superadmin') {
-      finalCollectiveId = collectiveId || null;
-      finalRole = role;
-    } else {
-      // Admin: adds user to their currently active collective
-      finalCollectiveId = callerProfile.active_collective_id || null;
-      finalRole = role === 'admin' ? 'admin' : 'user';
+    if (!isSuper) {
+      const { data: callerMem } = finalCollectiveId
+        ? await adminClient.from('collective_members').select('role')
+            .eq('collective_id', finalCollectiveId).eq('user_id', caller.id).eq('status', 'active').maybeSingle()
+        : { data: null };
+      if (!['owner', 'admin'].includes(callerMem?.role))
+        return NextResponse.json({ error: 'Nincs jogosultsága!' }, { status: 403 });
     }
+
+    const blocked = await checkCollectiveStatus(adminClient, finalCollectiveId);
+    if (blocked) return blocked;
 
     const { data: authData, error: authError } = await adminClient.auth.admin.createUser({
       email,
@@ -42,23 +53,36 @@ export async function POST(request) {
       email_confirm: true,
       user_metadata: {
         display_name:       displayName,
-        role:               finalRole,
-        collective_id:      finalCollectiveId,
         must_change_password: true,
       },
     });
 
     if (authError) return NextResponse.json({ error: authError.message }, { status: 400 });
 
-    // Upsert profile as safety net (trigger should handle it)
-    await adminClient.from('profiles').upsert({
-      id:                   authData.user.id,
+    // The signup trigger creates a plain user; role and membership are set here.
+    const newId = authData.user.id;
+    let { error: writeError } = await adminClient.from('profiles').upsert({
+      id:                   newId,
       email,
       display_name:         displayName,
       role:                 finalRole,
       active_collective_id: finalCollectiveId,
       must_change_password: true,
+      // Platform admins get no trial.
+      ...(finalRole !== 'user' && { subscription_tier: 'free', trial_started_at: null, trial_ends_at: null }),
     });
+    if (!writeError && finalCollectiveId) {
+      ({ error: writeError } = await adminClient.from('collective_members').upsert(
+        { collective_id: finalCollectiveId, user_id: newId, role: finalRole === 'admin' ? 'admin' : 'contributor', status: 'active' },
+        { onConflict: 'collective_id,user_id' },
+      ));
+    }
+    if (writeError) {
+      logAudit({ entityId: finalCollectiveId || caller.id, userId: caller.id, userName: callerProfile.display_name, action: 'User setup failed after account creation', targetType: 'user', targetId: newId, targetName: displayName, details: { error: writeError.message } });
+      return NextResponse.json({ error: 'A fiók létrejött, de a beállítása nem sikerült.' }, { status: 500 });
+    }
+    // The trigger gives every new account a trial collective; a platform admin must not keep it.
+    if (finalRole !== 'user') await freezeInclusiveCollective(newId, adminClient);
 
     logAudit({
       entityId: finalCollectiveId || caller.id,

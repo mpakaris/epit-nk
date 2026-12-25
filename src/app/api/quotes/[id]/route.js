@@ -81,9 +81,9 @@ export async function PATCH(request, { params }) {
   if (fields._action === 'unlock') {
     if (!isOwner && !isSuperAdmin)
       return Response.json({ error: 'Csak a dokumentum tulajdonosa oldhatja fel a zárolást.' }, { status: 403 });
-    const check = await canUnlockToPersonal('quote', ctx.user.id, ctx.profile);
+    const check = canUnlockToPersonal(ctx.profile, ctx.quote);
     if (!check.allowed)
-      return Response.json({ error: 'Nincs szabad hely az előfizetésedben.', reason: check.reason, limit: check.limit }, { status: 402 });
+      return Response.json({ error: 'A feloldáshoz Alap vagy Prémium előfizetés szükséges.', reason: check.reason }, { status: 402 });
     const { data, error } = await ctx.admin.from('quotes')
       .update({ locked_reason: null, locked_at: null })
       .eq('id', id).select().single();
@@ -102,8 +102,7 @@ export async function PATCH(request, { params }) {
                    'status', 'client_id', 'shared_with', 'tax_percent', 'survey_id',
                    'valid_until', 'offer_number', 'offer_terms_text',
                    'payment_deadline_days', 'payment_method', 'deposit_percent', 'warranty_months',
-                   'updated_at', 'updated_by_name', 'portal_visible',
-                   ...(isOwner || isSuperAdmin || isKollektivOwner ? ['collective_id'] : [])];
+                   'updated_at', 'updated_by_name', 'portal_visible'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
 

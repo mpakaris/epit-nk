@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { openaiChat } from '@/lib/aiService';
+import { aiPromptBlock } from '@/lib/aiGate';
+import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
 const SYSTEM_PROMPT = `Te JARVIS vagy, egy magyar kivitelezőket segítő AI asszisztens.
 A felhasználó hangparancsát osztályozd az alábbi szándékok valamelyikébe.
@@ -36,10 +38,16 @@ export async function POST(request) {
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
+  const { allowed } = await globalRateLimit(`ai-call:${user.id}`, { limit: 30, windowSec: 3600 });
+  if (!allowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
+
   const body = await request.json().catch(() => null);
   if (!body?.transcript) return Response.json({ error: 'Missing transcript' }, { status: 400 });
 
   const { transcript, surveys = [], quotes = [], projects = [] } = body;
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   const docContext = [
     surveys.length  ? `FELMÉRÉSEK:\n${surveys.map(d  => `- id:${d.id} | "${d.title}"`).join('\n')}` : '',

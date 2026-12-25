@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function DELETE(request, { params }) {
   const { id, mediaId } = await params;
@@ -33,6 +34,9 @@ export async function DELETE(request, { params }) {
     logAudit({ userId: user.id, action: 'Invoice media delete denied', targetType: 'invoice_media', targetId: mediaId, details: { error: 'Permission denied', invoice_id: id } });
     return Response.json({ error: 'Csak a számla feltöltője vagy a projekt tulajdonosa törölhet bizonylatot.' }, { status: 403 });
   }
+
+  const readOnly = await checkReadOnly(admin, 'projects', invoice.project_id, profile?.role);
+  if (readOnly) return readOnly;
 
   const { error: err } = await admin.from('invoice_media')
     .delete().eq('id', mediaId).eq('invoice_id', id);

@@ -23,19 +23,21 @@ export const FEATURE_GATES = {
   document_create:        { minTier: 'basic', collectiveMinTier: 'premium' },
 
   // ── Core features (Basic+) ───────────────────────────────────────
-  pre_check:              { minTier: 'basic' },
+  pre_check:              { minTier: 'premium' },
   client_portal:          { minTier: 'basic' },
+  // Premium extras of the public website (images, no publish warning)
+  website_premium:        { minTier: 'premium' },
   website:                { minTier: 'basic' },
   calendar:               { minTier: 'basic' },
 
   // ── Templates ────────────────────────────────────────────────────
-  // Basic+ can duplicate platform templates (up to 5)
-  templates_duplicate:    { minTier: 'basic', limit: 5 },
+  // Basic+ can duplicate platform templates, no limit
+  templates_duplicate:    { minTier: 'basic' },
   // Basic+ can apply templates in survey/quote UI (no limit on apply)
   templates_manual:       { minTier: 'basic' },
-  // Basic+ can create/approve own templates, limit 5
-  templates_own:          { minTier: 'basic', limit: 5 },
-  // Basic+ can run AI generation from uploaded quotes
+  // Basic+ can create/approve own templates, no limit
+  templates_own:          { minTier: 'basic' },
+  // AI generation from uploaded quotes: Premium unlimited, Basic once (profiles.ai_templates_generated)
   templates_ai:           { minTier: 'basic' },
 
   // ── Media ────────────────────────────────────────────────────────
@@ -43,7 +45,8 @@ export const FEATURE_GATES = {
 
   // ── AI features (Premium only) ───────────────────────────────────
   ai_prompts:             { minTier: 'premium', limit: 20 },
-  upload_quotes:          { minTier: 'premium' },
+  // Basic+: uploads feed templates_ai
+  upload_quotes:          { minTier: 'basic' },
 
   // ── Data sources (Premium only) ──────────────────────────────────
   pricing_db:             { minTier: 'premium' },
@@ -52,3 +55,6 @@ export const FEATURE_GATES = {
   // ── Collectives (Premium only) ───────────────────────────────────
   collective_access:      { minTier: 'premium' },
 };
+
+/** Photos per survey/quote section by tier; mirrors the defaults of getMediaLimits (API). */
+export const PHOTOS_PER_SECTION = { free: 0, basic: 10, premium: 25 };

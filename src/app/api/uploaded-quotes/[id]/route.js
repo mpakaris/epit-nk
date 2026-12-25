@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { checkGate } from '@/lib/checkGate';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 
@@ -11,11 +11,12 @@ export async function DELETE(request, { params }) {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles')
-    .select('display_name, is_subscription_premium, subscription_tier, trial_ends_at')
+    .select('role, display_name, is_subscription_premium, subscription_tier, trial_ends_at')
     .eq('id', user.id).single();
 
-  if (!isEffectivePremium(profile))
-    return Response.json({ error: 'Premium előfizetés szükséges.' }, { status: 403 });
+  const gate = checkGate(profile, 'upload_quotes');
+  if (!gate.allowed)
+    return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   const { id } = await params;
 

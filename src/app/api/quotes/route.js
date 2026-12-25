@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
-import { isEffectivePremium, checkPersonalLimit } from '@/lib/subscriptionLimits';
+import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 // Returns the caller's personal quotes (collective_id IS NULL) regardless of active workspace.
@@ -48,16 +48,8 @@ export async function POST(request) {
     ? (bodyCollectiveId || null)
     : (profile.active_collective_id || null);
 
-  // Enforce Basic plan limit in personal context
-  if (!collectiveId && profile.role !== 'superadmin' && !isEffectivePremium(profile)) {
-    const check = await checkPersonalLimit(admin, user.id, 'quotes', 'basic_max_quotes');
-    if (!check.allowed) {
-      return Response.json(
-        { error: `Bázis csomagban maximum ${check.limit} ajánlat hozható létre. Váltj Prémiumra a korlátlan használathoz.`, code: 'LIMIT_REACHED', docType: 'quote', limit: check.limit },
-        { status: 403 }
-      );
-    }
-  }
+  const createBlocked = documentCreateBlock(profile, 'quote', !!collectiveId);
+  if (createBlocked) return createBlocked;
 
   if (collectiveId && profile.role !== 'superadmin') {
     const { data: mem } = await admin

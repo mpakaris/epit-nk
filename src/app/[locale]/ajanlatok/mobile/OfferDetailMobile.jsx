@@ -152,6 +152,10 @@ function OfferDetailMobileInner({ quoteId }) {
   const [dictateGenerating,   setDictateGenerating]   = useState(false);
   const [dictateLabourOnly,   setDictateLabourOnly]   = useState(false);
   const { allowed: canUseAI, upgradeTarget: aiUpgradeTarget } = useFeatureGate('ai_prompts');
+  const { allowed: canCreateDoc, upgradeTarget: createUpgradeTarget } = useFeatureGate('document_create', {
+    inCollective: !!quote?.collective_id,
+  });
+  const [createGateOpen, setCreateGateOpen] = useState(false);
   const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
   const [sectionEditTarget, setSectionEditTarget] = useState(null); // null | 'new' | section obj
   const [metaForm, setMetaForm] = useState({});
@@ -455,6 +459,7 @@ function OfferDetailMobileInner({ quoteId }) {
   };
 
   const handleDuplicate = async () => {
+    if (!canCreateDoc) { setMode(null); setCreateGateOpen(true); return; }
     const res = await fetch(`/api/quotes/${quoteId}/duplicate`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: dupTitle, copyClient: dupClient, copySections: dupSecs }),
@@ -1681,6 +1686,7 @@ function OfferDetailMobileInner({ quoteId }) {
         );
       })()}
 
+      <UpgradePrompt target={createUpgradeTarget || 'premium'} color="#6D3FD1" isOpen={createGateOpen} onClose={() => setCreateGateOpen(false)} />
       {aiUpgradeOpen && <UpgradePrompt target={aiUpgradeTarget || 'premium'} color="#6D3FD1" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
 
       {/* ── Media / Drawings bottom drawer (Level 1 + Level 2) ──────────────── */}

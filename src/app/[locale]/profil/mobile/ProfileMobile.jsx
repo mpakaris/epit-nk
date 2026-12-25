@@ -254,7 +254,7 @@ export default function ProfileMobile() {
     const finish = (status) => { sessionStorage.setItem('creem_upgrade_result', JSON.stringify({ status, productId: productId ?? null })); window.location.replace('/profil'); };
     if (subscriptionId) {
       fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId, customerId }) })
-        .then(res => finish(res.ok ? 'success' : 'error')).catch(() => finish('error'));
+        .then(res => finish(res.ok ? 'success' : res.status === 503 ? 'pending' : 'error')).catch(() => finish('error'));
     } else { finish('error'); }
   }, []);
 
@@ -447,7 +447,7 @@ export default function ProfileMobile() {
         setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done');
         try {
           const r = await fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
-          setUpgradeModal({ status: r.ok ? 'success' : 'error', productId: payload.productId ?? productId });
+          setUpgradeModal({ status: r.ok ? 'success' : r.status === 503 ? 'pending' : 'error', productId: payload.productId ?? productId });
           if (r.ok) { await refreshCurrentUser(); refreshSupabaseData(); }
         } catch { setUpgradeModal({ status: 'error', productId }); }
         setCheckoutBusy(false);
@@ -1012,9 +1012,9 @@ export default function ProfileMobile() {
       {upgradeModal && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: '#fff', borderRadius: 26, padding: '2.5rem 2rem', maxWidth: 440, width: '100%', textAlign: 'center', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>{upgradeModal.status === 'success' ? '🎉' : '😔'}</div>
-            <h2 style={{ margin: '0 0 0.6rem', fontSize: '1.25rem', fontWeight: 900, color: '#0E1116' }}>{upgradeModal.status === 'success' ? t('upgradeSuccessTitle') : t('upgradeErrorTitle')}</h2>
-            <p style={{ margin: '0 0 1.75rem', fontSize: '0.9rem', lineHeight: 1.6, color: '#5A5F68' }}>{upgradeModal.status === 'success' ? t('upgradeSuccessDesc') : t('upgradeErrorDesc')}</p>
+            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>{upgradeModal.status === 'success' ? '🎉' : upgradeModal.status === 'pending' ? '⏳' : '😔'}</div>
+            <h2 style={{ margin: '0 0 0.6rem', fontSize: '1.25rem', fontWeight: 900, color: '#0E1116' }}>{upgradeModal.status === 'success' ? t('upgradeSuccessTitle') : upgradeModal.status === 'pending' ? t('upgradePendingTitle') : t('upgradeErrorTitle')}</h2>
+            <p style={{ margin: '0 0 1.75rem', fontSize: '0.9rem', lineHeight: 1.6, color: '#5A5F68' }}>{upgradeModal.status === 'success' ? t('upgradeSuccessDesc') : upgradeModal.status === 'pending' ? t('upgradePendingDesc') : t('upgradeErrorDesc')}</p>
             <button onClick={() => { sessionStorage.removeItem('creem_upgrade_result'); setUpgradeModal(null); if (upgradeModal.status === 'success') { refreshCurrentUser(); refreshSupabaseData(); } }} style={{ padding: '0.75rem 2rem', border: 0, borderRadius: 30, background: BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>{t('continueBtn')}</button>
           </div>
         </div>

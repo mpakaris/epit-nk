@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 // DELETE /api/diary/photos/[id] — admin or entry owner only
 export async function DELETE(request, { params }) {
@@ -46,6 +47,12 @@ export async function DELETE(request, { params }) {
       logAudit({ userId: user.id, action: 'Diary photo delete denied', targetType: 'diary_photo', targetId: id, details: { error: 'Permission denied' } });
       return Response.json({ error: 'Nincs jogosultsága törölni ezt a fotót' }, { status: 403 });
     }
+  }
+
+  if (photo.entry_id) {
+    const { data: parentEntry } = await admin.from('diary_entries').select('project_id').eq('id', photo.entry_id).maybeSingle();
+    const readOnly = await checkReadOnly(admin, 'projects', parentEntry?.project_id, profile.role);
+    if (readOnly) return readOnly;
   }
 
   // Delete from R2 (drive_file_id stores the R2 object key)

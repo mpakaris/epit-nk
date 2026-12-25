@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { checkGate } from '@/lib/checkGate';
+import { getEffectiveTier } from '@/lib/featureGates';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { uploadToR2 } from '@/lib/r2';
@@ -11,6 +12,7 @@ import { logAudit } from '@/lib/audit';
 const MAX_BYTES      = 10 * 1024 * 1024; // 10 MB
 const MAX_EMBED_CHARS = 8000;
 const MAX_BATCH      = 40; // allow full multi-year history upload in one go
+const MAX_BASIC_STORED = 20;
 
 // Accepted MIME types and extensions
 const ACCEPTED_MIME = new Set([
@@ -114,11 +116,12 @@ export async function GET() {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles')
-    .select('is_subscription_premium, subscription_tier, trial_ends_at')
+    .select('role, is_subscription_premium, subscription_tier, trial_ends_at')
     .eq('id', user.id).single();
 
-  if (!isEffectivePremium(profile))
-    return Response.json({ error: 'Premium előfizetés szükséges.' }, { status: 403 });
+  const gate = checkGate(profile, 'upload_quotes');
+  if (!gate.allowed)
+    return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   const { data: uploads } = await admin.from('uploaded_quotes')
     .select('id, file_name, trade, file_format, created_at')
@@ -135,11 +138,12 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles')
-    .select('display_name, is_subscription_premium, subscription_tier, trial_ends_at')
+    .select('role, display_name, is_subscription_premium, subscription_tier, trial_ends_at, ai_templates_generated')
     .eq('id', user.id).single();
 
-  if (!isEffectivePremium(profile))
-    return Response.json({ error: 'Premium előfizetés szükséges.' }, { status: 403 });
+  const gate = checkGate(profile, 'upload_quotes');
+  if (!gate.allowed)
+    return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   const { allowed } = await globalRateLimit(`quote-upload:${user.id}`, { limit: 40, windowSec: 3600 });
   if (!allowed)
@@ -152,6 +156,18 @@ export async function POST(request) {
     return Response.json({ error: 'Hiányzó fájl.' }, { status: 400 });
   if (files.length > MAX_BATCH)
     return Response.json({ error: `Egyszerre legfeljebb ${MAX_BATCH} fájlt tölthetsz fel.` }, { status: 400 });
+
+  // Basic generates templates once: uploads after that run would only cost AI calls.
+  // Until then Basic keeps at most as many files as the upload sheet shows.
+  if (getEffectiveTier(profile) === 'basic') {
+    if (profile.ai_templates_generated)
+      return Response.json({ error: 'A sablongenerálást már felhasználtad. További generáláshoz Prémium előfizetés szükséges.', upgrade_required: 'premium' }, { status: 403 });
+    const { count } = await admin.from('uploaded_quotes')
+      .select('id', { count: 'exact', head: true })
+      .eq('owner_id', user.id);
+    if ((count ?? 0) + files.length > MAX_BASIC_STORED)
+      return Response.json({ error: `Legfeljebb ${MAX_BASIC_STORED} ajánlatot tárolhatsz.`, upgrade_required: 'premium' }, { status: 403 });
+  }
 
   // Single session ID for the whole batch — groups all AI calls in the superadmin log
   const batchSessionId = crypto.randomUUID();

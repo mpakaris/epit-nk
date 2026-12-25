@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { ownsSubscription } from '@/lib/subscriptionOwnership';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
@@ -33,6 +34,11 @@ export async function POST(request) {
   console.log('[subscriptions/upgrade] target product:', productId);
 
   // Call Creem upgrade
+  if (!(await ownsSubscription(admin, { userId: user.id, subscriptionId, collectiveId }))) {
+    logAudit({ userId: user.id, userName: user.email, action: 'Subscription upgrade blocked — not owner', targetType: 'payment', targetId: subscriptionId });
+    return NextResponse.json({ error: 'Ez az előfizetés nem a tiéd.' }, { status: 403 });
+  }
+
   const upgradeRes = await fetch(`${CREEM_BASE}/v1/subscriptions/${subscriptionId}/upgrade`, {
     method: 'POST',
     headers: {

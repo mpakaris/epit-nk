@@ -4,6 +4,7 @@ import { deleteFromR2 } from '@/lib/r2';
 import { checkWhereImageIsUsed } from '@/lib/mediaUsage';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function DELETE(request, { params }) {
   const { id: surveyId, mediaId } = await params;
@@ -46,6 +47,9 @@ export async function DELETE(request, { params }) {
       }
     }
   }
+
+  const readOnly = await checkReadOnly(admin, 'surveys', surveyId, profile.role);
+  if (readOnly) return readOnly;
 
   const r2Key = media.drive_file_id;
   const { error } = await admin.from('survey_media').delete().eq('id', mediaId);

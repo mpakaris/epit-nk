@@ -224,7 +224,7 @@ export function AppProvider({ children }) {
             active_collective_id: profile?.active_collective_id || null,
             must_change_password: profile?.must_change_password ?? false,
             is_subscription_premium: profile?.is_subscription_premium ?? false,
-            subscription_tier: profile?.subscription_tier ?? 'basic',
+            subscription_tier: profile?.subscription_tier ?? 'free',
             trial_ends_at: profile?.trial_ends_at ?? null,
             subscription_grace_until: profile?.subscription_grace_until ?? null,
             default_tax_percent: profile?.default_tax_percent ?? 27,
@@ -492,7 +492,7 @@ export function AppProvider({ children }) {
             setCurrentUser(prev => prev ? {
               ...prev,
               is_subscription_premium:  profile.is_subscription_premium ?? false,
-              subscription_tier:        profile.subscription_tier ?? 'basic',
+              subscription_tier:        profile.subscription_tier ?? 'free',
               trial_ends_at:            profile.trial_ends_at ?? null,
               subscription_grace_until: profile.subscription_grace_until ?? null,
               display_name:             profile.display_name || prev.display_name,

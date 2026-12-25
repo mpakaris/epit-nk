@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { openaiChat } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 const MODEL = 'gpt-4o';
 
@@ -32,6 +33,9 @@ export async function POST(request, { params }) {
 
   const { transcript } = await request.json();
   if (!transcript?.trim()) return Response.json({ error: 'Nincs szöveg' }, { status: 400 });
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   const systemPrompt = `Te egy tapasztalt magyar építőipari szakember asszisztense vagy. Csak JSON-t adsz vissza, semmi mást.`;
 

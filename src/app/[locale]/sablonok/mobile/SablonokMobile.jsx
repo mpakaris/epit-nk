@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { getEffectiveTier } from '@/lib/featureGates';
 import { UNIT_I18N } from '@/lib/constants';
 import { TEMPLATE_SECTIONS, groupEntriesBySections, getSectionName } from '@/lib/templateSections';
@@ -2339,7 +2338,7 @@ function GenerateProgressSheet({ uploads, progressState, t }) {
 
 // ─── AiGeneratorSection ──────────────────────────────────────────────────────
 
-function AiGeneratorSection({ t, onGenerated, canUseAI = true }) {
+function AiGeneratorSection({ t, onGenerated, canUseAI = true, used = false }) {
   const [galleryOpen,       setGalleryOpen]       = useState(false);
   const [generating,        setGenerating]        = useState(false);
   const [generatingUploads, setGeneratingUploads] = useState([]);
@@ -2377,7 +2376,7 @@ function AiGeneratorSection({ t, onGenerated, canUseAI = true }) {
       {/* Entry button */}
       <button
         type="button"
-        onClick={() => { if (!canUseAI) { setAiUpgradeOpen(true); return; } setGalleryError(''); setGalleryOpen(true); }}
+        onClick={() => { if (!canUseAI || used) { setAiUpgradeOpen(true); return; } setGalleryError(''); setGalleryOpen(true); }}
         style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
           background: '#1E3A5F', borderRadius: 20, border: 0, cursor: 'pointer', textAlign: 'left',
           boxShadow: '0 4px 16px rgba(0,0,0,0.3)' }}
@@ -2426,8 +2425,8 @@ function AiGeneratorSection({ t, onGenerated, canUseAI = true }) {
       )}
 
       {aiUpgradeOpen && (
-        <Sheet isOpen onClose={() => setAiUpgradeOpen(false)} title={t('aiUpgradeTitle')}>
-          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('aiUpgradeBody')}</p>
+        <Sheet isOpen onClose={() => setAiUpgradeOpen(false)} title={used ? t('aiUsedTitle') : t('aiUpgradeTitle')}>
+          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{used ? t('aiUsedBody') : t('aiUpgradeBody')}</p>
           <a
             href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
             onClick={() => setAiUpgradeOpen(false)}
@@ -2447,12 +2446,12 @@ export default function SablonokMobile() {
   const t      = useTranslations('sablonok');
   const router = useRouter();
   const { currentUser, isDemoMode } = useApp();
-  const isPremium = isEffectivePremium(currentUser ?? {});
   const tier = getEffectiveTier(currentUser ?? {});
   const canCreateOwn  = tier !== 'free'; // Basic+ can create own templates
   const canUseAI      = tier !== 'free'; // Basic+ can use AI generator
   const canDuplicate  = tier !== 'free'; // Basic+ can duplicate platform templates
 
+  const [aiGenerated, setAiGenerated] = useState(false);
   const [platform, setPlatform]   = useState([]);
   const [userTmpls, setUserTmpls] = useState([]);
   const [loading, setLoading]     = useState(true);
@@ -2566,6 +2565,7 @@ export default function SablonokMobile() {
       if (res.ok) {
         setPlatform(data.platform || []);
         setUserTmpls(data.user || []);
+        setAiGenerated(!!data.ai_templates_generated);
       }
     } finally {
       setLoading(false);
@@ -2845,7 +2845,8 @@ export default function SablonokMobile() {
                         </button>
                         {openPod === 2 && (
                           <div style={{ background: '#0A1225', padding: '18px 14px 22px', borderRadius: '0 0 20px 20px', boxShadow: '0 6px 20px rgba(0,0,0,0.25)', display: 'flex', flexDirection: 'column', gap: 18 }}>
-                            <AiGeneratorSection t={t} canUseAI={canUseAI} onGenerated={newTmpls => {
+                            <AiGeneratorSection t={t} canUseAI={canUseAI} used={tier === 'basic' && aiGenerated} onGenerated={newTmpls => {
+                                if (newTmpls.length) setAiGenerated(true);
                                 setUserTmpls(prev => [...newTmpls, ...prev]);
                               }} />
                             {suggestions.length > 0 ? (

@@ -2,8 +2,22 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { resolveEffectiveUserId } from '@/lib/godMode';
-import { applyDowngradeLock, clearDowngradeLock, unfreezeInclusiveCollective } from '@/lib/downgradeLock';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { applyDowngradeLock, clearDowngradeLock, freezeInclusiveCollective, unfreezeInclusiveCollective } from '@/lib/downgradeLock';
+import { getEffectiveTier, isEffectivePremium } from '@/lib/subscriptionLimits';
+
+// True when any live personal document matches the extra filter.
+async function countPersonalDocs(admin, userId, filter) {
+  const results = await Promise.all(
+    ['surveys', 'quotes', 'projects'].map(table =>
+      filter(admin.from(table)
+        .select('id', { count: 'exact', head: true })
+        .eq('owner_id', userId)
+        .is('collective_id', null)
+        .is('deleted_at', null))
+    )
+  );
+  return results.some(r => (r.count || 0) > 0);
+}
 
 
 export async function GET(request) {
@@ -48,42 +62,29 @@ export async function GET(request) {
 
   if (!profile) return Response.json({ error: 'Profile not found' }, { status: 404 });
 
-  // Lazy trial expiry: if still showing 'trial' but trial_ends_at has passed, apply downgrade lock now
-  if (
-    profile.subscription_tier === 'trial' &&
-    profile.trial_ends_at &&
-    new Date(profile.trial_ends_at) < new Date() &&
-    effectiveUserId === user.id  // never auto-downgrade an impersonated user mid-session
-  ) {
-    await applyDowngradeLock(user.id, admin);
-    // Re-fetch the updated profile so the response reflects the new tier
-    const { data: updated } = await admin.from('profiles').select('*').eq('id', user.id).maybeSingle();
-    if (updated) profile = updated;
+  // Lock catch-up — only for the caller's own profile, never for an impersonated user.
+  const tier = getEffectiveTier(profile);
+  const isSelf = effectiveUserId === user.id && profile.role !== 'superadmin';
+  const trialExpired = profile.subscription_tier === 'trial' &&
+    !!profile.trial_ends_at && new Date(profile.trial_ends_at) < new Date();
+
+  // Free (including an expired trial): lock non-seed personal docs that are still writable.
+  // Only an explicit 'free' tier or a dated, expired trial qualifies — never unclear data.
+  if (isSelf && tier === 'free' && (profile.subscription_tier === 'free' || trialExpired)) {
+    if (await countPersonalDocs(admin, user.id, q => q.eq('is_seed', false).eq('is_read_only', false))) {
+      await applyDowngradeLock(user.id, admin);
+    } else if (trialExpired) {
+      await freezeInclusiveCollective(user.id, admin);
+    }
   }
 
-  // Lazy lock catch-up: Basic users who bypassed the normal downgrade flow (e.g. manually set to
-  // 'basic' via SA, or created before downgrade-lock code existed) may still have unlocked non-seed
-  // docs. If we find any across surveys, quotes, or projects, apply the lock now. The function is
-  // idempotent; subsequent loads cost three cheap count queries that return 0 and exit immediately.
-  if (
-    !isEffectivePremium(profile) &&
-    profile.subscription_tier === 'basic' &&
-    effectiveUserId === user.id
-  ) {
-    const counts = await Promise.all(
-      ['surveys', 'quotes', 'projects'].map(table =>
-        admin.from(table)
-          .select('id', { count: 'exact', head: true })
-          .eq('owner_id', user.id)
-          .is('collective_id', null)
-          .is('deleted_at', null)
-          .eq('is_seed', false)
-          .eq('is_read_only', false)
-      )
-    );
-    if (counts.some(r => (r.count || 0) > 0)) {
-      await applyDowngradeLock(user.id, admin);
+  // Basic: documents are unlimited, so release any that were locked earlier.
+  // Collectives stay Premium-only: the inclusive one is frozen, never unfrozen here.
+  if (isSelf && tier === 'basic') {
+    if (await countPersonalDocs(admin, user.id, q => q.eq('is_read_only', true))) {
+      await clearDowngradeLock(user.id, admin, 'basic_catch_up');
     }
+    await freezeInclusiveCollective(user.id, admin);
   }
 
   // Lazy unlock catch-up: Premium users who bypassed the normal re-grant flow (e.g. SA tier toggle,

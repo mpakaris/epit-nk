@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkGate } from '@/lib/checkGate';
 import { saveConversation, saveLastAction } from '../conversation';
 import { saveClarification } from '../clarification';
 
@@ -17,6 +18,12 @@ export async function createSurvey({ waAccount, conversation, extracted, phoneNu
   }
 
   const title = extracted.surveyTitle.trim();
+
+  const { data: profile } = await admin.from('profiles')
+    .select('role, is_subscription_premium, subscription_tier, trial_ends_at')
+    .eq('id', waAccount.userId).maybeSingle();
+  const gate = checkGate(profile, 'document_create', { inCollective: !!waAccount.collectiveId });
+  if (!gate.allowed) return { reply: gate.error, needsClarification: false };
 
   const { data: survey, error } = await admin.from('surveys').insert({
     owner_id:      waAccount.userId || null,

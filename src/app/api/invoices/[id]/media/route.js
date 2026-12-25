@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 async function resolveCtx(user, invoiceId) {
   const admin = createAdminClient();
@@ -58,6 +59,9 @@ export async function POST(request, { params }) {
   const isKollektivOwner = ctx.memberRole === 'owner' || ctx.memberRole === 'admin';
   if (!ctx.isSuperAdmin && !ctx.isProjectOwner && !ctx.isEntryOwner && !isKollektivOwner)
     return Response.json({ error: 'Csak a számla feltöltője vagy a projekt tulajdonosa adhat hozzá bizonylatot.' }, { status: 403 });
+
+  const readOnly = await checkReadOnly(ctx.admin, 'projects', ctx.project.id, ctx.isSuperAdmin ? 'superadmin' : null);
+  if (readOnly) return readOnly;
 
   const { image_url, storage_path, sort_order = 0 } = await request.json();
   if (!image_url) return Response.json({ error: 'image_url kötelező' }, { status: 400 });

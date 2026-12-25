@@ -34,15 +34,15 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
   const [lEmail, setLEmail]       = useState(initialEmail);
   const [lPassword, setLPassword] = useState('');
 
-  const [rName, setRName]         = useState('');
-  const [rEmail, setREmail]       = useState(initialEmail);
-  const [rPassword, setRPassword] = useState('');
+  const [rName, setRName]           = useState('');
+  const [rEmail, setREmail]         = useState(initialEmail);
+  const [rPassword, setRPassword]   = useState('');
   const [rPassword2, setRPassword2] = useState('');
-  const [rGdpr, setRGdpr]         = useState(false);
-  const [rAszf, setRAszf]         = useState(false);
+  const [rGdpr, setRGdpr]           = useState(false);
+  const [rAszf, setRAszf]           = useState(false);
 
-  const [fEmail, setFEmail]       = useState('');
-  const [fSent, setFSent]         = useState(false);
+  const [fEmail, setFEmail] = useState('');
+  const [fSent, setFSent]   = useState(false);
 
   const [error, setError]         = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -95,129 +95,231 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
     catch (err) { setError(err.message || T.errGoogle); }
   };
 
+  const LABEL_STYLE = {
+    display: 'block', fontSize: 11, fontWeight: 700,
+    color: 'rgba(14,17,22,0.45)', letterSpacing: '0.07em',
+    textTransform: 'uppercase', marginBottom: 6,
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+  };
+
+  const CTA_STYLE = (active) => ({
+    width: '100%', height: 60,
+    background: active ? '#0E1116' : '#EFEDE6',
+    color: active ? '#fff' : 'rgba(14,17,22,0.3)',
+    fontWeight: 800, fontSize: 16,
+    border: 'none', borderRadius: 30,
+    cursor: active ? 'pointer' : 'not-allowed',
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+    letterSpacing: '-0.01em', transition: 'background .2s, color .2s',
+  });
+
   return (
     <>
       <style>{`
-        .login-overlay { position:fixed; inset:0; z-index:10001; background:rgba(15,23,42,0.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; }
-        .login-sheet { background:#fff; width:100%; padding:2rem 1.75rem; border-radius:20px 20px 0 0; animation:slideUp .28s cubic-bezier(.32,1,.6,1); box-shadow:0 -4px 32px rgba(0,0,0,0.14); max-height:92vh; overflow-y:auto; }
-        .auth-input { width:100%; padding:0.72rem 0.875rem 0.72rem 2.5rem; border:1.5px solid #e2e8f0; border-radius:9px; font-size:0.9rem; outline:none; box-sizing:border-box; font-family:inherit; transition:border-color .15s; }
-        .auth-input:focus { border-color:#0f172a; }
-        .auth-input-bare { width:100%; padding:0.72rem 0.875rem; border:1.5px solid #e2e8f0; border-radius:9px; font-size:0.9rem; outline:none; box-sizing:border-box; font-family:inherit; transition:border-color .15s; }
-        .auth-input-bare:focus { border-color:#0f172a; }
-        .auth-divider { display:flex; align-items:center; gap:0.75rem; margin:1rem 0; color:#cbd5e1; font-size:0.78rem; font-weight:600; letter-spacing:0.04em; }
-        .auth-divider::before,.auth-divider::after { content:''; flex:1; height:1px; background:#e2e8f0; }
-        .auth-social { width:100%; display:flex; align-items:center; justify-content:center; gap:0.6rem; padding:0.72rem 1rem; background:#fff; border:1.5px solid #e2e8f0; border-radius:9px; font-size:0.875rem; font-weight:600; color:#374151; cursor:pointer; font-family:inherit; transition:background .15s,border-color .15s; }
-        .auth-social:hover { background:#f8fafc; border-color:#cbd5e1; }
-        .auth-link { background:none; border:none; color:#64748b; font-size:0.82rem; cursor:pointer; font-family:inherit; text-decoration:underline; text-underline-offset:2px; padding:0; }
-        .auth-link:hover { color:#0f172a; }
-        @media (min-width:600px) {
-          .login-overlay { align-items:center; }
-          .login-sheet { border-radius:16px; max-width:440px; animation:fadeScale .22s ease; box-shadow:0 16px 48px rgba(0,0,0,0.18); max-height:90vh; }
+        .auth-overlay {
+          position: fixed; inset: 0; z-index: 10001;
+          background: rgba(13,15,19,0.55);
+          backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+          display: flex; align-items: flex-end; justify-content: center;
         }
-        @keyframes slideUp { from { transform:translateY(100%); opacity:0; } to { transform:translateY(0); opacity:1; } }
-        @keyframes fadeScale { from { opacity:0; transform:scale(0.97); } to { opacity:1; transform:scale(1); } }
+        .auth-sheet {
+          background: #F5F5F5; width: 100%;
+          border-radius: 32px 32px 0 0;
+          box-shadow: 0 -2px 24px rgba(0,0,0,0.18);
+          padding: 0 20px calc(28px + env(safe-area-inset-bottom));
+          animation: auth-slide-up 0.32s cubic-bezier(0.32,1.1,0.6,1);
+          max-height: 92svh; overflow-y: auto;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+        .auth-handle {
+          width: 36px; height: 4px; border-radius: 2px;
+          background: rgba(14,17,22,0.14); margin: 12px auto 20px;
+        }
+        .auth-input {
+          width: 100%; height: 50px;
+          padding: 0 16px 0 44px;
+          background: #fff; border: none; outline: none;
+          border-radius: 14px; font-size: 15px;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+          color: #0E1116; box-sizing: border-box;
+          box-shadow: 0 1px 2px rgba(14,17,22,0.06), 0 0 0 1px rgba(14,17,22,0.08);
+          -webkit-appearance: none; appearance: none;
+          transition: box-shadow 0.15s;
+        }
+        .auth-input:focus {
+          box-shadow: 0 1px 2px rgba(14,17,22,0.06), 0 0 0 2px #0E1116;
+        }
+        .auth-input-bare {
+          width: 100%; height: 50px; padding: 0 16px;
+          background: #fff; border: none; outline: none;
+          border-radius: 14px; font-size: 15px;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+          color: #0E1116; box-sizing: border-box;
+          box-shadow: 0 1px 2px rgba(14,17,22,0.06), 0 0 0 1px rgba(14,17,22,0.08);
+          -webkit-appearance: none; appearance: none;
+          transition: box-shadow 0.15s;
+        }
+        .auth-input-bare:focus {
+          box-shadow: 0 1px 2px rgba(14,17,22,0.06), 0 0 0 2px #0E1116;
+        }
+        .auth-divider {
+          display: flex; align-items: center; gap: 12px; margin: 16px 0;
+          color: rgba(14,17,22,0.3); font-size: 11px; font-weight: 700;
+          letter-spacing: 0.07em; text-transform: uppercase;
+        }
+        .auth-divider::before, .auth-divider::after {
+          content: ''; flex: 1; height: 1px; background: rgba(14,17,22,0.1);
+        }
+        .auth-social {
+          width: 100%; height: 54px;
+          display: flex; align-items: center; justify-content: center; gap: 10px;
+          background: #fff; border: none; border-radius: 16px;
+          font-size: 15px; font-weight: 700; color: #0E1116;
+          cursor: pointer; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+          box-shadow: 0 1px 2px rgba(14,17,22,0.06), 0 0 0 1px rgba(14,17,22,0.08);
+          transition: box-shadow 0.15s; -webkit-tap-highlight-color: transparent;
+        }
+        .auth-social:hover {
+          box-shadow: 0 2px 8px rgba(14,17,22,0.12), 0 0 0 1px rgba(14,17,22,0.1);
+        }
+        .auth-link {
+          background: none; border: none; color: rgba(14,17,22,0.45);
+          font-size: 13px; cursor: pointer;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+          text-decoration: underline; text-underline-offset: 2px; padding: 0;
+          transition: color 0.1s;
+        }
+        .auth-link:hover { color: #0E1116; }
+        @media (min-width: 600px) {
+          .auth-overlay { align-items: center; }
+          .auth-sheet {
+            border-radius: 24px; max-width: 440px;
+            padding: 0 24px 28px;
+            animation: auth-fade-scale 0.22s ease;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 24px 56px rgba(0,0,0,0.3);
+          }
+          .auth-handle { display: none; }
+        }
+        @keyframes auth-slide-up { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes auth-fade-scale { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+        @media (prefers-reduced-motion: reduce) {
+          .auth-sheet { animation: none !important; }
+        }
       `}</style>
 
-      <div className="login-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-        <div className="login-sheet">
+      <div className="auth-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+        <div className="auth-sheet">
+          <div className="auth-handle" />
 
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1.5rem' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
+          {/* Header */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               {view !== 'login' && view !== 'confirm' && (
-                <button onClick={() => switchView('login')} style={{ background:'#f1f5f9', border:'none', borderRadius:'7px', width:'28px', height:'28px', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', marginRight:'0.15rem' }}>
-                  <ArrowLeft size={14} color="#64748b" />
+                <button
+                  onClick={() => switchView('login')}
+                  style={{ background: 'rgba(14,17,22,0.08)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+                >
+                  <ArrowLeft size={16} color="#0E1116" />
                 </button>
               )}
               <div>
-                <h2 style={{ fontSize:'1.2rem', fontWeight:800, color:'#0f172a', letterSpacing:'-0.03em', margin:0 }}>{T.titles[view]}</h2>
-                <p style={{ fontSize:'0.78rem', color:'#94a3b8', margin:'0.15rem 0 0' }}>{T.subtitle}</p>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0E1116', letterSpacing: '-0.03em', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+                  {T.titles[view]}
+                </h2>
+                <p style={{ fontSize: 13, color: 'rgba(14,17,22,0.4)', margin: '2px 0 0', fontWeight: 500 }}>{T.subtitle}</p>
               </div>
             </div>
-            <button onClick={onClose} style={{ background:'#f1f5f9', border:'none', borderRadius:'8px', width:'32px', height:'32px', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
-              <X size={16} color="#64748b" />
+            <button
+              onClick={onClose}
+              style={{ background: 'rgba(14,17,22,0.08)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+            >
+              <X size={16} color="#0E1116" />
             </button>
           </div>
 
+          {/* Error */}
           {error && (
-            <div style={{ background:'#fef2f2', border:'1px solid #fecaca', color:'#dc2626', padding:'0.6rem 0.8rem', borderRadius:'8px', fontSize:'0.82rem', display:'flex', alignItems:'center', gap:'0.4rem', marginBottom:'1rem' }}>
-              <AlertCircle size={14} /><span>{error}</span>
+            <div style={{ background: 'rgba(220,38,38,0.07)', border: '1px solid rgba(220,38,38,0.18)', color: '#dc2626', padding: '10px 14px', borderRadius: 12, fontSize: 13, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, fontWeight: 600 }}>
+              <AlertCircle size={14} style={{ flexShrink: 0 }} /><span>{error}</span>
             </div>
           )}
 
+          {/* ── LOGIN ── */}
           {view === 'login' && (
             <>
               <button className="auth-social" onClick={handleGoogle}><GoogleIcon /> {T.google}</button>
               <div className="auth-divider">{T.or}</div>
               <form onSubmit={handleLogin}>
-                <div style={{ marginBottom:'0.75rem' }}>
-                  <label style={{ display:'block', fontSize:'0.78rem', fontWeight:700, color:'#374151', marginBottom:'0.3rem' }}>{T.emailLabel}</label>
-                  <div style={{ position:'relative' }}>
+                <div style={{ marginBottom: 12 }}>
+                  <label style={LABEL_STYLE}>{T.emailLabel}</label>
+                  <div style={{ position: 'relative' }}>
                     <input type="email" required autoFocus placeholder={T.emailPh} value={lEmail} onChange={e => setLEmail(e.target.value)} className="auth-input" />
-                    <Mail size={14} color="#94a3b8" style={{ position:'absolute', left:'0.85rem', top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }} />
+                    <Mail size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
-                <div style={{ marginBottom:'0.5rem' }}>
-                  <label style={{ display:'block', fontSize:'0.78rem', fontWeight:700, color:'#374151', marginBottom:'0.3rem' }}>{T.passwordLabel}</label>
-                  <div style={{ position:'relative' }}>
+                <div style={{ marginBottom: 8 }}>
+                  <label style={LABEL_STYLE}>{T.passwordLabel}</label>
+                  <div style={{ position: 'relative' }}>
                     <input type="password" required placeholder="••••••••" value={lPassword} onChange={e => setLPassword(e.target.value)} className="auth-input" />
-                    <Lock size={14} color="#94a3b8" style={{ position:'absolute', left:'0.85rem', top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }} />
+                    <Lock size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
-                <div style={{ textAlign:'right', marginBottom:'1.25rem' }}>
+                <div style={{ textAlign: 'right', marginBottom: 20 }}>
                   <button type="button" className="auth-link" onClick={() => switchView('forgot')}>{T.forgotLink}</button>
                 </div>
-                <button type="submit" disabled={submitting} style={{ width:'100%', padding:'0.8rem', background: submitting ? '#334155' : '#0f172a', color:'#fff', fontWeight:800, fontSize:'0.9rem', border:'none', borderRadius:'9px', cursor: submitting ? 'not-allowed' : 'pointer', fontFamily:'inherit' }}>
+                <button type="submit" disabled={submitting} style={CTA_STYLE(!submitting)}>
                   {submitting ? T.loginBtnBusy : T.loginBtn}
                 </button>
               </form>
-              <p style={{ textAlign:'center', fontSize:'0.82rem', color:'#94a3b8', marginTop:'1.25rem', marginBottom:0 }}>
+              <p style={{ textAlign: 'center', fontSize: 13, color: 'rgba(14,17,22,0.4)', marginTop: 20, marginBottom: 0 }}>
                 {T.noAccount}{' '}
-                <button className="auth-link" style={{ color:'#0f172a', fontWeight:700 }} onClick={() => switchView('register')}>{T.noAccountLink}</button>
+                <button className="auth-link" style={{ color: '#0E1116', fontWeight: 700 }} onClick={() => switchView('register')}>{T.noAccountLink}</button>
               </p>
             </>
           )}
 
+          {/* ── REGISTER ── */}
           {view === 'register' && (
             <>
               <button className="auth-social" onClick={handleGoogle}><GoogleIcon /> {T.google}</button>
               <div className="auth-divider">{T.or}</div>
               <form onSubmit={handleRegister}>
-                <div style={{ marginBottom:'0.75rem' }}>
-                  <label style={{ display:'block', fontSize:'0.78rem', fontWeight:700, color:'#374151', marginBottom:'0.3rem' }}>{T.nameLabel}</label>
-                  <div style={{ position:'relative' }}>
+                <div style={{ marginBottom: 12 }}>
+                  <label style={LABEL_STYLE}>{T.nameLabel}</label>
+                  <div style={{ position: 'relative' }}>
                     <input type="text" required autoFocus placeholder={T.namePh} value={rName} onChange={e => setRName(e.target.value)} className="auth-input" />
-                    <User size={14} color="#94a3b8" style={{ position:'absolute', left:'0.85rem', top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }} />
+                    <User size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
-                <div style={{ marginBottom:'0.75rem' }}>
-                  <label style={{ display:'block', fontSize:'0.78rem', fontWeight:700, color:'#374151', marginBottom:'0.3rem' }}>{T.emailLabel}</label>
-                  <div style={{ position:'relative' }}>
+                <div style={{ marginBottom: 12 }}>
+                  <label style={LABEL_STYLE}>{T.emailLabel}</label>
+                  <div style={{ position: 'relative' }}>
                     <input type="email" required placeholder={T.emailPh} value={rEmail} onChange={e => setREmail(e.target.value)} className="auth-input" />
-                    <Mail size={14} color="#94a3b8" style={{ position:'absolute', left:'0.85rem', top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }} />
+                    <Mail size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
-                <div style={{ marginBottom:'0.75rem' }}>
-                  <label style={{ display:'block', fontSize:'0.78rem', fontWeight:700, color:'#374151', marginBottom:'0.3rem' }}>{T.passwordLabel}</label>
-                  <div style={{ position:'relative' }}>
+                <div style={{ marginBottom: 12 }}>
+                  <label style={LABEL_STYLE}>{T.passwordLabel}</label>
+                  <div style={{ position: 'relative' }}>
                     <input type="password" required placeholder={T.pwdPh} value={rPassword} onChange={e => setRPassword(e.target.value)} className="auth-input" />
-                    <Lock size={14} color="#94a3b8" style={{ position:'absolute', left:'0.85rem', top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }} />
+                    <Lock size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
-                <div style={{ marginBottom:'0.75rem' }}>
-                  <label style={{ display:'block', fontSize:'0.78rem', fontWeight:700, color:'#374151', marginBottom:'0.3rem' }}>{T.password2Label}</label>
-                  <div style={{ position:'relative' }}>
+                <div style={{ marginBottom: 16 }}>
+                  <label style={LABEL_STYLE}>{T.password2Label}</label>
+                  <div style={{ position: 'relative' }}>
                     <input type="password" required placeholder={T.pwd2Ph} value={rPassword2} onChange={e => setRPassword2(e.target.value)} className="auth-input" />
-                    <Lock size={14} color="#94a3b8" style={{ position:'absolute', left:'0.85rem', top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }} />
+                    <Lock size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
-                <div style={{ display:'flex', flexDirection:'column', gap:'0.5rem', marginBottom:'1.25rem' }}>
-                  <label style={{ display:'flex', alignItems:'flex-start', gap:'0.5rem', cursor:'pointer', fontSize:'0.8rem', color:'#374151', lineHeight:1.5 }}>
-                    <input type="checkbox" checked={rGdpr} onChange={e => setRGdpr(e.target.checked)} style={{ marginTop:'2px', flexShrink:0 }} />
-                    <span>{T.gdprText} <a href="/adatkezeles" target="_blank" style={{ color:'#0f172a', fontWeight:700 }}>{T.gdprLink}</a>.</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20, padding: '14px 16px', background: 'rgba(14,17,22,0.04)', borderRadius: 14 }}>
+                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer', fontSize: 13, color: '#0E1116', lineHeight: 1.5, fontWeight: 500 }}>
+                    <input type="checkbox" checked={rGdpr} onChange={e => setRGdpr(e.target.checked)} style={{ marginTop: 2, flexShrink: 0, accentColor: '#0E1116' }} />
+                    <span>{T.gdprText} <a href="/adatkezeles" target="_blank" style={{ color: '#0E1116', fontWeight: 700 }}>{T.gdprLink}</a>.</span>
                   </label>
-                  <label style={{ display:'flex', alignItems:'flex-start', gap:'0.5rem', cursor:'pointer', fontSize:'0.8rem', color:'#374151', lineHeight:1.5 }}>
-                    <input type="checkbox" checked={rAszf} onChange={e => setRAszf(e.target.checked)} style={{ marginTop:'2px', flexShrink:0 }} />
-                    <span>{T.aszfText} <a href="/aszf" target="_blank" style={{ color:'#0f172a', fontWeight:700 }}>{T.aszfLink}</a>.</span>
+                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer', fontSize: 13, color: '#0E1116', lineHeight: 1.5, fontWeight: 500 }}>
+                    <input type="checkbox" checked={rAszf} onChange={e => setRAszf(e.target.checked)} style={{ marginTop: 2, flexShrink: 0, accentColor: '#0E1116' }} />
+                    <span>{T.aszfText} <a href="/aszf" target="_blank" style={{ color: '#0E1116', fontWeight: 700 }}>{T.aszfLink}</a>.</span>
                   </label>
                 </div>
                 {(() => {
@@ -226,56 +328,59 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
                     && /[0-9]/.test(rPassword) && /[^A-Za-z0-9]/.test(rPassword)
                     && rPassword === rPassword2 && rGdpr && rAszf;
                   return (
-                    <button type="submit" disabled={submitting || !valid} style={{ width:'100%', padding:'0.8rem', background: submitting ? '#334155' : valid ? '#0f172a' : '#cbd5e1', color: valid ? '#fff' : '#94a3b8', fontWeight:800, fontSize:'0.9rem', border:'none', borderRadius:'9px', cursor: (submitting || !valid) ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'background .2s,color .2s' }}>
+                    <button type="submit" disabled={submitting || !valid} style={CTA_STYLE(!submitting && valid)}>
                       {submitting ? T.registerBtnBusy : T.registerBtn}
                     </button>
                   );
                 })()}
               </form>
-              <p style={{ textAlign:'center', fontSize:'0.82rem', color:'#94a3b8', marginTop:'1.25rem', marginBottom:0 }}>
+              <p style={{ textAlign: 'center', fontSize: 13, color: 'rgba(14,17,22,0.4)', marginTop: 20, marginBottom: 0 }}>
                 {T.hasAccount}{' '}
-                <button className="auth-link" style={{ color:'#0f172a', fontWeight:700 }} onClick={() => switchView('login')}>{T.hasAccountLink}</button>
+                <button className="auth-link" style={{ color: '#0E1116', fontWeight: 700 }} onClick={() => switchView('login')}>{T.hasAccountLink}</button>
               </p>
             </>
           )}
 
+          {/* ── FORGOT ── */}
           {view === 'forgot' && !fSent && (
             <form onSubmit={handleForgot}>
-              <p style={{ fontSize:'0.85rem', color:'#64748b', marginBottom:'1.25rem', lineHeight:1.55 }}>
+              <p style={{ fontSize: 14, color: 'rgba(14,17,22,0.5)', marginBottom: 20, lineHeight: 1.6, fontWeight: 500 }}>
                 {T.forgotDesc}
               </p>
-              <div style={{ marginBottom:'1.25rem' }}>
-                <label style={{ display:'block', fontSize:'0.78rem', fontWeight:700, color:'#374151', marginBottom:'0.3rem' }}>{T.emailLabel}</label>
-                <div style={{ position:'relative' }}>
+              <div style={{ marginBottom: 20 }}>
+                <label style={LABEL_STYLE}>{T.emailLabel}</label>
+                <div style={{ position: 'relative' }}>
                   <input type="email" required autoFocus placeholder={T.emailPh} value={fEmail} onChange={e => setFEmail(e.target.value)} className="auth-input" />
-                  <Mail size={14} color="#94a3b8" style={{ position:'absolute', left:'0.85rem', top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }} />
+                  <Mail size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 </div>
               </div>
-              <button type="submit" disabled={submitting} style={{ width:'100%', padding:'0.8rem', background: submitting ? '#334155' : '#0f172a', color:'#fff', fontWeight:800, fontSize:'0.9rem', border:'none', borderRadius:'9px', cursor: submitting ? 'not-allowed' : 'pointer', fontFamily:'inherit' }}>
+              <button type="submit" disabled={submitting} style={CTA_STYLE(!submitting)}>
                 {submitting ? T.sendBtnBusy : T.sendBtn}
               </button>
             </form>
           )}
 
+          {/* ── FORGOT SENT ── */}
           {view === 'forgot' && fSent && (
-            <div style={{ textAlign:'center', padding:'1rem 0' }}>
-              <div style={{ width:'48px', height:'48px', background:'#f0fdf4', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 1rem' }}>
-                <Check size={22} color="#16a34a" />
+            <div style={{ textAlign: 'center', padding: '8px 0 4px' }}>
+              <div style={{ width: 56, height: 56, background: 'rgba(10,127,114,0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                <Check size={24} color="#0A7F72" />
               </div>
-              <h3 style={{ fontWeight:800, color:'#0f172a', marginBottom:'0.5rem' }}>{T.sentTitle}</h3>
-              <p style={{ fontSize:'0.85rem', color:'#64748b', lineHeight:1.55 }}>{T.sentText}</p>
-              <button className="auth-link" style={{ marginTop:'1.25rem', display:'inline-block' }} onClick={() => switchView('login')}>{T.backToLogin}</button>
+              <h3 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, color: '#0E1116', fontSize: '1.1rem', letterSpacing: '-0.02em', marginBottom: 8 }}>{T.sentTitle}</h3>
+              <p style={{ fontSize: 14, color: 'rgba(14,17,22,0.5)', lineHeight: 1.6, fontWeight: 500 }}>{T.sentText}</p>
+              <button className="auth-link" style={{ marginTop: 20, display: 'inline-block' }} onClick={() => switchView('login')}>{T.backToLogin}</button>
             </div>
           )}
 
+          {/* ── CONFIRM EMAIL ── */}
           {view === 'confirm' && (
-            <div style={{ textAlign:'center', padding:'1rem 0' }}>
-              <div style={{ width:'48px', height:'48px', background:'#f0fdf4', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 1rem' }}>
-                <Mail size={22} color="#16a34a" />
+            <div style={{ textAlign: 'center', padding: '8px 0 4px' }}>
+              <div style={{ width: 56, height: 56, background: 'rgba(10,127,114,0.1)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                <Mail size={24} color="#0A7F72" />
               </div>
-              <h3 style={{ fontWeight:800, color:'#0f172a', marginBottom:'0.5rem' }}>{T.confirmTitle}</h3>
-              <p style={{ fontSize:'0.85rem', color:'#64748b', lineHeight:1.55 }}>{T.confirmText}</p>
-              <button className="auth-link" style={{ marginTop:'1.25rem', display:'inline-block' }} onClick={() => switchView('login')}>{T.backToLogin}</button>
+              <h3 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 800, color: '#0E1116', fontSize: '1.1rem', letterSpacing: '-0.02em', marginBottom: 8 }}>{T.confirmTitle}</h3>
+              <p style={{ fontSize: 14, color: 'rgba(14,17,22,0.5)', lineHeight: 1.6, fontWeight: 500 }}>{T.confirmText}</p>
+              <button className="auth-link" style={{ marginTop: 20, display: 'inline-block' }} onClick={() => switchView('login')}>{T.backToLogin}</button>
             </div>
           )}
 

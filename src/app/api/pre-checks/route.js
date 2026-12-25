@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
@@ -47,8 +47,9 @@ export async function POST(request) {
     .single();
   if (!profile) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
-  if (profile.role !== 'superadmin' && !isEffectivePremium(profile))
-    return Response.json({ error: 'Ez a funkció csak Prémium csomagban érhető el.' }, { status: 403 });
+  const gate = checkGate(profile, 'pre_check');
+  if (!gate.allowed)
+    return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
   const { title, contact_email, contact_phone, contact_name, collective_id, questions, voice_notes } = body;

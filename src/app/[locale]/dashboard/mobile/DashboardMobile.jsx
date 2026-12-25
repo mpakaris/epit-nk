@@ -309,6 +309,7 @@ function DashboardMobileInner({ currentUser }) {
   const premium    = isEffectivePremium(appUser || {});
   const isFrozen   = activeColl?.status === 'frozen';
   const { allowed: canUseAI } = useFeatureGate('ai_prompts');
+  const { allowed: canCreate, effectiveTier } = useFeatureGate('document_create');
   const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
@@ -514,16 +515,18 @@ function DashboardMobileInner({ currentUser }) {
       return;
     }
     if (isFrozen) { openContactOwner(); return; }
-    if (!premium) { openUpgrade(); return; }
+    // Pre-check stays Premium; documents and clients follow the create gate.
+    const needsUpgrade = rawPath.includes('mode=precheck') ? !premium : !canCreate;
+    if (needsUpgrade) { openUpgrade(); return; }
     router.push(isDemoMode ? `/demo${rawPath}` : rawPath);
-  }, [activeCollectiveId, activeColl, isFrozen, premium, openContactOwner, openUpgrade, isDemoMode, router, tPods]);
+  }, [activeCollectiveId, activeColl, isFrozen, premium, canCreate, openContactOwner, openUpgrade, isDemoMode, router, tPods]);
 
   // Active projects eligible for invoice/diary creation.
   // Basic users: restricted to the seed project (the free starter project).
   // Premium/Trial: all non-closed projects.
   const activeProjects = (projects || []).filter(pr => {
     if (pr.done_at || pr.closed_at || pr.status === 'closed' || pr.status === 'expired') return false;
-    if (!premium && !pr.is_seed) return false;
+    if (effectiveTier === 'free' && !pr.is_seed) return false;
     return true;
   });
 

@@ -8,7 +8,7 @@ import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate } from '@/lib/constants';
 import Modal from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import DashboardWeekCalendar from './DashboardWeekCalendar';
 import {
@@ -247,15 +247,10 @@ export default function DashboardDesktop({
   const [newDocOpen,    setNewDocOpen]    = useState(false);
   const [upgradeModal,  setUpgradeModal]  = useState(null); // { docType }
 
-  const isPersonal = !activeCollectiveId;
-  const isPremium  = isEffectivePremium(user || {});
-  const atSurveyLimit  = isPersonal && !isPremium && (surveys  || []).length >= 1;
-  const atQuoteLimit   = isPersonal && !isPremium && (quotes   || []).length >= 1;
-  const atProjectLimit = isPersonal && !isPremium && (projects || []).length >= 1;
+  const { allowed: canCreate } = useFeatureGate('document_create');
 
   const goCreate = (docType, path) => {
-    const limited = docType === 'survey' ? atSurveyLimit : docType === 'quote' ? atQuoteLimit : atProjectLimit;
-    if (limited) { setNewDocOpen(false); setUpgradeModal({ docType }); return; }
+    if (!canCreate) { setNewDocOpen(false); setUpgradeModal({ docType }); return; }
     setNewDocOpen(false);
     router.push(p(path));
   };

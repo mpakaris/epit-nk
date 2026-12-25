@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -57,6 +58,9 @@ export async function POST(request) {
 
   const statusBlocked = await checkCollectiveStatus(admin, project.collective_id);
   if (statusBlocked) return statusBlocked;
+
+  const readOnly = await checkReadOnly(admin, 'projects', projectId, profile.role);
+  if (readOnly) return readOnly;
 
   const valueHuf = hours != null && hourlyRate != null
     ? Math.round(Number(hours) * Number(hourlyRate))

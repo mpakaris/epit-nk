@@ -14,14 +14,14 @@ async function getCallerAndProject(id) {
   const admin = createAdminClient();
   const { data: profile } = await admin
     .from('profiles')
-    .select('role, active_collective_id, display_name')
+    .select('role, active_collective_id, display_name, is_subscription_premium, subscription_tier, trial_ends_at')
     .eq('id', user.id)
     .single();
   if (!profile) return { err: 'Forbidden', status: 403 };
 
   const { data: project } = await admin
     .from('projects')
-    .select('owner_id, collective_id, name, created_by')
+    .select('owner_id, collective_id, name, created_by, is_seed, is_read_only, locked_reason')
     .eq('id', id)
     .is('deleted_at', null)
     .single();
@@ -125,9 +125,9 @@ export async function PATCH(request, { params }) {
   if (fields._action === 'unlock') {
     if (!isOwner && !isSuperAdmin)
       return Response.json({ error: 'Csak a dokumentum tulajdonosa oldhatja fel a zárolást.' }, { status: 403 });
-    const check = await canUnlockToPersonal('project', ctx.user.id, ctx.profile);
+    const check = canUnlockToPersonal(ctx.profile, ctx.project);
     if (!check.allowed)
-      return Response.json({ error: 'Nincs szabad hely az előfizetésedben.', reason: check.reason, limit: check.limit }, { status: 402 });
+      return Response.json({ error: 'A feloldáshoz Alap vagy Prémium előfizetés szükséges.', reason: check.reason }, { status: 402 });
     const { data, error } = await ctx.admin.from('projects')
       .update({ locked_reason: null, locked_at: null })
       .eq('id', id).select().single();
@@ -145,8 +145,7 @@ export async function PATCH(request, { params }) {
   const statusReason = typeof fields.status_reason === 'string' ? fields.status_reason.trim() : null;
 
   const allowed = ['name', 'description', 'start_date', 'end_date', 'client_id', 'closed_at', 'archived_at', 'status',
-                   'cost_target',
-                   ...(isOwner || isSuperAdmin || isKollektivOwner ? ['collective_id'] : [])];
+                   'cost_target'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
   update.updated_at      = new Date().toISOString();

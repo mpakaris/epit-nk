@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { copyR2Object, r2PublicUrl, diaryMediaKey } from '@/lib/r2';
+import { documentCreateBlock } from '@/lib/checkGate';
+import { checkSurveyAccess } from '@/lib/surveyAccess';
 
 // POST /api/quotes/[id]/duplicate-survey-media
 // Clones all media from the source survey into a new survey owned by this offer.
@@ -24,6 +26,24 @@ export async function POST(request, { params }) {
 
   const { source_survey_id } = await request.json();
   if (!source_survey_id) return Response.json({ error: 'source_survey_id required' }, { status: 400 });
+
+  const { data: callerTier } = await admin.from('profiles')
+    .select('role, is_subscription_premium, subscription_tier, trial_ends_at')
+    .eq('id', user.id).single();
+
+  // Copying a survey needs the same access as reading it
+  const { data: sourceSurvey } = await admin.from('surveys')
+    .select('id, owner_id, created_by, collective_id, shared_with')
+    .eq('id', source_survey_id).is('deleted_at', null).maybeSingle();
+  if (!sourceSurvey) return Response.json({ error: 'Survey not found' }, { status: 404 });
+  if (callerTier?.role !== 'superadmin') {
+    const access = await checkSurveyAccess(admin, sourceSurvey, user.id, source_survey_id);
+    if (!access.allowed) return Response.json({ error: 'Forbidden' }, { status: 403 });
+  }
+
+  // The photo storage survey is a new personal document
+  const createBlocked = documentCreateBlock(callerTier, 'survey', false);
+  if (createBlocked) return createBlocked;
 
   // Create a new survey as the offer's own photo storage
   const { data: newSurvey, error: surveyErr } = await admin.from('surveys').insert([{

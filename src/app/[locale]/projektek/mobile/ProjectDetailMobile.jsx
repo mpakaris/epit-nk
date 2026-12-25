@@ -26,6 +26,7 @@ import { Paperclip, FileText, Send, Trash2, MoreHorizontal, MessageSquare } from
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 
 const PROJ_BG   = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -425,7 +426,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const isOwner = project ? (project.owner_id === currentUser?.id || project.created_by === currentUser?.id) : false;
   const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
-  const hasPremium = currentUser?.is_subscription_premium || (currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date());
+  const { allowed: hasPremium } = useFeatureGate('ai_prompts');
   const isReadOnly  = !!project?.is_read_only;
   const isCollectiveFrozen = !!project?.collective_id && (userMemberships || []).find(m => m.collective_id === project.collective_id)?.status === 'frozen';
   const guardReadOnly = (flag = isReadOnly || isCollectiveFrozen) => {

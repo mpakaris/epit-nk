@@ -104,7 +104,7 @@ export default function NewSurveyPage() {
   const [dupSearch, setDupSearch] = useState('');
   const [sourceSurveyId, setSourceSurveyId] = useState(null);
 
-  const { allowed: canCreateHere } = useFeatureGate('document_create', {
+  const { allowed: canCreateHere, upgradeTarget } = useFeatureGate('document_create', {
     inCollective: !!collectiveId,
   });
 
@@ -225,14 +225,14 @@ export default function NewSurveyPage() {
           onChange={(id) => { setCollectiveId(id); setUpgradeGate(false); }}
           onClose={() => router.back()}
           onNext={() => {
-            if (collectiveId && !canCreateHere) { setUpgradeGate(true); return; }
+            if (!canCreateHere) { setUpgradeGate(true); return; }
             setMobileStep(2);
           }}
           docType="survey"
         />
         {upgradeGate && (
           <div style={{ position: 'fixed', bottom: 100, left: '50%', transform: 'translateX(-50%)', zIndex: 200 }}>
-            <UpgradePrompt target="premium" variant="inline" />
+            <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />
           </div>
         )}
       </>
@@ -291,9 +291,9 @@ export default function NewSurveyPage() {
                   {selectedCollective ? selectedCollective.name : t('desktop.workspacePersonal')}
                 </p>
 
-                {collectiveId && !canCreateHere && (
+                {!canCreateHere && (
                   <div style={{ marginBottom: 16 }}>
-                    <UpgradePrompt target="premium" variant="inline" />
+                    <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />
                   </div>
                 )}
 
@@ -392,7 +392,7 @@ export default function NewSurveyPage() {
                 </div>
 
                 <div style={{ padding: '0 16px 24px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {collectiveId && !canCreateHere && <UpgradePrompt target="premium" variant="inline" />}
+                  {!canCreateHere && <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />}
                   <button type="submit" form="new-survey-form" disabled={isSubmitting || !title.trim() || !canCreateHere}
                     style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: (!title.trim() || isSubmitting || !canCreateHere) ? 0.5 : 1 }}>
                     {isSubmitting ? t('saving') : t('createSurvey')}
@@ -480,7 +480,7 @@ export default function NewSurveyPage() {
                 </div>
 
                 <div style={{ padding: '0 16px 24px', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {collectiveId && !canCreateHere && <UpgradePrompt target="premium" variant="inline" />}
+                  {!canCreateHere && <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />}
                   <button type="button" onClick={handleDuplicate} disabled={isSubmitting || !sourceSurveyId || !canCreateHere}
                     style={{ width: '100%', height: 56, borderRadius: 999, background: '#6D3FD1', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!sourceSurveyId || isSubmitting || !canCreateHere) ? 0.5 : 1 }}>
                     {isSubmitting ? <><Loader2 size={18} className="animate-spin" />{t('saving')}</> : <><Copy size={18} />{t('duplicateBtn')}</>}
@@ -686,7 +686,7 @@ export default function NewSurveyPage() {
           )}
 
           <div className="show-mobile" style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {collectiveId && !canCreateHere && <UpgradePrompt target="premium" variant="inline" />}
+            {!canCreateHere && <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />}
             <button type="button" onClick={handleDuplicate} disabled={isSubmitting || !sourceSurveyId || !canCreateHere}
               style={{ width: '100%', height: 56, borderRadius: 999, background: '#6D3FD1', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!sourceSurveyId || isSubmitting || !canCreateHere) ? 0.5 : 1 }}>
               {isSubmitting ? t('saving') : t('duplicateBtn')}
@@ -739,7 +739,7 @@ export default function NewSurveyPage() {
           </div>
 
           <div className="show-mobile" style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {collectiveId && !canCreateHere && <UpgradePrompt target="premium" variant="inline" />}
+            {!canCreateHere && <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />}
             <button type="submit" disabled={isSubmitting || !canCreateHere} style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: (!canCreateHere || isSubmitting) ? 0.5 : 1 }}>
               {isSubmitting ? t('saving') : t('startSurvey')}
             </button>

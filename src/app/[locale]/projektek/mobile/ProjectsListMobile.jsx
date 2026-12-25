@@ -13,7 +13,6 @@ import { useTransferRequests } from '@/hooks/useTransferRequests';
 import { normalizeHU } from '@/lib/utils';
 import { formatMoney, formatDate } from '@/lib/constants';
 import { calculateProjectFinancials } from '@/lib/calculations';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { podColor } from '@/lib/podColor';
 import useOnline from '@/hooks/useOnline';
 
@@ -198,11 +197,11 @@ function ProjectsListMobileInner() {
     activeCollectiveId, setActiveContext,
   } = useApp();
   const activeColl = (userMemberships || []).find(c => c.collective_id === activeCollectiveId);
-  const atCreateLimit = !activeCollectiveId && !isEffectivePremium(currentUser || {}) && (projects || []).filter(pr => !pr.collective_id && !pr.deleted_at).length >= 1;
 
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const isFrozen = activeColl?.status === 'frozen';
   const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
+  const [createGateOpen, setCreateGateOpen] = useState(false);
 
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
@@ -239,9 +238,7 @@ function ProjectsListMobileInner() {
   const liveProjects = useMemo(() => (projects || []).filter(proj => !proj.deleted_at), [projects]);
 
   const hasCollectives = (userMemberships || []).length > 0;
-  const isPremium = isEffectivePremium(currentUser);
-  const personalCount = useMemo(() => liveProjects.filter(pr => !pr.collective_id).length, [liveProjects]);
-  const atBasicLimit = !isPremium && personalCount >= 1;
+  const { allowed: canCreatePersonal } = useFeatureGate('document_create', { inCollective: false });
 
   // Workspace-grouped pods — only the active pod has real data loaded; others show null count
   const workspaces = useMemo(() => [
@@ -250,7 +247,7 @@ function ProjectsListMobileInner() {
       name: tPods('personal'), sub: tPods('personalSub'),
       projects: liveProjects.filter(pr => !pr.collective_id),
       count: activePodId === 'personal' ? liveProjects.filter(pr => !pr.collective_id).length : null,
-      canCreate: !atBasicLimit,
+      canCreate: canCreatePersonal,
     },
     ...(userMemberships || []).map(col => ({
       id: col.collective_id,
@@ -264,7 +261,7 @@ function ProjectsListMobileInner() {
       status: col.status || 'active',
       role: col.role,
     })),
-  ], [liveProjects, userMemberships, atBasicLimit, tPods, activePodId]);
+  ], [liveProjects, userMemberships, canCreatePersonal, tPods, activePodId]);
 
   const getMemberRole = useCallback((project) => {
     if (!project?.collective_id) return null;
@@ -461,12 +458,14 @@ function ProjectsListMobileInner() {
         })()}
       </div>
 
+      <UpgradePrompt target={upgradeTarget || 'premium'} isOpen={createGateOpen} onClose={() => setCreateGateOpen(false)} />
+
       <Dock
         activeTab="projects"
         onCreatePress={() => {
           if (activeCollectiveId && activeColl?.role !== 'owner' && activeColl?.role !== 'admin') { setActiveSheet('contributor-blocked'); return; }
           if (isFrozen) { openContactOwner(); return; }
-          if (atCreateLimit) { openUpgrade(); return; }
+          if (!canCreate) { setCreateGateOpen(true); return; }
           router.push(p('/projektek/uj'));
         }}
         activePodColor={{ plusBg: '#263248', plusFg: '#FFFFFF' }}

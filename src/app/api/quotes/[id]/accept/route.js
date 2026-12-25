@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { documentCreateBlock } from '@/lib/checkGate';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -37,6 +38,13 @@ export async function POST(request, { params }) {
   if (quote.status === 'accepted') {
     return Response.json({ error: 'Az ajánlat már el van fogadva.' }, { status: 409 });
   }
+
+  // Accepting creates a project, so the caller needs the right to create one
+  const { data: callerTier } = await admin.from('profiles')
+    .select('role, is_subscription_premium, subscription_tier, trial_ends_at')
+    .eq('id', user.id).single();
+  const createBlocked = documentCreateBlock(callerTier, 'project', !!quote.collective_id);
+  if (createBlocked) return createBlocked;
 
   // 1. Create the project first
   const projDescription = [quote.work_type, quote.description].filter(Boolean).join(' – ');

@@ -13,6 +13,8 @@ import LockedDocumentModal from '@/components/LockedDocumentModal';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanners';
 import UpgradeModal from '@/components/UpgradeModal';
+import UpgradePrompt from '@/components/UpgradePrompt';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider } from '@/context/ReadOnlyUpgradeContext';
 import StatusBadge from '@/components/StatusBadge';
@@ -189,6 +191,12 @@ function OfferDetailDesktopInner() {
   const [savingSection,        setSavingSection]        = useState(false);
 
   const ctxQuote = quotes.find(q => q.id === id);
+
+  // Duplicate and "convert to project" create a new document
+  const { allowed: canCreateDoc, upgradeTarget: createUpgradeTarget } = useFeatureGate('document_create', {
+    inCollective: !!(ctxQuote || fallbackQuote)?.collective_id,
+  });
+  const [createGateOpen, setCreateGateOpen] = useState(false);
 
   useEffect(() => {
     if (!dataReady || ctxQuote || fallbackFetching || fallbackQuote !== null) return;
@@ -543,6 +551,7 @@ function OfferDetailDesktopInner() {
 
   const handleConvert = async () => {
     if (guardReadOnly()) return;
+    if (!canCreateDoc) { setCreateGateOpen(true); return; }
     setIsConverting(true); setConvertError(null);
     try { const proj = await convertQuoteToProject(id); setConvertedProject(proj); }
     catch (err) { setConvertError(err.message || tc('error')); }
@@ -568,6 +577,7 @@ function OfferDetailDesktopInner() {
   };
 
   const handleDuplicate = async () => {
+    if (!canCreateDoc) { setShowDuplicateModal(false); setCreateGateOpen(true); return; }
     setIsDuplicating(true);
     try {
       const newQuote = await createQuote({
@@ -1655,6 +1665,7 @@ function OfferDetailDesktopInner() {
       )}
 
       <AlertModal isOpen={!!alertModal} onClose={() => setAlertModal(null)} message={alertModal?.message} variant={alertModal?.variant} />
+      <UpgradePrompt target={createUpgradeTarget || 'premium'} isOpen={createGateOpen} onClose={() => setCreateGateOpen(false)} />
 
       <NewClientModal
         isOpen={showNewClientModal}

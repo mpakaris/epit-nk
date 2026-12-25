@@ -2,8 +2,10 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
-import { isEffectivePremium, checkPersonalLimit } from '@/lib/subscriptionLimits';
+import { checkGate, documentCreateBlock } from '@/lib/checkGate';
 import { generateWorkProgram } from '@/lib/generateWorkProgram';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -21,6 +23,10 @@ export async function POST(request) {
     .single();
   if (!profile) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
+  const aiGate = checkGate(profile, 'ai_prompts');
+  if (!aiGate.allowed)
+    return Response.json({ error: aiGate.error, upgrade_required: aiGate.upgradeTarget }, { status: 403 });
+
   let body;
   try { body = await request.json(); }
   catch { return Response.json({ error: 'Érvénytelen kérés' }, { status: 400 }); }
@@ -37,13 +43,17 @@ export async function POST(request) {
       .eq('user_id', user.id)
       .maybeSingle();
     if (!mem || mem.status !== 'active') return Response.json({ error: 'Forbidden' }, { status: 403 });
-  } else {
-    if (profile.role !== 'superadmin' && !isEffectivePremium(profile)) {
-      const check = await checkPersonalLimit(admin, user.id, 'quotes', 'basic_max_quotes');
-      if (!check.allowed)
-        return Response.json({ error: `Bázis csomagban maximum ${check.limit} ajánlat hozható létre. Váltj Prémiumra a korlátlan használathoz.`, code: 'LIMIT_REACHED', docType: 'quote', limit: check.limit }, { status: 403 });
-    }
+    if (profile.role !== 'superadmin' && mem.role !== 'owner' && mem.role !== 'admin')
+      return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre ajánlatot.' }, { status: 403 });
+    const statusBlocked = await checkCollectiveStatus(admin, collective_id);
+    if (statusBlocked) return statusBlocked;
   }
+
+  const createBlocked = documentCreateBlock(profile, 'quote', !!collective_id);
+  if (createBlocked) return createBlocked;
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   const openaiKey = process.env.OPEN_AI_OCR_KEY;
 
@@ -125,7 +135,8 @@ export async function POST(request) {
         section_id:                 section.id,
         user_id:                    user.id,
         entry_type:                 item.entry_type,
-        work_description:           item.description,
+        work_description:           item.short_name,
+        notes:                      item.description || '',
         quantity:                   qty,
         unit:                       item.unit,
         unit_price:                 unitPrice,
@@ -135,7 +146,6 @@ export async function POST(request) {
         pricing_product_image_url:  item.pricing_product_image_url,
         pricing_product_url:        item.pricing_product_url,
         created_by_name:            profile.display_name || null,
-        notes:                      '',
       }]);
       totalEntries++;
     }

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function PUT(request, { params }) {
   const { id } = await params;
@@ -22,6 +23,9 @@ export async function PUT(request, { params }) {
     const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', project.collective_id).eq('user_id', user.id).eq('status', 'active').single();
     if (!mem || !['owner', 'admin'].includes(mem.role)) return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
+
+  const readOnly = await checkReadOnly(admin, 'projects', id, profile.role);
+  if (readOnly) return readOnly;
 
   const { memberIds = [] } = await request.json();
 

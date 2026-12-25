@@ -5,6 +5,7 @@ import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { createNotification } from '@/lib/notificationService';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -54,6 +55,9 @@ export async function POST(request) {
 
   const statusBlocked = await checkCollectiveStatus(admin, project.collective_id);
   if (statusBlocked) return statusBlocked;
+
+  const readOnly = await checkReadOnly(admin, 'projects', projectId, profile.role);
+  if (readOnly) return readOnly;
 
   const { data: callerProfile } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
 

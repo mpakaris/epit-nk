@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import Modal from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
 import CollectiveSubscriptionModal from '@/components/CollectiveSubscriptionModal';
@@ -51,7 +50,6 @@ export default function SurveyListDesktop() {
 
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
 
-  const atCreateLimit = !activeCollectiveId && !isEffectivePremium(currentUser || {}) && (surveys || []).length >= 1;
 
   const [search, setSearch]           = useState('');
   const [filter, setFilter]           = useState('all');
@@ -72,6 +70,7 @@ export default function SurveyListDesktop() {
   const isFrozen = activeColl?.status === 'frozen';
 
   const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
+  const { allowed: canUseCollectives } = useFeatureGate('collective_access');
 
   const allSurveys = useMemo(() => surveys || [], [surveys]);
 
@@ -192,7 +191,7 @@ export default function SurveyListDesktop() {
             ? (
               <button
                 className="dk-btn dk-btn-w"
-                onClick={() => isFrozen ? setCollectiveModal(true) : atCreateLimit ? setUpgradeModal({ docType: 'survey' }) : router.push(p('/felmeres/uj'))}
+                onClick={() => isFrozen ? setCollectiveModal(true) : router.push(p('/felmeres/uj'))}
               >
                 <Plus size={20} aria-hidden="true" />
                 {t('new')}
@@ -389,7 +388,7 @@ export default function SurveyListDesktop() {
                       {canTransfer && (
                         <button
                           className="dk-btn dk-btn-l"
-                          onClick={() => isEffectivePremium(currentUser || {}) ? setTransferOpen(true) : setUpgradeModal({ docType: 'survey' })}
+                          onClick={() => canUseCollectives ? setTransferOpen(true) : setUpgradeModal({ docType: 'survey' })}
                           style={{ flex: 1, justifyContent: 'center' }}
                         >
                           <ArrowRightLeft size={18} aria-hidden="true" />

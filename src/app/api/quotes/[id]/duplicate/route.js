@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
-import { isEffectivePremium, checkPersonalLimit } from '@/lib/subscriptionLimits';
+import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function POST(request, { params }) {
@@ -54,12 +54,21 @@ export async function POST(request, { params }) {
   // The duplicate always lands in the same workspace as the source
   const collectiveId = source.collective_id || null;
 
-  // Subscription limit check (personal only)
-  if (!collectiveId && !isSuperAdmin && !isEffectivePremium(profile)) {
-    const check = await checkPersonalLimit(admin, user.id, 'quotes', 'basic_max_quotes');
-    if (!check.allowed)
-      return Response.json({ error: `Bázis csomagban maximum ${check.limit} ajánlat hozható létre. Váltj Prémiumra a korlátlan használathoz.`, code: 'LIMIT_REACHED', docType: 'quote', limit: check.limit }, { status: 403 });
+  // Creating in a collective is owner/admin only, same as POST /api/quotes
+  if (collectiveId && !isSuperAdmin) {
+    const { data: mem } = await admin
+      .from('collective_members')
+      .select('role')
+      .eq('collective_id', collectiveId)
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .maybeSingle();
+    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+      return Response.json({ error: 'Csak a kollektíva tulajdonosa vagy adminja hozhat létre ajánlatot.' }, { status: 403 });
   }
+
+  const createBlocked = documentCreateBlock(profile, 'quote', !!collectiveId);
+  if (createBlocked) return createBlocked;
 
   // Collective status guard
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);

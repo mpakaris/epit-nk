@@ -4,6 +4,7 @@ import { sendEmail } from '@/lib/email';
 import { wrapEmail, buildPortalCtaHtml, fillTemplate } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -42,6 +43,9 @@ export async function POST(request, { params }) {
     if (!isOwner && !isKollektivOwner)
       return Response.json({ error: 'Csak a projekt tulajdonosa küldhet számlát.' }, { status: 403 });
   }
+
+  const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
+  if (readOnly) return readOnly;
 
   if (invoice.is_approved === false)
     return Response.json({ error: 'A számla még nincs jóváhagyva.' }, { status: 403 });

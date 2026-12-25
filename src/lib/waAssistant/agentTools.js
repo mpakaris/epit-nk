@@ -1,3 +1,4 @@
+import { checkGate } from '@/lib/checkGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { saveConversation, saveLastAction } from './conversation';
 import { logAudit } from '@/lib/audit';
@@ -367,6 +368,12 @@ export function buildToolExecutors({ account, conversation, phoneNumber, mediaUr
 
   return {
     create_survey: async ({ title, location }) => {
+      const { data: profile } = await admin.from('profiles')
+        .select('role, is_subscription_premium, subscription_tier, trial_ends_at')
+        .eq('id', account.userId).maybeSingle();
+      const gate = checkGate(profile, 'document_create', { inCollective: !!account.collectiveId });
+      if (!gate.allowed) return { success: false, error: gate.error };
+
       const { data: survey, error } = await admin.from('surveys').insert({
         owner_id:      account.userId,
         collective_id: account.collectiveId || null,

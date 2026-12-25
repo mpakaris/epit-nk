@@ -320,6 +320,10 @@ VÍZSZERELÉS: csap csere 1h | WC+mosdó+csap+zuhany 8h | csőcsere 6h | radiát
 VILLANYSZERELÉS: konnektor/kapcsoló 1 db/db
 ÁLTALÁNOS: hulladék elszállítás 1 nap (transport) | takarítás 1h (labour)
 
+TÉTELMEGNEVEZÉS SZABÁLYOK:
+- "short_name": max 4 szó, tömör tétel-azonosító (pl. "Falicsempézés", "Csemperagasztó", "Mosdó beépítése")
+- "description": részletes leírás amit csak akkor lát az ügyfél ha megnyitja a tételt — null ha nincs extra infó
+
 entry_type útmutató:
 - material  = fizikai anyag, fogyóeszköz
 - labour    = munkadíj, emberi munka
@@ -340,7 +344,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
       "window_count": number or null,
       "door_count": number or null,
       "items": [
-        { "description": "string", "quantity": number, "unit": "string", "entry_type": "material|labour|transport|equipment|other" }
+        { "short_name": "string", "description": "string or null", "quantity": number, "unit": "string", "entry_type": "material|labour|transport|equipment|other" }
       ]
     }
   ]
@@ -360,8 +364,12 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
   for (const e of rawEntries) {
     const rawItems = (e.items || []).slice(0, 50);
     const items = rawItems
-      .map(item => ({ ...item, description: (item.description || item.name)?.toString().trim() }))
-      .filter(item => item.description);
+      .map(item => ({
+        ...item,
+        short_name:  (item.short_name || item.description || item.name)?.toString().trim(),
+        description: item.description?.toString().trim() || null,
+      }))
+      .filter(item => item.short_name);
 
     if (!items.length) continue;
 

@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import UpgradeModal from '@/components/UpgradeModal';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { formatDate } from '@/lib/constants';
 import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
@@ -50,7 +50,7 @@ export default function NewSurveyMobile() {
   const searchParams = useSearchParams();
   const {
     currentUser, collectives, clients, surveys,
-    createSurvey, updateSurvey, createClient, isDemoMode, profile,
+    createSurvey, updateSurvey, createClient, isDemoMode,
   } = useApp();
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
@@ -113,8 +113,10 @@ export default function NewSurveyMobile() {
   const [genError, setGenError] = useState('');
 
   const collectiveId = selectedWs === 'personal' ? null : selectedWs;
+  const [upgradeDocType, setUpgradeDocType] = useState(null);
 
-  const { allowed: canCreateHere } = useFeatureGate('document_create', {
+  const { allowed: canPreCheck } = useFeatureGate('pre_check');
+  const { allowed: canCreateHere, upgradeTarget } = useFeatureGate('document_create', {
     inCollective: selectedWs !== 'personal',
   });
 
@@ -169,10 +171,6 @@ export default function NewSurveyMobile() {
   const handleSubmitBlank = useCallback(async () => {
     if (!title.trim()) { setError(tS('titleRequired')); return; }
 
-    if (profile && !isEffectivePremium(profile) && surveys.length >= 5) {
-      setError(t('surveyLimitReached'));
-      return;
-    }
 
     setSaving(true);
     setError('');
@@ -180,18 +178,15 @@ export default function NewSurveyMobile() {
       const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId });
       router.push(isDemoMode ? `/demo/felmeres/${survey.id}` : `/felmeres/${survey.id}`);
     } catch (e) {
+      if (e.code === 'LIMIT_REACHED') { setUpgradeDocType(e.docType); setSaving(false); return; }
       setError(e.message || tS('saveError'));
       setSaving(false);
     }
-  }, [title, clientId, collectiveId, surveys, profile, createSurvey, router, isDemoMode, tS, t]);
+  }, [title, clientId, collectiveId, createSurvey, router, isDemoMode, tS]);
 
   const handleSubmitAI = useCallback(async () => {
     if (!title.trim()) { setError(tS('titleRequired')); return; }
 
-    if (profile && !isEffectivePremium(profile) && surveys.length >= 5) {
-      setError(t('surveyLimitReached'));
-      return;
-    }
 
     setSaving(true);
     setError('');
@@ -200,19 +195,16 @@ export default function NewSurveyMobile() {
       setAiSurveyId(survey.id);
       setStep(4);
     } catch (e) {
+      if (e.code === 'LIMIT_REACHED') { setUpgradeDocType(e.docType); setSaving(false); return; }
       setError(e.message || tS('saveError'));
     } finally {
       setSaving(false);
     }
-  }, [title, clientId, collectiveId, surveys, profile, createSurvey, tS, t]);
+  }, [title, clientId, collectiveId, createSurvey, tS]);
 
   const handleDuplicate = useCallback(async () => {
     if (!sourceSurveyId) return;
 
-    if (profile && !isEffectivePremium(profile) && surveys.length >= 5) {
-      setError(t('surveyLimitReached'));
-      return;
-    }
 
     setSaving(true);
     setError('');
@@ -225,8 +217,9 @@ export default function NewSurveyMobile() {
         body: JSON.stringify({ collective_id: collectiveId, ...(dupTitle && { title: dupTitle }) }),
       });
       if (!res.ok) {
-        const { error: errMsg } = await res.json().catch(() => ({}));
-        setError(errMsg || tS('saveError'));
+        const { error: errMsg, code, docType } = await res.json().catch(() => ({}));
+        if (code === 'LIMIT_REACHED') setUpgradeDocType(docType);
+        else setError(errMsg || tS('saveError'));
         setSaving(false);
         return;
       }
@@ -236,7 +229,7 @@ export default function NewSurveyMobile() {
       setError(e.message || tS('saveError'));
       setSaving(false);
     }
-  }, [sourceSurveyId, collectiveId, surveys, profile, router, isDemoMode, tS, t, dupGroups]);
+  }, [sourceSurveyId, collectiveId, router, isDemoMode, tS, dupGroups]);
 
   // AI description handlers — transcript appends to the shared text field
   const handleAddRecording = useCallback((transcript) => {
@@ -280,7 +273,7 @@ export default function NewSurveyMobile() {
 
   // Step 3: AI generates questions from title + dictated text (no DB entry yet)
   const handlePcGenerateQuestions = useCallback(async () => {
-    if (profile && !isEffectivePremium(profile)) { setPcGenError(tP('premiumGate')); return; }
+    if (!canPreCheck) { setPcGenError(tP('premiumGate')); return; }
     if (!pcTitle.trim()) { setPcGenError(tP('titleLabel') + ' kötelező.'); return; }
     if (!pcDictateText.trim()) { setPcGenError('Kérjük, írd le röviden a munkát.'); return; }
     setPcGenerating(true);
@@ -303,7 +296,7 @@ export default function NewSurveyMobile() {
     } finally {
       setPcGenerating(false);
     }
-  }, [pcTitle, pcDictateText, tP]);
+  }, [pcTitle, pcDictateText, tP, canPreCheck]);
 
   // Step 4: edit/delete questions — state only, no DB yet
   const handlePcDeleteQuestion = useCallback((qId) => {
@@ -483,9 +476,9 @@ export default function NewSurveyMobile() {
               </div>
             )}
 
-            {selectedWs !== 'personal' && !canCreateHere && (
+            {!canCreateHere && (
               <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-                <UpgradePrompt target="premium" variant="inline" />
+                <UpgradePrompt target={upgradeTarget || 'premium'} variant="inline" />
               </div>
             )}
           </div>
@@ -535,7 +528,7 @@ export default function NewSurveyMobile() {
 
             {/* Pre-check (Premium) */}
             <button type="button" onClick={() => {
-              if (profile && !isEffectivePremium(profile)) { setError(tP('premiumGate')); return; }
+              if (!canPreCheck) { setError(tP('premiumGate')); return; }
               handleSelectMode('precheck');
             }}
               style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px', border: 0, borderRadius: 26, background: '#fff', color: 'var(--m-ink)', textAlign: 'left', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', cursor: 'pointer', position: 'relative' }}>
@@ -983,8 +976,8 @@ export default function NewSurveyMobile() {
         {step < 3 && (
           <button
             onClick={() => setStep(step === 1 && mode === 'precheck' ? 3 : step + 1)}
-            disabled={saving || (step === 1 && !canCreateHere && selectedWs !== 'personal')}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (saving || (step === 1 && !canCreateHere && selectedWs !== 'personal')) ? 'default' : 'pointer', opacity: (saving || (step === 1 && !canCreateHere && selectedWs !== 'personal')) ? 0.4 : 1 }}>
+            disabled={saving || (step === 1 && !canCreateHere)}
+            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: (saving || (step === 1 && !canCreateHere)) ? 'default' : 'pointer', opacity: (saving || (step === 1 && !canCreateHere)) ? 0.4 : 1 }}>
             {t('continueBtn')}
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
@@ -1062,6 +1055,8 @@ export default function NewSurveyMobile() {
           </button>
         )}
       </div>
+
+      <UpgradeModal isOpen={!!upgradeDocType} onClose={() => setUpgradeDocType(null)} docType={upgradeDocType} />
 
       {clientSheet && (
         <QuickClientSheet

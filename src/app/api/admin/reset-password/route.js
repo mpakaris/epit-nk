@@ -13,10 +13,11 @@ export async function POST(request) {
     const { data: callerProfile } = await adminClient
       .from('profiles').select('role, active_collective_id, display_name').eq('id', caller.id).single();
 
-    if (!callerProfile || !['admin', 'superadmin'].includes(callerProfile.role))
+    // Superadmin only: an account spans workspaces, so no collective admin may take it over.
+    if (callerProfile?.role !== 'superadmin')
       return NextResponse.json({ error: 'Nincs jogosultsága!' }, { status: 403 });
 
-    const { userId, temporaryPassword = 'OkosSzaki2026!' } = await request.json();
+    const { userId, temporaryPassword } = await request.json();
     if (!userId) return NextResponse.json({ error: 'A felhasználó azonosító kötelező!' }, { status: 400 });
     if (!temporaryPassword || temporaryPassword.length < 6)
       return NextResponse.json({ error: 'A jelszónak legalább 6 karakter hosszúnak kell lennie!' }, { status: 400 });
@@ -25,16 +26,6 @@ export async function POST(request) {
       .from('profiles').select('role, display_name').eq('id', userId).single();
 
     if (!targetProfile) return NextResponse.json({ error: 'A felhasználó nem található!' }, { status: 404 });
-
-    if (callerProfile.role !== 'superadmin') {
-      if (callerProfile.active_collective_id) {
-        const { data: mem } = await adminClient.from('collective_members')
-          .select('user_id').eq('collective_id', callerProfile.active_collective_id).eq('user_id', userId).eq('status', 'active').maybeSingle();
-        if (!mem) return NextResponse.json({ error: 'Nincs jogosultsága más kollektíva felhasználójának jelszóvisszaállításához!' }, { status: 403 });
-      }
-      if (targetProfile.role === 'admin')
-        return NextResponse.json({ error: 'Admin jelszavát csak Superadmin állíthatja vissza!' }, { status: 403 });
-    }
 
     const { error: authError } = await adminClient.auth.admin.updateUserById(userId, {
       password: temporaryPassword,

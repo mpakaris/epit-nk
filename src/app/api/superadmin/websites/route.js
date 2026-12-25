@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { applyDowngradeLock, clearDowngradeLock } from '@/lib/downgradeLock';
 
 async function requireSuperadmin() {
   const supabase = await createClient();
@@ -48,12 +49,18 @@ export async function PATCH(request) {
 
   // is_subscription_premium is now derived from subscription_tier via DB trigger.
   // Setting subscription_tier is the correct path; the trigger syncs the boolean.
+  // Removing Premium drops to Free (Basic is a paid tier), with the usual document lock.
+  const tier = is_subscription_premium ? 'premium' : 'free';
   const { error } = await admin
     .from('profiles')
-    .update({ subscription_tier: is_subscription_premium ? 'premium' : 'basic' })
+    .update(is_subscription_premium
+      ? { subscription_tier: tier }
+      : { subscription_tier: tier, is_subscription_premium: false, trial_ends_at: null })
     .eq('id', userId);
 
   if (error) return Response.json({ error: error.message }, { status: 500 });
-  logAudit({ userId: user.id, userName: '', action: 'Website subscription override', targetType: 'subscription', targetId: userId, details: { subscription_tier: is_subscription_premium ? 'premium' : 'basic' } });
+  if (is_subscription_premium) await clearDowngradeLock(userId, admin);
+  else await applyDowngradeLock(userId, admin);
+  logAudit({ userId: user.id, userName: '', action: 'Website subscription override', targetType: 'subscription', targetId: userId, details: { subscription_tier: tier } });
   return Response.json({ ok: true });
 }

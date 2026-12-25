@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
+import { ownsSubscription } from '@/lib/subscriptionOwnership';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
@@ -67,6 +68,11 @@ export async function POST(request) {
       .eq('id', collectiveId)
       .single();
     collectiveCreatedAt = col?.created_at ?? null;
+  }
+
+  if (!(await ownsSubscription(admin, { userId: user.id, subscriptionId, collectiveId }))) {
+    logAudit({ userId: user.id, userName: user.email, action: 'Subscription cancel blocked — not owner', targetType: 'payment', targetId: subscriptionId });
+    return NextResponse.json({ error: 'Ez az előfizetés nem a tiéd.' }, { status: 403 });
   }
 
   // ── Helper: resolve the real Creem subscription ID ────────────────────────

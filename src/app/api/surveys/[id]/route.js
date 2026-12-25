@@ -85,9 +85,9 @@ export async function PATCH(request, { params }) {
   if (fields._action === 'unlock') {
     if (!isOwner && !isSuperAdmin)
       return Response.json({ error: 'Csak a dokumentum tulajdonosa oldhatja fel a zárolást.' }, { status: 403 });
-    const check = await canUnlockToPersonal('survey', ctx.user.id, ctx.profile);
+    const check = canUnlockToPersonal(ctx.profile, ctx.survey);
     if (!check.allowed)
-      return Response.json({ error: 'Nincs szabad hely az előfizetésedben.', reason: check.reason, limit: check.limit }, { status: 402 });
+      return Response.json({ error: 'A feloldáshoz Alap vagy Prémium előfizetés szükséges.', reason: check.reason }, { status: 402 });
     const { data, error } = await ctx.admin.from('surveys')
       .update({ locked_reason: null, locked_at: null })
       .eq('id', id).select().single();
@@ -104,7 +104,7 @@ export async function PATCH(request, { params }) {
 
   // Contributors are restricted to property info fields only
   const PROPERTY_FIELDS = ['plot_size_m2', 'garden_size_m2', 'electrical_phases', 'electrical_ampere', 'electrical_voltage', 'heating_type', 'property_notes'];
-  const ALL_FIELDS = ['title', 'notes', 'date', 'location', 'client_id', 'shared_with', 'collective_id', 'status', 'done_at', 'reopened_at', 'archived_at', 'voice_notes', ...PROPERTY_FIELDS];
+  const ALL_FIELDS = ['title', 'notes', 'date', 'location', 'client_id', 'shared_with', 'status', 'done_at', 'reopened_at', 'archived_at', 'voice_notes', ...PROPERTY_FIELDS];
   const allowedFields = (isContributor && !isKollektivOwner && !isOwner && !isSuperAdmin) ? PROPERTY_FIELDS : ALL_FIELDS;
 
   const update = {};

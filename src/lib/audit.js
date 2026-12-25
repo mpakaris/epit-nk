@@ -1,9 +1,17 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 
-const EXCLUDED_EMAILS = new Set(
-  (process.env.NEXT_PUBLIC_CLARITY_EXCLUDED_EMAILS || '')
-    .split(',').map(e => e.trim()).filter(Boolean)
-);
+const EXCLUDED_EMAILS = new Set([
+  'mpakaris@gmail.com',
+  'nikos.mpakaris@googlemail.com',
+  'nikos.mpakaris@gmail.com',
+  'nikos.mpakaris@mppm-consulting.com',
+  'okosszaki1@gmail.com',
+  'okosszaki2@gmail.com',
+  'okosszaki3@gmail.com',
+  'okosszaki4@gmail.com',
+  ...(process.env.NEXT_PUBLIC_CLARITY_EXCLUDED_EMAILS || '')
+    .split(',').map(e => e.trim()).filter(Boolean),
+]);
 
 // Convenience wrapper for server-side error logging
 export async function logError({

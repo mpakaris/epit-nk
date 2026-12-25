@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
@@ -198,9 +197,6 @@ export default function OfferNewMobile() {
   }, [saving, origin, AI_STEPS.length]);
 
   // ── Subscription gate ─────────────────────────────────────────────────────
-  const isPremium  = isEffectivePremium(currentUser);
-  const quoteCount = useMemo(() => (quotes || []).filter(q => !q.deleted_at).length, [quotes]);
-  const atLimit    = !isPremium && quoteCount >= 5;
 
   // ── Collective gate — Basic users cannot create in a collective ───────────
   const { allowed: canCreateHere, upgradeTarget: collectiveUpgradeTarget } = useFeatureGate(
@@ -265,7 +261,6 @@ export default function OfferNewMobile() {
 
   // ── AI create handler ─────────────────────────────────────────────────────
   const handleAiCreate = useCallback(async () => {
-    if (atLimit) { setUpgradeDocType('quote'); return; }
     if (!title.trim()) { setAlertModal({ open: true, message: t('titleRequired') }); return; }
     setSaving(true);
     try {
@@ -282,8 +277,9 @@ export default function OfferNewMobile() {
         }),
       });
       if (!res.ok) {
-        const { error } = await res.json().catch(() => ({}));
-        setAlertModal({ open: true, message: error || t('saveError') });
+        const body = await res.json().catch(() => ({}));
+        if (body.code === 'LIMIT_REACHED') { setUpgradeDocType(body.docType); return; }
+        setAlertModal({ open: true, message: body.error || t('saveError') });
         return;
       }
       const { quoteId } = await res.json();
@@ -300,12 +296,11 @@ export default function OfferNewMobile() {
     } finally {
       setSaving(false);
     }
-  }, [atLimit, title, aiDescription, aiLabourOnly, clientId, space, currentUser, t, router, p, cacheQuote]);
+  }, [title, aiDescription, aiLabourOnly, clientId, space, currentUser, t, router, p, cacheQuote]);
 
   // ── Create handler ────────────────────────────────────────────────────────
   const handleCreate = async () => {
     if (origin === 'ai') { handleAiCreate(); return; }
-    if (atLimit) { setUpgradeDocType('quote'); return; }
     if (!title.trim()) { setAlertModal({ open: true, message: t('titleRequired') }); return; }
     setSaving(true);
     try {
@@ -462,7 +457,7 @@ export default function OfferNewMobile() {
                 </span>
               </div>
             )}
-            {space !== 'personal' && !canCreateHere && (
+            {!canCreateHere && (
               <div style={{ display: 'flex', justifyContent: 'center' }}>
                 <UpgradePrompt target={collectiveUpgradeTarget || 'premium'} variant="inline" />
               </div>

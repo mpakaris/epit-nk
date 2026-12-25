@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkGate } from '@/lib/checkGate';
 
 const TABLE_MAP  = { project: 'projects', quote: 'quotes', survey: 'surveys' };
 const TITLE_FIELD = { project: 'name',    quote: 'title',  survey: 'title'   };
@@ -22,7 +23,7 @@ export async function POST(request) {
   const titleField = TITLE_FIELD[document_type];
   const { data: doc } = await admin
     .from(TABLE_MAP[document_type])
-    .select(`id, owner_id, collective_id, created_by, ${titleField}`)
+    .select(`id, owner_id, collective_id, created_by, is_seed, is_read_only, ${titleField}`)
     .eq('id', document_id)
     .is('deleted_at', null)
     .maybeSingle();
@@ -32,6 +33,14 @@ export async function POST(request) {
     return Response.json({ error: 'Nincs jogosultságod ehhez a dokumentumhoz.' }, { status: 403 });
   if (doc.collective_id)
     return Response.json({ error: 'A dokumentum már kollektívában van.' }, { status: 400 });
+  const { data: tierProfile } = await admin.from('profiles')
+    .select('role, subscription_tier, is_subscription_premium, trial_ends_at')
+    .eq('id', user.id).single();
+  const gate = checkGate(tierProfile, 'collective_access');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
+
+  if (doc.is_seed || doc.is_read_only)
+    return Response.json({ error: 'A mintadokumentum és a csak olvasható dokumentum nem helyezhető át.' }, { status: 403 });
 
   // Get user's role in the target collective
   const { data: membership } = await admin

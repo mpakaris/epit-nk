@@ -195,7 +195,11 @@ export function makeQuoteActions({
   const convertQuoteToProject = async (quoteId) => {
     const res = await fetch(`/api/quotes/${quoteId}/accept`, { method: 'POST' });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(body.error || 'Hiba történt. Kérjük, próbáld újra.');
+    if (!res.ok) {
+      const err = new Error(body.error || 'Hiba történt. Kérjük, próbáld újra.');
+      err.code = body.code; err.docType = body.docType;
+      throw err;
+    }
 
     const proj = body.project;
     setProjects(prev => [{ ...proj, members: [] }, ...prev]);

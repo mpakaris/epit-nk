@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 async function requireAuth(supabase, admin) {
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -61,6 +62,9 @@ export async function POST(request) {
     const isOwner = project.owner_id === profile.id || project.created_by === profile.id;
     if (!isOwner) return Response.json({ error: 'Access denied' }, { status: 403 });
   }
+
+  const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
+  if (readOnly) return readOnly;
 
   const { data: token, error: insertErr } = await admin.from('diary_share_tokens').insert([{
     project_id,

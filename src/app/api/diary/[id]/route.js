@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { sendEmail } from '@/lib/email';
 import { buildDiaryNotificationHtml, wrapEmail } from '@/lib/emailTemplates';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 async function getAuth(supabase, admin) {
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -55,6 +56,9 @@ export async function PATCH(request, { params }) {
 
   const statusBlocked = await checkCollectiveStatus(admin, entry.collectiveId);
   if (statusBlocked) return statusBlocked;
+
+  const readOnly = await checkReadOnly(admin, 'projects', entry.project_id, profile.role);
+  if (readOnly) return readOnly;
 
   const body = await request.json();
   const { title, body: entryBody, work_type, internal_note, client_note, entry_date, add_photo_ids, is_public, room_id } = body;
@@ -215,6 +219,9 @@ export async function DELETE(request, { params }) {
 
   const statusBlockedDel = await checkCollectiveStatus(admin, entry.collectiveId);
   if (statusBlockedDel) return statusBlockedDel;
+
+  const readOnly = await checkReadOnly(admin, 'projects', entry.project_id, profile.role);
+  if (readOnly) return readOnly;
 
   const { error: delErr } = await admin.from('diary_entries')
     .update({ deleted_at: new Date().toISOString() })

@@ -1,9 +1,10 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat } from '@/lib/aiService';
 import { logAudit } from '@/lib/audit';
+import { checkGate } from '@/lib/checkGate';
+import { getEffectiveTier } from '@/lib/featureGates';
 
 const MAX_CONTENT_CHARS = 6000; // per quote — keep total prompt manageable
 
@@ -104,6 +105,8 @@ CSAK valid json, semmi más szöveg:
 Megengedett entry_type értékek: "labour" | "material" | "other"
 Megengedett unit értékek: m² | m | fm | db | h | nap | m³ | kg | l | zsák | alk | szett | tétel`;
 
+const USED_MESSAGE = 'A sablongenerálást már felhasználtad. További generáláshoz Prémium előfizetés szükséges.';
+
 export async function POST() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -111,11 +114,10 @@ export async function POST() {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles')
-    .select('display_name, active_collective_id, is_subscription_premium, subscription_tier, trial_ends_at')
+    .select('role, display_name, active_collective_id, is_subscription_premium, subscription_tier, trial_ends_at, ai_templates_generated')
     .eq('id', user.id).single();
 
-  // Basic+ can use AI template generation (changed from Premium-only)
-  const { checkGate } = await import('@/lib/checkGate');
+  // Basic+ can use AI template generation; Basic only once
   const gate = checkGate(profile, 'templates_ai');
   if (!gate.allowed)
     return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
@@ -124,6 +126,37 @@ export async function POST() {
   if (!allowed)
     return Response.json({ error: 'Túl sok kérés. Próbáld újra egy óra múlva.' }, { status: 429 });
 
+  // Basic gets one successful run. The claim is atomic (false -> true), so two parallel
+  // requests cannot both run, and it is released again on every failure.
+  // Premium and Trial runs never set the flag, so a trial does not use the Basic run up.
+  const once = getEffectiveTier(profile) === 'basic';
+  if (once) {
+    const { data: claimed, error: claimError } = await admin.from('profiles')
+      .update({ ai_templates_generated: true })
+      .eq('id', user.id)
+      .eq('ai_templates_generated', false)
+      .select('id');
+    if (claimError) return Response.json({ error: 'Belső hiba. Kérjük, próbáld újra.' }, { status: 500 });
+    if (!claimed?.length)
+      return Response.json({ error: USED_MESSAGE, upgrade_required: 'premium', used: true }, { status: 403 });
+  }
+
+  let succeeded = false;
+  try {
+    const { response, saved } = await generateFromUploads(admin, user, profile);
+    succeeded = saved > 0;
+    return response;
+  } finally {
+    if (once && !succeeded) {
+      const { error } = await admin.from('profiles').update({ ai_templates_generated: false }).eq('id', user.id);
+      if (error) console.error('[generate-templates] releasing the Basic run failed:', error.message);
+    }
+  }
+}
+
+async function generateFromUploads(admin, user, profile) {
+  const done = (body, init, saved = 0) => ({ response: Response.json(body, init), saved });
+
   const { data: quotes } = await admin.from('uploaded_quotes')
     .select('file_name, trade, content, structured_items')
     .eq('owner_id', user.id)
@@ -131,7 +164,7 @@ export async function POST() {
     .limit(40);
 
   if (!quotes?.length)
-    return Response.json({ error: 'Nincs feltöltött ajánlat. Tölts fel legalább 1 ajánlatot.' }, { status: 400 });
+    return done({ error: 'Nincs feltöltött ajánlat. Tölts fel legalább 1 ajánlatot.' }, { status: 400 });
 
   const quotesText = quotes.map((q, i) => {
     const header = `=== AJÁNLAT ${i + 1}: ${q.file_name} (szakma: ${q.trade ?? 'ismeretlen'}) ===`;
@@ -171,7 +204,7 @@ export async function POST() {
     console.error('[generate-templates] openaiChat error:', err.message);
     logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
       action: 'generate_templates.failed', targetType: 'template', details: { error: err.message } });
-    return Response.json({ error: err.message }, { status: 500 });
+    return done({ error: err.message }, { status: 500 });
   }
 
   let parsed;
@@ -182,12 +215,12 @@ export async function POST() {
     console.error('[generate-templates] JSON parse error:', err.message,
       '\nFinish reason:', content === '' ? 'EMPTY — likely truncated (increase maxTokens)' : 'parse failure',
       '\nRaw content (first 1000):', content?.slice(0, 1000));
-    return Response.json({ error: `JSON parse failed: ${err.message}` }, { status: 500 });
+    return done({ error: `JSON parse failed: ${err.message}` }, { status: 500 });
   }
 
   const templates = parsed?.templates;
   if (!Array.isArray(templates) || !templates.length)
-    return Response.json({ error: 'Az AI nem talált elegendő mintát az ajánlatokban.' }, { status: 422 });
+    return done({ error: 'Az AI nem talált elegendő mintát az ajánlatokban.' }, { status: 422 });
 
   // Save each AI-generated template to the templates table
   const ENTRY_FIELDS = 'id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, section, pricing_product_id, pricing_product_name';
@@ -230,14 +263,9 @@ export async function POST() {
     if (full) saved.push(full);
   }
 
-  // Permanent one-time flag — marks this user as having run AI generation
-  if (saved.length > 0) {
-    await admin.from('profiles').update({ ai_templates_generated: true }).eq('id', user.id);
-  }
-
   logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
     action: 'generate_templates.success', targetType: 'template',
     details: { quote_count: quotes.length, template_count: saved.length } });
 
-  return Response.json({ templates: saved });
+  return done({ templates: saved }, undefined, saved.length);
 }

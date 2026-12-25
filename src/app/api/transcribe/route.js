@@ -1,14 +1,22 @@
 import { createClient } from '@/lib/supabase/server';
 import { elevenLabsTranscribe } from '@/lib/aiService';
+import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 export async function POST(request) {
   const supabase = await createClient();
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
+  const { allowed } = await globalRateLimit(`ai-call:${user.id}`, { limit: 30, windowSec: 3600 });
+  if (!allowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
+
   const body = await request.formData();
   const audioFile = body.get('audio');
   if (!audioFile) return Response.json({ error: 'No audio file' }, { status: 400 });
+
+  const aiBlocked = await aiPromptBlock(user.id, { count: false });
+  if (aiBlocked) return aiBlocked;
 
   const mimeType    = (audioFile.type || 'audio/webm');
   const audioBuffer = await audioFile.arrayBuffer();

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { resolveEffectiveUserId } from '@/lib/godMode';
 import { logAudit } from '@/lib/audit';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { checkGate } from '@/lib/checkGate';
 
 const SECTION_ORDER = [
   'hero', 'about', 'services', 'certifications', 'gallery',
@@ -38,7 +38,7 @@ export async function GET(request) {
 
   if (!websiteRes.data) return Response.json({ website: null, sections: [] });
 
-  const isPremium = isEffectivePremium(profileRes.data || {});
+  const isPremium = checkGate(profileRes.data, 'website_premium').allowed;
   const website = { ...websiteRes.data, is_premium: isPremium };
 
   const { data: sections } = await admin
@@ -124,7 +124,7 @@ export async function POST(request) {
       admin.from('profiles').select('is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
       admin.from('website_sections').select('*').eq('website_id', existing.id).order('order_index'),
     ]);
-    const isPremiumPost = isEffectivePremium(profileRefresh.data || {});
+    const isPremiumPost = checkGate(profileRefresh.data, 'website_premium').allowed;
     return Response.json({ website: { ...websiteRefresh.data, is_premium: isPremiumPost }, sections: sectionsRefresh.data || [] });
   }
 
@@ -150,6 +150,6 @@ export async function POST(request) {
     admin.from('website_sections').select('*').eq('website_id', website.id).order('order_index'),
     admin.from('profiles').select('is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
   ]);
-  const isPremiumCreate = isEffectivePremium(profileCreate.data || {});
+  const isPremiumCreate = checkGate(profileCreate.data, 'website_premium').allowed;
   return Response.json({ website: { ...website, is_premium: isPremiumCreate }, sections: sectionsCreate.data || [] }, { status: 201 });
 }

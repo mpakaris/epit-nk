@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 // PATCH — toggle resolved
 export async function PATCH(request, { params }) {
@@ -20,6 +21,9 @@ export async function PATCH(request, { params }) {
     || quote.owner_id === user.id
     || (quote.shared_with || []).includes(user.id);
   if (!canAccess) return Response.json({ error: 'Forbidden' }, { status: 403 });
+
+  const readOnly = await checkReadOnly(admin, 'quotes', id, profile?.role);
+  if (readOnly) return readOnly;
 
   const { data: existing } = await admin
     .from('quote_client_comments')

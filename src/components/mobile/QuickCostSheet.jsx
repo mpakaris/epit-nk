@@ -12,6 +12,7 @@ import {
   Camera, Image as ImageIcon, X, Check, Loader2, AlertCircle,
   ChevronLeft, ChevronRight, Home,
 } from 'lucide-react';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 
 const CAT_ICONS = {
   'material':  '📦',
@@ -37,7 +38,7 @@ export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }
   const { createInvoice, uploadInvoiceImage, projectRooms, currentUser, isDemoMode } = useApp();
   const router = useRouter();
   const navPrefix = isDemoMode ? '/demo' : '';
-  const hasPremium = currentUser?.is_subscription_premium || (currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date());
+  const { allowed: hasPremium } = useFeatureGate('ai_prompts');
   const t     = useTranslations('mobile.quickCost');
   const rooms = (projectRooms || []).filter(r => r.project_id === projectId);
 

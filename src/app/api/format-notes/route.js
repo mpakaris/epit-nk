@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 const MODEL = 'gpt-4o-mini';
 
@@ -14,6 +15,9 @@ export async function POST(request) {
 
   const { transcript } = await request.json();
   if (!transcript?.trim()) return Response.json({ error: 'Nincs szöveg' }, { status: 400 });
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   const userPrompt = `Formázd meg az alábbi hangfelvétel-átiratot olvasható, tömör felmérési megjegyzéssé.
 

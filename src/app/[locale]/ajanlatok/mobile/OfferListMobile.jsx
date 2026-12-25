@@ -13,7 +13,6 @@ import { useApp } from '@/context/AppContext';
 import { useTransferRequests } from '@/hooks/useTransferRequests';
 import { normalizeHU } from '@/lib/utils';
 import { formatMoney, formatDate } from '@/lib/constants';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { podColor } from '@/lib/podColor';
 import useOnline from '@/hooks/useOnline';
 
@@ -197,11 +196,12 @@ function OfferListMobileInner() {
     userCurrency, activeCollectiveId, refreshSupabaseData, setActiveContext,
   } = useApp();
   const activeColl = (userMemberships || []).find(c => c.collective_id === activeCollectiveId);
-  const atCreateLimit = !activeCollectiveId && !isEffectivePremium(currentUser || {}) && (quotes || []).filter(q => !q.collective_id && !q.deleted_at).length >= 1;
 
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const isFrozen = activeColl?.status === 'frozen';
   const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
+  const { allowed: canUseCollectives } = useFeatureGate('collective_access');
+  const [createGateOpen, setCreateGateOpen] = useState(false);
 
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
@@ -284,15 +284,15 @@ function OfferListMobileInner() {
     if (!selectedQuote) return;
     setActiveSheet(null);
     if (isFrozen) { openContactOwner(); return; }
-    if (atCreateLimit) { openUpgrade(); return; }
+    if (!canCreate) { setCreateGateOpen(true); return; }
     router.push(p(`/ajanlatok/${selectedQuote.id}?copy=1`));
-  }, [selectedQuote, router, p, isFrozen, atCreateLimit, openContactOwner, openUpgrade]);
+  }, [selectedQuote, router, p, isFrozen, canCreate, openContactOwner]);
   const handleTransfer     = useCallback(() => {
     if (!selectedQuote) return;
     setActiveSheet(null);
-    if (!isEffectivePremium(currentUser || {})) { openUpgrade(); return; }
+    if (!canUseCollectives) { openUpgrade(); return; }
     setTransferModal({ documentId: selectedQuote.id, documentTitle: selectedQuote.title });
-  }, [selectedQuote, currentUser, openUpgrade]);
+  }, [selectedQuote, canUseCollectives, openUpgrade]);
   const handleRevoke       = useCallback(async () => { if (!selectedQuote?._pendingReq) return; setActiveSheet(null); await retractTransfer(selectedQuote._pendingReq.id); }, [selectedQuote, retractTransfer]);
   const handleDeleteConfirm = useCallback(async () => { if (!selectedQuote) return; setActiveSheet(null); await deleteQuote(selectedQuote.id); }, [selectedQuote, deleteQuote]);
 
@@ -436,13 +436,15 @@ function OfferListMobileInner() {
         })()}
       </div>
 
+      <UpgradePrompt target={upgradeTarget || 'premium'} isOpen={createGateOpen} onClose={() => setCreateGateOpen(false)} />
+
       {/* Dock */}
       <Dock
         activeTab="quotes"
         onCreatePress={() => {
           if (activeCollectiveId && activeColl?.role !== 'owner' && activeColl?.role !== 'admin') { setActiveSheet('contributor-blocked'); return; }
           if (isFrozen) { openContactOwner(); return; }
-          if (atCreateLimit) { openUpgrade(); return; }
+          if (!canCreate) { setCreateGateOpen(true); return; }
           router.push(p('/ajanlatok/uj'));
         }}
         activePodColor={{ plusBg: '#6D3FD1', plusFg: '#FFFFFF' }}

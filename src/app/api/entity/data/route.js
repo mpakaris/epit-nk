@@ -68,7 +68,7 @@ export async function GET(request) {
 
   // ── ETag — return 304 when nothing has changed ────────────────────────────
   const latestTs = await getLatestTimestamp(admin, userId, collectiveId);
-  const etag = `"${crypto.createHash('sha256').update(`${latestTs}:${userId}:${collectiveId || 'personal'}`).digest('hex')}"`;
+  const etag = `"${crypto.createHash('sha256').update(`v2:${latestTs}:${userId}:${collectiveId || 'personal'}`).digest('hex')}"`;
   if (request.headers.get('if-none-match') === etag) {
     return new Response(null, { status: 304, headers: { ETag: etag } });
   }
@@ -140,10 +140,10 @@ export async function GET(request) {
   let projects = projectsRes.data || [];
   let quotes   = quotesRes.data   || [];
 
-  // Lazy personal seed creation — fires once for new users who bypassed onboarding
-  // (invited users, Google OAuth registrations, etc.)
-  if (isPersonal && projects.length === 0 && quotes.length === 0 && surveys.length === 0 && profile.role !== 'superadmin') {
-    const created = await seedPersonalDocs(admin, userId);
+  // Lazy personal seed creation — fills in any missing seed document (new users who
+  // bypassed onboarding, invited users, Google OAuth, older accounts without seeds).
+  if (isPersonal && profile.role !== 'superadmin' && [surveys, quotes, projects].some(list => !list.some(d => d.is_seed))) {
+    const { created } = await seedPersonalDocs(admin, userId);
     if (created) {
       [surveys, quotes, projects] = await Promise.all([
         admin.from('surveys').select('*').is('deleted_at', null).eq('owner_id', userId).is('collective_id', null).order('created_at', { ascending: false }).then(r => r.data || []),

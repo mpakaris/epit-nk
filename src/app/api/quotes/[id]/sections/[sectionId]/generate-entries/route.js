@@ -5,6 +5,7 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { logAudit } from '@/lib/audit';
 import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
 import { TRADE_KEYWORDS } from '@/lib/generateWorkProgram';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 const MODEL = 'gpt-6.2-sol';
 
@@ -48,6 +49,9 @@ export async function POST(request, { params }) {
   const transcript = body.transcript;
   const labourOnly = body.labourOnly === true;
   if (!transcript?.trim()) return Response.json({ error: 'No transcript' }, { status: 400 });
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   const openaiKey = process.env.OPEN_AI_OCR_KEY;
   const sessionId = crypto.randomUUID();
@@ -159,7 +163,8 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
   "entries": [
     {
       "entry_type": "material|labour|equipment|transport|other",
-      "description": "string",
+      "short_name": "string (max 4 szó, tömör tétel-azonosító)",
+      "description": "string or null (részletes leírás, csak megnyitáskor látható)",
       "unit": "string",
       "basis": "floor_area|wall_area|ceiling_area|paint_area|total_area|fixed",
       "rate": number
@@ -197,19 +202,20 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
   const rawEntries = (aiData.entries || []).slice(0, 50)
     .map(e => ({
       entry_type:   validTypes.has(e.entry_type) ? e.entry_type : 'other',
-      description:  String(e.description || '').trim().substring(0, 500),
+      short_name:   String(e.short_name || e.description || '').trim().substring(0, 120),
+      description:  e.description ? String(e.description).trim().substring(0, 500) : null,
       unit:         e.unit ? String(e.unit).substring(0, 30) : null,
       basis:        e.basis || 'fixed',
       rate:         e.rate,
     }))
-    .filter(e => e.description);
+    .filter(e => e.short_name);
 
   // ── Run the same pricing pipeline as survey generate-items ─────────────────
   // fetchMaterialPrices / fetchLabourRates expect items with { entry_type, unit, description }
   const itemsForPricing = rawEntries.map(e => ({
     entry_type:  e.entry_type,
     unit:        e.unit,
-    description: e.description,
+    description: e.short_name,
   }));
 
   let materialLookups = {}, labourLookups = {};
@@ -228,12 +234,12 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
     const up     = lookup?.unitPrice != null ? Math.round(lookup.unitPrice) : null;
     return {
       entry_type:                e.entry_type,
-      work_description:          e.description,
+      work_description:          e.short_name,
       quantity:                  qty,
       unit:                      e.unit,
       unit_price:                up,
       flat_amount:               null,
-      notes:                     null,
+      notes:                     e.description || null,
       pricing_product_id:        isMat ? (lookup?.productId        ?? null) : null,
       pricing_product_name:      isMat ? (lookup?.productName      ?? null) : null,
       pricing_product_url:       isMat ? (lookup?.productUrl       ?? null) : null,

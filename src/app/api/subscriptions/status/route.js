@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { familyForProduct, productIdOf, tierForFamily } from '@/lib/billingPlans';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
@@ -57,20 +58,28 @@ export async function POST(request) {
         const activeData = await activeRes.json();
         // Response may be a single object or an array; handle both
         const subs = Array.isArray(activeData) ? activeData : (activeData?.items ?? [activeData]);
+        // Only the user's own plan may replace a stale personal row — never an add-on.
         const activeSub = subs.find(s =>
           s?.id && s.id !== subscriptionId &&
+          tierForFamily(familyForProduct(productIdOf(s))) &&
           ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due'].includes(s?.status)
         );
-        if (activeSub?.id) {
+        const { data: staleRow } = await admin.from('subscriptions')
+          .select('id')
+          .eq('user_id', user.id)
+          .eq('creem_subscription_id', subscriptionId)
+          .in('product_family', ['premium', 'bundle', 'basic'])
+          .maybeSingle();
+        if (activeSub?.id && staleRow) {
           correctedSubscriptionId = activeSub.id;
           // Sync our DB: mark the stale row canceled, upsert the correct one
           await admin.from('subscriptions')
             .update({ status: 'canceled', updated_at: new Date().toISOString() })
-            .eq('creem_subscription_id', subscriptionId);
+            .eq('id', staleRow.id);
           await admin.from('subscriptions').upsert({
             user_id:               user.id,
             creem_subscription_id: activeSub.id,
-            product_family:        'premium',
+            product_family:        familyForProduct(productIdOf(activeSub)),
             status:                activeSub.status,
             period_end:            toIso(pick(activeSub, 'current_period_end_date', 'currentPeriodEndDate', 'current_period_end')),
             updated_at:            new Date().toISOString(),

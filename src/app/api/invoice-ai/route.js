@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat } from '@/lib/aiService';
-import { checkGate } from '@/lib/checkGate';
-import { checkAndIncrementAiUsage } from '@/lib/aiUsage';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 export async function POST(request) {
   try {
@@ -12,19 +10,14 @@ export async function POST(request) {
     const { data: { user }, error: authErr } = await supabase.auth.getUser();
     if (authErr || !user) return NextResponse.json({ error: 'Unauthenticated' }, { status: 401 });
 
-    const admin = createAdminClient();
-    const { data: profile } = await admin.from('profiles').select('role, subscription_tier, is_subscription_premium, trial_ends_at').eq('id', user.id).single();
-    const gate = checkGate(profile, 'ai_prompts');
-    if (!gate.allowed) return NextResponse.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
-
-    const usage = await checkAndIncrementAiUsage(user.id);
-    if (!usage.allowed) return NextResponse.json({ error: `Elérted a havi AI-korlátot (${usage.limit} hívás). Jövő hónapban újraindul.`, upgrade_required: 'premium' }, { status: 429 });
-
     const { allowed } = await globalRateLimit(`invoice-ai:${user.id}`, { limit: 20, windowSec: 3600 });
     if (!allowed) return NextResponse.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
 
     const { imageBase64, pdfText } = await request.json();
     if (!imageBase64 && !pdfText) return NextResponse.json({ error: 'No content provided' }, { status: 400 });
+
+    const aiBlocked = await aiPromptBlock(user.id);
+    if (aiBlocked) return aiBlocked;
 
     const SYSTEM_PROMPT = `You are an expert at reading invoices and receipts from any country.
 

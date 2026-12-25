@@ -9,7 +9,6 @@ import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { useTransferRequests } from '@/hooks/useTransferRequests';
 import { normalizeHU } from '@/lib/utils';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import useOnline from '@/hooks/useOnline';
 import Sheet from '@/components/mobile/Sheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
@@ -246,9 +245,10 @@ function SurveyListMobileInner() {
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
   const p = (path) => isDemoMode ? `/demo${path}` : path;
-  const atCreateLimit = !activeCollectiveId && !isEffectivePremium(currentUser || {}) && (surveys || []).filter(s => !s.collective_id).length >= 1;
   const isFrozen = activeColl?.status === 'frozen';
   const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
+  const { allowed: canUseCollectives } = useFeatureGate('collective_access');
+  const [createGateOpen, setCreateGateOpen] = useState(false);
 
   const [activePodId, setActivePodId] = useState('personal');
   const [podSwitching, setPodSwitching] = useState(false);
@@ -507,12 +507,14 @@ function SurveyListMobileInner() {
       {/* Bottom scrim */}
       <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, height: 130, background: 'linear-gradient(to top, var(--m-canvas) 55%, rgba(237,235,229,0))', pointerEvents: 'none' }} />
 
+      <UpgradePrompt target={upgradeTarget || 'premium'} isOpen={createGateOpen} onClose={() => setCreateGateOpen(false)} />
+
       {/* Dock */}
       <Dock
         onCreatePress={() => {
           if (activeCollectiveId && activeColl?.role !== 'owner' && activeColl?.role !== 'admin') { setSheet('contributor-blocked'); return; }
           if (isFrozen) { openContactOwner(); return; }
-          if (atCreateLimit) { openUpgrade(); return; }
+          if (!canCreate) { setCreateGateOpen(true); return; }
           router.push(p('/felmeres/uj'));
         }}
         activePodColor={{ plusBg: '#0A7F72', plusFg: '#FFFFFF' }}
@@ -536,7 +538,7 @@ function SurveyListMobileInner() {
           canTransfer={actionSurvey.canTransfer}
           hasPending={actionSurvey.hasPending}
           onOpen={() => { router.push(p(`/felmeres/${actionSurvey.survey.id}`)); setActionSurvey(null); }}
-          onTransfer={() => { if (!isEffectivePremium(currentUser || {})) { openUpgrade(); return; } setActionSurvey(a => ({ ...a, mode: 'transfer' })); }}
+          onTransfer={() => { if (!canUseCollectives) { openUpgrade(); return; } setActionSurvey(a => ({ ...a, mode: 'transfer' })); }}
           onRevoke={() => { /* revoke logic */ setActionSurvey(null); }}
           onDelete={() => setActionSurvey(a => ({ ...a, mode: 'delete' }))}
           onClose={() => setActionSurvey(null)}

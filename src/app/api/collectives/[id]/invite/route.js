@@ -4,6 +4,7 @@ import { sendEmail } from '@/lib/email';
 import { fillTemplate, wrapEmail, EMAIL_TEMPLATES } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { checkGate } from '@/lib/checkGate';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
@@ -28,6 +29,12 @@ export async function POST(req, { params }) {
   if (!callerMember || !['owner', 'admin'].includes(callerMember.role)) {
     return Response.json({ error: 'You do not have permission to invite members' }, { status: 403 });
   }
+
+  const { data: tierProfile } = await admin.from('profiles')
+    .select('role, subscription_tier, is_subscription_premium, trial_ends_at')
+    .eq('id', user.id).single();
+  const gate = checkGate(tierProfile, 'collective_access');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   const statusBlocked = await checkCollectiveStatus(admin, id);
   if (statusBlocked) return statusBlocked;

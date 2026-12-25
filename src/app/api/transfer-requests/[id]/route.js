@@ -67,6 +67,12 @@ export async function PATCH(request, { params }) {
   if (!table) return Response.json({ error: 'Ismeretlen dokumentumtípus.' }, { status: 400 });
 
   if (action === 'accept') {
+    // The document may have become read-only since the request was sent
+    const { data: doc } = await admin
+      .from(table).select('is_seed, is_read_only').eq('id', req.document_id).maybeSingle();
+    if (!doc || doc.is_seed || doc.is_read_only)
+      return Response.json({ error: 'A mintadokumentum és a csak olvasható dokumentum nem helyezhető át.' }, { status: 403 });
+
     // Move document: owner_id → collective owner (user.id), set collective_id, clear any lock
     const { error: docErr } = await admin
       .from(table)

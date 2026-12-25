@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { generateWorkProgram } from '@/lib/generateWorkProgram';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 export async function POST(request, { params }) {
   const { id: surveyId } = await params;
@@ -40,6 +41,9 @@ export async function POST(request, { params }) {
 
   const notes = (survey.voice_notes || []).filter(n => n.text?.trim());
   if (notes.length === 0) return Response.json({ entries_count: 0, items_count: 0 });
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   const text = notes.map(n => n.text.trim()).join(' ');
   const openaiKey = process.env.OPEN_AI_OCR_KEY;

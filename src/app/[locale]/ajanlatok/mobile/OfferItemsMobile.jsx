@@ -733,7 +733,9 @@ function OfferItemsMobileInner() {
     .map(type => ({ type, items: entries.filter(e => e.entry_type === type) }))
     .filter(g => g.items.length > 0);
 
-  const [openPods, setOpenPods] = useState({});
+  const [openPods, setOpenPods] = useState(() =>
+    Object.fromEntries(TYPE_ORDER.map(t => [t, true]))
+  );
   const togglePod = (type) => setOpenPods(prev => ({ ...prev, [type]: !prev[type] }));
 
   const total = entries.reduce((s, e) => s + Number(e.amount_huf || 0), 0);

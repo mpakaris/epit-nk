@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 async function resolveAccess(user, entryId) {
   const admin = createAdminClient();
@@ -49,6 +50,9 @@ export async function PATCH(request, { params }) {
 
   const statusBlocked = await checkCollectiveStatus(admin, project.collective_id);
   if (statusBlocked) return statusBlocked;
+
+  const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
+  if (readOnly) return readOnly;
 
   const fields = await request.json();
   const allowed = ['labour_type', 'hours', 'hourly_rate', 'unit', 'date', 'end_date', 'description', 'room_id', 'portal_visible', 'counts_as_expense'];
@@ -98,6 +102,9 @@ export async function DELETE(request, { params }) {
 
   const statusBlockedDel = await checkCollectiveStatus(admin, project.collective_id);
   if (statusBlockedDel) return statusBlockedDel;
+
+  const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
+  if (readOnly) return readOnly;
 
   const { error } = await admin.from('labour_entries').delete().eq('id', id);
   if (error) {

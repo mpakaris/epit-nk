@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { safeDeleteMediaItem } from '@/lib/mediaUsage';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function PATCH(request, { params }) {
   const { id: mediaItemId } = await params;
@@ -32,6 +33,10 @@ export async function PATCH(request, { params }) {
     if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
       return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
+
+  const { data: caller } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const readOnly = await checkReadOnly(admin, table, item.document_id, caller?.role);
+  if (readOnly) return readOnly;
 
   const { portal_visible } = await request.json();
   if (typeof portal_visible !== 'boolean') return Response.json({ error: 'portal_visible required' }, { status: 400 });
@@ -86,6 +91,10 @@ export async function DELETE(request, { params }) {
     if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
       return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
+
+  const { data: caller } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const readOnly = await checkReadOnly(admin, table, item.document_id, caller?.role);
+  if (readOnly) return readOnly;
 
   await safeDeleteMediaItem(admin, mediaItemId);
   logAudit({ entityId: doc.collective_id || user.id, userId: user.id, action: 'Media item deleted', targetType: 'media_item', targetId: mediaItemId, details: { document_type: item.document_type, document_id: item.document_id } });

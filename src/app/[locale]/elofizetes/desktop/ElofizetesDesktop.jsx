@@ -13,7 +13,7 @@ import {
   Users, ChevronRight,
 } from 'lucide-react';
 import { TIER_DISPLAY, createCollective } from '@/lib/collectivesService';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
+import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
 import { formatDate } from '@/lib/constants';
 import Modal, { AlertModal } from '@/components/Modal';
 import PageSpinner from '@/components/PageSpinner';
@@ -278,7 +278,7 @@ export default function ElofizetesDesktop() {
     };
     if (subscriptionId) {
       fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId, customerId }) })
-        .then(res => finish(res.ok ? 'success' : 'error'))
+        .then(res => finish(res.ok ? 'success' : res.status === 503 ? 'pending' : 'error'))
         .catch(() => finish('error'));
     } else { finish('error'); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -583,7 +583,8 @@ export default function ElofizetesDesktop() {
             cleanupCheckout();
             setActivationBanner('success');
             await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
-          } else if (r.status === 401) {
+          } else if (r.status === 401 || r.status === 503) {
+            // 503: not verifiable yet — the webhook grants it
             console.warn('[checkout] activate 401: session expired, webhook poll will recover');
           } else {
             activated = true;
@@ -608,7 +609,7 @@ export default function ElofizetesDesktop() {
           const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
           const { profile } = await r.json();
-          if (profile?.is_subscription_premium) activate({ _fromWebhook: true });
+          if (plan.key === 'basic' ? profile?.subscription_tier === 'basic' : profile?.is_subscription_premium) activate({ _fromWebhook: true });
         } catch {}
       }, 3000);
 
@@ -631,7 +632,7 @@ export default function ElofizetesDesktop() {
         if (d?.checkoutType === 'elofizetes_premium' && d?.subscriptionId) {
           setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done');
           fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: d.subscriptionId, customerId: d.customerId }) })
-            .then(async r => { setActivationBanner(r.ok ? 'success' : 'error'); if (r.ok) { await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); } })
+            .then(async r => { setActivationBanner(r.ok ? 'success' : r.status === 503 ? 'pending' : 'error'); if (r.ok) { await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); } })
             .catch(() => setActivationBanner('error'));
           setLoadingPlan(null); return;
         }
@@ -699,6 +700,13 @@ export default function ElofizetesDesktop() {
         )}
 
         {/* Section 1: Active Subscriptions */}
+        {/* Basic subscribers manage and cancel their plan in the Creem portal */}
+        {getEffectiveTier(currentUser) === 'basic' && (
+          <button type="button" className="dk-btn dk-btn-w" onClick={handleOpenPortal} disabled={portalLoading} style={{ alignSelf: 'flex-start' }}>
+            {portalLoading ? tp('portalOpening') : tp('managePayment')}
+          </button>
+        )}
+
         {isPremium && <SectionHeader>{t('sectionActiveSubscriptions')}</SectionHeader>}
 
         {/* My Subscription card (premium users) */}

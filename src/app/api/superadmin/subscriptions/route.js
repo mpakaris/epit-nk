@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
-import { applyDowngradeLock, clearDowngradeLock, unfreezeInclusiveCollective } from '@/lib/downgradeLock';
+import { applyDowngradeLock, clearDowngradeLock, freezeInclusiveCollective, unfreezeInclusiveCollective } from '@/lib/downgradeLock';
 
 async function requireSuperadmin() {
   const supabase = await createClient();
@@ -107,8 +107,9 @@ export async function PATCH(request) {
       await clearDowngradeLock(userId, admin);
       await unfreezeInclusiveCollective(userId, admin);
     } else if (tier === 'basic') {
-      // Basic = unlimited documents — unlock everything, just no premium features
-      await clearDowngradeLock(userId, admin);
+      // Basic = unlimited documents — unlock everything; collectives are Premium only
+      await clearDowngradeLock(userId, admin, 'superadmin_set_basic');
+      await freezeInclusiveCollective(userId, admin);
     } else {
       // tier === 'free': only seed docs writable, lock everything else
       await applyDowngradeLock(userId, admin);
@@ -126,18 +127,20 @@ export async function PATCH(request) {
         product_family: 'premium', status: 'active', updated_at: now,
       });
     } else {
-      // For free/basic/trial: cancel any active Creem subscriptions
+      // For free/basic/trial: cancel any active Creem subscriptions.
+      // A paid Basic plan survives a change to 'basic', but not to 'free' or 'trial'.
+      const families = tier === 'basic' ? ['premium', 'bundle'] : ['premium', 'bundle', 'basic'];
       const { data: activeSubs } = await admin.from('subscriptions')
         .select('creem_subscription_id')
         .eq('user_id', userId)
-        .in('product_family', ['premium', 'bundle'])
+        .in('product_family', families)
         .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due'])
         .not('creem_subscription_id', 'is', null);
 
       await admin.from('subscriptions')
         .update({ status: 'canceled', updated_at: now })
         .eq('user_id', userId)
-        .in('product_family', ['premium', 'bundle'])
+        .in('product_family', families)
         .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due']);
 
       for (const { creem_subscription_id } of (activeSubs ?? [])) {

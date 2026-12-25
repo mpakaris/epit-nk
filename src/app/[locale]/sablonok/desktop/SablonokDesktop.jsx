@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { podColor } from '@/lib/podColor';
 import { UNIT_I18N } from '@/lib/constants';
 import Modal, { ConfirmModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
 import { Plus, Search, X, Star, Copy } from 'lucide-react';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -504,8 +504,9 @@ function TemplateFormModal({ mode, template, onSave, onDelete, onClose, onDuplic
 
 export default function SablonokDesktop() {
   const t = useTranslations('sablonok');
-  const { currentUser, activeCollectiveId, contextSwitching, isDemoMode } = useApp();
-  const isPremium = isEffectivePremium(currentUser ?? {});
+  const { activeCollectiveId, contextSwitching, isDemoMode } = useApp();
+  const { allowed: canOwn } = useFeatureGate('templates_own');
+  const { allowed: canDuplicate } = useFeatureGate('templates_duplicate');
 
   const [platform, setPlatform]   = useState([]);
   const [userTmpls, setUserTmpls] = useState([]);
@@ -555,7 +556,7 @@ export default function SablonokDesktop() {
     const res = await fetch('/api/sablonok', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: `${template.name}_copy`, trade: template.trade_key || template.trade || 'általános', entries }),
+      body: JSON.stringify({ name: `${template.name}_copy`, trade: template.trade_key || template.trade || 'általános', entries, source: 'duplicated' }),
     });
     if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'Hiba történt'); }
     refresh();
@@ -636,7 +637,7 @@ export default function SablonokDesktop() {
               style={{ paddingLeft: 40, width: 240, borderRadius: 23, height: 44 }}
             />
           </label>
-          {tab === 'user' && isPremium && (
+          {tab === 'user' && canOwn && (
             <button className="dk-btn dk-btn-w" onClick={openCreate}>
               <Plus size={18} aria-hidden="true" />
               {t('addTemplateBtn')}
@@ -739,7 +740,7 @@ export default function SablonokDesktop() {
 
             {/* ── My templates tab ── */}
             {tab === 'user' && (
-              isPremium ? (
+              canOwn ? (
                 q ? (
                   searchResults.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '64px 24px', color: 'rgba(255,255,255,0.4)' }}>
@@ -783,8 +784,8 @@ export default function SablonokDesktop() {
         <TemplateDetailModal
           template={selected}
           onClose={() => setSelected(null)}
-          onDuplicate={isPremium ? handleDuplicate : () => setUpgradeOpen(true)}
-          isPremium={isPremium}
+          onDuplicate={canDuplicate ? handleDuplicate : () => setUpgradeOpen(true)}
+          isPremium={canDuplicate}
           t={t}
         />
       )}

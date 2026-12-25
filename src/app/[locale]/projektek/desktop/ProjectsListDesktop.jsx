@@ -56,7 +56,6 @@ export default function ProjectsListDesktop() {
   const collectives = (effectiveCollectives || []).map(c => ({ id: c.collective_id, name: c.name, role: c.role, status: c.status }));
   const activeColl  = collectives.find(c => c.id === activeCollectiveId);
 
-  const atCreateLimit = !activeCollectiveId && !isEffectivePremium(currentUser || {}) && rawProjects.length >= 1;
 
 
   const [filter, setFilter] = useState('all');
@@ -352,7 +351,7 @@ export default function ProjectsListDesktop() {
           {canCreate
             ? (
               <button
-                onClick={isFrozen ? () => setCollectiveModal(true) : atCreateLimit ? () => setUpgradeModal({ docType: 'project' }) : openCreate}
+                onClick={isFrozen ? () => setCollectiveModal(true) : openCreate}
                 className="dk-btn dk-btn-w"
                 type="button"
               >

@@ -4,6 +4,7 @@ import { deleteFromR2 } from '@/lib/r2';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { readOnlyResponse } from '@/lib/readOnlyGuard';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -87,6 +88,9 @@ export async function DELETE(request, { params }) {
     logAudit({ entityId: ctx.user.id, userId: ctx.user.id, userName: ctx.profile.display_name || '', action: 'Survey entry delete denied', targetType: 'survey_entry', targetId: entryId, details: { error: 'Permission denied', entryId, surveyId } });
     return Response.json({ error: 'Csak a bejegyzés létrehozója vagy a kollektíva tulajdonosa törölhet.' }, { status: 403 });
   }
+
+  const readOnly = readOnlyResponse(ctx.survey, ctx.profile.role);
+  if (readOnly) return readOnly;
 
   // Section deletion is allowed even in frozen collectives — skip collective status check here.
 

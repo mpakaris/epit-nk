@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat } from '@/lib/aiService';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 export async function POST(request, { params }) {
   const { id: surveyId } = await params;
@@ -33,12 +35,18 @@ export async function POST(request, { params }) {
     }
   }
 
+  const readOnly = await checkReadOnly(admin, 'surveys', surveyId, profile?.role);
+  if (readOnly) return readOnly;
+
   const { imageUrl } = await request.json();
   if (!imageUrl) return Response.json({ error: 'imageUrl required' }, { status: 400 });
   const r2Base = process.env.NEXT_PUBLIC_R2_PUBLIC_URL;
   if (r2Base && !imageUrl.startsWith(r2Base)) {
     return Response.json({ error: 'Invalid imageUrl' }, { status: 400 });
   }
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   let parsed;
   try {

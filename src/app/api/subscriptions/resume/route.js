@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkGate } from '@/lib/checkGate';
+import { ownsSubscription } from '@/lib/subscriptionOwnership';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
@@ -30,6 +32,12 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Csak a tulajdonos állíthatja vissza az előfizetést.' }, { status: 403 });
     }
 
+    const { data: tierProfile } = await admin.from('profiles')
+      .select('role, subscription_tier, is_subscription_premium, trial_ends_at')
+      .eq('id', user.id).single();
+    const gate = checkGate(tierProfile, 'collective_access');
+    if (!gate.allowed) return NextResponse.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
+
     // Collective addons require an active premium subscription
     const { data: activePremium } = await admin
       .from('subscriptions')
@@ -45,6 +53,11 @@ export async function POST(request) {
         error: 'A kollektíva visszaállításához aktív Prémium előfizetés szükséges. Először állítsd vissza a Prémium előfizetésedet.',
       }, { status: 403 });
     }
+  }
+
+  if (!(await ownsSubscription(admin, { userId: user.id, subscriptionId, collectiveId }))) {
+    logAudit({ userId: user.id, userName: user.email, action: 'Subscription resume blocked — not owner', targetType: 'payment', targetId: subscriptionId });
+    return NextResponse.json({ error: 'Ez az előfizetés nem a tiéd.' }, { status: 403 });
   }
 
   const res = await fetch(`${CREEM_BASE}/v1/subscriptions/${subscriptionId}/resume`, {

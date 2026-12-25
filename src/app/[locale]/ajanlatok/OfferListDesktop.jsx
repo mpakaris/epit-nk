@@ -13,7 +13,6 @@ import { WorkspaceNotActivatedBanner, WorkspaceFrozenBanner } from '@/components
 import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import { Search, Plus, Trash2, X, ArrowRightLeft, MoreHorizontal, Lock } from 'lucide-react';
-import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 
@@ -40,7 +39,6 @@ export default function OfferListDesktop() {
 
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
 
-  const atCreateLimit = !activeCollectiveId && !isEffectivePremium(currentUser || {}) && (quotes || []).length >= 1;
 
   const [search, setSearch]           = useState('');
   const [filter, setFilter]           = useState('all');
@@ -54,6 +52,7 @@ export default function OfferListDesktop() {
   const isFrozen = activeColl?.status === 'frozen';
 
   const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
+  const { allowed: canUseCollectives } = useFeatureGate('collective_access');
 
   const allQuotes = useMemo(() => quotes || [], [quotes]);
 
@@ -156,7 +155,7 @@ export default function OfferListDesktop() {
             ? (
               <button
                 className="dk-btn dk-btn-w"
-                onClick={() => isFrozen ? setCollectiveModal(true) : atCreateLimit ? setUpgradeModal({ docType: 'quote' }) : router.push(p('/ajanlatok/uj'))}
+                onClick={() => isFrozen ? setCollectiveModal(true) : router.push(p('/ajanlatok/uj'))}
               >
                 <Plus size={20} aria-hidden="true" />
                 {t('new')}
@@ -325,7 +324,7 @@ export default function OfferListDesktop() {
                       {canTransfer && (
                         <button
                           className="dk-btn dk-btn-l"
-                          onClick={() => setTransferOpen(true)}
+                          onClick={() => canUseCollectives ? setTransferOpen(true) : setUpgradeModal({ docType: 'quote' })}
                           style={{ flex: 1, justifyContent: 'center' }}
                         >
                           <ArrowRightLeft size={18} aria-hidden="true" />

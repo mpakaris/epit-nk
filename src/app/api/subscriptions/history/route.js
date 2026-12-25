@@ -15,6 +15,10 @@ const HISTORY_ACTIONS = [
   'Subscription revoked by superadmin',
   'Premium granted',
   'Premium revoked',
+  'Basic subscription activated',
+  'Basic granted',
+  'Basic revoked',
+  'Premium revoked — Basic remains',
 ];
 
 function toIso(val) {

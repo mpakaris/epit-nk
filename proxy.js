@@ -19,6 +19,6 @@ export const config = {
      * is unaffected, but /clients (EN translation of /ugyfelek) still works.
      * Note: ".+" (not ".*") so the root "/" goes to src/app/page.js directly.
      */
-    '/((?!_next|api|.*\\..*|demo|szakemberek|clients/|p/|invitations|auth|login|change-password|impressum|adatkezeles|aszf|about|checkout-popup-success|portal).+)',
+    '/((?!_next|api|.*\\.(?:webp|jpg|jpeg|png|gif|svg|ico|css|js|woff2?|ttf|pdf|txt|json|xml|mp4|webmanifest)|demo|szakemberek|clients/|p/|invitations|auth|login|change-password|impressum|adatkezeles|aszf|about|checkout-popup-success|portal).+)',
   ],
 };

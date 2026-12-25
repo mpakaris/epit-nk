@@ -11,6 +11,7 @@ import { useApp } from '@/context/AppContext';
 import { INVOICE_CATEGORIES } from '@/lib/constants';
 import { processMediaFile, prepareForOcr } from '@/lib/mediaGate';
 import Modal from '@/components/Modal';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 
 const CAT_ICONS = {
   'material':  '📦',
@@ -42,7 +43,7 @@ export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onS
   const { createInvoice, uploadInvoiceImage, currentUser, isDemoMode } = useApp();
   const router = useRouter();
   const navPrefix = isDemoMode ? '/demo' : '';
-  const hasPremium = currentUser?.is_subscription_premium || (currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date());
+  const { allowed: hasPremium } = useFeatureGate('ai_prompts');
 
   // mode: null = picker, 'media' = with upload, 'manual' = no upload
   const [mode,       setMode]       = useState(null);

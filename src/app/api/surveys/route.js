@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit, logError } from '@/lib/audit';
-import { isEffectivePremium, checkPersonalLimit } from '@/lib/subscriptionLimits';
+import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function getCallerProfile(supabase, admin) {
@@ -59,16 +59,8 @@ export async function POST(request) {
     ? (bodyCollectiveId || null)
     : (profile.active_collective_id || null);
 
-  // Enforce Basic plan limit in personal context
-  if (!collectiveId && profile.role !== 'superadmin' && !isEffectivePremium(profile)) {
-    const check = await checkPersonalLimit(admin, user.id, 'surveys', 'basic_max_surveys');
-    if (!check.allowed) {
-      return Response.json(
-        { error: `Bázis csomagban maximum ${check.limit} felmérés hozható létre. Váltj Prémiumra a korlátlan használathoz.`, code: 'LIMIT_REACHED', docType: 'survey', limit: check.limit },
-        { status: 403 }
-      );
-    }
-  }
+  const createBlocked = documentCreateBlock(profile, 'survey', !!collectiveId);
+  if (createBlocked) return createBlocked;
 
   if (collectiveId && profile.role !== 'superadmin') {
     const { data: mem } = await admin

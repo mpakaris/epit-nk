@@ -110,18 +110,3 @@ export async function getMediaLimits(admin, callerProfile, inCollective, ownerPr
     maxVideoSizeMB:       0,
   };
 }
-
-export async function checkPersonalLimit(admin, userId, table, configKey) {
-  const [countRes, configRes] = await Promise.all([
-    admin.from(table)
-      .select('id', { count: 'exact', head: true })
-      .eq('owner_id', userId)
-      .is('collective_id', null)
-      .is('deleted_at', null)
-      .is('locked_reason', null),
-    admin.from('pricing_config').select('value').eq('key', configKey).single(),
-  ]);
-  const count = countRes.count ?? 0;
-  const limit = Number(configRes.data?.value ?? 5);
-  return { allowed: count < limit, count, limit };
-}

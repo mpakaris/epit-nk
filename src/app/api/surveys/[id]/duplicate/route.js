@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
-import { isEffectivePremium, checkPersonalLimit } from '@/lib/subscriptionLimits';
+import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function POST(request, { params }) {
@@ -36,11 +36,8 @@ export async function POST(request, { params }) {
   const body = await request.json();
   const collectiveId = body.collective_id !== undefined ? (body.collective_id || null) : null;
 
-  if (!collectiveId && profile.role !== 'superadmin' && !isEffectivePremium(profile)) {
-    const check = await checkPersonalLimit(admin, user.id, 'surveys', 'basic_max_surveys');
-    if (!check.allowed)
-      return Response.json({ error: `Bázis csomagban maximum ${check.limit} felmérés hozható létre. Váltj Prémiumra a korlátlan használathoz.`, code: 'LIMIT_REACHED', docType: 'survey', limit: check.limit }, { status: 403 });
-  }
+  const createBlocked = documentCreateBlock(profile, 'survey', !!collectiveId);
+  if (createBlocked) return createBlocked;
 
   if (collectiveId && profile.role !== 'superadmin') {
     const { data: mem } = await admin

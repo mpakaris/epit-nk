@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -34,6 +35,9 @@ export async function POST(request, { params }) {
     if (!isOwner && !isKollektivOwner)
       return Response.json({ error: 'Csak a projekt tulajdonosa hagyhatja jóvá a számlát.' }, { status: 403 });
   }
+
+  const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
+  if (readOnly) return readOnly;
 
   if (invoice.is_approved) return Response.json({ error: 'Ez a számla már jóvá van hagyva.' }, { status: 409 });
 
