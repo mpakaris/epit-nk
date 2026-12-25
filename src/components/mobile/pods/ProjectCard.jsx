@@ -44,7 +44,7 @@ export default function ProjectCard({ group, address, docs, found, totals, userC
   return (
     <article style={{
       flexShrink: 0, borderRadius: 22, background: 'var(--m-card)', color: 'var(--m-ink)',
-      padding: '14px 6px 6px', display: 'flex', flexDirection: 'column', gap: 4,
+      padding: '16px 10px 10px', display: 'flex', flexDirection: 'column', gap: 4,
       boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)',
     }}>
       <div style={{ display: 'flex', alignItems: 'flex-start' }}>
@@ -69,7 +69,7 @@ export default function ProjectCard({ group, address, docs, found, totals, userC
       )}
       </div>
 
-      <div style={{ display: 'flex', gap: 3, padding: '4px 0 6px' }}>
+      <div style={{ display: 'flex', gap: 3, margin: '0 -2px', padding: '8px 0 2px' }}>
         {STEPS.map(step => {
           const docs = step.list ? group[step.list] : [];
           const present = docs.length > 0;
@@ -95,7 +95,7 @@ export default function ProjectCard({ group, address, docs, found, totals, userC
                   </svg>
                 )}
               </span>
-              <span style={{ maxWidth: '100%', fontSize: 10, letterSpacing: '-0.03em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: present || canAdd ? 700 : 500 }}>
+              <span style={{ maxWidth: '100%', fontSize: 9.5, letterSpacing: '-0.03em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: present || canAdd ? 700 : 500 }}>
                 {label}{docs.length > 1 ? ` ×${docs.length}` : ''}
               </span>
             </button>
