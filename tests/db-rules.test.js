@@ -190,12 +190,8 @@ describe('Soft delete: no hard .delete() on user-content tables (CLAUDE.md §4)'
     // avoiding false positives from table names appearing in unrelated SELECT/INSERT
     // nearby the same function.
     for (const file of allRoutes) {
-      // Allow superadmin total-recall and admin entity-deletion routes
-      if (
-        file.includes('/superadmin/') ||
-        file.includes('/admin/delete') ||
-        file.includes('/admin/total-recall')
-      ) continue
+      // Allow superadmin total-recall routes
+      if (file.includes('/superadmin/')) continue
 
       const src = read(file)
 

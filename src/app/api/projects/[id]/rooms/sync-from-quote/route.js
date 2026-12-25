@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { copyQuoteRooms } from '@/lib/quoteProject';
 
 export async function POST(request, { params }) {
   const { id: projectId } = await params;
@@ -38,59 +39,9 @@ export async function POST(request, { params }) {
 
   if (!linkedQuote) return Response.json({ created: 0, message: 'Nincs kapcsolt ajánlat' });
 
-  // Get quote sections
-  const { data: sections } = await admin
-    .from('quote_sections')
-    .select('*')
-    .eq('quote_id', linkedQuote.id)
-    .order('sort_order')
-    .order('created_at');
-
-  if (!sections || sections.length === 0) return Response.json({ created: 0, message: 'Az ajánlatnak nincsenek szekciói' });
-
-  // Get already-imported section IDs
-  const { data: existingRooms } = await admin
-    .from('project_rooms')
-    .select('source_section_id')
-    .eq('project_id', projectId)
-    .not('source_section_id', 'is', null);
-
-  const importedIds = new Set((existingRooms || []).map(r => r.source_section_id));
-
-  // Calculate quoted amount per section from quote entries
-  const sectionIds = sections.map(s => s.id);
-  const { data: entries } = await admin
-    .from('quote_entries')
-    .select('section_id, amount_huf')
-    .in('section_id', sectionIds);
-
-  const amountBySectionId = {};
-  for (const entry of (entries || [])) {
-    amountBySectionId[entry.section_id] = (amountBySectionId[entry.section_id] || 0) + Number(entry.amount_huf || 0);
-  }
-
-  // Import sections that haven't been imported yet
-  const toInsert = sections
-    .filter(s => !importedIds.has(s.id))
-    .map((s, i) => ({
-      project_id: projectId,
-      name: s.name,
-      size_m2: s.size_m2 || null,
-      work_types: [],
-      description: s.description || null,
-      quoted_amount_net: amountBySectionId[s.id] || null,
-      sort_order: s.sort_order ?? i,
-      source_section_id: s.id,
-      start_date: s.start_date || null,
-      end_date: s.end_date || null,
-    }));
-
-  if (toInsert.length === 0) return Response.json({ created: 0, message: 'Minden szekció már be van importálva' });
-
-  const { data: created, error: insertErr } = await admin
-    .from('project_rooms')
-    .insert(toInsert)
-    .select();
+  const { rooms: created, total, error: insertErr } = await copyQuoteRooms(admin, projectId, linkedQuote.id);
+  if (!total) return Response.json({ created: 0, message: 'Az ajánlatnak nincsenek szekciói' });
+  if (!insertErr && !created.length) return Response.json({ created: 0, message: 'Minden szekció már be van importálva' });
 
   if (insertErr) {
     logAudit({ entityId: project.collective_id || user.id, userId: user.id, userName: profile.display_name || '', action: 'Rooms sync from quote failed', targetType: 'project_room', targetId: projectId, details: { error: insertErr.message } });

@@ -8,7 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { useApp } from '@/context/AppContext';
 import {
-  Building2, LayoutDashboard, FolderKanban, Users, BookUser,
+  Building2, LayoutDashboard, FolderKanban, BookUser,
   FileText, Calendar, User, LogOut, ShieldAlert,
   ChevronLeft, ChevronRight, Eye, X, Menu, ClipboardList, Ruler,
   Globe, ImageIcon, UsersRound, CreditCard, LayoutTemplate, MessageSquare, Mail,
@@ -42,14 +42,14 @@ function toCanonicalPathname(pathname) {
   return pathname;
 }
 
-function buildNavItems(isSuperAdmin, isAdmin, impersonating, websiteUnread = 0, prefix = '', invitationCount = 0, counts = {}, t, msgUnread = 0) {
+function buildNavItems(isSuperAdmin, impersonating, websiteUnread = 0, prefix = '', invitationCount = 0, counts = {}, t, msgUnread = 0) {
   if (isSuperAdmin && !impersonating) {
     return [
       { key: 'sa-entitasok',  href: '/superadmin',              label: 'Entities',  icon: Building2,    exact: true },
       { key: 'sa-projektek',  href: '/superadmin/projektek',    label: 'Projects',  icon: FolderKanban },
       { key: 'sa-ajanlatok',  href: '/superadmin/ajanlatok',    label: 'Quotes',    icon: FileText },
       { key: 'sa-naplo',      href: '/superadmin/naplo',        label: 'Audit Log', icon: ClipboardList },
-      { key: 'sa-keptar',     href: '/admin/keptar',            label: 'Image Lib', icon: ImageIcon },
+      { key: 'sa-keptar',     href: '/superadmin/image-library',            label: 'Image Lib', icon: ImageIcon },
     ];
   }
   const commonNav = [
@@ -72,12 +72,6 @@ function buildNavItems(isSuperAdmin, isAdmin, impersonating, websiteUnread = 0, 
     { href: prefix + '/profil#elofizetes',   label: t('nav.subscription'),   icon: CreditCard,  sub: true },
     { href: prefix + '/profil#szamla',       label: t('nav.companyDetails'), icon: Building2,   sub: true },
   ];
-  if (isAdmin) {
-    return [
-      ...commonNav,
-      { href: '/admin/felhasznalok', label: t('nav.users'), icon: Users, exact: true },
-    ];
-  }
   return commonNav;
 }
 
@@ -92,7 +86,7 @@ export default function Sidebar() {
   const router = useRouter();
   const t = useTranslations('sidebar');
   const tc = useTranslations('common');
-  const { currentUser, isSuperAdmin, isAdmin, impersonating, stopImpersonation, logout, collectives, effectiveCollectives, isDemoMode, surveys, quotes, projects, clients } = useApp();
+  const { currentUser, isSuperAdmin, impersonating, stopImpersonation, logout, collectives, effectiveCollectives, isDemoMode, surveys, quotes, projects, clients } = useApp();
   const effectiveUser = impersonating || currentUser;
   const currentLocale = useLocale();
   const handleSALocale = (lang) => {
@@ -232,7 +226,7 @@ export default function Sidebar() {
     collectives: (effectiveCollectives || []).length,
   } : {};
 
-  const navItems = buildNavItems(isSuperAdmin, isAdmin, impersonating, websiteUnread, navPrefix, invitationCount, counts, t, msgUnread);
+  const navItems = buildNavItems(isSuperAdmin, impersonating, websiteUnread, navPrefix, invitationCount, counts, t, msgUnread);
   const homeHref = isSuperAdmin && !impersonating ? '/superadmin' : (navPrefix + '/dashboard');
 
   const initials = (effectiveUser?.display_name || '?')
@@ -398,7 +392,7 @@ export default function Sidebar() {
                   {effectiveUser.display_name}
                 </div>
                 <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  {effectiveUser.role === 'superadmin' ? 'Superadmin' : effectiveUser.role === 'admin' ? 'Admin' : null}
+                  {effectiveUser.role === 'superadmin' ? 'Superadmin' : null}
                   {(!isSuperAdmin || impersonating) && (() => {
                     const isOnTrial = effectiveUser.subscription_tier === 'trial'
                       && effectiveUser.trial_ends_at
@@ -582,7 +576,7 @@ export default function Sidebar() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 700, fontSize: '0.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{effectiveUser.display_name}</div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  {effectiveUser.role === 'superadmin' ? 'Superadmin' : effectiveUser.role === 'admin' ? 'Admin' : t('member')}
+                  {effectiveUser.role === 'superadmin' ? 'Superadmin' : t('member')}
                   {(!isSuperAdmin || impersonating) && (
                     <span style={{ marginLeft: '0.4rem', fontWeight: 700, ...(effectiveUser.is_subscription_premium ? { color: '#854d0e' } : {}) }}>
                       · {effectiveUser.is_subscription_premium ? t('tiers.premium') : (effectiveUser.subscription_tier === 'trial' && effectiveUser.trial_ends_at && new Date(effectiveUser.trial_ends_at) > new Date()) ? t('tiers.trial') : t('tiers.basic')}

@@ -244,7 +244,7 @@ export default function InvitationPage({ params }) {
     const authError = new URLSearchParams(window.location.search).get('auth_error');
     if (!authError) return;
     if (authError === 'user_banned') {
-      setFormError('Ez a fiók le van tiltva. Kérjük, vedd fel a kapcsolatot az adminisztrátorral, vagy regisztrálj e-mail és jelszó segítségével.');
+      setFormError('Ez a fiók le van tiltva. Kérjük, vedd fel a kapcsolatot az ügyfélszolgálattal, vagy regisztrálj e-mail és jelszó segítségével.');
     } else {
       setFormError(`Hitelesítési hiba: ${authError}`);
     }

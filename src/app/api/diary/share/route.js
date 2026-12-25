@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { projectAccess } from '@/lib/projectAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 async function requireAuth(supabase, admin) {
@@ -11,7 +13,7 @@ async function requireAuth(supabase, admin) {
   return { profile, user };
 }
 
-// GET /api/diary/share?project_id=X — list tokens for project (admin only)
+// GET /api/diary/share?project_id=X — list tokens for project (project owner or collective owner)
 export async function GET(request) {
   const supabase = await createClient();
   const admin = createAdminClient();
@@ -22,18 +24,10 @@ export async function GET(request) {
   const projectId = searchParams.get('project_id');
   if (!projectId) return Response.json({ error: 'Missing project_id' }, { status: 400 });
 
-  // Verify caller can access this project
-  const { data: projectCheck } = await admin.from('projects').select('id, owner_id, collective_id, created_by').eq('id', projectId).is('deleted_at', null).single();
-  if (!projectCheck) return Response.json({ error: 'Project not found or access denied' }, { status: 404 });
-  if (profile.role !== 'superadmin') {
-    const isOwner = projectCheck.owner_id === profile.id || projectCheck.created_by === profile.id;
-    if (!isOwner && projectCheck.collective_id) {
-      const { data: mem } = await admin.from('collective_members').select('collective_id').eq('collective_id', projectCheck.collective_id).eq('user_id', profile.id).eq('status', 'active').maybeSingle();
-      if (!mem) return Response.json({ error: 'Project not found or access denied' }, { status: 404 });
-    } else if (!isOwner) {
-      return Response.json({ error: 'Project not found or access denied' }, { status: 404 });
-    }
-  }
+  // The tokens are public links: only those who may manage the project get them
+  const { project, canView, canManage } = await projectAccess(admin, projectId, profile.id, profile.role);
+  if (!project || !canView) return Response.json({ error: 'Project not found or access denied' }, { status: 404 });
+  if (!canManage) return Response.json({ tokens: [] });
 
   const { data: tokens, error: tokensErr } = await admin
     .from('diary_share_tokens')
@@ -45,7 +39,7 @@ export async function GET(request) {
   return Response.json({ tokens: tokens || [] });
 }
 
-// POST /api/diary/share — create share token (admin only)
+// POST /api/diary/share — create share token (project owner or collective owner)
 export async function POST(request) {
   const supabase = await createClient();
   const admin = createAdminClient();
@@ -56,15 +50,14 @@ export async function POST(request) {
   const { project_id, label, expires_at } = body;
   if (!project_id) return Response.json({ error: 'Missing project_id' }, { status: 400 });
 
-  const { data: project } = await admin.from('projects').select('id, owner_id, collective_id, created_by').eq('id', project_id).is('deleted_at', null).single();
+  const { project, canManage } = await projectAccess(admin, project_id, profile.id, profile.role);
   if (!project) return Response.json({ error: 'Project not found' }, { status: 404 });
-  if (profile.role !== 'superadmin') {
-    const isOwner = project.owner_id === profile.id || project.created_by === profile.id;
-    if (!isOwner) return Response.json({ error: 'Access denied' }, { status: 403 });
-  }
+  if (!canManage) return Response.json({ error: 'Access denied' }, { status: 403 });
 
   const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
   if (readOnly) return readOnly;
+  const frozen = await checkCollectiveStatus(admin, project.collective_id);
+  if (frozen) return frozen;
 
   const { data: token, error: insertErr } = await admin.from('diary_share_tokens').insert([{
     project_id,

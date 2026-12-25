@@ -463,7 +463,6 @@
     "offerReadOnlySections": "Csak a saját szakaszaid szerkeszthetők.",
     "offerRemoveSurvey": "Felmérés eltávolítása",
     "offerRevokeTransfer": "Átadás visszavonása",
-    "offerRoleAdmin": "Admin",
     "offerRoleOwner": "Tulajdonos",
     "offerSectionsTitle": "Szekciók és tételek",
     "offerSpaceCollective": "Kollektíva ajánlat",
@@ -552,7 +551,9 @@
       "termsDefault": "Profil alapértelmezés:",
       "termsCustom": "Egyedi – csak ennél az ajánlatnál",
       "termsUpload": "PDF feltöltése"
-    }
+    },
+    "createProjectFromOffer": "Projekt létrehozása",
+    "sendLocksClient": "Küldés után az ügyfél ({name}) nem módosítható."
   },
   "surveys": {
     "pageTitle": "Felmérések",
@@ -1387,7 +1388,6 @@
     "invite": "Meghívás",
     "leave": "Kilépés",
     "owner": "Tulajdonos",
-    "admin": "Admin",
     "contributor": "Közreműködő",
     "pending": "Függőben",
     "active": "Aktív",
@@ -1799,7 +1799,7 @@
     "historyResumed": "Visszaállítva",
     "historyDeactivated": "Előfizetés megszűnt",
     "historyPayment": "Fizetés",
-    "historyAdminChange": "Admin módosítás",
+    "historyAdminChange": "Superadmin módosítás",
     "premiumCancelOwnedWarning": "{count} kollektíva tulajdonosa vagy:",
     "premiumCancelFreezeNote": "A Prémium lemondásával ezek a kollektívák a számlázási időszak végén befagynak.",
     "cancelingBtn": "Lemondás…",
@@ -3385,8 +3385,7 @@
         "submitted": "Kitöltve"
       },
       "add": {
-        "chip": "létrehozás",
-        "later": "Ez a funkció hamarosan érkezik."
+        "chip": "létrehozás"
       },
       "cardMenu": "Projekt menü",
       "renameTitle": "Projekt átnevezése",
@@ -3406,7 +3405,21 @@
         "active": "Aktív",
         "paused": "Szünetel",
         "closed": "Lezárt"
-      }
+      },
+      "boardTitle": "Projektek",
+      "close": "Projekt lezárása",
+      "reopen": "Projekt újranyitása",
+      "closeFailed": "A módosítás nem sikerült.",
+      "closedProjectOpen": "Lezárva. A projektben még fut munka, az nem zárult le.",
+      "createQuote": "Ajánlat készítése",
+      "client": "Ügyfél",
+      "clientFromProject": "Ezt az ügyfelet a projekt menüjében lehet módosítani.",
+      "clientLocked": "Az ajánlat már elment, az ügyfél nem módosítható.",
+      "clientSearch": "Ügyfél keresése…",
+      "clientChoose": "Ügyfél kiválasztása",
+      "clientNew": "Új ügyfél",
+      "clientFailed": "Az ügyfelet nem sikerült menteni.",
+      "clientOwnerOnly": "A kollektívában az ügyfelet csak a tulajdonos adhatja meg."
     },
     "sortNewest": "Legújabb",
     "sortOldest": "Legrégebbi",
@@ -3420,7 +3433,6 @@
     "personalSub": "Csak te látod",
     "collective": "Kollektíva",
     "roleOwner": "Tulajdonos",
-    "roleAdmin": "Admin",
     "roleContributor": "Közreműködő",
     "open": "megnyitása",
     "home": "Kezdő",
@@ -3861,5 +3873,36 @@
     "questionsAndAnswers": "Kérdések és válaszok",
     "noAnswerYet": "Még nincs válasz",
     "video": "Videó"
+  },
+  "aftersales": {
+    "title": "Utókövetés",
+    "open": "E-mail küldése a munka után",
+    "kind": {
+      "review": "Vélemény kérése",
+      "inquiry": "Újabb munka",
+      "bonus": "Kedvezmény"
+    },
+    "googleUrl": "Google-értékelés linkje (nem kötelező)",
+    "percent": "Kedvezmény (%)",
+    "days": "Érvényes (nap)",
+    "message": "Saját mondat (nem kötelező)",
+    "language": "Az e-mail nyelve",
+    "consent": "Csak akkor küldje, ha az ügyfél hozzájárult az ilyen e-mailekhez.",
+    "send": "Küldés",
+    "sent": "Az e-mail elment ide: {email}",
+    "failed": "Az e-mail küldése nem sikerült.",
+    "noEmail": "Ennek az ügyfélnek nincs e-mail címe.",
+    "noClient": "Ehhez a projekthez nincs saját ügyfele. Előbb adjon hozzá ügyfelet.",
+    "upgrade": "Ehhez {plan} előfizetés szükséges.",
+    "unavailable": "Itt nem küldhető e-mail.",
+    "reviews": "Vélemények",
+    "status": {
+      "submitted": "Új",
+      "published": "A weboldalon",
+      "rejected": "Rejtve"
+    },
+    "noPublish": "nem tehető közzé",
+    "publish": "Megjelenítés a weboldalon",
+    "hide": "Elrejtés a weboldalról"
   }
 }

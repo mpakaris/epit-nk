@@ -18,7 +18,7 @@ export default async function PublicDiaryPage({ params }) {
           </h1>
           <p style={{ color: '#666', fontSize: '0.9rem' }}>
             {expired
-              ? 'Ez a megosztási link lejárt. Kérjen új linket a projekt adminisztrátorától.'
+              ? 'Ez a megosztási link lejárt. Kérjen új linket a projekt tulajdonosától.'
               : 'Ez a megosztási link nem érvényes vagy már nem létezik.'}
           </p>
         </div>

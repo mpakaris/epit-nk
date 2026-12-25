@@ -2,7 +2,7 @@ import { canMutateEntry } from '@/lib/permissions';
 
 export function makeInvoiceActions({
   invoices, projects, setInvoices,
-  uid, isAdmin, collectives, effectiveUser, supabase,
+  uid, isEffectiveSuperAdmin, collectives, effectiveUser, supabase,
 }) {
   const uploadInvoiceImage = async (file) => {
     const fileExt = file.name.split('.').pop();
@@ -30,7 +30,7 @@ export function makeInvoiceActions({
     const invoice = invoices.find(i => i.id === invoiceId);
     const proj    = invoice ? projects.find(p => p.id === invoice.project_id) : null;
     if (proj) {
-      if (!canMutateEntry({ doc: proj, entry: invoice, uid, isAdmin, collectives }))
+      if (!canMutateEntry({ doc: proj, entry: invoice, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
     const res = await fetch(`/api/invoices/${invoiceId}`, {
@@ -48,7 +48,7 @@ export function makeInvoiceActions({
     const invoice = invoices.find(i => i.id === invoiceId);
     const proj    = invoice ? projects.find(p => p.id === invoice.project_id) : null;
     if (proj) {
-      if (!canMutateEntry({ doc: proj, entry: invoice, uid, isAdmin, collectives }))
+      if (!canMutateEntry({ doc: proj, entry: invoice, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
     const res = await fetch(`/api/invoices/${invoiceId}`, { method: 'DELETE' });

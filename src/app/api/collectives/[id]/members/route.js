@@ -21,7 +21,7 @@ export async function POST(req, { params }) {
     .eq('status', 'active')
     .single();
 
-  if (!callerMember || !['owner', 'admin'].includes(callerMember.role)) {
+  if (!callerMember || callerMember.role !== 'owner') {
     return Response.json({ error: 'Nincs jogosultsága tagot meghívni' }, { status: 403 });
   }
 

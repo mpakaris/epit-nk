@@ -261,10 +261,10 @@ function OfferListMobileInner() {
       isPersonal: false,
       _colorSlot: col.color_slot,
       name: col.name,
-      sub: `${tPods('collective')} · ${col.role === 'owner' ? tPods('roleOwner') : col.role === 'admin' ? tPods('roleAdmin') : tPods('roleContributor')}`,
+      sub: `${tPods('collective')} · ${col.role === 'owner' ? tPods('roleOwner') : tPods('roleContributor')}`,
       quotes: liveQuotes.filter(q => q.collective_id === col.collective_id),
       count: activePodId === col.collective_id ? liveQuotes.filter(q => q.collective_id === col.collective_id).length : null,
-      canCreate: col.role === 'owner' || col.role === 'admin',
+      canCreate: col.role === 'owner',
       status: col.status || 'active',
       role: col.role,
     })),
@@ -321,8 +321,8 @@ function OfferListMobileInner() {
         )}
 
         {(() => {
-          const ownedWS  = workspaces.filter(ws => ws.isPersonal || ws.role === 'owner' || ws.role === 'admin');
-          const memberWS = workspaces.filter(ws => !ws.isPersonal && ws.role !== 'owner' && ws.role !== 'admin');
+          const ownedWS  = workspaces.filter(ws => ws.isPersonal || ws.role === 'owner');
+          const memberWS = workspaces.filter(ws => !ws.isPersonal && ws.role !== 'owner');
           const sharedProps = { activeId: activePodId, onActivate: handleActivate, loadingId: podSwitching ? activePodId : null };
           const body = (ws) => {
             const q = normalizeHU(search);
@@ -442,7 +442,7 @@ function OfferListMobileInner() {
       <Dock
         activeTab="quotes"
         onCreatePress={() => {
-          if (activeCollectiveId && activeColl?.role !== 'owner' && activeColl?.role !== 'admin') { setActiveSheet('contributor-blocked'); return; }
+          if (activeCollectiveId && activeColl?.role !== 'owner') { setActiveSheet('contributor-blocked'); return; }
           if (isFrozen) { openContactOwner(); return; }
           if (!canCreate) { setCreateGateOpen(true); return; }
           router.push(p('/ajanlatok/uj'));

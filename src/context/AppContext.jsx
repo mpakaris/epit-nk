@@ -60,7 +60,7 @@ export function AppProvider({ children }) {
   // ---- Derived ----------------------------------------------------------------
   const effectiveUser       = impersonating || currentUser;
   const isSuperAdmin        = currentUser?.role === 'superadmin';
-  const isAdmin             = ['admin', 'superadmin'].includes(effectiveUser?.role);
+  const isEffectiveSuperAdmin             = effectiveUser?.role === 'superadmin';
   const activeCollectiveId  = (() => {
     if (effectiveUser?.role !== 'superadmin') return effectiveUser?.active_collective_id ?? null;
     if (impersonating) return impersonating.active_collective_id ?? null;
@@ -69,7 +69,7 @@ export function AppProvider({ children }) {
   const effectiveEntityId   = activeCollectiveId;
   const uid                 = effectiveUser?.id;
   const effectiveCollectives = impersonating ? impersonatingCollectives : collectives;
-  const effectiveIsAdmin    = ['admin', 'superadmin'].includes(effectiveUser?.role);
+  const effectiveIsAdmin    = effectiveUser?.role === 'superadmin';
 
   const visibleProjects = (() => {
     if (isSuperAdmin && !impersonating) return projects;
@@ -317,28 +317,28 @@ export function AppProvider({ children }) {
     makeGodModeActions({ isSuperAdmin, currentUser, setImpersonating, setImpersonatingCollectives, setCurrentUser, setDataReady, setContextSwitching, setProjects, setClients, setQuotes, setInvoices, setLabourEntries, setSurveys, setProjectRooms, setQuoteEntries, setQuoteSections, setUsers, refreshSupabaseData, router, setGodCookie, clearGodCookie });
 
   const { createEntity, updateEntity, deleteEntity, createUser, deleteUser, resetUserPassword } =
-    makeEntityUserActions({ isSuperAdmin, isAdmin, entities, projects, users, setEntities, setProjects, setQuotes, setInvoices, setUsers, effectiveEntityId, supabase });
+    makeEntityUserActions({ isSuperAdmin, isEffectiveSuperAdmin, entities, projects, users, setEntities, setProjects, setQuotes, setInvoices, setUsers, effectiveEntityId, supabase });
 
   const { createProject, updateProject, updateProjectMembers, closeProject, reopenProject, setProjectStatus, deleteProject, createProjectRoom, updateProjectRoom, deleteProjectRoom, syncRoomsFromQuote } =
-    makeProjectActions({ projects, invoices, labourEntries, projectRooms, setProjects, setInvoices, setLabourEntries, setProjectRooms, uid, isAdmin, collectives, effectiveEntityId, effectiveUser });
+    makeProjectActions({ projects, invoices, labourEntries, projectRooms, setProjects, setInvoices, setLabourEntries, setProjectRooms, uid, isEffectiveSuperAdmin, collectives, effectiveEntityId, effectiveUser });
 
   const { uploadInvoiceImage, createInvoice, updateInvoice, deleteInvoice } =
-    makeInvoiceActions({ invoices, projects, setInvoices, uid, isAdmin, collectives, effectiveUser, supabase });
+    makeInvoiceActions({ invoices, projects, setInvoices, uid, isEffectiveSuperAdmin, collectives, effectiveUser, supabase });
 
   const { createLabourEntry, updateLabourEntry, deleteLabourEntry } =
-    makeLabourActions({ labourEntries, projects, setLabourEntries, uid, isAdmin, collectives, effectiveUser });
+    makeLabourActions({ labourEntries, projects, setLabourEntries, uid, isEffectiveSuperAdmin, collectives, effectiveUser });
 
   const { createClient, updateClient, deleteClient } =
-    makeClientActions({ clients, setClients, uid, isAdmin });
+    makeClientActions({ clients, setClients, uid, isEffectiveSuperAdmin });
 
   const { createSurvey, cacheSurvey, updateSurvey, deleteSurvey, fetchSurveyMedia, uploadSurveyMedia, deleteSurveyMedia, createSurveyEntry, updateSurveyEntry, deleteSurveyEntry, createSurveyItem, updateSurveyItem, deleteSurveyItem, generateSurveyEntryItems, createSurveyDrawing, deleteSurveyDrawing } =
-    makeSurveyActions({ surveys, surveyEntriesBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey, setSurveys, setSurveyMediaBySurvey, setSurveyEntriesBySurvey, setSurveyLayoutsBySurvey, setSurveyDrawingsBySurvey, setSurveyItemsBySurvey, uid, isAdmin, collectives, effectiveUser, activeCollectiveId });
+    makeSurveyActions({ surveys, surveyEntriesBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey, setSurveys, setSurveyMediaBySurvey, setSurveyEntriesBySurvey, setSurveyLayoutsBySurvey, setSurveyDrawingsBySurvey, setSurveyItemsBySurvey, uid, isEffectiveSuperAdmin, collectives, effectiveUser, activeCollectiveId });
 
   const { createQuote, updateQuote, updateQuoteStatus, deleteQuote, cacheQuote, shareQuoteWith, unshareQuoteWith, createQuoteSection, updateQuoteSection, deleteQuoteSection, createQuoteEntry, updateQuoteEntry, deleteQuoteEntry, convertQuoteToProject } =
-    makeQuoteActions({ quotes, quoteEntries, quoteSections, users, setQuotes, setQuoteEntries, setQuoteSections, setProjects, uid, isAdmin, collectives, effectiveUser, activeCollectiveId, supabase });
+    makeQuoteActions({ quotes, quoteEntries, quoteSections, users, setQuotes, setQuoteEntries, setQuoteSections, setProjects, uid, isEffectiveSuperAdmin, collectives, effectiveUser, activeCollectiveId, supabase });
 
   const { fetchDiaryEntries, createDiaryEntry, updateDiaryEntry, deleteDiaryEntry, deleteDiaryPhoto, uploadDiaryPhotos } =
-    makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntriesByProject, uid, isAdmin, collectives, effectiveUser });
+    makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntriesByProject, uid, isEffectiveSuperAdmin, collectives, effectiveUser });
 
   // ---- deleteUser wrapper (needs currentUser.id) ------------------------------
   const deleteUserWrapped = (userId) => deleteUser(userId, currentUser?.id);
@@ -352,7 +352,7 @@ export function AppProvider({ children }) {
         realUser: currentUser,
         impersonating,
         isSuperAdmin,
-        isAdmin,
+        isEffectiveSuperAdmin,
         effectiveEntityId,
         activeCollectiveId,
         loading,

@@ -292,10 +292,10 @@ function SurveyListMobileInner() {
       id: col.collective_id,
       isPersonal: false,
       name: col.name,
-      sub: `${t('collective')} · ${col.role === 'owner' ? t('roleOwner') : col.role === 'admin' ? t('roleAdmin') : t('roleContributor')}`,
+      sub: `${t('collective')} · ${col.role === 'owner' ? t('roleOwner') : t('roleContributor')}`,
       surveys: surveys.filter(s => s.collective_id === col.collective_id),
       count: surveys.filter(s => s.collective_id === col.collective_id).length,
-      canCreate: col.role === 'owner' || col.role === 'admin',
+      canCreate: col.role === 'owner',
       status: col.status || 'active',
       role: col.role,
     })),
@@ -402,8 +402,8 @@ function SurveyListMobileInner() {
 
 
         {(() => {
-          const ownedWS  = workspaces.filter(ws => ws.isPersonal || ws.role === 'owner' || ws.role === 'admin');
-          const memberWS = workspaces.filter(ws => !ws.isPersonal && ws.role !== 'owner' && ws.role !== 'admin');
+          const ownedWS  = workspaces.filter(ws => ws.isPersonal || ws.role === 'owner');
+          const memberWS = workspaces.filter(ws => !ws.isPersonal && ws.role !== 'owner');
           const sharedProps = {
             activeId: activePodId,
             onActivate: handleActivate,
@@ -512,7 +512,7 @@ function SurveyListMobileInner() {
       {/* Dock */}
       <Dock
         onCreatePress={() => {
-          if (activeCollectiveId && activeColl?.role !== 'owner' && activeColl?.role !== 'admin') { setSheet('contributor-blocked'); return; }
+          if (activeCollectiveId && activeColl?.role !== 'owner') { setSheet('contributor-blocked'); return; }
           if (isFrozen) { openContactOwner(); return; }
           if (!canCreate) { setCreateGateOpen(true); return; }
           router.push(p('/felmeres/uj'));

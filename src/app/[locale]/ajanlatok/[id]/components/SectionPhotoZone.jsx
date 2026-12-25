@@ -6,7 +6,7 @@ import { Camera, Loader2 } from 'lucide-react';
 import SectionMediaGrid from '@/components/SectionMediaGrid';
 import { processMediaFile } from '@/lib/mediaGate';
 
-export default function SectionPhotoZone({ quoteId, quoteSurveyId, quoteTitle, quoteClientId, section, onEntryCreated, triggerUpload = 0 }) {
+export default function SectionPhotoZone({ quoteId, quoteSurveyId, quoteTitle, quoteClientId, quoteCollectiveId, section, onEntryCreated, triggerUpload = 0 }) {
   const { createSurvey, createSurveyEntry, uploadSurveyMedia, updateQuote, updateQuoteSection, fetchSurveyMedia } = useApp();
   const [uploading, setUploading] = React.useState(false);
   const [uploadErr, setUploadErr] = React.useState('');
@@ -34,7 +34,7 @@ export default function SectionPhotoZone({ quoteId, quoteSurveyId, quoteTitle, q
     try {
       let surveyId = quoteSurveyId;
       if (!surveyId) {
-        const s = await createSurvey({ title: quoteTitle });
+        const s = await createSurvey({ title: quoteTitle, collectiveId: quoteCollectiveId || null });
         surveyId = s.id;
         await updateQuote(quoteId, { survey_id: surveyId });
       }

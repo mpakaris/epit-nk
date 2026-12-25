@@ -1,9 +1,11 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { logAudit, logError } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { jobLink } from '@/lib/jobs';
+import { preCheckLink } from '@/lib/preCheckPrefill';
 
 async function getCallerProfile(supabase, admin) {
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -50,7 +52,7 @@ export async function POST(request) {
   const ctx = await getCallerProfile(supabase, admin);
   if (ctx.error) return Response.json({ error: ctx.error }, { status: ctx.status });
 
-  const { title, notes, date, location, client_id, collective_id: bodyCollectiveId, shared_with = [], job_id } = await request.json();
+  const { title, notes, date, location, client_id, collective_id: bodyCollectiveId, shared_with = [], job_id, pre_check_id } = await request.json();
   if (!title?.trim()) return Response.json({ error: 'A cím kötelező' }, { status: 400 });
 
   const { profile, user } = ctx;
@@ -71,26 +73,32 @@ export async function POST(request) {
       .eq('collective_id', collectiveId)
       .eq('status', 'active')
       .maybeSingle();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre felmérést.' }, { status: 403 });
   }
 
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);
   if (statusBlocked) return statusBlocked;
 
+  const badClient = await clientBlock(admin, { clientId: client_id, userId: user.id, jobId: job_id, collectiveId, role: profile.role });
+  if (badClient) return badClient;
+
   const link = await jobLink(admin, { jobId: job_id, userId: user.id, collectiveId, table: 'surveys' });
   if (link.blocked) return link.blocked;
+
+  const preCheck = await preCheckLink(admin, { preCheckId: pre_check_id, userId: user.id, collectiveId });
 
   const { data: survey, error: insertErr } = await admin.from('surveys').insert([{
     owner_id:      user.id,
     collective_id: collectiveId,
     client_id:     client_id || null,
     title:         title.trim(),
-    notes:         notes?.trim() || null,
+    notes:         notes?.trim() || preCheck.text || null,
     date:          date || null,
     location:      location?.trim() || null,
     created_by:    user.id,
     ...link.fields,
+    ...preCheck.fields,
   }]).select().single();
 
   if (insertErr) {

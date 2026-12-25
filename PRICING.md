@@ -34,6 +34,7 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 | Video upload (`video_upload`) | No | No | Yes |
 | Website images, more services (`website_premium`) | No | No | Yes |
 | Collectives (`collective_access`) | No | No | Yes |
+| Emails to a client after the work (`aftersales`; tier proposed, owner to confirm) | No | Yes | Yes |
 
 ### Gate keys that are not (fully) enforced
 
@@ -77,7 +78,7 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 
 | Change | Personal documents | Inclusive collective | Paid collectives |
 |---|---|---|---|
-| To Free (expiry, cancel, admin) | Non-seeds locked | Frozen | Frozen on the Creem path; `not_activated` ones deleted |
+| To Free (expiry, cancel, superadmin) | Non-seeds locked | Frozen | Frozen on the Creem path; `not_activated` ones deleted |
 | Premium to Basic | All unlocked | Frozen | **Not touched** (see open questions) |
 | To Premium | All unlocked | Unfrozen | Stay frozen until reactivated |
 
@@ -109,12 +110,11 @@ Two independent gates: **role** decides who may act, **tier** decides what the p
 | Role | Rights in a collective |
 |---|---|
 | `owner` | Everything, including members, billing and deletion |
-| `admin` | Create, edit and delete documents, change status, invite. No UI assigns this role |
 | `contributor` | Read everything; add and change only own entries, diary and media |
 | `user` | Personal workspace only |
 | `superadmin` | Bypasses all gates |
 
-Document creation in a collective checks the **caller's** tier, so an `admin` also needs Premium. Invitees need no paid plan to join.
+Document creation in a collective checks the **caller's** tier. Invitees need no paid plan to join.
 
 ## 8. Billing flow
 

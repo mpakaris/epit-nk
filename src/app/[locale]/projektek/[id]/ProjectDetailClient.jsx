@@ -279,7 +279,7 @@ function ProjectDetailClientInner({
 
   const isDocLocked      = !!project.locked_reason;
   const isReadOnly       = !!project.is_read_only;
-  const isKollektivOwner = collectives?.some(c => c.collective_id === project.collective_id && (c.role === 'owner' || c.role === 'admin'));
+  const isKollektivOwner = collectives?.some(c => c.collective_id === project.collective_id && (c.role === 'owner'));
   const isCollectiveFrozen = !!project.collective_id && collectives?.find(c => c.collective_id === project.collective_id)?.status === 'frozen';
   const canManageProject = !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isKollektivOwner || project.created_by === currentUser?.id || project.owner_id === currentUser?.id);
 
@@ -1701,7 +1701,7 @@ function ProjectDetailClientInner({
       {detailInvoice && (
         <InvoiceDetailDrawer
           invoice={detailInvoice}
-          isAdmin={!isReadOnly && !isCollectiveFrozen && (canManageProject || detailInvoice?.uploaded_by === currentUser?.id)}
+          canEdit={!isReadOnly && !isCollectiveFrozen && (canManageProject || detailInvoice?.uploaded_by === currentUser?.id)}
           rooms={projectRooms}
           splits={invoiceSplits.filter(s => s.invoice_id === detailInvoice.id)}
           onClose={() => setDetailInvoice(null)}

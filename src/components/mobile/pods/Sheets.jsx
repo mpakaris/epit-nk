@@ -27,9 +27,10 @@ function SheetRow({ icon, label, suffix, href, onClick, danger }) {
 export function CreateSheet({ activePod, onClose, onNavigate, onDiary, onAppointment, onClient, onTemplate }) {
   const t = useTranslations('mobilePods');
   const { bg, fg } = activePod?.colors || { bg: '#15181E', fg: '#FFFFFF' };
-  const inCollective = activePod?.id && activePod.id !== 'personal';
-  const ws = inCollective ? `?ws=${activePod.id}` : '';
-  const wsAnd = inCollective ? `&ws=${activePod.id}` : '';
+  // The open pod is the workspace, so the create pages do not ask again
+  const wsId = activePod?.canCreate === false ? null : activePod?.id || 'personal';
+  const ws = wsId ? `?ws=${wsId}` : '';
+  const wsAnd = wsId ? `&ws=${wsId}` : '';
   const go = (path) => (onNavigate ? () => onNavigate(path) : null);
 
   // The first four follow a project's life cycle, in the colours of the project cards

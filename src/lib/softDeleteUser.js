@@ -1,8 +1,9 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { deleteFromR2 } from '@/lib/r2';
 
 /**
  * Soft-deletes a user:
- * - Deletes their personal workspace (projects, quotes, surveys, clients)
+ * - Deletes their personal workspace (projects, quotes, surveys, pre-checks, clients)
  * - Removes them from all collectives
  * - Anonymizes their profile (UUID kept for FK integrity)
  * - Bans them in Supabase Auth (can't log in, UUID preserved)
@@ -51,9 +52,22 @@ export async function softDeleteUser(userId) {
     await admin.from('surveys').delete().in('id', surveyIds);
   }
 
+  const { data: preChecks } = await admin
+    .from('pre_checks').select('id').eq('owner_id', userId).is('collective_id', null);
+  const preCheckIds = (preChecks || []).map(p => p.id);
+
+  if (preCheckIds.length) {
+    const { data: media } = await admin.from('pre_check_media').select('r2_key').in('pre_check_id', preCheckIds);
+    await Promise.allSettled((media || []).map(m => deleteFromR2(m.r2_key)));
+    await admin.from('pre_check_media').delete().in('pre_check_id', preCheckIds);
+    await admin.from('pre_checks').delete().in('id', preCheckIds);
+  }
+
   await admin.from('jobs').delete().eq('owner_id', userId).is('collective_id', null);
 
   await admin.from('clients').delete().eq('owner_id', userId);
+  // Reviews carry the reviewer's name: take them off with the account
+  await admin.from('client_reviews').update({ deleted_at: new Date().toISOString(), status: 'rejected' }).eq('owner_id', userId);
 
   // ── 2. Remove from all collectives ───────────────────────────────────────────
   await admin.from('collective_members').delete().eq('user_id', userId);

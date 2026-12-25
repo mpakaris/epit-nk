@@ -14,6 +14,7 @@ import { formatMoney, formatDate } from '@/lib/constants';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
+import AftersalesSheet from '@/components/mobile/AftersalesSheet';
 
 const CLIENTS_BG = '#B8456B';
 const CLIENTS_DEEP = '#2A0F1A';
@@ -257,6 +258,7 @@ const QUOTE_STATUS = {
 };
 
 export default function ClientDetailMobile({ clientId, onClose }) {
+  const tA = useTranslations('aftersales');
   const t = useTranslations('clients');
   const router = useRouter();
   const isOnline = useOnline();
@@ -537,9 +539,14 @@ export default function ClientDetailMobile({ clientId, onClose }) {
             </div>
           )}
         </div>
+        {isMine && (
+          <button type="button" onClick={() => setMode('aftersales')} style={{ flexShrink: 0, minHeight: 56, border: 0, borderRadius: 28, background: '#fff', color: CLIENTS_INK, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+            {tA('open')}
+          </button>
+        )}
       </div>
 
-
+      {mode === 'aftersales' && <AftersalesSheet client={client} onClose={() => setMode(null)} />}
 
       {/* Menu sheet */}
       {mode === 'menu' && (

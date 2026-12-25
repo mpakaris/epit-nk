@@ -63,7 +63,7 @@ export async function POST(request, { params }) {
       .eq('user_id', user.id)
       .eq('status', 'active')
       .maybeSingle();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Csak a kollektíva tulajdonosa vagy adminja hozhat létre ajánlatot.' }, { status: 403 });
   }
 

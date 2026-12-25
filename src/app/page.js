@@ -422,7 +422,6 @@ export default function HomePage() {
       if (currentUser) {
         if (currentUser.must_change_password) router.replace('/change-password');
         else if (currentUser.role === 'superadmin') router.replace('/superadmin');
-        else if (currentUser.role === 'admin') router.replace('/admin');
         else router.replace('/dashboard');
       } else {
         setShow(true);

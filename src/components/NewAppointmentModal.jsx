@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '@/context/AppContext';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useTranslations } from 'next-intl';
 import { AlertModal } from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
@@ -25,7 +27,8 @@ const INPUT = {
 };
 
 export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
-  const { clients, createClient } = useApp();
+  const { clients, createClient, activeCollectiveId } = useApp();
+  const canSetClient = useClientRights(activeCollectiveId);
   const t = useTranslations('calendar');
   const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
   const canCreateRef = useRef(canCreate);
@@ -176,6 +179,7 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
         {/* Client */}
         <div>
           <label className="form-label">{t('clientLabel')}</label>
+          {canSetClient ? (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <select style={{ ...INPUT, flex: 1, paddingRight: 36 }} value={clientId} onChange={e => setClientId(e.target.value)}>
               <option value="">{t('noClientOption')}</option>
@@ -192,6 +196,7 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
               <Plus size={22} strokeWidth={2.5} />
             </button>
           </div>
+          ) : <ClientOwnerOnly />}
         </div>
 
         {/* Link type */}

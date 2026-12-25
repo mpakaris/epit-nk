@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useTranslations } from 'next-intl';
 import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
 import { AlertTriangle, ExternalLink, Ruler, FileText, FolderKanban, CalendarDays, Loader2 } from 'lucide-react';
@@ -24,7 +26,8 @@ const INPUT = {
 
 export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChanged }) {
   const router = useRouter();
-  const { clients, isDemoMode } = useApp();
+  const { clients, isDemoMode, activeCollectiveId } = useApp();
+  const canSetClient = useClientRights(appointment ? appointment.collective_id : activeCollectiveId);
   const t = useTranslations('calendar');
   const TYPE_LABEL = { felmeres: t('linkSurvey'), ajanlat: t('linkQuote'), projekt: t('linkProject') };
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -170,12 +173,14 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
             {/* Client */}
             <div>
               <label className="form-label">{t('clientLabel')}</label>
+              {canSetClient ? (
               <select style={INPUT} value={clientId} onChange={e => setClientId(e.target.value)}>
                 <option value="">{t('noClientOption')}</option>
                 {(clients || []).map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>
+              ) : <ClientOwnerOnly clientName={clients.find(c => c.id === clientId)?.name} />}
             </div>
 
             {/* Linked doc — deleted */}

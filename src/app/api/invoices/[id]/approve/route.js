@@ -30,7 +30,7 @@ export async function POST(request, { params }) {
     if (!isOwner && project.collective_id) {
       const { data: mem } = await admin.from('collective_members').select('role')
         .eq('collective_id', project.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
-      isKollektivOwner = mem?.role === 'owner' || mem?.role === 'admin';
+      isKollektivOwner = mem?.role === 'owner';
     }
     if (!isOwner && !isKollektivOwner)
       return Response.json({ error: 'Csak a projekt tulajdonosa hagyhatja jóvá a számlát.' }, { status: 403 });

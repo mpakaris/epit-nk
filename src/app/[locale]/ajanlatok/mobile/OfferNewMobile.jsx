@@ -3,6 +3,8 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
@@ -147,7 +149,10 @@ export default function OfferNewMobile() {
   const fromCard = searchParams.get('from') === 'card';
   const jobId = searchParams.get('job') || undefined;
   const cardSurvey = searchParams.get('survey');
-  const [stepStack, setStepStack] = useState([fromCard ? 'origin' : 'workspace']);
+  const preCheckId = searchParams.get('precheck') || undefined;
+  const [stepStack, setStepStack] = useState(
+    fromCard ? ['origin'] : searchParams.get('ws') ? ['workspace', 'origin'] : ['workspace']
+  );
   const step = stepStack[stepStack.length - 1];
   const goTo = (s) => setStepStack(prev => [...prev, s]);
   const goBack = () => {
@@ -158,6 +163,7 @@ export default function OfferNewMobile() {
 
   // ── Form state ────────────────────────────────────────────────────────────
   const [space,    setSpace]    = useState(initialWs);
+  const canSetClient = useClientRights(space, setClientId);
   const [origin,   setOrigin]   = useState(cardSurvey ? 'survey' : null); // 'blank' | 'survey' | 'duplicate'
   const [surveyId, setSurveyId] = useState(cardSurvey);
   const [sourceQuoteId, setSourceQuoteId] = useState(null);
@@ -318,6 +324,7 @@ export default function OfferNewMobile() {
         taxPercent:   currentUser?.default_tax_percent ?? 27,
         surveyId:     from === 'survey' ? surveyId : null,
         jobId,
+        preCheckId,
       });
       const newId = newQuote.id;
 
@@ -891,6 +898,7 @@ export default function OfferNewMobile() {
             {/* Client */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('client')}</span>
+              {canSetClient ? (
               <div style={{ display: 'flex', gap: 10 }}>
                 <select
                   value={clientId || ''}
@@ -906,6 +914,7 @@ export default function OfferNewMobile() {
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
               </div>
+              ) : <ClientOwnerOnly />}
             </div>
 
             {/* Section picker — survey */}

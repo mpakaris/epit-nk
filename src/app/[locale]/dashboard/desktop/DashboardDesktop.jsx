@@ -11,6 +11,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import DashboardWeekCalendar from './DashboardWeekCalendar';
+import ProjectBoard from '@/components/desktop/ProjectBoard';
 import {
   Bell, Plus, X, AlertTriangle,
   Ruler, FileText, FolderKanban,
@@ -178,7 +179,7 @@ export default function DashboardDesktop({
   initialQuotes,
   initialSurveys,
   currentUser: initialUser,
-  isAdmin,
+  isEffectiveSuperAdmin,
   isSuperAdmin,
   impersonating,
 }) {
@@ -395,6 +396,9 @@ export default function DashboardDesktop({
               onClick={() => goCreate('project', '/projektek/uj')}
             />
           </div>
+
+          {/* ── Project cards ── */}
+          <ProjectBoard />
 
           {/* ── Stats ── */}
           {!(isSuperAdmin && !impersonating) && (<>

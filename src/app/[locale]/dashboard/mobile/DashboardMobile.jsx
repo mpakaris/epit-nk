@@ -307,6 +307,7 @@ function DashboardMobileInner({ currentUser }) {
     currentUser: appUser,
     impersonating,
     logout,
+    jobs: demoJobs,
   } = useApp();
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
@@ -320,7 +321,7 @@ function DashboardMobileInner({ currentUser }) {
   const fmt = (n) => formatMoney(n, userCurrency);
 
   const [preChecks, setPreChecks] = useState([]);
-  const [jobs, setJobs] = useState([]); // renamed project cards
+  const [jobs, setJobs] = useState([]); // renamed and closed project cards
   const [appointments, setAppointments] = useState([]);
   const [sheet, setSheet] = useState(null); // 'create'|'notifications'|'menu'|'day'|'inv'|'tr'|'pick-project'|'jarvis'
   const [dayData, setDayData] = useState({ date: null, events: [] });
@@ -510,13 +511,13 @@ function DashboardMobileInner({ currentUser }) {
         _colorSlot: col.color_slot,
         _role: memberRole,
         name: col.name,
-        sub: `${tPods('collective')} · ${memberRole === 'owner' ? tPods('roleOwner') : memberRole === 'admin' ? tPods('roleAdmin') : tPods('roleContributor')}`,
+        sub: `${tPods('collective')} · ${memberRole === 'owner' ? tPods('roleOwner') : tPods('roleContributor')}`,
         surveys:  surveys.filter(s => s.collective_id === col.collective_id),
         quotes:   quotes.filter(q => q.collective_id === col.collective_id),
         projects: projects.filter(proj => proj.collective_id === col.collective_id),
         clients,
         members: col.members || [],
-        canCreate: memberRole === 'owner' || memberRole === 'admin',
+        canCreate: memberRole === 'owner',
         status: col.status || 'active',
       };
     }),
@@ -567,7 +568,7 @@ function DashboardMobileInner({ currentUser }) {
     setSheet(null);
     // In a collective workspace: role check trumps subscription check.
     // Contributors can add/edit their own entries but cannot create documents.
-    if (activeCollectiveId && activeColl && activeColl.role !== 'owner' && activeColl.role !== 'admin') {
+    if (activeCollectiveId && activeColl && activeColl.role !== 'owner') {
       setAlertModal({ title: tPods('contributorCannotCreate'), message: tPods('contributorCannotCreateMsg') });
       return;
     }
@@ -623,8 +624,7 @@ function DashboardMobileInner({ currentUser }) {
   const handleCreateIn = useCallback((wsId, cat) => {
     const routes = { survey: '/felmeres/uj', quote: '/ajanlatok/uj', project: '/projektek/uj' };
     if (cat && routes[cat]) {
-      const ws = wsId && wsId !== 'personal' ? `?ws=${wsId}` : '';
-      guardedNavigate(`${routes[cat]}${ws}`);
+      guardedNavigate(`${routes[cat]}?ws=${wsId || 'personal'}`);
     } else {
       setSheet('create');
     }
@@ -768,20 +768,20 @@ function DashboardMobileInner({ currentUser }) {
         <WeekCalendar events={calendarEvents} onDayPress={openDay} />
 
         {/* Pod stack — split into owned (personal + owner) and member sections */}
-        {stableWorkspaces.filter(ws => ws.isPersonal || ws._role === 'owner' || ws._role === 'admin').length > 0 && (() => {
-          const ownedWS  = stableWorkspaces.filter(ws => ws.isPersonal || ws._role === 'owner' || ws._role === 'admin');
-          const memberWS = stableWorkspaces.filter(ws => !ws.isPersonal && ws._role !== 'owner' && ws._role !== 'admin');
+        {stableWorkspaces.filter(ws => ws.isPersonal || ws._role === 'owner').length > 0 && (() => {
+          const ownedWS  = stableWorkspaces.filter(ws => ws.isPersonal || ws._role === 'owner');
+          const memberWS = stableWorkspaces.filter(ws => !ws.isPersonal && ws._role !== 'owner');
           const ownedActiveId  = ownedWS.some(ws => ws.id === activePodId)  ? activePodId : null;
           const memberActiveId = memberWS.some(ws => ws.id === activePodId) ? activePodId : null;
           const slStyle = { fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--m-ink-2)' };
           return (
             <>
               <span style={{ ...slStyle, marginTop: 8 }}>{tPods('workspacesTitle')}</span>
-              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={jobs} onRenamed={handleRenamed} />
+              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={demoJobs || jobs} onRenamed={handleRenamed} />
               {memberWS.length > 0 && (
                 <>
                   <span style={{ ...slStyle, marginTop: 16 }}>{tColl('invitedTo')}</span>
-                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={jobs} onRenamed={handleRenamed} />
+                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={demoJobs || jobs} onRenamed={handleRenamed} />
                 </>
               )}
             </>
@@ -857,7 +857,7 @@ function DashboardMobileInner({ currentUser }) {
       {/* Sheets */}
       {sheet === 'create' && (
         <CreateSheet
-          activePod={{ id: activePodId, name: activePod?.name, colors: activeColors }}
+          activePod={{ id: activePodId, name: activePod?.name, colors: activeColors, canCreate: activePod?.canCreate }}
           onClose={() => setSheet(null)}
           onNavigate={guardedNavigate}
           onDiary={handleDiaryTap}

@@ -13,7 +13,7 @@ import PageSpinner from '@/components/PageSpinner';
 export default function SurveyUploadPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { loading, dataReady, surveys, isAdmin, uploadSurveyMedia, isDemoMode } = useApp();
+  const { loading, dataReady, surveys, uploadSurveyMedia, isDemoMode } = useApp();
   const navPrefix = isDemoMode ? '/demo' : '';
   const AppLink = isDemoMode ? Link : LocaleLink;
 
@@ -43,7 +43,6 @@ export default function SurveyUploadPage() {
   };
 
   if (loading || !dataReady) return <PageSpinner />;
-  if (!isAdmin) return <div className="container" style={{ paddingTop: '3rem', textAlign: 'center', color: 'var(--danger-text)' }}>Nincs jogosultsága.</div>;
 
   const survey = surveys.find(s => s.id === id);
   if (!survey) return (

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
 import { useTransferRequests } from '@/hooks/useTransferRequests';
 import { calculateProjectFinancials } from '@/lib/calculations';
@@ -37,7 +39,7 @@ export default function ProjectsListClient({
   initialClients,
   initialQuotes,
   currentUser,
-  isAdmin,
+  isEffectiveSuperAdmin,
   isSuperAdmin,
 }) {
   const router = useRouter();
@@ -130,6 +132,7 @@ export default function ProjectsListClient({
   const [creatingClient, setCreatingClient] = useState(false);
 
   const activeCreateEntityId = projEntityId || activeCollectiveId || null;
+  const canSetClient = useClientRights(activeCreateEntityId, setProjClientId);
   const effectiveCurrentUserId = currentUser?.id;
 
   useEffect(() => {
@@ -203,7 +206,7 @@ export default function ProjectsListClient({
   const handleCreate = async (e) => {
     e.preventDefault();
     setError('');
-    if (!projClientId) { setError(t('clientRequired')); return; }
+    if (canSetClient && !projClientId) { setError(t('clientRequired')); return; }
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/projects', {
@@ -464,12 +467,14 @@ export default function ProjectsListClient({
           </div>
           <div className="form-group">
             <label className="form-label">{t('clientLabel')}</label>
+            {canSetClient ? (
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <ClientSelect value={projClientId} onChange={e => setProjClientId(e.target.value)} clients={clients || []} style={{ flex: 1, borderColor: !projClientId ? 'var(--warning-border)' : undefined }} />
               <button type="button" className="btn btn-secondary btn-sm" style={{ whiteSpace: 'nowrap' }} onClick={() => { setNewClientError(''); setShowNewClient(v => !v); }}>
                 <Plus size={14} /> {t('newClientBtn')}
               </button>
             </div>
+            ) : <ClientOwnerOnly />}
             {projClientId && <div style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 600, marginTop: '0.25rem' }}>✓ {(clients || []).find(c => c.id === projClientId)?.name}</div>}
           </div>
           {showNewClient && (

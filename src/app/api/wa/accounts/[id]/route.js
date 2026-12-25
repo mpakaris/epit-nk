@@ -18,7 +18,7 @@ async function requireOwnerOrAdmin(user, admin) {
     .eq('status', 'active')
     .maybeSingle();
 
-  if (!member || !['owner', 'admin'].includes(member.role)) {
+  if (!member || member.role !== 'owner') {
     return { error: 'Nincs jogosultságod', status: 403 };
   }
   return { collectiveId: profile.active_collective_id, displayName: profile.display_name };

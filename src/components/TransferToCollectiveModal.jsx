@@ -56,7 +56,7 @@ function TransferContent({ step, selected, available, loading, error, isMobile, 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 700, fontSize: isMobile ? 16 : 15, color: isMobile ? 'var(--m-ink)' : '#0E1116' }}>{coll.name}</div>
                 <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 2, fontWeight: 600 }}>
-                  {coll.role === 'owner' || coll.role === 'admin' ? t('roleOwner') : t('roleContributor')}
+                  {coll.role === 'owner' ? t('roleOwner') : t('roleContributor')}
                 </div>
               </div>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>

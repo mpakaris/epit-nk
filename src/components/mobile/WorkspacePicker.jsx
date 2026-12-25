@@ -24,7 +24,7 @@ export default function WorkspacePicker({
 
   const selectedCol = collectives.find(c => c.id === selected);
   const isContributor = selected !== null && selectedCol &&
-    selectedCol.role !== 'owner' && selectedCol.role !== 'admin';
+    selectedCol.role !== 'owner';
 
   const content = (
     <>
@@ -78,7 +78,7 @@ export default function WorkspacePicker({
 
           {/* Collective options */}
           {!personalOnly && collectives.map(col => {
-            const isOwned = col.role === 'owner' || col.role === 'admin';
+            const isOwned = col.role === 'owner';
             const isThisSelected = selected === col.id;
             return (
               <div key={col.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

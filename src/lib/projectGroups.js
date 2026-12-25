@@ -122,7 +122,7 @@ export function buildProjectGroups({ surveys = [], quotes = [], projects = [], c
     (linked.length ? linked : [groupFor(`c:${pc.id}`)]).forEach(g => g.prechecks.push(doc));
   });
 
-  const jobTitle = new Map(jobs.map(j => [j.id, j.title]));
+  const jobById = new Map(jobs.map(j => [j.id, j]));
   const clientById = new Map(clients.map(c => [c.id, c]));
 
   return [...groups.values()].map(group => {
@@ -140,23 +140,34 @@ export function buildProjectGroups({ surveys = [], quotes = [], projects = [], c
       ...group.prechecks,
     ];
     const all = [...group.projects, ...group.quotes, ...group.surveys, ...group.prechecks];
-    const client = lead.map(d => clientById.get(d.client_id)).find(Boolean);
     const anchor = group.projects.length ? `p:${oldest(group.projects).id}`
       : group.quotes.length ? `q:${oldest(group.quotes).id}`
       : group.surveys.length ? `s:${group.surveys[0].id}`
       : `c:${group.prechecks[0].id}`;
-    const badge = badgeFor(group);
     const jobId = all.map(jobOf).find(Boolean) || null;
+    const job = jobById.get(jobId);
+    // Sample documents share one card whatever their jobs: a client can still be put on each of those
+    const clientJobIds = jobId ? [jobId] : [...new Set(all.filter(d => d.is_seed).map(d => d.job_id).filter(Boolean))];
+    const clientJobs = clientJobIds.map(id => jobById.get(id)).filter(Boolean);
+    const clientJob = clientJobs.find(j => j.client_id);
+    // The project's own client; documents of older, unassigned projects still answer for it
+    const client = clientJob?.client || clientById.get(clientJob?.client_id) || lead.map(d => clientById.get(d.client_id)).find(Boolean) || null;
+    // Closed by the user, whatever the documents say
+    const badge = job?.closed_at ? 'closed' : badgeFor(group);
 
     return {
       ...group,
       key: anchor,
       jobId,
-      title: jobTitle.get(jobId) || lead[0].title || lead[0].name || '—',
+      title: job?.title || lead[0].title || lead[0].name || '—',
       clientName: client?.name || group.prechecks[0]?.contact_name || '',
+      client,
+      clientLocked: clientJobs.some(j => j.client_locked_at),
+      clientJobIds,
       location: lead.map(d => d.location).find(Boolean) || '',
       badge,
       closed: badge === 'closed',
+      closedByUser: !!job?.closed_at,
       locked: all.some(d => d.is_read_only || d.locked_reason),
       updatedAt: Math.max(...all.map(time)),
     };

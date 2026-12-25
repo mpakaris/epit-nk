@@ -6,7 +6,7 @@ Costs, labour, diary and payments of a running job.
 
 - Expenses and invoices with photo upload and OCR/AI reading; section cost splits.
 - Labour entries, priced with labour rates.
-- Contributor invoices can need approval by the owner or admin; paid/unpaid state.
+- Contributor invoices can need approval by the owner; paid/unpaid state.
 - Send an expense invoice or a payment request to the client by email.
 - Payment plan with attached files.
 - Diary with notes and photos; public diary feed at `/p/[token]` with share tokens that can expire.

@@ -32,7 +32,7 @@ async function ProjectDetailContent({ params }) {
 
   if (!profile) redirect('/login');
 
-  const isAdminRole = ['admin', 'superadmin'].includes(profile.role);
+  const isSuperAdminRole = profile.role === 'superadmin';
 
   const cookieStore = await cookies();
   let collectiveId    = profile.active_collective_id || null;
@@ -55,7 +55,7 @@ async function ProjectDetailContent({ params }) {
   const { data: memberRows } = await admin.from('project_members').select('user_id').eq('project_id', id);
   const memberIds = (memberRows || []).map(m => m.user_id);
 
-  if (!isAdminRole && !isOwner && !isCollectiveMember && !memberIds.includes(effectiveUserId)) {
+  if (!isSuperAdminRole && !isOwner && !isCollectiveMember && !memberIds.includes(effectiveUserId)) {
     redirect('/projektek');
   }
 

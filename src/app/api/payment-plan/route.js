@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { projectAccess } from '@/lib/projectAccess';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 async function resolveAccess(userId) {
@@ -19,7 +20,7 @@ async function isProjectOwnerOrAdmin(admin, userId, projectId) {
 
   if (project.collective_id) {
     const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', project.collective_id).eq('user_id', userId).eq('status', 'active').maybeSingle();
-    if (mem && (mem.role === 'owner' || mem.role === 'admin')) return { allowed: true, project };
+    if (mem && (mem.role === 'owner')) return { allowed: true, project };
   }
   return { allowed: false, project };
 }
@@ -34,6 +35,10 @@ export async function GET(request) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const admin = createAdminClient();
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
+  const { canView } = await projectAccess(admin, projectId, user.id, profile?.role);
+  if (!canView) return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });
+
   const { data: items, error } = await admin
     .from('payment_plan_items')
     .select('*')

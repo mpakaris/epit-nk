@@ -1,18 +1,21 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 
 /**
- * Resolve which collective_id should be used for membership checks on a survey
- * that may be personal (collective_id = NULL) but referenced by a collective quote.
+ * Collectives whose members reach a survey: its own, or for a personal survey (collective_id = NULL)
+ * those of the live collective quotes that the survey's owner owns or created. A transfer changes a
+ * quote's owner but not its creator. Any other quote naming the survey grants nothing.
  */
-async function resolveEffectiveCollectiveId(admin, surveyId, surveyCollectiveId) {
-  if (surveyCollectiveId) return surveyCollectiveId;
+async function resolveCollectiveIds(admin, surveyId, survey) {
+  if (survey.collective_id) return [survey.collective_id];
   const { data } = await admin
     .from('quotes')
-    .select('collective_id')
+    .select('collective_id, owner_id, created_by')
     .eq('survey_id', surveyId)
     .not('collective_id', 'is', null)
-    .maybeSingle();
-  return data?.collective_id || null;
+    .is('deleted_at', null);
+  const theirs = [survey.owner_id, survey.created_by].filter(Boolean);
+  const real = (data || []).filter(q => theirs.includes(q.owner_id) || theirs.includes(q.created_by));
+  return [...new Set(real.map(q => q.collective_id))];
 }
 
 /**
@@ -35,17 +38,31 @@ export async function checkSurveyAccess(admin, survey, userId, surveyId) {
 
   // surveyId may be passed explicitly when the survey row was fetched without the id column
   const effectiveSurveyId = surveyId || survey.id;
-  const collectiveId = await resolveEffectiveCollectiveId(admin, effectiveSurveyId, survey.collective_id);
-  if (!collectiveId) return { allowed: false, isOwner: false, memberRole: null };
+  const collectiveIds = await resolveCollectiveIds(admin, effectiveSurveyId, survey);
+  if (!collectiveIds.length) return { allowed: false, isOwner: false, memberRole: null };
 
-  const { data: mem } = await admin
+  const { data: memberships } = await admin
     .from('collective_members')
     .select('role')
-    .eq('collective_id', collectiveId)
+    .in('collective_id', collectiveIds)
     .eq('user_id', userId)
-    .eq('status', 'active')
-    .maybeSingle();
+    .eq('status', 'active');
 
-  if (!mem) return { allowed: false, isOwner: false, memberRole: null };
-  return { allowed: true, isOwner: false, memberRole: mem.role };
+  const roles = (memberships || []).map(m => m.role);
+  if (!roles.length) return { allowed: false, isOwner: false, memberRole: null };
+  const memberRole = roles.includes('owner') ? 'owner' : roles[0];
+  return { allowed: true, isOwner: false, memberRole };
+}
+
+/**
+ * For routes that copy from the survey a document is already linked to.
+ * Returns { survey, allowed, manages }; manages is needed before writing back to the survey.
+ */
+export async function linkedSurveyAccess(admin, surveyId, userId) {
+  const { data: survey } = await admin.from('surveys').select('*')
+    .eq('id', surveyId).is('deleted_at', null).maybeSingle();
+  if (!survey) return { survey: null, allowed: false, manages: false };
+  const { allowed, isOwner, memberRole } = await checkSurveyAccess(admin, survey, userId);
+  const manages = isOwner || (!!survey.collective_id && (memberRole === 'owner'));
+  return { survey, allowed, manages };
 }

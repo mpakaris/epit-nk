@@ -571,7 +571,7 @@ function TestimonialsSection({ content, T, i18n }) {
               boxShadow: '0 2px 12px rgba(0,0,0,0.05)',
             }}>
               <div style={{ display: 'flex', gap: '0.15rem', marginBottom: '0.85rem' }}>
-                {[1,2,3,4,5].map(n => <Star key={n} size={13} style={{ color: T?.accent || C.accent, fill: T?.accent || C.accent }} />)}
+                {[1,2,3,4,5].slice(0, item.rating || 5).map(n => <Star key={n} size={13} style={{ color: T?.accent || C.accent, fill: T?.accent || C.accent }} />)}
               </div>
               <p style={{ margin: '0 0 1rem', fontSize: '0.95rem', color: T?.text || C.text, lineHeight: 1.75, fontStyle: 'italic' }}>
                 "{item.text}"

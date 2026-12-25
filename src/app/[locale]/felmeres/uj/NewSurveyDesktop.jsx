@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
@@ -80,13 +82,17 @@ export default function NewSurveyPage() {
   const AppLink = isDemoMode ? Link : LocaleLink;
 
   // Steps: 1=workspace (if has collectives), 2=option picker, 3=form/duplicate picker
-  const [mobileStep, setMobileStep] = useState(1);
-  const [mode, setMode] = useState(null); // 'blank' | 'duplicate'
-  const [collectiveId, setCollectiveId] = useState(null);
+  // Opened from a project card's "+": straight to the form, with workspace, name and client filled in
+  const searchParams = useSearchParams();
+  const fromCard = searchParams.get('from') === 'card';
+  const ws = searchParams.get('ws');
+  const [mobileStep, setMobileStep] = useState(fromCard ? 3 : 1);
+  const [mode, setMode] = useState(fromCard ? 'blank' : null); // 'blank' | 'duplicate'
+  const [collectiveId, setCollectiveId] = useState(ws && ws !== 'personal' ? ws : null);
 
   // Form state (blank mode)
-  const [title, setTitle] = useState('');
-  const [clientId, setClientId] = useState('');
+  const [title, setTitle] = useState(() => searchParams.get('title') || '');
+  const [clientId, setClientId] = useState(() => searchParams.get('client') || '');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
@@ -113,7 +119,8 @@ export default function NewSurveyPage() {
 
   const collectives = (effectiveCollectives || []).map(c => ({ id: c.collective_id, name: c.name, role: c.role }));
   const selectedCollective = collectives.find(c => c.id === collectiveId);
-  const isContributorCollective = !!(collectiveId && selectedCollective?.role !== 'owner' && selectedCollective?.role !== 'admin');
+  const canSetClient = useClientRights(collectiveId, setClientId);
+  const isContributorCollective = !!(collectiveId && selectedCollective?.role !== 'owner');
 
   const handleClientCreated = async ({ name, phone, email, address, gdprConsent }) => {
     const newClient = await createClient({ name, phone, email, address, gdprConsent, entityId: collectiveId });
@@ -166,7 +173,8 @@ export default function NewSurveyPage() {
     if (!title.trim()) { setError(t('titleRequired')); return; }
     setIsSubmitting(true);
     try {
-      const survey = await createSurvey({ title: title.trim(), notes: notes.trim(), date: date || null, location: location.trim(), clientId, collectiveId: isContributorCollective ? null : collectiveId });
+      const survey = await createSurvey({ title: title.trim(), notes: notes.trim(), date: date || null, location: location.trim(), clientId, collectiveId: isContributorCollective ? null : collectiveId,
+        jobId: searchParams.get('job') || undefined, preCheckId: searchParams.get('precheck') || undefined });
       if (isContributorCollective) {
         await fetch('/api/transfer-requests', {
           method: 'POST',
@@ -375,6 +383,7 @@ export default function NewSurveyPage() {
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('clientLabel')}</label>
+                      {canSetClient ? (
                       <div style={{ display: 'flex', gap: 8 }}>
                         <ClientSelect value={clientId} onChange={e => setClientId(e.target.value)} clients={clients} style={{ flex: 1 }} className="dk-input" />
                         <button type="button" onClick={() => setShowNewClientModal(true)}
@@ -382,6 +391,7 @@ export default function NewSurveyPage() {
                           <Plus size={20} aria-hidden="true" />
                         </button>
                       </div>
+                      ) : <ClientOwnerOnly />}
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 80 }}>
@@ -558,12 +568,14 @@ export default function NewSurveyPage() {
   const clientRow = (
     <div className="form-group">
       <label className="form-label">{t('clientLabel')}</label>
+      {canSetClient ? (
       <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
         <ClientSelect value={clientId} onChange={e => setClientId(e.target.value)} clients={clients} style={{ flex: 1 }} />
         <button type="button" onClick={() => setShowNewClientModal(true)} className="btn btn-secondary btn-sm" style={{ whiteSpace: 'nowrap' }} aria-label={t('newClientButton')}>
           <Plus size={14} /> {t('newClientButton')}
         </button>
       </div>
+      ) : <ClientOwnerOnly />}
       {selectedClient && (
         <div style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>
           <User size={12} style={{ verticalAlign: 'middle', marginRight: '0.3rem' }} aria-hidden="true" />

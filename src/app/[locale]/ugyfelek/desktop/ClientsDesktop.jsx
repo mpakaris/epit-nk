@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatMoney } from '@/lib/constants';
 import { AlertModal } from '@/components/Modal';
+import AftersalesModal from '@/components/desktop/AftersalesModal';
 import { WorkspaceNotActivatedBanner, WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanners';
 import StatusBadge from '@/components/StatusBadge';
 import {
@@ -147,6 +148,8 @@ export default function ClientsDesktop() {
   const fmt = (n) => formatMoney(n, userCurrency);
 
   const [search, setSearch] = useState('');
+  const [aftersalesClient, setAftersalesClient] = useState(null);
+  const tA = useTranslations('aftersales');
   const [selectedId, setSelectedId] = useState(null);
   const [detailTab, setDetailTab] = useState('surveys');
   const [editClientId, setEditClientId] = useState(null);
@@ -446,6 +449,13 @@ export default function ClientsDesktop() {
                       </span>
                     </span>
                     {selectedClient.owner_id === currentUser?.id && (<>
+                      <button
+                        className="dk-btn dk-btn-l"
+                        style={{ flexShrink: 0 }}
+                        onClick={() => setAftersalesClient(selectedClient)}
+                      >
+                        {tA('open')}
+                      </button>
                       <button
                         className="dk-btn dk-btn-l"
                         style={{ width: 44, padding: 0, justifyContent: 'center', flexShrink: 0 }}
@@ -972,6 +982,8 @@ export default function ClientsDesktop() {
           </>
         )}
       </div>
+
+      {aftersalesClient && <AftersalesModal client={aftersalesClient} onClose={() => setAftersalesClient(null)} />}
 
       <AlertModal
         isOpen={!!alertModal}

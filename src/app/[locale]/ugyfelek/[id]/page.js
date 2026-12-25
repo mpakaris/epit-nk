@@ -8,6 +8,7 @@ import { useApp } from '@/context/AppContext';
 import { useTranslations } from 'next-intl';
 import useMobile from '@/hooks/useMobile';
 import ClientDetailMobile from '../mobile/ClientDetailMobile';
+import AftersalesModal from '@/components/desktop/AftersalesModal';
 import { formatMoney, formatDate } from '@/lib/constants';
 import {
   ArrowLeft,
@@ -287,38 +288,19 @@ export default function ClientDetailPage() {
   const isMobile = useMobile();
   const searchParams = useSearchParams();
   const activeThread = searchParams.get('thread');
-  const { isAdmin, loading, dataReady, clients, quotes, quoteEntries, projects, invoices, isDemoMode, userCurrency } = useApp();
+  const { loading, dataReady, currentUser, clients, quotes, quoteEntries, projects, invoices, isDemoMode, userCurrency } = useApp();
   const fmt = (n) => formatMoney(n, userCurrency);
   const t  = useTranslations('clients');
   const tc = useTranslations('common');
   const navPrefix = isDemoMode ? '/demo' : '';
   const AppLink = isDemoMode ? Link : LocaleLink;
   const [copied, setCopied] = useState(false);
+  const [aftersales, setAftersales] = useState(false);
+  const tA = useTranslations('aftersales');
 
   if (isMobile) return <ClientDetailMobile clientId={id} />;
 
-  const portalUrl = client?.email
-    ? `${typeof window !== 'undefined' ? window.location.origin : ''}/portal?email=${encodeURIComponent(client.email)}`
-    : null;
-
-  const copyPortalUrl = () => {
-    if (!portalUrl) return;
-    navigator.clipboard.writeText(portalUrl).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
   if (loading || !dataReady) return <PageSpinner />;
-
-  if (!isAdmin) {
-    return (
-      <div className="container" style={{ paddingTop: '2.5rem', textAlign: 'center' }}>
-        <h2 style={{ color: 'var(--danger)' }}>{t('accessDenied')}</h2>
-        <AppLink href={`${navPrefix}/projektek`} className="btn btn-secondary mt-4">{tc('back')}</AppLink>
-      </div>
-    );
-  }
 
   const client = clients.find(c => c.id === id);
   if (!client) {
@@ -329,6 +311,18 @@ export default function ClientDetailPage() {
       </div>
     );
   }
+
+  const portalUrl = client.email
+    ? `${typeof window !== 'undefined' ? window.location.origin : ''}/portal?email=${encodeURIComponent(client.email)}`
+    : null;
+
+  const copyPortalUrl = () => {
+    if (!portalUrl) return;
+    navigator.clipboard.writeText(portalUrl).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
 
   const clientQuotes = quotes.filter(q => q.client_id === client.id);
   const quoteProjectIds = new Set(clientQuotes.filter(q => q.project_id).map(q => q.project_id));
@@ -359,7 +353,11 @@ export default function ClientDetailPage() {
           <h1 className="page-title">{client.name}</h1>
           {client.notes && <p className="page-subtitle">{client.notes}</p>}
         </div>
+        {client.owner_id === currentUser?.id && (
+          <button type="button" className="btn btn-secondary" onClick={() => setAftersales(true)}><Send size={15} /> {tA('open')}</button>
+        )}
       </div>
+      {aftersales && <AftersalesModal client={client} onClose={() => setAftersales(false)} />}
 
       {/* Client Info Card */}
       <div className="card mb-6" style={{ padding: '1.25rem' }}>

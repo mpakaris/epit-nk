@@ -30,11 +30,13 @@ export function stepStatuses({ prechecks, surveys, quotes, projects }) {
 const NEW_PAGE = { survey: '/felmeres/uj', quote: '/ajanlatok/uj', project: '/projektek/uj' };
 
 // The new-document page behind a "+", with everything the card already knows filled in
-export function newDocumentPath(step, { title, jobId, collectiveId, clientId, surveyId, quoteId }) {
+export function newDocumentPath(step, { title, jobId, collectiveId, clientId, surveyId, quoteId, preCheckId }) {
   const params = new URLSearchParams({ from: 'card', title: title || '', ws: collectiveId || 'personal' });
   if (jobId) params.set('job', jobId);
   if (clientId) params.set('client', clientId);
   if (surveyId) params.set('survey', surveyId);
   if (quoteId && step === 'project') params.set('quote', quoteId);
+  // The pre-check's answers fill in the new survey or offer
+  if (preCheckId && step !== 'project') params.set('precheck', preCheckId);
   return `${NEW_PAGE[step]}?${params}`;
 }

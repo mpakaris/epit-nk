@@ -23,7 +23,7 @@ export async function PATCH(req, { params }) {
     .eq('status', 'active')
     .single();
 
-  if (!['owner', 'admin'].includes(callerMember?.role)) {
+  if (callerMember?.role !== 'owner') {
     return Response.json({ error: 'Nincs jogosultsága' }, { status: 403 });
   }
 

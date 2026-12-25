@@ -3,7 +3,10 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
+import PreCheckClientSelect from '@/components/PreCheckClientSelect';
 import UpgradeModal from '@/components/UpgradeModal';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { formatDate } from '@/lib/constants';
@@ -60,7 +63,7 @@ export default function NewSurveyMobile() {
   useEffect(() => {
     if (searchParams.get('mode') === 'precheck') {
       setMode('precheck');
-      setStep(1);
+      setStep(searchParams.get('ws') ? 3 : 1);
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -69,7 +72,8 @@ export default function NewSurveyMobile() {
   // Opened from a project card's "+": workspace, name and client are already decided
   const fromCard = searchParams.get('from') === 'card';
   const jobId = searchParams.get('job') || undefined;
-  const [step, setStep] = useState(fromCard ? 2 : 1);
+  const preCheckId = searchParams.get('precheck') || undefined;
+  const [step, setStep] = useState(fromCard || searchParams.get('ws') ? 2 : 1);
   const [selectedWs, setSelectedWs] = useState(() => searchParams.get('ws') || 'personal');
   const [mode, setMode] = useState(null); // 'blank' | 'duplicate' | 'ai' | 'precheck'
 
@@ -117,6 +121,7 @@ export default function NewSurveyMobile() {
   const [genError, setGenError] = useState('');
 
   const collectiveId = selectedWs === 'personal' ? null : selectedWs;
+  const canSetClient = useClientRights(collectiveId, setClientId);
   const [upgradeDocType, setUpgradeDocType] = useState(null);
 
   const { allowed: canPreCheck } = useFeatureGate('pre_check');
@@ -182,14 +187,14 @@ export default function NewSurveyMobile() {
     setSaving(true);
     setError('');
     try {
-      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId });
+      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId, preCheckId });
       router.push(isDemoMode ? `/demo/felmeres/${survey.id}` : `/felmeres/${survey.id}`);
     } catch (e) {
       if (e.code === 'LIMIT_REACHED') { setUpgradeDocType(e.docType); setSaving(false); return; }
       setError(e.message || tS('saveError'));
       setSaving(false);
     }
-  }, [title, clientId, collectiveId, jobId, createSurvey, router, isDemoMode, tS]);
+  }, [title, clientId, collectiveId, jobId, preCheckId, createSurvey, router, isDemoMode, tS]);
 
   const handleSubmitAI = useCallback(async () => {
     if (!title.trim()) { setError(tS('titleRequired')); return; }
@@ -198,7 +203,7 @@ export default function NewSurveyMobile() {
     setSaving(true);
     setError('');
     try {
-      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId });
+      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId, preCheckId });
       setAiSurveyId(survey.id);
       setStep(4);
     } catch (e) {
@@ -207,7 +212,7 @@ export default function NewSurveyMobile() {
     } finally {
       setSaving(false);
     }
-  }, [title, clientId, collectiveId, jobId, createSurvey, tS]);
+  }, [title, clientId, collectiveId, jobId, preCheckId, createSurvey, tS]);
 
   const handleDuplicate = useCallback(async () => {
     if (!sourceSurveyId) return;
@@ -359,7 +364,7 @@ export default function NewSurveyMobile() {
       const res = await fetch('/api/pre-checks/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: pcId, link: pcLink, email }),
+        body: JSON.stringify({ id: pcId, link: pcLink, email, clientId: clientId || undefined }),
       });
       if (!res.ok) {
         const { error: msg } = await res.json().catch(() => ({}));
@@ -370,7 +375,7 @@ export default function NewSurveyMobile() {
     } finally {
       setPcEmailSending(false);
     }
-  }, [pcEmailInput, pcId, pcLink]);
+  }, [pcEmailInput, pcId, pcLink, clientId]);
 
   // Step 5 SMS card: entry already exists, just copy the link
   const handlePcCopyForSms = useCallback(async () => {
@@ -392,7 +397,7 @@ export default function NewSurveyMobile() {
   // Workspace list for step 1
   const workspaces = [
     { id: 'personal', isPersonal: true, name: t('personal'), desc: t('personalSub'), icon: 'personal', colors: PERSONAL_COLOR },
-    ...(collectives || []).filter(c => c.role === 'owner' || c.role === 'admin').map(col => ({
+    ...(collectives || []).filter(c => c.role === 'owner').map(col => ({
       id: col.collective_id,
       isPersonal: false,
       name: col.name,
@@ -572,6 +577,7 @@ export default function NewSurveyMobile() {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tS('clientLabel')}</span>
+              {canSetClient ? (
               <div style={{ display: 'flex', gap: 10 }}>
                 <select
                   value={clientId}
@@ -586,6 +592,7 @@ export default function NewSurveyMobile() {
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
               </div>
+              ) : <ClientOwnerOnly />}
             </div>
 
             {error && (
@@ -786,6 +793,8 @@ export default function NewSurveyMobile() {
                 </div>
               ) : (
                 <>
+                  <PreCheckClientSelect collectiveId={collectiveId} value={clientId} onChoose={c => { setClientId(c?.id || ''); if (c) setPcEmailInput(c.email); }}
+                    style={{ width: '100%', boxSizing: 'border-box', height: 52, border: '1.5px solid #E5E2DB', borderRadius: 16, background: '#FAFAF8', padding: '0 16px', fontSize: 16, color: 'var(--m-ink)' }} />
                   <input type="email" value={pcEmailInput} onChange={e => setPcEmailInput(e.target.value)}
                     placeholder={tP('contactEmailPlaceholder')} inputMode="email" autoComplete="email"
                     style={{ width: '100%', boxSizing: 'border-box', height: 52, border: '1.5px solid #E5E2DB', borderRadius: 16, background: '#FAFAF8', padding: '0 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', fontFamily: 'inherit' }} />

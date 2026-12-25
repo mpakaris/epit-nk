@@ -2,7 +2,7 @@ import { canMutateEntry } from '@/lib/permissions';
 
 export function makeLabourActions({
   labourEntries, projects, setLabourEntries,
-  uid, isAdmin, collectives, effectiveUser,
+  uid, isEffectiveSuperAdmin, collectives, effectiveUser,
 }) {
   const createLabourEntry = async ({ projectId, date, labourType, hours, hourlyRate, description, roomId, unit }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
@@ -21,7 +21,7 @@ export function makeLabourActions({
     const entry = labourEntries.find(e => e.id === entryId);
     const proj  = entry ? projects.find(p => p.id === entry.project_id) : null;
     if (proj) {
-      if (!canMutateEntry({ doc: proj, entry, uid, isAdmin, collectives }))
+      if (!canMutateEntry({ doc: proj, entry, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
     const res = await fetch(`/api/labour-entries/${entryId}`, {
@@ -39,7 +39,7 @@ export function makeLabourActions({
     const entry = labourEntries.find(e => e.id === entryId);
     const proj  = entry ? projects.find(p => p.id === entry.project_id) : null;
     if (proj) {
-      if (!canMutateEntry({ doc: proj, entry, uid, isAdmin, collectives }))
+      if (!canMutateEntry({ doc: proj, entry, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
     const res = await fetch(`/api/labour-entries/${entryId}`, { method: 'DELETE' });

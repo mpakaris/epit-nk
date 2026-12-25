@@ -311,7 +311,7 @@ export default function ClientDetailModal({ clientId, onClose, onDeleted }) {
   const totalInvoiced = clientProjects.reduce((sum, p) =>
     sum + invoices.filter(inv => inv.project_id === p.id).reduce((s, inv) => s + Number(inv.value_huf || 0), 0), 0);
 
-  const ownedCollectives = collectives.filter(c => c.role === 'owner' || c.role === 'admin');
+  const ownedCollectives = collectives.filter(c => c.role === 'owner');
   const hasNewShares = formShares.some(id => !formSharesInit.includes(id));
   const shareCount   = client.client_collective_shares?.length || 0;
 

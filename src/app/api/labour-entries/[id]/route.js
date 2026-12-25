@@ -32,7 +32,7 @@ async function resolveAccess(user, entryId) {
       .eq('user_id', user.id)
       .eq('status', 'active')
       .maybeSingle();
-    if (mem && (mem.role === 'owner' || mem.role === 'admin')) return { admin, profile, entry, project };
+    if (mem && (mem.role === 'owner')) return { admin, profile, entry, project };
   }
 
   return null;

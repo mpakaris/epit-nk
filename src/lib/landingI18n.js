@@ -1273,3 +1273,10 @@ export const PORTAL_I18N = {
 export function t(obj, locale) {
   return obj[locale] || obj.hu;
 }
+
+// The public page behind a review request (/ertekeles/[token])
+export const REVIEW_I18N = {
+  hu: { title: c => `Hogyan volt elégedett: ${c}?`, rating: 'Értékelés', text: 'Az Ön véleménye', name: 'Név, ahogy megjelenhet (nem kötelező)', publish: 'Hozzájárulok, hogy a véleményem és a megadott név megjelenjen a vállalkozó weboldalán.', send: 'Vélemény elküldése', thanks: 'Köszönjük a véleményét!', done: 'Ezen a linken már érkezett vélemény. Köszönjük!', invalid: 'Ez a link érvénytelen vagy lejárt.', failed: 'Nem sikerült elküldeni. Kérjük, próbálja újra.' },
+  de: { title: c => `Wie zufrieden waren Sie mit ${c}?`, rating: 'Bewertung', text: 'Ihre Meinung', name: 'Name für die Anzeige (optional)', publish: 'Ich bin einverstanden, dass meine Bewertung und der angegebene Name auf der Website des Betriebs erscheinen.', send: 'Bewertung senden', thanks: 'Vielen Dank für Ihre Bewertung!', done: 'Über diesen Link wurde bereits bewertet. Vielen Dank!', invalid: 'Dieser Link ist ungültig oder abgelaufen.', failed: 'Senden fehlgeschlagen. Bitte versuchen Sie es erneut.' },
+  en: { title: c => `How satisfied were you with ${c}?`, rating: 'Rating', text: 'Your review', name: 'Name to show (optional)', publish: 'I agree that my review and the name given here may appear on the contractor\u2019s website.', send: 'Send review', thanks: 'Thank you for your review!', done: 'A review was already sent through this link. Thank you!', invalid: 'This link is invalid or has expired.', failed: 'Could not send. Please try again.' },
+};

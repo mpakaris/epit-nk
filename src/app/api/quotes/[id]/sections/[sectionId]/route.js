@@ -44,7 +44,7 @@ async function getCtx(quoteId, sectionId) {
       .eq('status', 'active')
       .maybeSingle();
     isCollectiveMember = !!mem;
-    isKollektivOwner   = mem?.role === 'owner' || mem?.role === 'admin';
+    isKollektivOwner   = mem?.role === 'owner';
   }
 
   if (!isSuperAdmin && !isQuoteOwner && !isShared && !isCollectiveMember)

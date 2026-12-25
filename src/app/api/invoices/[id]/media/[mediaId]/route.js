@@ -27,7 +27,7 @@ export async function DELETE(request, { params }) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', project.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
-    isKollektivOwner = mem?.role === 'owner' || mem?.role === 'admin';
+    isKollektivOwner = mem?.role === 'owner';
   }
 
   if (!isSuperAdmin && !isProjectOwner && !isEntryOwner && !isKollektivOwner) {

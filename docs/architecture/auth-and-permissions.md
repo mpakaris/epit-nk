@@ -16,16 +16,15 @@ Related: [/security.md](../../security.md) (open findings), [collectives](collec
 | Role | Where | Can |
 |---|---|---|
 | `superadmin` | `profiles.role` | everything, god mode |
-| `admin` | `profiles.role` | legacy role; still allowed on `/api/admin/*` |
 | `user` | `profiles.role` | own personal data |
-| `owner`, `admin` | `collective_members.role` | full access to collective documents |
+| `owner` | `collective_members.role` | full access to collective documents |
 | `contributor` | `collective_members.role` | add own work, edit or delete only own entries |
 
 A membership check needs `status = 'active'` **and**, for document mutations, the role:
 
 ```js
 const isOwner = doc.owner_id === user.id || doc.created_by === user.id;
-const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+const isKollektivOwner = memberRole === 'owner';
 ```
 
 Client helpers: `canMutateDoc`, `canMutateEntry` (`src/lib/permissions.js`). Survey access also covers personal surveys linked to a collective quote (`src/lib/surveyAccess.js`). `user_id` / `created_by` on inserts always come from the session.

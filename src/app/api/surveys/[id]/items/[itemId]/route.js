@@ -26,7 +26,7 @@ async function getCtx(surveyId) {
     memberRole = 'owner';
   }
 
-  const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+  const isKollektivOwner = memberRole === 'owner';
   return { user, profile, admin, survey, isSuperAdmin, isKollektivOwner };
 }
 

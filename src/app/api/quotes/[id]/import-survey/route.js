@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { linkedSurveyAccess } from '@/lib/surveyAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 // POST /api/quotes/[id]/import-survey
 // Copies survey_entries from the quote's linked survey into quote_sections.
@@ -24,7 +26,14 @@ export async function POST(request, { params }) {
   if (!isSuperAdmin && !isOwner && !isShared) return Response.json({ error: 'Forbidden' }, { status: 403 });
   if (!isSuperAdmin && quote.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });
+  const statusBlocked = await checkCollectiveStatus(admin, quote.collective_id);
+  if (statusBlocked) return statusBlocked;
   if (!quote.survey_id) return Response.json({ sections: [] });
+
+  const linked = await linkedSurveyAccess(admin, quote.survey_id, user.id);
+  if (!isSuperAdmin && !linked.allowed) return Response.json({ error: 'A felmérés nem található.' }, { status: 404 });
+  // The survey is only written back to by someone who manages it
+  const writeBack = (isSuperAdmin || linked.manages) && !linked.survey?.is_read_only;
 
   // Skip if sections already exist
   const { data: existing } = await admin.from('quote_sections').select('id').eq('quote_id', quoteId).limit(1);
@@ -115,8 +124,9 @@ export async function POST(request, { params }) {
         .insert(entryRows)
         .select('id');
 
-      if (!entriesErr && createdEntries?.length) {
-        entriesCreated = createdEntries.length;
+      if (!entriesErr && createdEntries?.length) entriesCreated = createdEntries.length;
+
+      if (!entriesErr && createdEntries?.length && writeBack) {
         // Back-link each survey item to its new quote entry (positional match)
         await Promise.all(
           createdEntries.map((qe, i) =>
@@ -139,8 +149,7 @@ export async function POST(request, { params }) {
   ]);
 
   // Flip survey to done on first import (only if still active)
-  const { data: survey } = await admin.from('surveys').select('status').eq('id', quote.survey_id).is('deleted_at', null).single();
-  if (survey?.status === 'active') {
+  if (writeBack && linked.survey?.status === 'active') {
     await admin.from('surveys')
       .update({ status: 'done', done_at: new Date().toISOString() })
       .eq('id', quote.survey_id);

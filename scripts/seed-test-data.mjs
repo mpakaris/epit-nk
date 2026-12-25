@@ -70,7 +70,7 @@ const cFeluj = collFeluj.id;
 // Memberships
 await ins('collective_members', [
   { collective_id: cMPPM,  user_id: A, role: 'owner',       status: 'active' },
-  { collective_id: cMPPM,  user_id: B, role: 'admin',        status: 'active' },
+  { collective_id: cMPPM,  user_id: B, role: 'contributor',  status: 'active' },
   { collective_id: cMPPM,  user_id: C, role: 'contributor',  status: 'active' },
   { collective_id: cFeluj, user_id: A, role: 'owner',        status: 'active' },
   { collective_id: cFeluj, user_id: C, role: 'contributor',  status: 'active' },

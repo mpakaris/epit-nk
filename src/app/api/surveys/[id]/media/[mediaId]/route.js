@@ -36,7 +36,7 @@ export async function DELETE(request, { params }) {
       const access = await checkSurveyAccess(admin, survey, user.id, surveyId);
       if (!access.allowed) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
-      const isKollektivOwner = access.memberRole === 'owner' || access.memberRole === 'admin';
+      const isKollektivOwner = access.memberRole === 'owner';
       if (!isKollektivOwner) {
         // Contributor: can only delete files they personally uploaded
         if (media.uploaded_by !== user.id) {

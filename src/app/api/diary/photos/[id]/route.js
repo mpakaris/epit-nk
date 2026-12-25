@@ -20,10 +20,9 @@ export async function DELETE(request, { params }) {
 
   if (!photo) return Response.json({ error: 'Photo not found or access denied' }, { status: 404 });
 
-  // Check permission: superadmin/admin always; entry creator; or project owner
+  // Check permission: superadmin always; entry creator; or project owner
   const isSuperAdmin = profile.role === 'superadmin';
-  const isAdminRole  = profile.role === 'admin';
-  if (!isSuperAdmin && !isAdminRole && photo.entry_id) {
+  if (!isSuperAdmin && photo.entry_id) {
     const { data: entry } = await admin
       .from('diary_entries')
       .select('created_by, project_id')
@@ -39,7 +38,7 @@ export async function DELETE(request, { params }) {
         isProjectOwner = proj.owner_id === profile.id || proj.created_by === profile.id;
         if (!isProjectOwner && proj.collective_id) {
           const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', proj.collective_id).eq('user_id', profile.id).eq('status', 'active').maybeSingle();
-          isProjectOwner = mem?.role === 'owner' || mem?.role === 'admin';
+          isProjectOwner = mem?.role === 'owner';
         }
       }
     }

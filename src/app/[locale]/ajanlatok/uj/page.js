@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
@@ -84,10 +86,16 @@ function NewQuotePageInner() {
   const AppLink = isDemoMode ? Link : LocaleLink;
   const collectives = (effectiveCollectives || []).map(c => ({ id: c.collective_id, name: c.name, role: c.role }));
 
-  const [mobileStep, setMobileStep] = useState(1);
-  const [collectiveId, setCollectiveId] = useState(null);
+  // Opened from a project card's "+": workspace, name, client and survey are already decided
+  const fromCard = searchParams.get('from') === 'card';
+  const ws = searchParams.get('ws');
+  const jobId = searchParams.get('job') || undefined;
+  const preCheckId = searchParams.get('precheck') || undefined;
 
-  const [surveyId, setSurveyId]   = useState(searchParams.get('from_survey') || null);
+  const [mobileStep, setMobileStep] = useState(fromCard ? 2 : 1);
+  const [collectiveId, setCollectiveId] = useState(ws && ws !== 'personal' ? ws : null);
+
+  const [surveyId, setSurveyId]   = useState(searchParams.get('from_survey') || searchParams.get('survey') || null);
   const [surveySearch, setSurveySearch] = useState('');
   const [showSurveyDropdown, setShowSurveyDropdown] = useState(false);
   const [templateSurveys, setTemplateSurveys] = useState([]);
@@ -100,7 +108,7 @@ function NewQuotePageInner() {
   const [description, setDescription] = useState(searchParams.get('description') || '');
   const [startDate, setStartDate]     = useState('');
   const [endDate, setEndDate]         = useState('');
-  const [clientId, setClientId]       = useState(searchParams.get('client_id')   || '');
+  const [clientId, setClientId]       = useState(searchParams.get('client_id') || searchParams.get('client') || '');
   const [taxPercent, setTaxPercent]   = useState(String(currentUser?.default_tax_percent ?? 27));
 
   const [error, setError]                   = useState('');
@@ -130,7 +138,8 @@ function NewQuotePageInner() {
 
   const selectedSurvey    = templateSurveys.find(s => s.id === surveyId);
   const selectedCollective = collectives.find(c => c.id === collectiveId);
-  const isContributorCollective = !!(collectiveId && selectedCollective?.role !== 'owner' && selectedCollective?.role !== 'admin');
+  const canSetClient = useClientRights(collectiveId, setClientId);
+  const isContributorCollective = !!(collectiveId && selectedCollective?.role !== 'owner');
 
   useEffect(() => {
     const last = localStorage.getItem('last_tax_percent');
@@ -186,6 +195,7 @@ function NewQuotePageInner() {
         description: description.trim(), startDate: startDate || null, endDate: endDate || null,
         clientId: clientId || null, taxPercent: Number(taxPercent) || 0,
         surveyId: surveyId || null, collectiveId: isContributorCollective ? null : collectiveId,
+        jobId, preCheckId,
       });
       if (isContributorCollective) {
         await fetch('/api/transfer-requests', {
@@ -340,6 +350,7 @@ function NewQuotePageInner() {
       </div>
       <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border-subtle)' }}>
         <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '0.85rem' }}>{t('orderer')}</div>
+        {canSetClient ? (
         <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: '200px' }}>
             <label className="form-label" htmlFor="q-client">{t('client')}</label>
@@ -349,6 +360,7 @@ function NewQuotePageInner() {
             <Plus size={14} /> {t('newClientButton')}
           </button>
         </div>
+        ) : <ClientOwnerOnly />}
         {clientId && (() => { const c = clients.find(x => x.id === clientId); return c ? (
           <div style={{ marginTop: '0.65rem', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-md)', background: 'var(--accent-light)', border: '1px solid var(--accent-border)', fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>
             <User size={13} style={{ verticalAlign: 'middle', marginRight: '0.3rem' }} />
@@ -534,11 +546,13 @@ function NewQuotePageInner() {
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('client')}</label>
+                      {canSetClient ? (
                       <div style={{ display: 'flex', gap: 8 }}>
                         <ClientSelect value={clientId} onChange={e => setClientId(e.target.value)} clients={clients} style={{ flex: 1 }} className="dk-input" />
                         <button type="button" onClick={() => setShowNewClientModal(true)}
                           style={{ width: 46, height: 46, borderRadius: 23, border: 0, background: '#2563EB', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><Plus size={20} aria-hidden="true" /></button>
                       </div>
+                      ) : <ClientOwnerOnly />}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 150 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('desktop.surveyTemplate')}</label>

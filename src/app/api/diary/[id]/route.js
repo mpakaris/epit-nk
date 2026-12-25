@@ -30,7 +30,7 @@ async function resolveEntry(entryId, userId, profile, admin) {
   if (isProjectOwner) return { ...entry, isKollektivOwner: true, collectiveId };
   if (collectiveId) {
     const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', collectiveId).eq('user_id', userId).eq('status', 'active').maybeSingle();
-    if (mem) return { ...entry, isKollektivOwner: mem.role === 'owner' || mem.role === 'admin', collectiveId };
+    if (mem) return { ...entry, isKollektivOwner: mem.role === 'owner', collectiveId };
   }
   return null;
 }

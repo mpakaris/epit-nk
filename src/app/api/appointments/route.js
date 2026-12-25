@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 
@@ -61,9 +62,12 @@ export async function POST(request) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', collectiveId).eq('user_id', user.id)
       .eq('status', 'active').maybeSingle();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre időpontot.' }, { status: 403 });
   }
+
+  const badClient = await clientBlock(admin, { clientId: client_id, userId: user.id, collectiveId, role: profile.role });
+  if (badClient) return badClient;
 
   // Gate the linked document BEFORE anything is inserted
   const linkedDocType = { felmeres: 'survey', ajanlat: 'quote', projekt: 'project' }[link_type];

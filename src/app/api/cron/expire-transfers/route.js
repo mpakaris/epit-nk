@@ -1,3 +1,4 @@
+import { isCronRequest } from '@/lib/cronAuth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 
@@ -6,8 +7,7 @@ const TABLE_MAP = { project: 'projects', quote: 'quotes', survey: 'surveys' };
 // Called by Vercel Cron (daily). Auto-rejects pending transfer requests
 // older than 7 days and locks the associated document.
 export async function GET(request) {
-  const secret = request.headers.get('x-cron-secret');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET)
+  if (!isCronRequest(request))
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
   const admin = createAdminClient();

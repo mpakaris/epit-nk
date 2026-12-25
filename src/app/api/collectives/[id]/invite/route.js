@@ -26,7 +26,7 @@ export async function POST(req, { params }) {
     .eq('status', 'active')
     .single();
 
-  if (!callerMember || !['owner', 'admin'].includes(callerMember.role)) {
+  if (!callerMember || callerMember.role !== 'owner') {
     return Response.json({ error: 'You do not have permission to invite members' }, { status: 403 });
   }
 

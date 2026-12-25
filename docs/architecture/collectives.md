@@ -23,7 +23,7 @@ Member seat limits (without the owner) are hardcoded in `api/collectives/[id]/in
 | Accept | `POST /api/invitations/[token]/accept` | session email must match; 410 retracted, 409 not pending; member becomes `contributor`, `active` |
 | Register and accept | `POST /api/invitations/[token]/register` | for a new email; 409 `ALREADY_EXISTS` otherwise |
 | Decline | `POST /api/invitations/[token]/decline` | no auth, the token identifies |
-| Retract | `DELETE /api/collectives/invitations/[id]` | owner or admin |
+| Retract | `DELETE /api/collectives/invitations/[id]` | owner |
 
 A partial unique index allows one `pending` invitation per `(collective_id, email)`.
 

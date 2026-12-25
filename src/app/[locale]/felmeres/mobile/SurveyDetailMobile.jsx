@@ -3,7 +3,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
+import useJobClient from '@/hooks/useJobClient';
+import ProjectClientField from '@/components/ProjectClientField';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import PageSpinner from '@/components/PageSpinner';
 import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
@@ -26,6 +30,7 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { PHOTOS_PER_SECTION } from '@/lib/featureGates';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
+import { newDocumentPath } from '@/lib/cardSteps';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
@@ -131,6 +136,8 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
   const [date,     setDate]     = useState(survey.date || '');
   const [location, setLocation] = useState(survey.location || '');
   const [clientId, setClientId] = useState(survey.client_id || '');
+  const jobClient = useJobClient(survey.job_id);
+  const canSetClient = useClientRights(survey.collective_id);
   const [notes,    setNotes]    = useState(survey.notes || '');
   const [saving,   setSaving]   = useState(false);
 
@@ -174,10 +181,12 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('metaClientLabel')}</span>
-          <select style={{ ...FLD, height: 52, appearance: 'none' }} value={clientId} onChange={e => setClientId(e.target.value)}>
-            <option value="">{t('metaNoClient')}</option>
-            {(clients || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          {jobClient ? <ProjectClientField client={jobClient} style={{ ...FLD, height: 52 }} /> : !canSetClient ? <ClientOwnerOnly clientName={clients?.find(c => c.id === survey.client_id)?.name} /> : (
+            <select style={{ ...FLD, height: 52, appearance: 'none' }} value={clientId} onChange={e => setClientId(e.target.value)}>
+              <option value="">{t('metaNoClient')}</option>
+              {(clients || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          )}
         </label>
       </div>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -1127,7 +1136,7 @@ function SurveyDetailMobileInner() {
   const drawings         = surveyDrawingsBySurvey[id] || [];
   const surveyItems      = surveyItemsBySurvey[id]    || [];
   const myCollectiveRole = collectives?.find(c => c.collective_id === survey.collective_id)?.role;
-  const isKollektivOwner = myCollectiveRole === 'owner' || myCollectiveRole === 'admin';
+  const isKollektivOwner = myCollectiveRole === 'owner';
   const isOwner          = survey.owner_id === currentUser?.id || survey.created_by === currentUser?.id;
   const isDocLocked      = !!survey.locked_reason;
   const isReadOnly       = !!survey.is_read_only;
@@ -1148,6 +1157,13 @@ function SurveyDetailMobileInner() {
 
   const linkedQuote   = quotes.find(q => q.survey_id === id);
   const linkedProject = projects.find(p => p.survey_id === id);
+  // One offer per project: with one already there (or linked to this survey) the button is not shown
+  const canQuote = (isOwner || isKollektivOwner) && !isDocLocked && !isReadOnly && !isCollectiveFrozen
+    && !linkedQuote && !linkedProject && !(survey.job_id && quotes.some(q => q.job_id === survey.job_id && !q.deleted_at));
+  const createQuoteFromSurvey = () => router.push(p(newDocumentPath('quote', {
+    title: survey.title, jobId: survey.job_id, collectiveId: survey.collective_id,
+    clientId: survey.client_id, surveyId: survey.id, preCheckId: survey.pre_check_id,
+  })));
 
 
   // ── Handlers ────────────────────────────────────────────────────────────────
@@ -1715,10 +1731,10 @@ function SurveyDetailMobileInner() {
         </div>
       </div>
 
-      {/* ── Bottom action bar — status change only ── */}
-      {isDone && (
-        <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${SURVEY_DEEP} 65%, rgba(0,0,0,0))`, display: 'flex', pointerEvents: anySheet ? 'none' : 'auto' }}>
-          <button
+      {/* ── Bottom action bar ── */}
+      {(isDone || canQuote) && (
+        <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${SURVEY_DEEP} 65%, rgba(0,0,0,0))`, display: 'flex', gap: 10, pointerEvents: anySheet ? 'none' : 'auto' }}>
+          {isDone && <button
             type="button"
             disabled={statusSaving}
             onClick={() => { setConfirmOp('reopen'); setSheet('confirm'); }}
@@ -1726,7 +1742,16 @@ function SurveyDetailMobileInner() {
           >
             {t('reopenBtn')}
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6M20 10a8 8 0 00-14-3M4 14a8 8 0 0014 3"/></svg>
-          </button>
+          </button>}
+          {canQuote && (
+            <button
+              type="button"
+              onClick={createQuoteFromSurvey}
+              style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: 'var(--m-offer)', color: '#fff', fontSize: 17, fontWeight: 700, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: 'pointer' }}
+            >
+              {tM('pipeline.createQuote')}
+            </button>
+          )}
         </div>
       )}
 

@@ -32,6 +32,8 @@ Related: [auth and permissions](auth-and-permissions.md), [collectives](collecti
 - `is_seed`: the pre-filled personal document, one per type. Unique per owner among live personal rows (212).
 - `is_read_only`: downgrade lock. See [auth and permissions](auth-and-permissions.md#read-only-documents).
 
+`jobs` (migrations 216, 217, 219) is the project card that pre-checks, surveys, quotes and projects share through `job_id`. It has a workspace, an optional `title` and `closed_at`, and since 219 the project's `client_id` (copied to its documents by triggers) and `client_locked_at` (set when an offer is sent). A trigger gives every new document a job. It grants no access to its documents.
+
 ## Module flow
 
 Pre-check (client questionnaire by token) → Survey (rooms, measurements, items) → Quote (sections, entries; status `draft`, `sent`, `accepted`, `rejected`) → Project (costs, labour, diary, payment plan). Every step is optional.

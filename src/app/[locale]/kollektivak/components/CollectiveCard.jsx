@@ -7,8 +7,8 @@ import {
 import { formatDate } from '@/lib/constants';
 import { TIER_DISPLAY } from '@/lib/collectivesService';
 
-const ROLE_COLOR = { owner: 'var(--accent)', admin: 'var(--warning-text)', contributor: 'var(--success-text)' };
-const ROLE_BG    = { owner: 'var(--accent-light)', admin: 'var(--warning-bg)', contributor: 'var(--success-bg)' };
+const ROLE_COLOR = { owner: 'var(--accent)', contributor: 'var(--success-text)' };
+const ROLE_BG    = { owner: 'var(--accent-light)', contributor: 'var(--success-bg)' };
 
 const STATUS_BADGE = {
   active:           { label: 'Aktív',                bg: 'var(--success-bg)',  color: 'var(--success-text)' },

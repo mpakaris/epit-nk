@@ -1,3 +1,4 @@
+import { isCronRequest } from '@/lib/cronAuth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail }         from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
@@ -18,8 +19,7 @@ const MILESTONE_META = {
 // Called by Vercel Cron daily at 08:00 UTC.
 // Sends trial-expiry reminders at 7, 3, 1 and 0 days before trial_ends_at.
 export async function GET(request) {
-  const secret = request.headers.get('x-cron-secret');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET)
+  if (!isCronRequest(request))
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
   const admin  = createAdminClient();

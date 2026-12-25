@@ -22,7 +22,7 @@ async function getCtx(projectId, userId) {
   }
 
   if (!isSuperAdmin && !isOwner && !isCollectiveMember) return { err: 'Forbidden', status: 403 };
-  const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+  const isKollektivOwner = memberRole === 'owner';
   const isContributor = isCollectiveMember && !isKollektivOwner;
   return { profile, admin, project, isOwner, isKollektivOwner, isContributor };
 }

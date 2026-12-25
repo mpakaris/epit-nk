@@ -16,24 +16,24 @@ export async function DELETE(request, { params }) {
   const { data: drawing } = await admin.from('survey_drawings').select('created_by, survey_id').eq('id', drawingId).single();
   if (!drawing || drawing.survey_id !== id) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isAdmin   = ['admin', 'superadmin'].includes(profile.role);
+  const isEffectiveSuperAdmin   = profile.role === 'superadmin';
   const isCreator = drawing.created_by === user.id;
 
   const { data: surveyForLock } = await admin.from('surveys').select('collective_id, is_read_only').eq('id', id).is('deleted_at', null).single();
-  if (!isAdmin && surveyForLock?.is_read_only)
+  if (!isEffectiveSuperAdmin && surveyForLock?.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });
 
   let isKollektivOwner = false;
-  if (!isAdmin && !isCreator) {
+  if (!isEffectiveSuperAdmin && !isCreator) {
     const survey = surveyForLock;
     if (survey?.collective_id) {
       const { data: mem } = await admin.from('collective_members')
         .select('role').eq('collective_id', survey.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
-      isKollektivOwner = mem?.role === 'owner' || mem?.role === 'admin';
+      isKollektivOwner = mem?.role === 'owner';
     }
   }
 
-  if (!isAdmin && !isCreator && !isKollektivOwner) {
+  if (!isEffectiveSuperAdmin && !isCreator && !isKollektivOwner) {
     logAudit({ entityId: user.id, userId: user.id, userName: profile.display_name || '', action: 'Survey drawing delete denied', targetType: 'survey_drawing', targetId: drawingId, details: { error: 'Permission denied', survey_id: id } });
     return Response.json({ error: 'Forbidden' }, { status: 403 });
   }

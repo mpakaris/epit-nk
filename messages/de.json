@@ -544,7 +544,6 @@
     "offerReadOnlySections": "Nur eigene Abschnitte können bearbeitet werden.",
     "offerRemoveSurvey": "Aufmaß entfernen",
     "offerRevokeTransfer": "Übergabe zurückziehen",
-    "offerRoleAdmin": "Admin",
     "offerRoleOwner": "Eigentümer",
     "offerSectionsTitle": "Abschnitte & Positionen",
     "offerSpaceCollective": "Kollektiv-Angebot",
@@ -633,7 +632,9 @@
       "termsDefault": "Profil-Standard:",
       "termsCustom": "Individuell – nur für dieses Angebot",
       "termsUpload": "PDF hochladen"
-    }
+    },
+    "createProjectFromOffer": "Projekt erstellen",
+    "sendLocksClient": "Nach dem Senden kann der Kunde ({name}) nicht mehr geändert werden."
   },
   "surveys": {
     "pageTitle": "Aufmaße",
@@ -1468,7 +1469,6 @@
     "invite": "Einladen",
     "leave": "Verlassen",
     "owner": "Eigentümer",
-    "admin": "Admin",
     "contributor": "Mitwirkender",
     "pending": "Ausstehend",
     "active": "Aktiv",
@@ -1880,7 +1880,7 @@
     "historyResumed": "Wiederhergestellt",
     "historyDeactivated": "Abonnement beendet",
     "historyPayment": "Zahlung",
-    "historyAdminChange": "Admin-Änderung",
+    "historyAdminChange": "Superadmin-Änderung",
     "premiumCancelOwnedWarning": "Sie sind Inhaber von {count} Kollektiv(en):",
     "premiumCancelFreezeNote": "Das Kündigen von Premium friert diese Kollektive am Ende des Abrechnungszeitraums ein.",
     "cancelingBtn": "Wird gekündigt…",
@@ -3385,8 +3385,7 @@
         "submitted": "Ausgefüllt"
       },
       "add": {
-        "chip": "erstellen",
-        "later": "Diese Funktion kommt bald."
+        "chip": "erstellen"
       },
       "cardMenu": "Projektmenü",
       "renameTitle": "Projekt umbenennen",
@@ -3406,7 +3405,21 @@
         "active": "Aktiv",
         "paused": "Pausiert",
         "closed": "Beendet"
-      }
+      },
+      "boardTitle": "Projekte",
+      "close": "Projekt abschließen",
+      "reopen": "Projekt wieder öffnen",
+      "closeFailed": "Die Änderung konnte nicht gespeichert werden.",
+      "closedProjectOpen": "Abgeschlossen. In diesem Projekt läuft noch eine Arbeit, sie wurde nicht beendet.",
+      "createQuote": "Angebot erstellen",
+      "client": "Kunde",
+      "clientFromProject": "Änderbar im Projektmenü.",
+      "clientLocked": "Das Angebot wurde gesendet, der Kunde kann nicht mehr geändert werden.",
+      "clientSearch": "Kunden suchen…",
+      "clientChoose": "Kunde wählen",
+      "clientNew": "Neuer Kunde",
+      "clientFailed": "Der Kunde konnte nicht gespeichert werden.",
+      "clientOwnerOnly": "Nur der Inhaber des Kollektivs kann den Kunden festlegen."
     },
     "sortNewest": "Neueste",
     "sortOldest": "Älteste",
@@ -3420,7 +3433,6 @@
     "personalSub": "Nur du siehst es",
     "collective": "Kollektiv",
     "roleOwner": "Eigentümer",
-    "roleAdmin": "Admin",
     "roleContributor": "Mitwirkender",
     "open": "öffnen",
     "home": "Start",
@@ -3861,5 +3873,36 @@
     "questionsAndAnswers": "Fragen und Antworten",
     "noAnswerYet": "Noch keine Antwort",
     "video": "Video"
+  },
+  "aftersales": {
+    "title": "Nach dem Auftrag",
+    "open": "E-Mail nach dem Auftrag senden",
+    "kind": {
+      "review": "Bewertung erbitten",
+      "inquiry": "Neues Vorhaben",
+      "bonus": "Bonusangebot"
+    },
+    "googleUrl": "Google-Bewertungslink (optional)",
+    "percent": "Rabatt (%)",
+    "days": "Gültig (Tage)",
+    "message": "Eigener Satz (optional)",
+    "language": "Sprache der E-Mail",
+    "consent": "Nur senden, wenn der Kunde solchen E-Mails zugestimmt hat.",
+    "send": "Senden",
+    "sent": "E-Mail an {email} gesendet",
+    "failed": "Die E-Mail konnte nicht gesendet werden.",
+    "noEmail": "Dieser Kunde hat keine E-Mail-Adresse.",
+    "noClient": "Dieses Projekt hat keinen eigenen Kunden. Bitte zuerst einen Kunden hinzufügen.",
+    "upgrade": "Dafür ist das {plan}-Abo nötig.",
+    "unavailable": "Hier kann keine E-Mail gesendet werden.",
+    "reviews": "Bewertungen",
+    "status": {
+      "submitted": "Neu",
+      "published": "Auf der Website",
+      "rejected": "Ausgeblendet"
+    },
+    "noPublish": "darf nicht veröffentlicht werden",
+    "publish": "Auf der Website zeigen",
+    "hide": "Von der Website nehmen"
   }
 }

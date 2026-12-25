@@ -11,7 +11,7 @@
  *  2. Stale policies referencing entity_id  (dropped in migration 053)
  *  3. Missing composite indexes             (CLAUDE.md §14)
  *  4. User-content tables missing deleted_at (CLAUDE.md §4)
- *  5. Required DB functions present         (is_admin, is_project_member, handle_new_user)
+ *  5. Required DB functions present         (is_superadmin, is_project_member, handle_new_user)
  */
 
 import { describe, it, expect, beforeAll } from 'vitest'
@@ -188,14 +188,14 @@ describe('Soft delete: user-content tables have deleted_at column (CLAUDE.md §4
 // ── Test 4: Required DB functions exist ──────────────────────────────────────
 
 describe('Required Postgres functions exist', () => {
-  it('is_admin() function is present', async () => {
-    const { error } = await admin.rpc('is_admin')
+  it('is_superadmin() function is present', async () => {
+    const { error } = await admin.rpc('is_superadmin')
     // A "wrong number of arguments" or similar error means the function exists
     // A "function does not exist" means it's missing
     const missing = !!(error?.message?.includes('does not exist') ||
                        error?.message?.includes('Could not find'))
     if (missing) {
-      throw new Error('is_admin() function is missing from the DB. Check src/supabase/schema.sql §6.')
+      throw new Error('is_superadmin() function is missing from the DB. Check src/supabase/schema.sql §6.')
     }
     expect(missing).toBe(false)
   })

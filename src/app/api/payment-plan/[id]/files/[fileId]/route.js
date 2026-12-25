@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
+import { projectAccess } from '@/lib/projectAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 
 export async function DELETE(request, { params }) {
@@ -13,7 +15,7 @@ export async function DELETE(request, { params }) {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
-  if (!profile || !['admin', 'superadmin'].includes(profile.role)) {
+  if (!profile) {
     return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });
   }
 
@@ -27,8 +29,13 @@ export async function DELETE(request, { params }) {
   if (!file) return Response.json({ error: 'Fájl nem található' }, { status: 404 });
 
   const { data: item } = await admin.from('payment_plan_items').select('project_id').eq('id', itemId).maybeSingle();
-  const readOnly = await checkReadOnly(admin, 'projects', item?.project_id, profile.role);
+  const { project, canManage } = await projectAccess(admin, item?.project_id, user.id, profile.role);
+  if (!project) return Response.json({ error: 'Projekt nem található' }, { status: 404 });
+  if (!canManage) return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });
+  const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
   if (readOnly) return readOnly;
+  const frozen = await checkCollectiveStatus(admin, project.collective_id);
+  if (frozen) return frozen;
 
   if (file.storage_path) {
     try { await deleteFromR2(file.storage_path); } catch { /* continue even if R2 delete fails */ }

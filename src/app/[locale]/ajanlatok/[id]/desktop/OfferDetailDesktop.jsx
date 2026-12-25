@@ -5,6 +5,10 @@ import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
+import useJobClient from '@/hooks/useJobClient';
+import ProjectClientField from '@/components/ProjectClientField';
 import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate, QUOTE_ENTRY_TYPES, QUANTITY_UNITS, LABOUR_UNITS } from '@/lib/constants';
 import { podColor } from '@/lib/podColor';
@@ -51,7 +55,7 @@ function OfferDetailDesktopInner() {
   const { id } = useParams();
   const router = useRouter();
   const {
-    currentUser, isAdmin, loading, dataReady, activeCollectiveId, collectives,
+    currentUser, isEffectiveSuperAdmin, loading, dataReady, activeCollectiveId, collectives,
     quotes, quoteEntries, quoteSections, clients, users, projects, surveys,
     cacheQuote,
     updateQuote, updateQuoteStatus, deleteQuote, convertQuoteToProject,
@@ -249,6 +253,8 @@ function OfferDetailDesktopInner() {
   }, [id, !!ctxQuote]);
 
   const quote          = ctxQuote || fallbackQuote;
+  const jobClient      = useJobClient(quote?.job_id);
+  const canSetClient = useClientRights(quote?.collective_id);
   const resolvedEntries  = fallbackEntries  !== null ? fallbackEntries  : quoteEntries.filter(e => e.quote_id === id);
   const resolvedSections = fallbackSections !== null ? fallbackSections : quoteSections.filter(s => s.quote_id === id);
 
@@ -372,7 +378,7 @@ function OfferDetailDesktopInner() {
   const grossTotal    = netTotal + taxAmount;
   const isQuoteOwner     = quote.created_by === currentUser?.id || quote.owner_id === currentUser?.id;
   const quoteCollectiveMembership = collectives?.find(c => c.collective_id === quote.collective_id);
-  const isKollektivOwner = quoteCollectiveMembership?.role === 'owner' || quoteCollectiveMembership?.role === 'admin';
+  const isKollektivOwner = quoteCollectiveMembership?.role === 'owner';
   const convertCollectiveName = quoteCollectiveMembership?.name || null;
   const isCollMember     = !!(quote.collective_id && quoteCollectiveMembership);
   const isDocLocked   = !!quote.locked_reason;
@@ -1230,6 +1236,11 @@ function OfferDetailDesktopInner() {
                           <XCircle size={16} aria-hidden="true" /> {t('actionReject')}
                         </button>
                       )}
+                      {quote.status === 'accepted' && !linkedProject && (
+                        <button className="dk-btn" onClick={isCollectiveFrozen ? openContactOwner : isReadOnly ? openUpgrade : () => handleStatusChange('accepted')} style={{ width: '100%', justifyContent: 'center', background: 'var(--success)', color: '#fff' }}>
+                          <FolderKanban size={16} aria-hidden="true" /> {t('createProjectFromOffer')}
+                        </button>
+                      )}
                       {quote.status === 'rejected' && (
                         <button className="dk-btn" onClick={isCollectiveFrozen ? openContactOwner : isReadOnly ? openUpgrade : handleResetToDraft} style={{ width: '100%', justifyContent: 'center', background: '#16A34A', color: '#fff' }}>
                           <RotateCcw size={16} aria-hidden="true" /> {t('actionReset')}
@@ -1599,6 +1610,7 @@ function OfferDetailDesktopInner() {
             {/* Recipient */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={LBL}>{t('sendRecipient')}</span>
+              {client && quote?.status === 'draft' && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--warning-text)' }}>{t('sendLocksClient', { name: client.name })}</span>}
               {client?.email && (
                 <button type="button" onClick={() => setSendRecipient(client.email)}
                   style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 14px', borderRadius: 14, background: sendRecipient === client.email ? '#EFF6FF' : '#F8F9FB', border: `1px solid ${sendRecipient === client.email ? '#BFDBFE' : 'transparent'}`, cursor: 'pointer', textAlign: 'left' }}>
@@ -1754,6 +1766,7 @@ function OfferDetailDesktopInner() {
       </Modal>
 
       <Modal isOpen={showClientModal} onClose={() => setShowClientModal(false)} title={t('client')}>
+        {jobClient ? <ProjectClientField client={jobClient} className="dk-input" /> : !canSetClient ? <ClientOwnerOnly clientName={client?.name} /> : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={LBL}>{t('clientSelectExisting')}</span>
@@ -1778,6 +1791,7 @@ function OfferDetailDesktopInner() {
             <Plus size={16} /> {t('clientCreate')}
           </button>
         </div>
+        )}
       </Modal>
 
       {/* Section edit modal */}

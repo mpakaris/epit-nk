@@ -436,7 +436,7 @@ function ProjectDetailMobileInner({ projectId }) {
   }, [project, userMemberships]);
 
   const isOwner = project ? (project.owner_id === currentUser?.id || project.created_by === currentUser?.id) : false;
-  const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+  const isKollektivOwner = memberRole === 'owner';
   const { allowed: hasPremium } = useFeatureGate('ai_prompts');
   const isReadOnly  = !!project?.is_read_only;
   const isCollectiveFrozen = !!project?.collective_id && (userMemberships || []).find(m => m.collective_id === project.collective_id)?.status === 'frozen';

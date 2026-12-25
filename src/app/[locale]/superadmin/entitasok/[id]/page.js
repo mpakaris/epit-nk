@@ -23,7 +23,6 @@ export default function EntityDetailPage() {
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('OkosSzaki2026!');
-  const [newRole, setNewRole] = useState('user');
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -85,9 +84,9 @@ export default function EntityDetailPage() {
 
     setIsSubmitting(true);
     try {
-      await createUser({ displayName: newName.trim(), email: newEmail.trim(), password: newPassword, role: newRole, entityId: id });
+      await createUser({ displayName: newName.trim(), email: newEmail.trim(), password: newPassword, entityId: id });
       setSuccessMsg(`"${newName.trim()}" created.`);
-      setNewName(''); setNewEmail(''); setNewPassword('OkosSzaki2026!'); setNewRole('user');
+      setNewName(''); setNewEmail(''); setNewPassword('OkosSzaki2026!');
       setShowCreateUser(false);
     } catch (err) {
       setFormError(err.message || 'Error creating user');
@@ -226,7 +225,7 @@ export default function EntityDetailPage() {
                   </div>
                 </td>
                 <td className="hide-mobile" style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{u.email}</td>
-                <td><span className={`role-tag ${u.role}`}>{u.role === 'admin' ? 'Admin' : 'Member'}</span></td>
+                <td><span className={`role-tag ${u.role}`}>Member</span></td>
                 <td className="hide-mobile">
                   {u.must_change_password
                     ? <span style={{ color: 'var(--warning-text)', fontSize: '0.775rem', display: 'flex', alignItems: 'center', gap: '0.25rem', fontWeight: 600 }}><Lock size={12} /> Password change required</span>
@@ -346,13 +345,6 @@ export default function EntityDetailPage() {
           <div className="form-group">
             <label className="form-label" htmlFor="su-pass">Temporary password *</label>
             <input id="su-pass" type="text" className="form-control text-mono" required value={newPassword} onChange={e => setNewPassword(e.target.value)} />
-          </div>
-          <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-            <label className="form-label" htmlFor="su-role">Role</label>
-            <select id="su-role" className="form-control" value={newRole} onChange={e => setNewRole(e.target.value)}>
-              <option value="user">Member (user)</option>
-              <option value="admin">Entity Admin</option>
-            </select>
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowCreateUser(false)}>Cancel</button>

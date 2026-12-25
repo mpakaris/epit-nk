@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
 import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate } from '@/lib/constants';
 import Link from 'next/link';
@@ -166,6 +167,7 @@ function MissingSheet({ profile, checklist, navPrefix, quoteId, onClose, onSaved
 
 // ─── Client / offer fields sheet / modal ─────────────────────────────────────
 function ClientSheet({ quote, offerMissing, onClose, onSaved, t, isModal }) {
+  const canSetClient = useClientRights(quote?.collective_id);
   const { clients } = useApp();
 
   const initial = {
@@ -212,7 +214,7 @@ function ClientSheet({ quote, offerMissing, onClose, onSaved, t, isModal }) {
           <span style={LBL}>{t('checkClient')}</span>
           <select value={form.client_id} onChange={e => setForm(f => ({ ...f, client_id: e.target.value }))} className="dk-input" style={{ appearance: 'none' }}>
             <option value="">– {t('noClient')} –</option>
-            {(clients || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {(canSetClient ? clients || [] : []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
       )}
@@ -261,6 +263,7 @@ function ClientSheet({ quote, offerMissing, onClose, onSaved, t, isModal }) {
 
 // ─── Combined missing-info modal (desktop) ────────────────────────────────────
 function CombinedMissingModal({ profile, checklist, quote, clients, onClose, onSavedProfile, onSavedQuote, onDownload, t }) {
+  const canSetClient = useClientRights(quote?.collective_id);
   const profileItems = checklist.filter(c => c.isProfile && !c.ok);
   const offerItems   = checklist.filter(c => !c.isProfile && !c.ok);
 
@@ -358,7 +361,7 @@ function CombinedMissingModal({ profile, checklist, quote, clients, onClose, onS
                 <span style={LBL}>{t('checkClient')}</span>
                 <select value={offerForm.client_id} onChange={e => setOfferForm(f => ({ ...f, client_id: e.target.value }))} className="dk-input" style={{ appearance: 'none' }}>
                   <option value="">– {t('noClient')} –</option>
-                  {(clients || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  {(canSetClient ? clients || [] : []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </label>
             )}
@@ -495,7 +498,7 @@ export default function OfferPrintPage() {
   if (!quote) return <div style={{ padding: '2rem', fontFamily: FONT }}>{t('notFound')}</div>;
 
   const isOwner        = currentUser && (quote.owner_id === currentUser.id || quote.created_by === currentUser.id);
-  const isKollektivOwner = collectives?.some(c => c.collective_id === quote.collective_id && (c.role === 'owner' || c.role === 'admin'));
+  const isKollektivOwner = collectives?.some(c => c.collective_id === quote.collective_id && (c.role === 'owner'));
   const canOwnerAct    = isOwner || isKollektivOwner;
 
   const client   = clients.find(c => c.id === quote.client_id) || null;

@@ -3,6 +3,7 @@ import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { getPortalSession } from '@/lib/portalSession';
+import { reopenJob } from '@/lib/quoteProject';
 import { createNotification, quoteNotifTitle, quoteEmailSubject, quoteEmailIntro, quoteEmailLabels } from '@/lib/notificationService';
 import { findOrCreateClientThread, insertMessage } from '@/lib/messageService';
 
@@ -23,7 +24,7 @@ export async function POST(request, { params }) {
 
   const { data: quote } = await admin
     .from('quotes')
-    .select('id, client_id, owner_id, status, title')
+    .select('*')
     .eq('id', id)
     .is('deleted_at', null).single();
 
@@ -53,11 +54,16 @@ export async function POST(request, { params }) {
 
   // Update quote status (not for 'question' — that keeps it as 'sent')
   if (action !== 'question') {
-    const { error: updateErr } = await admin
+    // Only a still-sent offer: a late answer must not overwrite one already acted on
+    const { data: updated, error: updateErr } = await admin
       .from('quotes')
       .update({ status: action })
-      .eq('id', id);
+      .eq('id', id)
+      .eq('status', 'sent')
+      .select('id');
     if (updateErr) return Response.json({ error: updateErr.message }, { status: 500 });
+    if (!updated?.length) return Response.json({ error: 'Ez az ajánlat nem módosítható' }, { status: 409 });
+    if (action === 'accepted') await reopenJob(admin, quote.job_id);
   }
 
   // Persist comment to history

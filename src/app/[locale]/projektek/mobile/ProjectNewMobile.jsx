@@ -9,6 +9,8 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
@@ -39,7 +41,7 @@ export default function ProjectNewMobile() {
   const isOnline = useOnline();
   const {
     currentUser, clients = [], collectives: memberships = [],
-    quotes = [], activeCollectiveId, isDemoMode, refreshSupabaseData, createClient,
+    quotes = [], projects = [], activeCollectiveId, isDemoMode, refreshSupabaseData, createClient,
   } = useApp();
 
   // When in collective context, AppContext.quotes only has collective quotes.
@@ -59,7 +61,7 @@ export default function ProjectNewMobile() {
   // Opened from a project card's "+": workspace, name, client and offer are already decided
   const searchParams = useSearchParams();
   const fromCard = searchParams.get('from') === 'card';
-  const [step, setStep] = useState(fromCard ? 2 : 1);
+  const [step, setStep] = useState(fromCard || searchParams.get('ws') ? 2 : 1);
   const [space, setSpace] = useState(() => searchParams.get('ws') || 'personal');
   const [name, setName] = useState(() => searchParams.get('title') || '');
   const [quoteId, setQuoteId] = useState(() => searchParams.get('quote'));
@@ -99,6 +101,7 @@ export default function ProjectNewMobile() {
   const isContributor = selectedSpace?.type === 'contributor';
 
   const collectiveId = space !== 'personal' ? space : null;
+  const canSetClient = useClientRights(collectiveId, setClientId);
 
   // Build quote picker list
   const quoteGroups = useMemo(() => {
@@ -107,14 +110,16 @@ export default function ProjectNewMobile() {
     // When in collective context, AppContext.quotes has collective quotes only.
     // personalQuotes holds the user's own personal quotes fetched separately.
     const personalSource = personalQuotes ?? (quotes || []).filter(qt => !qt.collective_id);
-    const statusOk = qt => quoteStatusFilter === 'all' || qt.status === quoteStatusFilter;
+    // An offer gets one project: those that have one are not offered again
+    const free = qt => !(qt.project_id && projects.some(pr => pr.id === qt.project_id));
+    const statusOk = qt => free(qt) && (quoteStatusFilter === 'all' || qt.status === quoteStatusFilter);
     const personal = personalSource.filter(qt => !qt.deleted_at && statusOk(qt));
     const collective = col ? (quotes || []).filter(qt => !qt.deleted_at && statusOk(qt) && qt.collective_id === col) : [];
     const filter = arr => !q ? arr : arr.filter(qt => (qt.title || '').toLowerCase().includes(q));
     const groups = [{ name: t('quoteContextPersonal'), items: filter(personal) }];
     if (col) groups.push({ name: selectedSpace?.name || '', items: filter(collective) });
     return groups;
-  }, [quotes, personalQuotes, space, quoteSearch, quoteStatusFilter, t, selectedSpace]);
+  }, [quotes, projects, personalQuotes, space, quoteSearch, quoteStatusFilter, t, selectedSpace]);
 
   const selectedQuote = [...(quotes || []), ...(personalQuotes || [])].find(q => q.id === quoteId);
   const selectedClient = clients.find(c => c.id === clientId);
@@ -273,6 +278,7 @@ export default function ProjectNewMobile() {
             {/* Client */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('clientLabel')}</span>
+              {canSetClient ? (
               <div style={{ display: 'flex', gap: 10 }}>
                 <select
                   value={clientId || ''}
@@ -287,6 +293,7 @@ export default function ProjectNewMobile() {
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
               </div>
+              ) : <ClientOwnerOnly />}
             </div>
 
           </div>
@@ -302,8 +309,8 @@ export default function ProjectNewMobile() {
         )}
         <button
           onClick={step === 1 ? (canCreateHere ? () => setStep(2) : undefined) : handleCreate}
-          disabled={saving || (step === 1 && !canCreateHere) || (step === 2 && (!name.trim() || !clientId || !canCreateHere))}
-          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', opacity: saving || (step === 1 && !canCreateHere) || (step === 2 && (!name.trim() || !clientId || !canCreateHere)) ? 0.45 : 1 }}
+          disabled={saving || (step === 1 && !canCreateHere) || (step === 2 && (!name.trim() || (canSetClient && !clientId) || !canCreateHere))}
+          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: PROJ_BG, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', opacity: saving || (step === 1 && !canCreateHere) || (step === 2 && (!name.trim() || (canSetClient && !clientId) || !canCreateHere)) ? 0.45 : 1 }}
         >
           {step === 1 ? t('toNextStep') : (saving ? '…' : t('createProject'))}
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

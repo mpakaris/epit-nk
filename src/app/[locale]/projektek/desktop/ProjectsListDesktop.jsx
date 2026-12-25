@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
 import { formatMoney } from '@/lib/constants';
 import Modal, { AlertModal, ConfirmModal } from '@/components/Modal';
@@ -41,7 +43,7 @@ export default function ProjectsListDesktop() {
     dataReady,
     userCurrency,
     currentUser,
-    isAdmin,
+    isEffectiveSuperAdmin,
     effectiveCollectives,
   } = useApp();
 
@@ -71,6 +73,7 @@ export default function ProjectsListDesktop() {
   const [projClientId,      setProjClientId]      = useState('');
   const [projLinkedQuoteId, setProjLinkedQuoteId] = useState('');
   const [projEntityId,      setProjEntityId]      = useState(null);
+  const canSetClient = useClientRights(projEntityId, setProjClientId);
   const [memberIds,         setMemberIds]         = useState([]);
   const [isSubmitting,      setIsSubmitting]      = useState(false);
   const [createError,       setCreateError]       = useState('');
@@ -165,7 +168,7 @@ export default function ProjectsListDesktop() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    if (!projClientId) { setCreateError(t('clientRequired')); return; }
+    if (canSetClient && !projClientId) { setCreateError(t('clientRequired')); return; }
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/projects', {
@@ -527,6 +530,7 @@ export default function ProjectsListDesktop() {
                     {/* Client */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('clientLabel')}</label>
+                      {canSetClient ? (
                       <div style={{ display: 'flex', gap: 8 }}>
                         <ClientSelect
                           value={projClientId}
@@ -544,6 +548,7 @@ export default function ProjectsListDesktop() {
                           <Plus size={20} aria-hidden="true" />
                         </button>
                       </div>
+                      ) : <ClientOwnerOnly />}
                       {projClientId && (
                         <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent)' }}>
                           ✓ {allClients.find(c => c.id === projClientId)?.name}

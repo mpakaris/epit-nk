@@ -22,7 +22,7 @@ async function resolveItem(userId, itemId) {
 
   if (project.collective_id) {
     const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', project.collective_id).eq('user_id', userId).eq('status', 'active').maybeSingle();
-    if (mem && (mem.role === 'owner' || mem.role === 'admin')) return { admin, profile, item, project, allowed: true };
+    if (mem && (mem.role === 'owner')) return { admin, profile, item, project, allowed: true };
   }
 
   return { admin, profile, item, project, allowed: false };

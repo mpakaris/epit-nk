@@ -27,7 +27,7 @@ export async function PUT(request) {
     if (project?.collective_id) {
       const { data: mem } = await admin.from('collective_members')
         .select('role').eq('collective_id', project.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
-      isCollectiveAdmin = mem?.role === 'owner' || mem?.role === 'admin';
+      isCollectiveAdmin = mem?.role === 'owner';
     }
     if (!isOwner && !isCollectiveAdmin) {
       return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });

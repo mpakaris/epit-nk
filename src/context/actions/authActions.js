@@ -55,8 +55,6 @@ export function makeAuthActions({
           router.push('/change-password');
         } else if (user.role === 'superadmin') {
           router.push('/superadmin');
-        } else if (user.role === 'admin') {
-          router.push('/admin');
         } else {
           router.push('/dashboard');
         }
@@ -141,7 +139,6 @@ export function makeAuthActions({
     auditLog('Jelszó megváltoztatva', { entityId: currentUser?.active_collective_id || currentUser?.id });
 
     if (currentUser?.role === 'superadmin') router.push('/superadmin');
-    else if (currentUser?.role === 'admin') router.push('/admin');
     else router.push('/dashboard');
   };
 

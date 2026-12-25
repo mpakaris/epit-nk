@@ -22,7 +22,7 @@ function formatLastLogin(iso) {
   return formatDate(iso);
 }
 
-const ROLE_LABELS = { superadmin: 'Superadmin', admin: 'Admin', user: 'Member' };
+const ROLE_LABELS = { superadmin: 'Superadmin', user: 'Member' };
 
 export default function SuperadminSubscriptionsPage() {
   const { isSuperAdmin, loading: appLoading } = useApp();

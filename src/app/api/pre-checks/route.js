@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkGate } from '@/lib/checkGate';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
@@ -57,11 +58,29 @@ export async function POST(request) {
   if (!title?.trim())
     return Response.json({ error: 'A cím megadása kötelező.' }, { status: 400 });
 
+  // In a collective only its owner or admin creates documents
+  const collectiveId = collective_id || null;
+  if (collectiveId && profile.role !== 'superadmin') {
+    const { data: mem } = await admin
+      .from('collective_members')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('collective_id', collectiveId)
+      .eq('status', 'active')
+      .maybeSingle();
+    if (mem?.role !== 'owner') {
+      logAudit({ entityId: user.id, userId: user.id, userName: profile.display_name || '', action: 'Pre-check creation denied', targetType: 'pre_check', details: { collective_id: collectiveId } });
+      return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre előzetest.' }, { status: 403 });
+    }
+  }
+  const statusBlocked = await checkCollectiveStatus(admin, collectiveId);
+  if (statusBlocked) return statusBlocked;
+
   const { data: preCheck, error: insertErr } = await admin
     .from('pre_checks')
     .insert({
       owner_id:      user.id,
-      collective_id: collective_id || null,
+      collective_id: collectiveId,
       title:         title.trim(),
       contact_email: contact_email?.trim() || null,
       contact_phone: contact_phone?.trim() || null,
@@ -75,7 +94,7 @@ export async function POST(request) {
   if (insertErr) return Response.json({ error: insertErr.message }, { status: 500 });
 
   logAudit({
-    entityId:   collective_id || user.id,
+    entityId:   collectiveId || user.id,
     userId:     user.id,
     userName:   profile.display_name || '',
     action:     'Pre-check created',

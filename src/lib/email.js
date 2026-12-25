@@ -21,14 +21,15 @@ const BCC     = 'okosszaki1@gmail.com';
  * @param {object} [opts.metadata]    — extra JSONB for email_logs
  * @param {boolean} [opts.skipLog]   — set true to skip email_logs (e.g. test sends)
  */
-export async function sendEmail({ to, cc, subject, html, text, replyTo, attachments, userId, templateKey, locale, metadata, skipLog }) {
+export async function sendEmail({ to, cc, subject, html, text, replyTo, attachments, userId, templateKey, locale, metadata, skipLog, fromName, noBcc }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error('RESEND_API_KEY env var is missing');
 
   const body = {
-    from:    FROM,
+    // fromName: a contractor writing to their own client
+    from:    fromName ? `${fromName.replace(/[<>",\r\n]/g, ' ').trim()} <${process.env.SMTP_FROM_EMAIL || 'noreply@okosszaki.hu'}>` : FROM,
     to:      Array.isArray(to) ? to : [to],
-    bcc:     [BCC],
+    ...(noBcc   ? {}                                     : { bcc: [BCC] }),
     subject,
     html,
     ...(cc      ? { cc: Array.isArray(cc) ? cc : [cc] } : {}),

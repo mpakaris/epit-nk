@@ -26,7 +26,7 @@ async function getCallerAndQuote(quoteId, user, admin) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', quote.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return { err: 'Forbidden', status: 403 };
   }
   return { quote };

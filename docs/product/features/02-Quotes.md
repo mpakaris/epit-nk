@@ -6,7 +6,7 @@ Build a price offer, send it to the client and track the answer.
 
 - Sections with items: quantity, unit, unit price, totals.
 - Import rooms, items, photos and drawings from a survey.
-- Status: `draft`, `sent`, `accepted`, `rejected`. Owner or collective admin changes it.
+- Status: `draft`, `sent`, `accepted`, `rejected`. Owner or collective owner changes it.
 - Send by email; the client answers in the [client portal](05-Clients.md). Client comments and change history.
 - Accepting a quote can create a project.
 - Print/PDF view with a prompt for missing details.

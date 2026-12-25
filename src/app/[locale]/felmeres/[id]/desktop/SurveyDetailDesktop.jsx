@@ -3,7 +3,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
+import useJobClient from '@/hooks/useJobClient';
+import ProjectClientField from '@/components/ProjectClientField';
 import { podColor } from '@/lib/podColor';
 import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
 import DrawingPad from '@/components/DrawingPad';
@@ -364,6 +368,8 @@ function MetaDrawer({ survey, clients: clientsProp, isOpen, onClose, onSave }) {
   const [title, setTitle] = useState(''); const [date, setDate] = useState('');
   const [location, setLocation] = useState(''); const [notes, setNotes] = useState('');
   const [clientId, setClientId] = useState('');
+  const jobClient = useJobClient(survey?.job_id);
+  const canSetClient = useClientRights(survey?.collective_id);
   const [saving, setSaving] = useState(false); const [error, setError] = useState('');
   const [localClients, setLocalClients] = useState(clientsProp || []);
   const [newClientOpen, setNewClientOpen] = useState(false);
@@ -417,6 +423,7 @@ function MetaDrawer({ survey, clients: clientsProp, isOpen, onClose, onSave }) {
         {/* Client */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={lbl}>{t('metaClientLabel')}</span>
+          {jobClient ? <ProjectClientField client={jobClient} className="dk-input" style={inputSt} /> : !canSetClient ? <ClientOwnerOnly clientName={localClients.find(c => c.id === clientId)?.name} /> : (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <select className="dk-input" value={clientId} onChange={e => setClientId(e.target.value)} style={{ ...inputSt, flex: 1 }}>
               <option value="">{t('metaNoClient')}</option>
@@ -431,6 +438,7 @@ function MetaDrawer({ survey, clients: clientsProp, isOpen, onClose, onSave }) {
               +
             </button>
           </div>
+          )}
         </div>
 
         {/* Notes */}
@@ -1134,7 +1142,7 @@ function SurveyDetailDesktopInner() {
   const isOwner          = survey.owner_id === currentUser?.id || survey.created_by === currentUser?.id;
   const myCollectiveMembership = collectives?.find(c => c.collective_id === survey.collective_id);
   const myCollectiveRole = myCollectiveMembership?.role;
-  const isKollektivOwner = myCollectiveRole === 'owner' || myCollectiveRole === 'admin';
+  const isKollektivOwner = myCollectiveRole === 'owner';
   const isCollMember     = !!myCollectiveRole;
   const isDocLocked      = !!survey.locked_reason;
   const isReadOnly       = !!survey.is_read_only;

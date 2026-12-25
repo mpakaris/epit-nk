@@ -1,9 +1,11 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { jobLink } from '@/lib/jobs';
+import { preCheckLink } from '@/lib/preCheckPrefill';
 
 // Returns the caller's personal quotes (collective_id IS NULL) regardless of active workspace.
 // Used by the project/survey new-form pickers when the user is in collective context.
@@ -36,10 +38,11 @@ export async function POST(request) {
   const body = await request.json();
   const {
     title, location, work_type, description,
-    start_date, end_date, status = 'draft',
+    start_date, end_date,
     client_id, shared_with = [], tax_percent = 0,
     survey_id,
     job_id,
+    pre_check_id,
     collective_id: bodyCollectiveId,
   } = body;
 
@@ -61,7 +64,7 @@ export async function POST(request) {
       .eq('collective_id', collectiveId)
       .eq('status', 'active')
       .maybeSingle();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre ajánlatot.' }, { status: 403 });
   }
 
@@ -91,8 +94,13 @@ export async function POST(request) {
     .lt('created_at', `${year + 1}-01-01`);
   const offerNumber = `${year}/${String((quoteCount || 0) + 1).padStart(3, '0')}`;
 
+  const badClient = await clientBlock(admin, { clientId: client_id, userId: user.id, jobId: job_id, collectiveId, role: profile.role });
+  if (badClient) return badClient;
+
   const link = await jobLink(admin, { jobId: job_id, surveyId: survey_id, userId: user.id, collectiveId, table: 'quotes', isSuperAdmin: profile.role === 'superadmin' });
   if (link.blocked) return link.blocked;
+
+  const preCheck = await preCheckLink(admin, { preCheckId: pre_check_id, userId: user.id, collectiveId });
 
   const { data, error } = await admin.from('quotes').insert([{
     owner_id:         user.id,
@@ -100,10 +108,10 @@ export async function POST(request) {
     title:            title.trim(),
     location:         location      || null,
     work_type:        work_type     || null,
-    description:      description   || null,
+    description:      description   || preCheck.text || null,
     start_date:       start_date    || null,
     end_date:         end_date      || null,
-    status,
+    status:           'draft',
     client_id:        client_id     || null,
     created_by:       user.id,
     shared_with:      safeSharedWith,
@@ -117,6 +125,7 @@ export async function POST(request) {
     deposit_percent:       profile.deposit_percent       ?? 0,
     warranty_months:       profile.warranty_months       ?? 0,
     ...link.fields,
+    ...preCheck.fields,
   }]).select().single();
 
   if (error) {

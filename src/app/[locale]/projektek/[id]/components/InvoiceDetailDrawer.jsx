@@ -22,7 +22,7 @@ const CAT_LABEL_KEYS = {
   other:     'catOther',
 };
 
-export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = [], onClose, onDelete, onSave, onSaveSplits, onUploadImage, invoiceMedia = [], onMediaAdded, onMediaDeleted }) {
+export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = [], onClose, onDelete, onSave, onSaveSplits, onUploadImage, invoiceMedia = [], onMediaAdded, onMediaDeleted }) {
   const t  = useTranslations('projectDetail');
   const tP = useTranslations('projects');
 
@@ -67,7 +67,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
   }, [invoice.id]);
 
   useEffect(() => {
-    if (!isAdmin || savedFieldsRef.current === null) return;
+    if (!canEdit || savedFieldsRef.current === null) return;
     const current = snapFields(editValue, editCategory, editDesc, editRoomId, lineItems);
     if (current === savedFieldsRef.current) return;
     clearTimeout(fieldsTimer.current);
@@ -96,7 +96,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
   }, [editValue, editCategory, editDesc, editRoomId, lineItems]);
 
   useEffect(() => {
-    if (!isAdmin || !onSaveSplits || savedSplitsRef.current === null) return;
+    if (!canEdit || !onSaveSplits || savedSplitsRef.current === null) return;
     const current = snapSplits(editSplits);
     if (current === savedSplitsRef.current) return;
     clearTimeout(splitsTimer.current);
@@ -168,7 +168,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
   const splitsTotal     = editSplits.reduce((sum, s) => sum + Number(s.amount_huf || 0), 0);
   const splitsRemaining = Number(invoice.value_huf) - splitsTotal;
 
-  const title = isAdmin ? t('invoiceEditTitle') : t('invoiceViewTitle');
+  const title = canEdit ? t('invoiceEditTitle') : t('invoiceViewTitle');
 
   return (
     <>
@@ -189,14 +189,14 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
                 const active = editCategory === c.id;
                 const label  = CAT_LABEL_KEYS[c.id] ? tP(CAT_LABEL_KEYS[c.id]) : c.label;
                 return (
-                  <button key={c.id} type="button" onClick={() => isAdmin && setEditCategory(c.id)}
+                  <button key={c.id} type="button" onClick={() => canEdit && setEditCategory(c.id)}
                     style={{
                       height: 32, padding: '0 12px', borderRadius: 16, border: 0,
-                      cursor: isAdmin ? 'pointer' : 'default',
+                      cursor: canEdit ? 'pointer' : 'default',
                       fontFamily: 'inherit', fontSize: 13, fontWeight: 700,
                       background: active ? '#263248' : '#F0F0F2',
                       color: active ? '#fff' : '#5A5F68',
-                      opacity: !isAdmin && !active ? 0.5 : 1,
+                      opacity: !canEdit && !active ? 0.5 : 1,
                     }}>
                     {label}
                   </button>
@@ -214,7 +214,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
                 className="dk-input"
                 value={editValue}
                 onChange={e => setEditValue(e.target.value)}
-                disabled={!isAdmin}
+                disabled={!canEdit}
                 style={{ fontWeight: 800, fontSize: 22, height: 60, paddingRight: 48, letterSpacing: '-0.02em' }}
               />
               <span style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#5A5F68', fontSize: 15, pointerEvents: 'none' }}>Ft</span>
@@ -229,7 +229,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
               className="dk-input"
               value={editDesc}
               onChange={e => setEditDesc(e.target.value)}
-              disabled={!isAdmin}
+              disabled={!canEdit}
               placeholder={t('invoiceDescPh')}
             />
           </div>
@@ -241,7 +241,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
               className="dk-input"
               value={editRoomId}
               onChange={e => setEditRoomId(e.target.value)}
-              disabled={!isAdmin}
+              disabled={!canEdit}
             >
               <option value="">{t('general')}</option>
               {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
@@ -253,7 +253,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
             <div style={{ background: '#F4F5F8', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={LABEL}>{t('sectionLabel')}</span>
-                {isAdmin && (
+                {canEdit && (
                   <button type="button" onClick={addSplit}
                     style={{ width: 28, height: 28, borderRadius: '50%', background: '#263248', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Plus size={14} color="#fff" strokeWidth={2.5} />
@@ -262,12 +262,12 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
               </div>
               {editSplits.length === 0 ? (
                 <span style={{ fontSize: 13, color: '#5A5F68', fontStyle: 'italic' }}>
-                  {isAdmin ? t('addSectionHint') : t('noSectionSplit')}
+                  {canEdit ? t('addSectionHint') : t('noSectionSplit')}
                 </span>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {editSplits.map((split, idx) => (
-                    isAdmin ? (
+                    canEdit ? (
                       <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                         <select
                           value={split.room_id}
@@ -299,7 +299,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
                       </div>
                     )
                   ))}
-                  {isAdmin && editSplits.length > 0 && (
+                  {canEdit && editSplits.length > 0 && (
                     <div style={{
                       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                       padding: '8px 12px', borderRadius: 10,
@@ -323,23 +323,23 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Sparkles size={13} color="#263248" />
                 <span style={LABEL}>{t('aiItemsLabel')}{currency !== 'HUF' && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, background: '#263248', color: '#fff', borderRadius: 6, padding: '1px 6px' }}>{currency}</span>}</span>
-                {isAdmin && (
+                {canEdit && (
                   <button type="button" onClick={addItem}
                     style={{ marginLeft: 'auto', width: 26, height: 26, borderRadius: '50%', background: '#263248', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Plus size={13} color="#fff" strokeWidth={2.5} />
                   </button>
                 )}
               </div>
-              {lineItems.length === 0 && !isAdmin && <span style={{ fontSize: 13, color: '#5A5F68' }}>{t('aiNoItems')}</span>}
+              {lineItems.length === 0 && !canEdit && <span style={{ fontSize: 13, color: '#5A5F68' }}>{t('aiNoItems')}</span>}
               {lineItems.length > 0 && (
                 <>
-                  <div style={{ display: 'grid', gridTemplateColumns: `1fr 50px 70px 70px${isAdmin ? ' 24px' : ''}`, gap: 4 }}>
-                    {[t('colName'), t('colQty'), t('colUnitPrice'), t('colTotal'), ...(isAdmin ? [''] : [])].map((h, i) => (
+                  <div style={{ display: 'grid', gridTemplateColumns: `1fr 50px 70px 70px${canEdit ? ' 24px' : ''}`, gap: 4 }}>
+                    {[t('colName'), t('colQty'), t('colUnitPrice'), t('colTotal'), ...(canEdit ? [''] : [])].map((h, i) => (
                       <span key={i} style={{ fontSize: 10, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</span>
                     ))}
                   </div>
                   {lineItems.map((item, idx) => (
-                    isAdmin ? (
+                    canEdit ? (
                       <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 70px 70px 24px', gap: 4, alignItems: 'center' }}>
                         <input type="text" value={item.name} onChange={e => updateItem(idx, 'name', e.target.value)} placeholder={t('colName')} className="dk-input" style={{ height: 36, fontSize: 12 }} />
                         <input type="number" value={item.quantity} onChange={e => updateItem(idx, 'quantity', e.target.value)} step="0.01" min="0" className="dk-input" style={{ height: 36, fontSize: 12, textAlign: 'right' }} />
@@ -369,12 +369,12 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
           <input ref={imageInputRef} type="file" accept="image/*,application/pdf" style={{ display: 'none' }} onChange={handleImageUpload} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {/* Conversion warnings */}
-            {isAdmin && !mediaItems.length && hadMediaInitially.current && editValue && (
+            {canEdit && !mediaItems.length && hadMediaInitially.current && editValue && (
               <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', borderRadius: 10, padding: '10px 14px', fontSize: 13, fontWeight: 600, color: '#9A3412' }}>
                 {t('convertToManualWarning')}
               </div>
             )}
-            {isAdmin && mediaItems.length > 0 && !hadMediaInitially.current && (
+            {canEdit && mediaItems.length > 0 && !hadMediaInitially.current && (
               <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 10, padding: '10px 14px', fontSize: 13, fontWeight: 600, color: '#15803D' }}>
                 {t('convertToInvoicedInfo')}
               </div>
@@ -400,7 +400,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
                   <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>
                     {isPdf ? 'PDF' : t('receiptAlt')}
                   </span>
-                  {isAdmin && (
+                  {canEdit && (
                     <button type="button"
                       onClick={() => item.id === 'legacy'
                         ? setMediaItems([])
@@ -415,7 +415,7 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
             })}
 
             {/* Add receipt button — only when no receipt attached */}
-            {isAdmin && onUploadImage && mediaItems.length === 0 && (
+            {canEdit && onUploadImage && mediaItems.length === 0 && (
               <button type="button" onClick={() => imageInputRef.current?.click()} disabled={uploading}
                 className="dk-btn dk-btn-l" style={{ justifyContent: 'center' }}>
                 {uploading ? <><Loader2 size={15} className="animate-spin" />{t('uploadingBtn')}</> : <><Paperclip size={15} />{t('addReceiptBtn')}</>}
@@ -432,21 +432,21 @@ export default function InvoiceDetailDrawer({ invoice, isAdmin, rooms, splits = 
           {/* Footer */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8 }}>
             <div style={{ fontSize: 12, fontWeight: 600, color: saveStatus === 'saved' ? '#16a34a' : '#5A5F68', display: 'flex', alignItems: 'center', gap: 5, minHeight: 20 }}>
-              {isAdmin && (saveStatus === 'pending' || saveStatus === 'saving')
+              {canEdit && (saveStatus === 'pending' || saveStatus === 'saving')
                 ? <><Loader2 size={12} className="animate-spin" /> {t('savingText')}</>
-                : isAdmin && saveStatus === 'saved'
+                : canEdit && saveStatus === 'saved'
                   ? <><Check size={12} /> {t('savedText')}</>
                   : null
               }
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              {isAdmin && onDelete && (
+              {canEdit && onDelete && (
                 <button type="button" className="dk-btn" style={{ background: '#DC2626', color: '#fff', display: 'flex', alignItems: 'center', gap: 6 }} onClick={() => { onClose(); onDelete(invoice.id); }}>
                   <Trash2 size={15} /> {t('deleteLabel')}
                 </button>
               )}
               <button type="button" className="dk-btn dk-btn-dark" onClick={onClose}>
-                {isAdmin ? t('saveAndCloseBtn') : t('closeBtn')}
+                {canEdit ? t('saveAndCloseBtn') : t('closeBtn')}
               </button>
             </div>
           </div>

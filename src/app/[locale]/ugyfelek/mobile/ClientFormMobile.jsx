@@ -33,7 +33,7 @@ export default function ClientFormMobile() {
   const isEdit = !!editId;
   const existing = isEdit ? clients.find(c => c.id === editId) : null;
 
-  const ownedCollectives = userMemberships.filter(c => c.role === 'owner' || c.role === 'admin');
+  const ownedCollectives = userMemberships.filter(c => c.role === 'owner');
 
   const initShares = existing ? (existing.client_collective_shares || []).map(s => s.collective_id) : [];
 

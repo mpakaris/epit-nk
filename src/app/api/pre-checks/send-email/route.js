@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { sendEmail } from '@/lib/email';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { logAudit } from '@/lib/audit';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -13,18 +15,20 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const body = await request.json().catch(() => ({}));
-  const { id, link, email: emailOverride } = body;
+  const { id, link, email: emailOverride, clientId } = body;
   if (!id || !link) return Response.json({ error: 'Hiányzó adatok.' }, { status: 400 });
 
   const { data: preCheck } = await admin
     .from('pre_checks')
-    .select('id, owner_id, title, contact_email, contact_name, questions')
+    .select('*')
     .eq('id', id)
     .eq('owner_id', user.id)
     .is('deleted_at', null)
     .single();
 
   if (!preCheck) return Response.json({ error: 'Not found' }, { status: 404 });
+  const badClient = await clientBlock(admin, { clientId: clientId || undefined, userId: user.id, collectiveId: preCheck.collective_id });
+  if (badClient) return badClient;
   const toEmail = emailOverride?.trim() || preCheck.contact_email;
   if (!toEmail) return Response.json({ error: 'Nincs e-mail cím.' }, { status: 400 });
 
@@ -66,6 +70,16 @@ export async function POST(request) {
       </div>
     `,
   });
+
+  // Remember where it went, and give the project its client if one was chosen
+  await admin.from('pre_checks').update({ contact_email: toEmail }).eq('id', id);
+  if (clientId && preCheck.job_id) {
+    const { data: client } = await admin.from('clients').select('id')
+      .eq('id', clientId).eq('owner_id', user.id).is('deleted_at', null).maybeSingle();
+    // Never replaces a client the project already has
+    if (client) await admin.from('jobs').update({ client_id: client.id }).eq('id', preCheck.job_id).is('client_id', null);
+  }
+  logAudit({ entityId: user.id, userId: user.id, userName: ownerProfile?.display_name || '', action: 'Pre-check email sent', targetType: 'pre_check', targetId: id, details: { client_id: clientId || null } });
 
   return Response.json({ ok: true });
 }

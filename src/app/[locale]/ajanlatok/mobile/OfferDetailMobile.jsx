@@ -9,6 +9,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import useJobClient from '@/hooks/useJobClient';
 import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate } from '@/lib/constants';
 import useOnline from '@/hooks/useOnline';
@@ -99,7 +101,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const {
     quotes = [], clients = [], currentUser, isDemoMode, userCurrency,
     collectives: userMemberships = [], createClient, deleteQuote, deleteQuoteSection,
-    updateQuoteStatus, refreshSupabaseData,
+    updateQuoteStatus, refreshSupabaseData, projects = [], dataReady, convertQuoteToProject,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -107,6 +109,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const searchParams = useSearchParams();
 
   const [quote, setQuote] = useState(null);
+  const accepting = useRef(false);
   const [sections, setSections] = useState([]);
   const [history, setHistory] = useState([]);
   const [histLoading, setHistLoading] = useState(false);
@@ -267,13 +270,16 @@ function OfferDetailMobileInner({ quoteId }) {
   }, []);
 
   const client = useMemo(() => clients.find(c => c.id === quote?.client_id), [clients, quote]);
+  const jobClient = useJobClient(quote?.job_id);
+  const canSetClient = useClientRights(quote?.collective_id);
+  const tP = useTranslations('mobilePods');
   const isOwner = quote ? (quote.owner_id === currentUser?.id || quote.created_by === currentUser?.id) : false;
   const memberRole = useMemo(() => {
     if (!quote?.collective_id) return null;
     const mem = (userMemberships || []).find(m => m.collective_id === quote.collective_id);
     return mem?.role || null;
   }, [quote, userMemberships]);
-  const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+  const isKollektivOwner = memberRole === 'owner';
   const canOwnerAct = isOwner || isKollektivOwner;
   const isMember = !!quote?.collective_id && !canOwnerAct;
   const isLocked = quote?.status === 'accepted' || quote?.status === 'rejected';
@@ -611,11 +617,30 @@ function OfferDetailMobileInner({ quoteId }) {
   const stat = STATUS_STYLE[quote?.status || 'draft'];
   const statusLabel = t(`status${((quote?.status||'draft').charAt(0).toUpperCase()+(quote?.status||'draft').slice(1))}`);
 
+  // Accepting creates the project, so it needs the right to create one
+  const acceptOffer = async () => {
+    if (!canCreateDoc) { setMode(null); setCreateGateOpen(true); return; }
+    if (accepting.current) return;
+    accepting.current = true;
+    try {
+      const project = await convertQuoteToProject(quoteId);
+      setQuote(q => ({ ...q, status: 'accepted', project_id: project.id }));
+    } catch (err) {
+      setAlertModal({ open: true, message: err.message });
+    } finally {
+      accepting.current = false;
+      setMode(null);
+    }
+  };
+
   // Bar config
   const barConfig = (() => {
     const st = quote?.status;
     if (st === 'draft')    return { label: canOwnerAct ? t('actionSend') : t('memberRestrictionSend'), bg: canOwnerAct ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', go: () => { if (!canOwnerAct) return; if (guardReadOnly()) return; openSendSheet(); } };
     if (st === 'sent')     return { label: canOwnerAct ? t('actionAccept') : t('statusSent'), bg: canOwnerAct ? '#14532D' : '#B9B5AA', go: () => { if (!canOwnerAct) return; if (guardReadOnly()) return; setMode('accept'); } };
+    // Accepted by the client in the portal, or its project was deleted: offer to create one
+    if (st === 'accepted' && dataReady !== false && canOwnerAct && !projects.some(pr => pr.id === quote.project_id))
+      return { label: t('createProjectFromOffer'), bg: '#fff', fg: 'var(--m-ink)', go: () => { if (guardReadOnly()) return; acceptOffer(); } };
     if (st === 'accepted') return { label: t('viewProject'), bg: '#fff', fg: 'var(--m-ink)', go: () => quote?.project_id && router.push(p(`/projektek/${quote.project_id}`)) };
     if (st === 'rejected') return { label: t('lockedOptions'), bg: '#fff', fg: 'var(--m-ink)', go: () => setMode('locked') };
     return { label: '', bg: '#fff', fg: 'var(--m-ink)', go: () => {} };
@@ -772,10 +797,12 @@ function OfferDetailMobileInner({ quoteId }) {
                 </div>
               )}
               {showOwnerActions && (
+                jobClient || !canSetClient ? <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', textAlign: 'center' }}>{tP(jobClient ? 'pipeline.clientFromProject' : 'pipeline.clientOwnerOnly')}</span> : (
                 <button onClick={() => { if (guardReadOnly()) return; setClientSearch(''); setMode(client ? 'clientMenu' : 'clientPicker'); }} style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>
                   {tc('edit')}
                 </button>
+                )
               )}
             </InfoPod>
 
@@ -1481,6 +1508,7 @@ function OfferDetailMobileInner({ quoteId }) {
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('sendTitle')}</span>
             <CloseBtn onClick={() => setMode(null)} />
           </div>
+          {client && quote?.status === 'draft' && <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-warn, #8A4200)' }}>{t('sendLocksClient', { name: client.name })}</span>}
           {client && (
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
@@ -1541,10 +1569,10 @@ function OfferDetailMobileInner({ quoteId }) {
       {(mode === 'accept' || mode === 'reject') && (() => {
         const isAccept = mode === 'accept';
         const handleChange = async () => {
-          const newStatus = isAccept ? 'accepted' : 'rejected';
+          if (isAccept) return acceptOffer();
           try {
-            await updateQuoteStatus(quoteId, newStatus);
-            setQuote(q => ({ ...q, status: newStatus }));
+            await updateQuoteStatus(quoteId, 'rejected');
+            setQuote(q => ({ ...q, status: 'rejected' }));
             setMode(null);
           } catch (err) {
             setAlertModal({ open: true, message: err.message });

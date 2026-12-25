@@ -29,6 +29,8 @@ export const FEATURE_GATES = {
   website_premium:        { minTier: 'premium' },
   website:                { minTier: 'basic' },
   calendar:               { minTier: 'basic' },
+  // Emails to a client after the work: review request, next project, bonus offer
+  aftersales:             { minTier: 'basic' },
 
   // ── Templates ────────────────────────────────────────────────────
   // Basic+ can duplicate platform templates, no limit

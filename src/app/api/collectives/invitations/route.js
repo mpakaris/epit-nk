@@ -19,7 +19,7 @@ export async function GET(request) {
     .select('collective_id')
     .eq('user_id', userId)
     .eq('status', 'active')
-    .in('role', ['owner', 'admin']);
+    .eq('role', 'owner');
 
   const ids = (memberships || []).map(m => m.collective_id);
   if (ids.length === 0) return Response.json({ invitations: [] });

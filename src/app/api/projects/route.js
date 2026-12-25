@@ -1,9 +1,12 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { jobLink } from '@/lib/jobs';
+import { hasPendingTransfer } from '@/lib/transferLock';
+import { liveProject, linkQuoteToProject, copyQuoteRooms, reopenJob } from '@/lib/quoteProject';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -38,7 +41,7 @@ export async function POST(request) {
       .eq('collective_id', collectiveId)
       .eq('status', 'active')
       .single();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre projektet.' }, { status: 403 });
   }
 
@@ -47,13 +50,33 @@ export async function POST(request) {
 
   const { data: creatorProfile } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
 
+  // The offer is checked before anything is created
+  let quote = null;
+  if (quoteId) {
+    const { data: source } = await admin.from('quotes').select('*').eq('id', quoteId).is('deleted_at', null).maybeSingle();
+    const isSuperAdmin = profile.role === 'superadmin';
+    const isQuoteOwner = source && (source.owner_id === user.id || source.created_by === user.id);
+    const inSameCollective = source && collectiveId && source.collective_id === collectiveId;
+    if (!source || (!isQuoteOwner && !inSameCollective && !isSuperAdmin))
+      return Response.json({ error: 'Az ajánlat nem található.' }, { status: 404 });
+    if (!isSuperAdmin && (source.is_read_only || source.locked_reason))
+      return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });
+    if (!isSuperAdmin && !isQuoteOwner && await hasPendingTransfer('quote', quoteId))
+      return Response.json({ error: 'Ez a dokumentum átadás alatt áll, ezért nem módosítható.' }, { status: 423 });
+    const quoteBlocked = await checkCollectiveStatus(admin, source.collective_id);
+    if (quoteBlocked) return quoteBlocked;
+    if (await liveProject(admin, source.project_id))
+      return Response.json({ error: 'Ehhez az ajánlathoz már tartozik projekt.' }, { status: 409 });
+    quote = source;
+  }
+
   // A project made from an offer joins the offer's job
   let fromJobId = jobId;
-  if (!fromJobId && quoteId) {
-    const { data: source } = await admin.from('quotes').select('*').eq('id', quoteId).maybeSingle();
-    if (source?.job_id && (source.collective_id || null) === collectiveId && (collectiveId || source.owner_id === user.id))
-      fromJobId = source.job_id;
-  }
+  if (!fromJobId && quote?.job_id && (quote.collective_id || null) === collectiveId && (collectiveId || quote.owner_id === user.id))
+    fromJobId = quote.job_id;
+
+  const badClient = await clientBlock(admin, { clientId, userId: user.id, jobId: fromJobId, collectiveId, role: profile.role });
+  if (badClient) return badClient;
 
   const link = await jobLink(admin, { jobId: fromJobId, surveyId, userId: user.id, collectiveId, table: 'projects', isSuperAdmin: profile.role === 'superadmin' });
   if (link.blocked) return link.blocked;
@@ -81,52 +104,17 @@ export async function POST(request) {
     return Response.json({ error: projErr.message }, { status: 400 });
   }
 
-  // Copy rooms from linked quote (one-time structural inheritance — no live dependency)
-  if (quoteId) {
-    const { data: quote } = await admin
-      .from('quotes')
-      .select('id, owner_id, collective_id')
-      .eq('id', quoteId)
-      .is('deleted_at', null)
-      .maybeSingle();
-
-    if (quote) {
-      const isQuoteOwner = quote.owner_id === user.id;
-      const inSameCollective = collectiveId && quote.collective_id === collectiveId;
-      if (isQuoteOwner || inSameCollective) {
-        // Link the quote to this project (informational — shows "Kapcsolt ajánlat" card)
-        await admin.from('quotes').update({ project_id: proj.id, status: 'accepted' }).eq('id', quoteId);
-
-        // Fetch sections + sum entries per section
-        const [sectionsRes, entriesRes] = await Promise.all([
-          admin.from('quote_sections').select('*').eq('quote_id', quoteId).order('sort_order').order('created_at'),
-          admin.from('quote_entries').select('section_id, amount_huf').eq('quote_id', quoteId),
-        ]);
-
-        const sections = sectionsRes.data || [];
-        const amountBySection = {};
-        for (const e of (entriesRes.data || [])) {
-          amountBySection[e.section_id] = (amountBySection[e.section_id] || 0) + Number(e.amount_huf || 0);
-        }
-
-        if (sections.length > 0) {
-          await admin.from('project_rooms').insert(
-            sections.map((s, i) => ({
-              project_id:        proj.id,
-              name:              s.name,
-              size_m2:           s.size_m2 || null,
-              description:       s.description || null,
-              work_types:        [],
-              quoted_amount_net: amountBySection[s.id] || null,
-              sort_order:        s.sort_order ?? i,
-              source_section_id: s.id,
-              start_date:        s.start_date || null,
-              end_date:          s.end_date || null,
-            }))
-          );
-        }
-      }
+  // Link the offer and copy its rooms (one-time structural inheritance — no live dependency)
+  if (quote) {
+    const { linked, error: linkErr } = await linkQuoteToProject(admin, quote, proj.id);
+    if (!linked) {
+      await admin.from('projects').update({ deleted_at: new Date().toISOString() }).eq('id', proj.id);
+      logAudit({ entityId: collectiveId || user.id, userId: user.id, userName: creatorProfile?.display_name || user.email, action: 'Project creation failed', targetType: 'project', details: { error: linkErr?.message || 'offer changed', quote_id: quoteId } });
+      return Response.json({ error: 'A projekt létrehozása sikertelen. Kérjük, próbáld újra.' }, { status: 409 });
     }
+    const { error: roomsErr } = await copyQuoteRooms(admin, proj.id, quoteId);
+    if (roomsErr) logAudit({ entityId: collectiveId || user.id, userId: user.id, userName: creatorProfile?.display_name || user.email, action: 'Rooms sync from quote failed', targetType: 'project_room', targetId: proj.id, details: { error: roomsErr.message } });
+    await reopenJob(admin, quote.job_id);
   }
 
   if (memberIds.length > 0) {

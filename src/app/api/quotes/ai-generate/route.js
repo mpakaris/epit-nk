@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkGate, documentCreateBlock } from '@/lib/checkGate';
@@ -44,7 +45,7 @@ export async function POST(request) {
       .eq('user_id', user.id)
       .maybeSingle();
     if (!mem || mem.status !== 'active') return Response.json({ error: 'Forbidden' }, { status: 403 });
-    if (profile.role !== 'superadmin' && mem.role !== 'owner' && mem.role !== 'admin')
+    if (profile.role !== 'superadmin' && mem.role !== 'owner')
       return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre ajánlatot.' }, { status: 403 });
     const statusBlocked = await checkCollectiveStatus(admin, collective_id);
     if (statusBlocked) return statusBlocked;
@@ -52,6 +53,9 @@ export async function POST(request) {
 
   const createBlocked = documentCreateBlock(profile, 'quote', !!collective_id);
   if (createBlocked) return createBlocked;
+
+  const badClient = await clientBlock(admin, { clientId: client_id, userId: user.id, jobId: job_id, collectiveId: collective_id, role: profile.role });
+  if (badClient) return badClient;
 
   // Checked before the paid model call
   const link = await jobLink(admin, { jobId: job_id, userId: user.id, collectiveId: collective_id, table: 'quotes' });

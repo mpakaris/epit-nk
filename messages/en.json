@@ -544,7 +544,6 @@
     "offerReadOnlySections": "Only your own sections can be edited.",
     "offerRemoveSurvey": "Remove survey",
     "offerRevokeTransfer": "Revoke transfer",
-    "offerRoleAdmin": "Admin",
     "offerRoleOwner": "Owner",
     "offerSectionsTitle": "Sections & items",
     "offerSpaceCollective": "Collective offer",
@@ -633,7 +632,9 @@
       "termsDefault": "Profile default:",
       "termsCustom": "Custom — this offer only",
       "termsUpload": "Upload PDF"
-    }
+    },
+    "createProjectFromOffer": "Create project",
+    "sendLocksClient": "After sending, the client ({name}) cannot be changed."
   },
   "surveys": {
     "pageTitle": "Surveys",
@@ -1468,7 +1469,6 @@
     "invite": "Invite",
     "leave": "Leave",
     "owner": "Owner",
-    "admin": "Admin",
     "contributor": "Contributor",
     "pending": "Pending",
     "active": "Active",
@@ -1880,7 +1880,7 @@
     "historyResumed": "Resumed",
     "historyDeactivated": "Subscription ended",
     "historyPayment": "Payment",
-    "historyAdminChange": "Admin change",
+    "historyAdminChange": "Superadmin change",
     "premiumCancelOwnedWarning": "You own {count} collective(s):",
     "premiumCancelFreezeNote": "Canceling Premium will freeze these collectives at the end of the billing period.",
     "cancelingBtn": "Canceling…",
@@ -3385,8 +3385,7 @@
         "submitted": "Filled in"
       },
       "add": {
-        "chip": "create",
-        "later": "This is coming later."
+        "chip": "create"
       },
       "cardMenu": "Project menu",
       "renameTitle": "Rename project",
@@ -3406,7 +3405,21 @@
         "active": "Active",
         "paused": "Paused",
         "closed": "Closed"
-      }
+      },
+      "boardTitle": "Projects",
+      "close": "Close project",
+      "reopen": "Reopen project",
+      "closeFailed": "Could not save the change.",
+      "closedProjectOpen": "Closed. Work in this project is still running and was not closed.",
+      "createQuote": "Create offer",
+      "client": "Client",
+      "clientFromProject": "Change it from the project menu.",
+      "clientLocked": "The offer has been sent, so the client cannot be changed.",
+      "clientSearch": "Search clients…",
+      "clientChoose": "Choose a client",
+      "clientNew": "New client",
+      "clientFailed": "Could not save the client.",
+      "clientOwnerOnly": "Only the collective owner can set the client."
     },
     "sortNewest": "Newest",
     "sortOldest": "Oldest",
@@ -3420,7 +3433,6 @@
     "personalSub": "Only you can see this",
     "collective": "Collective",
     "roleOwner": "Owner",
-    "roleAdmin": "Admin",
     "roleContributor": "Contributor",
     "open": "open",
     "home": "Home",
@@ -3861,5 +3873,36 @@
     "questionsAndAnswers": "Questions and answers",
     "noAnswerYet": "No answer yet",
     "video": "Video"
+  },
+  "aftersales": {
+    "title": "After the work",
+    "open": "Send an email after the work",
+    "kind": {
+      "review": "Ask for a review",
+      "inquiry": "Next project",
+      "bonus": "Bonus offer"
+    },
+    "googleUrl": "Google review link (optional)",
+    "percent": "Discount (%)",
+    "days": "Valid for (days)",
+    "message": "Your own words (optional)",
+    "language": "Email language",
+    "consent": "Only send this if the client has agreed to receive such emails.",
+    "send": "Send",
+    "sent": "Email sent to {email}",
+    "failed": "Could not send the email.",
+    "noEmail": "This client has no email address.",
+    "noClient": "This project has no client of yours. Add a client first.",
+    "upgrade": "This needs the {plan} plan.",
+    "unavailable": "Email cannot be sent here.",
+    "reviews": "Reviews",
+    "status": {
+      "submitted": "New",
+      "published": "On your website",
+      "rejected": "Hidden"
+    },
+    "noPublish": "may not be published",
+    "publish": "Show on website",
+    "hide": "Hide from website"
   }
 }

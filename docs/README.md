@@ -4,7 +4,7 @@
 |---|---|
 | [PRICING.md](../PRICING.md) | Prices, tiers, limits, billing, gates. The only place pricing is stated |
 | [product/features/](product/features/) | What the product does, one file per feature |
-| [Project pipeline](product/project-pipeline.md), [landing page](product/landing-page.md) | Concepts, not built yet |
+| [Landing page](product/landing-page.md) | Concept, not built yet |
 | [architecture/](architecture/) | [Data model](architecture/data-model.md), [auth and permissions](architecture/auth-and-permissions.md), [payments](architecture/payments.md), [collectives](architecture/collectives.md), [templates](architecture/templates.md), [AI](architecture/ai.md), [knowledge and pricing DB](architecture/knowledge-and-pricing-db.md), [knowledge sources](architecture/knowledge-base-sources.md), [messaging and WhatsApp](architecture/messaging-and-whatsapp.md), [competitor notes](architecture/Innonest.md) |
 | [design/](design/) | [Mobile](design/mobile.md) and [desktop](design/desktop.md) UI guides |
 | [openTask.md](../openTask.md) | Open work |

@@ -6,11 +6,13 @@ import { formatMoney } from '@/lib/constants';
 import { searchProjects, groupDocs, resultCount, isFiltering, EMPTY_FILTER } from '@/lib/projectSearch';
 import Sheet from '@/components/mobile/Sheet';
 import ProjectCard from './ProjectCard';
-import { useRouter } from 'next/navigation';
+import AftersalesSheet from '@/components/mobile/AftersalesSheet';
+import ProjectClientSheet from '@/components/mobile/ProjectClientSheet';
+import { Archive, RotateCcw, User } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import useProjectCardActions from '@/hooks/useProjectCardActions';
 import BottomSheet from '@/components/mobile/BottomSheet';
 import { AlertModal } from '@/components/Modal';
-import { newDocumentPath } from '@/lib/cardSteps';
 
 const PAGE_FIRST = 3;    // projects shown by default
 const PAGE_FOUND = 10;   // when searching or filtering
@@ -35,50 +37,17 @@ export default function PodProjects({
   others, onJump, onOpenDoc, onCreate, createColors, onRenamed,
 }) {
   const t = useTranslations('mobilePods');
-  const { impersonating, isDemoMode } = useApp();
-  const router = useRouter();
+  const { isDemoMode } = useApp();
   const [extra, setExtra] = useState(0);
   const [openKey, setOpenKey] = useState(null);
   const [menu, setMenu] = useState(false);
   const [cardMenu, setCardMenu] = useState(null); // group
   const [renaming, setRenaming] = useState(null); // { group, title }
-  const [saving, setSaving] = useState(false);
-  const [alert, setAlert] = useState({ open: false, message: '', type: 'error' });
+  const { canChange, canRename, canClose, canAssign, add, rename, setClosed, saving, alert, clearAlert, followUp, closeFollowUp, picking, assignClient, pickClient, closePicker } =
+    useProjectCardActions({ ...ws, role: ws._role }, onRenamed);
 
-  // Contributors cannot create or rename, and a frozen or inactive collective takes no changes
-  const canChange = !impersonating && ws.canCreate !== false && (ws.status || 'active') === 'active';
-
-  // In a collective only its owner renames
-  const canRename = canChange && (ws.isPersonal || ws._role === 'owner');
-
-  const add = (group, step) => {
-    if (step === 'followUp') { setAlert({ open: true, message: t('pipeline.add.later'), type: 'warning' }); return; }
-    const survey = group.surveys[0];
-    const quote = group.quotes[0];
-    const path = newDocumentPath(step, {
-      title: group.title,
-      jobId: group.jobId,
-      collectiveId: ws.isPersonal ? null : ws.id,
-      clientId: quote?.client_id || survey?.client_id,
-      surveyId: survey?.id,
-      quoteId: quote?.id,
-    });
-    router.push(`${isDemoMode ? '/demo' : ''}${path}`);
-  };
-
-  const rename = async () => {
-    setSaving(true);
-    const res = await fetch(`/api/jobs/${renaming.group.jobId}`, {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: renaming.title }),
-    }).catch(() => null);
-    setSaving(false);
-    if (!res?.ok) {
-      const { error } = (await res?.json().catch(() => null)) || {};
-      setAlert({ open: true, message: error || t('pipeline.renameFailed'), type: 'error' });
-      return;
-    }
-    setRenaming(null);
-    onRenamed?.();
+  const saveName = async () => {
+    if (await rename(renaming.group, renaming.title)) setRenaming(null);
   };
 
   const context = { clients: ws.clients || [], items, totals };
@@ -171,7 +140,7 @@ export default function PodProjects({
           onToggle={() => setOpenKey(k => (k === group.key ? null : group.key))}
           onOpenDoc={onOpenDoc}
           onAdd={canChange ? (step) => add(group, step) : null}
-          onMenu={canRename && group.jobId && !group.locked ? () => setCardMenu(group) : null}
+          onMenu={((canRename || canClose) && (group.jobId || isDemoMode) || canAssign && group.clientJobIds.length > 0) && !group.locked ? () => setCardMenu(group) : null}
         />
       ))}
 
@@ -201,7 +170,19 @@ export default function PodProjects({
         );
       })}
 
-      <BottomSheet isOpen={!!cardMenu} onClose={() => setCardMenu(null)} title={cardMenu?.title} onRename={() => setRenaming({ group: cardMenu, title: cardMenu.title })} />
+      <BottomSheet
+        isOpen={!!cardMenu}
+        onClose={() => setCardMenu(null)}
+        title={cardMenu?.title}
+        onRename={canRename && (cardMenu?.jobId || isDemoMode) ? () => setRenaming({ group: cardMenu, title: cardMenu.title }) : undefined}
+        actions={canClose && cardMenu ? [
+          ...(canAssign ? [{ icon: User, label: t('pipeline.client'), onClick: () => pickClient(cardMenu) }] : []),
+          // A sample card has no single job to close
+          ...(cardMenu.jobId || isDemoMode ? [cardMenu.closedByUser
+            ? { icon: RotateCcw, label: t('pipeline.reopen'), onClick: () => setClosed(cardMenu, false) }
+            : { icon: Archive, label: t('pipeline.close'), onClick: () => setClosed(cardMenu, true) }] : []),
+        ] : []}
+      />
 
       {renaming && (
         <Sheet onClose={saving ? undefined : () => setRenaming(null)} title={t('pipeline.renameTitle')} ariaLabel={t('pipeline.renameTitle')}>
@@ -214,13 +195,17 @@ export default function PodProjects({
             style={{ width: '100%', boxSizing: 'border-box', minHeight: 56, border: 0, borderRadius: 20, padding: '0 16px', fontSize: 17, background: 'var(--m-card)', color: 'var(--m-ink)' }}
           />
           <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--m-ink-2)' }}>{t('pipeline.renameNote')}</span>
-          <button type="button" disabled={saving || !renaming.title.trim()} onClick={rename} style={{ minHeight: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: saving || !renaming.title.trim() ? 0.45 : 1 }}>
+          <button type="button" disabled={saving || !renaming.title.trim()} onClick={saveName} style={{ minHeight: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: saving || !renaming.title.trim() ? 0.45 : 1 }}>
             {t('pipeline.save')}
           </button>
         </Sheet>
       )}
 
-      <AlertModal isOpen={alert.open} onClose={() => setAlert(a2 => ({ ...a2, open: false }))} message={alert.message} type={alert.type} />
+      {picking && <ProjectClientSheet current={picking.group.client} locked={picking.group.clientLocked} saving={saving} onChoose={assignClient} onClose={closePicker} />}
+
+      {followUp && <AftersalesSheet client={(ws.clients || []).find(c => c.id === followUp.clientId)} onClose={closeFollowUp} />}
+
+      <AlertModal isOpen={alert.open} onClose={clearAlert} message={alert.message} type={alert.type} />
 
       {menu && (
         <Sheet onClose={() => setMenu(false)} title={t('pipeline.filter')} ariaLabel={t('pipeline.filter')}>

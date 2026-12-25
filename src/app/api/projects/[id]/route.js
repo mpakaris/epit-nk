@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { logAudit } from '@/lib/audit';
 import { hasPendingTransfer, canUnlockToPersonal } from '@/lib/transferLock';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
@@ -21,7 +22,7 @@ async function getCallerAndProject(id) {
 
   const { data: project } = await admin
     .from('projects')
-    .select('owner_id, collective_id, name, created_by, is_seed, is_read_only, locked_reason')
+    .select('*')
     .eq('id', id)
     .is('deleted_at', null)
     .single();
@@ -94,7 +95,10 @@ export async function GET(request, { params }) {
 
   return Response.json({
     project: { ...project, members: (memberRes.data || []).map(m => m.user_id) },
-    client: clientRes.data || null,
+    // Clients are private to their owner: other members get name and email only
+    client: !clientRes.data ? null
+      : clientRes.data.owner_id === user.id || isSuperAdmin ? clientRes.data
+      : { id: clientRes.data.id, name: clientRes.data.name, email: clientRes.data.email, owner_id: clientRes.data.owner_id },
     entityUsers: collectiveUsers,
   });
 }
@@ -107,7 +111,7 @@ export async function PATCH(request, { params }) {
   const fields = await request.json();
   const isOwner          = ctx.project.owner_id === ctx.user.id || ctx.project.created_by === ctx.user.id;
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
-  const isKollektivOwner = ctx.memberRole === 'owner' || ctx.memberRole === 'admin';
+  const isKollektivOwner = ctx.memberRole === 'owner';
 
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)
     return Response.json({ error: 'Csak a tulajdonos módosíthatja a projektet.' }, { status: 403 });
@@ -148,6 +152,8 @@ export async function PATCH(request, { params }) {
                    'cost_target'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
+  const badClient = await clientBlock(ctx.admin, { clientId: update.client_id, userId: ctx.user.id, jobId: ctx.project.job_id, currentClientId: ctx.project.client_id, collectiveId: ctx.project.collective_id, role: ctx.profile.role });
+  if (badClient) return badClient;
   update.updated_at      = new Date().toISOString();
   update.updated_by_name = ctx.profile.display_name || ctx.user.email;
 
@@ -227,7 +233,7 @@ export async function DELETE(request, { params }) {
 
   const isOwner          = ctx.project.owner_id === ctx.user.id || ctx.project.created_by === ctx.user.id;
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
-  const isKollektivOwner = ctx.memberRole === 'owner' || ctx.memberRole === 'admin';
+  const isKollektivOwner = ctx.memberRole === 'owner';
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)
     return Response.json({ error: 'Csak a tulajdonos törölheti a projektet.' }, { status: 403 });
 

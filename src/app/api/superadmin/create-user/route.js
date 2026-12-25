@@ -3,7 +3,6 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
-import { freezeInclusiveCollective } from '@/lib/downgradeLock';
 
 export async function POST(request) {
   try {
@@ -18,31 +17,15 @@ export async function POST(request) {
       .eq('id', caller.id)
       .single();
 
-    if (!callerProfile || !['admin', 'superadmin'].includes(callerProfile.role))
+    if (!callerProfile || callerProfile.role !== 'superadmin')
       return NextResponse.json({ error: 'Nincs jogosultsága!' }, { status: 403 });
 
-    const { displayName, email, password, role = 'user', collectiveId, entityId } = await request.json();
+    const { displayName, email, password, collectiveId, entityId } = await request.json();
 
     if (!displayName || !email || !password)
       return NextResponse.json({ error: 'Név, email cím és jelszó megadása kötelező!' }, { status: 400 });
 
-    const isSuper = callerProfile.role === 'superadmin';
-    if (isSuper && !['user', 'admin'].includes(role))
-      return NextResponse.json({ error: 'Érvénytelen szerepkör!' }, { status: 400 });
-    // Only a superadmin may create a platform admin.
-    const finalRole = isSuper ? role : 'user';
-    const finalCollectiveId = isSuper
-      ? (collectiveId || entityId || null)
-      : (callerProfile.active_collective_id || null);
-
-    if (!isSuper) {
-      const { data: callerMem } = finalCollectiveId
-        ? await adminClient.from('collective_members').select('role')
-            .eq('collective_id', finalCollectiveId).eq('user_id', caller.id).eq('status', 'active').maybeSingle()
-        : { data: null };
-      if (!['owner', 'admin'].includes(callerMem?.role))
-        return NextResponse.json({ error: 'Nincs jogosultsága!' }, { status: 403 });
-    }
+    const finalCollectiveId = collectiveId || entityId || null;
 
     const blocked = await checkCollectiveStatus(adminClient, finalCollectiveId);
     if (blocked) return blocked;
@@ -65,15 +48,13 @@ export async function POST(request) {
       id:                   newId,
       email,
       display_name:         displayName,
-      role:                 finalRole,
+      role:                 'user',
       active_collective_id: finalCollectiveId,
       must_change_password: true,
-      // Platform admins get no trial.
-      ...(finalRole !== 'user' && { subscription_tier: 'free', trial_started_at: null, trial_ends_at: null }),
     });
     if (!writeError && finalCollectiveId) {
       ({ error: writeError } = await adminClient.from('collective_members').upsert(
-        { collective_id: finalCollectiveId, user_id: newId, role: finalRole === 'admin' ? 'admin' : 'contributor', status: 'active' },
+        { collective_id: finalCollectiveId, user_id: newId, role: 'contributor', status: 'active' },
         { onConflict: 'collective_id,user_id' },
       ));
     }
@@ -81,9 +62,6 @@ export async function POST(request) {
       logAudit({ entityId: finalCollectiveId || caller.id, userId: caller.id, userName: callerProfile.display_name, action: 'User setup failed after account creation', targetType: 'user', targetId: newId, targetName: displayName, details: { error: writeError.message } });
       return NextResponse.json({ error: 'A fiók létrejött, de a beállítása nem sikerült.' }, { status: 500 });
     }
-    // The trigger gives every new account a trial collective; a platform admin must not keep it.
-    if (finalRole !== 'user') await freezeInclusiveCollective(newId, adminClient);
-
     logAudit({
       entityId: finalCollectiveId || caller.id,
       userId:   caller.id,
@@ -92,7 +70,7 @@ export async function POST(request) {
       targetType: 'user',
       targetId:   authData.user.id,
       targetName: displayName,
-      details: { email, role: finalRole },
+      details: { email, role: 'user' },
     });
 
     return NextResponse.json({
@@ -101,7 +79,7 @@ export async function POST(request) {
         id:                   authData.user.id,
         email,
         display_name:         displayName,
-        role:                 finalRole,
+        role:                 'user',
         active_collective_id: finalCollectiveId,
         must_change_password: true,
       },

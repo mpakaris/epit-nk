@@ -495,6 +495,7 @@ export default function SectionCard({ section, surveyEntry, surveyId, quoteId, c
                   quoteSurveyId={quote?.survey_id}
                   quoteTitle={quote?.title}
                   quoteClientId={quote?.client_id}
+                  quoteCollectiveId={quote?.collective_id}
                   section={{ ...section, survey_entry_id: section.survey_entry_id || null }}
                   onEntryCreated={(sId, svId, eId) => updateQuoteSection(quoteId, sId, { survey_entry_id: eId }).catch(() => {})}
                   triggerUpload={triggerPhoto}
@@ -513,6 +514,7 @@ export default function SectionCard({ section, surveyEntry, surveyId, quoteId, c
                 quoteSurveyId={quote?.survey_id}
                 quoteTitle={quote?.title}
                 quoteClientId={quote?.client_id}
+                quoteCollectiveId={quote?.collective_id}
                 section={{ ...section, survey_entry_id: section.survey_entry_id || null }}
                 onEntryCreated={(sId, svId, eId) => updateQuoteSection(quoteId, sId, { survey_entry_id: eId }).catch(() => {})}
                 triggerUpload={triggerPhoto}

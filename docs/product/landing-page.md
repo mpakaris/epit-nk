@@ -44,7 +44,7 @@
 - It says Alap has 5 templates; they are unlimited.
 - It quotes 1 500 Ft per extra seat; the app sells S/M/L packages.
 - AI limits will change with AI1. Always take plans from `PRICING.md`.
-- It shows jobs moving through stages, which the app does not do yet (`project-pipeline.md`).
+- It shows jobs moving through stages, which the app now does on project cards (`../archive/project-pipeline.md`), not yet deployed.
 
 ## Positioning
 

@@ -5,7 +5,7 @@ A shared workspace for a small team.
 ## What it does
 
 - Surveys, quotes, projects and diaries shared by all members. Clients stay personal.
-- Roles: owner, admin, contributor (contributors add and change only their own entries).
+- Roles: owner, contributor (contributors add and change only their own entries).
 - Invitation by email with an accept/decline link.
 - Workspace switching with the workspace pods, on both mobile and desktop (not the desktop sidebar).
 - One collective included with Premium; larger paid ones on top.

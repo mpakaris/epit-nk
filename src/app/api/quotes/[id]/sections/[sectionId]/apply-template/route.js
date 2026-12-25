@@ -47,7 +47,7 @@ export async function POST(request, { params }) {
     if (!quote.collective_id) return Response.json({ error: 'Forbidden' }, { status: 403 });
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', quote.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
 

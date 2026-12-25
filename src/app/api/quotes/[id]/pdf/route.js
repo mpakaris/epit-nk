@@ -27,7 +27,7 @@ export async function GET(request, { params }) {
       .eq('user_id', user.id)
       .eq('status', 'active')
       .maybeSingle();
-    isKollektivOwner = mem?.role === 'owner' || mem?.role === 'admin';
+    isKollektivOwner = mem?.role === 'owner';
   }
 
   if (!isOwner && !isSuperAdmin && !isKollektivOwner) {

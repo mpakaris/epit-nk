@@ -1,5 +1,5 @@
 export function makeEntityUserActions({
-  isSuperAdmin, isAdmin, entities, projects, users,
+  isSuperAdmin, isEffectiveSuperAdmin, entities, projects, users,
   setEntities, setProjects, setQuotes, setInvoices, setUsers,
   effectiveEntityId, supabase,
 }) {
@@ -34,7 +34,7 @@ export function makeEntityUserActions({
 
   const deleteEntity = async (entityId) => {
     if (!isSuperAdmin) throw new Error('Csak Superadmin törölhet entitást!');
-    const res = await fetch('/api/admin/delete-entity', {
+    const res = await fetch('/api/superadmin/delete-entity', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ entityId }),
@@ -51,9 +51,9 @@ export function makeEntityUserActions({
   // ---- Users ------------------------------------------------------------------
 
   const createUser = async ({ displayName, email, password, role = 'user', entityId }) => {
-    if (!isAdmin) throw new Error('Nincs jogosultsága felhasználót létrehozni!');
+    if (!isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága felhasználót létrehozni!');
     const resolvedEntityId = entityId || effectiveEntityId;
-    const res = await fetch('/api/admin/create-user', {
+    const res = await fetch('/api/superadmin/create-user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ displayName, email, password, role, entityId: resolvedEntityId }),
@@ -66,9 +66,9 @@ export function makeEntityUserActions({
   };
 
   const deleteUser = async (userId, currentUserId) => {
-    if (!isAdmin) throw new Error('Nincs jogosultsága!');
+    if (!isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága!');
     if (userId === currentUserId) throw new Error('Saját fiókját nem törölheti!');
-    const res = await fetch('/api/admin/delete-user', {
+    const res = await fetch('/api/superadmin/delete-user', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId }),
@@ -81,8 +81,8 @@ export function makeEntityUserActions({
   };
 
   const resetUserPassword = async (userId, temporaryPassword = 'OkosSzaki2026!') => {
-    if (!isAdmin) throw new Error('Nincs jogosultsága!');
-    const res = await fetch('/api/admin/reset-password', {
+    if (!isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága!');
+    const res = await fetch('/api/superadmin/reset-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, temporaryPassword }),

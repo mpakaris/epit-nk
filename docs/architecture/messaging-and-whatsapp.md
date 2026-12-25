@@ -36,7 +36,7 @@ Whinself → POST /api/webhooks/whatsapp   (alias /api/webhook/whatsapp)
   → voice transcription (Scribe) → agent loop with tools (gpt-4o) → POST /api/wa/send
 ```
 
-- Accounts (`wa_accounts`, opt-in): `owner_member` linked via `POST /api/wa/link`; `subbie` registered by a collective owner or admin via `POST /api/wa/accounts`, with project assignments. The number is verified by replying `VERIFY <code>` (15 min).
+- Accounts (`wa_accounts`, opt-in): `owner_member` linked via `POST /api/wa/link`; `subbie` registered by a collective owner via `POST /api/wa/accounts`, with project assignments. The number is verified by replying `VERIFY <code>` (15 min).
 - Tools (`src/lib/waAssistant/agentTools.js`): create and update surveys and rooms, notes, set client, attach and show media, log labour and expenses, query costs, set context, generate items, catalogue upsert.
 - The conversation keeps the last 12 messages; the last action can be reverted within 120 minutes.
 - Creating a survey checks `document_create`. Other tools do not check tier or `is_read_only`.

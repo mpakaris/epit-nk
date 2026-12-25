@@ -210,8 +210,9 @@ export function DemoProvider({ children }) {
   };
 
   // ── Projects ───────────────────────────────────────────────────────────────
-  const createProject = async ({ name, description, memberIds = [], startDate, endDate, clientId, collectiveId, surveyId }) => {
+  const createProject = async ({ name, description, memberIds = [], startDate, endDate, clientId, collectiveId, surveyId, jobId }) => {
     const proj = {
+      job_id: jobId || null,
       id: demoId('proj'), owner_id: ID.userOwner, created_by: ID.userOwner,
       collective_id: collectiveId || activeCollectiveId || null,
       name, description: description || '',
@@ -288,8 +289,9 @@ export function DemoProvider({ children }) {
   };
 
   // ── Surveys ────────────────────────────────────────────────────────────────
-  const createSurvey = async ({ title, notes, date, location, clientId, sharedWith = [], collectiveId }) => {
+  const createSurvey = async ({ title, notes, date, location, clientId, sharedWith = [], collectiveId, jobId }) => {
     const survey = {
+      job_id: jobId || null,
       id: demoId('sv'), owner_id: ID.userOwner, created_by: ID.userOwner,
       collective_id: collectiveId || activeCollectiveId || null,
       title, notes: notes || '', date: date || new Date().toISOString().slice(0, 10),
@@ -377,8 +379,9 @@ export function DemoProvider({ children }) {
   };
 
   // ── Quotes ─────────────────────────────────────────────────────────────────
-  const createQuote = async ({ title, location, workType, description, startDate, endDate, clientId, sharedWith = [], taxPercent = 27, collectiveId, surveyId }) => {
+  const createQuote = async ({ title, location, workType, description, startDate, endDate, clientId, sharedWith = [], taxPercent = 27, collectiveId, surveyId, jobId }) => {
     const quote = {
+      job_id: jobId || null,
       id: demoId('q'), owner_id: ID.userOwner, created_by: ID.userOwner,
       collective_id: collectiveId || activeCollectiveId || null,
       title, location: location || '', work_type: workType || '',
@@ -477,13 +480,40 @@ export function DemoProvider({ children }) {
   const convertQuoteToProject = async (quoteId, memberIds) => {
     const quote = s.quotes.find(q => q.id === quoteId);
     if (!quote) throw new Error('Ajánlat nem található');
+    const existing = s.projects.find(p => p.id === quote.project_id);
+    if (existing) {
+      await updateQuote(quoteId, { status: 'accepted' });
+      return existing;
+    }
     const proj = await createProject({
       name: quote.title, description: quote.description,
       memberIds, startDate: quote.start_date, endDate: quote.end_date,
-      clientId: quote.client_id, collectiveId: quote.collective_id,
+      clientId: quote.client_id, collectiveId: quote.collective_id, jobId: quote.job_id,
     });
     await updateQuote(quoteId, { status: 'accepted', project_id: proj.id });
     return proj;
+  };
+
+  // ── Project cards ──────────────────────────────────────────────────────────
+  // Demo documents start without a job: the first rename or close gives the card one.
+  const updateJob = async (group, { title, closed, clientId }) => {
+    const id = group.jobId || demoId('job');
+    const keys = new Set([...group.surveys, ...group.quotes, ...group.projects].map(d => d.id));
+    const assign = (list) => list.map(d => (keys.has(d.id) ? { ...d, job_id: id, ...(clientId && { client_id: clientId }) } : d));
+    setState(prev => {
+      const old = (prev.jobs || []).find(j => j.id === id) || { id };
+      const job = {
+        ...old,
+        ...(title !== undefined && { title }),
+        ...(closed !== undefined && { closed_at: closed ? new Date().toISOString() : null }),
+        ...(clientId && { client_id: clientId, client: (prev.clients || []).find(c => c.id === clientId) || null }),
+      };
+      return {
+        ...prev,
+        jobs: [...(prev.jobs || []).filter(j => j.id !== id), job],
+        surveys: assign(prev.surveys), quotes: assign(prev.quotes), projects: assign(prev.projects),
+      };
+    });
   };
 
   // ── Diary ──────────────────────────────────────────────────────────────────
@@ -540,7 +570,7 @@ export function DemoProvider({ children }) {
     realUser:             currentUser,
     impersonating:        null,
     isSuperAdmin:         false,
-    isAdmin:              false,
+    isEffectiveSuperAdmin:              false,
     effectiveEntityId:    activeCollectiveId,
     activeCollectiveId,
     loading:              false,
@@ -637,6 +667,9 @@ export function DemoProvider({ children }) {
     updateQuoteEntry,
     deleteQuoteEntry,
     convertQuoteToProject,
+    // Project cards
+    jobs: s.jobs || [],
+    updateJob,
     // Diary
     fetchDiaryEntries,
     createDiaryEntry,

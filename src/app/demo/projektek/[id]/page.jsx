@@ -31,7 +31,7 @@ export default function DemoProjectDetailPage() {
       client={client}
       clients={clients}
       currentUser={currentUser}
-      isAdmin={false}
+      isEffectiveSuperAdmin={false}
     />
   );
 }

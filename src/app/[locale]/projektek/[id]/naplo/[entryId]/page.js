@@ -10,7 +10,7 @@ import { MAX_DIARY_PHOTOS } from '@/lib/constants';
 import { AlertModal } from '@/components/Modal';
 import {
   ArrowLeft, Camera, X, Upload, CheckCircle2, Lock, Eye,
-  HardHat, Loader2, Trash2
+  HardHat, Loader2, Trash2, Video, Image
 } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
 
@@ -91,7 +91,7 @@ export default function EditDiaryEntryPage() {
   const entry = (diaryEntriesByProject[projectId] || []).find(e => e.id === entryId);
 
   const isProjectOwner = project && (project.owner_id === currentUser?.id || project.created_by === currentUser?.id);
-  const isCollOwnerAdmin = collectives?.some(c => c.collective_id === project?.collective_id && (c.role === 'owner' || c.role === 'admin'));
+  const isCollOwnerAdmin = collectives?.some(c => c.collective_id === project?.collective_id && (c.role === 'owner'));
   const isEntryCreator = entry?.created_by === currentUser?.id;
   const canEdit = isProjectOwner || isCollOwnerAdmin || isEntryCreator;
 

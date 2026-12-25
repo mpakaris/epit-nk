@@ -1,4 +1,4 @@
-export function makeClientActions({ clients, setClients, uid, isAdmin }) {
+export function makeClientActions({ clients, setClients, uid, isEffectiveSuperAdmin }) {
   const createClient = async ({ name, address, phone, email, notes, discountPercent = 0, companyName, taxNumber, gdprConsent, collectiveShares = [], sharesGdprConfirmed = false }) => {
     const res = await fetch('/api/clients', {
       method: 'POST',
@@ -13,7 +13,7 @@ export function makeClientActions({ clients, setClients, uid, isAdmin }) {
 
   const updateClient = async (clientId, fields) => {
     const client = clients.find(c => c.id === clientId);
-    if (!isAdmin && client?.owner_id !== uid) throw new Error('Csak adminisztrátor vagy az ügyfél tulajdonosa módosíthat!');
+    if (!isEffectiveSuperAdmin && client?.owner_id !== uid) throw new Error('Csak az ügyfél tulajdonosa módosíthat!');
     const res = await fetch(`/api/clients/${clientId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -27,7 +27,7 @@ export function makeClientActions({ clients, setClients, uid, isAdmin }) {
 
   const deleteClient = async (clientId) => {
     const client = clients.find(c => c.id === clientId);
-    if (!isAdmin && client?.owner_id !== uid) throw new Error('Csak adminisztrátor vagy az ügyfél tulajdonosa törölhet!');
+    if (!isEffectiveSuperAdmin && client?.owner_id !== uid) throw new Error('Csak az ügyfél tulajdonosa törölhet!');
     const res = await fetch(`/api/clients/${clientId}`, { method: 'DELETE' });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Hiba az ügyfél törlésekor');

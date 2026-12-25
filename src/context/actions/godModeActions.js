@@ -50,8 +50,7 @@ export function makeGodModeActions({
     try { await _loadEntityData(); } catch { /* non-fatal */ }
 
     setDataReady(true);
-    if (profile?.role === 'admin') router.push('/admin');
-    else router.push('/dashboard');
+    router.push('/dashboard');
   };
 
   const stopImpersonation = async () => {

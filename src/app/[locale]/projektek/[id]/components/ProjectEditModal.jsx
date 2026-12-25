@@ -3,6 +3,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Loader2, Plus, Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
+import useJobClient from '@/hooks/useJobClient';
+import ProjectClientField from '@/components/ProjectClientField';
 import Modal from '@/components/Modal';
 import NewClientModal from '@/components/NewClientModal';
 
@@ -26,6 +30,8 @@ export default function ProjectEditModal({ isOpen, onClose, project, clients, on
   const [startDate, setStartDate] = useState('');
   const [endDate,   setEndDate]   = useState('');
   const [clientId,  setClientId]  = useState('');
+  const jobClient = useJobClient(project?.job_id);
+  const canSetClient = useClientRights(project?.collective_id);
   const [error,     setError]     = useState('');
   const [saveStatus, setSaveStatus] = useState('idle');
   const [showNewClientModal, setShowNewClientModal] = useState(false);
@@ -119,6 +125,7 @@ export default function ProjectEditModal({ isOpen, onClose, project, clients, on
           {/* Client */}
           <div>
             <label style={LABEL}>{t('clientLabel')}</label>
+            {jobClient ? <ProjectClientField client={jobClient} className="dk-input" /> : !canSetClient ? <ClientOwnerOnly clientName={(clients || []).find(c => c.id === clientId)?.name} /> : (
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <select className="dk-input" value={clientId} onChange={e => setClientId(e.target.value)}style={{ flex: 1 }}>
                 <option value="">{t('noClientOption')}</option>
@@ -133,6 +140,7 @@ export default function ProjectEditModal({ isOpen, onClose, project, clients, on
                 <Plus size={18} strokeWidth={2.5} />
               </button>
             </div>
+            )}
             {selectedClient && (
               <div style={{ marginTop: 6, fontSize: 12, fontWeight: 600, color: '#263248' }}>
                 {selectedClient.phone && `${selectedClient.phone} · `}{selectedClient.email}

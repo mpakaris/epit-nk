@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { logAudit } from '@/lib/audit';
 import { hasPendingTransfer, canUnlockToPersonal } from '@/lib/transferLock';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { surveyLink } from '@/lib/jobs';
 
 async function getCallerAndQuote(id) {
   const supabase = await createClient();
@@ -64,7 +66,7 @@ export async function PATCH(request, { params }) {
   const fields = await request.json();
   const isOwner          = ctx.quote.owner_id === ctx.user.id || ctx.quote.created_by === ctx.user.id;
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
-  const isKollektivOwner = ctx.memberRole === 'owner' || ctx.memberRole === 'admin';
+  const isKollektivOwner = ctx.memberRole === 'owner';
 
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)
     return Response.json({ error: 'Csak a tulajdonos módosíthatja az ajánlatot.' }, { status: 403 });
@@ -105,6 +107,18 @@ export async function PATCH(request, { params }) {
                    'updated_at', 'updated_by_name', 'portal_visible'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
+
+  if (!isSuperAdmin && update.survey_id && update.survey_id !== ctx.quote.survey_id) {
+    const { linkable } = await surveyLink(ctx.admin, { surveyId: update.survey_id, userId: ctx.user.id, collectiveId: ctx.quote.collective_id });
+    if (!linkable) return Response.json({ error: 'A felmérés nem található.' }, { status: 404 });
+  }
+
+  const badClient = await clientBlock(ctx.admin, { clientId: update.client_id, userId: ctx.user.id, jobId: ctx.quote.job_id, currentClientId: ctx.quote.client_id, collectiveId: ctx.quote.collective_id, role: ctx.profile.role });
+  if (badClient) return badClient;
+
+  // Accepting goes through /accept, which also creates the project
+  if (!isSuperAdmin && update.status === 'accepted' && ctx.quote.status !== 'accepted')
+    return Response.json({ error: 'Az ajánlat elfogadása projektet hoz létre.' }, { status: 400 });
 
   // Auto-share on portal when status transitions to 'sent' — contractor can override manually
   if (update.status === 'sent' && !ctx.quote.portal_visible) update.portal_visible = true;
@@ -163,7 +177,7 @@ export async function DELETE(request, { params }) {
 
   const isOwner          = ctx.quote.owner_id === ctx.user.id || ctx.quote.created_by === ctx.user.id;
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
-  const isKollektivOwner = ctx.memberRole === 'owner' || ctx.memberRole === 'admin';
+  const isKollektivOwner = ctx.memberRole === 'owner';
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)
     return Response.json({ error: 'Csak a tulajdonos törölheti az ajánlatot.' }, { status: 403 });
 

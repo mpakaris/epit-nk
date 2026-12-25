@@ -6,14 +6,14 @@ export function makeSurveyActions({
   surveys, surveyEntriesBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey,
   setSurveys, setSurveyMediaBySurvey, setSurveyEntriesBySurvey,
   setSurveyLayoutsBySurvey, setSurveyDrawingsBySurvey, setSurveyItemsBySurvey,
-  uid, isAdmin, collectives, effectiveUser, activeCollectiveId,
+  uid, isEffectiveSuperAdmin, collectives, effectiveUser, activeCollectiveId,
 }) {
-  const createSurvey = async ({ title, notes, date, location, clientId, sharedWith = [], collectiveId: collectiveIdOverride, jobId }) => {
+  const createSurvey = async ({ title, notes, date, location, clientId, sharedWith = [], collectiveId: collectiveIdOverride, jobId, preCheckId }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
     const res = await fetch('/api/surveys', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, notes, date: date || null, location, client_id: clientId || null, collective_id: collectiveIdOverride !== undefined ? collectiveIdOverride : (activeCollectiveId ?? null), shared_with: sharedWith, job_id: jobId }),
+      body: JSON.stringify({ title, notes, date: date || null, location, client_id: clientId || null, collective_id: collectiveIdOverride !== undefined ? collectiveIdOverride : (activeCollectiveId ?? null), shared_with: sharedWith, job_id: jobId, pre_check_id: preCheckId }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -32,8 +32,8 @@ export function makeSurveyActions({
   const updateSurvey = async (surveyId, fields) => {
     const survey = surveys.find(s => s.id === surveyId);
     const isSurveyOwner    = survey?.owner_id === uid || survey?.created_by === uid;
-    const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner' || c.role === 'admin'));
-    if (!isAdmin && !isSurveyOwner && !isKollektivOwner) throw new Error('Csak adminisztrátor vagy a felmérés tulajdonosa módosíthat!');
+    const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner'));
+    if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) throw new Error('Csak a felmérés tulajdonosa módosíthat!');
     const res = await fetch(`/api/surveys/${surveyId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -49,9 +49,9 @@ export function makeSurveyActions({
     const survey = surveyData || surveys.find(s => s.id === surveyId);
     const isSurveyOwner    = survey?.owner_id === uid || survey?.created_by === uid;
     const isKollektivOwner = survey
-      ? collectives.some(c => c.collective_id === survey.collective_id && (c.role === 'owner' || c.role === 'admin'))
-      : collectives.some(c => c.role === 'owner' || c.role === 'admin');
-    if (!isAdmin && !isSurveyOwner && !isKollektivOwner) throw new Error('Csak adminisztrátor vagy a felmérés tulajdonosa törölhet!');
+      ? collectives.some(c => c.collective_id === survey.collective_id && (c.role === 'owner'))
+      : collectives.some(c => c.role === 'owner');
+    if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) throw new Error('Csak a felmérés tulajdonosa törölhet!');
     const res = await fetch(`/api/surveys/${surveyId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a felmérés törlésekor');
@@ -89,7 +89,7 @@ export function makeSurveyActions({
       const isOwner      = survey.owner_id === uid || survey.created_by === uid;
       const isShared     = (survey.shared_with || []).includes(effectiveUser?.id);
       const isCollMember = collectives.some(c => c.collective_id === survey.collective_id);
-      if (!isAdmin && !isOwner && !isShared && !isCollMember) throw new Error('Nincs jogosultsága!');
+      if (!isEffectiveSuperAdmin && !isOwner && !isShared && !isCollMember) throw new Error('Nincs jogosultsága!');
     }
     const processed = await processMediaFiles(files);
     const formData = new FormData();
@@ -125,10 +125,10 @@ export function makeSurveyActions({
     const survey = surveys.find(s => s.id === surveyId);
     const isOwner          = survey?.owner_id === uid || survey?.created_by === uid;
     const isShared         = (survey?.shared_with || []).includes(effectiveUser?.id);
-    const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner' || c.role === 'admin'));
+    const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner'));
     const isCollMember     = collectives.some(c => c.collective_id === survey?.collective_id);
     // Allow collective members through — API enforces per-file uploader check
-    if (!isAdmin && !isOwner && !isShared && !isKollektivOwner && !isCollMember) throw new Error('Nincs jogosultsága!');
+    if (!isEffectiveSuperAdmin && !isOwner && !isShared && !isKollektivOwner && !isCollMember) throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/surveys/${surveyId}/media/${mediaId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a média törlésekor');
@@ -172,7 +172,7 @@ export function makeSurveyActions({
   const updateSurveyEntry = async (surveyId, entryId, fields) => {
     const survey = surveys.find(s => s.id === surveyId);
     const entry = (surveyEntriesBySurvey[surveyId] || []).find(e => e.id === entryId);
-    if (!canMutateEntry({ doc: survey, entry, uid, isAdmin, collectives }))
+    if (!canMutateEntry({ doc: survey, entry, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/surveys/${surveyId}/entries/${entryId}`, {
       method: 'PATCH',
@@ -193,7 +193,7 @@ export function makeSurveyActions({
   const deleteSurveyEntry = async (surveyId, entryId) => {
     const survey = surveys.find(s => s.id === surveyId);
     const entry = (surveyEntriesBySurvey[surveyId] || []).find(e => e.id === entryId);
-    if (!canMutateEntry({ doc: survey, entry, uid, isAdmin, collectives }))
+    if (!canMutateEntry({ doc: survey, entry, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/surveys/${surveyId}/entries/${entryId}`, { method: 'DELETE' });
     const data = await res.json();

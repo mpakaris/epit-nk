@@ -56,7 +56,7 @@ export async function POST(request, { params }) {
   const ctx = await resolveCtx(user, id);
   if (!ctx) return Response.json({ error: 'Nincs hozzáférés' }, { status: 403 });
 
-  const isKollektivOwner = ctx.memberRole === 'owner' || ctx.memberRole === 'admin';
+  const isKollektivOwner = ctx.memberRole === 'owner';
   if (!ctx.isSuperAdmin && !ctx.isProjectOwner && !ctx.isEntryOwner && !isKollektivOwner)
     return Response.json({ error: 'Csak a számla feltöltője vagy a projekt tulajdonosa adhat hozzá bizonylatot.' }, { status: 403 });
 

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
+import useClientRights from '@/hooks/useClientRights';
+import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import CollectiveSelector from '@/components/CollectiveSelector';
 import ClientSelect from '@/components/ClientSelect';
 import PageSpinner from '@/components/PageSpinner';
@@ -23,7 +25,7 @@ export default function NewProjectPage() {
   const searchParams = useSearchParams();
   const isMobile = useMobile();
   const {
-    loading, dataReady, clients, quotes, effectiveCollectives,
+    loading, dataReady, clients, quotes, projects, effectiveCollectives,
     activeCollectiveId, currentUser, isDemoMode, refreshSupabaseData,
   } = useApp();
 
@@ -42,16 +44,18 @@ export default function NewProjectPage() {
   const collectives = (effectiveCollectives || []).map(c => ({ id: c.collective_id, name: c.name, role: c.role }));
 
   // Mobile step: 1 = workspace (only if has collectives), 2 = form
-  const wsParam = searchParams.get('ws') || null;
-  const [mobileStep, setMobileStep] = useState(1);
+  const fromCard = searchParams.get('from') === 'card';
+  const ws = searchParams.get('ws');
+  const wsParam = ws && ws !== 'personal' ? ws : null;
+  const [mobileStep, setMobileStep] = useState(ws ? 2 : 1);
   const [collectiveId, setCollectiveId] = useState(wsParam);
 
-  const [name, setName]             = useState('');
+  const [name, setName]             = useState(() => (fromCard && searchParams.get('title')) || '');
   const [description, setDescription] = useState('');
-  const [clientId, setClientId]     = useState('');
+  const [clientId, setClientId]     = useState(() => searchParams.get('client') || '');
   const [startDate, setStartDate]   = useState('');
   const [endDate, setEndDate]       = useState('');
-  const [quoteId, setQuoteId]       = useState('');
+  const [quoteId, setQuoteId]       = useState(() => searchParams.get('quote') || '');
   const [quoteSearch, setQuoteSearch] = useState('');
   const [showQuoteDropdown, setShowQuoteDropdown] = useState(false);
 
@@ -62,7 +66,8 @@ export default function NewProjectPage() {
   if (isMobile) return <ProjectNewMobile />;
 
   const selectedCollective = collectives.find(c => c.id === collectiveId);
-  const isContributorCollective = !!(collectiveId && selectedCollective?.role !== 'owner' && selectedCollective?.role !== 'admin');
+  const canSetClient = useClientRights(collectiveId, setClientId);
+  const isContributorCollective = !!(collectiveId && selectedCollective?.role !== 'owner');
 
   // Merge personal quotes (fetched separately when in collective context) with AppContext quotes
   const allPickerQuotes = (() => {
@@ -74,9 +79,11 @@ export default function NewProjectPage() {
   const selectedQuote = allPickerQuotes.find(q => q.id === quoteId);
 
   const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  // An offer gets one project: those that have one are not offered again
+  const freeQuotes = allPickerQuotes.filter(q => !(q.project_id && (projects || []).some(pr => pr.id === q.project_id)));
   const filteredQuotes = quoteSearch
-    ? allPickerQuotes.filter(q => norm(q.title).includes(norm(quoteSearch)) || norm(q.location || '').includes(norm(quoteSearch)))
-    : allPickerQuotes;
+    ? freeQuotes.filter(q => norm(q.title).includes(norm(quoteSearch)) || norm(q.location || '').includes(norm(quoteSearch)))
+    : freeQuotes;
 
   const handleQuoteLink = (id) => {
     setQuoteId(id);
@@ -112,6 +119,8 @@ export default function NewProjectPage() {
           clientId: clientId || null,
           collectiveId: isContributorCollective ? null : collectiveId,
           quoteId: quoteId || null,
+          surveyId: searchParams.get('survey') || undefined,
+          jobId: searchParams.get('job') || undefined,
           startDate: startDate || null,
           endDate: endDate || null,
           memberIds: currentUser?.id ? [currentUser.id] : [],
@@ -284,7 +293,9 @@ export default function NewProjectPage() {
         <div className="hide-mobile">
           <div className="form-group">
             <label className="form-label">Megrendelő</label>
+            {canSetClient ? (
             <ClientSelect value={clientId} onChange={e => setClientId(e.target.value)} clients={clients || []} />
+            ) : <ClientOwnerOnly />}
             {clientId && <div style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 600, marginTop: '0.25rem' }}>✓ {(clients || []).find(c => c.id === clientId)?.name}</div>}
           </div>
           <div className="form-group">

@@ -271,8 +271,8 @@ export default function PreCheckDetailMobile() {
         actions={[
           { icon: Eye, label: tP('actionPreview'), onClick: () => window.open(`${preCheckLink(preCheck)}?preview=1`, '_blank') },
           ...(preCheck.status === 'pending' ? [{ icon: Send, label: tP('resendTitle'), onClick: () => setSending(true) }] : []),
-          { icon: ClipboardList, label: tP('actionCreateSurvey'), onClick: () => router.push(p(newDocumentPath('survey', { title: preCheck.title, jobId: preCheck.job_id, collectiveId: preCheck.collective_id }))) },
-          { icon: FileText,      label: tP('actionCreateOffer'),  onClick: () => router.push(p(newDocumentPath('quote', { title: preCheck.title, jobId: preCheck.job_id, collectiveId: preCheck.collective_id }))) },
+          { icon: ClipboardList, label: tP('actionCreateSurvey'), onClick: () => router.push(p(newDocumentPath('survey', { title: preCheck.title, jobId: preCheck.job_id, collectiveId: preCheck.collective_id, preCheckId: preCheck.id }))) },
+          { icon: FileText,      label: tP('actionCreateOffer'),  onClick: () => router.push(p(newDocumentPath('quote', { title: preCheck.title, jobId: preCheck.job_id, collectiveId: preCheck.collective_id, preCheckId: preCheck.id }))) },
         ]}
         onDelete={() => setConfirmDelete(true)}
       />

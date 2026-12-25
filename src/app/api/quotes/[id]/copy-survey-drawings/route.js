@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { linkedSurveyAccess } from '@/lib/surveyAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function POST(request, { params }) {
   const { id: quoteId } = await params;
@@ -20,14 +22,21 @@ export async function POST(request, { params }) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', quote.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   if (quote.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });
 
+  const statusBlocked = await checkCollectiveStatus(admin, quote.collective_id);
+  if (statusBlocked) return statusBlocked;
+
   if (!quote.survey_id) return Response.json({ copied: 0 });
+
+  const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
+  if (profile?.role !== 'superadmin' && !(await linkedSurveyAccess(admin, quote.survey_id, user.id)).allowed)
+    return Response.json({ error: 'A felmérés nem található.' }, { status: 404 });
 
   const { data: surveyDrawings } = await admin
     .from('survey_drawings')

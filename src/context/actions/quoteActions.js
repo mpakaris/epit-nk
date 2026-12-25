@@ -4,9 +4,9 @@ import { throwOnError } from '@/lib/ReadOnlyError';
 export function makeQuoteActions({
   quotes, quoteEntries, quoteSections, users,
   setQuotes, setQuoteEntries, setQuoteSections, setProjects,
-  uid, isAdmin, collectives, effectiveUser, activeCollectiveId, supabase,
+  uid, isEffectiveSuperAdmin, collectives, effectiveUser, activeCollectiveId, supabase,
 }) {
-  const createQuote = async ({ title, location, workType, description, startDate, endDate, clientId, sharedWith = [], taxPercent = 27, collectiveId: collectiveIdOverride, surveyId, jobId }) => {
+  const createQuote = async ({ title, location, workType, description, startDate, endDate, clientId, sharedWith = [], taxPercent = 27, collectiveId: collectiveIdOverride, surveyId, jobId, preCheckId }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
     const targetCollectiveId = collectiveIdOverride !== undefined ? collectiveIdOverride : (activeCollectiveId ?? null);
     const res = await fetch('/api/quotes', {
@@ -27,6 +27,7 @@ export function makeQuoteActions({
         tax_percent: Number(taxPercent) || 0,
         survey_id: surveyId || null,
         job_id: jobId,
+        pre_check_id: preCheckId,
       }),
     });
     const payload = await res.json();
@@ -93,7 +94,7 @@ export function makeQuoteActions({
   const updateQuoteSection = async (quoteId, sectionId, fields) => {
     const quote   = quotes.find(q => q.id === quoteId);
     const section = quoteSections.find(s => s.id === sectionId);
-    if (quote && !canMutateEntry({ doc: quote, entry: section, uid, isAdmin, collectives }))
+    if (quote && !canMutateEntry({ doc: quote, entry: section, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/quotes/${quoteId}/sections/${sectionId}`, {
       method: 'PATCH',
@@ -109,7 +110,7 @@ export function makeQuoteActions({
   const deleteQuoteSection = async (quoteId, sectionId) => {
     const quote   = quotes.find(q => q.id === quoteId);
     const section = quoteSections.find(s => s.id === sectionId);
-    if (quote && !canMutateEntry({ doc: quote, entry: section, uid, isAdmin, collectives }))
+    if (quote && !canMutateEntry({ doc: quote, entry: section, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/quotes/${quoteId}/sections/${sectionId}`, { method: 'DELETE' });
     const data = await res.json();
@@ -121,7 +122,7 @@ export function makeQuoteActions({
   const shareQuoteWith = async (quoteId, userId) => {
     const quote = quotes.find(q => q.id === quoteId);
     if (!quote) return;
-    if (quote.created_by !== effectiveUser?.id && !isAdmin) throw new Error('Nincs jogosultsága!');
+    if (quote.created_by !== effectiveUser?.id && !isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága!');
     const recipient = users.find(u => u.id === userId);
     if (!recipient) throw new Error('A felhasználó nem található!');
     const newShared = [...new Set([...(quote.shared_with || []), userId])];
@@ -131,7 +132,7 @@ export function makeQuoteActions({
   const unshareQuoteWith = async (quoteId, userId) => {
     const quote = quotes.find(q => q.id === quoteId);
     if (!quote) return;
-    if (quote.created_by !== effectiveUser?.id && !isAdmin) throw new Error('Nincs jogosultsága!');
+    if (quote.created_by !== effectiveUser?.id && !isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága!');
     const newShared = (quote.shared_with || []).filter(id => id !== userId);
     return updateQuote(quoteId, { shared_with: newShared });
   };
@@ -168,7 +169,7 @@ export function makeQuoteActions({
     const entry = quoteEntries.find(e => e.id === entryId);
     if (!entry) return;
     const quote = quotes.find(q => q.id === entry.quote_id);
-    if (quote && !canMutateEntry({ doc: quote, entry, uid, isAdmin, collectives }))
+    if (quote && !canMutateEntry({ doc: quote, entry, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/quotes/${entry.quote_id}/entries/${entryId}`, {
       method: 'PATCH',
@@ -185,7 +186,7 @@ export function makeQuoteActions({
     const entry = quoteEntries.find(e => e.id === entryId);
     if (!entry) return;
     const quote = quotes.find(q => q.id === entry.quote_id);
-    if (quote && !canMutateEntry({ doc: quote, entry, uid, isAdmin, collectives }))
+    if (quote && !canMutateEntry({ doc: quote, entry, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
     const res = await fetch(`/api/quotes/${entry.quote_id}/entries/${entryId}`, { method: 'DELETE' });
     const data = await res.json();
@@ -203,7 +204,8 @@ export function makeQuoteActions({
     }
 
     const proj = body.project;
-    setProjects(prev => [{ ...proj, members: [] }, ...prev]);
+    // The offer may already have had its project
+    setProjects(prev => (prev.some(p => p.id === proj.id) ? prev : [{ ...proj, members: [] }, ...prev]));
     setQuotes(prev => prev.map(q => q.id === quoteId ? { ...q, status: 'accepted', project_id: proj.id } : q));
     return proj;
   };

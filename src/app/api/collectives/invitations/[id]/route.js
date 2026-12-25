@@ -30,7 +30,7 @@ export async function DELETE(req, { params }) {
     .eq('status', 'active')
     .single();
 
-  if (!membership || !['owner', 'admin'].includes(membership.role)) {
+  if (!membership || membership.role !== 'owner') {
     return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
 

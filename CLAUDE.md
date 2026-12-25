@@ -55,7 +55,7 @@ createClient()       // @/lib/supabase/client  - client components only
 
 **Workspaces:** personal (`owner_id = user.id`, `collective_id` null) and collective (shared). `profiles.active_collective_id` selects it; switch via `PATCH /api/auth/context`.
 
-**Roles:** `superadmin` · collective `owner`/`admin` (full access) · `contributor` (adds own entries, no document CRUD) · `user`.
+**Roles:** `superadmin` (there is exactly one) · collective `owner` (full access) · `contributor` (adds own entries, no document CRUD) · `user`.
 
 **Routes:** `/felmeres` surveys · `/ajanlatok` quotes · `/projektek` projects · `/ugyfelek` clients · `/elozetesek` pre-checks · `/sablonok` templates · `/naptar` calendar · `/naplo` diary · `/kollektivak` collectives · `/weboldalam` website builder · `/elofizetes` subscription.
 **Public:** `/pro/[slug]` tradesperson page · `/portal` client portal (email OTP; there is no `/clients/[id]` page) · `/precheck/[token]` client pre-check form · `/p/[token]` diary share · `/demo/*`.
@@ -75,16 +75,16 @@ Never create a new `position: fixed` overlay. Use:
 - Mobile: `Sheet` (forms, pickers) and `BottomSheet` (context menu) from `@/components/mobile/`
 
 ## R3 Permissions on both layers
-Client check for fast feedback, API check (re-read from DB, 403) as the authority. Always both. Owner/admin may create, edit, delete and change status; a contributor only edits or deletes own entries. Membership `status = 'active'` alone is not enough: check the role.
+Client check for fast feedback, API check (re-read from DB, 403) as the authority. Always both. The owner may create, edit, delete and change status; a contributor only edits or deletes own entries. Membership `status = 'active'` alone is not enough: check the role.
 ```js
 const isOwner = doc.owner_id === user.id || doc.created_by === user.id;
-const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+const isKollektivOwner = memberRole === 'owner';
 if (!isOwner && !isKollektivOwner) return Response.json({ error: '...' }, { status: 403 });
 ```
 `user_id`, `owner_id`, `created_by` on inserts come from the server session, never the request body.
 
 ## R4 Soft delete only
-Never `.delete()` on `projects`, `quotes`, `surveys`, `clients`, `invoices`, `diary_entries`, `ideas`. Set `deleted_at`; every list query filters `.is('deleted_at', null)`. Sub-records (e.g. `quote_entries`) may be hard-deleted. The only exceptions are the superadmin/admin account purge routes.
+Never `.delete()` on `projects`, `quotes`, `surveys`, `clients`, `invoices`, `diary_entries`, `ideas`. Set `deleted_at`; every list query filters `.is('deleted_at', null)`. Sub-records (e.g. `quote_entries`) may be hard-deleted. The only exceptions are the superadmin account purge routes.
 
 ## R5 Data scoping
 ```js

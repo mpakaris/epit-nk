@@ -571,3 +571,26 @@ body:has(.dk-root) {
   border-color: rgba(0,0,0,0.08);
 }
 
+
+/* ── Project cards (dashboard) ───────────────────────────────────────────────── */
+.dk-pj-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dk-pj-title { margin: 0 auto 0 0; display: flex; align-items: center; gap: 8px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0E1116; }
+.dk-input.dk-pj-search { width: 260px; }
+.dk-input.dk-pj-filter { width: 200px; }
+.dk-pj-card { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px; flex-wrap: wrap; }
+.dk-pj-name { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dk-pj-name b { font-size: 15px; overflow-wrap: anywhere; }
+.dk-pj-steps { flex: 3 1 440px; display: flex; gap: 4px; }
+.dk-pj-step { flex: 1 1 0; min-width: 0; min-height: 52px; border: 0; border-radius: 14px; padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: inherit; cursor: pointer; }
+.dk-pj-step:disabled { cursor: default; }
+.dk-pj-step-label { max-width: 100%; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk-pj-step-status { max-width: 100%; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk-pj-precheck { background: #0891B2; color: #fff; }
+.dk-pj-survey   { background: #0A7F72; color: #fff; }
+.dk-pj-quote    { background: #6D3FD1; color: #fff; }
+.dk-pj-project  { background: #263248; color: #fff; }
+.dk-pj-add      { background: #fff; color: #0E1116; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16); }
+.dk-pj-none     { background: #EDEBE5; color: #5A5F68; }
+.dk-pj-actions { display: flex; gap: 4px; min-width: 92px; justify-content: flex-end; }
+.dk-pj-icon { width: 44px; height: 44px; border: 0; border-radius: 22px; background: #EFEDE6; color: #0E1116; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.dk-pj-empty { padding: 20px; text-align: center; }

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { clientBlock } from '@/lib/clientAccess';
 import { logAudit } from '@/lib/audit';
 
 async function getCallerAndAppointment(id) {
@@ -54,6 +55,10 @@ export async function PATCH(request, { params }) {
   const allowed = ['title', 'date', 'time', 'client_id', 'linked_survey_id', 'linked_quote_id', 'linked_project_id', 'link_type'];
   const update = {};
   for (const k of allowed) if (k in body) update[k] = body[k];
+
+  const { data: me } = await ctx.admin.from('profiles').select('role').eq('id', ctx.user.id).single();
+  const badClient = await clientBlock(ctx.admin, { clientId: update.client_id, userId: ctx.user.id, currentClientId: ctx.appt.client_id, collectiveId: ctx.appt.collective_id, role: me?.role });
+  if (badClient) return badClient;
 
   const { data, error } = await ctx.admin.from('appointments').update(update).eq('id', id).select().single();
   if (error) return Response.json({ error: error.message }, { status: 400 });

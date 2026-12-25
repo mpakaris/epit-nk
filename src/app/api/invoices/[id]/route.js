@@ -31,7 +31,7 @@ async function resolveAccess(user, invoiceId) {
       .eq('user_id', user.id)
       .eq('status', 'active')
       .maybeSingle();
-    if (mem && (mem.role === 'owner' || mem.role === 'admin')) return { admin, profile, invoice, project };
+    if (mem && (mem.role === 'owner')) return { admin, profile, invoice, project };
   }
 
   return null;

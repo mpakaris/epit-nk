@@ -1,7 +1,7 @@
 import { processMediaFiles } from '@/lib/mediaGate';
 import { canMutateEntry } from '@/lib/permissions';
 
-export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntriesByProject, uid, isAdmin, collectives, effectiveUser }) {
+export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntriesByProject, uid, isEffectiveSuperAdmin, collectives, effectiveUser }) {
   const fetchDiaryEntries = async (projectId) => {
     const res = await fetch(`/api/diary?project_id=${projectId}`);
     const data = await res.json();
@@ -30,7 +30,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
     const entry = allEntries.find(e => e.id === entryId);
     const proj  = entry ? projects.find(p => p.id === entry.project_id) : null;
     if (proj) {
-      if (!canMutateEntry({ doc: proj, entry: { ...entry, user_id: entry.created_by }, uid, isAdmin, collectives }))
+      if (!canMutateEntry({ doc: proj, entry: { ...entry, user_id: entry.created_by }, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
     const res = await fetch(`/api/diary/${entryId}`, {

@@ -30,7 +30,7 @@ async function getCtx(quoteId, entryId) {
   if (collectiveId) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', collectiveId).eq('user_id', user.id).eq('status', 'active').maybeSingle();
-    if (mem?.role === 'owner' || mem?.role === 'admin') return { user, admin, entry, isSuperAdmin, collectiveId, isReadOnly };
+    if (mem?.role === 'owner') return { user, admin, entry, isSuperAdmin, collectiveId, isReadOnly };
   }
 
   return { err: 'Forbidden', status: 403 };

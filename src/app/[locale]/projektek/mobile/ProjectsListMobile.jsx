@@ -246,10 +246,10 @@ function ProjectsListMobileInner() {
       isPersonal: false,
       _colorSlot: col.color_slot,
       name: col.name,
-      sub: `${tPods('collective')} · ${col.role === 'owner' ? tPods('roleOwner') : col.role === 'admin' ? tPods('roleAdmin') : tPods('roleContributor')}`,
+      sub: `${tPods('collective')} · ${col.role === 'owner' ? tPods('roleOwner') : tPods('roleContributor')}`,
       projects: liveProjects.filter(pr => pr.collective_id === col.collective_id),
       count: activePodId === col.collective_id ? liveProjects.filter(pr => pr.collective_id === col.collective_id).length : null,
-      canCreate: col.role === 'owner' || col.role === 'admin',
+      canCreate: col.role === 'owner',
       status: col.status || 'active',
       role: col.role,
     })),
@@ -309,7 +309,7 @@ function ProjectsListMobileInner() {
 
   const memberRole = selectedProject ? getMemberRole(selectedProject) : null;
   const isOwner = selectedProject ? (selectedProject.owner_id === currentUser?.id || selectedProject.created_by === currentUser?.id) : false;
-  const isKollektivOwner = memberRole === 'owner' || memberRole === 'admin';
+  const isKollektivOwner = memberRole === 'owner';
   const canDelete = (isOwner || isKollektivOwner) && !selectedProject?.is_seed;
   const canTransfer = isOwner && !selectedProject?.collective_id && hasCollectives && !isDemoMode && !selectedProject?._hasPending;
   const isTeam = !!selectedProject?.collective_id;
@@ -333,8 +333,8 @@ function ProjectsListMobileInner() {
         )}
 
         {(() => {
-          const ownedWS  = workspaces.filter(ws => ws.isPersonal || ws.role === 'owner' || ws.role === 'admin');
-          const memberWS = workspaces.filter(ws => !ws.isPersonal && ws.role !== 'owner' && ws.role !== 'admin');
+          const ownedWS  = workspaces.filter(ws => ws.isPersonal || ws.role === 'owner');
+          const memberWS = workspaces.filter(ws => !ws.isPersonal && ws.role !== 'owner');
           const sharedProps = { activeId: activePodId, onActivate: handleActivate, loadingId: podSwitching ? activePodId : null };
           const body = (ws) => {
             const q = normalizeHU(search);
@@ -455,7 +455,7 @@ function ProjectsListMobileInner() {
       <Dock
         activeTab="projects"
         onCreatePress={() => {
-          if (activeCollectiveId && activeColl?.role !== 'owner' && activeColl?.role !== 'admin') { setActiveSheet('contributor-blocked'); return; }
+          if (activeCollectiveId && activeColl?.role !== 'owner') { setActiveSheet('contributor-blocked'); return; }
           if (isFrozen) { openContactOwner(); return; }
           if (!canCreate) { setCreateGateOpen(true); return; }
           router.push(p('/projektek/uj'));

@@ -31,7 +31,7 @@ async function DashboardContent() {
   if (!profile) redirect('/login');
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isAdmin = ['admin', 'superadmin'].includes(profile.role);
+  const isEffectiveSuperAdmin = profile.role === 'superadmin';
 
   const cookieStore = await cookies();
   let collectiveId = profile.active_collective_id || null;
@@ -99,7 +99,7 @@ async function DashboardContent() {
     members: allMembers.filter(m => m.project_id === p.id).map(m => m.user_id),
   }));
 
-  const effectiveProjects = isAdmin
+  const effectiveProjects = isEffectiveSuperAdmin
     ? projectsWithMembers
     : projectsWithMembers.filter(p => p.owner_id === effectiveUserId || p.members.includes(effectiveUserId));
 
@@ -113,7 +113,7 @@ async function DashboardContent() {
       initialQuotes={quotesRes.data || []}
       initialSurveys={surveysRes.data || []}
       currentUser={currentUser}
-      isAdmin={isAdmin}
+      isEffectiveSuperAdmin={isEffectiveSuperAdmin}
       isSuperAdmin={isSuperAdmin}
       impersonating={isSuperAdmin ? { collective_id: collectiveId } : null}
       effectiveEntityId={collectiveId}

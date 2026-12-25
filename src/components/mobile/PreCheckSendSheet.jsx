@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Sheet from '@/components/mobile/Sheet';
+import PreCheckClientSelect from '@/components/PreCheckClientSelect';
 
 const card  = { background: 'var(--m-card)', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 };
 const btn   = { minHeight: 52, border: 0, borderRadius: 26, background: 'var(--m-ink)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' };
@@ -15,6 +16,7 @@ export default function PreCheckSendSheet({ preCheck, onClose }) {
   const t = useTranslations('preCheck');
   const tc = useTranslations('common');
   const [email, setEmail] = useState(preCheck.contact_email || '');
+  const [clientId, setClientId] = useState('');
   const [state, setState] = useState('idle'); // idle | sending | sent
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
@@ -25,7 +27,7 @@ export default function PreCheckSendSheet({ preCheck, onClose }) {
     const res = await fetch('/api/pre-checks/send-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: preCheck.id, link: preCheckLink(preCheck), email: email.trim() }),
+      body: JSON.stringify({ id: preCheck.id, link: preCheckLink(preCheck), email: email.trim(), clientId: clientId || undefined }),
     }).catch(() => null);
     if (!res?.ok) {
       const body = await res?.json().catch(() => ({}));
@@ -53,6 +55,8 @@ export default function PreCheckSendSheet({ preCheck, onClose }) {
           <span role="status" style={label}>✓ {t('emailSent')} · {email.trim()}</span>
         ) : (
           <>
+            <PreCheckClientSelect collectiveId={preCheck.collective_id} value={clientId} onChoose={c => { setClientId(c?.id || ''); if (c) setEmail(c.email); }}
+              style={{ height: 52, boxSizing: 'border-box', width: '100%', border: '1.5px solid var(--m-line)', borderRadius: 14, background: 'var(--m-card)', padding: '0 14px', fontSize: 16, color: 'var(--m-ink)' }} />
             <input
               type="email" inputMode="email" value={email}
               onChange={e => setEmail(e.target.value)}

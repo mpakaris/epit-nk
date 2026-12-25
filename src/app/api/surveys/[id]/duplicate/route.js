@@ -47,7 +47,7 @@ export async function POST(request, { params }) {
       .eq('collective_id', collectiveId)
       .eq('status', 'active')
       .maybeSingle();
-    if (!mem || (mem.role !== 'owner' && mem.role !== 'admin'))
+    if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre felmérést.' }, { status: 403 });
   }
 
