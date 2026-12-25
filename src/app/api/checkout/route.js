@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { checkCollectiveBilling } from '@/lib/collectiveBilling';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -13,6 +14,15 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles').select('email').eq('id', user.id).single();
+
+  if (collectiveId) {
+    const access = await checkCollectiveBilling(admin, { userId: user.id, collectiveId });
+    if (access === 'error') return NextResponse.json({ error: 'Checkout creation failed' }, { status: 500 });
+    if (access === 'denied') {
+      logAudit({ userId: user.id, userName: profile?.email || '', action: 'Checkout blocked — not collective owner', targetType: 'billing', targetId: String(collectiveId), details: { product_id: productId } });
+      return NextResponse.json({ error: 'Csak a kollektíva tulajdonosa fizethet érte.' }, { status: 403 });
+    }
+  }
 
   // Derive base URL from the actual request host so the success_url is always
   // same-origin with the browsing context (works with ngrok, localhost, and production).

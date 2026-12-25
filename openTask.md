@@ -121,9 +121,13 @@ Pricing questions C1-C6: see Part C in `design/desktop/PARITY_GAPS.md`.
 **S3. Add-on checkout can target another collective.** As a collective owner I want only my payments to change my collective. Verified.
 - `api/checkout/route.js` passes `collectiveId` from the body into Creem metadata unchecked; `api/webhooks/creem/route.js` then updates that collective.
 - Accept: checkout returns 403 unless the caller owns the collective; the webhook checks ownership too.
+- **Done 2026-12-26, committed, not tried** (`lib/collectiveBilling.js`). `POST /api/collectives` also took a subscription ID and tier from the body; removed.
+- Before deploying, check that no planted IDs are stored: collectives whose `creem_subscription_id` belongs to a `subscriptions` row of a non-owner, or appears on two collectives.
+- Open: [unverified] whether Creem product links accept metadata from the URL (a buyer could forge it); checkout still allows paying again for an already active collective.
 
 **S4. Subscription status of any ID.** As a subscriber I want my billing data private. Verified (PG "After wave 2").
 - `api/subscriptions/status/route.js`: require ownership with `src/lib/subscriptionOwnership.js`, as cancel/resume/upgrade do.
+- **Done 2026-12-26, committed, not tried.** While impersonating, the superadmin now sees database values only, without live Creem details.
 
 **S5. WhatsApp routes have no tier gate.** As the owner I want the paid add-on protected. Verified; needs decision 4.
 - `api/wa/link`, `api/wa/accounts`, `api/wa/accounts/[id]`: add the gate and audit logging if missing.

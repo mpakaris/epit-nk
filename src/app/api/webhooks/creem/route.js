@@ -6,6 +6,7 @@ import { wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { grantPlan, endPlan } from '@/lib/billing';
 import { retractPendingInvitations } from '@/lib/downgradeLock';
+import { checkCollectiveBilling } from '@/lib/collectiveBilling';
 import { familyForProduct, productIdOf, tierForFamily } from '@/lib/billingPlans';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
@@ -14,7 +15,9 @@ const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
 
 function verifySignature(payload, signature, secret) {
   const computed = crypto.createHmac('sha256', secret).update(payload).digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(computed), Buffer.from(signature));
+  const expected = Buffer.from(computed);
+  const received = Buffer.from(signature);
+  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
 }
 
 // ── Collective add-on sizes ──────────────────────────────────────────────────
@@ -220,6 +223,10 @@ async function notifyAdmin({ subject, bodyHtml }) {
   );
 }
 
+function escapeHtml(value) {
+  return String(value ?? '—').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+}
+
 // ── Handler ──────────────────────────────────────────────────────────────────
 
 export async function POST(request) {
@@ -369,6 +376,24 @@ export async function POST(request) {
     });
   }
 
+  // These events write to the collective named in the metadata: check that the payer may.
+  // Only the metadata userId counts here, not one guessed from the customer ID or email.
+  if (family === 'addon' && collectiveId && ['checkout.completed', 'subscription.active', 'subscription.paid'].includes(eventType)) {
+    const payerId = payload?.metadata?.userId || payload?.checkout?.metadata?.userId || null;
+    const access = await checkCollectiveBilling(admin, { userId: payerId, collectiveId, subscriptionId });
+    if (access === 'error') return NextResponse.json({ error: 'Processing failed' }, { status: 500 });
+    if (access === 'denied') {
+      logAudit({ userId: userId || null, action: 'Collective payment blocked — not owner', targetType: 'payment', targetId: subscriptionId, details: { event_type: eventType, collective_id: collectiveId, subscription_id: subscriptionId || null, product_id: productId || null, creem_status: payload?.status || null } });
+      await notifyAdmin({
+        subject: '🚨 Kollektíva fizetés elutasítva — OkosSzaki',
+        bodyHtml: `<p style="color:#334155;font-size:14px;">A fizetés megtörtént, de a fizető nem a kollektíva tulajdonosa (vagy a kollektíva törölve lett), ezért semmi nem változott.</p>
+          <p style="color:#334155;font-size:14px;">subscriptionId: ${escapeHtml(subscriptionId)}<br>userId: ${escapeHtml(payerId)}<br>collectiveId: ${escapeHtml(collectiveId)}</p>
+          <p style="color:#334155;font-size:14px;"><strong>Teendő:</strong> mondd le és térítsd vissza az előfizetést a Creem felületén.</p>`,
+      });
+      return NextResponse.json({ received: true });
+    }
+  }
+
   switch (eventType) {
 
     case 'checkout.completed': {
@@ -385,12 +410,13 @@ export async function POST(request) {
           .update(updateData)
           .eq('id', collectiveId);
         if (colErr) {
+          failed = true;
           logAudit({ userId: userId || null, action: 'Collective activation failed (checkout.completed)', targetType: 'collective', targetId: collectiveId, details: { error: colErr.message, subscription_id: subscriptionId, tier: tierCode } });
         } else {
           logAudit({ userId: userId || null, action: 'Collective activated', targetType: 'collective', targetId: collectiveId, details: { subscription_id: subscriptionId, tier: tierCode } });
         }
       }
-      if (userId) {
+      if (userId && !failed) {
         const profile = await getProfile(admin, userId);
         await notifyAdmin({
           subject: `🎉 Új előfizetés (${family}) — OkosSzaki`,
@@ -430,17 +456,18 @@ export async function POST(request) {
           const addonUpdate = { creem_subscription_id: subscriptionId, status: 'active', subscription_status: 'active' };
           if (addonPeriodIso) addonUpdate.subscription_period_end = addonPeriodIso;
           const { error: addonErr } = await admin.from('collectives').update(addonUpdate).eq('id', collectiveId);
-          if (addonErr) console.error('[creem webhook] addon activation by collectiveId error:', addonErr.message);
+          if (addonErr) { failed = true; console.error('[creem webhook] addon activation by collectiveId error:', addonErr.message); }
           // Store in subscriptions table so cancel/resume can look up by collective_id
           if (userId) {
             const addonRow = { user_id: userId, creem_subscription_id: subscriptionId, product_family: 'addon', status: 'active', collective_id: collectiveId, updated_at: new Date().toISOString() };
             if (addonPeriodIso) addonRow.period_end = addonPeriodIso;
-            await admin.from('subscriptions').upsert(addonRow, { onConflict: 'creem_subscription_id' });
+            const { error: rowErr } = await admin.from('subscriptions').upsert(addonRow, { onConflict: 'creem_subscription_id' });
+            if (rowErr) { failed = true; console.error('[creem webhook] addon subscription row error:', rowErr.message); }
           }
         } else {
           await updateCollectiveStatus(admin, subscriptionId, 'active', periodEnd);
         }
-        logAudit({ userId: userId || null, action: 'Addon subscription activated', targetType: 'payment', targetId: subscriptionId, details: { family, collective_id: collectiveId || null, period_end: periodEnd || null } });
+        logAudit({ userId: userId || null, action: failed ? 'Addon subscription activation failed' : 'Addon subscription activated', targetType: 'payment', targetId: subscriptionId, details: { family, collective_id: collectiveId || null, period_end: periodEnd || null } });
       }
       break;
     }

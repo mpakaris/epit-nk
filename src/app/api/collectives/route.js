@@ -283,7 +283,8 @@ export async function POST(req) {
     }
   }
 
-  const { name, creem_subscription_id, collective_tier } = await req.json();
+  // Subscription and tier are written by billing only, never taken from the request.
+  const { name } = await req.json();
   if (!name?.trim()) return Response.json({ error: 'A kollektíva neve kötelező' }, { status: 400 });
 
   // Block creation if the user already has a not_activated collective pending activation
@@ -323,8 +324,6 @@ export async function POST(req) {
     owner_id:   user.id,
     color_slot: maxSlot + 1,
   };
-  if (creem_subscription_id) insertData.creem_subscription_id = creem_subscription_id;
-  if (collective_tier) insertData.collective_tier = collective_tier;
 
   const { data: collective, error: createErr } = await admin
     .from('collectives')

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { familyForProduct, productIdOf, tierForFamily } from '@/lib/billingPlans';
+import { ownsSubscription } from '@/lib/subscriptionOwnership';
+import { logAudit } from '@/lib/audit';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
@@ -26,7 +28,13 @@ export async function POST(request) {
   const { subscriptionId } = await request.json();
   if (!subscriptionId) return NextResponse.json({ error: 'subscriptionId kötelező' }, { status: 400 });
 
-  const res = await fetch(`${CREEM_BASE}/v1/subscriptions?subscription_id=${subscriptionId}`, {
+  const admin = createAdminClient();
+  if (!(await ownsSubscription(admin, { userId: user.id, subscriptionId }))) {
+    logAudit({ userId: user.id, userName: user.email, action: 'Subscription status blocked — not owner', targetType: 'payment', targetId: String(subscriptionId) });
+    return NextResponse.json({ error: 'Ez az előfizetés nem a tiéd.' }, { status: 403 });
+  }
+
+  const res = await fetch(`${CREEM_BASE}/v1/subscriptions?subscription_id=${encodeURIComponent(subscriptionId)}`, {
     headers: { 'x-api-key': process.env.CREEM_API_KEY },
   });
 
@@ -42,7 +50,6 @@ export async function POST(request) {
   // Look up the customer's actual active subscription and return the corrected ID.
   let correctedSubscriptionId = null;
   if (status === 'canceled' || status === 'expired') {
-    const admin = createAdminClient();
     const { data: profile } = await admin
       .from('profiles')
       .select('creem_customer_id')
@@ -51,7 +58,7 @@ export async function POST(request) {
 
     if (profile?.creem_customer_id) {
       const activeRes = await fetch(
-        `${CREEM_BASE}/v1/subscriptions?customer_id=${profile.creem_customer_id}`,
+        `${CREEM_BASE}/v1/subscriptions?customer_id=${encodeURIComponent(profile.creem_customer_id)}`,
         { headers: { 'x-api-key': process.env.CREEM_API_KEY } }
       );
       if (activeRes.ok) {
