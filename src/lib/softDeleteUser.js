@@ -51,6 +51,8 @@ export async function softDeleteUser(userId) {
     await admin.from('surveys').delete().in('id', surveyIds);
   }
 
+  await admin.from('jobs').delete().eq('owner_id', userId).is('collective_id', null);
+
   await admin.from('clients').delete().eq('owner_id', userId);
 
   // ── 2. Remove from all collectives ───────────────────────────────────────────

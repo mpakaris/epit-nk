@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { jobLink } from '@/lib/jobs';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -17,7 +18,7 @@ export async function POST(request) {
     .single();
   if (!profile) return Response.json({ error: 'Profile not found' }, { status: 403 });
 
-  const { name, description, memberIds = [], startDate, endDate, clientId, collectiveId: bodyCollectiveId, quoteId } = await request.json();
+  const { name, description, memberIds = [], startDate, endDate, clientId, collectiveId: bodyCollectiveId, quoteId, surveyId, jobId } = await request.json();
   if (!name?.trim()) return Response.json({ error: 'A projekt neve kötelező!' }, { status: 400 });
 
   // Body's collectiveId wins when explicitly provided (including null = personal).
@@ -46,6 +47,17 @@ export async function POST(request) {
 
   const { data: creatorProfile } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
 
+  // A project made from an offer joins the offer's job
+  let fromJobId = jobId;
+  if (!fromJobId && quoteId) {
+    const { data: source } = await admin.from('quotes').select('*').eq('id', quoteId).maybeSingle();
+    if (source?.job_id && (source.collective_id || null) === collectiveId && (collectiveId || source.owner_id === user.id))
+      fromJobId = source.job_id;
+  }
+
+  const link = await jobLink(admin, { jobId: fromJobId, surveyId, userId: user.id, collectiveId, table: 'projects', isSuperAdmin: profile.role === 'superadmin' });
+  if (link.blocked) return link.blocked;
+
   const { data: proj, error: projErr } = await admin
     .from('projects')
     .insert([{
@@ -58,6 +70,8 @@ export async function POST(request) {
       start_date:       startDate || null,
       end_date:         endDate || null,
       client_id:        clientId || null,
+      ...(surveyId && { survey_id: surveyId }),
+      ...link.fields,
     }])
     .select()
     .single();
@@ -81,7 +95,7 @@ export async function POST(request) {
       const inSameCollective = collectiveId && quote.collective_id === collectiveId;
       if (isQuoteOwner || inSameCollective) {
         // Link the quote to this project (informational — shows "Kapcsolt ajánlat" card)
-        await admin.from('quotes').update({ project_id: proj.id }).eq('id', quoteId);
+        await admin.from('quotes').update({ project_id: proj.id, status: 'accepted' }).eq('id', quoteId);
 
         // Fetch sections + sum entries per section
         const [sectionsRes, entriesRes] = await Promise.all([

@@ -24,7 +24,7 @@ function SheetRow({ icon, label, suffix, href, onClick, danger }) {
   return <button onClick={onClick} style={style}>{content}</button>;
 }
 
-export function CreateSheet({ activePod, onClose, onNavigate, onDiary, onAppointment, onClient }) {
+export function CreateSheet({ activePod, onClose, onNavigate, onDiary, onAppointment, onClient, onTemplate }) {
   const t = useTranslations('mobilePods');
   const { bg, fg } = activePod?.colors || { bg: '#15181E', fg: '#FFFFFF' };
   const inCollective = activePod?.id && activePod.id !== 'personal';
@@ -41,6 +41,7 @@ export function CreateSheet({ activePod, onClose, onNavigate, onDiary, onAppoint
     { key: 'appointment', color: 'var(--m-appointment)', label: t('createAppointment'), onTap: onAppointment, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v5M9.5 15.5h5"/></svg> },
     { key: 'diary', color: 'var(--m-diary)', label: t('newDiary'), onTap: onDiary, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6"/></svg> },
     { key: 'client', color: 'var(--m-client)', label: t('clients'), onTap: onClient, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> },
+    { key: 'template', color: 'var(--m-template)', label: t('newTemplate'), onTap: onTemplate, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> },
   ];
 
   return (
@@ -51,20 +52,29 @@ export function CreateSheet({ activePod, onClose, onNavigate, onDiary, onAppoint
           <span style={{ height: 32, padding: '0 14px', boxSizing: 'border-box', borderRadius: 16, background: bg, color: fg, display: 'flex', alignItems: 'center', fontSize: 14, fontWeight: 700 }}>{activePod.name}</span>
         )}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-        {ITEMS.map(({ key, color, label, onTap, icon }, i) => (
-          <button
-            key={key}
-            type="button"
-            disabled={!onTap}
-            onClick={onTap || undefined}
-            style={{ gridColumn: ITEMS.length % 2 && i === ITEMS.length - 1 ? '1 / -1' : undefined, justifyContent: ITEMS.length % 2 && i === ITEMS.length - 1 ? 'center' : undefined, minWidth: 0, minHeight: 60, border: 0, borderRadius: 30, background: 'var(--m-card)', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', fontSize: 14, fontWeight: 700, lineHeight: 1.2, textAlign: 'left', cursor: onTap ? 'pointer' : 'default', opacity: onTap ? 1 : 0.4 }}
-          >
-            <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 22, background: color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</span>
-            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{label}</span>
-          </button>
-        ))}
-      </div>
+      {/* Only the first four start a project; a "+" on a card adds to an existing one */}
+      {[
+        { title: t('startNewProject'), items: ITEMS.slice(0, 4) },
+        { title: t('createOther'), items: ITEMS.slice(4) },
+      ].map(({ title, items }) => (
+        <div key={title} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--m-ink-2)' }}>{title}</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+            {items.map(({ key, color, label, onTap, icon }) => (
+              <button
+                key={key}
+                type="button"
+                disabled={!onTap}
+                onClick={onTap || undefined}
+                style={{ minWidth: 0, minHeight: 60, border: 0, borderRadius: 30, background: 'var(--m-card)', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', fontSize: 14, fontWeight: 700, lineHeight: 1.2, textAlign: 'left', cursor: onTap ? 'pointer' : 'default', opacity: onTap ? 1 : 0.4 }}
+              >
+                <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 22, background: color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</span>
+                <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
     </Sheet>
   );
 }

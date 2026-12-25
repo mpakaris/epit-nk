@@ -6,9 +6,9 @@ export function makeQuoteActions({
   setQuotes, setQuoteEntries, setQuoteSections, setProjects,
   uid, isAdmin, collectives, effectiveUser, activeCollectiveId, supabase,
 }) {
-  const createQuote = async ({ title, location, workType, description, startDate, endDate, clientId, sharedWith = [], taxPercent = 27, collectiveId: collectiveIdOverride, surveyId }) => {
+  const createQuote = async ({ title, location, workType, description, startDate, endDate, clientId, sharedWith = [], taxPercent = 27, collectiveId: collectiveIdOverride, surveyId, jobId }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
-    const targetCollectiveId = collectiveIdOverride ?? activeCollectiveId ?? null;
+    const targetCollectiveId = collectiveIdOverride !== undefined ? collectiveIdOverride : (activeCollectiveId ?? null);
     const res = await fetch('/api/quotes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -26,6 +26,7 @@ export function makeQuoteActions({
         shared_with: sharedWith,
         tax_percent: Number(taxPercent) || 0,
         survey_id: surveyId || null,
+        job_id: jobId,
       }),
     });
     const payload = await res.json();

@@ -31,6 +31,7 @@ import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 
 const PROJ_BG   = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -86,6 +87,8 @@ function InfoRow({ label, value }) {
 
 function SheetRowInline({ icon: iconKey, label, onClick, danger }) {
   const ICONS = {
+    transfer: 'M7 17L17 7M9 7h8v8',
+    revoke: 'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3',
     edit: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
     trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
     pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
@@ -423,6 +426,7 @@ function ProjectDetailMobileInner({ projectId }) {
   const [togglingInvStatusId, setTogglingInvStatusId] = useState(null);
 
   const project = useMemo(() => (projects || []).find(pr => pr.id === projectId), [projects, projectId]);
+  const transfer = useDocumentTransfer({ documentType: 'project', doc: project, onUpgrade: openUpgrade });
   const client = useMemo(() => clients.find(c => c.id === project?.client_id), [clients, project]);
 
   const memberRole = useMemo(() => {
@@ -2521,6 +2525,8 @@ function ProjectDetailMobileInner({ projectId }) {
       })()}
 
       {/* Actions menu */}
+      {transfer.element}
+
       {mode === 'menu' && (
         <Sheet onClose={() => setMode(null)} ariaLabel={t('actionsMenuLabel')} maxHeight="96svh">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
@@ -2533,6 +2539,7 @@ function ProjectDetailMobileInner({ projectId }) {
           {(isOwner || isKollektivOwner) && project.status === 'paused' && <SheetRowInline icon="play" label={t('setActive')} onClick={() => { if (guardReadOnly()) return; setMode('continue'); }} />}
           {showOwnerActions && <SheetRowInline icon="close" label={t('setClosed')} onClick={() => { if (guardReadOnly()) return; setMode('close'); }} />}
           {isClosed && (isOwner || isKollektivOwner) && <SheetRowInline icon="play" label={t('reopen')} onClick={() => { if (guardReadOnly()) return; setMode('reopen'); }} />}
+          {transfer.action && <SheetRowInline icon={transfer.action.type} label={transfer.action.label} onClick={() => { setMode(null); transfer.action.run(); }} />}
           <SheetRowInline icon="hist" label={t('historyTitle')} onClick={() => {
             setMode('hist');
             if (projHistory !== null) return;

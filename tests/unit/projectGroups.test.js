@@ -67,3 +67,69 @@ describe('buildProjectGroups', () => {
     expect(groups.map(g => g.title)).toEqual(['new', 'old']);
   });
 });
+
+describe('pre-checks', () => {
+  const pc = (extra) => doc('c', { status: 'pending', contact_name: 'Kiss János', ...extra });
+
+  it('get a card of their own, with the contact as client', () => {
+    const groups = buildProjectGroups({ preChecks: [pc()], quotes: [doc('q')] });
+    expect(groups).toHaveLength(2);
+    expect(groups.find(g => g.prechecks.length)).toMatchObject({ key: 'c:c', clientName: 'Kiss János', badge: 'precheck' });
+  });
+
+  it('move to the top and change badge when answered', () => {
+    const [first] = buildProjectGroups({ preChecks: [pc({ status: 'submitted', submitted_at: at(9) })], quotes: [doc('q', { updated_at: at(5) })] });
+    expect(first.badge).toBe('answered');
+  });
+});
+
+describe('documents created from a pre-check', () => {
+  const preChecks = [doc('c', { status: 'submitted' })];
+  const from = { pre_check_id: 'c' };
+
+  it('stay on its card, and their badge wins', () => {
+    const groups = buildProjectGroups({
+      preChecks,
+      surveys: [doc('s', from)],
+      quotes: [doc('q', { ...from, survey_id: 's', status: 'draft' })],
+    });
+    expect(groups).toHaveLength(1);
+    expect(groups[0].badge).toBe('draft');
+    expect(groups[0].prechecks).toHaveLength(1);
+  });
+
+  it('join an offer and a project that share it', () => {
+    expect(buildProjectGroups({ preChecks, quotes: [doc('q', from)], projects: [doc('p', from)] })).toHaveLength(1);
+  });
+
+  it('keep a survey and an offer from the same pre-check together', () => {
+    expect(buildProjectGroups({ preChecks, surveys: [doc('s', from)], quotes: [doc('q', from)] })).toHaveLength(1);
+  });
+
+  it('survive a pre-check that is gone', () => {
+    expect(buildProjectGroups({ quotes: [doc('q', from)] })).toHaveLength(1);
+  });
+
+  it('keep an offer made later from the survey on the same card', () => {
+    expect(buildProjectGroups({ preChecks, surveys: [doc('s', from)], quotes: [doc('q', { survey_id: 's' })] })).toHaveLength(1);
+  });
+});
+
+describe('jobs', () => {
+  it('group all document types by job_id, even without other links', () => {
+    const job = { job_id: 'j' };
+    const groups = buildProjectGroups({ preChecks: [doc('c', job)], surveys: [doc('s', job)], quotes: [doc('q', job)], projects: [doc('p', job)] });
+    expect(groups).toHaveLength(1);
+    expect(groups[0].jobId).toBe('j');
+  });
+
+  it('keep different jobs apart even when a survey is shared', () => {
+    const groups = buildProjectGroups({ surveys: [doc('s', { job_id: 'a' })], quotes: [doc('q', { job_id: 'b', survey_id: 's' })] });
+    expect(groups).toHaveLength(2);
+  });
+
+  it('show the name the card was renamed to', () => {
+    const groups = buildProjectGroups({ surveys: [doc('s', { job_id: 'j', title: 'old' })], jobs: [{ id: 'j', title: 'Kitchen' }] });
+    expect(groups[0].title).toBe('Kitchen');
+  });
+});

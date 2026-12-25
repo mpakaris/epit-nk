@@ -305,6 +305,7 @@ function DashboardMobileInner({ currentUser }) {
     isDemoMode, userCurrency,
     loading, dataReady, contextSwitching, refreshSupabaseData, refreshCollectives,
     currentUser: appUser,
+    impersonating,
     logout,
   } = useApp();
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
@@ -318,6 +319,9 @@ function DashboardMobileInner({ currentUser }) {
   const p = (path) => isDemoMode ? `/demo${path}` : path;
   const fmt = (n) => formatMoney(n, userCurrency);
 
+  const [preChecks, setPreChecks] = useState([]);
+  const [jobs, setJobs] = useState([]); // renamed project cards
+  const [appointments, setAppointments] = useState([]);
   const [sheet, setSheet] = useState(null); // 'create'|'notifications'|'menu'|'day'|'inv'|'tr'|'pick-project'|'jarvis'
   const [dayData, setDayData] = useState({ date: null, events: [] });
   const [pickTarget, setPickTarget]   = useState(null); // 'invoice' | 'diary'
@@ -453,6 +457,37 @@ function DashboardMobileInner({ currentUser }) {
     setActiveContext(id === 'personal' ? null : id);
   }, [setActiveContext]);
 
+  // Pre-checks and appointments are not in the context. Both routes answer for the signed-in
+  // user, so while impersonating they would show the superadmin's own data: skip them.
+  const loadAppointments = useCallback(() => {
+    if (isDemoMode || impersonating) return;
+    fetch('/api/appointments?all=1')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => data && setAppointments(data.appointments || []))
+      .catch(() => {});
+  }, [isDemoMode, impersonating]);
+
+  const loadCardData = useCallback(() => {
+    if (isDemoMode || impersonating) return;
+    fetch('/api/pre-checks?all=1')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => data && setPreChecks(data.pre_checks || []))
+      .catch(() => {});
+    fetch('/api/jobs')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => data && setJobs(data.jobs || []))
+      .catch(() => {});
+  }, [isDemoMode, impersonating]);
+
+  useEffect(() => {
+    if (!dataReady || isDemoMode || impersonating) return;
+    loadAppointments();
+    loadCardData();
+  }, [dataReady, isDemoMode, impersonating, loadAppointments, loadCardData]);
+
+  // A rename changes the card and its documents
+  const handleRenamed = () => { loadCardData(); refreshSupabaseData?.(); };
+
   // Build workspace list for PodStack
   const workspaces = [
     {
@@ -506,11 +541,22 @@ function DashboardMobileInner({ currentUser }) {
   const activePod = stableWorkspaces.find(w => w.id === activePodId) || stableWorkspaces[0];
   const activeColors = activePod?.isPersonal ? PERSONAL_COLOR : podColor(activePod?.id || '');
 
-  // Build calendar events from projects (deadlines etc.)
-  const calendarEvents = (projects || []).flatMap(proj => {
-    if (!proj.deadline) return [];
-    return [{ date: proj.deadline, title: proj.name, dot: 'var(--m-ws-cobalt)', name: tPods('personal'), time: '' }];
-  });
+  // Week strip: project deadlines and appointments
+  const calendarEvents = [
+    ...(projects || []).filter(proj => proj.deadline).map(proj => (
+      { date: proj.deadline, title: proj.name, dot: 'var(--m-ws-cobalt)', name: tPods('personal'), time: '' }
+    )),
+    ...appointments.map(a => {
+      const coll = (collectives || []).find(c => c.collective_id === a.collective_id);
+      return {
+        date: a.date,
+        title: a.title,
+        time: a.time?.slice(0, 5) || '',
+        dot: coll ? podColor(coll.color_slot ?? coll.collective_id).bg : 'var(--m-appointment)',
+        name: coll?.name || tPods('personal'),
+      };
+    }),
+  ];
 
   const openDay = (date, events) => {
     setDayData({ date, events });
@@ -731,11 +777,11 @@ function DashboardMobileInner({ currentUser }) {
           return (
             <>
               <span style={{ ...slStyle, marginTop: 8 }}>{tPods('workspacesTitle')}</span>
-              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} />
+              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={jobs} onRenamed={handleRenamed} />
               {memberWS.length > 0 && (
                 <>
                   <span style={{ ...slStyle, marginTop: 16 }}>{tColl('invitedTo')}</span>
-                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} />
+                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={jobs} onRenamed={handleRenamed} />
                 </>
               )}
             </>
@@ -818,11 +864,12 @@ function DashboardMobileInner({ currentUser }) {
           // The demo has no calendar or client pages
           onAppointment={isDemoMode ? null : () => setSheet('appointment')}
           onClient={isDemoMode ? null : () => guardedNavigate('/ugyfelek?new=1')}
+          onTemplate={isDemoMode ? null : () => guardedNavigate('/sablonok?new=1')}
         />
       )}
       <NewAppointmentModal
         isOpen={sheet === 'appointment'}
-        onClose={() => { setSheet(null); refreshSupabaseData?.(); }}
+        onClose={() => { setSheet(null); refreshSupabaseData?.(); loadAppointments(); }}
       />
       {sheet === 'pick-project' && (
         <ProjectPickerSheet

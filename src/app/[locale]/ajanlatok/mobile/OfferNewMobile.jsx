@@ -142,22 +142,26 @@ export default function OfferNewMobile() {
 
   // ── Navigation stack ──────────────────────────────────────────────────────
   const initialWs = searchParams.get('ws') || 'personal';
-  const [stepStack, setStepStack] = useState(['workspace']);
+  // Opened from a project card's "+": workspace, name, client and survey are already decided
+  const fromCard = searchParams.get('from') === 'card';
+  const jobId = searchParams.get('job') || undefined;
+  const cardSurvey = searchParams.get('survey');
+  const [stepStack, setStepStack] = useState([fromCard ? 'origin' : 'workspace']);
   const step = stepStack[stepStack.length - 1];
   const goTo = (s) => setStepStack(prev => [...prev, s]);
   const goBack = () => {
-    if (stepStack.length <= 1) { router.push(p('/ajanlatok')); return; }
+    if (stepStack.length <= 1) { if (fromCard) router.back(); else router.push(p('/ajanlatok')); return; }
     setStepStack(prev => prev.slice(0, -1));
   };
   const handleClose = () => router.push(p('/ajanlatok'));
 
   // ── Form state ────────────────────────────────────────────────────────────
   const [space,    setSpace]    = useState(initialWs);
-  const [origin,   setOrigin]   = useState(null); // 'blank' | 'survey' | 'duplicate'
-  const [surveyId, setSurveyId] = useState(null);
+  const [origin,   setOrigin]   = useState(cardSurvey ? 'survey' : null); // 'blank' | 'survey' | 'duplicate'
+  const [surveyId, setSurveyId] = useState(cardSurvey);
   const [sourceQuoteId, setSourceQuoteId] = useState(null);
-  const [title,    setTitle]    = useState('');
-  const [clientId, setClientId] = useState(null);
+  const [title,    setTitle]    = useState(() => searchParams.get('title') || '');
+  const [clientId, setClientId] = useState(() => searchParams.get('client'));
 
   // ── UI state ──────────────────────────────────────────────────────────────
   const [saving,       setSaving]       = useState(false);
@@ -274,6 +278,7 @@ export default function OfferNewMobile() {
           collective_id: space !== 'personal' ? space : null,
           tax_percent:   currentUser?.default_tax_percent ?? 27,
           labourOnly:    aiLabourOnly,
+          job_id:        jobId,
         }),
       });
       if (!res.ok) {
@@ -296,11 +301,12 @@ export default function OfferNewMobile() {
     } finally {
       setSaving(false);
     }
-  }, [title, aiDescription, aiLabourOnly, clientId, space, currentUser, t, router, p, cacheQuote]);
+  }, [title, aiDescription, aiLabourOnly, clientId, jobId, space, currentUser, t, router, p, cacheQuote]);
 
   // ── Create handler ────────────────────────────────────────────────────────
-  const handleCreate = async () => {
-    if (origin === 'ai') { handleAiCreate(); return; }
+  const handleCreate = async (picked) => {
+    const from = typeof picked === 'string' ? picked : origin;
+    if (from === 'ai') { handleAiCreate(); return; }
     if (!title.trim()) { setAlertModal({ open: true, message: t('titleRequired') }); return; }
     setSaving(true);
     try {
@@ -309,11 +315,12 @@ export default function OfferNewMobile() {
         clientId:     clientId || null,
         collectiveId: space !== 'personal' ? space : null,
         taxPercent:   currentUser?.default_tax_percent ?? 27,
-        surveyId:     origin === 'survey' ? surveyId : null,
+        surveyId:     from === 'survey' ? surveyId : null,
+        jobId,
       });
       const newId = newQuote.id;
 
-      if (origin === 'survey' && surveyId && newId) {
+      if (from === 'survey' && surveyId && newId) {
         const entryIds = surveyEntries.length > 0 && selectedSurveyEntries.size < surveyEntries.length
           ? [...selectedSurveyEntries]
           : undefined;
@@ -324,7 +331,7 @@ export default function OfferNewMobile() {
         }).catch(() => {});
       }
 
-      if (origin === 'duplicate' && sourceQuoteId && newId && selectedSectionIds.size > 0) {
+      if (from === 'duplicate' && sourceQuoteId && newId && selectedSectionIds.size > 0) {
         const srcData     = sourceQuoteData || (await fetch(`/api/quotes/${sourceQuoteId}`).then(r => r.ok ? r.json() : null));
         const srcSections = srcData?.sections || [];
         const srcEntries  = srcData?.entries  || [];
@@ -511,8 +518,10 @@ export default function OfferNewMobile() {
     const handleOriginNext = () => {
       if (selectedOrigin === 'ai')        goTo('details');
       if (selectedOrigin === 'blank')     goTo('details');
-      if (selectedOrigin === 'survey')    goTo('survey-pick');
+      if (selectedOrigin === 'survey')    goTo(fromCard && surveyId ? 'details' : 'survey-pick');
       if (selectedOrigin === 'duplicate') goTo('quote-pick');
+      // Nothing left to fill in: create right away (errors show on the details step)
+      if (fromCard && (selectedOrigin === 'blank' || (selectedOrigin === 'survey' && surveyId))) handleCreate(selectedOrigin);
     };
 
     return (
@@ -958,6 +967,8 @@ export default function OfferNewMobile() {
           false,
         )}
 
+        <AlertModal isOpen={alertModal.open} onClose={() => setAlertModal({ open: false, message: '' })} message={alertModal.message} type="error" />
+        <UpgradeModal isOpen={!!upgradeDocType} onClose={() => setUpgradeDocType(null)} docType={upgradeDocType} />
         {newClientSheet && (
           <QuickClientSheet
             createClient={createClient}

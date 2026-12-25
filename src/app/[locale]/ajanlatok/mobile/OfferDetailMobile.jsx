@@ -29,6 +29,7 @@ import TemplatePicker from './TemplatePicker';
 import AudioRecorder from '@/components/AudioRecorder';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
@@ -116,6 +117,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const [saving, setSaving] = useState(false);
   const [alertModal, setAlertModal] = useState({ open: false, message: '' });
   const { handleError: handleReadOnly, handleResponse, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
+  const transfer = useDocumentTransfer({ documentType: 'quote', doc: quote, onUpgrade: openUpgrade });
   const [sendEmail, setSendEmail] = useState('');
   const [sendLoading, setSendLoading] = useState(false);
   const [attachTerms,       setAttachTerms]       = useState(true);
@@ -1180,6 +1182,8 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Sheets */}
 
+      {transfer.element}
+
       {/* Action menu */}
       {mode === 'menu' && (
         <Sheet onClose={() => { setMode(null); setSectionMenuId(null); setSectionEditTarget(null); }} ariaLabel={t('actions')} maxHeight="96svh">
@@ -1192,6 +1196,7 @@ function OfferDetailMobileInner({ quoteId }) {
           {showOwnerActions && <SheetRowInline icon="x" label={t('actionReject')} onClick={() => { if (guardReadOnly()) return; setMode('reject'); }} danger />}
           {isLocked && (isOwner || isKollektivOwner) && <SheetRowInline icon="reset" label={t('actionReset')} onClick={() => { if (guardReadOnly()) return; setMode('revert'); }} />}
           {showOwnerActions && <SheetRowInline icon="copy" label={t('actionCopy')} onClick={() => { if (guardReadOnly()) return; setMode('dup'); }} />}
+          {transfer.action && <SheetRowInline icon={transfer.action.type} label={transfer.action.label} onClick={() => { setMode(null); transfer.action.run(); }} />}
           <SheetRowInline icon="hist" label={t('historyTitle')} onClick={async () => {
             setMode('hist');
             setHistLoading(true);
@@ -2299,6 +2304,8 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
 
 function SheetRowInline({ icon: iconKey, label, onClick, danger, success }) {
   const ICONS = {
+    transfer: 'M7 17L17 7M9 7h8v8',
+    revoke: 'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3',
     pdf: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h5M10 17h5',
     send: 'M4 12l16-8-6 16-3-6z',
     check: 'M5 12l5 5 9-10',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { getEffectiveTier } from '@/lib/featureGates';
@@ -2482,6 +2482,14 @@ export default function SablonokMobile() {
   const [addTmplUpgradeOpen, setAddTmplUpgradeOpen] = useState(false);
   function openCreate()          { setFormTemplate(null); setFormMode('create');  setFormOpen(true); }
   function openAddTemplate()     { if (!canCreateOwn) { setAddTmplUpgradeOpen(true); return; } openCreate(); }
+  // "New template" in the dashboard's + sheet lands here; wait for the user so the tier is known
+  const wantsNew = useSearchParams().get('new') === '1';
+  const userId = currentUser?.id;
+  useEffect(() => {
+    if (!wantsNew || !userId) return;
+    const timer = setTimeout(openAddTemplate, 0);
+    return () => clearTimeout(timer);
+  }, [wantsNew, userId]); // eslint-disable-line react-hooks/exhaustive-deps
   function openEdit(tmpl)     { setFormTemplate(tmpl); setFormMode('edit');    setFormOpen(true); }
   function openApprove(tmpl)  { setFormTemplate(tmpl); setFormMode('approve'); setFormOpen(true); }
   function handleUserSelect(tmpl) {

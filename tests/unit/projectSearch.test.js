@@ -52,3 +52,15 @@ describe('searchProjects', () => {
     expect(isFiltering('', filter)).toBe(true);
   });
 });
+
+describe('pre-check search', () => {
+  const withPreCheck = buildProjectGroups({
+    preChecks: [doc('c1', { title: 'Kazán', contact_name: 'Nagy Éva', contact_phone: '+36 20 555 1234', status: 'pending' })],
+  });
+  const find = (query, filter = EMPTY_FILTER) => searchProjects(withPreCheck, { query, filter }).map(r => r.group.title);
+
+  it('finds it by contact name, phone and type', () => {
+    for (const q of ['nagy', '5551234', 'elozetes']) expect(find(q)).toEqual(['Kazán']);
+    expect(find('', { type: 'precheck', status: 'all' })).toEqual(['Kazán']);
+  });
+});

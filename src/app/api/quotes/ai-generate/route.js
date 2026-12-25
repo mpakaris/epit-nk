@@ -6,6 +6,7 @@ import { checkGate, documentCreateBlock } from '@/lib/checkGate';
 import { generateWorkProgram } from '@/lib/generateWorkProgram';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { jobLink } from '@/lib/jobs';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -31,7 +32,7 @@ export async function POST(request) {
   try { body = await request.json(); }
   catch { return Response.json({ error: 'Érvénytelen kérés' }, { status: 400 }); }
 
-  const { description, title, client_id, collective_id, tax_percent, labourOnly = false } = body;
+  const { description, title, client_id, collective_id, tax_percent, labourOnly = false, job_id } = body;
 
   if (!description?.trim()) return Response.json({ error: 'Leírás kötelező' }, { status: 400 });
   if (!title?.trim())       return Response.json({ error: 'Cím kötelező' },    { status: 400 });
@@ -51,6 +52,10 @@ export async function POST(request) {
 
   const createBlocked = documentCreateBlock(profile, 'quote', !!collective_id);
   if (createBlocked) return createBlocked;
+
+  // Checked before the paid model call
+  const link = await jobLink(admin, { jobId: job_id, userId: user.id, collectiveId: collective_id, table: 'quotes' });
+  if (link.blocked) return link.blocked;
 
   const aiBlocked = await aiPromptBlock(user.id);
   if (aiBlocked) return aiBlocked;
@@ -93,6 +98,7 @@ export async function POST(request) {
   const { data: quote, error: quoteError } = await admin.from('quotes').insert([{
     owner_id:              user.id,
     collective_id:         collective_id || null,
+    ...link.fields,
     title:                 title.trim(),
     status:                'draft',
     client_id:             client_id || null,

@@ -65,7 +65,10 @@ export default function NewSurveyMobile() {
 
   // Step 1: workspace, Step 2: option, Step 3+: depends on mode
   // precheck mode: 3=contact, 4=dictate, 5=review questions, 6=send
-  const [step, setStep] = useState(1);
+  // Opened from a project card's "+": workspace, name and client are already decided
+  const fromCard = searchParams.get('from') === 'card';
+  const jobId = searchParams.get('job') || undefined;
+  const [step, setStep] = useState(fromCard ? 2 : 1);
   const [selectedWs, setSelectedWs] = useState(() => searchParams.get('ws') || 'personal');
   const [mode, setMode] = useState(null); // 'blank' | 'duplicate' | 'ai' | 'precheck'
 
@@ -91,8 +94,8 @@ export default function NewSurveyMobile() {
   const [pcEmailSending, setPcEmailSending] = useState(false);
 
   // Blank / AI form state
-  const [title, setTitle] = useState('');
-  const [clientId, setClientId] = useState('');
+  const [title, setTitle] = useState(() => searchParams.get('title') || '');
+  const [clientId, setClientId] = useState(() => searchParams.get('client') || '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [clientSheet, setClientSheet] = useState(false);
@@ -166,6 +169,9 @@ export default function NewSurveyMobile() {
     setMode(selectedMode);
     if (selectedMode === 'duplicate') loadDupSurveys();
     setStep(3);
+    // Nothing left to fill in: create right away
+    if (fromCard && selectedMode === 'blank') handleSubmitBlank();
+    if (fromCard && selectedMode === 'ai') handleSubmitAI();
   };
 
   const handleSubmitBlank = useCallback(async () => {
@@ -175,14 +181,14 @@ export default function NewSurveyMobile() {
     setSaving(true);
     setError('');
     try {
-      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId });
+      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId });
       router.push(isDemoMode ? `/demo/felmeres/${survey.id}` : `/felmeres/${survey.id}`);
     } catch (e) {
       if (e.code === 'LIMIT_REACHED') { setUpgradeDocType(e.docType); setSaving(false); return; }
       setError(e.message || tS('saveError'));
       setSaving(false);
     }
-  }, [title, clientId, collectiveId, createSurvey, router, isDemoMode, tS]);
+  }, [title, clientId, collectiveId, jobId, createSurvey, router, isDemoMode, tS]);
 
   const handleSubmitAI = useCallback(async () => {
     if (!title.trim()) { setError(tS('titleRequired')); return; }
@@ -191,7 +197,7 @@ export default function NewSurveyMobile() {
     setSaving(true);
     setError('');
     try {
-      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId });
+      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId });
       setAiSurveyId(survey.id);
       setStep(4);
     } catch (e) {
@@ -200,7 +206,7 @@ export default function NewSurveyMobile() {
     } finally {
       setSaving(false);
     }
-  }, [title, clientId, collectiveId, createSurvey, tS]);
+  }, [title, clientId, collectiveId, jobId, createSurvey, tS]);
 
   const handleDuplicate = useCallback(async () => {
     if (!sourceSurveyId) return;
@@ -501,6 +507,7 @@ export default function NewSurveyMobile() {
             </button>
 
             {/* Duplicate */}
+            {!fromCard && (
             <button type="button" onClick={() => handleSelectMode('duplicate')}
               style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '18px', border: 0, borderRadius: 26, background: '#fff', color: 'var(--m-ink)', textAlign: 'left', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)', cursor: 'pointer' }}>
               <span style={{ flexShrink: 0, width: 56, height: 56, borderRadius: 28, background: '#EDE7FB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -512,6 +519,7 @@ export default function NewSurveyMobile() {
               </span>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" color="#C9C5BA" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
             </button>
+            )}
 
             {/* AI */}
             <button type="button" onClick={() => handleSelectMode('ai')}
@@ -527,6 +535,7 @@ export default function NewSurveyMobile() {
             </button>
 
             {/* Pre-check (Premium) */}
+            {!fromCard && (
             <button type="button" onClick={() => {
               if (!canPreCheck) { setError(tP('premiumGate')); return; }
               handleSelectMode('precheck');
@@ -541,6 +550,7 @@ export default function NewSurveyMobile() {
               </span>
               <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 800, letterSpacing: '.06em', padding: '3px 8px', borderRadius: 8, background: '#F0F9FF', color: headerBg, border: '1px solid #BAE6FD' }}>PRO</span>
             </button>
+            )}
           </div>
         )}
 
@@ -954,7 +964,7 @@ export default function NewSurveyMobile() {
 
       {/* Sticky bottom bar */}
       <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 20, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${headerDeep} 65%, rgba(0,0,0,0))`, display: 'flex', gap: 10 }}>
-        {step > 1 && step < 4 && (
+        {step > (fromCard ? 2 : 1) && step < 4 && (
           <button onClick={() => {
             if (step === 3 && mode === 'precheck') { setStep(1); }
             else if (step === 3) { setStep(2); setMode(null); setSourceSurveyId(null); }
@@ -1049,7 +1059,7 @@ export default function NewSurveyMobile() {
 
         {/* Pre-check step 5: Bezárás (entry already created on step 4→5 transition) */}
         {step === 5 && mode === 'precheck' && (
-          <button onClick={() => router.push(p('/elozetesek'))}
+          <button onClick={() => router.push(p('/dashboard'))}
             style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: 'pointer' }}>
             {tc('close')}
           </button>

@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import PreCheckClient from './PreCheckClient';
+import { getPublicPreCheck } from '@/lib/publicPreCheck';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,12 +8,10 @@ export default async function PreCheckPage({ params, searchParams }) {
   const { token } = await params;
   const { preview } = await searchParams;
   const t = await getTranslations({ locale: 'hu', namespace: 'preCheck' });
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  const res = await fetch(`${baseUrl}/api/check/${token}`, { cache: 'no-store' });
-  const data = await res.json();
+  const { data, error } = await getPublicPreCheck(token);
 
-  if (!res.ok) {
-    const isSubmitted = data.error === 'already_submitted';
+  if (error) {
+    const isSubmitted = error === 'already_submitted';
     return (
       <div style={{ minHeight: '100svh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0C2340', padding: '2rem' }}>
         <div style={{ maxWidth: 380, textAlign: 'center', color: '#fff' }}>

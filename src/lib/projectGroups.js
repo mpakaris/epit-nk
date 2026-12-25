@@ -1,5 +1,6 @@
-// Groups one workspace's surveys, quotes and projects into "projects" using the links that exist today.
-// Temporary grouping source: epic E6 Phase B replaces buildProjectGroups with a job_id lookup.
+// Groups one workspace's pre-checks, surveys, quotes and projects into project cards.
+// Documents with a job_id (migration 216) are grouped by it. Without one, the older links decide.
+// Sample documents keep their own card.
 
 const QUOTE_RANK = { accepted: 0, sent: 1, draft: 2, rejected: 3 };
 
@@ -15,7 +16,9 @@ const isPhotoOnly = (survey, quote) =>
   && (survey.title || '').trim() === (quote.title || '').trim()
   && Date.parse(survey.created_at) > Date.parse(quote.created_at);
 
-function badgeFor({ surveys, quotes, projects }) {
+function badgeFor({ prechecks, surveys, quotes, projects }) {
+  if (prechecks.length && !surveys.length && !quotes.length && !projects.length)
+    return prechecks[0].status === 'submitted' ? 'answered' : 'precheck';
   if (projects.length) {
     if (projects.every(isProjectClosed)) return 'closed';
     return projects.some(p => !isProjectClosed(p) && p.status !== 'paused') ? 'active' : 'paused';
@@ -27,7 +30,9 @@ function badgeFor({ surveys, quotes, projects }) {
   return surveys.length ? 'survey' : 'closed';
 }
 
-export function buildProjectGroups({ surveys = [], quotes = [], projects = [], clients = [] }) {
+const jobOf = (d) => (d.is_seed ? null : d.job_id || null);
+
+export function buildProjectGroups({ surveys = [], quotes = [], projects = [], clients = [], preChecks = [], jobs = [] }) {
   const live = (list) => list.filter(d => !d.deleted_at);
   const liveSurveys = live(surveys);
   const liveQuotes = live(quotes);
@@ -40,30 +45,51 @@ export function buildProjectGroups({ surveys = [], quotes = [], projects = [], c
     return k;
   };
   const union = (a, b) => parent.set(find(a), find(b));
+  // The older links only speak where a job does not
+  const link = (a, b) => {
+    const [ja, jb] = [jobOf(docByKey.get(a)), jobOf(docByKey.get(b))];
+    if (!ja || !jb) union(a, b);
+  };
   const nodes = [
     ...liveQuotes.map(doc => ({ key: `q:${doc.id}`, type: 'quotes', doc })),
     ...liveProjects.map(doc => ({ key: `p:${doc.id}`, type: 'projects', doc })),
   ];
   nodes.forEach(n => parent.set(n.key, n.key));
+  const docByKey = new Map(nodes.map(n => [n.key, n.doc]));
+  const byJob = new Map();
+  nodes.forEach(({ key, doc }) => {
+    const job = jobOf(doc);
+    if (!job) return;
+    if (byJob.has(job)) union(key, byJob.get(job));
+    else byJob.set(job, key);
+  });
 
   const seedOf = (d) => !!d.is_seed;
   const projectById = new Map(liveProjects.map(p => [p.id, p]));
   liveQuotes.forEach(q => {
     const project = projectById.get(q.project_id);
-    if (project && seedOf(project) === seedOf(q)) union(`q:${q.id}`, `p:${project.id}`);
+    if (project && seedOf(project) === seedOf(q)) link(`q:${q.id}`, `p:${project.id}`);
   });
   // Same survey AND same client. A shared survey alone is not enough.
   const bySurveyClient = new Map();
   nodes.forEach(({ key, doc }) => {
     if (!doc.survey_id || !doc.client_id) return;
     const k = `${doc.survey_id}|${doc.client_id}|${seedOf(doc)}`;
-    if (bySurveyClient.has(k)) union(key, bySurveyClient.get(k));
+    if (bySurveyClient.has(k)) link(key, bySurveyClient.get(k));
     else bySurveyClient.set(k, key);
+  });
+
+  // Offers and projects created from the same pre-check
+  const byPreCheck = new Map();
+  nodes.forEach(({ key, doc }) => {
+    if (!doc.pre_check_id) return;
+    if (byPreCheck.has(doc.pre_check_id)) link(key, byPreCheck.get(doc.pre_check_id));
+    else byPreCheck.set(doc.pre_check_id, key);
   });
 
   const groups = new Map();
   const groupFor = (k) => {
-    if (!groups.has(k)) groups.set(k, { surveys: [], quotes: [], projects: [] });
+    if (!groups.has(k)) groups.set(k, { prechecks: [], surveys: [], quotes: [], projects: [] });
     return groups.get(k);
   };
   // All unlinked sample (seed) documents share one card
@@ -73,10 +99,30 @@ export function buildProjectGroups({ surveys = [], quotes = [], projects = [], c
   liveSurveys.forEach(survey => {
     const referencing = nodes.filter(n => n.doc.survey_id === survey.id);
     if (referencing.some(n => n.type === 'quotes' && isPhotoOnly(survey, n.doc))) return;
-    const roots = seedOf(survey) ? ['seed'] : [...new Set(referencing.map(rootOf))];
+    const job = jobOf(survey);
+    if (job) {
+      groupFor(byJob.has(job) ? find(byJob.get(job)) : `j:${job}`).surveys.push(survey);
+      return;
+    }
+    // Not referenced yet: it sits with whatever else came from its pre-check
+    const sibling = !referencing.length && survey.pre_check_id && nodes.find(n => n.doc.pre_check_id === survey.pre_check_id);
+    const roots = seedOf(survey) ? ['seed'] : [...new Set((sibling ? [sibling] : referencing).map(rootOf))];
     (roots.length ? roots : [`s:${survey.id}`]).forEach(k => groupFor(k).surveys.push(survey));
   });
 
+  // The answer is the latest activity on a pre-check
+  live(preChecks).forEach(pc => {
+    const job = jobOf(pc);
+    if (job) {
+      groupFor(byJob.has(job) ? find(byJob.get(job)) : `j:${job}`).prechecks.push({ ...pc, updated_at: pc.submitted_at || pc.created_at });
+      return;
+    }
+    const linked = [...groups.values()].filter(g => [...g.surveys, ...g.quotes, ...g.projects].some(d => d.pre_check_id === pc.id));
+    const doc = { ...pc, updated_at: pc.submitted_at || pc.created_at };
+    (linked.length ? linked : [groupFor(`c:${pc.id}`)]).forEach(g => g.prechecks.push(doc));
+  });
+
+  const jobTitle = new Map(jobs.map(j => [j.id, j.title]));
   const clientById = new Map(clients.map(c => [c.id, c]));
 
   return [...groups.values()].map(group => {
@@ -91,19 +137,23 @@ export function buildProjectGroups({ surveys = [], quotes = [], projects = [], c
       ...[...group.quotes].sort(newestFirst),
       ...group.projects,
       ...group.surveys,
+      ...group.prechecks,
     ];
-    const all = [...group.projects, ...group.quotes, ...group.surveys];
+    const all = [...group.projects, ...group.quotes, ...group.surveys, ...group.prechecks];
     const client = lead.map(d => clientById.get(d.client_id)).find(Boolean);
     const anchor = group.projects.length ? `p:${oldest(group.projects).id}`
       : group.quotes.length ? `q:${oldest(group.quotes).id}`
-      : `s:${group.surveys[0].id}`;
+      : group.surveys.length ? `s:${group.surveys[0].id}`
+      : `c:${group.prechecks[0].id}`;
     const badge = badgeFor(group);
+    const jobId = all.map(jobOf).find(Boolean) || null;
 
     return {
       ...group,
       key: anchor,
-      title: lead[0].title || lead[0].name || '—',
-      clientName: client?.name || '',
+      jobId,
+      title: jobTitle.get(jobId) || lead[0].title || lead[0].name || '—',
+      clientName: client?.name || group.prechecks[0]?.contact_name || '',
       location: lead.map(d => d.location).find(Boolean) || '',
       badge,
       closed: badge === 'closed',

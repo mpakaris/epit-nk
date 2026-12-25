@@ -1,5 +1,5 @@
 export const PUBLIC_PREFIXES = [
-  '/login', '/change-password', '/pro/', '/p/',
+  '/login', '/change-password', '/pro/', '/p/', '/precheck/',
   '/naplo/', '/auth/', '/invitations/', '/demo', '/portal',
   '/impressum', '/adatkezeles', '/aszf', '/about', '/checkout-popup-success',
 ];

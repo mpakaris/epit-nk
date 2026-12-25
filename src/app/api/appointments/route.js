@@ -3,7 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 
-export async function GET() {
+// ?all=1: every workspace of the signed-in user (dashboard week strip).
+export async function GET(request) {
   const supabase = await createClient();
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
@@ -16,7 +17,13 @@ export async function GET() {
   let query = admin.from('appointments').select('*')
     .is('deleted_at', null).order('date').order('time', { nullsFirst: true });
 
-  if (profile.role === 'superadmin') {
+  if (new URL(request.url).searchParams.get('all') === '1') {
+    const { data: memberships } = await admin.from('collective_members')
+      .select('collective_id').eq('user_id', user.id).eq('status', 'active');
+    const own = `and(owner_id.eq.${user.id},collective_id.is.null)`;
+    const ids = (memberships || []).map(m => m.collective_id);
+    query = query.or(ids.length ? `${own},collective_id.in.(${ids.join(',')})` : own);
+  } else if (profile.role === 'superadmin') {
     // no extra filter
   } else if (profile.active_collective_id) {
     query = query.eq('collective_id', profile.active_collective_id);

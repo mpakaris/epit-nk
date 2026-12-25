@@ -65,7 +65,8 @@
     "trialBannerBtn": "Upgrade to Premium",
     "trialBannerChip": "Trial expires: {date}",
     "upgradeCta": "Upgrade to Premium",
-    "basicCreateLimit": "Basic plan allows 1 document per type. Upgrade to Premium for unlimited."
+    "basicCreateLimit": "Basic plan allows 1 document per type. Upgrade to Premium for unlimited.",
+    "genericError": "Something went wrong. Please try again."
   },
   "dashboard": {
     "viewAll": "All",
@@ -3369,7 +3370,9 @@
         "sent": "Quote sent",
         "draft": "Quote: draft",
         "rejected": "Rejected",
-        "survey": "Survey"
+        "survey": "Survey",
+        "precheck": "Pre-check",
+        "answered": "Pre-check: answered"
       },
       "filter": "Filter",
       "filterAll": "All",
@@ -3383,8 +3386,22 @@
         "results": "{count, plural, one {# result} other {# results}}",
         "quotes": "{count, plural, one {# quote} other {# quotes}}",
         "surveys": "{count, plural, one {# survey} other {# surveys}}",
-        "closed": "{count, plural, one {# closed project} other {# closed projects}}"
-      }
+        "closed": "{count, plural, one {# closed project} other {# closed projects}}",
+        "prechecks": "{count} pre-checks"
+      },
+      "precheckStatus": {
+        "pending": "Waiting",
+        "submitted": "Filled in"
+      },
+      "add": {
+        "chip": "create",
+        "later": "This is coming later."
+      },
+      "cardMenu": "Project menu",
+      "renameTitle": "Rename project",
+      "renameNote": "Offers already sent keep their name.",
+      "save": "Save",
+      "renameFailed": "Could not rename."
     },
     "sortNewest": "Newest",
     "sortOldest": "Oldest",
@@ -3676,7 +3693,10 @@
     "itemsTabMine": "Mine",
     "itemsTemplateSearch": "Search…",
     "itemsTemplateNoResults": "No results",
-    "newPreCheck": "Client Pre-Check"
+    "newPreCheck": "Client Pre-Check",
+    "startNewProject": "Start new project",
+    "createOther": "Other",
+    "newTemplate": "Template"
   },
   "transferModal": {
     "stepPickTitle": "Move to collective",
@@ -3827,6 +3847,13 @@
     "publicSubmittedBody": "A kérdőívet már sikeresen kitöltötted. A szakember hamarosan felveszi veled a kapcsolatot.",
     "publicExpiredTitle": "Hoppá, itt már semmi nincs…",
     "publicExpiredBody": "Ez a link lejárt vagy már nem érvényes. Kérj új linket a szakembertől.",
-    "publicFooter": "OkosSzaki · okosszaki.hu"
+    "publicFooter": "OkosSzaki · okosszaki.hu",
+    "resendTitle": "Send link again",
+    "actionPreview": "Preview",
+    "notFound": "Not found",
+    "dictatedText": "Dictated text",
+    "questionsAndAnswers": "Questions and answers",
+    "noAnswerYet": "No answer yet",
+    "video": "Video"
   }
 }

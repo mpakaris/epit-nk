@@ -12,7 +12,7 @@ import PodProjects, { EMPTY_FILTER } from './PodProjects';
 
 const STRIP_GAP = 8;    // gap between pods in the stack
 
-export default function PodStack({ workspaces, activeId, onActivate, onCreateIn, userCurrency, quoteEntries = [], quoteSections = [] }) {
+export default function PodStack({ workspaces, activeId, onActivate, onCreateIn, userCurrency, quoteEntries = [], quoteSections = [], preChecks = [], jobs = [], onRenamed }) {
   const t = useTranslations('mobilePods');
   const tColl = useTranslations('collectives');
   const router = useRouter();
@@ -49,7 +49,8 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
         const { bg, deep, fg, soft, glass, glow } = colors;
 
         const wsLoading = !!ws.isLoading;
-        const groups  = buildProjectGroups(ws);
+        const preChecksOf = (w) => preChecks.filter(pc => (w.isPersonal ? !pc.collective_id : pc.collective_id === w.id));
+        const groups  = buildProjectGroups({ ...ws, preChecks: preChecksOf(ws), jobs });
         const nActive = groups.filter(g => !g.closed).length;
         const totals = isActive ? quoteTotals(ws.quotes || [], quoteEntries) : {};
         const others = !isActive || !elsewhere ? [] : workspaces.filter(w => w.id !== ws.id).map(w => {
@@ -57,7 +58,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
           const source = w.isPersonal ? elsewhere.personal : elsewhere.shared;
           return {
             id: w.id, name: w.name,
-            groups: buildProjectGroups({ surveys: source.surveys.filter(inW), quotes: source.quotes.filter(inW), projects: source.projects.filter(inW), clients: ws.clients }),
+            groups: buildProjectGroups({ surveys: source.surveys.filter(inW), quotes: source.quotes.filter(inW), projects: source.projects.filter(inW), preChecks: preChecksOf(w), clients: ws.clients, jobs }),
           };
         });
         const memberInitials = (ws.members || []).slice(0, 3).map(m => (m.display_name || m.email || '?').slice(0, 2).toUpperCase());
@@ -156,6 +157,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                 </div>
               ) : (
                 <PodProjects
+                  onRenamed={onRenamed}
                   key={ws.id}
                   ws={ws}
                   groups={groups}

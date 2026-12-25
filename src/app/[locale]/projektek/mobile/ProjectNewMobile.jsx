@@ -7,7 +7,7 @@
  */
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
@@ -55,11 +55,14 @@ export default function ProjectNewMobile() {
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
 
-  const [step, setStep] = useState(1);
-  const [space, setSpace] = useState('personal');
-  const [name, setName] = useState('');
-  const [quoteId, setQuoteId] = useState(null);
-  const [clientId, setClientId] = useState(null);
+  // Opened from a project card's "+": workspace, name, client and offer are already decided
+  const searchParams = useSearchParams();
+  const fromCard = searchParams.get('from') === 'card';
+  const [step, setStep] = useState(fromCard ? 2 : 1);
+  const [space, setSpace] = useState(() => searchParams.get('ws') || 'personal');
+  const [name, setName] = useState(() => searchParams.get('title') || '');
+  const [quoteId, setQuoteId] = useState(() => searchParams.get('quote'));
+  const [clientId, setClientId] = useState(() => searchParams.get('client'));
   const [saving, setSaving] = useState(false);
   const [alertModal, setAlertModal] = useState({ open: false, message: '' });
   const [upgradeDocType, setUpgradeDocType] = useState(null);
@@ -136,6 +139,8 @@ export default function ProjectNewMobile() {
           clientId: clientId || null,
           collectiveId: effectiveCollectiveId,
           quoteId: quoteId || null,
+          surveyId: searchParams.get('survey') || undefined,
+          jobId: searchParams.get('job') || undefined,
           memberIds: currentUser?.id ? [currentUser.id] : [],
         }),
       });
@@ -179,7 +184,7 @@ export default function ProjectNewMobile() {
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: PROJ_BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <CloseBtn onClick={() => router.push(p('/projektek'))} />
+            <CloseBtn onClick={() => (fromCard ? router.back() : router.push(p('/projektek')))} />
             <span style={{ height: 36, padding: '0 14px', borderRadius: 18, fontSize: 13, fontWeight: 700, background: 'rgba(255,255,255,0.18)', display: 'inline-flex', alignItems: 'center' }}>
               {step} / 2
             </span>
@@ -286,7 +291,7 @@ export default function ProjectNewMobile() {
 
       {/* Bottom bar */}
       <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${PROJ_DEEP} 65%, rgba(0,0,0,0))`, display: 'flex', gap: 10 }}>
-        {step === 2 && (
+        {step === 2 && !fromCard && (
           <button aria-label={t('back')} onClick={() => setStep(1)} style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#fff', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
           </button>

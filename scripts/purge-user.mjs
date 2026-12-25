@@ -202,6 +202,7 @@ async function purgeUser(email) {
   // Surveys cascade: entries, items, drawings, media
   await countAndDelete('surveys',                'surveys',                { owner_id: uid });
 
+  await countAndDelete('jobs',                   'jobs',                   { owner_id: uid });
   await countAndDelete('clients',                'clients',                { owner_id: uid });
 
   // Templates
@@ -225,6 +226,7 @@ async function purgeUser(email) {
   const collectiveIds = (ownedMemberships || []).map(m => m.collective_id);
   if (collectiveIds.length > 0) {
     console.log(`  ${String(collectiveIds.length).padStart(4)}  collectives (owned — cascades members/invites)`);
+    if (!DRY_RUN) await admin.from('jobs').delete().in('collective_id', collectiveIds);
     if (!DRY_RUN) await admin.from('collectives').delete().in('id', collectiveIds);
   }
 

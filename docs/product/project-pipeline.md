@@ -20,8 +20,21 @@
 ### Next, in this order
 
 1. **Owner tries it on a phone:** a real receipt (AI grouping, a long receipt on several photos, readability of the joined picture), the workspace switch in the invoice sheet, saving to a collective project and "Projekthez", Időpont and Ügyfél in the create sheet.
-2. **Gaps the redesign opened on mobile:** pre-checks have no list, and the Előzetes and Utókövetés steps are never filled; survey transfer revoke and project transfer have no place outside the old lists.
+2. **Gaps the redesign opened on mobile:** built (see `openTask.md`, E6); owner to try. The Utókövetés step is still never filled.
 3. **Phase A**, then **Phase B**, then the rest of **Phase C** (J6, J8, and J5/J7 on top of `job_id`).
+
+### Creating documents (owner chose version A, 2026-12-25)
+
+Preview: https://claude.ai/artifact/Pwirivrrue8J2Gijb8vTjN (version A; its merge menu is out of scope).
+
+- **Main "+"** starts a new project. Short form.
+- **"+" on a card's grey step** opens the new-document page with title, client and workspace filled in (no confirm sheet). Every step after the furthest document has a "+".
+- **The Projekt step** means accepting an offer (needs F6), never a blank project when an offer exists.
+- **Deferred (owner, too complicated): merging projects and moving documents between them.** Do not build J3's move or any merge. A document in the wrong project can only be deleted and created again.
+- **One offer per project in the UI** (owner): two are too hard to handle for now. "+" only exists on a missing step; duplicating an offer starts a new project. This narrows rule 7. Existing links may still give a card with two, so the card keeps showing them.
+- **Shorter forms:** drop the workspace step (show a chip) and the "how do you want to start" step (small links instead). Fix F10 first.
+- **What can be built before Phase B:** offer from a survey (`survey_id`) and project from an offer (`/accept`, after F6) already group on one card through existing links. The other grey steps (e.g. adding a survey to a card that only has an offer, or anything on a pre-check card) need `job_id`.
+- **Not answered:** may a project have no client? Keep it optional.
 
 ## 1. What changes
 

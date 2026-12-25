@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Sheet from '@/components/mobile/Sheet';
 import { formatMoney } from '@/lib/constants';
+import { addableSteps } from '@/lib/cardSteps';
 
 const BADGE = {
   closed:   ['var(--m-neutral-bg)', 'var(--m-neutral-text)'],
@@ -14,11 +15,13 @@ const BADGE = {
   draft:    ['var(--m-warn-bg)', 'var(--m-warn)'],
   rejected: ['var(--m-danger-bg)', 'var(--m-danger)'],
   survey:   ['var(--m-survey-tint)', 'var(--m-survey-ink)'],
+  precheck: ['var(--m-neutral-bg)', 'var(--m-neutral-text)'],
+  answered: ['var(--m-precheck-tint)', 'var(--m-precheck-ink)'],
 };
 
-// Pre-check and follow-up have no linked documents yet, so those steps stay empty.
+// Follow-up has no documents yet: its "+" only says that it is coming.
 const STEPS = [
-  { id: 'precheck' },
+  { id: 'precheck', list: 'prechecks', route: 'elozetesek', color: 'var(--m-precheck)' },
   { id: 'survey',   list: 'surveys',  route: 'felmeres',  color: 'var(--m-survey)' },
   { id: 'quote',    list: 'quotes',   route: 'ajanlatok', color: 'var(--m-offer)' },
   { id: 'project',  list: 'projects', route: 'projektek', color: 'var(--m-project)' },
@@ -27,10 +30,11 @@ const STEPS = [
 
 const stepOf = (group, doc) => STEPS.find(s => s.list && group[s.list].includes(doc));
 
-export default function ProjectCard({ group, address, docs, found, totals, userCurrency, expanded, onToggle, onOpenDoc }) {
+export default function ProjectCard({ group, address, docs, found, totals, userCurrency, expanded, onToggle, onOpenDoc, onAdd, onMenu }) {
   const t = useTranslations('mobilePods');
   const [choose, setChoose] = useState(null); // step with several documents
   const [badgeBg, badgeFg] = BADGE[group.badge];
+  const addable = addableSteps(group);
 
   const tapStep = (step, docs) => {
     if (docs.length === 1) onOpenDoc(step.route, docs[0].id);
@@ -40,10 +44,11 @@ export default function ProjectCard({ group, address, docs, found, totals, userC
   return (
     <article style={{
       flexShrink: 0, borderRadius: 22, background: 'var(--m-card)', color: 'var(--m-ink)',
-      padding: '14px 10px 6px', display: 'flex', flexDirection: 'column', gap: 4,
+      padding: '14px 6px 6px', display: 'flex', flexDirection: 'column', gap: 4,
       boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7), 0 3px 6px -2px rgba(0,0,0,0.3)',
     }}>
-      <button type="button" onClick={onToggle} aria-expanded={expanded} style={{ width: '100%', minHeight: 44, border: 0, background: 'transparent', color: 'inherit', textAlign: 'left', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, padding: '0 4px' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+      <button type="button" onClick={onToggle} aria-expanded={expanded} style={{ flex: 1, minWidth: 0, minHeight: 44, border: 0, background: 'transparent', color: 'inherit', textAlign: 'left', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, padding: '0 4px' }}>
         <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
           <span style={{ fontSize: 16, fontWeight: 700, overflowWrap: 'anywhere' }}>
             {group.locked && <span role="img" aria-label={t('locked')} style={{ marginRight: 4, color: 'var(--m-warn)' }}>
@@ -57,25 +62,40 @@ export default function ProjectCard({ group, address, docs, found, totals, userC
           {t(`pipeline.badge.${group.badge}`)}
         </span>
       </button>
+      {onMenu && (
+        <button type="button" onClick={onMenu} aria-haspopup="dialog" aria-label={`${t('pipeline.cardMenu')}: ${group.title}`} style={{ flexShrink: 0, width: 44, height: 44, marginTop: -8, border: 0, background: 'transparent', color: 'var(--m-ink-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+      )}
+      </div>
 
-      <div style={{ display: 'flex', gap: 3 }}>
+      <div style={{ display: 'flex', gap: 3, padding: '4px 0 6px' }}>
         {STEPS.map(step => {
           const docs = step.list ? group[step.list] : [];
           const present = docs.length > 0;
+          const canAdd = !present && !!onAdd && addable.includes(step.id);
           const label = t(`pipeline.step.${step.id}`);
+          // Filled: the document exists. White and raised with "+": it can be created. Flat: nothing to do.
+          const look = present ? { background: step.color, color: '#fff' }
+            : canAdd ? { background: 'var(--m-card)', color: 'var(--m-ink)', boxShadow: '0 2px 10px rgba(0,0,0,0.16)' }
+            : { background: 'var(--m-line)', color: 'var(--m-ink-2)' };
           return (
             <button
               key={step.id}
               type="button"
-              disabled={!present}
-              onClick={() => tapStep(step, docs)}
-              aria-label={`${label}: ${present ? docs.length : t('pipeline.missing')}`}
-              style={{ flex: '1 1 auto', minWidth: 0, minHeight: 52, border: 0, background: 'transparent', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', gap: 4, cursor: present ? 'pointer' : 'default' }}
+              disabled={!present && !canAdd}
+              onClick={() => (present ? tapStep(step, docs) : onAdd(step.id))}
+              aria-label={`${label}: ${present ? docs.length : canAdd ? t('pipeline.add.chip') : t('pipeline.missing')}`}
+              style={{ ...look, flex: '1 1 0', minWidth: 0, minHeight: 52, border: 0, borderRadius: 14, padding: '0 1px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: present || canAdd ? 'pointer' : 'default' }}
             >
-              <span style={{ height: 16, borderRadius: 8, background: present ? step.color : 'var(--m-line)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {present && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>}
+              <span style={{ height: 16, display: 'flex', alignItems: 'center' }}>
+                {(present || canAdd) && (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={present ? 'M5 12l5 5 9-10' : 'M12 5v14M5 12h14'} />
+                  </svg>
+                )}
               </span>
-              <span style={{ fontSize: 10.5, textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: present ? 700 : 500, color: present ? 'var(--m-ink)' : 'var(--m-ink-2)' }}>
+              <span style={{ maxWidth: '100%', fontSize: 10, letterSpacing: '-0.03em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: present || canAdd ? 700 : 500 }}>
                 {label}{docs.length > 1 ? ` ×${docs.length}` : ''}
               </span>
             </button>
@@ -89,7 +109,9 @@ export default function ProjectCard({ group, address, docs, found, totals, userC
             const step = stepOf(group, d);
             const detail = step.id === 'quote'
               ? [d.offer_number, t(`quoteStatus.${d.status || 'draft'}`), found[d.id]?.item && t('pipeline.item', { item: found[d.id].item })]
-              : [d.title || d.name];
+              : step.id === 'precheck'
+                ? [d.title, t(`pipeline.precheckStatus.${d.status === 'submitted' ? 'submitted' : 'pending'}`)]
+                : [d.title || d.name];
             return (
               <button key={d.id} type="button" onClick={() => onOpenDoc(step.route, d.id)} style={{ width: '100%', minHeight: 56, border: 0, borderRadius: 16, background: 'var(--m-sheet)', color: 'var(--m-ink)', textAlign: 'left', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
                 <span style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>

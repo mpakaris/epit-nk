@@ -5,7 +5,7 @@ export function makeProjectActions({
   setProjects, setInvoices, setLabourEntries, setProjectRooms,
   uid, isAdmin, collectives, effectiveEntityId, effectiveUser,
 }) {
-  const createProject = async ({ name, description, memberIds = [], startDate, endDate, clientId, entityId: entityIdOverride }) => {
+  const createProject = async ({ name, description, memberIds = [], startDate, endDate, clientId, entityId: entityIdOverride, collectiveId, surveyId, jobId }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
     const res = await fetch('/api/projects', {
       method: 'POST',
@@ -16,6 +16,7 @@ export function makeProjectActions({
         endDate: endDate || null,
         clientId: clientId || null,
         entityId: entityIdOverride || effectiveEntityId,
+        collectiveId, surveyId, jobId,
       }),
     });
     const data = await res.json();

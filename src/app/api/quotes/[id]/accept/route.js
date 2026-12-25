@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -35,8 +36,14 @@ export async function POST(request, { params }) {
   if (quote.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 
-  if (quote.status === 'accepted') {
-    return Response.json({ error: 'Az ajánlat már el van fogadva.' }, { status: 409 });
+  const statusBlocked = await checkCollectiveStatus(admin, quote.collective_id);
+  if (statusBlocked) return statusBlocked;
+
+  // An offer gets one project. An offer accepted without one (status change only) can still get it.
+  if (quote.project_id) {
+    const { data: existing } = await admin.from('projects')
+      .select('id').eq('id', quote.project_id).is('deleted_at', null).maybeSingle();
+    if (existing) return Response.json({ error: 'Ehhez az ajánlathoz már tartozik projekt.' }, { status: 409 });
   }
 
   // Accepting creates a project, so the caller needs the right to create one
@@ -60,6 +67,7 @@ export async function POST(request, { params }) {
       end_date:      quote.end_date   || null,
       client_id:     quote.client_id  || null,
       survey_id:     quote.survey_id  || null,
+      ...(quote.job_id && { job_id: quote.job_id }),
     }])
     .select()
     .single();

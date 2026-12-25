@@ -65,7 +65,8 @@
     "trialBannerBtn": "Prémiumra váltás",
     "trialBannerChip": "Próba lejár: {date}",
     "upgradeCta": "Prémiumra váltás",
-    "basicCreateLimit": "Bázis csomagban maximum 1 dokumentum hozható létre. Váltj Prémiumra."
+    "basicCreateLimit": "Bázis csomagban maximum 1 dokumentum hozható létre. Váltj Prémiumra.",
+    "genericError": "Hiba történt. Kérjük, próbáld újra."
   },
   "sidebar": {
     "expand": "Kibontás",
@@ -3369,7 +3370,9 @@
         "sent": "Ajánlat elküldve",
         "draft": "Ajánlat: tervezet",
         "rejected": "Elutasítva",
-        "survey": "Felmérés"
+        "survey": "Felmérés",
+        "precheck": "Előzetes",
+        "answered": "Előzetes: kitöltve"
       },
       "filter": "Szűrő",
       "filterAll": "Mind",
@@ -3383,8 +3386,22 @@
         "results": "{count} találat",
         "quotes": "{count} ajánlat",
         "surveys": "{count} felmérés",
-        "closed": "{count} lezárt projekt"
-      }
+        "closed": "{count} lezárt projekt",
+        "prechecks": "{count} előzetes"
+      },
+      "precheckStatus": {
+        "pending": "Várakozik",
+        "submitted": "Kitöltve"
+      },
+      "add": {
+        "chip": "létrehozás",
+        "later": "Ez a funkció hamarosan érkezik."
+      },
+      "cardMenu": "Projekt menü",
+      "renameTitle": "Projekt átnevezése",
+      "renameNote": "Az elküldött ajánlatok megtartják a nevüket.",
+      "save": "Mentés",
+      "renameFailed": "Az átnevezés nem sikerült."
     },
     "sortNewest": "Legújabb",
     "sortOldest": "Legrégebbi",
@@ -3676,7 +3693,10 @@
     "itemsTabMine": "Saját",
     "itemsTemplateSearch": "Keresés…",
     "itemsTemplateNoResults": "Nincs találat",
-    "newPreCheck": "Ügyfél Pre-Check"
+    "newPreCheck": "Ügyfél Pre-Check",
+    "startNewProject": "Új projekt indítása",
+    "createOther": "Egyéb",
+    "newTemplate": "Sablon"
   },
   "transferModal": {
     "stepPickTitle": "Áthelyezés kollektívába",
@@ -3827,6 +3847,13 @@
     "publicSubmittedBody": "A kérdőívet már sikeresen kitöltötted. A szakember hamarosan felveszi veled a kapcsolatot.",
     "publicExpiredTitle": "Hoppá, itt már semmi nincs…",
     "publicExpiredBody": "Ez a link lejárt vagy már nem érvényes. Kérj új linket a szakembertől.",
-    "publicFooter": "OkosSzaki · okosszaki.hu"
+    "publicFooter": "OkosSzaki · okosszaki.hu",
+    "resendTitle": "Link küldése újra",
+    "actionPreview": "Előnézet",
+    "notFound": "Nem található",
+    "dictatedText": "Diktált szöveg",
+    "questionsAndAnswers": "Kérdések és válaszok",
+    "noAnswerYet": "Még nincs válasz",
+    "video": "Videó"
   }
 }

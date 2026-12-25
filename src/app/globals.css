@@ -2244,6 +2244,10 @@ input[type="month"] {
   --m-survey-deep:  #06302C;
   --m-survey-tint:  #D9F2EE;
   --m-survey-ink:   #0A5C53;
+  --m-precheck: #0891B2;
+  --m-precheck-deep: #0C2A36;
+  --m-precheck-tint: #DDF3F8;
+  --m-precheck-ink: #0B5A70;
   --m-offer:        #6D3FD1;
   --m-offer-deep:   #1C1038;
   --m-offer-tint:   #EDE7FB;
@@ -2254,6 +2258,7 @@ input[type="month"] {
   --m-appointment: #2F5BFF;
   --m-diary:       #BE185D;
   --m-client:      #881337;
+  --m-template: #7C2D12;
   --m-project-ink:  #1F2A3C;
 
   /* Workspace identity colours — pod strip, dock "+", workspace chip only */

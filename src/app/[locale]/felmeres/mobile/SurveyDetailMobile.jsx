@@ -25,6 +25,7 @@ import TemplatePicker from '@/app/[locale]/ajanlatok/mobile/TemplatePicker';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { PHOTOS_PER_SECTION } from '@/lib/featureGates';
+import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
@@ -1095,6 +1096,7 @@ function SurveyDetailMobileInner() {
   useEffect(() => { dictateEntryIdRef.current = dictateEntryId; }, [dictateEntryId]);
 
   const { handleError: handleReadOnly, handleResponse, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
+  const transfer = useDocumentTransfer({ documentType: 'survey', doc: surveys.find(s => s.id === id) || directSurvey, onUpgrade: openUpgrade });
 
   if (loading || !dataReady || directFetching) return (
     <div className="pod-screen-dark m-screen-2 m-scroll" style={{ background: SURVEY_DEEP }}>
@@ -1308,6 +1310,10 @@ function SurveyDetailMobileInner() {
       icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M9 12a3 3 0 106 0 3 3 0 10-6 0"/></svg>,
       label: isArchived ? t('ctxRestore') : t('ctxInactivate'),
       onClick: () => { if (guardReadOnly()) return; closeSheet(); setConfirmOp('archive'); setSheet('confirm'); },
+    },
+    transfer.action && {
+      icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={transfer.action.type === 'revoke' ? 'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3' : 'M7 17L17 7M9 7h8v8'} /></svg>,
+      label: transfer.action.label, onClick: () => { closeSheet(); transfer.action.run(); },
     },
     showOwnerActions && !survey.is_seed && {
       icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>,
@@ -2154,6 +2160,7 @@ function SurveyDetailMobileInner() {
         />
       </div>
 
+      {transfer.element}
     </div>
   );
 }

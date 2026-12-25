@@ -16,7 +16,7 @@ export async function GET(request) {
 
   const query = admin
     .from('pre_checks')
-    .select('id, title, contact_email, contact_phone, contact_name, collective_id, status, token, created_at, submitted_at, pre_check_media(public_url, mime_type)')
+    .select('*, pre_check_media(public_url, mime_type)')
     .eq('owner_id', user.id)
     .is('deleted_at', null)
     .order('created_at', { ascending: false });

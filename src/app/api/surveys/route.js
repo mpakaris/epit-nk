@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit, logError } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { jobLink } from '@/lib/jobs';
 
 async function getCallerProfile(supabase, admin) {
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -49,7 +50,7 @@ export async function POST(request) {
   const ctx = await getCallerProfile(supabase, admin);
   if (ctx.error) return Response.json({ error: ctx.error }, { status: ctx.status });
 
-  const { title, notes, date, location, client_id, collective_id: bodyCollectiveId, shared_with = [] } = await request.json();
+  const { title, notes, date, location, client_id, collective_id: bodyCollectiveId, shared_with = [], job_id } = await request.json();
   if (!title?.trim()) return Response.json({ error: 'A cím kötelező' }, { status: 400 });
 
   const { profile, user } = ctx;
@@ -77,6 +78,9 @@ export async function POST(request) {
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);
   if (statusBlocked) return statusBlocked;
 
+  const link = await jobLink(admin, { jobId: job_id, userId: user.id, collectiveId, table: 'surveys' });
+  if (link.blocked) return link.blocked;
+
   const { data: survey, error: insertErr } = await admin.from('surveys').insert([{
     owner_id:      user.id,
     collective_id: collectiveId,
@@ -86,6 +90,7 @@ export async function POST(request) {
     date:          date || null,
     location:      location?.trim() || null,
     created_by:    user.id,
+    ...link.fields,
   }]).select().single();
 
   if (insertErr) {

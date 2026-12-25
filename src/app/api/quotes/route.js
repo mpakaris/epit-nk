@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { jobLink } from '@/lib/jobs';
 
 // Returns the caller's personal quotes (collective_id IS NULL) regardless of active workspace.
 // Used by the project/survey new-form pickers when the user is in collective context.
@@ -38,6 +39,7 @@ export async function POST(request) {
     start_date, end_date, status = 'draft',
     client_id, shared_with = [], tax_percent = 0,
     survey_id,
+    job_id,
     collective_id: bodyCollectiveId,
   } = body;
 
@@ -89,6 +91,9 @@ export async function POST(request) {
     .lt('created_at', `${year + 1}-01-01`);
   const offerNumber = `${year}/${String((quoteCount || 0) + 1).padStart(3, '0')}`;
 
+  const link = await jobLink(admin, { jobId: job_id, surveyId: survey_id, userId: user.id, collectiveId, table: 'quotes', isSuperAdmin: profile.role === 'superadmin' });
+  if (link.blocked) return link.blocked;
+
   const { data, error } = await admin.from('quotes').insert([{
     owner_id:         user.id,
     collective_id:    collectiveId,
@@ -111,6 +116,7 @@ export async function POST(request) {
     payment_method:        profile.payment_method        || null,
     deposit_percent:       profile.deposit_percent       ?? 0,
     warranty_months:       profile.warranty_months       ?? 0,
+    ...link.fields,
   }]).select().single();
 
   if (error) {

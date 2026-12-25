@@ -8,12 +8,12 @@ export function makeSurveyActions({
   setSurveyLayoutsBySurvey, setSurveyDrawingsBySurvey, setSurveyItemsBySurvey,
   uid, isAdmin, collectives, effectiveUser, activeCollectiveId,
 }) {
-  const createSurvey = async ({ title, notes, date, location, clientId, sharedWith = [], collectiveId: collectiveIdOverride }) => {
+  const createSurvey = async ({ title, notes, date, location, clientId, sharedWith = [], collectiveId: collectiveIdOverride, jobId }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
     const res = await fetch('/api/surveys', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, notes, date: date || null, location, client_id: clientId || null, collective_id: collectiveIdOverride ?? activeCollectiveId ?? null, shared_with: sharedWith }),
+      body: JSON.stringify({ title, notes, date: date || null, location, client_id: clientId || null, collective_id: collectiveIdOverride !== undefined ? collectiveIdOverride : (activeCollectiveId ?? null), shared_with: sharedWith, job_id: jobId }),
     });
     const data = await res.json();
     if (!res.ok) {

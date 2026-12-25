@@ -210,13 +210,13 @@ export function DemoProvider({ children }) {
   };
 
   // ── Projects ───────────────────────────────────────────────────────────────
-  const createProject = async ({ name, description, memberIds = [], startDate, endDate, clientId, collectiveId }) => {
+  const createProject = async ({ name, description, memberIds = [], startDate, endDate, clientId, collectiveId, surveyId }) => {
     const proj = {
       id: demoId('proj'), owner_id: ID.userOwner, created_by: ID.userOwner,
       collective_id: collectiveId || activeCollectiveId || null,
       name, description: description || '',
       start_date: startDate || null, end_date: endDate || null,
-      client_id: clientId || null, status: 'active',
+      client_id: clientId || null, status: 'active', survey_id: surveyId || null,
       members: memberIds.length ? memberIds : [ID.userOwner],
       created_at: new Date().toISOString(),
     };
@@ -482,7 +482,7 @@ export function DemoProvider({ children }) {
       memberIds, startDate: quote.start_date, endDate: quote.end_date,
       clientId: quote.client_id, collectiveId: quote.collective_id,
     });
-    await updateQuoteStatus(quoteId, 'accepted');
+    await updateQuote(quoteId, { status: 'accepted', project_id: proj.id });
     return proj;
   };
 

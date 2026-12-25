@@ -2,21 +2,23 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import BottomSheet from '@/components/mobile/BottomSheet';
 import Sheet from '@/components/mobile/Sheet';
-import { ClipboardList, FileText, Trash2 } from 'lucide-react';
+import PreCheckSendSheet, { preCheckLink } from '@/components/mobile/PreCheckSendSheet';
+import { newDocumentPath } from '@/lib/cardSteps';
+import { ClipboardList, FileText, Eye, Send } from 'lucide-react';
 
 const C       = '#0891B2'; // cyan — precheck module color
 const DEEP    = '#0D0F13';
 const GLASS   = 'rgba(255,255,255,0.18)';
 const CARD_SH = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
-function statusLabel(status) {
-  if (status === 'submitted') return { label: 'Kitöltve',   bg: 'rgba(255,255,255,0.22)', fg: '#fff' };
-  if (status === 'closed')    return { label: 'Lezárva',    bg: 'rgba(255,255,255,0.14)', fg: 'rgba(255,255,255,0.7)' };
-  return                               { label: 'Várakozik', bg: 'rgba(255,255,255,0.14)', fg: 'rgba(255,255,255,0.8)' };
+function statusChip(status) {
+  if (status === 'submitted') return { key: 'statusSubmitted', bg: 'rgba(255,255,255,0.22)', fg: '#fff' };
+  if (status === 'closed')    return { key: 'statusClosed',    bg: 'rgba(255,255,255,0.14)', fg: 'rgba(255,255,255,0.7)' };
+  return                               { key: 'statusPending', bg: 'rgba(255,255,255,0.14)', fg: 'rgba(255,255,255,0.8)' };
 }
 
 function Pod({ title, icon, children, open, onToggle }) {
@@ -49,6 +51,7 @@ export default function PreCheckDetailMobile() {
   const router  = useRouter();
   const tP      = useTranslations('preCheck');
   const tc      = useTranslations('common');
+  const locale  = useLocale();
   const { isDemoMode } = useApp();
 
   const p = path => isDemoMode ? `/demo${path}` : path;
@@ -61,6 +64,8 @@ export default function PreCheckDetailMobile() {
   const [lightbox, setLightbox]   = useState(null);
   const [declining, setDeclining] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [sending, setSending]     = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const togglePod = (key) => setOpenPod(prev => prev === key ? null : key);
 
@@ -83,7 +88,9 @@ export default function PreCheckDetailMobile() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'close' }),
       });
-      if (res.ok) router.push(p('/elozetesek'));
+      if (res.ok) { router.push(p('/dashboard')); return; }
+      const { error } = await res.json().catch(() => ({}));
+      setDeleteError(error || tc('genericError'));
     } finally {
       setDeclining(false);
     }
@@ -131,11 +138,11 @@ export default function PreCheckDetailMobile() {
 
   if (!preCheck) return (
     <div style={{ minHeight: 'var(--100vh,100dvh)', background: DEEP, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 16 }}>
-      Nem található
+      {tP('notFound')}
     </div>
   );
 
-  const statusCfg  = statusLabel(preCheck.status);
+  const statusCfg  = statusChip(preCheck.status);
   const voiceText  = (preCheck.voice_notes || [])[0]?.text || '';
   const questions  = preCheck.questions  || [];
   const answers    = preCheck.answers    || [];
@@ -180,11 +187,11 @@ export default function PreCheckDetailMobile() {
             <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.8)' }}>{preCheck.contact_phone}</span>
           )}
           <span style={{ height: 26, padding: '0 10px', borderRadius: 13, background: statusCfg.bg, color: statusCfg.fg, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>
-            {statusCfg.label}
+            {tP(statusCfg.key)}
           </span>
           {preCheck.submitted_at && (
             <span style={{ fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.55)' }}>
-              {new Date(preCheck.submitted_at).toLocaleDateString('hu-HU', { month: 'long', day: 'numeric' })}
+              {new Date(preCheck.submitted_at).toLocaleDateString(locale, { month: 'long', day: 'numeric' })}
             </span>
           )}
         </div>
@@ -195,7 +202,7 @@ export default function PreCheckDetailMobile() {
 
         {/* Prompt pod */}
         {voiceText ? (
-          <Pod open={openPod === 'prompt'} onToggle={() => togglePod('prompt')} title="Diktált szöveg" icon={
+          <Pod open={openPod === 'prompt'} onToggle={() => togglePod('prompt')} title={tP('dictatedText')} icon={
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="2.2" strokeLinecap="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
           }>
             <p style={{ margin: 0, fontSize: 15, fontWeight: 500, color: '#3A3F4A', lineHeight: 1.65 }}>{voiceText}</p>
@@ -203,7 +210,7 @@ export default function PreCheckDetailMobile() {
         ) : null}
 
         {/* Questions + Answers pod */}
-        <Pod open={openPod === 'qa'} onToggle={() => togglePod('qa')} title={`Kérdések & Válaszok (${questions.length})`} icon={
+        <Pod open={openPod === 'qa'} onToggle={() => togglePod('qa')} title={`${tP('questionsAndAnswers')} (${questions.length})`} icon={
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
         }>
           {questions.length === 0 ? (
@@ -217,7 +224,7 @@ export default function PreCheckDetailMobile() {
                   {q.text}
                 </span>
                 <span style={{ fontSize: 15, fontWeight: 600, color: ans?.value ? '#0E1116' : '#C9C5BA', paddingLeft: 26 }}>
-                  {ans?.value || (preCheck.status === 'submitted' ? '—' : 'Még nincs válasz')}
+                  {ans?.value || (preCheck.status === 'submitted' ? '—' : tP('noAnswerYet'))}
                 </span>
                 {i < questions.length - 1 && <div style={{ height: 1, background: '#F1F1F3', marginTop: 6 }} />}
               </div>
@@ -232,7 +239,7 @@ export default function PreCheckDetailMobile() {
         </Pod>
 
         {/* Images pod */}
-        <Pod open={openPod === 'media'} onToggle={() => togglePod('media')} title={`Képek & Videók (${media.length})`} icon={
+        <Pod open={openPod === 'media'} onToggle={() => togglePod('media')} title={`${tP('detailMediaTitle')} (${media.length})`} icon={
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="2.2" strokeLinecap="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
         }>
           {media.length === 0 ? (
@@ -246,7 +253,7 @@ export default function PreCheckDetailMobile() {
                     ? <img src={m.public_url} alt={m.file_name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     : <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A8E95" strokeWidth="2" strokeLinecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-                        <span style={{ fontSize: 10, color: '#8A8E95', fontWeight: 600 }}>Videó</span>
+                        <span style={{ fontSize: 10, color: '#8A8E95', fontWeight: 600 }}>{tP('video')}</span>
                       </div>
                   }
                 </button>
@@ -262,11 +269,15 @@ export default function PreCheckDetailMobile() {
         onClose={() => setMenuOpen(false)}
         title={preCheck.title}
         actions={[
-          { icon: ClipboardList, label: tP('actionCreateSurvey'), onClick: () => router.push(p('/felmeres/uj')) },
-          { icon: FileText,      label: tP('actionCreateOffer'),  onClick: () => router.push(p('/ajanlatok/uj')) },
+          { icon: Eye, label: tP('actionPreview'), onClick: () => window.open(`${preCheckLink(preCheck)}?preview=1`, '_blank') },
+          ...(preCheck.status === 'pending' ? [{ icon: Send, label: tP('resendTitle'), onClick: () => setSending(true) }] : []),
+          { icon: ClipboardList, label: tP('actionCreateSurvey'), onClick: () => router.push(p(newDocumentPath('survey', { title: preCheck.title, jobId: preCheck.job_id, collectiveId: preCheck.collective_id }))) },
+          { icon: FileText,      label: tP('actionCreateOffer'),  onClick: () => router.push(p(newDocumentPath('quote', { title: preCheck.title, jobId: preCheck.job_id, collectiveId: preCheck.collective_id }))) },
         ]}
         onDelete={() => setConfirmDelete(true)}
       />
+
+      {sending && <PreCheckSendSheet preCheck={preCheck} onClose={() => setSending(false)} />}
 
       {/* ── Confirm delete ────────────────────────────────────────────────── */}
       {confirmDelete && (
@@ -286,6 +297,7 @@ export default function PreCheckDetailMobile() {
         >
           <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>{tP('declineConfirmTitle')}</span>
           <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: '#4A4F57' }}>{tP('declineConfirmBody')}</span>
+          {deleteError && <span role="alert" style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-danger)' }}>{deleteError}</span>}
         </Sheet>
       )}
 
