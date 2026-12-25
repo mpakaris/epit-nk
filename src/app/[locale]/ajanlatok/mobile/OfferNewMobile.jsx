@@ -14,6 +14,7 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import AudioRecorder from '@/components/AudioRecorder';
 import Sheet from '@/components/mobile/Sheet';
 import QuickClientSheet from './QuickClientSheet';
+import CardContext from '@/components/mobile/CardContext';
 
 const VIOLET = {
   bg: '#6D3FD1', fg: '#fff', deep: '#1C1038',
@@ -530,6 +531,7 @@ export default function OfferNewMobile() {
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
+            <CardContext />
             <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: VIOLET.soft }}>{t('new')}</span>
             <h1 style={{ position: 'relative', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
               {t('originTitle')}
@@ -581,6 +583,7 @@ export default function OfferNewMobile() {
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
+            <CardContext />
             <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: VIOLET.soft }}>{t('aiDescribeKicker')}</span>
             <h1 style={{ position: 'relative', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
               {t('aiDescribeHeading')}
@@ -687,6 +690,7 @@ export default function OfferNewMobile() {
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
+            <CardContext />
             <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: VIOLET.soft }}>{t('new')}</span>
             <h1 style={{ position: 'relative', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
               {t('survey')}
@@ -765,6 +769,7 @@ export default function OfferNewMobile() {
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
+            <CardContext />
             <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: VIOLET.soft }}>{t('new')}</span>
             <h1 style={{ position: 'relative', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
               {t('quotePickTitle')}
@@ -859,6 +864,7 @@ export default function OfferNewMobile() {
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
+            <CardContext />
             <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: VIOLET.soft }}>{t('new')}</span>
             <h1 style={{ position: 'relative', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
               {t('basicData')}
@@ -867,7 +873,8 @@ export default function OfferNewMobile() {
 
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
-            {/* Title */}
+            {/* Title: a card's offer takes the project's name */}
+            {!(fromCard && searchParams.get('title')) && (
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('metaTitle')}</span>
               <input
@@ -879,6 +886,7 @@ export default function OfferNewMobile() {
                 style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: '#0E1116' }}
               />
             </label>
+            )}
 
             {/* Client */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

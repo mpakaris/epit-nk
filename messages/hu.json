@@ -3696,7 +3696,8 @@
     "newPreCheck": "Ügyfél Pre-Check",
     "startNewProject": "Új projekt indítása",
     "createOther": "Egyéb",
-    "newTemplate": "Sablon"
+    "newTemplate": "Sablon",
+    "workspace": "Munkaterület"
   },
   "transferModal": {
     "stepPickTitle": "Áthelyezés kollektívába",

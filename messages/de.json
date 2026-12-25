@@ -3696,7 +3696,8 @@
     "newPreCheck": "Kunden Pre-Check",
     "startNewProject": "Neues Projekt starten",
     "createOther": "Sonstiges",
-    "newTemplate": "Vorlage"
+    "newTemplate": "Vorlage",
+    "workspace": "Arbeitsbereich"
   },
   "transferModal": {
     "stepPickTitle": "In Kollektiv verschieben",

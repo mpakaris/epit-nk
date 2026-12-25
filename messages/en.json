@@ -3696,7 +3696,8 @@
     "newPreCheck": "Client Pre-Check",
     "startNewProject": "Start new project",
     "createOther": "Other",
-    "newTemplate": "Template"
+    "newTemplate": "Template",
+    "workspace": "Workspace"
   },
   "transferModal": {
     "stepPickTitle": "Move to collective",

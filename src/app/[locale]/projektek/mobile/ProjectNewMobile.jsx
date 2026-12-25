@@ -20,6 +20,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import Sheet from '@/components/mobile/Sheet';
+import CardContext from '@/components/mobile/CardContext';
 
 const PROJ_BG = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -190,6 +191,7 @@ export default function ProjectNewMobile() {
             </span>
             <span style={{ width: 48 }} />
           </div>
+          <CardContext />
           <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.80)' }}>{t('newProject')}</span>
           <h1 style={{ position: 'relative', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
             {step === 1 ? t('destinationTitle') : t('formTitle')}
@@ -243,11 +245,13 @@ export default function ProjectNewMobile() {
         {/* Step 2: form */}
         {step === 2 && (
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {/* Name */}
+            {/* Name: a card's project already has one */}
+            {!(fromCard && searchParams.get('title')) && (
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('nameLabel')} *</span>
               <input type="text" placeholder={t('namePlaceholder')} value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
             </label>
+            )}
 
             {/* Quote picker */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

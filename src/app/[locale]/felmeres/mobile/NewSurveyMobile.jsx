@@ -11,6 +11,7 @@ import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import AudioRecorder from '@/components/AudioRecorder';
 import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
+import CardContext from '@/components/mobile/CardContext';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 
@@ -437,6 +438,7 @@ export default function NewSurveyMobile() {
             </span>
             <span style={{ width: 48 }} />
           </div>
+          <CardContext />
           <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: headerSoft }}>
             {tS('new')}
           </span>
