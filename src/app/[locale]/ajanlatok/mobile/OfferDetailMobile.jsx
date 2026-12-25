@@ -6,6 +6,7 @@
  * client comments, history. Sticky action bar changes with status.
  */
 
+import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -884,8 +885,7 @@ function OfferDetailMobileInner({ quoteId }) {
                         <button type="button" onClick={() => setDocMediaMode('drawings')}
                           style={{ padding: 0, border: 0, borderRadius: 16, overflow: 'hidden', cursor: 'pointer', display: 'grid', gridTemplateColumns: docDrawings.length > 1 ? '1fr 1fr' : '1fr', gap: 2, height: 76, background: '#F7F5EF' }}>
                           {docDrawings.slice(0, 2).map((d, i) => (
-                            <span key={d.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', overflow: 'hidden' }}
-                              dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;object-fit:contain"') || '' }} />
+                            <span key={d.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', overflow: 'hidden' }}><SvgImage svg={d.svg_data} /></span>
                           ))}
                         </button>
                       ) : (
@@ -2203,8 +2203,7 @@ function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEdi
                   const isLast = i === 1 && sectionDrawings.length > 2;
                   return (
                     <span key={d.id} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', overflow: 'hidden' }}>
-                      <span style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                        dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;object-fit:contain;pointer-events:none"') || '' }} />
+                      <span style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SvgImage svg={d.svg_data} /></span>
                       {isLast && <span style={{ position: 'absolute', inset: 0, background: 'rgba(14,17,22,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#fff' }}>+{sectionDrawings.length - 1}</span>}
                     </span>
                   );

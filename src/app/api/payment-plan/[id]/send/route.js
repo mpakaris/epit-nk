@@ -1,3 +1,4 @@
+import { fetchStoredFile } from '@/lib/storedFile';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -86,7 +87,7 @@ export async function POST(request, { params }) {
   const invoiceFile = files[0];
   const attachments = [];
   try {
-    const fileRes = await fetch(invoiceFile.file_url);
+    const fileRes = await fetchStoredFile(invoiceFile.file_url);
     if (fileRes.ok) {
       const buffer = Buffer.from(await fileRes.arrayBuffer());
       attachments.push({

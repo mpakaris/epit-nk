@@ -153,7 +153,10 @@ Pricing questions C1-C6: see Part C in `design/desktop/PARITY_GAPS.md`.
 
 **S12. Pre-check in any collective.** `api/pre-checks/route.js` (POST) stores `collective_id` without a membership and role check. Verified. **Done 2026-12-25, committed 2026-12-26, not tried.**
 
-**S14. Stored XSS through drawings (P1, suggested launch blocker).** `svg_data` is stored unsanitised (survey and quote drawing routes) and rendered with `dangerouslySetInnerHTML`. Sanitise with an allowlist on write and on render. Found by reading, not tried.
+**S14. Stored XSS through drawings (P1, suggested launch blocker).** `svg_data` is stored unsanitised (survey and quote drawing routes) and rendered with `dangerouslySetInnerHTML`. Found by reading. **Fixed 2026-12-26, committed 2026-12-26, not tried:** drawings render as images (`components/SvgImage.jsx`). Open and re-save one drawing on a phone and desktop.
+
+**S15. Database RLS and invoice bucket (P1).** Written 2026-12-26, **not applied.** Run `supabase/checks/security_audit.sql`, apply `221_rls_all_tables.sql`, then `222_invoices_bucket_own_folder.sql`. Then try signup, login, a survey and a quote, and image and PDF uploads as a user, a contributor and an impersonating superadmin. Today any signed-in user can list and download every invoice file.
+- Still open afterwards (S9): the bucket is public, so anyone with a file's URL can open it; this needs signed URLs. `uploadInvoiceImage` shows a raw storage error for a rejected size or type.
 
 **S13. Pre-checks survive account deletion.** `src/lib/softDeleteUser.js` does not touch `pre_checks`, which hold contact names, emails and phones. Verified. Include `pre_check_media`. Relates to L10. **Done 2026-12-25 for personal pre-checks, committed 2026-12-26, not tried;** collective ones stay with the collective.
 

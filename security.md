@@ -12,9 +12,10 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 ## High
 
 - Platform `admin` can still delete files across tenants in `api/payment-plan/[id]/files/[fileId]`, `api/diary/photos/[id]` and `api/surveys/[id]/drawings/[drawingId]`.
-- The `invoices` storage bucket is public and any signed-in user can read or upload (migration 005; verify live).
+- The `invoices` storage bucket is public (confirmed live 2026-12-26) and any signed-in user can list, read and upload. `222` limits this to own folders; the public URLs remain.
+- Server downloads of stored URLs (email attachments) are limited to our own storage (fixed 2026-12-26, `lib/storedFile.js`).
 
-5. **Stored XSS through drawings.** `svg_data` is saved unsanitised by the survey and quote drawing routes and rendered with `dangerouslySetInnerHTML`. A collective member could run script in a colleague's or superadmin's session. Fix: allowlist-sanitise on write and on render.
+5. **Stored XSS through drawings** (fixed 2026-12-26). The API still stores any string, so drawings must only be shown through `<SvgImage>`.
 6. **God mode cookies are readable by JavaScript** (`god_mode_user`, `god_mode_entity`). The server honours them only for superadmin sessions, but XSS in such a session controls impersonation. Fix: server-set, `HttpOnly`, signed.
 7. **Service role everywhere.** Every API route bypasses RLS, so one missing check exposes all data. RLS and revoked grants only cover direct REST access.
 8. **No CSRF token.** Protection relies on `SameSite=Lax`.

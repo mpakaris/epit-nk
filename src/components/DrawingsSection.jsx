@@ -1,12 +1,13 @@
 'use client';
 
+import { mergeDrawing, svgInner } from '@/lib/drawing';
+import SvgImage from '@/components/SvgImage';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, PenLine, Plus, X } from 'lucide-react';
 import DrawingPad from '@/components/DrawingPad';
 import useMobile from '@/hooks/useMobile';
 
-const extractInner = s => s?.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1] ?? '';
 
 export default function DrawingsSection({ drawings = [], onSave, onDelete, canEdit = true, canAdd = canEdit, canDelete = canEdit, compact = false, triggerCount = 0, hideHeader = false }) {
   const t  = useTranslations('drawings');
@@ -31,16 +32,11 @@ export default function DrawingsSection({ drawings = [], onSave, onDelete, canEd
     try {
       let finalSvg = newSvg;
       if (editingDrawing?.id) {
-        const oldInner = extractInner(editingDrawing.svg_data);
-        const newInner = extractInner(newSvg);
-        if (!newInner.trim()) { setEditingDrawing(null); return; }
-        const openTag = newSvg.match(/<svg[^>]*>/)?.[0] || '<svg>';
-        const openTagWithXlink = openTag.includes('xmlns:xlink') ? openTag
-          : openTag.replace('>', ' xmlns:xlink="http://www.w3.org/1999/xlink">');
-        finalSvg = `${openTagWithXlink}${oldInner}${newInner}</svg>`;
-        await onDelete(editingDrawing.id);
+        if (!svgInner(newSvg).trim()) { setEditingDrawing(null); return; }
+        finalSvg = mergeDrawing(editingDrawing.svg_data, newSvg);
       }
       await onSave(finalSvg);
+      if (editingDrawing?.id) await onDelete(editingDrawing.id);
       setEditingDrawing(null);
     } catch (err) {
       console.error('Drawing save error:', err);
@@ -55,8 +51,6 @@ export default function DrawingsSection({ drawings = [], onSave, onDelete, canEd
     finally { setDeleting(null); }
   };
 
-  const svgThumb = (d) =>
-    d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;object-fit:contain;pointer-events:none"') || '';
 
   // compact = inline trigger only (no grid rendered here)
   if (compact) {
@@ -104,8 +98,7 @@ export default function DrawingsSection({ drawings = [], onSave, onDelete, canEd
                   style={{ position: 'absolute', inset: 0, border: 0, background: 'transparent', cursor: 'pointer', padding: 0 }}
                   aria-label={`${t('alt')} ${idx + 1}`} />
               )}
-              <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
-                dangerouslySetInnerHTML={{ __html: svgThumb(d) }} />
+              <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}><SvgImage svg={d.svg_data} /></div>
               {canDelete && (
                 <button
                   type="button"

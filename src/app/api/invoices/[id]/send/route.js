@@ -1,3 +1,4 @@
+import { fetchStoredFile } from '@/lib/storedFile';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -145,7 +146,7 @@ export async function POST(request, { params }) {
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 8000);
-      const fileRes = await fetch(invoice.image_url, { signal: ctrl.signal });
+      const fileRes = await fetchStoredFile(invoice.image_url, { signal: ctrl.signal });
       clearTimeout(timer);
       if (fileRes.ok) {
         const buffer = Buffer.from(await fileRes.arrayBuffer());

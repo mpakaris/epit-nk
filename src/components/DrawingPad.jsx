@@ -1,5 +1,6 @@
 'use client';
 
+import { svgSize } from '@/lib/drawing';
 import React, { useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
@@ -38,6 +39,10 @@ const DrawingPad = forwardRef(function DrawingPad({ onSave, onCancel, saving, ba
     ? 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(backgroundSvg)))
     : undefined;
 
+  // An existing drawing keeps its own proportions on every device.
+  const size  = svgSize(backgroundSvg);
+  const ratio = size ? size.width / size.height : isMobile ? 9 / 16 : 16 / 9;
+
   // Expose requestClose() so the parent sheet's ✕ button can go through the dirty check
   useImperativeHandle(ref, () => ({
     requestClose: () => {
@@ -59,7 +64,7 @@ const DrawingPad = forwardRef(function DrawingPad({ onSave, onCancel, saving, ba
   };
 
   return (
-    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', padding: '10px 14px 14px', gap: 10, boxSizing: 'border-box' }}>
+    <div style={{ width: '100%', height: isMobile ? '100%' : 'auto', display: 'flex', flexDirection: 'column', padding: isMobile ? '10px 14px calc(14px + env(safe-area-inset-bottom))' : '10px 14px 14px', gap: 10, boxSizing: 'border-box' }}>
 
       {/* Toolbar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
@@ -115,9 +120,14 @@ const DrawingPad = forwardRef(function DrawingPad({ onSave, onCancel, saving, ba
         </button>
       </div>
 
-      {/* Canvas — 9:16 portrait on mobile, 16:9 landscape on desktop */}
+      {/* Canvas — new drawings are 9:16 on mobile, 16:9 on desktop. On mobile it takes the height
+          left over by the toolbar and buttons, so that they stay on screen. */}
+      <div style={isMobile
+        ? { flex: 1, minHeight: 0, containerType: 'size', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+        : undefined}>
       <div style={{
-        width: '100%', aspectRatio: isMobile ? '9/16' : '16/9', borderRadius: 16, overflow: 'hidden',
+        width: `min(${isMobile ? '100cqw' : '100%'}, calc(${isMobile ? '100cqh' : '65vh'} * ${ratio}))`,
+        aspectRatio: ratio, margin: '0 auto', boxSizing: 'border-box', borderRadius: 16, overflow: 'hidden',
         border: '1.5px solid #EDEBE5',
         backgroundImage: 'radial-gradient(circle, #cbd5e1 1px, transparent 1px)',
         backgroundSize: '20px 20px', backgroundColor: '#f8fafc',
@@ -133,6 +143,7 @@ const DrawingPad = forwardRef(function DrawingPad({ onSave, onCancel, saving, ba
           onChange={(paths) => { if (paths?.length > 0 && !isDirty) { setIsDirty(true); onDirtyChange?.(true); } }}
           style={{ display: 'block', width: '100%', height: '100%', touchAction: 'none' }}
         />
+      </div>
       </div>
 
       {/* Actions — or discard confirmation */}

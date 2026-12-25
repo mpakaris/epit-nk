@@ -1,5 +1,7 @@
 'use client';
 
+import { mergeDrawing, svgInner } from '@/lib/drawing';
+import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -376,7 +378,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
                   const isLast = i === 1 && drawings.length > 2;
                   return (
                     <span key={d.id} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', overflow: 'hidden' }}>
-                      <span style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }} dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;object-fit:contain;pointer-events:none"') || '' }} />
+                      <span style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SvgImage svg={d.svg_data} /></span>
                       {isLast && <span style={{ position: 'absolute', inset: 0, background: 'rgba(14,17,22,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#fff' }}>+{drawings.length - 1}</span>}
                     </span>
                   );
@@ -1502,9 +1504,7 @@ function SurveyDetailMobileInner() {
                     {surveyDrawings.length > 0 ? (
                       <button type="button" onClick={() => setSheet('sketches')} style={{ padding: 0, border: 0, borderRadius: 16, overflow: 'hidden', cursor: 'pointer', display: 'grid', gridTemplateColumns: surveyDrawings.length > 1 ? '1fr 1fr' : '1fr', gap: 2, height: 76, background: '#F7F5EF' }}>
                         {surveyDrawings.slice(0, 2).map(d => (
-                          <span key={d.id} style={{ display: 'flex', height: '100%', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}
-                            dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;object-fit:contain"') || '' }}
-                          />
+                          <span key={d.id} style={{ display: 'flex', height: '100%', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}><SvgImage svg={d.svg_data} /></span>
                         ))}
                       </button>
                     ) : (
@@ -1896,9 +1896,7 @@ function SurveyDetailMobileInner() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {drawings.filter(d => !d.entry_id).map(d => (
               <div key={d.id} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', aspectRatio: '4/3', background: '#F7F5EF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <button type="button" onClick={() => { if (isOwner || isKollektivOwner) { if (guardReadOnly()) return; setSheet(null); setSketchEntryId(null); setEditingSketch(d); setShowSketch(true); } else { setPreviewSketch(d); } }} style={{ width: '100%', height: '100%', padding: 8, boxSizing: 'border-box', border: 0, background: 'transparent', cursor: 'pointer' }}
-                  dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;display:block;pointer-events:none"') || '' }}
-                />
+                <button type="button" onClick={() => { if (isOwner || isKollektivOwner) { if (guardReadOnly()) return; setSheet(null); setSketchEntryId(null); setEditingSketch(d); setShowSketch(true); } else { setPreviewSketch(d); } }} style={{ width: '100%', height: '100%', padding: 8, boxSizing: 'border-box', border: 0, background: 'transparent', cursor: 'pointer' }}><SvgImage svg={d.svg_data} /></button>
                 {showOwnerActions && (
                   <button type="button" onClick={() => { if (guardReadOnly()) return; deleteSurveyDrawing(id, d.id); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
@@ -2012,9 +2010,7 @@ function SurveyDetailMobileInner() {
                     <button
                       type="button"
                       onClick={() => { if (isOwner || !!myCollectiveRole) { if (guardReadOnly()) return; setRoomSketchSheet(null); setSketchEntryId(roomSketchSheet); setEditingSketch(d); setShowSketch(true); } else { setPreviewSketch(d); } }}
-                      style={{ width: '100%', height: '100%', padding: 8, boxSizing: 'border-box', border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                      dangerouslySetInnerHTML={{ __html: d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;display:block;pointer-events:none"') || '' }}
-                    />
+                      style={{ width: '100%', height: '100%', padding: 8, boxSizing: 'border-box', border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SvgImage svg={d.svg_data} /></button>
                     {(isOwner || isKollektivOwner || d.created_by === currentUser?.id) && (
                       <button type="button" onClick={() => { if (guardReadOnly()) return; deleteSurveyDrawing(id, d.id); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
@@ -2059,9 +2055,7 @@ function SurveyDetailMobileInner() {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
           </div>
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, minHeight: 0, background: '#F7F5EF', margin: '0 16px 16px', borderRadius: 24 }}
-            dangerouslySetInnerHTML={{ __html: previewSketch.svg_data?.replace(/<svg/, '<svg style="max-width:100%;max-height:100%;display:block;margin:auto"') || '' }}
-          />
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, minHeight: 0, background: '#F7F5EF', margin: '0 16px 16px', borderRadius: 24 }}><SvgImage svg={previewSketch.svg_data} /></div>
         </div>
       )}
 
@@ -2084,16 +2078,13 @@ function SurveyDetailMobileInner() {
                 onSave={async (newSvg) => {
                   setSketchSaving(true);
                   try {
-                    const extractInner = s => s?.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1] ?? '';
                     let finalSvg = newSvg;
                     if (editingSketch) {
-                      const oldInner = extractInner(editingSketch.svg_data);
-                      const newInner = extractInner(newSvg);
-                      if (!newInner.trim()) { setShowSketch(false); setEditingSketch(null); setSketchSaving(false); setSketchDirty(false); return; }
-                      finalSvg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="760" viewBox="0 0 800 760">${oldInner}${newInner}</svg>`;
-                      await deleteSurveyDrawing(id, editingSketch.id);
+                      if (!svgInner(newSvg).trim()) { setShowSketch(false); setEditingSketch(null); setSketchSaving(false); setSketchDirty(false); return; }
+                      finalSvg = mergeDrawing(editingSketch.svg_data, newSvg);
                     }
                     await createSurveyDrawing(id, { svg_data: finalSvg, entry_id: sketchEntryId });
+                    if (editingSketch) await deleteSurveyDrawing(id, editingSketch.id);
                     setShowSketch(false);
                     setEditingSketch(null);
                     setSketchDirty(false);

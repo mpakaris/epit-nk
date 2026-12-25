@@ -152,6 +152,25 @@ Every mutation and external API call: `logAudit({ entityId, userId, userName, ac
 ## R18 Read-only and collective status
 Downgrade-locked documents (`is_read_only`) may be deleted whole but never changed. Every mutation route on a survey, quote or project **or any sub-resource** (entries, items, sections, drawings, rooms, media, AI fill, import, copy, duplicate) must guard with `readOnlyResponse()` / `checkReadOnly()` from `@/lib/readOnlyGuard`, after the permission check and before parsing the body. Superadmin is exempt. Collective writes also call `checkCollectiveStatus()`.
 
+## R19 Security areas: test and fix in the same change
+Applies when a change touches any of these:
+
+| Area | Must hold | Shared code |
+|---|---|---|
+| Money | Checkout, webhook and subscription routes check ownership of every ID from the request; billing fields are never taken from a body; failed webhook writes return 500 | `collectiveBilling.js`, `subscriptionOwnership.js` |
+| Access and sharing | Every ID from a request is checked against the caller; `shared_with` goes through the helper | `sharedWith.js`, `surveyAccess.js`, `clientAccess.js` |
+| Accounts | No password in code; nobody joins a collective without accepting | `tempPassword.js` |
+| Database and storage | New tables follow R12; functions that skip RLS are revoked from `anon`; a storage policy limits users to their own files | `supabase/checks/security_audit.sql` |
+| User content | Never inserted as HTML; SVG only through `<SvgImage>`; uploads have size and type limits | `components/SvgImage.jsx` |
+| Public endpoints and links | `globalRateLimit` keyed on the visitor's IP (not the server's own fetch) | `rateLimitGlobal.js` |
+
+Before calling such a change done:
+1. Consult `advisor` (for money, permissions, migrations: before editing).
+2. Add a test in `tests/unit/` for the refusal case (stranger, wrong role, foreign ID), not only the success case.
+3. Run `npx vitest run --config vitest.unit.config.mjs`.
+4. Search for other places with the same flaw (all writers of a field, mobile and desktop, POST and PATCH) and fix them too.
+5. A problem found but not fixed goes into `openTask.md` and into the reply. Update `security.md` when a finding opens or closes.
+
 ---
 
 # Superadmin god mode

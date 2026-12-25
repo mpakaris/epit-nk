@@ -1,3 +1,4 @@
+import { fetchStoredFile } from '@/lib/storedFile';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -110,7 +111,7 @@ export async function POST(request, { params }) {
   // Profile default T&C — only if selected for this send
   if (selectedTerms.profileTerms && profile.terms_pdf_url) {
     try {
-      const r = await fetch(profile.terms_pdf_url);
+      const r = await fetchStoredFile(profile.terms_pdf_url);
       if (r.ok) attachments.push({ filename: profile.terms_pdf_name || 'ASZF.pdf', content: Buffer.from(await r.arrayBuffer()), contentType: 'application/pdf' });
     } catch { /* skip */ }
   }
@@ -119,7 +120,7 @@ export async function POST(request, { params }) {
   for (const att of (quote.terms_attachments || [])) {
     if (!att.url || !selectedTerms.fileIds?.includes(att.id)) continue;
     try {
-      const r = await fetch(att.url);
+      const r = await fetchStoredFile(att.url);
       if (r.ok) attachments.push({ filename: att.name || 'melleklet.pdf', content: Buffer.from(await r.arrayBuffer()), contentType: 'application/pdf' });
     } catch { /* skip */ }
   }

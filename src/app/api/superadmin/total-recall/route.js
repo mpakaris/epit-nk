@@ -85,6 +85,7 @@ export async function DELETE(req) {
   for (const p of diaryPhotos || []) if (p.drive_file_id) r2Keys.push(p.drive_file_id);
 
   // invoices + payment_item_files (via projects owned by user)
+  const invoicePaths = []; // Supabase Storage, not R2
   const { data: userProjects } = await admin.from('projects').select('id').eq('owner_id', uid);
   const projectIds = (userProjects || []).map(p => p.id);
   if (projectIds.length > 0) {
@@ -94,6 +95,13 @@ export async function DELETE(req) {
       .in('project_id', projectIds)
       .neq('storage_path', '');
     for (const f of invoiceFiles || []) if (f.storage_path) r2Keys.push(f.storage_path);
+
+    const { data: invoiceRows } = await admin.from('invoices').select('id').in('project_id', projectIds);
+    const { data: extraFiles } = await admin
+      .from('invoice_media')
+      .select('storage_path')
+      .in('invoice_id', (invoiceRows || []).map(i => i.id));
+    for (const f of [...(invoiceFiles || []), ...(extraFiles || [])]) if (f.storage_path) invoicePaths.push(f.storage_path);
 
     const { data: paymentItems } = await admin
       .from('payment_plan_items')
@@ -169,6 +177,18 @@ export async function DELETE(req) {
     const { error } = await admin.auth.admin.deleteUser(uid);
     if (error) throw error;
   });
+
+  // ── Delete invoice files ──────────────────────────────────────────────────
+
+  // The user's own upload folder, plus files others added to the user's projects.
+  const { data: ownFiles } = await admin.storage.from('invoices').list(uid, { limit: 1000 });
+  const allInvoicePaths = [...new Set([...invoicePaths, ...(ownFiles || []).map(f => `${uid}/${f.name}`)])];
+  if (allInvoicePaths.length > 0) {
+    await attempt('invoice files', async () => {
+      const { error } = await admin.storage.from('invoices').remove(allInvoicePaths);
+      if (error) throw error;
+    });
+  }
 
   // ── Delete R2 objects ─────────────────────────────────────────────────────
 

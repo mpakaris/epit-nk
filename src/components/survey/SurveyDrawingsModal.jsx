@@ -1,5 +1,7 @@
 'use client';
 
+import { mergeDrawing, svgInner } from '@/lib/drawing';
+import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -8,7 +10,6 @@ import DrawingPad from '@/components/DrawingPad';
 import useMobile from '@/hooks/useMobile';
 import { Plus, Loader2, X } from 'lucide-react';
 
-const extractInner = s => s?.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1] ?? '';
 
 /**
  * Reusable drawings modal for both survey-level and section-level sketches.
@@ -32,7 +33,6 @@ export default function SurveyDrawingsModal({ isOpen, onClose, surveyId, entryId
   const [sketchSaving,   setSketchSaving]   = useState(false);
 
   const items = drawings || [];
-  const svgThumb = (d) => d.svg_data?.replace(/<svg/, '<svg style="width:100%;height:100%;object-fit:contain;pointer-events:none"') || '';
 
   const openNew  = () => setEditingDrawing({});
   const openEdit = (d) => setEditingDrawing(d);
@@ -43,19 +43,15 @@ export default function SurveyDrawingsModal({ isOpen, onClose, surveyId, entryId
     try {
       let finalSvg = newSvg;
       if (editingDrawing?.id) {
-        const oldInner = extractInner(editingDrawing.svg_data);
-        const newInner = extractInner(newSvg);
-        if (!newInner.trim()) { closeEditor(); return; }
-        // Use the opening tag from newSvg to preserve the current canvas coordinate system.
-        // Hardcoding 800×760 mismatches desktop canvas dimensions and distorts saved strokes.
-        const openTag = newSvg.match(/<svg[^>]*>/)?.[0] || '<svg>';
-        const openTagWithXlink = openTag.includes('xmlns:xlink') ? openTag : openTag.replace('>', ' xmlns:xlink="http://www.w3.org/1999/xlink">');
-        finalSvg = `${openTagWithXlink}${oldInner}${newInner}</svg>`;
-        await deleteSurveyDrawing(surveyId, editingDrawing.id);
-        onDeleted?.(editingDrawing.id);
+        if (!svgInner(newSvg).trim()) { closeEditor(); return; }
+        finalSvg = mergeDrawing(editingDrawing.svg_data, newSvg);
       }
       const newDrawing = await createSurveyDrawing(surveyId, { svg_data: finalSvg, entry_id: entryId });
       onCreated?.(newDrawing);
+      if (editingDrawing?.id) {
+        await deleteSurveyDrawing(surveyId, editingDrawing.id);
+        onDeleted?.(editingDrawing.id);
+      }
       closeEditor();
     } catch { }
     setSketchSaving(false);
@@ -93,8 +89,7 @@ export default function SurveyDrawingsModal({ isOpen, onClose, surveyId, entryId
                 <button onClick={canAdd ? () => openEdit(drawing) : undefined}
                   style={{ position: 'absolute', inset: 0, border: 0, background: 'transparent', cursor: canAdd ? 'pointer' : 'default', padding: 0 }}
                   aria-label={`Vázlat ${idx + 1} szerkesztése`} />
-                <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
-                  dangerouslySetInnerHTML={{ __html: svgThumb(drawing) }} />
+                <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}><SvgImage svg={drawing.svg_data} /></div>
                 <button onClick={(e) => { e.stopPropagation(); handleDelete(drawing.id); }} disabled={!!deleting}
                   aria-label={ts('desktop.detailDrawingsDeleteAria')}
                   style={{ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, background: deleting === drawing.id ? 'rgba(0,0,0,.35)' : 'rgba(183,28,28,.85)', border: 0, color: '#fff', cursor: deleting === drawing.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
