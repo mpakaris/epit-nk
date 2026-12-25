@@ -24,38 +24,44 @@ function SheetRow({ icon, label, suffix, href, onClick, danger }) {
   return <button onClick={onClick} style={style}>{content}</button>;
 }
 
-export function CreateSheet({ activePod, onClose, onNavigate, onInvoice, onDiary }) {
+export function CreateSheet({ activePod, onClose, onNavigate, onDiary, onAppointment, onClient }) {
   const t = useTranslations('mobilePods');
   const { bg, fg } = activePod?.colors || { bg: '#15181E', fg: '#FFFFFF' };
-  const ws = activePod?.id && activePod.id !== 'personal' ? `?ws=${activePod.id}` : '';
+  const inCollective = activePod?.id && activePod.id !== 'personal';
+  const ws = inCollective ? `?ws=${activePod.id}` : '';
+  const wsAnd = inCollective ? `&ws=${activePod.id}` : '';
+  const go = (path) => (onNavigate ? () => onNavigate(path) : null);
 
+  // The first four follow a project's life cycle, in the colours of the project cards
   const ITEMS = [
-    { key: 'survey',   onTap: onNavigate ? () => onNavigate(`/felmeres/uj${ws}`)  : null, label: t('newSurvey'),   icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg> },
-    { key: 'quote',    onTap: onNavigate ? () => onNavigate(`/ajanlatok/uj${ws}`) : null, label: t('newQuote'),    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg> },
-    { key: 'precheck', onTap: onNavigate ? () => onNavigate(`/felmeres/uj?mode=precheck${ws ? '&ws=' + activePod.id : ''}`) : null, label: t('newPreCheck'), icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg> },
-    { key: 'diary',    onTap: onDiary,                                                label: t('newDiary'),    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4h12v16H6zM9 8h6M9 12h6"/></svg> },
-    { key: 'invoice',  onTap: onInvoice,                                              label: t('snapInvoice'), icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg> },
-    { key: 'client',   onTap: onNavigate ? () => onNavigate('/ugyfelek?new=1') : null, label: t('newClient'),  icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> },
+    { key: 'precheck', color: 'var(--m-warn)', label: t('pipeline.step.precheck'), onTap: go(`/felmeres/uj?mode=precheck${wsAnd}`), icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg> },
+    { key: 'survey', color: 'var(--m-survey)', label: t('pipeline.step.survey'), onTap: go(`/felmeres/uj${ws}`), icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/></svg> },
+    { key: 'quote', color: 'var(--m-offer)', label: t('pipeline.step.quote'), onTap: go(`/ajanlatok/uj${ws}`), icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg> },
+    { key: 'project', color: 'var(--m-project)', label: t('pipeline.step.project'), onTap: go(`/projektek/uj${ws}`), icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h6l2 3h10v10H3z"/></svg> },
+    { key: 'appointment', color: 'var(--m-appointment)', label: t('createAppointment'), onTap: onAppointment, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v5M9.5 15.5h5"/></svg> },
+    { key: 'diary', color: 'var(--m-diary)', label: t('newDiary'), onTap: onDiary, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6"/></svg> },
+    { key: 'client', color: 'var(--m-client)', label: t('clients'), onTap: onClient, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> },
   ];
 
   return (
-    <Sheet onClose={onClose} ariaLabel={t('newElement')} maxHeight="auto" gap={16}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700 }}>{t('createIn')}</span>
+    <Sheet onClose={onClose} ariaLabel={t('newElement')} maxHeight="auto" gap={14}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700 }}>{t('createIn')}</span>
         {activePod && (
-          <span style={{ height: 36, padding: '0 16px', boxSizing: 'border-box', borderRadius: 18, background: bg, color: fg, display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: 700 }}>{activePod.name}</span>
+          <span style={{ height: 32, padding: '0 14px', boxSizing: 'border-box', borderRadius: 16, background: bg, color: fg, display: 'flex', alignItems: 'center', fontSize: 14, fontWeight: 700 }}>{activePod.name}</span>
         )}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-        {ITEMS.map(({ key, onTap, label, icon }) => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+        {ITEMS.map(({ key, color, label, onTap, icon }, i) => (
           <button
             key={key}
             type="button"
-            onClick={() => onTap ? onTap() : onClose?.()}
-            style={{ minHeight: 96, border: 0, borderRadius: 24, background: '#EFEDE6', color: onTap ? 'var(--m-ink)' : 'var(--m-ink-2)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'space-between', padding: '14px 16px', fontSize: 16, fontWeight: 700, cursor: onTap ? 'pointer' : 'default', width: '100%', textAlign: 'left', opacity: onTap ? 1 : 0.5 }}
+            disabled={!onTap}
+            onClick={onTap || undefined}
+            style={{ gridColumn: ITEMS.length % 2 && i === ITEMS.length - 1 ? '1 / -1' : undefined, justifyContent: ITEMS.length % 2 && i === ITEMS.length - 1 ? 'center' : undefined, minWidth: 0, minHeight: 60, border: 0, borderRadius: 30, background: 'var(--m-card)', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', fontSize: 14, fontWeight: 700, lineHeight: 1.2, textAlign: 'left', cursor: onTap ? 'pointer' : 'default', opacity: onTap ? 1 : 0.4 }}
           >
-            <span style={{ width: 44, height: 44, borderRadius: 22, background: onTap ? bg : '#C8C4BC', color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</span>
-            {label}
+            <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 22, background: color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</span>
+            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{label}</span>
           </button>
         ))}
       </div>

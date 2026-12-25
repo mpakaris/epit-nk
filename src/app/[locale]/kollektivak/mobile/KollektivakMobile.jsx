@@ -544,7 +544,7 @@ export default function KollektivakMobile() {
         onMenu={() => setSheet('menu')}
         notifCount={notifUnread}
       />
-      <div style={{ padding: 'calc(env(safe-area-inset-top) + 66px) 16px 170px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top) + 66px) 16px 100px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
         {/* Pending invitations */}
         {myInvitations.length > 0 && (
@@ -644,7 +644,6 @@ export default function KollektivakMobile() {
         onCreatePress={() => { setCreateName(''); setCreateError(''); setCreateOpen(true); }}
         activePodColor={activeId ? podColor(collectivePods.find(w => w.id === activeId)?._colorSlot ?? activeId) : { plusBg: '#0E1116', plusFg: '#FFFFFF' }}
         activePodName={collectivePods.find(w => w.id === activeId)?.name}
-        activeTab="none"
       />
 
       {/* ── Menu / notifications sheets ── */}

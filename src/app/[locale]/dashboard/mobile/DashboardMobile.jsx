@@ -22,6 +22,9 @@ import Sheet from '@/components/mobile/Sheet';
 import JarvisSheet from '@/components/mobile/JarvisSheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import NewAppointmentModal from '@/components/NewAppointmentModal';
+import InvoiceCapture from '@/components/mobile/pods/InvoiceCapture';
+import { invoiceTargets } from '@/lib/invoiceProjects';
 
 // ─── Shared card shadow for white cards on dark body ──────────────────────────
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
@@ -297,10 +300,10 @@ function DashboardMobileInner({ currentUser }) {
   const router = useRouter();
   // const locale = useLocale(); // MESSAGING DISABLED
   const {
-    projects, quotes, surveys, clients, collectives,
+    projects, quotes, surveys, clients, collectives, quoteEntries, quoteSections,
     activeCollectiveId, setActiveContext,
     isDemoMode, userCurrency,
-    loading, dataReady,
+    loading, dataReady, contextSwitching, refreshSupabaseData, refreshCollectives,
     currentUser: appUser,
     logout,
   } = useApp();
@@ -326,7 +329,31 @@ function DashboardMobileInner({ currentUser }) {
   // const [msgThreads, setMsgThreads] = useState(null);
 
   // Active pod = current active context. Personal = null.
-  const [activePodId, setActivePodId] = useState(activeCollectiveId || 'personal');
+  const activePodId = activeCollectiveId || 'personal';
+
+
+  // Other screens (and the client portal) change statuses without updating AppContext,
+  // so reload on opening the dashboard and when the app returns to the foreground.
+  const refreshRef = useRef(refreshSupabaseData);
+  useEffect(() => { refreshRef.current = refreshSupabaseData; });
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') refreshRef.current?.(); };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, []);
+
+  // The included collective is created by GET /api/collectives when it is missing, and the context
+  // loads workspaces only at app start. Ask once here so it shows without visiting Kollektívák.
+  const askedForCollective = useRef(false);
+  useEffect(() => {
+    if (isDemoMode || askedForCollective.current) return;
+    if ((collectives || []).some(c => c.is_inclusive && c.role === 'owner')) return;
+    askedForCollective.current = true;
+    fetch('/api/collectives', { cache: 'no-store' })
+      .then(res => (res.ok ? refreshCollectives() : null))
+      .catch(() => {});
+  }, [isDemoMode, collectives, refreshCollectives]);
 
   // Pending banners
   const [pendingInvitations, setPendingInvitations] = useState([]);
@@ -423,7 +450,6 @@ function DashboardMobileInner({ currentUser }) {
 
   // Switch active workspace when pod is tapped
   const handleActivate = useCallback((id) => {
-    setActivePodId(id);
     setActiveContext(id === 'personal' ? null : id);
   }, [setActiveContext]);
 
@@ -461,35 +487,20 @@ function DashboardMobileInner({ currentUser }) {
     }),
   ];
 
-  // Persist snapshots whenever a workspace has actual data
+  // The context holds only the active workspace's documents
+  const isLive = (ws) => !contextSwitching && ws.id === activePodId;
+
   useEffect(() => {
-    workspaces.forEach(ws => {
-      if ((ws.surveys?.length || 0) + (ws.quotes?.length || 0) + (ws.projects?.length || 0) > 0) {
-        wsSnapshot.current[ws.id] = {
-          surveys:  ws.surveys,
-          quotes:   ws.quotes,
-          projects: ws.projects,
-          clients:  ws.clients,
-        };
-      }
+    workspaces.filter(isLive).forEach(ws => {
+      wsSnapshot.current[ws.id] = { surveys: ws.surveys, quotes: ws.quotes, projects: ws.projects };
     });
   }); // intentionally no deps — run after every render so snapshot stays current
 
-  // Merge live data with snapshot: show snapshot immediately while AppContext loads
+  // Other pods show their last snapshot; never mix it with live arrays, or deleted documents reappear
   const stableWorkspaces = workspaces.map(ws => {
+    if (isLive(ws)) return { ...ws, isLoading: false };
     const snap = wsSnapshot.current[ws.id];
-    const liveCount = (ws.surveys?.length || 0) + (ws.quotes?.length || 0) + (ws.projects?.length || 0);
-    // No snapshot yet and no live data = still loading; show spinner instead of 0
-    const isLoading = !snap && liveCount === 0;
-    if (!snap) return { ...ws, isLoading };
-    return {
-      ...ws,
-      isLoading: false,
-      surveys:  ws.surveys?.length  ? ws.surveys  : snap.surveys,
-      quotes:   ws.quotes?.length   ? ws.quotes   : snap.quotes,
-      projects: ws.projects?.length ? ws.projects : snap.projects,
-      clients:  ws.clients?.length  ? ws.clients  : snap.clients,
-    };
+    return snap ? { ...ws, ...snap, isLoading: false } : { ...ws, surveys: [], quotes: [], projects: [], isLoading: true };
   });
 
   const activePod = stableWorkspaces.find(w => w.id === activePodId) || stableWorkspaces[0];
@@ -530,6 +541,11 @@ function DashboardMobileInner({ currentUser }) {
     return true;
   });
 
+  // Projects the quick invoice can go to. Free is limited to the starter project in the personal
+  // workspace only: in a collective the server lets members add invoices to its projects.
+  // The camera books on any workspace's project, so it does not depend on the open Pod
+  const canCapture = contextSwitching || (collectives || []).length > 0 || invoiceTargets(projects, { tier: effectiveTier }).length > 0;
+
   const handleProjectPick = useCallback((project, target) => {
     const route = target === 'invoice'
       ? `/projektek/${project.id}?sheet=invoice`
@@ -556,7 +572,6 @@ function DashboardMobileInner({ currentUser }) {
     setSheet('pick-project');
   }, [activeColl, activeProjects, handleProjectPick, tPods]);
 
-  const handleSnapInvoice = useMemo(() => makeDocumentHandler('invoice'), [makeDocumentHandler]);
   const handleDiaryTap    = useMemo(() => makeDocumentHandler('diary'),   [makeDocumentHandler]);
 
   const handleCreateIn = useCallback((wsId, cat) => {
@@ -575,7 +590,7 @@ function DashboardMobileInner({ currentUser }) {
   // ── Loading skeleton ────────────────────────────────────────────────────────
   if (loading || !dataReady) {
     return (
-      <div className="pod-screen m-screen-1" style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 170px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="pod-screen m-screen-1" style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 160px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {[1, 0].map((_, i) => (
           <div key={i} style={{ borderRadius: 28, overflow: 'hidden' }}>
             <div style={{ height: 72, background: 'rgba(14,17,22,0.1)', animation: 'pulse 1.5s ease-in-out infinite' }} />
@@ -606,7 +621,7 @@ function DashboardMobileInner({ currentUser }) {
       />
 
       {/* Scrollable body */}
-      <div style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 190px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top) + 70px) 16px 160px', display: 'flex', flexDirection: 'column', gap: 14 }}>
 
         {/* Workspace status shown inside the pod (PodStack), not on the dashboard */}
 
@@ -716,11 +731,11 @@ function DashboardMobileInner({ currentUser }) {
           return (
             <>
               <span style={{ ...slStyle, marginTop: 8 }}>{tPods('workspacesTitle')}</span>
-              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} />
+              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} />
               {memberWS.length > 0 && (
                 <>
                   <span style={{ ...slStyle, marginTop: 16 }}>{tColl('invitedTo')}</span>
-                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} />
+                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} />
                 </>
               )}
             </>
@@ -734,7 +749,7 @@ function DashboardMobileInner({ currentUser }) {
             { key: 'clients',     label: tPods('clients'),       path: '/ugyfelek',   bg: '#881337', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-6 6.5-6s6.5 2.5 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2.2.6 3.5 2.6 3.5 6"/></svg> },
             { key: 'collectives', label: tPods('myCollectives'), path: '/kollektivak', bg: '#1E3A8A', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 7.5L6 14M15 7.5L18 14M9 17h6"/></svg> },
             { key: 'templates',   label: tPods('templates'),     path: '/sablonok',   bg: '#7C2D12', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> },
-            { key: 'calendar',    label: tPods('calendar'),      path: '/naptar',     bg: '#134E4A', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> },
+            { key: 'calendar',    label: tPods('calendar'),      path: '/naptar',     bg: 'var(--m-appointment)', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> },
             { key: 'profile',     label: tPods('myProfile'),     path: '/profil',     bg: '#1C1A17', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> },
             { key: 'sub',         label: tPods('subscription'),  path: '/elofizetes', bg: '#3B0764', icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> },
           ].map(({ key, label, path, icon, bg }) => (
@@ -750,9 +765,6 @@ function DashboardMobileInner({ currentUser }) {
           ))}
         </div>
       </div>
-
-      {/* Bottom scrim */}
-      <div aria-hidden="true" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 10, height: 150, background: 'linear-gradient(to bottom, rgba(237,235,229,0) 0%, var(--m-canvas) 62%)', pointerEvents: 'none' }} />
 
       {/* JARVIS floating button — appears when compact (full header scrolled away).
           Only shown for Premium users (ai_prompts gate). */}
@@ -792,8 +804,9 @@ function DashboardMobileInner({ currentUser }) {
         onCreatePress={() => setSheet('create')}
         activePodColor={activeColors}
         activePodName={activePod?.name}
-        activeTab="home"
       />
+
+      <InvoiceCapture available={canCapture} tier={effectiveTier} />
 
       {/* Sheets */}
       {sheet === 'create' && (
@@ -801,10 +814,16 @@ function DashboardMobileInner({ currentUser }) {
           activePod={{ id: activePodId, name: activePod?.name, colors: activeColors }}
           onClose={() => setSheet(null)}
           onNavigate={guardedNavigate}
-          onInvoice={handleSnapInvoice}
           onDiary={handleDiaryTap}
+          // The demo has no calendar or client pages
+          onAppointment={isDemoMode ? null : () => setSheet('appointment')}
+          onClient={isDemoMode ? null : () => guardedNavigate('/ugyfelek?new=1')}
         />
       )}
+      <NewAppointmentModal
+        isOpen={sheet === 'appointment'}
+        onClose={() => { setSheet(null); refreshSupabaseData?.(); }}
+      />
       {sheet === 'pick-project' && (
         <ProjectPickerSheet
           title={tPods('projectPickerTitle')}

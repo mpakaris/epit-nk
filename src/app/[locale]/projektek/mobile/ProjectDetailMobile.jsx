@@ -13,6 +13,10 @@ import { formatMoney, formatDate, LABOUR_UNITS, UNIT_I18N, MAX_DIARY_PHOTOS } fr
 import { normalizeHU } from '@/lib/utils';
 import { calculateProjectFinancials } from '@/lib/calculations';
 import { processMediaFile, prepareForOcr } from '@/lib/mediaGate';
+import { MAX_INVOICE_PAGES } from '@/lib/invoiceGroups';
+import { analyzeInvoicePages, stitchPages } from '@/lib/invoicePages';
+import InvoicePagesTray from '@/components/mobile/InvoicePagesTray';
+import AmountInput from '@/components/mobile/AmountInput';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import SectionModal from '@/app/[locale]/projektek/[id]/components/SectionModal';
@@ -405,6 +409,9 @@ function ProjectDetailMobileInner({ projectId }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [invoiceItems, setInvoiceItems] = useState([]);
+  const [invoicePages, setInvoicePages] = useState([]);   // photos waiting for analysis
+  const [pagesBusy, setPagesBusy] = useState(false);
+  const [pagesSeparate, setPagesSeparate] = useState(false);
   const [savingInvoices, setSavingInvoices] = useState(false);
   const [invoiceSheetMode, setInvoiceSheetMode] = useState('project'); // 'project' | 'client'
   const [sendInvoiceSheet, setSendInvoiceSheet] = useState(null); // invoice object
@@ -706,9 +713,33 @@ function ProjectDetailMobileInner({ projectId }) {
   };
 
   const handleInvoiceFiles = async (files) => {
-    const newItems = Array.from(files).map(f => newInvoiceItem({ file: f, previewUrl: URL.createObjectURL(f), status: 'pending' }));
+    // Photos are collected first, so that a long invoice can be shot in several parts. PDFs go straight on.
+    const photos = Array.from(files).filter(f => f.type.startsWith('image/'));
+    if (photos.length) setInvoicePages(prev => [...prev, ...photos].slice(0, MAX_INVOICE_PAGES));
+    const newItems = Array.from(files).filter(f => !f.type.startsWith('image/')).map(f => newInvoiceItem({ file: f, previewUrl: URL.createObjectURL(f), status: 'pending' }));
     setInvoiceItems(prev => [...prev, ...newItems]);
     for (const item of newItems) await processInvoiceItem(item.localId, item.file);
+  };
+
+  const analyzePages = async () => {
+    setPagesBusy(true);
+    try {
+      const { groups, error } = await analyzeInvoicePages(invoicePages, hasPremium ? 'auto' : pagesSeparate ? 'each' : 'one', hasPremium);
+      const items = await Promise.all(groups.map(async (g) => {
+        const file = await stitchPages(g.files);
+        return newInvoiceItem({ file, previewUrl: URL.createObjectURL(file), joined: g.files.length > 1, ...g.fields });
+      }));
+      setInvoiceItems(prev => [...prev, ...items]);
+      setInvoicePages([]);
+      if (error) setAlertModal({ open: true, message: error });
+    } catch {
+      setAlertModal({ open: true, message: tProj2('ocrFailed') });
+    }
+    setPagesBusy(false);
+  };
+
+  const closeInvoiceSheet = () => {
+    setInvoiceSheet(false); setInvoiceItems([]); setInvoicePages([]); setPagesSeparate(false); setInvoiceSheetMode('project');
   };
 
   const handleInvoiceSubmit = async () => {
@@ -730,7 +761,8 @@ function ProjectDetailMobileInner({ projectId }) {
       try {
         let imageUrl = null, storagePath = null;
         if (item.file) {
-          const compressed = await processMediaFile(item.file);
+          // A joined picture is already compressed, and shrinking it would blur it
+          const compressed = item.joined ? item.file : await processMediaFile(item.file);
           ({ imageUrl, storagePath } = await uploadInvoiceImage(compressed));
         }
         const isManual = !item.file;
@@ -759,7 +791,7 @@ function ProjectDetailMobileInner({ projectId }) {
     }
     setSavingInvoices(false);
     if (failed.length) { setAlertModal({ open: true, message: tProj2('ocrFailed') }); }
-    else { setInvoiceSheet(false); setInvoiceItems([]); setInvoiceSheetMode("project"); }
+    else closeInvoiceSheet();
   };
 
   const openEditSheet = () => {
@@ -1934,10 +1966,10 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {/* Invoice sheet */}
       {invoiceSheet && (
-        <Sheet onClose={() => { setInvoiceSheet(false); setInvoiceItems([]); setInvoiceSheetMode("project"); }} ariaLabel={t('addInvoice')} maxHeight="94svh">
+        <Sheet onClose={closeInvoiceSheet} ariaLabel={t('addInvoice')} maxHeight="94svh">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('addInvoice')}</span>
-              <CloseBtnDark onClick={() => { setInvoiceSheet(false); setInvoiceItems([]); setInvoiceSheetMode("project"); }} />
+              <CloseBtnDark onClick={closeInvoiceSheet} />
             </div>
 
             {/* OCR info card */}
@@ -1966,7 +1998,19 @@ function ProjectDetailMobileInner({ projectId }) {
             </div>
 
             {/* Upload buttons — hidden once items exist */}
-            {invoiceItems.length === 0 && (
+            {invoicePages.length > 0 && (pagesBusy
+              ? <div role="status" style={{ padding: '24px 0', textAlign: 'center', fontSize: 15, fontWeight: 700 }}>{tProj2('processingOcr')}</div>
+              : <InvoicePagesTray
+                  files={invoicePages}
+                  onAdd={handleInvoiceFiles}
+                  onRemove={(i) => setInvoicePages(prev => prev.filter((_, n) => n !== i))}
+                  onAnalyze={analyzePages}
+                  useAi={hasPremium}
+                  separate={pagesSeparate}
+                  onSeparate={setPagesSeparate}
+                />
+            )}
+            {invoiceItems.length === 0 && invoicePages.length === 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {invoiceSheetMode === 'project' && (
                   <button onClick={() => cameraRef.current?.click()} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
@@ -2097,11 +2141,7 @@ function ProjectDetailMobileInner({ projectId }) {
                             </>
                           ) : (
                             /* Photo item — simple total amount field */
-                            <div style={{ position: 'relative' }}>
-                              <input type="number" inputMode="numeric" min="1" placeholder="0" value={item.valueHuf} onChange={e => updateInvoiceItem(item.localId, { valueHuf: e.target.value })}
-                                style={{ ...FLD, fontSize: 28, fontWeight: 700, paddingRight: 56 }} />
-                              <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: '#8A8F97', fontSize: 14, pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
-                            </div>
+                            <AmountInput value={item.valueHuf} onChange={valueHuf => updateInvoiceItem(item.localId, { valueHuf })} currency={userCurrency} style={{ ...FLD, fontSize: 28, fontWeight: 700 }} />
                           )}
 
                           {/* Section */}
@@ -2153,7 +2193,7 @@ function ProjectDetailMobileInner({ projectId }) {
             ))}
 
             {/* Save */}
-            {invoiceItems.length > 0 && (() => {
+            {invoiceItems.length > 0 && invoicePages.length === 0 && (() => {
               const canSave = !savingInvoices
                 && invoiceItems.every(i => {
                   if (i.status === 'processing' || i.status === 'pending') return false;

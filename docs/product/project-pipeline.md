@@ -1,7 +1,27 @@
 # Project pipeline: design and user stories
 
-> **Status 2026-12-25: the owner wants this built. Nothing is built yet.** Design reviewed three times by the `advisor`, from the code only. Task list: `openTask.md`, epic E6.
+> **Status 2026-12-25:** the mobile UX part is built and committed (section 0). The data part (phases A, B and the rest of C) is **not started**. The owner's five-step strip replaces D1 and the strip rule in section 2. Design reviewed by the `advisor`, from the code only. Task list: `openTask.md`, epic E6.
 > Paths: `A/` = `src/app/[locale]/`. Line numbers move; search for the names.
+
+## 0. Where we are (2026-12-25)
+
+### Built (mobile only; to be tried on a real phone)
+
+- **Project Pod:** project cards with a five-step strip, latest 3, search and one filter menu (`PodProjects.jsx`, `ProjectCard.jsx`, `src/lib/projectGroups.js`, `projectSearch.js`). Groups are derived from existing links until `jobs` exists.
+- **Navigation:** `/elozetesek`, `/felmeres`, `/ajanlatok`, `/projektek` redirect to the dashboard on mobile. The bottom bar is replaced by a floating "+" with a two-column create sheet.
+- **Quick invoice:** camera button on the dashboard, up to 5 photos grouped into invoices, then project choice across all workspaces (switch in workspace colours, search, cards, most recent preselected), delete button with confirmation, "saved" confirmation with a link to the project.
+
+### Decisions that change the stories below
+
+- **No combined list on mobile.** J9 and the "open `/projektek`" links in J5 and J7 do not apply to mobile; everything happens in the Pod.
+- **D4 is replaced:** no Dock tabs, only the floating "+".
+- **Invoices without a project ("assign later") are deferred.** Reconsider if picking a project proves too slow.
+
+### Next, in this order
+
+1. **Owner tries it on a phone:** a real receipt (AI grouping, a long receipt on several photos, readability of the joined picture), the workspace switch in the invoice sheet, saving to a collective project and "Projekthez", Időpont and Ügyfél in the create sheet.
+2. **Gaps the redesign opened on mobile:** pre-checks have no list, and the Előzetes and Utókövetés steps are never filled; survey transfer revoke and project transfer have no place outside the old lists.
+3. **Phase A**, then **Phase B**, then the rest of **Phase C** (J6, J8, and J5/J7 on top of `job_id`).
 
 ## 1. What changes
 

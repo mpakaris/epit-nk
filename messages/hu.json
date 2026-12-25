@@ -1,4 +1,29 @@
 {
+  "invoicePages": {
+    "title": "Számla fotózása",
+    "page": "{n}. oldal",
+    "remove": "{n}. kép törlése",
+    "hint": "Hosszú számlát fotózz több részletben, legfeljebb {max} képen.",
+    "full": "Legfeljebb {max} kép lehet.",
+    "addPage": "Kamera",
+    "gallery": "Galéria",
+    "analyze": "Elemzés",
+    "continue": "Tovább",
+    "separate": "A képek külön számlák",
+    "found": "{count} számla",
+    "mergeInvoices": "Ez egy számla",
+    "splitInvoices": "Külön számlák",
+    "category": "Kategória",
+    "pickProject": "Melyik projekthez?",
+    "saved": "Számla elmentve",
+    "toDashboard": "Kezdőlapra",
+    "toProject": "Projekthez",
+    "search": "Projekt vagy ügyfél keresése…",
+    "noProject": "Nincs találat",
+    "discardMessage": "Biztosan törlöd a számlát?",
+    "keep": "Mégse",
+    "discard": "Törlés"
+  },
   "common": {
     "confirm": "Megerősítés",
     "delete": "Törlés",
@@ -3321,6 +3346,46 @@
     "sectionProjects": "Projektek"
   },
   "mobilePods": {
+    "createAppointment": "Időpont",
+    "pipeline": {
+      "search": "Keresés…",
+      "noResults": "Nincs találat.",
+      "empty": "Nincs aktív projekt.",
+      "firstSurvey": "Új felmérés",
+      "loading": "Betöltés",
+      "missing": "még nincs",
+      "step": {
+        "precheck": "Előzetes",
+        "survey": "Felmérés",
+        "quote": "Ajánlat",
+        "project": "Projekt",
+        "followUp": "Utókövetés"
+      },
+      "badge": {
+        "closed": "Lezárt",
+        "active": "Aktív",
+        "paused": "Szünetel",
+        "accepted": "Elfogadva",
+        "sent": "Ajánlat elküldve",
+        "draft": "Ajánlat: tervezet",
+        "rejected": "Elutasítva",
+        "survey": "Felmérés"
+      },
+      "filter": "Szűrő",
+      "filterAll": "Mind",
+      "reset": "Alaphelyzet",
+      "onlyClient": "Csak ő",
+      "call": "Hívás",
+      "item": "tétel: {item}",
+      "clientProjects": "{count} projekt",
+      "elsewhere": "Még {count} találat: {name}",
+      "count": {
+        "results": "{count} találat",
+        "quotes": "{count} ajánlat",
+        "surveys": "{count} felmérés",
+        "closed": "{count} lezárt projekt"
+      }
+    },
     "sortNewest": "Legújabb",
     "sortOldest": "Legrégebbi",
     "sortAZ": "A–Z",

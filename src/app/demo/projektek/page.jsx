@@ -1,11 +1,9 @@
 'use client';
 
-import useMobile from '@/hooks/useMobile';
+import useMobileListRedirect from '@/hooks/useMobileListRedirect';
 import ProjectsListDesktop from '@/app/[locale]/projektek/desktop/ProjectsListDesktop';
-import ProjectsListClient from '@/app/[locale]/projektek/ProjectsListClient';
 
 export default function DemoProjectsPage() {
-  const isMobile = useMobile();
-  if (isMobile) return <ProjectsListClient />;
+  if (useMobileListRedirect()) return null;
   return <ProjectsListDesktop />;
 }

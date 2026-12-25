@@ -881,6 +881,10 @@ input[type="month"] {
   outline-offset: 2px;
   border-radius: inherit;
 }
+/* No coloured border on form fields: the caret shows which one is active */
+.pod-screen input:focus-visible,
+.pod-screen select:focus-visible,
+.pod-screen textarea:focus-visible { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .pod-screen :focus-visible,
@@ -2247,6 +2251,9 @@ input[type="month"] {
   --m-project:      #1F2A3C;
   --m-project-deep: #0B0F17;
   --m-project-tint: #E3E7EE;
+  --m-appointment: #2F5BFF;
+  --m-diary:       #BE185D;
+  --m-client:      #881337;
   --m-project-ink:  #1F2A3C;
 
   /* Workspace identity colours — pod strip, dock "+", workspace chip only */

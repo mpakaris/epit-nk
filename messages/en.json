@@ -1,4 +1,29 @@
 {
+  "invoicePages": {
+    "title": "Photograph invoice",
+    "page": "Page {n}",
+    "remove": "Remove photo {n}",
+    "hint": "Shoot a long invoice in parts, up to {max} photos.",
+    "full": "You have reached {max} photos.",
+    "addPage": "Camera",
+    "gallery": "Gallery",
+    "analyze": "Analyse",
+    "continue": "Continue",
+    "separate": "The photos are separate invoices",
+    "found": "{count, plural, one {# invoice} other {# invoices}}",
+    "mergeInvoices": "It is one invoice",
+    "splitInvoices": "Separate invoices",
+    "category": "Category",
+    "pickProject": "Which project?",
+    "saved": "Invoice saved",
+    "toDashboard": "To dashboard",
+    "toProject": "To project",
+    "search": "Search project or client…",
+    "noProject": "No matches",
+    "discardMessage": "Delete this invoice?",
+    "keep": "Cancel",
+    "discard": "Delete"
+  },
   "common": {
     "confirm": "Confirmation",
     "delete": "Delete",
@@ -3321,6 +3346,46 @@
     "sectionProjects": "Projects"
   },
   "mobilePods": {
+    "createAppointment": "Appointment",
+    "pipeline": {
+      "search": "Search…",
+      "noResults": "No results.",
+      "empty": "No active projects.",
+      "firstSurvey": "New survey",
+      "loading": "Loading",
+      "missing": "not there yet",
+      "step": {
+        "precheck": "Enquiry",
+        "survey": "Survey",
+        "quote": "Quote",
+        "project": "Project",
+        "followUp": "Follow-up"
+      },
+      "badge": {
+        "closed": "Closed",
+        "active": "Active",
+        "paused": "Paused",
+        "accepted": "Accepted",
+        "sent": "Quote sent",
+        "draft": "Quote: draft",
+        "rejected": "Rejected",
+        "survey": "Survey"
+      },
+      "filter": "Filter",
+      "filterAll": "All",
+      "reset": "Reset",
+      "onlyClient": "Only them",
+      "call": "Call",
+      "item": "item: {item}",
+      "clientProjects": "{count, plural, one {# project} other {# projects}}",
+      "elsewhere": "{count} more in {name}",
+      "count": {
+        "results": "{count, plural, one {# result} other {# results}}",
+        "quotes": "{count, plural, one {# quote} other {# quotes}}",
+        "surveys": "{count, plural, one {# survey} other {# surveys}}",
+        "closed": "{count, plural, one {# closed project} other {# closed projects}}"
+      }
+    },
     "sortNewest": "Newest",
     "sortOldest": "Oldest",
     "sortAZ": "A–Z",

@@ -206,20 +206,12 @@ function ProjectsListMobileInner() {
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
 
-  const [activePodId, setActivePodId] = useState('personal');
+  // Always the workspace that is currently open, whichever way the user got here
+  const activePodId = activeCollectiveId || 'personal';
   const [podSwitching, setPodSwitching] = useState(false);
-
-  // Always open on personal on mount; if context was collective, reset it silently
-  useEffect(() => {
-    if (activeCollectiveId !== null && !isDemoMode) {
-      setPodSwitching(true);
-      setActiveContext(null).catch(() => {}).finally(() => setPodSwitching(false));
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleActivate = useCallback(async (id) => {
     if (id === activePodId || podSwitching) return;
-    setActivePodId(id);
     setPodSwitching(true);
     try { await setActiveContext(id === 'personal' ? null : id); } catch { /* non-fatal */ }
     finally { setPodSwitching(false); }

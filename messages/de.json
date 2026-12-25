@@ -1,4 +1,29 @@
 {
+  "invoicePages": {
+    "title": "Rechnung fotografieren",
+    "page": "Seite {n}",
+    "remove": "Foto {n} entfernen",
+    "hint": "Lange Rechnungen in Teilen fotografieren, höchstens {max} Fotos.",
+    "full": "Maximal {max} Fotos erreicht.",
+    "addPage": "Kamera",
+    "gallery": "Galerie",
+    "analyze": "Analysieren",
+    "continue": "Weiter",
+    "separate": "Die Fotos sind einzelne Rechnungen",
+    "found": "{count, plural, one {# Rechnung} other {# Rechnungen}}",
+    "mergeInvoices": "Ist eine Rechnung",
+    "splitInvoices": "Einzelne Rechnungen",
+    "category": "Kategorie",
+    "pickProject": "Zu welchem Projekt?",
+    "saved": "Rechnung gespeichert",
+    "toDashboard": "Zur Übersicht",
+    "toProject": "Zum Projekt",
+    "search": "Projekt oder Kunde suchen…",
+    "noProject": "Keine Treffer",
+    "discardMessage": "Rechnung wirklich löschen?",
+    "keep": "Abbrechen",
+    "discard": "Löschen"
+  },
   "common": {
     "confirm": "Bestätigung",
     "delete": "Löschen",
@@ -3321,6 +3346,46 @@
     "sectionProjects": "Projekte"
   },
   "mobilePods": {
+    "createAppointment": "Termin",
+    "pipeline": {
+      "search": "Suchen…",
+      "noResults": "Keine Treffer.",
+      "empty": "Keine aktiven Projekte.",
+      "firstSurvey": "Neues Aufmaß",
+      "loading": "Wird geladen",
+      "missing": "noch nicht vorhanden",
+      "step": {
+        "precheck": "Anfrage",
+        "survey": "Aufmaß",
+        "quote": "Angebot",
+        "project": "Projekt",
+        "followUp": "Nachsorge"
+      },
+      "badge": {
+        "closed": "Abgeschlossen",
+        "active": "Aktiv",
+        "paused": "Pausiert",
+        "accepted": "Angenommen",
+        "sent": "Angebot gesendet",
+        "draft": "Angebot: Entwurf",
+        "rejected": "Abgelehnt",
+        "survey": "Aufmaß"
+      },
+      "filter": "Filter",
+      "filterAll": "Alle",
+      "reset": "Zurücksetzen",
+      "onlyClient": "Nur diesen",
+      "call": "Anrufen",
+      "item": "Position: {item}",
+      "clientProjects": "{count, plural, one {# Projekt} other {# Projekte}}",
+      "elsewhere": "Noch {count} Treffer: {name}",
+      "count": {
+        "results": "{count} Treffer",
+        "quotes": "{count, plural, one {# Angebot} other {# Angebote}}",
+        "surveys": "{count, plural, one {# Aufmaß} other {# Aufmaße}}",
+        "closed": "{count, plural, one {# abgeschlossenes Projekt} other {# abgeschlossene Projekte}}"
+      }
+    },
     "sortNewest": "Neueste",
     "sortOldest": "Älteste",
     "sortAZ": "A–Z",

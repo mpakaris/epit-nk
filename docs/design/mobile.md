@@ -49,9 +49,9 @@ Copy a current page such as `felmeres/mobile/SurveyListMobile.jsx`, including it
 
 **PageHeader** (`pods/PageHeader.jsx`): wire `onMenu` and `onNotifications` to `MenuSheet` and `NotifSheet` (`pods/Sheets.jsx`). An empty handler leaves a dead button. It switches to a compact fixed bar from the `compact` prop; without the prop it listens to `window.scrollY`, which does not move inside `.m-root`, so pass `compact` from your scroll container (see `DashboardMobile.jsx`).
 
-**Dock** (`pods/Dock.jsx`): one per page. Props `onCreatePress`, `activePodColor`, `activePodName`, `activeTab`. It hides the current tab. Its auto-hide also listens to window scroll, so do not rely on it.
+**Dock** (`pods/Dock.jsx`): only the floating "+" button, bottom right, one per page. Props `onCreatePress`, `activePodColor`, `activePodName`. There is no bottom navigation bar: the header logo leads home, where the tiles are.
 
-**PodStack** (dashboard) and **PodList** (list pages): one pod per workspace. `PodList` takes `workspaces`, `activeId`, `onActivate`, `moduleLabel`, `onBack`, `renderBody(ws, colors)`, `showHeader`. Switching calls `setActiveContext(id === 'personal' ? null : id)`. `PodStack` sizes itself from the viewport (85% of height); never hardcode the stack height.
+**PodStack** (dashboard) and **PodList** (list pages): one pod per workspace. `PodList` takes `workspaces`, `activeId`, `onActivate`, `moduleLabel`, `onBack`, `renderBody(ws, colors)`, `showHeader`. Switching calls `setActiveContext(id === 'personal' ? null : id)`. `PodStack` keeps a fixed order, Personal first; the open pod grows with its content up to one screen (`100dvh`), then scrolls inside. Closed pods are headers only and nothing sticks on page scroll.
 
 ## Sheets and overlays
 
