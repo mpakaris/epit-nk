@@ -1,14 +1,20 @@
+import { cookies, headers } from 'next/headers';
+import { resolveDiaryShare } from '@/lib/diaryShare';
+import { DIARY_I18N } from '@/lib/landingI18n';
 import DiaryEntryCard from './DiaryEntryCard';
 
 export default async function PublicDiaryPage({ params }) {
   const { token } = await params;
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  const res = await fetch(`${baseUrl}/api/diary/share/resolve?token=${token}`, { cache: 'no-store' });
-  const data = await res.json();
+  const { data, error, status } = await resolveDiaryShare(token, { headers: await headers() });
 
-  if (!res.ok) {
-    const expired = data.error === 'expired_token';
+  if (status === 429) {
+    const locale = (await cookies()).get('NEXT_LOCALE')?.value;
+    return <p style={{ padding: '2rem', textAlign: 'center' }}>{(DIARY_I18N[locale] || DIARY_I18N.hu).tooMany}</p>;
+  }
+
+  if (error) {
+    const expired = error === 'expired_token';
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8f9fa', padding: '2rem' }}>
         <div style={{ maxWidth: 440, textAlign: 'center' }}>

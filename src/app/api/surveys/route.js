@@ -1,3 +1,4 @@
+import { cleanSharedWith } from '@/lib/sharedWith';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
@@ -80,6 +81,9 @@ export async function POST(request) {
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);
   if (statusBlocked) return statusBlocked;
 
+  const sharing = await cleanSharedWith(admin, shared_with, collectiveId);
+  if (sharing.blocked) return sharing.blocked;
+
   const badClient = await clientBlock(admin, { clientId: client_id, userId: user.id, jobId: job_id, collectiveId, role: profile.role });
   if (badClient) return badClient;
 
@@ -106,8 +110,8 @@ export async function POST(request) {
     return Response.json({ error: insertErr.message }, { status: 500 });
   }
 
-  if (Array.isArray(shared_with) && shared_with.length > 0) {
-    await admin.from('surveys').update({ shared_with }).eq('id', survey.id);
+  if (sharing.ids.length > 0) {
+    await admin.from('surveys').update({ shared_with: sharing.ids }).eq('id', survey.id);
   }
 
   logAudit({
@@ -120,5 +124,5 @@ export async function POST(request) {
     targetName: survey.title,
   });
 
-  return Response.json({ survey: { ...survey, shared_with: shared_with || [] } }, { status: 201 });
+  return Response.json({ survey: { ...survey, shared_with: sharing.ids } }, { status: 201 });
 }

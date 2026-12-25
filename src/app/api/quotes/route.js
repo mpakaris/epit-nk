@@ -1,3 +1,4 @@
+import { cleanSharedWith } from '@/lib/sharedWith';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
@@ -71,15 +72,8 @@ export async function POST(request) {
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);
   if (statusBlocked) return statusBlocked;
 
-  // Validate shared_with — only include IDs that are real profile UUIDs
-  let safeSharedWith = [];
-  if (Array.isArray(shared_with) && shared_with.length > 0) {
-    const { data: validProfiles } = await admin
-      .from('profiles')
-      .select('id')
-      .in('id', shared_with.slice(0, 50));
-    safeSharedWith = (validProfiles || []).map(p => p.id);
-  }
+  const sharing = await cleanSharedWith(admin, shared_with, collectiveId);
+  if (sharing.blocked) return sharing.blocked;
 
   const validityDays = profile.offer_validity_days ?? 30;
   const validUntil = new Date(Date.now() + validityDays * 86400000).toISOString().split('T')[0];
@@ -114,7 +108,7 @@ export async function POST(request) {
     status:           'draft',
     client_id:        client_id     || null,
     created_by:       user.id,
-    shared_with:      safeSharedWith,
+    shared_with:      sharing.ids,
     tax_percent:      Number(tax_percent) || 0,
     survey_id:        survey_id     || null,
     offer_number:          offerNumber,

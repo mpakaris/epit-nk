@@ -1,3 +1,4 @@
+import { cleanSharedWith } from '@/lib/sharedWith';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
@@ -123,16 +124,10 @@ export async function PATCH(request, { params }) {
   // Auto-share on portal when status transitions to 'sent' — contractor can override manually
   if (update.status === 'sent' && !ctx.quote.portal_visible) update.portal_visible = true;
 
-  // Validate shared_with users are in the same collective
-  if (Array.isArray(update.shared_with) && update.shared_with.length > 0 && ctx.quote.collective_id) {
-    const { data: validUsers } = await ctx.admin
-      .from('collective_members')
-      .select('user_id')
-      .eq('collective_id', ctx.quote.collective_id)
-      .in('user_id', update.shared_with)
-      .eq('status', 'active');
-    const validIds = new Set((validUsers || []).map(u => u.user_id));
-    update.shared_with = update.shared_with.filter(uid => validIds.has(uid));
+  if ('shared_with' in update) {
+    const sharing = await cleanSharedWith(ctx.admin, update.shared_with, ctx.quote.collective_id);
+    if (sharing.blocked) return sharing.blocked;
+    update.shared_with = sharing.ids;
   }
 
   const { data, error } = await ctx.admin.from('quotes').update(update).eq('id', id).select().single();

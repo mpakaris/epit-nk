@@ -194,4 +194,3 @@ Set `subscription_tier='free'`, `is_subscription_premium=false`, and null `creem
 9. `subscription.canceled` ends the plan immediately. Confirm Creem sends it at period end for scheduled cancellations.
 10. Should the unenforced gates (`client_portal`, `calendar`, `website` in the API) be enforced or removed?
 11. The cron routes expect an `x-cron-secret` header, but Vercel Cron sends `Authorization: Bearer`. Verify that trial reminders and transfer expiry actually run.
-12. `POST /api/collectives/[id]/members` adds a registered user as an active member with no invitation, tier or seat check. Remove or gate?

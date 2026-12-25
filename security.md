@@ -6,7 +6,7 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 
 1. **Sign-up metadata sets the role** (migration 204). Fixed by `214_lock_down_roles.sql`, applied to production 2026-12-25. Role audit the same day found no unknown privileged account.
 2. **Platform `admin` could take over or delete accounts.** Fixed in code: `reset-password` and `delete-user` are superadmin only; only a superadmin can create an `admin`. Open until deployed.
-3. **Default password in code** remains in the client callers (`context/actions/entityUserActions.js`, the user creation forms).
+3. **Old default password.** Removed from the code 2026-12-26; it is still in git history. Accounts created or reset with it may still use it: reset them, starting with `must_change_password = true`. The forced change is only a client redirect.
 4. **Database backup tracked in git** (`backup_before_refactor_*.json`, includes profile and client tables). Fix: remove it from the repo and history; treat the data as exposed to anyone with repo access.
 
 ## High
@@ -14,16 +14,16 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 - Platform `admin` can still delete files across tenants in `api/payment-plan/[id]/files/[fileId]`, `api/diary/photos/[id]` and `api/surveys/[id]/drawings/[drawingId]`.
 - The `invoices` storage bucket is public and any signed-in user can read or upload (migration 005; verify live).
 
-5. **Members added without consent.** `POST /api/collectives/[id]/members` inserts `status: 'active'`, with no tier or seat check. Fix: remove the route (the invite flow exists).
+5. **Stored XSS through drawings.** `svg_data` is saved unsanitised by the survey and quote drawing routes and rendered with `dangerouslySetInnerHTML`. A collective member could run script in a colleague's or superadmin's session. Fix: allowlist-sanitise on write and on render.
 6. **God mode cookies are readable by JavaScript** (`god_mode_user`, `god_mode_entity`). The server honours them only for superadmin sessions, but XSS in such a session controls impersonation. Fix: server-set, `HttpOnly`, signed.
 7. **Service role everywhere.** Every API route bypasses RLS, so one missing check exposes all data. RLS and revoked grants only cover direct REST access.
 8. **No CSRF token.** Protection relies on `SameSite=Lax`.
 
 ## Medium
 
-9. Personal quotes accept any user ID in `shared_with` (only collective quotes are validated).
+9. Sharing is limited to active collective members (fixed 2026-12-26). Personal documents may still hold old `shared_with` entries: check once.
 10. No script Content Security Policy (`next.config.mjs` sets basic headers and framing rules only).
-11. Rate limits are per server instance unless Upstash is configured; some public limits (diary share) are always in-process. There is no global API limit.
+11. Rate limits are per server instance unless Upstash is configured; There is no global API limit.
 12. User text is stored unsanitised. Check every HTML email that includes it.
 13. Portal and WhatsApp codes use `Math.random`; attempts are limited by IP or phone, not per code.
 14. WhatsApp tools skip tier and read-only checks; linking has no subscription gate.

@@ -103,8 +103,9 @@ export async function DELETE(req, { params }) {
     if (transferDocs) {
       // Transfer docs to owner's personal workspace as permanently read-only
       for (const table of ['surveys', 'quotes', 'projects']) {
+        // Former members also lose the access that sharing gave them (projects have no such list)
         await admin.from(table)
-          .update({ collective_id: null, is_read_only: true })
+          .update({ collective_id: null, is_read_only: true, ...(table === 'projects' ? {} : { shared_with: [] }) })
           .eq('collective_id', id).is('deleted_at', null).eq('is_seed', false);
         // Seed docs in collective: soft-delete (they're tied to the collective)
         await admin.from(table)

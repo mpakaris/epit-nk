@@ -27,8 +27,6 @@ Member seat limits (without the owner) are hardcoded in `api/collectives/[id]/in
 
 A partial unique index allows one `pending` invitation per `(collective_id, email)`.
 
-`POST /api/collectives/[id]/members` also exists and adds a registered user as `active` **without consent** (see [/security.md](../../security.md)).
-
 ## Members
 
 | Action | Effect |

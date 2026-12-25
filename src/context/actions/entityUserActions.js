@@ -80,7 +80,7 @@ export function makeEntityUserActions({
     ));
   };
 
-  const resetUserPassword = async (userId, temporaryPassword = 'OkosSzaki2026!') => {
+  const resetUserPassword = async (userId, temporaryPassword) => {
     if (!isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága!');
     const res = await fetch('/api/superadmin/reset-password', {
       method: 'POST',

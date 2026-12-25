@@ -1,5 +1,6 @@
 'use client';
 
+import { tempPassword } from '@/lib/tempPassword';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -22,12 +23,12 @@ export default function EntityDetailPage() {
   const [showCreateUser, setShowCreateUser] = useState(false);
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newPassword, setNewPassword] = useState('OkosSzaki2026!');
+  const [newPassword, setNewPassword] = useState('');
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [resetTarget, setResetTarget] = useState(null);
-  const [tempPass, setTempPass] = useState('OkosSzaki2026!');
+  const [tempPass, setTempPass] = useState('');
   const [confirmModal, setConfirmModal] = useState(null);
   const [alertModal, setAlertModal] = useState(null);
 
@@ -85,8 +86,8 @@ export default function EntityDetailPage() {
     setIsSubmitting(true);
     try {
       await createUser({ displayName: newName.trim(), email: newEmail.trim(), password: newPassword, entityId: id });
-      setSuccessMsg(`"${newName.trim()}" created.`);
-      setNewName(''); setNewEmail(''); setNewPassword('OkosSzaki2026!');
+      setSuccessMsg(`"${newName.trim()}" created. Temporary password (shown once): ${newPassword}`);
+      setNewName(''); setNewEmail(''); setNewPassword('');
       setShowCreateUser(false);
     } catch (err) {
       setFormError(err.message || 'Error creating user');
@@ -101,7 +102,7 @@ export default function EntityDetailPage() {
     setIsSubmitting(true);
     try {
       await resetUserPassword(resetTarget.id, tempPass);
-      setSuccessMsg(`Password reset for: ${resetTarget.display_name}`);
+      setSuccessMsg(`Password reset for: ${resetTarget.display_name}. Temporary password (shown once): ${tempPass}`);
       setResetTarget(null);
     } catch (err) {
       setFormError(err.message);
@@ -194,7 +195,7 @@ export default function EntityDetailPage() {
         <h2 style={{ fontSize: '1.1rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <Users size={18} color="var(--accent)" /> Users ({entityUsers.length})
         </h2>
-        <button type="button" onClick={() => { setFormError(''); setShowCreateUser(true); }} className="btn btn-primary btn-sm">
+        <button type="button" onClick={() => { setFormError(''); setSuccessMsg(''); setNewPassword(tempPassword()); setShowCreateUser(true); }} className="btn btn-primary btn-sm">
           <UserPlus size={14} /> New user
         </button>
       </div>
@@ -239,7 +240,7 @@ export default function EntityDetailPage() {
                     </button>
 
 
-                    <button type="button" onClick={() => { setFormError(''); setResetTarget(u); setTempPass('OkosSzaki2026!'); }} className="btn btn-secondary btn-sm" style={{ padding: '0.25rem 0.55rem' }}>
+                    <button type="button" onClick={() => { setFormError(''); setSuccessMsg(''); setResetTarget(u); setTempPass(tempPassword()); }} className="btn btn-secondary btn-sm" style={{ padding: '0.25rem 0.55rem' }}>
                       <RotateCcw size={12} />
                     </button>
                     <button type="button" onClick={() => handleDeleteUser(u)} className="btn btn-danger btn-sm" style={{ padding: '0.25rem 0.5rem' }}>

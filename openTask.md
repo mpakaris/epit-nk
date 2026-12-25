@@ -59,7 +59,7 @@ The owner said on 2026-12-25 not to build it yet. Start only on the owner's word
 
 1. `backup_before_refactor_2026-10-15T20-04-46-777Z.json` (database backup with client records) is tracked in git. Remove only, or also rewrite history (force push, all clones re-cloned)? The same question applies to client names in `docs/Quotes/` filenames.
 2. PG Part C, C1-C6: templates on Free; Free/Basic as invited contributors; inclusive collective size (2 or 3); other limits (sections, photos, AI); current prices; repeat template generation on Premium.
-4. Is the WhatsApp assistant a paid add-on that needs a gate now (S5)?
+4. WhatsApp is not in use (owner, 2026-12-26): no work on it for now.
 6. Password reset and account deletion are now superadmin only. Should collective admins get them back (with strict limits)?
 
 7. Start the acceptance fix (F6) and the access fixes (S10-S13) now? Suggested: before launch.
@@ -117,6 +117,7 @@ Pricing questions C1-C6: see Part C in `design/desktop/PARITY_GAPS.md`.
 
 **S2. Default password.** As a user I want resets to use a random password, so that nobody can guess it. Verified.
 - The server default is gone; `context/actions/entityUserActions.js` and the user creation forms still prefill a fixed password. Generate one per reset or user; show it once.
+- **Done 2026-12-26, committed, not tried.** Open: reset accounts that may still have the old default (it is in git history).
 
 **S3. Add-on checkout can target another collective.** As a collective owner I want only my payments to change my collective. Verified.
 - `api/checkout/route.js` passes `collectiveId` from the body into Creem metadata unchecked; `api/webhooks/creem/route.js` then updates that collective.
@@ -134,11 +135,14 @@ Pricing questions C1-C6: see Part C in `design/desktop/PARITY_GAPS.md`.
 
 **S6. Members added without consent.** As a user I want to join a collective only by accepting. Verified.
 - `POST api/collectives/[id]/members` inserts `status: 'active'`. Confirm nothing calls it, then remove it (invites go through `/invite`).
+- **Done 2026-12-26, committed:** route removed.
 
 **S7. Hardening.** As the owner I want the remaining audit items closed.
 - `api/diary/share/resolve` uses the in-process `rateLimit`; use `globalRateLimit`.
 - `api/quotes/[id]/route.js` validates `shared_with` only for collective quotes; reject it on personal ones.
 - [unverified] God mode cookies are set client-side and readable by JS; no script CSP and no CSRF token. Assess, then propose.
+- **Done 2026-12-26, committed, not tried:** diary share limit (page and API), `shared_with` on all four survey and quote writers.
+- God mode assessment: no change now; a report-only CSP is worth adding later.
 
 **S10. Quotes accept any survey ID.** As a contractor I want my surveys private. Verified. **Done 2026-12-25, committed 2026-12-26, not tried.**
 - `api/quotes/route.js` (POST) and `api/quotes/[id]/route.js` (PATCH) store `survey_id` unchecked; `api/quotes/[id]/import-survey` then copies that survey's entries.
@@ -149,7 +153,10 @@ Pricing questions C1-C6: see Part C in `design/desktop/PARITY_GAPS.md`.
 
 **S12. Pre-check in any collective.** `api/pre-checks/route.js` (POST) stores `collective_id` without a membership and role check. Verified. **Done 2026-12-25, committed 2026-12-26, not tried.**
 
+**S14. Stored XSS through drawings (P1, suggested launch blocker).** `svg_data` is stored unsanitised (survey and quote drawing routes) and rendered with `dangerouslySetInnerHTML`. Sanitise with an allowlist on write and on render. Found by reading, not tried.
+
 **S13. Pre-checks survive account deletion.** `src/lib/softDeleteUser.js` does not touch `pre_checks`, which hold contact names, emails and phones. Verified. Include `pre_check_media`. Relates to L10. **Done 2026-12-25 for personal pre-checks, committed 2026-12-26, not tried;** collective ones stay with the collective.
+
 
 ## E3. Pricing copy and subscription page (P2)
 

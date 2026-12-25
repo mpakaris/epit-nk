@@ -1,3 +1,4 @@
+import { cleanSharedWith } from '@/lib/sharedWith';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
@@ -116,6 +117,12 @@ export async function PATCH(request, { params }) {
     if (isContributor && !isOwner && !isSuperAdmin && !isKollektivOwner)
       return Response.json({ error: 'Csak a tulajdonos módosíthatja a felmérést.' }, { status: 403 });
     return Response.json({ survey: ctx.survey }); // no-op for owner/admin
+  }
+
+  if ('shared_with' in update) {
+    const sharing = await cleanSharedWith(ctx.admin, update.shared_with, ctx.survey.collective_id);
+    if (sharing.blocked) return sharing.blocked;
+    update.shared_with = sharing.ids;
   }
 
   const badClient = await clientBlock(ctx.admin, { clientId: update.client_id, userId: ctx.user.id, jobId: ctx.survey.job_id, currentClientId: ctx.survey.client_id, collectiveId: ctx.survey.collective_id, role: ctx.profile.role });
