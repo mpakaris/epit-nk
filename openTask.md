@@ -351,6 +351,7 @@ Each needs an owner yes and its own story.
 - Payment due-date reminders (no cron reads them).
 - In-app UI to link WhatsApp (API exists).
 - Digital signature on quotes (planned by the owner; online acceptance in the portal exists). Own invoicing (later; today users save the PDF with the project).
+- Drawing pad as an infinite map (owner, 2026-12-26: later): one finger draws, two fingers pan and zoom. Needs our own SVG surface instead of `react-sketch-canvas`; the main effort is testing touch gestures on real phones.
 - Offline use on site; logo, email and website on the offer PDF.
 - Mobile dashboard stat cards and latest activity (planned earlier, never built).
 - [unverified] Translate legal pages and Hungarian API error messages.
