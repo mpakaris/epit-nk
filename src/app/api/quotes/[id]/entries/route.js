@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkItemLimit } from '@/lib/subscriptionLimits';
-import { rowBelongs } from '@/lib/docAccess';
+import { rowBelongs, closedOfferResponse } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id: quoteId } = await params;
@@ -31,6 +31,9 @@ export async function POST(request, { params }) {
 
   const statusBlocked = await checkCollectiveStatus(admin, quote.collective_id);
   if (statusBlocked) return statusBlocked;
+
+  const closed = await closedOfferResponse(admin, quoteId, profile?.role);
+  if (closed) return closed;
 
   const body = await request.json();
 

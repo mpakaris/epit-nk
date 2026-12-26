@@ -69,6 +69,12 @@ export async function POST(request, { params }) {
   if (tooMany) return tooMany;
   if (!name?.trim()) return Response.json({ error: 'A helyiség neve kötelező' }, { status: 400 });
 
+  // The source is a section of the offer this project came from
+  if (source_section_id) {
+    const { data: source } = await ctx.admin.from('quote_sections').select('quotes(project_id)').eq('id', source_section_id).maybeSingle();
+    if (source?.quotes?.project_id !== projectId) return Response.json({ error: 'Not found' }, { status: 404 });
+  }
+
   const { data: room, error: insertErr } = await ctx.admin.from('project_rooms').insert([{
     project_id: projectId,
     created_by: user.id,

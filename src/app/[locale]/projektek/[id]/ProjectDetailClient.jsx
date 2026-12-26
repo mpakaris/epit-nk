@@ -1195,14 +1195,16 @@ function ProjectDetailClientInner({
         );
       })()}
 
-      {canManageProject && !isClosed && (canPortal ? (
+      {(canManageProject || mayAddOwn) && !isClosed && (canPortal ? (
+        <div onClickCapture={ownerOnly}>
         <PortalShareSection
           project={project}
           invoices={fin.projectInvoices.filter(i => i.is_approved !== false)}
           labourEntries={fin.projectLabour}
           diaryEntries={diaryEntriesByProject[project.id] || []}
-          canManage={canManageProject}
+          canManage
         />
+        </div>
       ) : <UpgradePrompt target="basic" variant="inline" />)}
 
       {/* Collective team discussion */}
@@ -1529,9 +1531,10 @@ function ProjectDetailClientInner({
               key={detailInvoice.id}
               invoice={detailInvoice}
               clientEmail={client?.email}
-              canApprove={canManageProject && !isClosed}
-              canTogglePaid={!isClosed && !isReadOnly && !isCollectiveFrozen && (canManageProject || detailInvoice.uploaded_by === currentUser?.id)}
-              canSend={canManageProject && !isClosed}
+              canApprove={(canManageProject || isContributorHere) && !isClosed}
+              ownerOnly={ownerOnly}
+              canTogglePaid={!isClosed && !isReadOnly && !isCollectiveFrozen && (canManageProject || isContributorHere)}
+              canSend={(canManageProject || isContributorHere) && !isClosed}
               onChanged={async (patch) => {
                 setDetailInvoice(prev => (prev ? { ...prev, ...patch } : prev));
                 await refreshSupabaseData?.();

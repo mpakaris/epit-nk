@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { copyR2Object, r2PublicUrl, diaryMediaKey } from '@/lib/r2';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 // POST /api/quotes/[id]/duplicate-survey-media
 // Clones all media from the source survey into a new survey owned by this offer.
@@ -39,6 +40,7 @@ export async function POST(request, { params }) {
   if (callerTier?.role !== 'superadmin') {
     const access = await checkSurveyAccess(admin, sourceSurvey, user.id, source_survey_id);
     if (!access.allowed) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (sourceSurvey.collective_id && !access.isOwner && access.memberRole !== 'owner') return ownerOnlyResponse();
   }
 
   // The photo storage survey is a new personal document

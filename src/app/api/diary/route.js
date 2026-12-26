@@ -7,6 +7,7 @@ import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { listLimitBlock } from '@/lib/listLimits';
+import { rowBelongs } from '@/lib/docAccess';
 
 async function getCallerAndProject(admin, userId, projectId) {
   const { data: profile } = await admin.from('profiles').select('id, role, display_name').eq('id', userId).single();
@@ -91,6 +92,9 @@ export async function POST(request) {
 
   const readOnly = await checkReadOnly(admin, 'projects', project_id, ctx.profile.role);
   if (readOnly) return readOnly;
+
+  if (!await rowBelongs(admin, 'project_rooms', room_id, 'project_id', project_id))
+    return Response.json({ error: 'Not found' }, { status: 404 });
 
   // Contributors cannot publish to client — owner reviews and publishes
   const canPublish = ctx.isOwner;

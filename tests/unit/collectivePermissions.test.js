@@ -38,6 +38,11 @@ const offerLines = await import('../../src/app/api/quotes/[id]/entries/route');
 const surveyRoom = await import('../../src/app/api/surveys/[id]/entries/[entryId]/route');
 const survey = await import('../../src/app/api/surveys/[id]/route');
 
+const drawing = await import('../../src/app/api/quotes/[id]/drawings/[drawingId]/route');
+const expenses = await import('../../src/app/api/invoices/route');
+const applyTemplate = await import('../../src/app/api/quotes/[id]/sections/[sectionId]/apply-template/route');
+const { checkSurveyAccess } = await import('../../src/lib/surveyAccess');
+
 const request = body => new Request('http://test', { method: 'POST', body: JSON.stringify(body) });
 const at = params => ({ params: Promise.resolve(params) });
 
@@ -98,5 +103,39 @@ describe('a stranger', () => {
       expect(res.status).toBe(404);
     }
     expect(writes).toEqual([]);
+  });
+});
+
+describe('other doors', () => {
+  it('a contributor cannot change somebody else\'s offer drawing', async () => {
+    db.quote_drawings = [{ id: 'd1', quote_id: 'q1', created_by: 'boss' }];
+    await refused(await drawing.DELETE(request({}), at({ id: 'q1', drawingId: 'd1' })));
+    await refused(await drawing.PATCH(request({ svg_data: '<svg/>' }), at({ id: 'q1', drawingId: 'd1' })));
+  });
+  it('an accepted offer takes no more lines', async () => {
+    db.quotes[0].status = 'accepted';
+    const res = await offerLines.POST(request({ amount_huf: 1 }), at({ id: 'q1' }));
+    expect(res.status).toBe(423);
+    expect(writes).toEqual([]);
+  });
+  it('an expense cannot name another project\'s section', async () => {
+    db.project_rooms = [{ id: 'foreign', project_id: 'other' }];
+    const res = await expenses.POST(request({ projectId: 'p1', valueHuf: 1, roomId: 'foreign' }));
+    expect(res.status).toBe(404);
+    expect(writes).toEqual([]);
+  });
+  it('a private template of somebody else cannot be applied', async () => {
+    db.me = 'boss';
+    db.profiles.push({ id: 'boss', role: 'user', subscription_tier: 'premium' });
+    db.templates = [{ id: 't1', owner_id: 'stranger', is_platform: false, template_entries: [] }];
+    db.quote_sections = [{ id: 'sec', quote_id: 'q1' }];
+    const res = await applyTemplate.POST(request({ template_id: 't1', mode: 'replace' }), at({ id: 'q1', sectionId: 'sec' }));
+    expect(res.status).toBe(404);
+    expect(writes).toEqual([]);
+  });
+  it('being named in shared_with does not hide a collective owner\'s role', async () => {
+    db.collective_members = [{ collective_id: 'c1', user_id: 'lead', role: 'owner', status: 'active' }];
+    const access = await checkSurveyAccess({ from }, { id: 's1', collective_id: 'c1', owner_id: 'boss', shared_with: ['lead'] }, 'lead');
+    expect(access).toEqual({ allowed: true, isOwner: false, memberRole: 'owner' });
   });
 });

@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { rowBelongs } from '@/lib/docAccess';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -55,6 +56,9 @@ export async function POST(request) {
   }
   if (!isSuperAdmin && !isOwner && !isMember)
     return Response.json({ error: 'Nincs hozzáférés' }, { status: 403 });
+
+  if (!await rowBelongs(admin, 'project_rooms', roomId, 'project_id', projectId))
+    return Response.json({ error: 'Not found' }, { status: 404 });
 
   const statusBlocked = await checkCollectiveStatus(admin, project.collective_id);
   if (statusBlocked) return statusBlocked;

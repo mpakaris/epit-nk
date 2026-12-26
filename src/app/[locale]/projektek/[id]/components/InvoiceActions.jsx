@@ -7,7 +7,7 @@ import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 
 /** Approve, mark paid and email an expense to the client (desktop). The API checks every action again. */
-export default function InvoiceActions({ invoice, canApprove, canTogglePaid, canSend, clientEmail, onChanged }) {
+export default function InvoiceActions({ invoice, canApprove, canTogglePaid, canSend, clientEmail, onChanged, ownerOnly }) {
   const t = useTranslations('projectDetail');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -64,7 +64,7 @@ export default function InvoiceActions({ invoice, canApprove, canTogglePaid, can
 
   return (
     <div className="dk-note" style={{ gap: 10, cursor: 'default' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+      <div onClickCapture={ownerOnly} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         {pending && <span className="dk-badge">{t('pendingApprovalBadge')}</span>}
         {pending && canApprove && (
           <button type="button" className="dk-btn dk-btn-dark" disabled={!!busy} onClick={approve}>

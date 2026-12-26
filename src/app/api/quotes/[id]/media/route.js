@@ -12,7 +12,6 @@ import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { getMediaLimits } from '@/lib/subscriptionLimits';
 import { fileType, uploadBlock } from '@/lib/mediaUpload';
-import { ownerOnlyResponse } from '@/lib/docAccess';
 
 const MAX_FILES = 10;
 
@@ -28,7 +27,7 @@ async function getCallerAndQuote(quoteId, user, admin) {
       .select('role').eq('collective_id', quote.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
     if (!mem) return { err: 'Forbidden', status: 403 };
-    if (mem.role !== 'owner') return { err: 'Forbidden', status: 403, ownerOnly: true };
+    if (mem.role !== 'owner') return { quote, contributor: true };
   }
   return { quote };
 }
@@ -44,7 +43,6 @@ export async function POST(request, { params }) {
   const { data: profile } = await admin.from('profiles').select('display_name, role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', user.id).single();
 
   const ctx = await getCallerAndQuote(quoteId, user, admin);
-  if (ctx.ownerOnly) return ownerOnlyResponse();
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
   if (profile?.role !== 'superadmin' && ctx.quote.is_read_only)

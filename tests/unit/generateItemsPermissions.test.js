@@ -29,6 +29,7 @@ vi.mock('@/lib/aiService', () => ({ openaiChat: async () => ({ content: JSON.str
 vi.mock('@/lib/surveyAccess', () => ({ checkSurveyAccess: async () => ({ allowed: true, isOwner: db.me === 'boss', memberRole: db.me === 'boss' ? 'owner' : 'contributor' }) }));
 vi.mock('@/lib/rateLimitGlobal', () => ({ globalRateLimit: async () => ({ allowed: true }) }));
 vi.mock('@/lib/surveyPricing', () => ({ fetchMaterialPrices: async () => ({}), fetchLabourRates: async () => ({}), fetchKBContext: async () => '' }));
+vi.mock('@/lib/collectiveGuard', () => ({ checkCollectiveStatus: async () => null }));
 vi.mock('@/lib/aiGate', () => ({ aiPromptBlock: async () => null }));
 vi.mock('@/lib/promptGuard', () => ({ userText: t => String(t || ''), promptBlockedResponse: () => null }));
 vi.mock('../../src/app/api/surveys/[id]/entries/[entryId]/generate-items/context', () => ({ fetchPastQuoteContext: async () => '', fetchTemplateContext: async () => '', TRADE_KEYWORDS: [] }));

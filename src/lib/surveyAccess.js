@@ -33,12 +33,14 @@ async function resolveCollectiveIds(admin, surveyId, survey) {
 export async function checkSurveyAccess(admin, survey, userId, surveyId) {
   const isOwner  = survey.owner_id === userId || survey.created_by === userId;
   const isShared = (survey.shared_with || []).includes(userId);
-  if (isOwner || isShared) return { allowed: true, isOwner, memberRole: null };
+  if (isOwner) return { allowed: true, isOwner, memberRole: null };
+  // Being named in shared_with lets one in, but must not hide a collective role
+  const none = { allowed: isShared, isOwner: false, memberRole: null };
 
   // surveyId may be passed explicitly when the survey row was fetched without the id column
   const effectiveSurveyId = surveyId || survey.id;
   const collectiveIds = await resolveCollectiveIds(admin, effectiveSurveyId, survey);
-  if (!collectiveIds.length) return { allowed: false, isOwner: false, memberRole: null };
+  if (!collectiveIds.length) return none;
 
   const { data: memberships } = await admin
     .from('collective_members')
@@ -48,7 +50,7 @@ export async function checkSurveyAccess(admin, survey, userId, surveyId) {
     .eq('status', 'active');
 
   const roles = (memberships || []).map(m => m.role);
-  if (!roles.length) return { allowed: false, isOwner: false, memberRole: null };
+  if (!roles.length) return none;
   const memberRole = roles.includes('owner') ? 'owner' : roles[0];
   return { allowed: true, isOwner: false, memberRole };
 }
@@ -64,4 +66,11 @@ export async function linkedSurveyAccess(admin, surveyId, userId) {
   const { allowed, isOwner, memberRole } = await checkSurveyAccess(admin, survey, userId);
   const manages = isOwner || (!!survey.collective_id && (memberRole === 'owner'));
   return { survey, allowed, manages };
+}
+
+/** True when no entry is named, or it sits in a survey this user may read. */
+export async function mayReferEntry(admin, entryId, userId) {
+  if (!entryId) return true;
+  const { data: entry } = await admin.from('survey_entries').select('survey_id').eq('id', entryId).maybeSingle();
+  return !!entry && (await linkedSurveyAccess(admin, entry.survey_id, userId)).allowed;
 }

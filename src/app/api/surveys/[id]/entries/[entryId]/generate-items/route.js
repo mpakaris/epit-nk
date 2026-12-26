@@ -7,6 +7,7 @@ import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/sur
 import { aiPromptBlock } from '@/lib/aiGate';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 import { fetchPastQuoteContext, fetchTemplateContext, TRADE_KEYWORDS } from './context';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 const MODEL = 'gpt-6.2-sol';
 
@@ -62,6 +63,9 @@ export async function POST(request, { params }) {
     .select('id, name, description, width_m, length_m, height_m, size_m2, window_count, door_count')
     .eq('id', entryId).eq('survey_id', surveyId).single();
   if (!entry) return Response.json({ error: 'Helyiség nem található' }, { status: 404 });
+
+  const frozen = await checkCollectiveStatus(admin, survey.collective_id);
+  if (frozen) return frozen;
 
   const aiBlocked = await aiPromptBlock(user.id);
   if (aiBlocked) return aiBlocked;

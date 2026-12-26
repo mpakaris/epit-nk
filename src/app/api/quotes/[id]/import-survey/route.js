@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { linkedSurveyAccess } from '@/lib/surveyAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { listLimitBlock } from '@/lib/listLimits';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 // POST /api/quotes/[id]/import-survey
 // Copies survey_entries from the quote's linked survey into quote_sections.
@@ -33,6 +34,9 @@ export async function POST(request, { params }) {
 
   const linked = await linkedSurveyAccess(admin, quote.survey_id, user.id);
   if (!isSuperAdmin && !linked.allowed) return Response.json({ error: 'A felmérés nem található.' }, { status: 404 });
+  // A personal offer must not become a copy of a collective survey its maker does not manage
+  if (!isSuperAdmin && !linked.manages && linked.survey.collective_id && linked.survey.collective_id !== quote.collective_id)
+    return ownerOnlyResponse();
   // The survey is only written back to by someone who manages it
   const writeBack = (isSuperAdmin || linked.manages) && !linked.survey?.is_read_only;
 

@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkGate } from '@/lib/checkGate';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -42,6 +43,9 @@ export async function POST(request, { params }) {
 
   if (ctx.profile.role !== 'superadmin' && ctx.survey.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
+
+  const frozen = await checkCollectiveStatus(ctx.admin, ctx.survey.collective_id);
+  if (frozen) return frozen;
 
   const body = await request.json();
   const { entry_id, description, quantity, unit, notes, entry_type = 'material', source = 'manual', is_confirmed = true, catalogue_item_id, sort_order = 0, from_template = false, suggested_unit_price_huf = null, suggested_price_huf = null } = body;

@@ -2,7 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
-import { holdsOthersRows, ownerOnlyResponse } from '@/lib/docAccess';
+import { holdsOthersRows, ownerOnlyResponse, closedOfferResponse } from '@/lib/docAccess';
+import { mayReferEntry } from '@/lib/surveyAccess';
 
 async function getCtx(quoteId, sectionId) {
   const supabase = await createClient();
@@ -69,6 +70,9 @@ export async function PATCH(request, { params }) {
   const statusBlocked = await checkCollectiveStatus(ctx.admin, ctx.quote.collective_id);
   if (statusBlocked) return statusBlocked;
 
+  const closed = await closedOfferResponse(ctx.admin, quoteId, ctx.profile.role);
+  if (closed) return closed;
+
   const body = await request.json();
   const allowed = ['name', 'description', 'width_m', 'length_m', 'height_m', 'window_count', 'door_count', 'sort_order', 'start_date', 'end_date', 'survey_entry_id'];
   const update = {};
@@ -85,6 +89,9 @@ export async function PATCH(request, { params }) {
     const l = update.length_m ?? null;
     update.size_m2 = w > 0 && l > 0 ? w * l : null;
   }
+
+  if (!ctx.isSuperAdmin && !await mayReferEntry(ctx.admin, update.survey_entry_id, ctx.user.id))
+    return Response.json({ error: 'Not found' }, { status: 404 });
 
   const { data, error } = await ctx.admin.from('quote_sections').update(update).eq('id', sectionId).eq('quote_id', quoteId).select().single();
   if (error) return Response.json({ error: error.message }, { status: 400 });
@@ -107,6 +114,9 @@ export async function DELETE(request, { params }) {
   ])) return ownerOnlyResponse();
 
   // Section deletion is allowed even in frozen collectives — skip collective status check here.
+
+  const closedDel = await closedOfferResponse(ctx.admin, quoteId, ctx.profile.role);
+  if (closedDel) return closedDel;
 
   const sectionName = ctx.section.name;
   const { count: entryCount } = await ctx.admin.from('quote_entries').select('id', { count: 'exact', head: true }).eq('section_id', sectionId);

@@ -2071,8 +2071,8 @@ function OfferDetailDesktopInner() {
       <Modal isOpen={showDocDrawingsModal} onClose={() => setShowDocDrawingsModal(false)} title={t('mediaDrawingsTitle')}>
         <DrawingsSection
           drawings={quoteDrawings.filter(d => !d.section_id)}
-          canAdd={canEdit && (isQuoteOwner || isKollektivOwner)}
-          canDelete={!isDocLocked && (isQuoteOwner || isKollektivOwner)}
+          canAdd={canEdit}
+          canDelete={!isDocLocked}
           onSave={async (svg) => {
             const res = await apiFetch(`/api/quotes/${id}/drawings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg_data: svg }) });
             if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
@@ -2112,8 +2112,8 @@ function OfferDetailDesktopInner() {
         {sectionMediaCtx?.mode === 'drawings' && (
           <DrawingsSection
             drawings={quoteDrawings.filter(d => d.section_id === sectionMediaCtx.sectionId)}
-            canAdd={canEdit && (isQuoteOwner || isKollektivOwner)}
-            canDelete={!isDocLocked && (isQuoteOwner || isKollektivOwner)}
+            canAdd={canEdit}
+            canDelete={!isDocLocked}
             onSave={async (svg) => {
               const res = await apiFetch(`/api/quotes/${id}/drawings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg_data: svg, section_id: sectionMediaCtx.sectionId }) });
               if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');

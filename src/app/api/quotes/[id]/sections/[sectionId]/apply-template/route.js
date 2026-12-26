@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkGate } from '@/lib/checkGate';
+import { isActiveMember, closedOfferResponse } from '@/lib/docAccess';
 
 function calcQty(entry, sec) {
   const w = parseFloat(sec.width_m)  || 0;
@@ -61,6 +62,9 @@ export async function POST(request, { params }) {
   if (!templateGate.allowed)
     return Response.json({ error: templateGate.error, upgrade_required: templateGate.upgradeTarget }, { status: 403 });
 
+  const closed = await closedOfferResponse(admin, quoteId, profile?.role);
+  if (closed) return closed;
+
   const body = await request.json();
   const { template_id, mode } = body;
   if (!template_id) return Response.json({ error: 'template_id kötelező' }, { status: 400 });
@@ -68,14 +72,17 @@ export async function POST(request, { params }) {
 
   // Fetch template entries (include qty_formula for dimension cross-reference)
   const { data: template } = await admin.from('templates')
-    .select('id, name, template_entries(id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, pricing_product_id, pricing_product_name)')
+    .select('id, name, owner_id, collective_id, is_platform, template_entries(id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, pricing_product_id, pricing_product_name)')
     .eq('id', template_id).single();
-  if (!template) return Response.json({ error: 'Sablon nem található' }, { status: 404 });
+  const usable = !!template && (isSuperAdmin || template.is_platform || template.owner_id === user.id
+    || (!!template.collective_id && await isActiveMember(admin, template.collective_id, user.id)));
+  if (!usable) return Response.json({ error: 'Sablon nem található' }, { status: 404 });
 
   // Fetch section dimensions for quantity cross-reference
   const { data: section } = await admin.from('quote_sections')
     .select('width_m, length_m, height_m, window_count, door_count')
-    .eq('id', sectionId).single();
+    .eq('id', sectionId).eq('quote_id', quoteId).maybeSingle();
+  if (!section) return Response.json({ error: 'Not found' }, { status: 404 });
 
   const hasDimensions = !!(section && parseFloat(section.width_m) > 0 && parseFloat(section.length_m) > 0);
 

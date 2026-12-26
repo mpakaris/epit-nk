@@ -25,9 +25,8 @@ async function getCallerAndSurvey(id) {
   }
 
   const isOwner   = survey.owner_id === user.id || survey.created_by === user.id;
-  const isShared  = (survey.shared_with || []).includes(user.id);
 
-  if (isOwner || isShared) return { user, profile, admin, survey, isOwner };
+  if (isOwner) return { user, profile, admin, survey, isOwner };
 
   const access = await checkSurveyAccess(admin, survey, user.id, id);
   if (!access.allowed) return { err: 'Forbidden', status: 403 };

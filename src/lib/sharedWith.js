@@ -17,3 +17,13 @@ export async function cleanSharedWith(admin, value, collectiveId) {
   if (error) return { blocked: Response.json({ error: 'A megosztás ellenőrzése nem sikerült.' }, { status: 500 }) };
   return { ids: data.map(m => m.user_id) };
 }
+
+/** Takes a removed or blocked member off every document of the collective. */
+export async function unshareMember(admin, collectiveId, userId) {
+  for (const table of ['surveys', 'quotes']) {
+    const { data } = await admin.from(table).select('id, shared_with')
+      .eq('collective_id', collectiveId).contains('shared_with', [userId]);
+    for (const doc of data || [])
+      await admin.from(table).update({ shared_with: doc.shared_with.filter(id => id !== userId) }).eq('id', doc.id);
+  }
+}

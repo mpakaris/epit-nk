@@ -3952,6 +3952,7 @@
     "frozen": "Ez a kollektíva jelenleg nem módosítható.",
     "rejected": "A művelet nem sikerült.",
     "ownerOnly": "Ezt csak a tulajdonos teheti meg.",
+    "offerClosed": "Az elfogadott vagy elutasított ajánlat nem módosítható.",
     "signIn": "Bejelentkezés",
     "loadFailed": "Nem sikerült betölteni az adatokat.",
     "retry": "Újra",

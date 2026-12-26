@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
+import { unshareMember } from '@/lib/sharedWith';
 
 // PATCH  — block or unblock a member (owner only)
 // DELETE — remove a member (owner can remove anyone; member can remove themselves)
@@ -48,6 +49,7 @@ export async function PATCH(req, { params }) {
 
   // If blocking: immediately revoke their active context for this collective
   if (action === 'block') {
+    await unshareMember(admin, id, memberId);
     await admin
       .from('profiles')
       .update({ active_collective_id: null })
@@ -144,6 +146,7 @@ export async function DELETE(req, { params }) {
     .eq('user_id', memberId);
 
   if (error) return Response.json({ error: error.message }, { status: 500 });
+  await unshareMember(admin, id, memberId);
 
   const memberEmail    = memberProfileRes.data?.email;
   const memberLocale   = memberProfileRes.data?.locale;

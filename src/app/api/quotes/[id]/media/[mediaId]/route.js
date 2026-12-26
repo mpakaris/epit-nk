@@ -6,6 +6,7 @@ import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { ownerOnlyResponse } from '@/lib/docAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function DELETE(request, { params }) {
   const { id: quoteId, mediaId } = await params;
@@ -22,22 +23,27 @@ export async function DELETE(request, { params }) {
   if (!quote) return Response.json({ error: 'Not found' }, { status: 404 });
 
   const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  let contributor = false;
   if (!isOwner) {
     if (!quote.collective_id) return Response.json({ error: 'Forbidden' }, { status: 403 });
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', quote.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
     if (!mem) return Response.json({ error: 'Forbidden' }, { status: 403 });
-    if (mem.role !== 'owner') return ownerOnlyResponse();
+    contributor = mem.role !== 'owner';
   }
 
   const readOnly = await checkReadOnly(admin, 'quotes', quoteId, profile?.role);
   if (readOnly) return readOnly;
 
   const { data: item } = await admin
-    .from('media_items').select('id, r2_key, document_id').eq('id', mediaId).single();
+    .from('media_items').select('id, r2_key, document_id, created_by').eq('id', mediaId).single();
   if (!item || item.document_id !== quoteId)
     return Response.json({ error: 'Not found' }, { status: 404 });
+
+  if (contributor && item.created_by !== user.id) return ownerOnlyResponse();
+  const frozen = await checkCollectiveStatus(admin, quote.collective_id);
+  if (frozen) return frozen;
 
   // Only delete from R2 if no other document references this key
   const { count } = await admin

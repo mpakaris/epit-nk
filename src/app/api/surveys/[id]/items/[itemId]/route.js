@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { ownerOnlyResponse } from '@/lib/docAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -47,6 +48,9 @@ export async function PUT(request, { params }) {
     return ownerOnlyResponse();
   }
 
+  const frozen = await checkCollectiveStatus(ctx.admin, ctx.survey?.collective_id);
+  if (frozen) return frozen;
+
   const body = await request.json();
   const allowed = ['description', 'quantity', 'unit', 'notes', 'entry_type', 'is_confirmed', 'sort_order',
     'suggested_unit_price_huf', 'suggested_price_huf', 'is_price_estimated',
@@ -83,6 +87,9 @@ export async function DELETE(request, { params }) {
     logAudit({ entityId: ctx.survey?.collective_id || ctx.user.id, userId: ctx.user.id, userName: ctx.profile.display_name || '', action: 'Survey item delete denied', targetType: 'survey_item', targetId: itemId, details: { error: 'Permission denied', surveyId } });
     return ownerOnlyResponse();
   }
+
+  const frozenDel = await checkCollectiveStatus(ctx.admin, ctx.survey?.collective_id);
+  if (frozenDel) return frozenDel;
 
   const { error } = await ctx.admin.from('survey_entry_items')
     .delete().eq('id', itemId).eq('survey_id', surveyId);

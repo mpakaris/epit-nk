@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { rowBelongs } from '@/lib/docAccess';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -37,6 +38,9 @@ export async function POST(request, { params }) {
 
   const { svg_data, entry_id } = await request.json();
   if (!svg_data?.trim()) return Response.json({ error: 'svg_data required' }, { status: 400 });
+
+  if (!await rowBelongs(ctx.admin, 'survey_entries', entry_id, 'survey_id', id))
+    return Response.json({ error: 'Not found' }, { status: 404 });
 
   const { data, error } = await ctx.admin
     .from('survey_drawings')

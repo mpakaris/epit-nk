@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { projectAccess } from '@/lib/projectAccess';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { ownerOnlyResponse } from '@/lib/docAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function resolveAccess(userId) {
   const admin = createAdminClient();
@@ -87,6 +88,8 @@ export async function POST(request) {
   if (!project) return Response.json({ error: 'Projekt nem található' }, { status: 404 });
   if (project.status === 'closed' || project.status === 'expired') return Response.json({ error: 'Lezárt projekthez nem lehet adatot hozzáadni.' }, { status: 423 });
 
+  const frozen = await checkCollectiveStatus(admin, project.collective_id);
+  if (frozen) return frozen;
   const readOnly = await checkReadOnly(admin, 'projects', project_id, profile.role);
   if (readOnly) return readOnly;
 

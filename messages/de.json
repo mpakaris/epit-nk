@@ -3952,6 +3952,7 @@
     "frozen": "Dieses Kollektiv kann derzeit nicht geändert werden.",
     "rejected": "Die Aktion ist fehlgeschlagen.",
     "ownerOnly": "Das ist nur dem Inhaber erlaubt.",
+    "offerClosed": "Ein angenommenes oder abgelehntes Angebot kann nicht geändert werden.",
     "signIn": "Anmelden",
     "loadFailed": "Die Daten konnten nicht geladen werden.",
     "retry": "Erneut versuchen",

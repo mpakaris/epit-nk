@@ -30,3 +30,11 @@ export async function holdsOthersRows(admin, userId, parentId, children) {
     admin.from(table).select(creator).eq(column, parentId)));
   return results.some(({ data, error }, i) => error || (data || []).some(row => row[children[i][2]] !== userId));
 }
+
+/** 423 once the client has accepted or rejected the offer: the screens lock it, so must the server. */
+export async function closedOfferResponse(admin, quoteId, role) {
+  if (role === 'superadmin') return null;
+  const { data } = await admin.from('quotes').select('status').eq('id', quoteId).maybeSingle();
+  if (data?.status !== 'accepted' && data?.status !== 'rejected') return null;
+  return Response.json({ error: 'Az elfogadott vagy elutasított ajánlat nem módosítható.', code: 'OFFER_CLOSED' }, { status: 423 });
+}

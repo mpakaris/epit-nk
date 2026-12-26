@@ -7,7 +7,7 @@ import { sendEmail } from '@/lib/email';
 import { buildDiaryNotificationHtml, wrapEmail } from '@/lib/emailTemplates';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { listLimitBlock } from '@/lib/listLimits';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, rowBelongs } from '@/lib/docAccess';
 
 async function getAuth(supabase, admin) {
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -83,6 +83,8 @@ export async function PATCH(request, { params }) {
       return ownerOnlyResponse();
     updateFields.is_public = typeof is_public === 'boolean' ? is_public : undefined;
   }
+  if (!await rowBelongs(admin, 'project_rooms', room_id, 'project_id', entry.project_id))
+    return Response.json({ error: 'Not found' }, { status: 404 });
   if ('room_id'       in body) updateFields.room_id       = room_id || null;
 
   if ('title' in updateFields && !updateFields.title)

@@ -3,6 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkSectionLimit } from '@/lib/subscriptionLimits';
+import { mayReferEntry } from '@/lib/surveyAccess';
+import { closedOfferResponse } from '@/lib/docAccess';
 
 async function getCtx(quoteId) {
   const supabase = await createClient();
@@ -58,6 +60,9 @@ export async function POST(request, { params }) {
   if (!ctx.isSuperAdmin && ctx.quote.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 
+  const closed = await closedOfferResponse(ctx.admin, quoteId, ctx.profile.role);
+  if (closed) return closed;
+
   const secCheck = await checkSectionLimit(ctx.admin, quoteId, 'quote_sections', 'quote_id', ctx.profile, !!ctx.quote.collective_id);
   if (!secCheck.allowed)
     return Response.json({ error: `Bázis csomagban ajánlathoz maximum ${secCheck.limit} szekció adható hozzá. Váltj Prémiumra a korlátlan használathoz.` }, { status: 403 });
@@ -67,6 +72,9 @@ export async function POST(request, { params }) {
 
   const { name, description, width_m, length_m, height_m, window_count, door_count, sort_order, survey_entry_id, start_date, end_date } = await request.json();
   if (!name?.trim()) return Response.json({ error: 'Szekció neve kötelező' }, { status: 400 });
+
+  if (!ctx.isSuperAdmin && !await mayReferEntry(ctx.admin, survey_entry_id, ctx.user.id))
+    return Response.json({ error: 'Not found' }, { status: 404 });
 
   const wNum = width_m  != null && width_m  !== '' ? Number(width_m)  : null;
   const lNum = length_m != null && length_m !== '' ? Number(length_m) : null;

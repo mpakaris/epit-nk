@@ -5,6 +5,7 @@ import { checkWhereImageIsUsed } from '@/lib/mediaUsage';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function DELETE(request, { params }) {
   const { id: surveyId, mediaId } = await params;
@@ -30,9 +31,7 @@ export async function DELETE(request, { params }) {
 
   if (profile.role !== 'superadmin') {
     const isOwner  = survey.owner_id === user.id || survey.created_by === user.id;
-    const isShared = (survey.shared_with || []).includes(user.id);
-
-    if (!isOwner && !isShared) {
+    if (!isOwner) {
       const access = await checkSurveyAccess(admin, survey, user.id, surveyId);
       if (!access.allowed) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
@@ -40,9 +39,7 @@ export async function DELETE(request, { params }) {
       if (!isKollektivOwner) {
         // Contributor: can only delete files they personally uploaded
         if (media.uploaded_by !== user.id) {
-          return Response.json({
-            error: 'Ezt a fájlt nem törölheted, mert nem te töltötted fel. A kollektíva tulajdonosától kérhetsz segítséget.',
-          }, { status: 403 });
+          return ownerOnlyResponse();
         }
       }
     }

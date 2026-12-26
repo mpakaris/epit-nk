@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { copyQuoteRooms } from '@/lib/quoteProject';
 import { ownerOnlyResponse } from '@/lib/docAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function POST(request, { params }) {
   const { id: projectId } = await params;
@@ -33,6 +34,9 @@ export async function POST(request, { params }) {
   if (!isSuperAdmin && !isOwner && !isKollektivOwner) return ownerOnlyResponse();
   if (!isSuperAdmin && project.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
+
+  const frozen = await checkCollectiveStatus(admin, project.collective_id);
+  if (frozen) return frozen;
 
   // Find the linked quote (exclude soft-deleted)
   const { data: linkedQuote } = await admin

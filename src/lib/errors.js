@@ -1,6 +1,6 @@
 // One vocabulary for failures. Used by apiFetch and the feedback layer (docs/design/feedback.md).
 
-export const ERROR_KINDS = ['offline', 'network', 'timeout', 'server', 'auth', 'forbidden', 'ownerOnly', 'notfound', 'toolarge', 'busy', 'readonly', 'frozen', 'rejected'];
+export const ERROR_KINDS = ['offline', 'network', 'timeout', 'server', 'auth', 'forbidden', 'ownerOnly', 'offerClosed', 'notfound', 'toolarge', 'busy', 'readonly', 'frozen', 'rejected'];
 
 export class AppError extends Error {
   constructor(kind, { message, status = 0, code, body } = {}) {
@@ -18,6 +18,7 @@ export function kindOf(status, body) {
   if (/^collective_(frozen|not_activated|deleted)$/.test(body?.error || '')) return 'frozen';
   if (status === 401) return 'auth';
   if (body?.code === 'OWNER_ONLY') return 'ownerOnly';
+  if (body?.code === 'OFFER_CLOSED') return 'offerClosed';
   if (status === 403) return 'forbidden';
   if (status === 404) return 'notfound';
   if (status === 408 || status === 504) return 'timeout';

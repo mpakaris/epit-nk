@@ -3,7 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { listLimitBlock } from '@/lib/listLimits';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, rowBelongs } from '@/lib/docAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 // PUT — replace all splits for one invoice
 export async function PUT(request) {
@@ -40,6 +41,14 @@ export async function PUT(request) {
 
   const readOnly = await checkReadOnly(admin, 'projects', invoice.project_id, profile.role);
   if (readOnly) return readOnly;
+
+  for (const split of splits || []) {
+    if (!await rowBelongs(admin, 'project_rooms', split.room_id, 'project_id', invoice.project_id))
+      return Response.json({ error: 'Not found' }, { status: 404 });
+  }
+  const { data: parent } = await admin.from('projects').select('collective_id').eq('id', invoice.project_id).single();
+  const statusBlocked = await checkCollectiveStatus(admin, parent?.collective_id);
+  if (statusBlocked) return statusBlocked;
 
   await admin.from('invoice_section_splits').delete().eq('invoice_id', invoice_id);
 

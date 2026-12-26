@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
-import { isActiveMember, ownerOnlyResponse, rowBelongs } from '@/lib/docAccess';
+import { isActiveMember, ownerOnlyResponse, rowBelongs, closedOfferResponse } from '@/lib/docAccess';
 
 async function getCtx(quoteId, entryId) {
   const supabase = await createClient();
@@ -50,6 +50,9 @@ export async function PATCH(request, { params }) {
   const statusBlocked = await checkCollectiveStatus(ctx.admin, ctx.collectiveId);
   if (statusBlocked) return statusBlocked;
 
+  const closed = await closedOfferResponse(ctx.admin, quoteId, ctx.isSuperAdmin ? 'superadmin' : null);
+  if (closed) return closed;
+
   const fields = await request.json();
   const allowed = ['work_description', 'quantity', 'unit', 'unit_price', 'amount_huf', 'notes', 'entry_type', 'section_id', 'pricing_product_id', 'pricing_product_name', 'pricing_product_image_url', 'pricing_product_url'];
   const update = {};
@@ -83,6 +86,9 @@ export async function DELETE(request, { params }) {
 
   const statusBlockedDel = await checkCollectiveStatus(ctx.admin, ctx.collectiveId);
   if (statusBlockedDel) return statusBlockedDel;
+
+  const closedDel = await closedOfferResponse(ctx.admin, quoteId, ctx.isSuperAdmin ? 'superadmin' : null);
+  if (closedDel) return closedDel;
 
   const entryName = ctx.entry.work_description;
   const entryAmt  = ctx.entry.amount_huf;

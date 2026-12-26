@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { listLimitBlock } from '@/lib/listLimits';
 import { holdsOthersRows, ownerOnlyResponse } from '@/lib/docAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function getCtx(projectId, userId) {
   const admin = createAdminClient();
@@ -52,6 +53,9 @@ export async function PATCH(request, { params }) {
     if (!room || room.created_by !== user.id)
       return ownerOnlyResponse();
   }
+
+  const frozen = await checkCollectiveStatus(ctx.admin, ctx.project.collective_id);
+  if (frozen) return frozen;
 
   const body = await request.json();
   const tooMany = listLimitBlock(body);

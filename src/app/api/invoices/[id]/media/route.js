@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { invoiceFileRef } from '@/lib/invoiceFile';
 import { ownerOnlyResponse } from '@/lib/docAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function resolveCtx(user, invoiceId) {
   const admin = createAdminClient();
@@ -65,6 +66,9 @@ export async function POST(request, { params }) {
     return ownerOnlyResponse();
   if (!ctx.isSuperAdmin && !ctx.isProjectOwner && !isKollektivOwner && ctx.invoice.is_approved)
     return ownerOnlyResponse();
+
+  const frozen = await checkCollectiveStatus(ctx.admin, ctx.project.collective_id);
+  if (frozen) return frozen;
 
   const readOnly = await checkReadOnly(ctx.admin, 'projects', ctx.project.id, ctx.isSuperAdmin ? 'superadmin' : null);
   if (readOnly) return readOnly;
