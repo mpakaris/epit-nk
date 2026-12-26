@@ -255,11 +255,11 @@ export function makeSurveyActions({
     }));
   };
 
-  const generateSurveyEntryItems = async (surveyId, entryId, { deltaPrompt, includeProducts = false } = {}) => {
+  const generateSurveyEntryItems = async (surveyId, entryId, { deltaPrompt, includeProducts = false, labourOnly = false } = {}) => {
     const res = await fetch(`/api/surveys/${surveyId}/entries/${entryId}/generate-items`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...(deltaPrompt ? { deltaPrompt } : {}), includeProducts }),
+      body: JSON.stringify({ ...(deltaPrompt ? { deltaPrompt } : {}), includeProducts, labourOnly }),
     });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a tételek generálásakor');

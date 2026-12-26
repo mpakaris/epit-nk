@@ -17,9 +17,8 @@ import { LIMIT } from '@/lib/textLimits';
 
 const PAGE = 5;
 
-// Pre-checks have no desktop page yet, so their step cannot be opened here
 const STEPS = [
-  { id: 'precheck', list: 'prechecks' },
+  { id: 'precheck', list: 'prechecks', route: 'elozetesek' },
   { id: 'survey',   list: 'surveys',  route: 'felmeres' },
   { id: 'quote',    list: 'quotes',   route: 'ajanlatok' },
   { id: 'project',  list: 'projects', route: 'projektek' },

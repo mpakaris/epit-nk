@@ -25,6 +25,9 @@ import {
   ChevronDown, Users, Info,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
+import { CopyOfferFields, AiOfferFields } from './OfferStartFields';
 
 const today  = () => new Date().toISOString().split('T')[0];
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
@@ -81,6 +84,7 @@ function NewQuotePageInner() {
     currentUser, effectiveCollectives,
     activeCollectiveId, setActiveContext,
     isDemoMode,
+    quotes, createQuoteSection, createQuoteEntry, cacheQuote,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -116,6 +120,85 @@ function NewQuotePageInner() {
   const [isSubmitting, setIsSubmitting]     = useState(false);
   const [showNewClientModal, setShowNewClientModal] = useState(false);
   const [upgradeModal, setUpgradeModal]     = useState(null);
+
+  // How the offer is filled: 'form' (blank or from a survey), 'copy' or 'ai'
+  const [mode, setMode] = useState('form');
+  const [source, setSource] = useState({ id: '', data: null });
+  const [sourceSections, setSourceSections] = useState(new Set());
+  const [aiText, setAiText] = useState('');
+  const [aiLabourOnly, setAiLabourOnly] = useState(false);
+  const [aiUpgrade, setAiUpgrade] = useState(false);
+  const { allowed: canUseAI } = useFeatureGate('ai_prompts', { inCollective: !!collectiveId });
+
+  const pickSource = async (quoteId) => {
+    setSource({ id: quoteId, data: null });
+    setSourceSections(new Set());
+    if (!quoteId) return;
+    const res = await fetch(`/api/quotes/${quoteId}`);
+    if (!res.ok) { setError(t('saveError')); return; }
+    const data = await res.json();
+    setSource(current => (current.id === quoteId ? { id: quoteId, data } : current));
+    setSourceSections(new Set((data.sections || []).map(s => s.id)));
+  };
+  const toggleSourceSection = (sectionId) => setSourceSections(prev => {
+    const next = new Set(prev);
+    if (next.has(sectionId)) next.delete(sectionId); else next.add(sectionId);
+    return next;
+  });
+
+  const copySections = async (quoteId) => {
+    const sections = (source.data.sections || []).filter(s => sourceSections.has(s.id));
+    const entries = source.data.entries || [];
+    const copyEntry = (e, sectionId) => createQuoteEntry({
+      quoteId, userId: currentUser.id, workDescription: e.work_description, amountHuf: e.amount_huf,
+      notes: e.notes || '', entryType: e.entry_type, quantity: e.quantity, unit: e.unit,
+      unitPrice: e.unit_price, sectionId, product: e,
+    });
+    for (const section of sections) {
+      const created = await createQuoteSection(quoteId, {
+        name: section.name, description: section.description || null,
+        width_m: section.width_m ?? null, length_m: section.length_m ?? null, height_m: section.height_m ?? null,
+        window_count: section.window_count || 0, door_count: section.door_count || 0,
+        sort_order: section.sort_order ?? 0,
+      });
+      for (const e of entries.filter(e => e.section_id === section.id)) await copyEntry(e, created.id);
+    }
+    for (const e of entries.filter(e => !e.section_id)) await copyEntry(e, null);
+  };
+
+  const createWithAI = async () => {
+    setError('');
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/quotes/ai-generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: aiText.trim(), title: title.trim(), client_id: clientId || null,
+          collective_id: collectiveId, tax_percent: Number(taxPercent) || 0,
+          labourOnly: aiLabourOnly, job_id: jobId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data.code === 'LIMIT_REACHED') setUpgradeModal({ docType: data.docType });
+        else setError(data.error || t('saveError'));
+        setIsSubmitting(false);
+        return;
+      }
+      // So the detail page finds it at once
+      const created = await fetch(`/api/quotes/${data.quoteId}`);
+      if (created.ok) {
+        const { quote } = await created.json();
+        if (quote) cacheQuote(quote);
+      }
+      if (collectiveId !== activeCollectiveId) setActiveContext(collectiveId);
+      router.push(`${navPrefix}/ajanlatok/${data.quoteId}`);
+    } catch {
+      setError(t('saveError'));
+      setIsSubmitting(false);
+    }
+  };
 
   // Inline new-client form state (desktop only — avoids stacked modals)
   const [ncName,  setNcName]  = useState('');
@@ -188,6 +271,12 @@ function NewQuotePageInner() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim()) { setError(t('titleRequired')); return; }
+    if (mode === 'ai') {
+      if (!aiText.trim()) { setError(t('aiDescribeEmptyError')); return; }
+      await createWithAI();
+      return;
+    }
+    if (mode === 'copy' && !source.data) return;
     setError('');
     setIsSubmitting(true);
     try {
@@ -195,7 +284,7 @@ function NewQuotePageInner() {
         title: title.trim(), location: location.trim(), workType: workType.trim(),
         description: description.trim(), startDate: startDate || null, endDate: endDate || null,
         clientId: clientId || null, taxPercent: Number(taxPercent) || 0,
-        surveyId: surveyId || null, collectiveId: isContributorCollective ? null : collectiveId,
+        surveyId: (mode === 'form' && surveyId) || null, collectiveId: isContributorCollective ? null : collectiveId,
         jobId, preCheckId,
       });
       if (isContributorCollective) {
@@ -205,7 +294,8 @@ function NewQuotePageInner() {
           body: JSON.stringify({ document_type: 'quote', document_id: quote.id, collective_id: collectiveId }),
         });
       }
-      if (surveyId) {
+      if (mode === 'copy') await copySections(quote.id);
+      if (mode === 'form' && surveyId) {
         await fetch(`/api/quotes/${quote.id}/import-survey`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -541,6 +631,20 @@ function NewQuotePageInner() {
                   )}
 
                   <form id="new-quote-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {!isDemoMode && (
+                      <div role="group" aria-label={t('originTitle')} style={{ display: 'flex', gap: 8 }}>
+                        {[['form', 'originBlankTitle'], ['copy', 'originDuplicateTitle'], ['ai', 'originAiTitle']]
+                          // The AI route creates directly in the collective, which only its owner may do
+                          .filter(([key]) => key !== 'ai' || !isContributorCollective)
+                          .map(([key, label]) => (
+                            <button key={key} type="button" className={`dk-btn ${mode === key ? 'dk-btn-dark' : 'dk-btn-l'}`} aria-pressed={mode === key}
+                              style={{ flex: 1, justifyContent: 'center' }}
+                              onClick={() => (key === 'ai' && !canUseAI ? setAiUpgrade(true) : setMode(key))}>
+                              {t(label)}
+                            </button>
+                          ))}
+                      </div>
+                    )}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('metaTitle')}</label>
                       <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus required value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaTitlePlaceholder')} />
@@ -555,23 +659,31 @@ function NewQuotePageInner() {
                       </div>
                       ) : <ClientOwnerOnly />}
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 150 }}>
-                      <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('desktop.surveyTemplate')}</label>
-                      {selectedSurvey ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 12, background: '#EDE7FB', border: '1px solid #D8CCFA' }}>
-                          <Ruler size={16} color="#6D3FD1" style={{ flexShrink: 0 }} />
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontWeight: 700, fontSize: 14, color: '#6D3FD1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selectedSurvey.title}</div>
-                            {selectedSurvey.location && <div style={{ fontSize: 12, color: '#6D3FD1', opacity: 0.75 }}>{selectedSurvey.location}</div>}
+                    {mode === 'copy' && (
+                      <CopyOfferFields quotes={(quotes || []).filter(q => !q.deleted_at)} source={source} selected={sourceSections} onPickQuote={pickSource} onToggle={toggleSourceSection} />
+                    )}
+                    {mode === 'ai' && (
+                      <AiOfferFields text={aiText} onText={setAiText} labourOnly={aiLabourOnly} onLabourOnly={setAiLabourOnly} onError={setError} busy={isSubmitting} />
+                    )}
+                    {mode === 'form' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 150 }}>
+                        <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('desktop.surveyTemplate')}</label>
+                        {selectedSurvey ? (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 12, background: '#EDE7FB', border: '1px solid #D8CCFA' }}>
+                            <Ruler size={16} color="#6D3FD1" style={{ flexShrink: 0 }} />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{ fontWeight: 700, fontSize: 14, color: '#6D3FD1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selectedSurvey.title}</div>
+                              {selectedSurvey.location && <div style={{ fontSize: 12, color: '#6D3FD1', opacity: 0.75 }}>{selectedSurvey.location}</div>}
+                            </div>
+                            <button type="button" onClick={clearSurvey} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6D3FD1', display: 'flex', padding: 4 }}><X size={16} /></button>
                           </div>
-                          <button type="button" onClick={clearSurvey} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6D3FD1', display: 'flex', padding: 4 }}><X size={16} /></button>
-                        </div>
-                      ) : surveyDropdown}
-                    </div>
+                        ) : surveyDropdown}
+                      </div>
+                    )}
                   </form>
                 </div>
                 <div style={{ padding: '0 16px 24px', flexShrink: 0 }}>
-                  <button type="submit" form="new-quote-form" disabled={isSubmitting || !title.trim()}
+                  <button type="submit" form="new-quote-form" disabled={isSubmitting || !title.trim() || (mode === 'copy' && !source.data) || (mode === 'ai' && !aiText.trim())}
                     style={{ width: '100%', height: 56, borderRadius: 999, background: '#0f172a', border: 'none', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: (!title.trim() || isSubmitting) ? 0.5 : 1 }}>
                     {isSubmitting ? tc('creating') : t('createQuote')}
                   </button>
@@ -580,6 +692,8 @@ function NewQuotePageInner() {
             )}
           </div>
         </div>
+        <UpgradeModal isOpen={!!upgradeModal} onClose={() => setUpgradeModal(null)} docType={upgradeModal?.docType} />
+        <UpgradePrompt target="premium" isOpen={aiUpgrade} onClose={() => setAiUpgrade(false)} />
       </>
     );
   }

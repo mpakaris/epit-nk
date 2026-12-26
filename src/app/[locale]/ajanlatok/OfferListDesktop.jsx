@@ -12,10 +12,13 @@ import StatusBadge from '@/components/StatusBadge';
 import { WorkspaceNotActivatedBanner, WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanners';
 import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
-import { Search, Plus, Trash2, X, ArrowRightLeft, MoreHorizontal, Lock } from 'lucide-react';
+import { Search, Plus, Trash2, X, ArrowRightLeft, MoreHorizontal, Lock, Copy, Printer, Loader2 } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
+import SortSelect, { sortList, BASE_SORTS } from '@/components/desktop/SortSelect';
+import { useTransferRequests } from '@/hooks/useTransferRequests';
+import { AlertModal } from '@/components/Modal';
 
 const GRID = '2.2fr 1.4fr 1.1fr 110px 90px 90px 40px';
 
@@ -27,11 +30,13 @@ function fullDate(dateStr) {
 export default function OfferListDesktop() {
   const t = useTranslations('quotes');
   const tCommon = useTranslations('common');
+  const tm = useTranslations('mobilePods');
+  const tp = useTranslations('projects');
   const router = useRouter();
   const {
     quotes, clients, users,
     deleteQuote, isDemoMode, currentUser, userCurrency,
-    contextSwitching, activeCollectiveId, collectives,
+    contextSwitching, activeCollectiveId, collectives, dataReady, cacheQuote,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -43,6 +48,10 @@ export default function OfferListDesktop() {
 
   const [search, setSearch]           = useState('');
   const [filter, setFilter]           = useState('all');
+  const [sort, setSort]               = useState('newest');
+  const [notice, setNotice]           = useState(null);
+  const [duplicating, setDuplicating] = useState(false);
+  const { outgoingTransfers, addTransfer, retractTransfer } = useTransferRequests({ dataReady, isDemoMode });
   const [selectedId, setSelectedId]   = useState(null);
   const [deleteOpen, setDeleteOpen]       = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -73,7 +82,7 @@ export default function OfferListDesktop() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return allQuotes.filter(quote => {
+    const matching = allQuotes.filter(quote => {
       const client = (clients || []).find(c => c.id === quote.client_id);
       const matchQ = !q ||
         quote.title?.toLowerCase().includes(q) ||
@@ -82,7 +91,8 @@ export default function OfferListDesktop() {
       const matchF = filter === 'all' ? true : quote.status === filter;
       return matchQ && matchF;
     });
-  }, [allQuotes, search, filter, clients]);
+    return sortList(matching, sort, { title: x => x.title, date: x => x.updated_at || x.created_at, value: x => Number(x.gross_total) || 0 });
+  }, [allQuotes, search, filter, sort, clients]);
 
   const selectedQuote  = allQuotes.find(q => q.id === selectedId) || null;
   const selectedClient = selectedQuote
@@ -95,7 +105,49 @@ export default function OfferListDesktop() {
   const isOwner = (quote) =>
     quote.owner_id === currentUser?.id || quote.created_by === currentUser?.id;
 
+  const pendingTransfer = selectedQuote && outgoingTransfers.find(r => r.document_id === selectedQuote.id);
+  const revoke = async () => {
+    try {
+      await retractTransfer(pendingTransfer.id);
+      setNotice({ variant: 'success', title: tp('retractedTitle'), message: tp('retractedMsg') });
+    } catch (err) {
+      setNotice({ variant: 'error', message: err.message });
+    }
+  };
+
+  const duplicate = async () => {
+    setDuplicating(true);
+    try {
+      const res = await fetch(`/api/quotes/${selectedQuote.id}/duplicate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: `${selectedQuote.title} – ${t('duplicateSuffix')}`, copyClient: true, copySections: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data.code === 'LIMIT_REACHED') setUpgradeModal({ docType: data.docType });
+        else setNotice({ variant: 'error', message: data.error || t('errorUnknown') });
+        return;
+      }
+      const created = await fetch(`/api/quotes/${data.id}`);
+      if (created.ok) {
+        const { quote } = await created.json();
+        if (quote) cacheQuote(quote);
+      }
+      router.push(p(`/ajanlatok/${data.id}`));
+    } catch {
+      setNotice({ variant: 'error', message: t('errorUnknown') });
+    } finally {
+      setDuplicating(false);
+    }
+  };
+
+  const canDuplicate = selectedQuote && !isDemoMode && !selectedQuote.is_read_only && !isFrozen
+    && (isOwner(selectedQuote) || activeColl?.role === 'owner');
+
   const canTransfer = selectedQuote
+    && !pendingTransfer
+    && !selectedQuote.is_seed
     && isOwner(selectedQuote)
     && !selectedQuote.collective_id
     && (collectives || []).some(c => c.collective_id)
@@ -209,8 +261,9 @@ export default function OfferListDesktop() {
                   </button>
                 ))}
               </div>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>
                 {t('desktop.shown', { shown: filtered.length, total: allQuotes.length })}
+                <SortSelect value={sort} onChange={setSort} options={[...BASE_SORTS, 'highest', 'lowest']} />
               </span>
             </div>
 
@@ -319,6 +372,20 @@ export default function OfferListDesktop() {
                     )}
                   </div>
 
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <a className="dk-btn dk-btn-l" href={p(`/ajanlatok/${selectedQuote.id}/nyomtatas`)} target="_blank" rel="noopener noreferrer" style={{ flex: 1, justifyContent: 'center', textDecoration: 'none' }}>
+                      <Printer size={18} aria-hidden="true" /> {t('actionPreviewPdf')}
+                    </a>
+                    {canDuplicate && (
+                      <button className="dk-btn dk-btn-l" onClick={duplicate} disabled={duplicating} style={{ flex: 1, justifyContent: 'center' }}>
+                        {duplicating ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />} {t('actionCopy')}
+                      </button>
+                    )}
+                  </div>
+                  {pendingTransfer && (
+                    <button className="dk-btn dk-btn-l" onClick={revoke} style={{ justifyContent: 'center' }}>{tm('revokeAction')}</button>
+                  )}
+
                   {/* Secondary actions */}
                   {(canTransfer || isOwner(selectedQuote)) && (
                     <div style={{ display: 'flex', gap: 8 }}>
@@ -403,8 +470,10 @@ export default function OfferListDesktop() {
         documentTitle={selectedQuote?.title}
         onSuccess={(data) => {
           if (data.moved) setSelectedId(null);
+          else if (data.request) addTransfer(data.request);
         }}
       />
+      <AlertModal isOpen={!!notice} onClose={() => setNotice(null)} variant={notice?.variant} title={notice?.title} message={notice?.message} />
       <UpgradeModal isOpen={!!upgradeModal} onClose={() => setUpgradeModal(null)} docType={upgradeModal?.docType} />
       <CollectiveSubscriptionModal isOpen={collectiveModal} onClose={() => setCollectiveModal(false)} isOwner={activeColl?.role === 'owner'} />
     </div>

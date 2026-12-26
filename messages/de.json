@@ -176,7 +176,8 @@
       "subscription": "Abonnement",
       "companyDetails": "Firmendaten",
       "users": "Benutzer",
-      "messages": "Nachrichten"
+      "messages": "Nachrichten",
+      "preChecks": "Vorab-Checks"
     },
     "tiers": {
       "premium": "⭐ Premium",
@@ -2969,7 +2970,8 @@
     "confirmCloseMsg": "Nach dem Schließen nur durch Wiedereröffnen bearbeitbar.",
     "confirmReopenMsg": "Nach der Wiedereröffnung hinzugefügte Abschnitte werden markiert.",
     "closeSurveyBtn": "Aufmaß abschließen",
-    "deactivateSurveyBtn": "Aufmaß deaktivieren"
+    "deactivateSurveyBtn": "Aufmaß deaktivieren",
+    "propertyAiFilled": "Felder ausgefüllt. Bitte prüfen und speichern."
   },
   "sablonok": {
     "aiUsedBody": "Im Basis-Paket können Sie einmal Vorlagen aus Ihren Angeboten generieren. Mit Premium jederzeit erneut, inklusive weiterer KI-Funktionen.",
@@ -3717,7 +3719,15 @@
     "startNewProject": "Neues Projekt starten",
     "createOther": "Sonstiges",
     "newTemplate": "Vorlage",
-    "workspace": "Arbeitsbereich"
+    "workspace": "Arbeitsbereich",
+    "productUnlink": "Produkt entfernen",
+    "itemsAcceptBtn": "Übernehmen",
+    "closeLabel": "Schließen",
+    "aiSkip": "Überspringen und selbst ausfüllen",
+    "sortLabel": "Sortieren",
+    "aiItemsTitle": "KI-Positionen",
+    "aiItemsGenerate": "Positionen erzeugen",
+    "workspaceLabel": "Arbeitsbereich"
   },
   "transferModal": {
     "stepPickTitle": "In Kollektiv verschieben",
@@ -3875,7 +3885,8 @@
     "dictatedText": "Diktierter Text",
     "questionsAndAnswers": "Fragen und Antworten",
     "noAnswerYet": "Noch keine Antwort",
-    "video": "Video"
+    "video": "Video",
+    "listEmpty": "Noch keine Vorab-Checks."
   },
   "aftersales": {
     "title": "Nach dem Auftrag",

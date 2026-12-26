@@ -38,11 +38,13 @@ import {
   CheckCircle2, XCircle, Send, FolderKanban, AlertCircle,
   Edit3, Loader2, MoreHorizontal, MoreVertical, Ruler, Home,
   X, Copy, ExternalLink, Check, ChevronDown, ChevronUp,
-  MessageSquare, RotateCcw, Camera, FileText, PenLine,
+  MessageSquare, RotateCcw, Camera, FileText, PenLine, Wand2, LayoutTemplate,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import ProductPicker, { ProductThumb } from '@/components/desktop/ProductPicker';
+import { AiEntriesModal, TemplateModal, PortalCard } from './OfferAiTemplatePortal';
 
-const EMPTY_ENTRY_FORM = { entry_type: 'material', work_description: '', quantity: '', unit: 'db', unit_price: '', flat_amount: '', notes: '', user_id: '' };
+const EMPTY_ENTRY_FORM = { entry_type: 'material', work_description: '', quantity: '', unit: 'db', unit_price: '', flat_amount: '', notes: '', user_id: '', pricing_product_id: null, pricing_product_name: null, pricing_product_image_url: null, pricing_product_url: null };
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
 
 function calcAmount(t, qty, up, flat) {
@@ -53,6 +55,7 @@ function calcAmount(t, qty, up, flat) {
 function OfferDetailDesktopInner() {
   const t  = useTranslations('quotes');
   const tc = useTranslations('common');
+  const tm = useTranslations('mobilePods');
   const { id } = useParams();
   const router = useRouter();
   const {
@@ -66,7 +69,7 @@ function OfferDetailDesktopInner() {
     fetchSurveyMedia, surveyEntriesBySurvey,
     isDemoMode,
     userCurrency,
-    contextSwitching,
+    contextSwitching, refreshSupabaseData,
   } = useApp();
 
   const fmt = (n) => formatMoney(n, userCurrency);
@@ -181,6 +184,8 @@ function OfferDetailDesktopInner() {
   const [sectionMediaCtx,      setSectionMediaCtx]      = useState(null);
   // section action menu (replaces direct-open-edit): sectionId | null
   const [sectionActionMenu,    setSectionActionMenu]    = useState(null);
+  const [sectionTool,          setSectionTool]          = useState(null); // { sectionId, tool: 'ai'|'template' }
+  const [upgradeTool,          setUpgradeTool]          = useState(null); // tier that unlocks the clicked feature
 
   // ── Section collapse state ────────────────────────────────────────────────
   const [expandedSections, setExpandedSections] = useState(new Set());
@@ -202,6 +207,10 @@ function OfferDetailDesktopInner() {
     inCollective: !!(ctxQuote || fallbackQuote)?.collective_id,
   });
   const [createGateOpen, setCreateGateOpen] = useState(false);
+  const inCollective = !!(ctxQuote || fallbackQuote)?.collective_id;
+  const { allowed: canUseAI } = useFeatureGate('ai_prompts', { inCollective });
+  const { allowed: canUseTemplates } = useFeatureGate('templates_manual', { inCollective });
+  const { allowed: canPortal } = useFeatureGate('client_portal', { inCollective });
 
   useEffect(() => {
     if (!dataReady || ctxQuote || fallbackFetching || fallbackQuote !== null) return;
@@ -681,7 +690,7 @@ function OfferDetailDesktopInner() {
       const entry = entries.find(e => e.id === editEntryId);
       if (entry) {
         const useQty = entry.entry_type === 'material' || entry.entry_type === 'labour';
-        setEntryForm({ entry_type: entry.entry_type, work_description: entry.work_description, quantity: entry.quantity != null ? String(entry.quantity) : '', unit: entry.unit || 'db', unit_price: entry.unit_price != null ? String(entry.unit_price) : '', flat_amount: !useQty ? String(entry.amount_huf) : '', notes: entry.notes || '', user_id: entry.user_id || currentUser.id });
+        setEntryForm({ entry_type: entry.entry_type, work_description: entry.work_description, quantity: entry.quantity != null ? String(entry.quantity) : '', unit: entry.unit || 'db', unit_price: entry.unit_price != null ? String(entry.unit_price) : '', flat_amount: !useQty ? String(entry.amount_huf) : '', notes: entry.notes || '', user_id: entry.user_id || currentUser.id, pricing_product_id: entry.pricing_product_id || null, pricing_product_name: entry.pricing_product_name || null, pricing_product_image_url: entry.pricing_product_image_url || null, pricing_product_url: entry.pricing_product_url || null });
         setEditingEntryId(editEntryId);
       }
     } else {
@@ -703,7 +712,21 @@ function OfferDetailDesktopInner() {
       amount_huf: previewAmount,
       notes: entryForm.notes.trim(),
       user_id: entryForm.user_id || currentUser.id,
+      pricing_product_id: entryForm.pricing_product_id,
+      pricing_product_name: entryForm.pricing_product_name,
+      pricing_product_image_url: entryForm.pricing_product_image_url,
+      pricing_product_url: entryForm.pricing_product_url,
     };
+  };
+
+  // After a change made directly through the API, or while showing fetched data
+  const reloadEntries = async () => {
+    if (fallbackEntries === null) { await refreshSupabaseData?.(); return; }
+    const res = await fetch(`/api/quotes/${id}/sections`);
+    if (!res.ok) return;
+    const data = await res.json();
+    setFallbackSections((data.sections || []).map(s => { const { entries: _, ...rest } = s; return rest; }));
+    setFallbackEntries([...(data.sections || []).flatMap(s => s.entries || []), ...(data.unsectionedEntries || [])]);
   };
 
   const handleAddAnother = () => {
@@ -724,9 +747,10 @@ function OfferDetailDesktopInner() {
       } else {
         const allEntries = hasCurrent ? [...pendingEntries, buildEntry()] : pendingEntries;
         for (const e of allEntries) {
-          await createQuoteEntry({ quoteId: id, userId: e.user_id, workDescription: e.work_description, amountHuf: e.amount_huf, notes: e.notes, entryType: e.entry_type, quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price, sectionId: activeSectionId });
+          await createQuoteEntry({ quoteId: id, userId: e.user_id, workDescription: e.work_description, amountHuf: e.amount_huf, notes: e.notes, entryType: e.entry_type, quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price, sectionId: activeSectionId, product: e });
         }
       }
+      if (fallbackEntries !== null) await reloadEntries();
       if (revert) await updateQuoteStatus(id, 'draft');
       setPendingEntries([]);
       setShowEntryModal(false);
@@ -839,6 +863,15 @@ function OfferDetailDesktopInner() {
             {sectionTotal > 0 && (
               <b style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 18, color: '#0E1116' }}>{fmt(sectionTotal)}</b>
             )}
+            {!isGeneral && canEdit && !isCollapsed && !isDemoMode && [
+              { tool: 'ai', allowed: canUseAI, tier: 'premium', icon: Wand2, label: tm('aiItemsTitle') },
+              { tool: 'template', allowed: canUseTemplates, tier: 'basic', icon: LayoutTemplate, label: tm('roomUseTemplate') },
+            ].map(btn => (
+              <button key={btn.tool} type="button" className="dk-btn dk-btn-l" style={{ height: 32, borderRadius: 16, padding: '0 12px', fontSize: 13 }}
+                onClick={e => { e.stopPropagation(); if (btn.allowed) setSectionTool({ sectionId, tool: btn.tool }); else setUpgradeTool(btn.tier); }}>
+                <btn.icon size={13} aria-hidden="true" /> {btn.label}
+              </button>
+            ))}
             {!isGeneral && canEdit && !isCollapsed && (
               <button type="button" onClick={e => { e.stopPropagation(); openEntryModal(sectionId); }}
                 style={{ height: 32, padding: '0 12px', borderRadius: 16, border: 0, background: '#F1F1F3', color: '#5A5F68', display: 'flex', alignItems: 'center', gap: 5, cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
@@ -879,6 +912,11 @@ function OfferDetailDesktopInner() {
                 </span>
               </span>
               <span style={{ minWidth: 0, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {entry.pricing_product_name && (
+                  <span title={entry.pricing_product_name} style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 8 }}>
+                    <ProductThumb url={entry.pricing_product_image_url} size={28} />
+                  </span>
+                )}
                 {entry.work_description}
                 {entry.notes && <span style={{ fontSize: 12, color: '#8A8F98', fontWeight: 500, marginLeft: 6 }}>{entry.notes}</span>}
               </span>
@@ -1331,6 +1369,10 @@ function OfferDetailDesktopInner() {
                 )}
 
 
+                {quote.status !== 'draft' && client && !isDemoMode && (isQuoteOwner || isKollektivOwner) && (
+                  <PortalCard client={client} allowed={canPortal} onLocked={() => setUpgradeTool('basic')} />
+                )}
+
                 {/* T&C attachment card */}
                 {(isQuoteOwner || isKollektivOwner) && (() => {
                   const attachedCount = (
@@ -1384,6 +1426,14 @@ function OfferDetailDesktopInner() {
       </div>
 
       {/* ── All modals ─────────────────────────────────────────────────────────── */}
+      {sectionTool && canEdit && (() => {
+        const section = sections.find(s => s.id === sectionTool.sectionId);
+        if (!section) return null;
+        const existing = entries.filter(e => e.section_id === section.id);
+        const Tool = sectionTool.tool === 'ai' ? AiEntriesModal : TemplateModal;
+        return <Tool quoteId={id} section={section} existing={existing} existingCount={existing.length} onDone={reloadEntries} onClose={() => setSectionTool(null)} />;
+      })()}
+      <UpgradePrompt target={upgradeTool || 'premium'} isOpen={!!upgradeTool} onClose={() => setUpgradeTool(null)} />
       <Modal
         isOpen={!!(canEdit && showAddSection)}
         onClose={() => setShowAddSection(false)}
@@ -1468,6 +1518,23 @@ function OfferDetailDesktopInner() {
               <span style={LBL}>{t('entryAmount')}</span>
               <input inputMode="decimal" type="number" min="1" className="dk-input" style={{ fontFamily: 'var(--font-mono)' }} placeholder="0" value={entryForm.flat_amount} onChange={e => setEntryForm(f => ({ ...f, flat_amount: e.target.value }))} />
             </label>
+          )}
+
+          {entryForm.entry_type === 'material' && !isDemoMode && (
+            <ProductPicker
+              linked={entryForm.pricing_product_id || entryForm.pricing_product_name ? { name: entryForm.pricing_product_name, image: entryForm.pricing_product_image_url } : null}
+              initialQuery={entryForm.work_description}
+              onPick={prod => setEntryForm(f => ({
+                ...f,
+                pricing_product_id: prod.id,
+                pricing_product_name: `${prod.name}${prod.brand ? ` (${prod.brand})` : ''}`,
+                pricing_product_image_url: prod.image_url || null,
+                pricing_product_url: prod.product_url || null,
+                unit_price: prod.price_brutto ? String(Math.round(prod.price_brutto)) : f.unit_price,
+                work_description: f.work_description.trim() ? f.work_description : prod.name,
+              }))}
+              onClear={() => setEntryForm(f => ({ ...f, pricing_product_id: null, pricing_product_name: null, pricing_product_image_url: null, pricing_product_url: null }))}
+            />
           )}
 
           {previewAmount > 0 && <div style={{ padding: '0.6rem 0.85rem', borderRadius: 16, background: '#D1FAE5', color: '#065F46', fontWeight: 700, fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}><Coins size={15} /> {t('entryItem')} <span style={{ fontFamily: 'var(--font-mono)' }}>{fmt(previewAmount)}</span></div>}

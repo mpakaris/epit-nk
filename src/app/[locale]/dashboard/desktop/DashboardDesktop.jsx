@@ -12,8 +12,10 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import DashboardWeekCalendar from './DashboardWeekCalendar';
 import ProjectBoard from '@/components/desktop/ProjectBoard';
+import NotificationsButton from '@/components/desktop/NotificationsButton';
+import QuickActions from '@/components/desktop/QuickActions';
 import {
-  Bell, Plus, X, AlertTriangle,
+  Plus, X, AlertTriangle,
   Ruler, FileText, FolderKanban,
   Receipt, Hammer, BookOpen,
   TrendingUp, UsersRound,
@@ -298,13 +300,7 @@ export default function DashboardDesktop({
           <h1 className="dk-h1">{t('greeting', { name: user?.display_name?.split(' ')[0] || '' })}</h1>
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <button
-            className="dk-btn dk-btn-g"
-            style={{ width: 44, padding: 0, justifyContent: 'center' }}
-            aria-label={t('notifications')}
-          >
-            <Bell size={20} aria-hidden="true" />
-          </button>
+          <NotificationsButton />
           <button
             className="dk-btn dk-btn-w"
             onClick={() => setNewDocOpen(true)}
@@ -396,6 +392,8 @@ export default function DashboardDesktop({
               onClick={() => goCreate('project', '/projektek/uj')}
             />
           </div>
+
+          <QuickActions />
 
           {/* ── Project cards ── */}
           <ProjectBoard />

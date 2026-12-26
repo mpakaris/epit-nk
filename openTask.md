@@ -271,79 +271,84 @@ Concept, decisions and feedback: `docs/product/landing-page.md`.
 
 ## Desktop parity: features in mobile that desktop lacks
 
+Built 2026-12-26. Unit tests and build pass; nothing tried in a browser yet.
+
+- [ ] Try every item below on desktop, logged in, with real data (include a contributor, a Basic account and the demo).
+- [ ] Several desktop screens were already over 500 lines (R20) and grew; split them.
+
 Mobile is the reference. Where it contradicts `PRICING.md`, `PRICING.md` wins. Never edit mobile components for these.
 
 ### B1. Surveys
 
 Desktop detail: `A/felmeres/[id]/desktop/SurveyDetailDesktop.jsx`. Mobile: `A/felmeres/mobile/SurveyDetailMobile.jsx` (SD), `ItemsMobile.jsx` (IM).
 
-- [ ] **B1.1 Status actions.** Close, reopen, deactivate, restore with confirmations and status badge. Ref: SD `handleStatusChange` 1152 (PATCH `/api/surveys/[id]` with `status` + `done_at` / `reopened_at`), `handleArchive` 1167 (`archived_at`). Show "added after reopening" on newer sections (SD ~1585).
-- [ ] **B1.2 Property info.** Plot, garden, phases, fuse, voltage, heating, other; AI dictation fill. Ref: SD `PropInfoSheet` 757, `POST /api/surveys/[id]/fill-property` (795), `handlePropSave` 1287. Check `A/felmeres/[id]/components/PropertyInfoSection.jsx` for reuse.
-- [ ] **B1.3 AI item generation per room.** Text or dictation, labour only / labour + materials, progress, retry. Ref: SD `handleRoomTranscript` 1197, IM `handleGenerateDirect` 1026 and `handleTranscript` 1040; `POST /api/surveys/[id]/entries/[entryId]/fill-entry`. `components/TételekSection.jsx` already implements much of this; `components/AudioRecorder.jsx` is the recorder (imported by desktop detail but not rendered).
-- [ ] **B1.4 Review AI suggestions.** Accept / reject, one or all. Ref: IM `PendingItemRow` 221, handlers 1080-1102.
-- [ ] **B1.5 Product search and linking on items.** Ref: IM `ProductSubCard` 106, `GET /api/sablonok/product-search?q=` (356, 612).
-- [ ] **B1.6 Cost estimate** (materials, labour, total). Ref: SD, strings "Cost estimate", "Est. total".
-- [ ] **B1.7 Voice transcripts list.** Ref: SD, strings "Transcripts", "Recording {n}".
-- [ ] **B1.8 AI survey creation from voice/text.** Replace the disabled "coming soon" cards in `A/felmeres/uj/NewSurveyDesktop.jsx` (two copies, ~line 325 and ~540). Ref: `NewSurveyMobile.jsx` `handleSubmitAI` 188, `handleGenerate` 246, `POST /api/surveys/[id]/generate-from-voice`, `/api/transcribe`.
-- [ ] **B1.9 List: status filters, sorting, revoke transfer.** Target `A/felmeres/SurveyListDesktop.jsx`. Ref `SurveyListMobile.jsx` (sort ~317, filters ~328, revoke in `ActionSheet` 111). Keep the existing "no client" and "has quote" filters.
+- [x] **B1.1 Status actions.** Close, reopen, deactivate, restore with confirmations and status badge. Ref: SD `handleStatusChange` 1152 (PATCH `/api/surveys/[id]` with `status` + `done_at` / `reopened_at`), `handleArchive` 1167 (`archived_at`). Show "added after reopening" on newer sections (SD ~1585).
+- [x] **B1.2 Property info.** Plot, garden, phases, fuse, voltage, heating, other; AI dictation fill. Ref: SD `PropInfoSheet` 757, `POST /api/surveys/[id]/fill-property` (795), `handlePropSave` 1287. Check `A/felmeres/[id]/components/PropertyInfoSection.jsx` for reuse.
+- [x] **B1.3 AI item generation per room.** Text or dictation, labour only / labour + materials, progress, retry. Ref: SD `handleRoomTranscript` 1197, IM `handleGenerateDirect` 1026 and `handleTranscript` 1040; `POST /api/surveys/[id]/entries/[entryId]/fill-entry`. `components/TételekSection.jsx` already implements much of this; `components/AudioRecorder.jsx` is the recorder (imported by desktop detail but not rendered).
+- [x] **B1.4 Review AI suggestions.** Accept / reject, one or all. Ref: IM `PendingItemRow` 221, handlers 1080-1102.
+- [x] **B1.5 Product search and linking on items.** Ref: IM `ProductSubCard` 106, `GET /api/sablonok/product-search?q=` (356, 612).
+- [x] **B1.6 Cost estimate** (materials, labour, total). Ref: SD, strings "Cost estimate", "Est. total".
+- [x] **B1.7 Voice transcripts list.** Ref: SD, strings "Transcripts", "Recording {n}".
+- [x] **B1.8 AI survey creation from voice/text.** Replace the disabled "coming soon" cards in `A/felmeres/uj/NewSurveyDesktop.jsx` (two copies, ~line 325 and ~540). Ref: `NewSurveyMobile.jsx` `handleSubmitAI` 188, `handleGenerate` 246, `POST /api/surveys/[id]/generate-from-voice`, `/api/transcribe`.
+- [x] **B1.9 List: status filters, sorting, revoke transfer.** Target `A/felmeres/SurveyListDesktop.jsx`. Ref `SurveyListMobile.jsx` (sort ~317, filters ~328, revoke in `ActionSheet` 111). Keep the existing "no client" and "has quote" filters.
 
 ### B2. Offers
 
 Desktop detail: `A/ajanlatok/[id]/desktop/OfferDetailDesktop.jsx`. Mobile: `A/ajanlatok/mobile/OfferDetailMobile.jsx` (OD), `OfferItemsMobile.jsx` (OI), `TemplatePicker.jsx`.
 
-- [ ] **B2.1 AI items per section.** Dictate or type, labour only / + materials, append or replace. Ref: OD `handleDictateGenerate` 373, OI `handleGenerateFromText` 639; `POST /api/quotes/[id]/sections/[sectionId]/generate-entries`. Gate `ai_prompts`.
-- [ ] **B2.2 Apply template to a section.** Ref: `TemplatePicker.jsx` 165-240; `GET /api/sablonok`, `POST /api/quotes/[id]/sections/[sectionId]/apply-template`. Gate `templates_manual`.
-- [ ] **B2.3 Product search and linked product on items.** Ref: OI `ProductSubCard` 73, search 198/476.
-- [ ] **B2.4 Client portal card.** Show whether the offer is visible in the client portal, copy link, open. Ref: OD `handleCopyLink` 473 and the card near 750.
-- [ ] **B2.5 New offer: duplicate an existing quote.** Target `A/ajanlatok/uj/page.js` (desktop branch). Ref `OfferNewMobile.jsx` `handleCreate` 306-340 and `SectionPicker` 85.
-- [ ] **B2.6 New offer: AI-generated quote.** Ref `OfferNewMobile.jsx` `handleAiCreate` 267, `POST /api/quotes/ai-generate`.
-- [ ] **B2.7 List: sorting, duplicate, preview/PDF, revoke transfer.** Target `A/ajanlatok/OfferListDesktop.jsx`. Ref `OfferListMobile.jsx` handlers 282-296.
+- [x] **B2.1 AI items per section.** Dictate or type, labour only / + materials, append or replace. Ref: OD `handleDictateGenerate` 373, OI `handleGenerateFromText` 639; `POST /api/quotes/[id]/sections/[sectionId]/generate-entries`. Gate `ai_prompts`.
+- [x] **B2.2 Apply template to a section.** Ref: `TemplatePicker.jsx` 165-240; `GET /api/sablonok`, `POST /api/quotes/[id]/sections/[sectionId]/apply-template`. Gate `templates_manual`.
+- [x] **B2.3 Product search and linked product on items.** Ref: OI `ProductSubCard` 73, search 198/476.
+- [x] **B2.4 Client portal card.** Show whether the offer is visible in the client portal, copy link, open. Ref: OD `handleCopyLink` 473 and the card near 750.
+- [x] **B2.5 New offer: duplicate an existing quote.** Target `A/ajanlatok/uj/page.js` (desktop branch). Ref `OfferNewMobile.jsx` `handleCreate` 306-340 and `SectionPicker` 85.
+- [x] **B2.6 New offer: AI-generated quote.** Ref `OfferNewMobile.jsx` `handleAiCreate` 267, `POST /api/quotes/ai-generate`.
+- [x] **B2.7 List: sorting, duplicate, preview/PDF, revoke transfer.** Target `A/ajanlatok/OfferListDesktop.jsx`. Ref `OfferListMobile.jsx` handlers 282-296.
 
 ### B3. Templates
 
 Desktop: `A/sablonok/desktop/SablonokDesktop.jsx`. Mobile: `A/sablonok/mobile/SablonokMobile.jsx` (SM). Do A5 and A6 first.
 
-- [ ] **B3.1 AI template generator.** Ref: SM `handleAnalyze` 1313, `handleGenerate` 1335, `handleUseResult` 1355; `POST /api/sablonok/ai-generate`.
-- [ ] **B3.2 Quote Gallery.** Upload past quotes (PDF, DOCX, JPG, PNG, WebP, 10 MB, up to 20) and generate templates. Ref: SM `QuoteGallerySheet` 1961, `GenerateProgressSheet` 2213; `/api/uploaded-quotes`, `/api/uploaded-quotes/generate-templates`.
-- [ ] **B3.3 Suggestions.** Review, save or delete AI suggestions (`source = 'ai_generated'`). Ref: SM `SuggestionCard` 350.
-- [ ] **B3.4 Six-section structure and work type** in the template editor. Ref: SM `TemplateFormSheet` 845. Without this, desktop edits may drop the section assignment of entries: check that saving on desktop keeps `section`, `section_names` and product links (the desktop payload is built near line 553).
-- [ ] **B3.5 "Start from default" when creating.** Ref: SM `handleDuplicate` 968, 2520-2570.
-- [ ] **B3.6 Product search on template entries.** Ref: SM `EntrySheet` 433, search 641-715.
+- [x] **B3.1 AI template generator.** Ref: SM `handleAnalyze` 1313, `handleGenerate` 1335, `handleUseResult` 1355; `POST /api/sablonok/ai-generate`.
+- [x] **B3.2 Quote Gallery.** Upload past quotes (PDF, DOCX, JPG, PNG, WebP, 10 MB, up to 20) and generate templates. Ref: SM `QuoteGallerySheet` 1961, `GenerateProgressSheet` 2213; `/api/uploaded-quotes`, `/api/uploaded-quotes/generate-templates`.
+- [x] **B3.3 Suggestions.** Review, save or delete AI suggestions (`source = 'ai_generated'`). Ref: SM `SuggestionCard` 350.
+- [x] **B3.4 Six-section structure and work type** in the template editor. Ref: SM `TemplateFormSheet` 845. Without this, desktop edits may drop the section assignment of entries: check that saving on desktop keeps `section`, `section_names` and product links (the desktop payload is built near line 553).
+- [x] **B3.5 "Start from default" when creating.** Ref: SM `handleDuplicate` 968, 2520-2570.
+- [x] **B3.6 Product search on template entries.** Ref: SM `EntrySheet` 433, search 641-715.
 
 ### B4. Projects
 
 Desktop detail: `A/projektek/[id]/ProjectDetailClient.jsx` (everything after the mobile early return at line 478). Mobile: `A/projektek/mobile/ProjectDetailMobile.jsx` (PD).
 
-- [ ] **B4.1 Approve contributor invoices,** including the pending-approval state. Ref: PD `handleApproveInvoice` 889, `POST /api/invoices/[id]/approve`, UI ~1637 and ~2300. Owner only.
-- [ ] **B4.2 Paid / unpaid toggle.** Ref: PD `handleToggleInvStatus` 902 (PATCH `invoice_status`), permission rule ~2207.
-- [ ] **B4.3 Send an expense invoice to the client** with preview and custom message. Ref: PD `handleSendInvoice` 916, `POST /api/invoices/[id]/send`.
+- [x] **B4.1 Approve contributor invoices,** including the pending-approval state. Ref: PD `handleApproveInvoice` 889, `POST /api/invoices/[id]/approve`, UI ~1637 and ~2300. Owner only.
+- [x] **B4.2 Paid / unpaid toggle.** Ref: PD `handleToggleInvStatus` 902 (PATCH `invoice_status`), permission rule ~2207.
+- [x] **B4.3 Send an expense invoice to the client** with preview and custom message. Ref: PD `handleSendInvoice` 916, `POST /api/invoices/[id]/send`.
   - Desktop target for B4.1-B4.3: `components/InvoiceDetailDrawer.jsx` and the expense table.
-- [ ] **B4.4 List: paused / closed / expired filters, sorting, transfer to collective and retract.** Target `A/projektek/desktop/ProjectsListDesktop.jsx`. Ref `ProjectsListMobile.jsx` 188-312. Reuse `components/TransferToCollectiveModal.jsx`.
+- [x] **B4.4 List: paused / closed / expired filters, sorting, transfer to collective and retract.** Target `A/projektek/desktop/ProjectsListDesktop.jsx`. Ref `ProjectsListMobile.jsx` 188-312. Reuse `components/TransferToCollectiveModal.jsx`.
 
 ### B5. Clients
 
-- [ ] **B5.1 Send the portal link by email.** Target `A/ugyfelek/desktop/ClientsDesktop.jsx`. Ref `ClientDetailMobile.jsx` `SendPortalSheet` 25-95, `POST /api/clients/[id]/send-portal`.
+- [x] **B5.1 Send the portal link by email.** Target `A/ugyfelek/desktop/ClientsDesktop.jsx`. Ref `ClientDetailMobile.jsx` `SendPortalSheet` 25-95, `POST /api/clients/[id]/send-portal`.
 
 ### B6. Dashboard and shell
 
-- [ ] **B6.1 Notifications.** The bell at `A/dashboard/desktop/DashboardDesktop.jsx` ~306 has no click handler. Add list, mark one, mark all. Ref `DashboardMobile.jsx` 354-375 (`/api/notifications`).
-- [ ] **B6.2 Quick actions:** new Pre-Check (after B7), diary entry with project picker, snap invoice with project picker, new client. Ref `DashboardMobile.jsx` `handleSnapInvoice` 556, `handleDiaryTap` 557; `components/mobile/QuickCostSheet.jsx`, `QuickDiarySheet.jsx` (desktop project detail already uses both).
-- [ ] **B6.3 "Continue where you left off".** Ref `DashboardMobile.jsx` `ContinueCard` 30.
-- [ ] **B6.4 Voice assistant (Jarvis).** Ref `components/mobile/JarvisSheet.jsx`, gate `ai_prompts`, `/api/transcribe` + `/api/jarvis/classify`. Desktop needs its own modal wrapper.
+- [x] **B6.1 Notifications.** The bell at `A/dashboard/desktop/DashboardDesktop.jsx` ~306 has no click handler. Add list, mark one, mark all. Ref `DashboardMobile.jsx` 354-375 (`/api/notifications`).
+- [x] **B6.2 Quick actions:** new Pre-Check (after B7), diary entry with project picker, snap invoice with project picker, new client. Ref `DashboardMobile.jsx` `handleSnapInvoice` 556, `handleDiaryTap` 557; `components/mobile/QuickCostSheet.jsx`, `QuickDiarySheet.jsx` (desktop project detail already uses both).
+- [x] **B6.3 "Continue where you left off".** Not built: obsolete, mobile never renders the card. Ref `DashboardMobile.jsx` `ContinueCard` 30.
+- [x] **B6.4 Voice assistant (Jarvis).** Dropped by the owner (2026-12-26). Ref `components/mobile/JarvisSheet.jsx`, gate `ai_prompts`, `/api/transcribe` + `/api/jarvis/classify`. Desktop needs its own modal wrapper.
 
 ### B7. Client Pre-Check (whole feature, Premium only)
 
-- [ ] **B7.1 Create flow:** contact, voice/text description, AI questions (edit, delete), save, send by email, copy link / SMS text. Ref `NewSurveyMobile.jsx` 277-390; `/api/pre-checks`, `/generate-questions`, `/send-email`.
-- [ ] **B7.2 List and detail pages.** Replace the "coming soon" placeholders in `A/elozetesek/page.js` and `A/elozetesek/[id]/page.js`. Ref `ElozetesekMobile.jsx`, `[id]/PreCheckDetailMobile.jsx`.
-- [ ] **B7.3 Navigation entry** in `components/desktop/DesktopSidebar.jsx`.
+- [x] **B7.1 Create flow:** contact, voice/text description, AI questions (edit, delete), save, send by email, copy link / SMS text. Ref `NewSurveyMobile.jsx` 277-390; `/api/pre-checks`, `/generate-questions`, `/send-email`.
+- [x] **B7.2 List and detail pages.** Replace the "coming soon" placeholders in `A/elozetesek/page.js` and `A/elozetesek/[id]/page.js`. Ref `ElozetesekMobile.jsx`, `[id]/PreCheckDetailMobile.jsx`.
+- [x] **B7.3 Navigation entry** in `components/desktop/DesktopSidebar.jsx`.
 
 ### B8. Website
 
-- [ ] **B8.1 Change the public link (slug)** in settings with availability check. Target `A/weboldalam/desktop/WebsiteDesktop.jsx`; state and `checkSettingsSlug` / save already exist in `A/weboldalam/page.js:48-145`, so check whether they only need passing down.
+- [x] **B8.1 Change the public link (slug)** in settings with availability check. Target `A/weboldalam/desktop/WebsiteDesktop.jsx`; state and `checkSettingsSlug` / save already exist in `A/weboldalam/page.js:48-145`, so check whether they only need passing down.
 
 No gaps found: calendar, subscription, profile, collectives. Desktop-only today (leave as is): client messages tab, document chat, client comments on offers, website QR code.
 
-- [ ] **R1 (bug).** `components/PortalShareSection.jsx` is imported nowhere, so desktop users cannot share labour entries and photos with the client.
+- [x] **R1 (bug).** `components/PortalShareSection.jsx` is imported nowhere, so desktop users cannot share labour entries and photos with the client.
 
 ---
 

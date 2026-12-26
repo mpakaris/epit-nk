@@ -27,10 +27,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider, useReadOnlyUpgradeContext } from '@/context/ReadOnlyUpgradeContext';
 import {
-  Plus, Trash2, FileText, Check, Loader2, AlertCircle,
-  RefreshCw, CheckCircle2, Edit3, X, Copy, Clipboard,
-  ArrowLeft, MoreHorizontal, GripVertical, Search, Camera, ChevronLeft,
-  ChevronRight, Ruler, Pencil,
+  Plus, Trash2, FileText, Check, Loader2, AlertCircle, RefreshCw, CheckCircle2, Edit3, X, Copy, Clipboard, ArrowLeft, MoreHorizontal, GripVertical, Search, Camera, ChevronLeft, ChevronRight, Ruler, Pencil, Sparkles, RotateCcw, Archive, ArrowRightLeft,
 } from 'lucide-react';
 import {
   ITEM_TYPE_ORDER, ITEM_TYPE_ICONS, ITEM_TYPE_COLORS, ITEM_TYPE_LABEL_KEYS, inferType,
@@ -51,7 +48,29 @@ function getPodColor(idx) { return POD_COLORS[idx % POD_COLORS.length]; }
 
 import { UNITS_BY_TYPE as ITEM_UNITS_BY_TYPE, DEFAULT_UNIT_BY_TYPE, getUnitLabel } from '@/lib/surveyUnits';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
+import UpgradePrompt from '@/components/UpgradePrompt';
+import ProductPicker, { huf, ProductThumb } from '@/components/desktop/ProductPicker';
+import { AiItemsModal, PropertyModal, Suggestions, SurveySummary, costTotals } from './SurveyAiAndProperty';
 import { LIMIT } from '@/lib/textLimits';
+
+/** Item columns for a linked product; `null` unlinks. */
+function productFields(product, qty) {
+  if (product === null) return { pricing_product_id: null, pricing_product_name: null, pricing_product_url: null, pricing_product_image_url: null };
+  if (!product) return {};
+  const unitPrice = product.price_brutto ? Math.round(product.price_brutto) : null;
+  return {
+    pricing_product_id: product.id,
+    pricing_product_name: product.name,
+    pricing_product_url: product.product_url || null,
+    pricing_product_image_url: product.image_url || null,
+    ...(unitPrice && {
+      suggested_unit_price_huf: unitPrice,
+      suggested_price_huf: parseFloat(qty) ? Math.round(parseFloat(qty) * unitPrice) : null,
+      is_price_estimated: true,
+    }),
+  };
+}
 
 // ── AddItemModal ──────────────────────────────────────────────────────────────
 function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
@@ -67,9 +86,11 @@ function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error,  setError]  = useState('');
+  const [product, setProduct] = useState(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setProduct(null);
     setEntryType('material'); setDesc(''); setQty('');
     setUnit(DEFAULT_UNIT_BY_TYPE.material); setNotes(''); setError(''); setSaving(false);
   }, [isOpen]);
@@ -88,6 +109,7 @@ function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
         entry_id: entryId, description: desc.trim(), entry_type: entryType,
         quantity: qty ? parseFloat(qty) : null, unit: unit.trim() || null,
         notes: notes.trim() || null, source: 'manual', is_confirmed: true,
+        ...(entryType === 'material' && productFields(product, qty)),
       });
       onClose();
     } catch (err) { if (handleError(err)) return; setError(err.message); setSaving(false); }
@@ -151,6 +173,13 @@ function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
             </select>
           </div>
         </div>
+
+        {entryType === 'material' && (
+          <div style={{ marginBottom: '1rem' }}>
+            <ProductPicker linked={product && { name: product.name, image: product.image_url }} initialQuery={desc}
+              onPick={setProduct} onClear={() => setProduct(null)} />
+          </div>
+        )}
 
         {/* Notes */}
         <div style={{ marginBottom: '0.5rem' }}>
@@ -488,9 +517,11 @@ function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, onDelete 
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error,  setError]  = useState('');
+  const [product, setProduct] = useState(undefined); // undefined: unchanged, null: unlinked
 
   useEffect(() => {
     if (!isOpen || !item) return;
+    setProduct(undefined);
     setDesc(item.description || ''); setQty(item.quantity != null ? String(item.quantity) : '');
     setUnit(item.unit || ''); setNotes(item.notes || ''); setError(''); setSaving(false);
   }, [isOpen, item]);
@@ -498,7 +529,15 @@ function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, onDelete 
   const handleSave = async () => {
     if (!desc.trim()) { setError(t('itemsDescRequired')); return; }
     setSaving(true); setError('');
-    try { await updateSurveyItem(surveyId, item.id, { description: desc.trim(), quantity: qty ? parseFloat(qty) : null, unit: unit.trim() || null, notes: notes.trim() || null }); onClose(); }
+    try {
+      const quantity = qty ? parseFloat(qty) : null;
+      // A new quantity moves the estimated price with it
+      const price = product === undefined && item.suggested_unit_price_huf != null && quantity !== item.quantity
+        ? { suggested_price_huf: quantity ? Math.round(quantity * item.suggested_unit_price_huf) : null }
+        : {};
+      await updateSurveyItem(surveyId, item.id, { description: desc.trim(), quantity, unit: unit.trim() || null, notes: notes.trim() || null, ...price, ...(product !== undefined && productFields(product, qty)) });
+      onClose();
+    }
     catch (err) { if (handleError(err)) return; setError(err.message); setSaving(false); }
   };
 
@@ -529,6 +568,15 @@ function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, onDelete 
           </select>
         </div>
       </div>
+      {(item?.entry_type || 'material') === 'material' && (
+        <div style={{ marginBottom: '1rem' }}>
+          <ProductPicker
+            linked={product === undefined
+              ? (item?.pricing_product_name ? { name: item.pricing_product_name, image: item.pricing_product_image_url } : null)
+              : (product && { name: product.name, image: product.image_url })}
+            initialQuery={desc} onPick={setProduct} onClear={() => setProduct(null)} />
+        </div>
+      )}
       <div style={{ marginBottom: '0.5rem' }}>
         <span style={lbl}>{t('itemsNotesLabel')}</span>
         <textarea maxLength={LIMIT.text} className="dk-input" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('itemsNotesPlaceholder')} style={{ height: 72, padding: '12px 14px', resize: 'none' }} />
@@ -853,7 +901,9 @@ function SectionPod({
   openMenuId, onMenuToggle,
   onAddItem, onEditItem,
   onRename, onApplyTemplate, onMeasurements, onNotes, onMedia, onDrawings, onDeleteEntry,
+  onAi, onAccept, onReject, isNew,
 }) {
+  const tm = useTranslations('mobilePods');
   const t  = useTranslations('surveyDetail');
   const ts = useTranslations('surveys');
   const { openUpgrade, openContactOwner } = useReadOnlyUpgradeContext();
@@ -862,7 +912,10 @@ function SectionPod({
 
   const pc         = getPodColor(idx);
   const isMenuOpen = openMenuId === entry.id;
-  const entryItems = allItems.filter(item => item.entry_id === entry.id);
+  const roomItems  = allItems.filter(item => item.entry_id === entry.id);
+  const entryItems = roomItems.filter(item => item.is_confirmed !== false);
+  const pending    = roomItems.filter(item => item.is_confirmed === false);
+  const cost       = costTotals(entryItems);
   const area       = entryArea(entry);
 
   useEffect(() => {
@@ -887,6 +940,8 @@ function SectionPod({
           <span style={{ flex: 1, fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {entry.name}
           </span>
+          {isNew && <span className="dk-badge" style={{ background: '#FFF1E0', color: '#8A4200', flexShrink: 0 }}>{tm('newReopenedBadge')}</span>}
+          {pending.length > 0 && <span className="dk-badge" style={{ background: '#fff', color: '#0A7F72', flexShrink: 0 }}>+{pending.length}</span>}
           <span style={{ height: 26, padding: '0 10px', borderRadius: 13, background: 'rgba(255,255,255,.18)', fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
             {entryItems.length} {ts('desktop.detailLabelItem')}
           </span>
@@ -903,6 +958,14 @@ function SectionPod({
             style={{ display: 'flex', alignItems: 'center', gap: 5, height: 32, padding: '0 12px', border: 0, borderRadius: 16, background: 'rgba(255,255,255,.22)', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
             <Plus size={14} aria-hidden="true" />
             {ts('desktop.detailAddItemBtn')}
+          </button>
+        )}
+
+        {canAdd && (
+          <button type="button" onClick={onAi}
+            style={{ display: 'flex', alignItems: 'center', gap: 5, height: 32, padding: '0 12px', border: 0, borderRadius: 16, background: '#fff', color: '#0E1116', fontSize: 13, fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
+            <Sparkles size={14} aria-hidden="true" />
+            {tm('roomAiSuggest')}
           </button>
         )}
 
@@ -997,6 +1060,9 @@ function SectionPod({
             </div>
           )}
 
+          <Suggestions items={pending} canAct={canAdd} onAccept={onAccept} onReject={onReject}
+            typeLabel={item => t(ITEM_TYPE_LABEL_KEYS[inferType(item)])} />
+
           {/* Item rows — flat, quote style */}
           {display.map(item => {
             const type      = inferType(item);
@@ -1015,12 +1081,28 @@ function SectionPod({
                 <span style={{ minWidth: 0, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {item.description}
                   {item.notes && <span style={{ fontSize: 12, color: '#8A8F98', fontWeight: 500, marginLeft: 6 }}>{item.notes}</span>}
+                  {(item.pricing_product_name || item.suggested_price_huf != null) && (
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
+                      {item.pricing_product_name && <ProductThumb url={item.pricing_product_image_url} size={28} />}
+                      <span className="dk-m" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {[item.pricing_product_name, item.suggested_price_huf != null && tm('itemPriceHuf', { amount: huf(item.suggested_price_huf) })].filter(Boolean).join(' · ')}
+                      </span>
+                    </span>
+                  )}
                 </span>
                 <span style={{ color: '#5A5F68' }}>{item.quantity != null ? item.quantity : ''}</span>
                 <span style={{ color: '#5A5F68' }}>{item.unit || ''}</span>
               </button>
             );
           })}
+
+          {cost.total > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 18, padding: '10px 18px', borderTop: '1px solid #EDEBE5', fontSize: 13 }}>
+              <span>{tm('roomMaterialCostLabel')}: <b>{tm('itemPriceHuf', { amount: huf(cost.material) })}</b></span>
+              <span>{tm('roomLabourCostLabel')}: <b>{tm('itemPriceHuf', { amount: huf(cost.labour) })}</b></span>
+              <span>{tm('roomTotalCostLabel')}: <b>{tm('itemPriceHuf', { amount: huf(cost.total) })}</b></span>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -1045,6 +1127,7 @@ function SurveyDetailDesktopInner() {
     isDemoMode, contextSwitching,
   } = useApp();
   const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
+  const { allowed: canUseAI } = useFeatureGate('ai_prompts');
 
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = (path) => `${navPrefix}${path}`;
@@ -1089,6 +1172,10 @@ function SurveyDetailDesktopInner() {
   const [deleteItemLoading,   setDeleteItemLoading]   = useState(false);
   const [showApplyTemplate,   setShowApplyTemplate]   = useState(false);
   const layoutInputRef = useRef(null);
+  const [aiEntryId,           setAiEntryId]           = useState(null);
+  const [propertyOpen,        setPropertyOpen]        = useState(false);
+  const [upgradeAi,           setUpgradeAi]           = useState(false);
+  const transfer = useDocumentTransfer({ documentType: 'survey', doc: surveys.find(s => s.id === id) || directSurvey, onUpgrade: openUpgrade });
 
   useEffect(() => {
     if (!openItemMenuId && !openPodMenuId) return;
@@ -1158,7 +1245,13 @@ function SurveyDetailDesktopInner() {
   const canEditEntry     = (entry) => !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isKollektivOwner || isOwner || entry.created_by === currentUser?.id);
 
   // Totals for header counters
-  const totalItems = allItems.length;
+  const confirmed  = allItems.filter(i => i.is_confirmed !== false);
+  const totalItems = confirmed.length;
+  const isDone     = survey.status === 'done';
+  const isArchived = !!survey.archived_at;
+  // Status and visibility are the owner's; a read-only document shows the upgrade prompt on click
+  const canManage  = (isOwner || isKollektivOwner) && !isDocLocked;
+  const statusKey  = isArchived ? 'statusInactive' : isDone ? 'statusDone' : survey.status === 'reopened' ? 'statusReopened' : 'statusActive';
   const totalArea  = entries.reduce((sum, e) => {
     const w = Number(e.width_m) || 0, l = Number(e.length_m) || 0;
     return sum + (w > 0 && l > 0 ? w * l : 0);
@@ -1198,6 +1291,43 @@ function SurveyDetailDesktopInner() {
     } finally {
       setDeleteItemLoading(false);
     }
+  };
+
+  const patchSurvey = async (fields) => {
+    try { await updateSurvey(id, fields); }
+    catch (err) { if (handleReadOnly(err)) return; setAlertModal({ message: err.message || t('statusSaveError') }); }
+  };
+
+  const askStatus = (title, message, confirmLabel, fields) => {
+    setShowMenu(false);
+    if (guardReadOnly()) return;
+    setConfirmModal({ title, message, confirmLabel, style: { background: '#0E1116' }, onConfirm: () => patchSurvey(fields()) });
+  };
+
+  const statusActions = !canManage ? [] : [
+    isDone
+      ? { label: t('reopenBtn'), icon: RotateCcw, onClick: () => askStatus(t('confirmTitle'), t('confirmReopenMsg'), t('reopenBtn'), () => ({ status: 'reopened', reopened_at: new Date().toISOString() })) }
+      : { label: t('closeSurveyBtn'), icon: Check, onClick: () => askStatus(t('confirmTitle'), t('confirmCloseMsg'), t('closeSurveyBtn'), () => ({ status: 'done', done_at: new Date().toISOString() })) },
+    isArchived
+      ? { label: t('ctxRestore'), icon: RotateCcw, onClick: () => askStatus(t('archiveRestoreTitle'), t('archiveRestoreMsg'), t('archiveRestoreConfirm'), () => ({ archived_at: null })) }
+      : { label: t('ctxInactivate'), icon: Archive, onClick: () => askStatus(t('archiveInactivateTitle'), t('archiveInactivateMsg'), t('deactivateSurveyBtn'), () => ({ archived_at: new Date().toISOString() })) },
+  ];
+
+  // AI suggestions stay out of the survey until accepted
+  const reviewItems = async (run) => {
+    if (guardReadOnly()) return;
+    const results = await run();
+    const failed = results.find(r => r.status === 'rejected');
+    if (failed) { if (handleReadOnly(failed.reason)) return; setAlertModal({ message: failed.reason?.message }); }
+  };
+  const acceptItems = (list) => reviewItems(() => Promise.allSettled(list.map(i => updateSurveyItem(id, i.id, { is_confirmed: true }))));
+  const rejectItems = (list) => reviewItems(() => Promise.allSettled(list.map(i => deleteSurveyItem(id, i.id))));
+
+  const openAi = (entryId) => {
+    if (guardReadOnly()) return;
+    if (!canUseAI) { setUpgradeAi(true); return; }
+    setOpenPodIds(prev => new Set(prev).add(entryId));
+    setAiEntryId(entryId);
   };
 
   const handleDeleteSurvey = () => {
@@ -1263,6 +1393,9 @@ function SurveyDetailDesktopInner() {
                 {survey.location}
               </span>
             )}
+            <span style={{ display: 'inline-flex', alignItems: 'center', height: 34, padding: '0 14px', borderRadius: 17, background: '#fff', color: '#0E1116', fontSize: 14, fontWeight: 700 }}>
+              {t(statusKey)}
+            </span>
             {[
               { val: totalItems, label: ts('desktop.detailLabelItem') },
               { val: entries.length, label: ts('desktop.detailLabelRoom') },
@@ -1306,6 +1439,8 @@ function SurveyDetailDesktopInner() {
               )}
             </div>
 
+            <SurveySummary survey={survey} entries={entries} items={confirmed} onEditProperty={() => setPropertyOpen(true)} />
+
             {/* ── Section pods ─────────────────────────────────────────────────── */}
             {entries
               .filter(entry => !search.trim() ||
@@ -1342,6 +1477,10 @@ function SurveyDetailDesktopInner() {
                   onMedia={() => { setModalEntry(entry); setMediaOpen(true); }}
                   onDrawings={() => { setModalEntry(entry); setDrawingsOpen(true); }}
                   onDeleteEntry={(isKollektivOwner || isOwner) ? () => handleDeleteEntry(entry) : undefined}
+                  onAi={() => openAi(entry.id)}
+                  onAccept={acceptItems}
+                  onReject={rejectItems}
+                  isNew={survey.status === 'reopened' && !!survey.done_at && new Date(entry.created_at) > new Date(survey.done_at)}
                 />
               ))
             }
@@ -1372,6 +1511,8 @@ function SurveyDetailDesktopInner() {
           {[
             { label: ts('desktop.detailEditClient'), icon: Edit3, onClick: () => { setShowMenu(false); if (isCollectiveFrozen) { openContactOwner(); return; } if (isReadOnly) { openUpgrade(); return; } setShowMetaDrawer(true); } },
             { label: ts('desktop.createQuote'), icon: FileText, onClick: () => { setShowMenu(false); if (isCollectiveFrozen) { openContactOwner(); return; } if (isReadOnly) { openUpgrade(); return; } router.push(p(`/ajanlatok/uj?from_survey=${id}`)); } },
+            ...statusActions,
+            ...(transfer.action ? [{ label: transfer.action.label, icon: ArrowRightLeft, onClick: () => { setShowMenu(false); transfer.action.run(); } }] : []),
             ...(!survey.is_seed ? [{ label: t('deleteBtn'), icon: Trash2, danger: true, onClick: () => { setShowMenu(false); handleDeleteSurvey(); } }] : []),
           ].map(action => (
             <button key={action.label} className="dk-sr"
@@ -1517,8 +1658,19 @@ function SurveyDetailDesktopInner() {
       <MetaDrawer survey={survey} clients={clients} isOpen={showMetaDrawer} onClose={() => setShowMetaDrawer(false)} onSave={(fields) => updateSurvey(id, fields)} />
 
       {/* ── Confirm / Alert ───────────────────────────────────────────────────── */}
-      <ConfirmModal isOpen={!!confirmModal} onClose={() => setConfirmModal(null)} onConfirm={() => confirmModal?.onConfirm()} title={t('confirmTitle')} message={confirmModal?.message} />
+      <ConfirmModal isOpen={!!confirmModal} onClose={() => setConfirmModal(null)} onConfirm={() => confirmModal?.onConfirm()} title={confirmModal?.title || t('confirmTitle')} message={confirmModal?.message} confirmLabel={confirmModal?.confirmLabel} confirmStyle={confirmModal?.style} />
       <AlertModal isOpen={!!alertModal} onClose={() => setAlertModal(null)} message={alertModal?.message} />
+
+      {aiEntryId && entries.some(e => e.id === aiEntryId) && (
+        <AiItemsModal surveyId={id} entry={entries.find(e => e.id === aiEntryId)}
+          hasItems={allItems.some(i => i.entry_id === aiEntryId)} onClose={() => setAiEntryId(null)} />
+      )}
+      {propertyOpen && (
+        <PropertyModal survey={survey} canEdit={canEditMeta} canUseAI={canUseAI} onUpgrade={() => setUpgradeAi(true)}
+          onSave={(fields) => updateSurvey(id, fields)} onClose={() => setPropertyOpen(false)} />
+      )}
+      <UpgradePrompt target="premium" isOpen={upgradeAi} onClose={() => setUpgradeAi(false)} />
+      {transfer.element}
 
       {/* ── Layout analysis ───────────────────────────────────────────────────── */}
       <ConfirmModal isOpen={!!pendingAnalysisLayout} onClose={() => setPendingAnalysisLayout(null)} onConfirm={() => { setAnalyzeLayout(pendingAnalysisLayout); setPendingAnalysisLayout(null); }} title={t('analysisConfirmTitle')} message={t('analysisConfirmMsg')} confirmLabel={t('analysisConfirmYes')} cancelLabel={t('analysisConfirmSkip')} />

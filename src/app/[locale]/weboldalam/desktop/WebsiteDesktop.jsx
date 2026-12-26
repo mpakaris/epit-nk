@@ -15,6 +15,7 @@ import {
   CheckCircle2, Copy, QrCode, Trash2, Image as ImageIcon, ChevronDown,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import SlugCard from './SlugCard';
 
 const DEMO_WB_LS_KEY = 'okosszaki_demo_website_builder';
 
@@ -621,6 +622,8 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
             <div>
               <SectionHeader>{t('tabSettings')}</SectionHeader>
               <div className="dk-card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+
+                <SlugCard website={website} onSaved={setWebsite} isDemoMode={isDemoMode} onDemo={() => showToast(t('demoUnavailable'))} />
 
                 {/* Trade */}
                 <div>

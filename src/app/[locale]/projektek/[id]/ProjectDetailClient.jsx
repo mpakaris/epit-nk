@@ -17,6 +17,7 @@ import LockedDocumentModal from '@/components/LockedDocumentModal';
 import QuickCostSheet from '@/components/mobile/QuickCostSheet';
 import QuickDiarySheet from '@/components/mobile/QuickDiarySheet';
 import useMobile from '@/hooks/useMobile';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 import {
   ArrowLeft, Plus, Receipt, Coins, Users, TrendingUp, TrendingDown,
   CheckCircle2, Camera, ArrowRight, Hammer, Clock, Trash2, Wallet, BookOpen,
@@ -35,6 +36,9 @@ import EntryMediaGrid from './components/EntryMediaGrid';
 import EditDiaryEntryModal from './components/EditDiaryEntryModal';
 import LabourEditModal from './components/LabourEditModal';
 import InvoiceDetailDrawer from './components/InvoiceDetailDrawer';
+import InvoiceActions from './components/InvoiceActions';
+import PortalShareSection from './components/PortalShareSection';
+import UpgradePrompt from '@/components/UpgradePrompt';
 import PaymentPlanModal, { STATUS_DISPLAY } from './components/PaymentPlanModal';
 import WorkTypeSelector, { WORK_TYPES } from './components/WorkTypeSelector';
 import RoomModal from './components/SectionModal';
@@ -168,17 +172,20 @@ function ProjectDetailClientInner({
   const [successMsg, setSuccessMsg] = useState('');
   const [toast, setToast] = useState('');
   const [showQuickCostSheet, setShowQuickCostSheet] = useState(false);
+  const [showQuickDiarySheet, setShowQuickDiarySheet] = useState(false);
+  // Opened from the dashboard's quick actions
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('sheet') === 'invoice') {
-      setShowQuickCostSheet(true);
-      router.replace(`/projektek/${project.id}`, { scroll: false });
-    }
+    const sheet = new URLSearchParams(window.location.search).get('sheet');
+    if (sheet !== 'invoice' && sheet !== 'diary') return;
+    if (sheet === 'invoice') setShowQuickCostSheet(true);
+    else setShowQuickDiarySheet(true);
+    router.replace(`${isDemoMode ? '/demo' : ''}/projektek/${project.id}`, { scroll: false });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [showQuickDiarySheet, setShowQuickDiarySheet] = useState(false);
   const [editingDiaryEntry, setEditingDiaryEntry] = useState(null);
   const [editingLabour,    setEditingLabour]    = useState(null);
   const [detailInvoice,    setDetailInvoice]    = useState(null);
+  const { allowed: canPortal } = useFeatureGate('client_portal', { inCollective: !!activeCollectiveId });
   const [roomFilter, setRoomFilter] = useState('ALL');
   const [syncing, setSyncing] = useState(false);
   const [costTargetModal, setCostTargetModal] = useState(false);
@@ -1008,7 +1015,10 @@ function ProjectDetailClientInner({
                   return (
                     <button key={inv.id} type="button" className="dk-tr dk-sr" style={{ display: 'grid', gridTemplateColumns: activeCollectiveId ? '100px 1fr 110px 90px 100px 90px' : '100px 1fr 110px 90px 90px', cursor: 'pointer' }} onClick={() => setDetailInvoice(inv)}>
                       <span style={{ minWidth: 0 }}><span className="dk-badge">{cLabel}</span></span>
-                      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{inv.description || cLabel}</b></span>
+                      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{inv.description || cLabel}</b>
+                        {inv.is_approved === false && <span className="dk-badge" style={{ marginLeft: 8 }}>{t('pendingApprovalBadge')}</span>}
+                        {inv.invoice_status === 'paid' && <span className="dk-badge" style={{ marginLeft: 8 }}>{t('invoiceStatusPaid')}</span>}
+                      </span>
                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{room?.name || t('general')}</span>
                       <span style={{ minWidth: 0 }}>
                         <span className="dk-badge" style={hasReceipt ? { background: '#E7F4EC', color: '#14532D' } : { background: '#F0F0F2', color: '#5A5F68' }}>
@@ -1295,6 +1305,16 @@ function ProjectDetailClientInner({
         );
       })()}
 
+
+      {!isDemoMode && canManageProject && !isClosed && (canPortal ? (
+        <PortalShareSection
+          project={project}
+          invoices={fin.projectInvoices.filter(i => i.is_approved !== false)}
+          labourEntries={fin.projectLabour}
+          diaryEntries={diaryEntriesByProject[project.id] || []}
+          canManage={canManageProject}
+        />
+      ) : <UpgradePrompt target="basic" variant="inline" />)}
 
       {/* Collective team discussion */}
       {project.collective_id && !isDemoMode && (
@@ -1706,6 +1726,20 @@ function ProjectDetailClientInner({
           rooms={projectRooms}
           splits={invoiceSplits.filter(s => s.invoice_id === detailInvoice.id)}
           onClose={() => setDetailInvoice(null)}
+          actions={!isDemoMode && (
+            <InvoiceActions
+              key={detailInvoice.id}
+              invoice={detailInvoice}
+              clientEmail={client?.email}
+              canApprove={canManageProject && !isClosed}
+              canTogglePaid={!isClosed && !isReadOnly && !isCollectiveFrozen && (canManageProject || detailInvoice.uploaded_by === currentUser?.id)}
+              canSend={canManageProject && !isClosed}
+              onChanged={async (patch) => {
+                setDetailInvoice(prev => (prev ? { ...prev, ...patch } : prev));
+                await refreshSupabaseData?.();
+              }}
+            />
+          )}
           onDelete={!isReadOnly ? handleDeleteInvoice : undefined}
           onSave={!isReadOnly ? handleSaveInvoice : undefined}
           onSaveSplits={!isReadOnly ? handleSaveSplits : undefined}

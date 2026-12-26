@@ -139,7 +139,7 @@ export function makeQuoteActions({
 
   // ---- Quote entries ----------------------------------------------------------
 
-  const createQuoteEntry = async ({ quoteId, userId, workDescription, amountHuf, notes, entryType, quantity, unit, unitPrice, sectionId }) => {
+  const createQuoteEntry = async ({ quoteId, userId, workDescription, amountHuf, notes, entryType, quantity, unit, unitPrice, sectionId, product }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
     const payload = {
       quote_id: quoteId,
@@ -153,6 +153,10 @@ export function makeQuoteActions({
       notes: notes || '',
       section_id: sectionId || null,
       created_by_name: effectiveUser.display_name || null,
+      pricing_product_id: product?.pricing_product_id || null,
+      pricing_product_name: product?.pricing_product_name || null,
+      pricing_product_image_url: product?.pricing_product_image_url || null,
+      pricing_product_url: product?.pricing_product_url || null,
     };
     const res = await fetch(`/api/quotes/${quoteId}/entries`, {
       method: 'POST',

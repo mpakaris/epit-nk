@@ -1,10 +1,9 @@
 'use client';
 
 import useMobile from '@/hooks/useMobile';
+import PreCheckDetailDesktop from '../desktop/PreCheckDetailDesktop';
 import PreCheckDetailMobile from './PreCheckDetailMobile';
 
 export default function PreCheckDetailPage() {
-  const isMobile = useMobile();
-  if (!isMobile) return <div style={{ padding: 32 }}>Asztali nézet hamarosan</div>;
-  return <PreCheckDetailMobile />;
+  return useMobile() ? <PreCheckDetailMobile /> : <PreCheckDetailDesktop />;
 }

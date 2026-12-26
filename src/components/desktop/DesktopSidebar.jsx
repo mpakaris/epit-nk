@@ -8,7 +8,7 @@ import { TrialBannerDesktop } from '@/components/TrialBanner';
 import {
   LayoutDashboard, Ruler, FileText, FolderKanban, BookUser,
   Calendar, LayoutTemplate, Globe,
-  UsersRound, ChevronRight, CreditCard,
+  UsersRound, ChevronRight, CreditCard, ClipboardList,
 } from 'lucide-react';
 
 /* Per-module nav active background colour */
@@ -24,6 +24,7 @@ const MODULE_ACTIVE_COLOR = {
   naptar:     '#2A2F3A',
   sablonok:   '#7C5C2D',
   weboldalam: '#1A3A5C',
+  elozetesek: '#0891B2',
 };
 
 function getModuleKey(pathname) {
@@ -68,6 +69,7 @@ export default function DesktopSidebar() {
   const initials = getInitials(displayName);
 
   const docNavItems = [
+    ...(!isDemoMode ? [{ key: 'elozetesek', href: `${navPrefix}/elozetesek`, icon: ClipboardList, label: t('nav.preChecks') }] : []),
     { key: 'felmeres',  href: `${navPrefix}/felmeres`,  icon: Ruler,         label: t('nav.surveys')  },
     { key: 'ajanlatok', href: `${navPrefix}/ajanlatok`, icon: FileText,      label: t('nav.quotes')   },
     { key: 'projektek', href: `${navPrefix}/projektek`, icon: FolderKanban,  label: t('nav.projects') },

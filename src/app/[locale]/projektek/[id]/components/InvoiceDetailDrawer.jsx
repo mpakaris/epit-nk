@@ -24,7 +24,7 @@ const CAT_LABEL_KEYS = {
   other:     'catOther',
 };
 
-export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = [], onClose, onDelete, onSave, onSaveSplits, onUploadImage, invoiceMedia = [], onMediaAdded, onMediaDeleted }) {
+export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = [], onClose, onDelete, onSave, onSaveSplits, onUploadImage, invoiceMedia = [], onMediaAdded, onMediaDeleted, actions }) {
   const t  = useTranslations('projectDetail');
   const tP = useTranslations('projects');
 
@@ -182,6 +182,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {actions}
 
           {/* Category chips */}
           <div>

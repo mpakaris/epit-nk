@@ -3,10 +3,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { formatMoney, INVOICE_CATEGORIES } from '@/lib/constants';
+import { formatMoney } from '@/lib/constants';
 import { ChevronDown, ChevronUp, Share2, Loader2, ExternalLink } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
 import useMobile from '@/hooks/useMobile';
+
+const CAT_LABEL_KEYS = { material: 'catMaterial', labour: 'catLabour', equipment: 'catTools', delivery: 'catDelivery', parking: 'catParking', other: 'catOther' };
 
 // ── toggle switch ─────────────────────────────────────────────────────────────
 function ToggleSwitch({ checked, saving }) {
@@ -82,6 +84,7 @@ function SubHeader({ label, count }) {
 // ── main component ────────────────────────────────────────────────────────────
 export default function PortalShareSection({ project, invoices, labourEntries, diaryEntries, canManage }) {
   const t = useTranslations('projectDetail');
+  const tP = useTranslations('projects');
   const { userCurrency } = useApp();
   const isMobile = useMobile();
   const fmt = (n) => formatMoney(n, userCurrency);
@@ -213,7 +216,7 @@ export default function PortalShareSection({ project, invoices, labourEntries, d
           {invoices.length === 0
             ? <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontStyle: 'italic', margin: '0.25rem 0 0' }}>{t('portalNoInvoices')}</p>
             : invoices.map((inv, idx) => {
-                const catLabel = INVOICE_CATEGORIES.find(c => c.id === inv.category)?.label || inv.category || '—';
+                const catLabel = CAT_LABEL_KEYS[inv.category] ? tP(CAT_LABEL_KEYS[inv.category]) : inv.category || '—';
                 return (
                   <ToggleRow
                     key={inv.id}

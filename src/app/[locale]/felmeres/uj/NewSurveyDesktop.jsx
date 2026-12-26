@@ -24,6 +24,7 @@ import { formatDate } from '@/lib/constants';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
+import AiDescribeStep from './AiDescribeStep';
 
 function NewClientModal({ isOpen, onClose, onCreate }) {
   const t = useTranslations('surveys');
@@ -111,6 +112,12 @@ export default function NewSurveyPage() {
   const [dupSearch, setDupSearch] = useState('');
   const [sourceSurveyId, setSourceSurveyId] = useState(null);
 
+  // AI mode: the created survey, waiting for its description
+  const [aiSurveyId, setAiSurveyId] = useState(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiUpgrade, setAiUpgrade] = useState(false);
+  const { allowed: canUseAI } = useFeatureGate('ai_prompts', { inCollective: false });
+
   const { allowed: canCreateHere, upgradeTarget } = useFeatureGate('document_create', {
     inCollective: !!collectiveId,
   });
@@ -183,6 +190,7 @@ export default function NewSurveyPage() {
           body: JSON.stringify({ document_type: 'survey', document_id: survey.id, collective_id: collectiveId }),
         });
       }
+      if (mode === 'ai') { setAiSurveyId(survey.id); setIsSubmitting(false); return; }
       const targetCollective = isContributorCollective ? null : collectiveId;
       if (targetCollective !== activeCollectiveId) setActiveContext(targetCollective);
       router.push(`${navPrefix}/felmeres/${survey.id}`);
@@ -222,6 +230,12 @@ export default function NewSurveyPage() {
     }
   };
 
+  const openCreatedSurvey = () => {
+    const targetCollective = isContributorCollective ? null : collectiveId;
+    if (targetCollective !== activeCollectiveId) setActiveContext(targetCollective);
+    router.push(`${navPrefix}/felmeres/${aiSurveyId}`);
+  };
+
   const selectedClient = clients.find(c => c.id === clientId);
 
   // ── Step 1: Workspace picker (only if has collectives) ──
@@ -258,6 +272,8 @@ export default function NewSurveyPage() {
     const currentStepDisplay = collectives.length > 0 ? mobileStep : (isOptionStep ? 1 : 2);
 
     const handleBack = () => {
+      // The survey exists already: leaving opens it
+      if (aiSurveyId) { if (!aiBusy) openCreatedSurvey(); return; }
       if (isFormStep) { setMobileStep(collectives.length > 0 ? 2 : 1); setMode(null); setSourceSurveyId(null); return; }
       if (collectives.length > 0) { setMobileStep(1); return; }
       router.back();
@@ -331,8 +347,9 @@ export default function NewSurveyPage() {
                     </span>
                   </button>
 
-                  {/* AI — coming soon */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px', borderRadius: 16, background: 'var(--bg-subtle)', border: '1.5px solid #E2E8F0', opacity: 0.55 }}>
+                  {/* AI */}
+                  <button type="button" onClick={() => (canUseAI ? handleSelectMode('ai') : setAiUpgrade(true))}
+                    style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px', borderRadius: 16, background: '#fff', border: '1.5px solid #E2E8F0', cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
                     <span style={{ width: 44, height: 44, borderRadius: 12, background: '#FFF7ED', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <Wand2 size={20} color="#EA580C" />
                     </span>
@@ -340,13 +357,15 @@ export default function NewSurveyPage() {
                       <span style={{ display: 'block', fontWeight: 700, fontSize: 15, color: '#0f172a' }}>{t('createOptionAI')}</span>
                       <span style={{ display: 'block', fontSize: 13, color: '#64748b', marginTop: 2 }}>{t('createOptionAIDesc')}</span>
                     </span>
-                  </div>
+                  </button>
                 </div>
               </div>
             )}
 
             {/* ── Form step (blank mode) ── */}
-            {isFormStep && mode === 'blank' && (
+            {aiSurveyId && <AiDescribeStep surveyId={aiSurveyId} onDone={openCreatedSurvey} onBusyChange={setAiBusy} />}
+
+            {isFormStep && !aiSurveyId && (mode === 'blank' || mode === 'ai') && (
               <>
                 <div style={{ flex: 1, overflowY: 'auto', padding: '8px 16px 24px' }}>
                   <h1 style={{ fontSize: 24, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.025em', lineHeight: '30px', marginBottom: 6 }}>
@@ -504,6 +523,7 @@ export default function NewSurveyPage() {
 
         <NewClientModal isOpen={showNewClientModal} onClose={() => setShowNewClientModal(false)} onCreate={handleClientCreated} />
         <UpgradeModal isOpen={!!upgradeModal} onClose={() => setUpgradeModal(null)} docType={upgradeModal?.docType} />
+        <UpgradePrompt target="premium" isOpen={aiUpgrade} onClose={() => setAiUpgrade(false)} />
       </>
     );
   }

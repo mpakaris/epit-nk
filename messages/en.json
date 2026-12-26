@@ -176,7 +176,8 @@
       "subscription": "Subscription",
       "companyDetails": "Company details",
       "users": "Users",
-      "messages": "Messages"
+      "messages": "Messages",
+      "preChecks": "Pre-Checks"
     },
     "tiers": {
       "premium": "⭐ Premium",
@@ -2969,7 +2970,8 @@
     "confirmCloseMsg": "After closing, editable only by reopening.",
     "confirmReopenMsg": "Sections added after reopening will be marked.",
     "closeSurveyBtn": "Close Survey",
-    "deactivateSurveyBtn": "Deactivate Survey"
+    "deactivateSurveyBtn": "Deactivate Survey",
+    "propertyAiFilled": "Fields filled in. Check them, then save."
   },
   "sablonok": {
     "aiUsedBody": "Basic lets you generate templates from your own quotes once. With Premium you can do it again any time, plus more AI features.",
@@ -3717,7 +3719,15 @@
     "startNewProject": "Start new project",
     "createOther": "Other",
     "newTemplate": "Template",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "productUnlink": "Unlink product",
+    "itemsAcceptBtn": "Accept",
+    "closeLabel": "Close",
+    "aiSkip": "Skip, I will fill it in myself",
+    "sortLabel": "Sort",
+    "aiItemsTitle": "AI items",
+    "aiItemsGenerate": "Generate items",
+    "workspaceLabel": "Workspace"
   },
   "transferModal": {
     "stepPickTitle": "Move to collective",
@@ -3875,7 +3885,8 @@
     "dictatedText": "Dictated text",
     "questionsAndAnswers": "Questions and answers",
     "noAnswerYet": "No answer yet",
-    "video": "Video"
+    "video": "Video",
+    "listEmpty": "No pre-checks yet."
   },
   "aftersales": {
     "title": "After the work",

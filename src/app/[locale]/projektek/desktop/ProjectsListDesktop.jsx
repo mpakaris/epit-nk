@@ -22,6 +22,11 @@ import {
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
+import SortSelect, { sortList } from '@/components/desktop/SortSelect';
+import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
+
+const isDoneProject = (p) => p.status === 'closed' || !!p.done_at || !!p.closed_at;
+const projectState = (p) => (p.status === 'expired' ? 'expired' : isDoneProject(p) ? 'closed' : p.status === 'paused' ? 'paused' : 'active');
 
 export default function ProjectsListDesktop() {
   const router = useRouter();
@@ -63,6 +68,9 @@ export default function ProjectsListDesktop() {
 
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('newest');
+  const [transferProject, setTransferProject] = useState(null);
+  const { allowed: canUseCollectives } = useFeatureGate('collective_access', { inCollective: false });
 
   // ── Create flow state ──────────────────────────────────────────────────────
   const [showCreate,        setShowCreate]        = useState(false);
@@ -107,7 +115,9 @@ export default function ProjectsListDesktop() {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [deletedIds,    setDeletedIds]    = useState(new Set());
 
-  const { outgoingTransfers } = useTransferRequests({ dataReady, isDemoMode });
+  const { outgoingTransfers, addTransfer, retractTransfer } = useTransferRequests({ dataReady, isDemoMode });
+  const tm = useTranslations('mobilePods');
+  const tc = useTranslations('common');
 
   const effectiveCurrentUserId = currentUser?.id || null;
 
@@ -220,12 +230,10 @@ export default function ProjectsListDesktop() {
   const visibleProjects = rawProjects.filter(p => !deletedIds.has(p.id));
 
   const totalCount  = visibleProjects.length;
-  const openCount   = visibleProjects.filter(p => p.status !== 'closed' && !p.done_at && !p.closed_at).length;
-  const closedCount = visibleProjects.filter(p => p.status === 'closed' || p.done_at || p.closed_at).length;
+  const stateCount = (key) => visibleProjects.filter(p => projectState(p) === key).length;
 
   let filtered = visibleProjects;
-  if (filter === 'active') filtered = filtered.filter(p => p.status !== 'closed' && !p.done_at && !p.closed_at && p.status !== 'paused');
-  if (filter === 'closed') filtered = filtered.filter(p => p.status === 'closed' || p.done_at || p.closed_at);
+  if (filter !== 'all') filtered = filtered.filter(p => projectState(p) === filter);
   if (search.trim()) {
     const q = norm(search);
     filtered = filtered.filter(p => {
@@ -233,6 +241,17 @@ export default function ProjectsListDesktop() {
       return norm(p.name).includes(q) || norm(c?.name || '').includes(q);
     });
   }
+
+  filtered = sortList(filtered, sort, { title: p => p.name, date: p => p.created_at });
+
+  const revoke = async (request) => {
+    try {
+      await retractTransfer(request.id);
+      setAlertModal({ variant: 'success', title: t('retractedTitle'), message: t('retractedMsg') });
+    } catch {
+      setAlertModal({ variant: 'error', title: t('errorTitle'), message: tc('genericError') });
+    }
+  };
 
   // ── Card renderer ─────────────────────────────────────────────────────────
 
@@ -258,11 +277,17 @@ export default function ProjectsListDesktop() {
     const pct    = targetCost > 0 ? Math.round((totalSpend / targetCost) * 100) : null;
     const isOver = pct !== null && pct > 95;
 
-    const isDone   = p.status === 'closed' || !!p.done_at || !!p.closed_at;
+    const isExpired = p.status === 'expired';
+    const isDone   = isDoneProject(p);
     const isPaused = !isDone && p.status === 'paused';
 
     let statusBg, statusColor, statusLabel;
-    if (isDone)        { statusBg = '#E3E7EE'; statusColor = '#263248'; statusLabel = t('statusClosed'); }
+    const pending = outgoingTransfers.find(r => r.document_id === p.id);
+    const canTransfer = !pending && !p.collective_id && !p.is_seed && !p.is_read_only && !isDemoMode
+      && collectives.length > 0 && (p.owner_id === currentUser?.id || p.created_by === currentUser?.id);
+
+    if (isExpired)     { statusBg = '#FDECEC'; statusColor = '#B71C1C'; statusLabel = t('statusExpired'); }
+    else if (isDone)   { statusBg = '#E3E7EE'; statusColor = '#263248'; statusLabel = t('statusClosed'); }
     else if (isPaused) { statusBg = '#FFF4E5'; statusColor = '#6B3A00'; statusLabel = t('statusPaused'); }
     else               { statusBg = '#E7F4EC'; statusColor = '#14532D'; statusLabel = t('statusActive'); }
 
@@ -280,11 +305,12 @@ export default function ProjectsListDesktop() {
     );
 
     return (
+      <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
       <button
-        key={p.id}
+        type="button"
         onClick={() => router.push(`${navPrefix}/projektek/${p.id}`)}
         className="dk-card"
-        style={{ border: 0, textAlign: 'left', padding: 18, display: 'flex', flexDirection: 'column', gap: 10, cursor: 'pointer' }}
+        style={{ border: 0, textAlign: 'left', padding: 18, display: 'flex', flexDirection: 'column', gap: 10, cursor: 'pointer', flex: 1 }}
       >
         {/* Name + status */}
         <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
@@ -322,6 +348,13 @@ export default function ProjectsListDesktop() {
           </>
         )}
       </button>
+      {(canTransfer || pending) && (
+        <button type="button" className="dk-btn dk-btn-l" style={{ justifyContent: 'center' }}
+          onClick={() => (pending ? revoke(pending) : canUseCollectives ? setTransferProject(p) : setUpgradeModal({ docType: 'project' }))}>
+          {pending ? tm('revokeAction') : t('transferToCollective')}
+        </button>
+      )}
+      </div>
     );
   };
 
@@ -379,8 +412,10 @@ export default function ProjectsListDesktop() {
               <div style={{ display: 'flex', gap: 8 }}>
                 {[
                   { key: 'all',    label: `${t('filterAll')} (${totalCount})` },
-                  { key: 'active', label: `${t('filterOpen')} (${openCount})` },
-                  { key: 'closed', label: `${t('filterClosed')} (${closedCount})` },
+                  { key: 'active', label: `${t('statusActive')} (${stateCount('active')})` },
+                  { key: 'paused', label: `${t('statusPaused')} (${stateCount('paused')})` },
+                  { key: 'closed', label: `${t('filterClosed')} (${stateCount('closed')})` },
+                  { key: 'expired', label: `${t('statusExpired')} (${stateCount('expired')})` },
                 ].map(f => (
                   <button
                     key={f.key}
@@ -392,6 +427,7 @@ export default function ProjectsListDesktop() {
                     {f.label}
                   </button>
                 ))}
+                <span style={{ marginLeft: 'auto' }}><SortSelect value={sort} onChange={setSort} /></span>
               </div>
 
               {/* Project grid */}
@@ -411,6 +447,17 @@ export default function ProjectsListDesktop() {
             </>)}
         </WorkspacePodStack>
       </div>
+
+      {transferProject && (
+        <TransferToCollectiveModal
+          isOpen
+          onClose={() => setTransferProject(null)}
+          documentType="project"
+          documentId={transferProject.id}
+          documentTitle={transferProject.name}
+          onSuccess={(result) => { if (result.moved) refreshSupabaseData(); else if (result.request) addTransfer(result.request); }}
+        />
+      )}
 
       {/* ── Step 1: Workspace picker ─────────────────────────────────────────── */}
       {showCreate && createStep === 1 && (

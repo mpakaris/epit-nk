@@ -1,13 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { podColor } from '@/lib/podColor';
 import { UNIT_I18N } from '@/lib/constants';
 import Modal, { ConfirmModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
-import { Plus, Search, X, Star, Copy } from 'lucide-react';
+import { Plus, Search, Star, Copy, Images, Wand2 } from 'lucide-react';
+import UpgradePrompt from '@/components/UpgradePrompt';
+import ProductPicker from '@/components/desktop/ProductPicker';
+import { TEMPLATE_SECTIONS, groupEntriesBySections } from '@/lib/templateSections';
+import { AiTemplateModal, GalleryModal } from './TemplateTools';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { LIMIT } from '@/lib/textLimits';
 
@@ -239,6 +243,12 @@ function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClose, t }
   const [unitPrice, setUnitPrice] = useState(initial?.suggested_price_huf != null ? String(initial.suggested_price_huf) : '');
   const [saving,    setSaving]    = useState(false);
   const [deleting,  setDeleting]  = useState(false);
+  const [product,   setProduct]   = useState({
+    pricing_product_id: initial?.pricing_product_id || null,
+    pricing_product_name: initial?.pricing_product_name || null,
+  });
+  const [productImage, setProductImage] = useState(null);
+  const noProduct = { pricing_product_id: null, pricing_product_name: null };
 
   const amount  = Math.round((qty || 0) * (parseFloat(unitPrice) || 0));
   const canSave = !saving && desc.trim().length > 0;
@@ -247,7 +257,7 @@ function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClose, t }
     if (!canSave) return;
     setSaving(true);
     try {
-      await onSave({ name: desc.trim(), entry_type: type, qty_rate: qty || 1, unit, suggested_price_huf: parseFloat(unitPrice) || null });
+      await onSave({ name: desc.trim(), entry_type: type, qty_rate: qty || 1, unit, suggested_price_huf: parseFloat(unitPrice) || null, ...product });
       onClose();
     } catch {}
     setSaving(false);
@@ -257,8 +267,8 @@ function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClose, t }
     if (!canSave) return;
     setSaving(true);
     try {
-      await onSaveAndNext({ name: desc.trim(), entry_type: type, qty_rate: qty || 1, unit, suggested_price_huf: parseFloat(unitPrice) || null });
-      setDesc(''); setQty(1); setUnitPrice('');
+      await onSaveAndNext({ name: desc.trim(), entry_type: type, qty_rate: qty || 1, unit, suggested_price_huf: parseFloat(unitPrice) || null, ...product });
+      setDesc(''); setQty(1); setUnitPrice(''); setProduct(noProduct); setProductImage(null);
     } catch {}
     setSaving(false);
   };
@@ -292,6 +302,22 @@ function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClose, t }
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('formEntryNameLabel')}</span>
         <input maxLength={LIMIT.line} autoFocus={!isEdit} style={FLD} value={desc} onChange={e => setDesc(e.target.value)} placeholder={t('formEntryNamePlaceholder')} />
       </label>
+
+      {type === 'material' && (
+        <div style={{ marginBottom: 14 }}>
+          <ProductPicker
+            linked={product.pricing_product_name ? { name: product.pricing_product_name, image: productImage } : null}
+            initialQuery={desc}
+            onPick={p => {
+              setProduct({ pricing_product_id: p.id, pricing_product_name: `${p.name}${p.brand ? ` (${p.brand})` : ''}` });
+              setProductImage(p.image_url || null);
+              if (p.price_brutto) setUnitPrice(String(Math.round(p.price_brutto)));
+              if (!desc.trim()) setDesc(p.name);
+            }}
+            onClear={() => { setProduct(noProduct); setProductImage(null); }}
+          />
+        </div>
+      )}
 
       {/* Qty + unit */}
       <div style={{ marginBottom: 14 }}>
@@ -363,48 +389,73 @@ function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClose, t }
 
 // ─── TemplateFormModal ────────────────────────────────────────────────────────
 
-function TemplateFormModal({ mode, template, onSave, onDelete, onClose, onDuplicate, t }) {
+const TRADE_LABEL_KEY = {
+  'burkoló': 'tradeBurkolo', 'festő': 'tradeFesto', 'gipszkartonos': 'tradeGipszkartonos', 'kőműves': 'tradeKomuves',
+  'vízszerelő': 'tradeVizszerelo', 'villanyszerelő': 'tradeVillanyszerelo', 'ács': 'tradeAcs', 'általános': 'tradeAltalanos',
+};
+
+function TemplateFormModal({ mode, template, platform, canUseAI, onSave, onDelete, onClose, onDuplicate, t }) {
+  const locale = useLocale();
+  const isApprove = mode === 'approve';
   const [title,       setTitle]       = useState(template?.name || '');
+  const [trade,       setTrade]       = useState(template?.trade || 'általános');
+  const [sectionNames, setSectionNames] = useState(template?.section_names || {});
+  const [aiOpen,      setAiOpen]      = useState(false);
+  const [aiLocked,    setAiLocked]    = useState(false);
   const [entries,     setEntries]     = useState(
     (template?.template_entries || [])
       .sort((a, b) => a.sort_order - b.sort_order)
       .map(e => ({ ...e }))
   );
-  const [entryModal,  setEntryModal]  = useState(null); // null | 'new' | entry object
+  const [entryModal,  setEntryModal]  = useState(null); // null | { section, entry }
   const [saving,      setSaving]      = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const [confirmDel,  setConfirmDel]  = useState(false);
   const [error,       setError]       = useState('');
 
+  const appendEntry = (fields) => setEntries(prev => [...prev, { ...fields, id: `local-${Date.now()}`, section: entryModal.section }]);
+
   const handleSaveEntry = async (fields) => {
-    if (entryModal === 'new') {
-      setEntries(prev => [...prev, { ...fields, id: `local-${Date.now()}` }]);
-    } else {
-      setEntries(prev => prev.map(e => e.id === entryModal.id ? { ...e, ...fields } : e));
-    }
+    if (entryModal.entry) setEntries(prev => prev.map(e => e.id === entryModal.entry.id ? { ...e, ...fields } : e));
+    else appendEntry(fields);
     setEntryModal(null);
   };
 
-  const handleSaveEntryAndNext = async (fields) => {
-    setEntries(prev => [...prev, { ...fields, id: `local-${Date.now()}` }]);
-    setEntryModal('new');
-  };
+  const handleSaveEntryAndNext = async (fields) => appendEntry(fields);
 
   const handleDeleteEntry = async () => {
-    setEntries(prev => prev.filter(e => e.id !== entryModal?.id));
+    setEntries(prev => prev.filter(e => e.id !== entryModal?.entry?.id));
+  };
+
+  const startFrom = (source) => {
+    if (!source) return;
+    setTrade(source.trade_key || source.trade || 'általános');
+    setSectionNames(source.section_names || {});
+    if (!title.trim()) setTitle(source.name);
+    setEntries([...(source.template_entries || [])]
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+      .map((e, i) => ({ ...e, id: `local-${i}-${Date.now()}` })));
   };
 
   async function handleSaveTemplate() {
     if (!title.trim()) { setError(t('formNameRequired')); return; }
     setSaving(true); setError('');
+    // Saved section by section, so the stored order matches what is shown
+    const ordered = groupEntriesBySections(entries, null, locale).flatMap(s => s.entries);
     try {
-      await onSave({ name: title.trim(), trade: 'általános', entries }, template?.id);
+      await onSave({
+        name: title.trim(), trade: trade.trim() || 'általános',
+        section_names: Object.keys(sectionNames).length ? sectionNames : null,
+        entries: ordered,
+      }, template?.id, isApprove);
       onClose();
     } catch (e) { setError(e.message); }
     finally { setSaving(false); }
   }
 
-  const formTitle = mode === 'edit' ? t('formEditTitle') : t('formCreateTitle');
+  const grouped = groupEntriesBySections(entries, { section_names: sectionNames }, locale);
+
+  const formTitle = mode === 'create' ? t('formCreateTitle') : t('formEditTitle');
 
   return (
     <>
@@ -419,39 +470,67 @@ function TemplateFormModal({ mode, template, onSave, onDelete, onClose, onDuplic
           <input maxLength={LIMIT.name} autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('formNamePlaceholder')} style={FLD} />
         </label>
 
-        {/* Entry list */}
-        {entries.length > 0 && (
-          <div style={{ background: '#F7F7F9', borderRadius: 14, overflow: 'hidden', marginBottom: 10 }}>
-            {entries.map((e, i) => {
-              const m = TYPE_META_FORM[e.entry_type] || TYPE_META_FORM.other;
-              return (
-                <button key={e.id || i} type="button" onClick={() => setEntryModal(e)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderTop: i > 0 ? '1px solid #ECEAE4' : 'none', background: 'transparent', border: 'none', borderTopColor: '#ECEAE4', borderTopStyle: i > 0 ? 'solid' : 'none', borderTopWidth: i > 0 ? 1 : 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 4, background: m.dark, flexShrink: 0 }} aria-hidden="true" />
-                  <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#0E1116', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
-                  {e.qty_rate && e.unit && <span style={{ fontSize: 13, color: '#5A5F68', flexShrink: 0 }}>{e.qty_rate} {e.unit}</span>}
-                  {e.suggested_price_huf != null && (
-                    <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, fontSize: 14, color: '#0E1116', flexShrink: 0 }}>
-                      {Number(e.suggested_price_huf).toLocaleString('hu-HU')} Ft
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
+          <span style={{ fontSize: 13, fontWeight: 700 }}>{t('formTradeLabel')}</span>
+          <select className="dk-input" value={trade} onChange={e => setTrade(e.target.value)}>
+            {!TRADE_LABEL_KEY[trade] && <option value={trade}>{trade}</option>}
+            {TRADE_ORDER.map(key => <option key={key} value={key}>{t(TRADE_LABEL_KEY[key])}</option>)}
+          </select>
+        </label>
+
+        {mode === 'create' && entries.length === 0 && (
+          <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+            <select className="dk-input" value="" aria-label={t('startFromDefault')} style={{ flex: 1, minWidth: 0 }}
+              onChange={e => startFrom(platform.find(p => p.id === e.target.value))}>
+              <option value="">{t('startFromDefault')}</option>
+              {platform.map(p => <option key={p.id} value={p.id}>{p.trade} · {p.name}</option>)}
+            </select>
+            <button type="button" className="dk-btn dk-btn-l" onClick={() => (canUseAI ? setAiOpen(true) : setAiLocked(true))}>
+              <Wand2 size={16} aria-hidden="true" /> {t('methodAi')}
+            </button>
           </div>
         )}
 
-        {/* Add entry */}
-        <button type="button" onClick={() => title.trim() && setEntryModal('new')} disabled={!title.trim()}
-          style={{ height: 46, border: `1.5px dashed ${title.trim() ? '#D5D2C8' : '#ECEAE4'}`, borderRadius: 14, background: 'transparent', color: title.trim() ? '#5A5F68' : '#C0BDB8', fontSize: 14, fontWeight: 700, cursor: title.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', marginBottom: 16, boxSizing: 'border-box' }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          {t('formEntriesTitle')}
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16, maxHeight: '45vh', overflowY: 'auto' }}>
+          {grouped.map(section => {
+            const color = TEMPLATE_SECTIONS.find(s => s.key === section.key)?.color;
+            return (
+              <div key={section.key} style={{ borderRadius: 14, background: '#F4F5F8', flexShrink: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px' }}>
+                  <span style={{ width: 10, height: 10, borderRadius: 5, background: color, flexShrink: 0 }} aria-hidden="true" />
+                  <input maxLength={LIMIT.name} className="dk-input" aria-label={section.name} value={sectionNames[section.key] ?? section.name}
+                    style={{ flex: 1, minWidth: 0, fontWeight: 700, background: 'transparent', boxShadow: 'none' }}
+                    onChange={e => setSectionNames(prev => ({ ...prev, [section.key]: e.target.value }))}
+                    onBlur={e => { if (!e.target.value.trim()) setSectionNames(({ [section.key]: _, ...rest }) => rest); }} />
+                  <button type="button" className="dk-btn dk-btn-l" style={{ width: 44, padding: 0, justifyContent: 'center', flexShrink: 0 }}
+                    onClick={() => setEntryModal({ section: section.key, entry: null })} aria-label={`${t('formCreateTitle')}: ${section.name}`}>
+                    <Plus size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                {section.entries.map(e => {
+                  const m = TYPE_META_FORM[e.entry_type] || TYPE_META_FORM.other;
+                  return (
+                    <button key={e.id} type="button" onClick={() => setEntryModal({ section: section.key, entry: e })}
+                      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', minHeight: 44, border: 0, borderTop: '1px solid #ECEAE4', background: '#fff', cursor: 'pointer', textAlign: 'left', width: '100%' }}>
+                      <span style={{ width: 8, height: 8, borderRadius: 4, background: m.dark, flexShrink: 0 }} aria-hidden="true" />
+                      <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {e.name}
+                        {e.pricing_product_name && <span className="dk-m" style={{ marginLeft: 8 }}>{e.pricing_product_name}</span>}
+                      </span>
+                      {e.qty_rate && e.unit && <span className="dk-m" style={{ flexShrink: 0 }}>{e.qty_rate} {e.unit}</span>}
+                      {e.suggested_price_huf != null && <b style={{ fontSize: 14, flexShrink: 0 }}>{Number(e.suggested_price_huf).toLocaleString('hu-HU')} Ft</b>}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
 
         {/* Save + Duplicate + Delete */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <button type="button" onClick={handleSaveTemplate} disabled={saving || !title.trim()} className="dk-btn dk-btn-dark" style={{ width: '100%', opacity: title.trim() ? (saving ? 0.6 : 1) : 0.5 }}>
-            {saving ? t('formSaving') : t('formSaveBtn')}
+            {saving ? t('formSaving') : isApprove ? t('approveBtn') : t('formSaveBtn')}
           </button>
           {mode === 'edit' && onDuplicate && (
             <button type="button"
@@ -468,9 +547,9 @@ function TemplateFormModal({ mode, template, onSave, onDelete, onClose, onDuplic
               {duplicating ? '…' : t('duplicateBtn')}
             </button>
           )}
-          {mode === 'edit' && (
+          {mode !== 'create' && (
             <button type="button" onClick={() => setConfirmDel(true)} className="dk-btn" style={{ background: '#FDECEC', color: '#B71C1C', width: '100%' }}>
-              {t('formDeleteTemplateBtn')}
+              {isApprove ? t('suggestionDeleteBtn') : t('formDeleteTemplateBtn')}
             </button>
           )}
         </div>
@@ -479,7 +558,7 @@ function TemplateFormModal({ mode, template, onSave, onDelete, onClose, onDuplic
       {/* Nested entry editor modal */}
       {entryModal !== null && (
         <EntryFormModal
-          initial={entryModal === 'new' ? null : entryModal}
+          initial={entryModal.entry}
           onSave={handleSaveEntry}
           onSaveAndNext={handleSaveEntryAndNext}
           onDelete={handleDeleteEntry}
@@ -487,6 +566,16 @@ function TemplateFormModal({ mode, template, onSave, onDelete, onClose, onDuplic
           t={t}
         />
       )}
+
+      {aiOpen && (
+        <AiTemplateModal workType={trade} onClose={() => setAiOpen(false)}
+          onResult={({ name, entries: generated }) => {
+            setEntries(generated);
+            if (!title.trim()) setTitle(name);
+            setAiOpen(false);
+          }} />
+      )}
+      <UpgradePrompt target="premium" isOpen={aiLocked} onClose={() => setAiLocked(false)} />
 
       {/* Delete template confirm */}
       <ConfirmModal
@@ -508,6 +597,10 @@ export default function SablonokDesktop() {
   const { activeCollectiveId, contextSwitching, isDemoMode } = useApp();
   const { allowed: canOwn } = useFeatureGate('templates_own');
   const { allowed: canDuplicate } = useFeatureGate('templates_duplicate');
+  const { allowed: canUseAI } = useFeatureGate('ai_prompts', { inCollective: false });
+  const { allowed: canGenerate, tier } = useFeatureGate('templates_ai', { inCollective: false });
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [usedOnce, setUsedOnce] = useState(false);
 
   const [platform, setPlatform]   = useState([]);
   const [userTmpls, setUserTmpls] = useState([]);
@@ -523,20 +616,25 @@ export default function SablonokDesktop() {
   const [formTemplate, setFormTemplate] = useState(null);
 
   function openCreate() { setFormTemplate(null); setFormMode('create'); setFormOpen(true); }
-  function openEdit(tmpl) { setFormTemplate(tmpl); setFormMode('edit'); setFormOpen(true); }
+  function openEdit(tmpl) {
+    if (tmpl.locked) { setUpgradeOpen(true); return; }
+    setFormTemplate(tmpl); setFormMode(tmpl.source === 'ai_generated' ? 'approve' : 'edit'); setFormOpen(true);
+  }
 
   function refresh() { setRefreshKey(k => k + 1); }
 
-  async function handleSaveTemplate({ name, trade, entries }, id) {
-    if (id) {
-      const res = await fetch(`/api/sablonok/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, trade, entries }) });
-      if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
-      refresh();
-    } else {
-      const res = await fetch('/api/sablonok', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, trade, entries }) });
-      if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
-      refresh();
+  async function handleSaveTemplate(fields, id, approve = false) {
+    const res = await fetch(id ? `/api/sablonok/${id}` : '/api/sablonok', {
+      method: id ? 'PATCH' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(approve ? { ...fields, source: 'manual' } : fields),
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      if (d.limit_reached) { setUpgradeOpen(true); return; }
+      throw new Error(d.error);
     }
+    refresh();
   }
 
   async function handleDeleteTemplate(id) {
@@ -553,6 +651,9 @@ export default function SablonokDesktop() {
       qty_formula: e.qty_formula || 'area',
       qty_rate: e.qty_rate ?? 1,
       suggested_price_huf: e.suggested_price_huf ?? null,
+      section: e.section || 'fo_munka',
+      pricing_product_id: e.pricing_product_id ?? null,
+      pricing_product_name: e.pricing_product_name ?? null,
     }));
     const res = await fetch('/api/sablonok', {
       method: 'POST',
@@ -576,6 +677,7 @@ export default function SablonokDesktop() {
         if (!cancelled && res.ok) {
           setPlatform(data.platform || []);
           setUserTmpls(data.user || []);
+          setUsedOnce(!!data.ai_templates_generated);
         }
       } catch {}
       finally { if (!cancelled) setLoading(false); }
@@ -638,6 +740,12 @@ export default function SablonokDesktop() {
               style={{ paddingLeft: 40, width: 240, borderRadius: 23, height: 44 }}
             />
           </label>
+          {tab === 'user' && !isDemoMode && (
+            <button className="dk-btn dk-btn-g" onClick={() => (canGenerate && !(tier === 'basic' && usedOnce) ? setGalleryOpen(true) : setUpgradeOpen(true))}>
+              <Images size={18} aria-hidden="true" />
+              {t('galleryOpenBtn')}
+            </button>
+          )}
           {tab === 'user' && canOwn && (
             <button className="dk-btn dk-btn-w" onClick={openCreate}>
               <Plus size={18} aria-hidden="true" />
@@ -751,7 +859,14 @@ export default function SablonokDesktop() {
                   ) : (
                     <TileGrid templates={searchResults} onSelect={openEdit} t={t} showTrade />
                   )
-                ) : userTmpls.length === 0 ? (
+                ) : (<>
+                {userTmpls.some(x => x.source === 'ai_generated') && (
+                  <section style={{ marginBottom: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <h2 style={{ fontSize: 15, fontWeight: 800, color: '#fff', margin: 0 }}>{t('suggestionsHeader')}</h2>
+                    <TileGrid templates={userTmpls.filter(x => x.source === 'ai_generated')} onSelect={openEdit} t={t} showTrade />
+                  </section>
+                )}
+                {userTmpls.length === 0 ? (
                   <div className="dk-card" style={{ padding: '48px 24px', textAlign: 'center', maxWidth: 400, margin: '0 auto' }}>
                     <div style={{ fontSize: 40, marginBottom: 12 }}>📋</div>
                     <p style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: '#0E1116', fontFamily: "'Bricolage Grotesque', sans-serif" }}>{t('emptyUserTitle')}</p>
@@ -761,8 +876,9 @@ export default function SablonokDesktop() {
                     </button>
                   </div>
                 ) : (
-                  <TileGrid templates={userTmpls} onSelect={openEdit} t={t} />
-                )
+                  <TileGrid templates={userTmpls.filter(x => x.source !== 'ai_generated')} onSelect={openEdit} t={t} />
+                )}
+                </>)
               ) : (
                 <div className="dk-card" style={{ padding: '36px 28px', textAlign: 'center', maxWidth: 400, margin: '0 auto' }}>
                   <div style={{ width: 48, height: 48, borderRadius: 24, background: '#FFF8E1', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
@@ -796,6 +912,8 @@ export default function SablonokDesktop() {
         <TemplateFormModal
           mode={formMode}
           template={formTemplate}
+          platform={platform}
+          canUseAI={canUseAI}
           onSave={handleSaveTemplate}
           onDelete={handleDeleteTemplate}
           onClose={() => setFormOpen(false)}
@@ -803,6 +921,8 @@ export default function SablonokDesktop() {
           t={t}
         />
       )}
+
+      {galleryOpen && <GalleryModal onClose={() => setGalleryOpen(false)} onGenerated={async () => refresh()} />}
 
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       <UpgradeModal isOpen={upgradeOpen} onClose={() => setUpgradeOpen(false)} />

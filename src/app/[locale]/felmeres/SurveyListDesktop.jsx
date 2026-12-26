@@ -17,6 +17,17 @@ import { Search, Plus, Trash2, X, ArrowRightLeft, Camera, Edit3, MoreHorizontal,
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
+import SortSelect, { sortList } from '@/components/desktop/SortSelect';
+import { useTransferRequests } from '@/hooks/useTransferRequests';
+import { AlertModal } from '@/components/Modal';
+
+const STATUS_FILTERS = [
+  { key: 'active', label: 'filterActive' },
+  { key: 'done', label: 'filterClosed' },
+  { key: 'reopened', label: 'filterReopened' },
+];
+
+const surveyStatus = (s) => (s.archived_at ? 'archived' : s.status === 'done' || s.status === 'reopened' ? s.status : 'active');
 
 const GRID = '20px 2.4fr 1.8fr 1.4fr 44px';
 
@@ -39,11 +50,13 @@ function fmtArea(m2) {
 export default function SurveyListDesktop() {
   const t = useTranslations('surveys');
   const tCommon = useTranslations('common');
+  const tm = useTranslations('mobilePods');
+  const tp = useTranslations('projects');
   const router = useRouter();
   const {
     surveys, clients, quotes,
     deleteSurvey, isDemoMode, currentUser,
-    contextSwitching, activeCollectiveId, collectives,
+    contextSwitching, activeCollectiveId, collectives, dataReady,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -54,6 +67,9 @@ export default function SurveyListDesktop() {
 
   const [search, setSearch]           = useState('');
   const [filter, setFilter]           = useState('all');
+  const [sort, setSort]               = useState('newest');
+  const [notice, setNotice]           = useState(null);
+  const { outgoingTransfers, addTransfer, retractTransfer } = useTransferRequests({ dataReady, isDemoMode });
   const [selectedId, setSelectedId]   = useState(null);
   const [sideEntries, setSideEntries] = useState([]);
   const [sideItems, setSideItems]     = useState([]);
@@ -84,7 +100,7 @@ export default function SurveyListDesktop() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return allSurveys.filter(s => {
+    const matching = allSurveys.filter(s => {
       const client = (clients || []).find(c => c.id === s.client_id);
       const matchQ = !q ||
         s.title?.toLowerCase().includes(q) ||
@@ -95,10 +111,11 @@ export default function SurveyListDesktop() {
         : filter === 'noClient' ? !s.client_id
         : filter === 'hasQuote' ? (quotes || []).some(q2 => q2.survey_id === s.id && !q2.deleted_at)
         : filter === 'archived' ? !!s.archived_at
-        : true;
+        : surveyStatus(s) === filter;
       return matchQ && matchF;
     });
-  }, [allSurveys, search, filter, clients, quotes]);
+    return sortList(matching, sort, { title: s => s.title, date: s => s.date || s.created_at });
+  }, [allSurveys, search, filter, sort, clients, quotes]);
 
   const selectedSurvey = allSurveys.find(s => s.id === selectedId) || null;
   const selectedClient = selectedSurvey
@@ -158,7 +175,19 @@ export default function SurveyListDesktop() {
   const isOwner = (survey) =>
     survey.owner_id === currentUser?.id || survey.created_by === currentUser?.id;
 
+  const pendingTransfer = selectedSurvey && outgoingTransfers.find(r => r.document_id === selectedSurvey.id);
+  const revoke = async () => {
+    try {
+      await retractTransfer(pendingTransfer.id);
+      setNotice({ variant: 'success', title: tp('retractedTitle'), message: tp('retractedMsg') });
+    } catch (err) {
+      setNotice({ variant: 'error', message: err.message });
+    }
+  };
+
   const canTransfer = selectedSurvey
+    && !pendingTransfer
+    && !selectedSurvey.is_seed
     && isOwner(selectedSurvey)
     && !selectedSurvey.collective_id
     && !selectedSurvey.is_read_only
@@ -218,6 +247,7 @@ export default function SurveyListDesktop() {
                   { key: 'all',      label: `${t('desktop.filterAll')} (${counts.all})` },
                   { key: 'noClient', label: `${t('desktop.filterNoClient')} (${counts.noClient})` },
                   { key: 'hasQuote', label: `${t('desktop.filterHasQuote')} (${counts.hasQuote})` },
+                  ...STATUS_FILTERS.map(s => ({ key: s.key, label: `${tm(s.label)} (${allSurveys.filter(x => surveyStatus(x) === s.key).length})` })),
                   { key: 'archived', label: `${t('desktop.filterArchive')} (${counts.archived})` },
                 ].map(f => (
                   <button
@@ -233,8 +263,9 @@ export default function SurveyListDesktop() {
                   </button>
                 ))}
               </div>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>
                 {t('desktop.shown', { shown: filtered.length, total: allSurveys.length })}
+                <SortSelect value={sort} onChange={setSort} />
               </span>
             </div>
 
@@ -384,8 +415,13 @@ export default function SurveyListDesktop() {
                   </div>
 
                   {/* Secondary actions */}
-                  {(canTransfer || isOwner(selectedSurvey)) && (
+                  {(canTransfer || pendingTransfer || isOwner(selectedSurvey)) && (
                     <div style={{ display: 'flex', gap: 8 }}>
+                      {pendingTransfer && (
+                        <button className="dk-btn dk-btn-l" onClick={revoke} style={{ flex: 1, justifyContent: 'center' }}>
+                          {tm('revokeAction')}
+                        </button>
+                      )}
                       {canTransfer && (
                         <button
                           className="dk-btn dk-btn-l"
@@ -466,8 +502,11 @@ export default function SurveyListDesktop() {
         documentTitle={selectedSurvey?.title}
         onSuccess={(data) => {
           if (data.moved) setSelectedId(null);
+          else if (data.request) addTransfer(data.request);
         }}
       />
+
+      <AlertModal isOpen={!!notice} onClose={() => setNotice(null)} variant={notice?.variant} title={notice?.title} message={notice?.message} />
 
       {selectedSurvey && (
         <SurveyMediaModal

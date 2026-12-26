@@ -12,6 +12,7 @@ import { WorkspaceNotActivatedBanner, WorkspaceFrozenBanner } from '@/components
 import StatusBadge from '@/components/StatusBadge';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import SendPortalModal from '@/components/desktop/SendPortalModal';
 import {
   Plus, Search, Phone, Mail, MapPin, Globe, Copy, Check,
   ExternalLink, Pencil, Trash2, Send, X,
@@ -175,6 +176,7 @@ export default function ClientsDesktop() {
   const [copied, setCopied] = useState(false);
   const { allowed: canPortal } = useFeatureGate('client_portal');
   const [portalGate, setPortalGate] = useState(false);
+  const [sendPortalClient, setSendPortalClient] = useState(null);
 
   // Edit modal state
   const [editName, setEditName] = useState('');
@@ -666,6 +668,16 @@ export default function ClientsDesktop() {
                       {copied ? <Check size={18} /> : <Copy size={18} />}
                       {copied ? t('copiedBtn') : t('copyBtn')}
                     </button>
+                    {!isDemoMode && selectedClient.owner_id === currentUser?.id && (
+                      <button
+                        className="dk-btn dk-btn-w"
+                        style={{ flexShrink: 0 }}
+                        onClick={() => (canPortal ? setSendPortalClient(selectedClient) : setPortalGate(true))}
+                      >
+                        <Send size={18} />
+                        {t('sendPortalEmail')}
+                      </button>
+                    )}
                     {selectedClient?.email && (
                       <a
                         href={getPortalPreviewUrl(selectedClient)}
@@ -991,6 +1003,7 @@ export default function ClientsDesktop() {
 
       {aftersalesClient && <AftersalesModal client={aftersalesClient} onClose={() => setAftersalesClient(null)} />}
 
+      {sendPortalClient && <SendPortalModal client={sendPortalClient} onClose={() => setSendPortalClient(null)} />}
       <UpgradePrompt target="basic" isOpen={portalGate} onClose={() => setPortalGate(false)} />
       <AlertModal
         isOpen={!!alertModal}

@@ -95,7 +95,8 @@
       "subscription": "Előfizetés",
       "companyDetails": "Céges adatok",
       "users": "Felhasználók",
-      "messages": "Üzenetek"
+      "messages": "Üzenetek",
+      "preChecks": "Előzetesek"
     },
     "tiers": {
       "premium": "⭐ Prémium",
@@ -2969,7 +2970,8 @@
     "confirmCloseMsg": "Lezárás után csak újranyitással szerkeszthető.",
     "confirmReopenMsg": "Az újranyitás után hozzáadott szekciók jelölve lesznek.",
     "closeSurveyBtn": "Felmérés lezárása",
-    "deactivateSurveyBtn": "Felmérés inaktiválása"
+    "deactivateSurveyBtn": "Felmérés inaktiválása",
+    "propertyAiFilled": "Mezők kitöltve. Ellenőrizze, majd mentse."
   },
   "sablonok": {
     "aiUsedBody": "Az Alap csomagban egyszer generálhatsz sablonokat a saját ajánlataidból. Prémiummal bármikor újra, és további AI funkciókat is kapsz.",
@@ -3717,7 +3719,15 @@
     "startNewProject": "Új projekt indítása",
     "createOther": "Egyéb",
     "newTemplate": "Sablon",
-    "workspace": "Munkaterület"
+    "workspace": "Munkaterület",
+    "productUnlink": "Termék leválasztása",
+    "itemsAcceptBtn": "Elfogadás",
+    "closeLabel": "Bezárás",
+    "aiSkip": "Kihagyom, kézzel töltöm ki",
+    "sortLabel": "Rendezés",
+    "aiItemsTitle": "AI tételek",
+    "aiItemsGenerate": "Tételek generálása",
+    "workspaceLabel": "Munkaterület"
   },
   "transferModal": {
     "stepPickTitle": "Áthelyezés kollektívába",
@@ -3875,7 +3885,8 @@
     "dictatedText": "Diktált szöveg",
     "questionsAndAnswers": "Kérdések és válaszok",
     "noAnswerYet": "Még nincs válasz",
-    "video": "Videó"
+    "video": "Videó",
+    "listEmpty": "Még nincs előzetes kérdőív."
   },
   "aftersales": {
     "title": "Utókövetés",
