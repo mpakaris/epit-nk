@@ -18,6 +18,10 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] Apple Pay: built 2026-12-26 as a link to Creem's page in a new tab (Apple devices only). Owner to try on an iPhone: does the button appear, does Creem's page offer Apple Pay, does the app update on return.
 - [ ] Other screens still show Hungarian-only server error messages in German and English (fixed on `/elofizetes` only).
 - [ ] Creem renewals (`subscription.paid`) can unfreeze a collective whose owner no longer has Premium (webhook, found 2026-12-26).
+- [ ] **Owner, before deploy:** turn on "Confirm email" in Supabase if it is off. The billing portal finds a customer by the sign-in address, and so does trust in `email_confirmed_at`.
+- [ ] The Creem webhook also resolves a user by `profiles.email` and stores the customer ID (`webhooks/creem/route.js`): same weakness while addresses are unconfirmed.
+- [ ] `/elofizetes` shows Premium "Active" when no subscription is running, and shows only one of several parallel ones. Proposed states: Active, Canceled, Inactive.
+- [ ] Basic can be cancelled only in Creem's portal; add an in-app cancel.
 - [ ] After one release, remove `/checkout-popup-success`, `/api/checkout/activate` and the `?upgraded=1` handlers on both `/elofizetes` screens.
 
 

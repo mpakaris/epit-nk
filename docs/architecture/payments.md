@@ -16,6 +16,7 @@ Subscriptions through Creem. Tiers, prices and what each includes: [/PRICING.md]
 | `api/checkout/activate`, `/checkout-popup-success` | only for checkouts that return with a URL; remove after one release |
 | `api/webhooks/creem` | authoritative events |
 | `api/subscriptions/{status,history,cancel,resume,upgrade}`, `api/billing/portal` | management |
+| `src/lib/billingCustomer.js` | which customer's portal a user may open: stored ID, then own subscription, then confirmed sign-in address |
 | `api/collectives/activate` | create a paid collective from a verified add-on subscription |
 
 ## Flow
