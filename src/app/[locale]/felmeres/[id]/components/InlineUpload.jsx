@@ -7,6 +7,7 @@ import { useApp } from '@/context/AppContext';
 import { processMediaFile } from '@/lib/mediaGate';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { PHOTOS_PER_SECTION } from '@/lib/featureGates';
+import { trackUpload } from '@/lib/uploadStatus';
 
 /** Compact inline upload button used inside survey entry cards. */
 export default function InlineUpload({ surveyId, entryId, mediaType, label = 'Fotók', enqueue, iconOnly, photoCount }) {
@@ -29,9 +30,8 @@ export default function InlineUpload({ surveyId, entryId, mediaType, label = 'Fo
     if (enqueue) {
       enqueue(raw, { surveyId, entryId, mediaType });
     } else {
-      const files = await Promise.all(raw.map(processMediaFile));
       setUploading(true); setError('');
-      try { await uploadSurveyMedia(surveyId, files, { entryId, mediaType }); }
+      try { await trackUpload(async () => uploadSurveyMedia(surveyId, await Promise.all(raw.map(processMediaFile)), { entryId, mediaType })); }
       catch (err) { setError(err.message || 'Feltöltési hiba'); }
       finally { setUploading(false); }
     }
@@ -83,9 +83,8 @@ export function InlineUploadZone({ surveyId, entryId, enqueue }) {
     if (enqueue) {
       enqueue(raw, { surveyId, entryId, mediaType: 'photo' });
     } else {
-      const files = await Promise.all(raw.map(processMediaFile));
       setUploading(true); setError('');
-      try { await uploadSurveyMedia(surveyId, files, { entryId, mediaType: 'photo' }); }
+      try { await trackUpload(async () => uploadSurveyMedia(surveyId, await Promise.all(raw.map(processMediaFile)), { entryId, mediaType: 'photo' })); }
       catch (err) { setError(err.message || 'Feltöltési hiba'); }
       finally { setUploading(false); }
     }

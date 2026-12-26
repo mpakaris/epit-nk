@@ -1,13 +1,14 @@
 import { canMutateEntry } from '@/lib/permissions';
 import { apiFetch } from '@/lib/apiFetch';
 import { refuseOwnerOnly } from '@/lib/ownerOnly';
+import { trackUpload } from '@/lib/uploadStatus';
 import { isViewing } from '@/lib/viewAsClient';
 
 export function makeInvoiceActions({
   invoices, projects, setInvoices,
   uid, isEffectiveSuperAdmin, collectives, effectiveUser, supabase,
 }) {
-  const uploadInvoiceImage = async (file) => {
+  const uploadInvoiceImage = (file) => trackUpload(async () => {
     // Goes straight to storage from the browser, past the view-only guard
     if (isViewing()) throw new Error('View only: nothing can be uploaded.');
     const fileExt = file.name.split('.').pop();
@@ -16,7 +17,7 @@ export function makeInvoiceActions({
     if (error) throw error;
     const { data: publicUrlData } = supabase.storage.from('invoices').getPublicUrl(data.path);
     return { imageUrl: publicUrlData.publicUrl, storagePath: data.path };
-  };
+  });
 
   const createInvoice = async ({ projectId, valueHuf, category, description, imageUrl, storagePath, ocrSuggestedValue, roomId, aiLineItems, aiTotal, quantity, unit, unitPrice, invoiceNumber, kelteDatum, teljesitesDatum, fizetesiDatum, paymentType, invoiceTarget }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');

@@ -7,6 +7,7 @@ import Modal from '@/components/Modal';
 import { SECTION_KEYS } from '@/lib/templateSections';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { markUploadFailed, trackUpload } from '@/lib/uploadStatus';
 
 const MAX_UPLOADS = 20;
 const MIN_UPLOADS = 5;
@@ -134,10 +135,11 @@ export function GalleryModal({ onGenerated, onClose }) {
     try {
       const form = new FormData();
       files.forEach(f => form.append('file', f));
-      const res = await apiFetch('/api/uploaded-quotes', { quiet: true, method: 'POST', body: form });
+      const res = await trackUpload(() => apiFetch('/api/uploaded-quotes', { quiet: true, method: 'POST', body: form }));
       if (!res.ok) throw new Error(await errorOf(res, t('offerUploadError')));
       const { uploaded, errors } = await res.json();
       setUploads(prev => [...(uploaded || []), ...(prev || [])]);
+      if (errors?.length) markUploadFailed();
       if (errors?.length) setError(errors.map(e => `${e.file_name}: ${e.error}`).join('\n'));
     } catch (e) {
       setError(e.message || t('offerUploadError'));

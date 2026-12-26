@@ -13,6 +13,7 @@ import {
   ChevronLeft, ChevronRight, Lock, Eye, Home, Video,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { trackUploadIf } from '@/lib/uploadStatus';
 
 const S = {
   heading: { fontSize: 20, fontWeight: 800, color: '#0f172a', margin: '0 0 6px', lineHeight: 1.25 },
@@ -139,24 +140,26 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess,
 
     setSubmitting(true);
     try {
-      let photoIds = [];
-      if (clientFiles.length || privateFiles.length) {
-        const [clientPhotos, privatePhotos] = await Promise.all([
-          clientFiles.length  ? uploadDiaryPhotos(projectId, clientFiles,  false) : Promise.resolve([]),
-          privateFiles.length ? uploadDiaryPhotos(projectId, privateFiles, true)  : Promise.resolve([]),
-        ]);
-        photoIds = [...clientPhotos, ...privatePhotos].map(p => p.id);
-      }
-      await createDiaryEntry({
-        projectId,
-        title:        title.trim(),
-        body:         clientNote.trim() || undefined,
-        entryDate:    date,
-        photoIds,
-        workType:     workType.trim() || undefined,
-        internalNote: internalNote.trim() || undefined,
-        isPublic,
-        roomId:       roomId || undefined,
+      await trackUploadIf(clientFiles.length + privateFiles.length > 0, async () => {
+        let photoIds = [];
+        if (clientFiles.length || privateFiles.length) {
+          const [clientPhotos, privatePhotos] = await Promise.all([
+            clientFiles.length  ? uploadDiaryPhotos(projectId, clientFiles,  false) : Promise.resolve([]),
+            privateFiles.length ? uploadDiaryPhotos(projectId, privateFiles, true)  : Promise.resolve([]),
+          ]);
+          photoIds = [...clientPhotos, ...privatePhotos].map(p => p.id);
+        }
+        await createDiaryEntry({
+          projectId,
+          title:        title.trim(),
+          body:         clientNote.trim() || undefined,
+          entryDate:    date,
+          photoIds,
+          workType:     workType.trim() || undefined,
+          internalNote: internalNote.trim() || undefined,
+          isPublic,
+          roomId:       roomId || undefined,
+        });
       });
       onSuccess?.();
       onClose();

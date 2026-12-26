@@ -11,6 +11,7 @@ import Lightbox from '@/components/Lightbox';
 import Sheet from '@/components/mobile/Sheet';
 import { PROJ_BG } from '../projectDetailShared';
 import { CloseBtnDark, INPUT_STYLE } from './sheetParts';
+import { trackUploadIf } from '@/lib/uploadStatus';
 
 const EMPTY = { title: '', date: '', workType: '', body: '', internalNote: '', isPublic: false };
 
@@ -32,20 +33,22 @@ export default function DiaryAddSheet({ open, onClose, projectId, isOwner, isKol
     if (!diaryForm.title.trim()) return;
     setSavingDiary(true);
     try {
-      let photoIds = [];
-      if (diaryFiles.length > 0) {
-        const uploaded = await uploadDiaryPhotos(projectId, diaryFiles, false);
-        photoIds = uploaded.map(p => p.id);
-      }
-      await createDiaryEntry({
-        projectId,
-        title: diaryForm.title.trim(),
-        body: diaryForm.body.trim() || undefined,
-        entryDate: diaryForm.date || new Date().toISOString().slice(0, 10),
-        photoIds,
-        workType: diaryForm.workType.trim() || undefined,
-        internalNote: diaryForm.internalNote.trim() || undefined,
-        isPublic: diaryForm.isPublic,
+      await trackUploadIf(diaryFiles.length > 0, async () => {
+        let photoIds = [];
+        if (diaryFiles.length > 0) {
+          const uploaded = await uploadDiaryPhotos(projectId, diaryFiles, false);
+          photoIds = uploaded.map(p => p.id);
+        }
+        await createDiaryEntry({
+          projectId,
+          title: diaryForm.title.trim(),
+          body: diaryForm.body.trim() || undefined,
+          entryDate: diaryForm.date || new Date().toISOString().slice(0, 10),
+          photoIds,
+          workType: diaryForm.workType.trim() || undefined,
+          internalNote: diaryForm.internalNote.trim() || undefined,
+          isPublic: diaryForm.isPublic,
+        });
       });
       onClose();
       setDiaryForm(EMPTY);

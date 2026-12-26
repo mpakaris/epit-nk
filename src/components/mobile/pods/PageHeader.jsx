@@ -22,7 +22,8 @@ export default function PageHeader({ onMessages, onNotifications, onMenu, msgCou
   const trialDate = formatTrialShort(currentUser?.trial_ends_at, currentUser?.locale);
   const trialHref = `${''}/elofizetes`;
 
-  const compact = useScrolledPast(48);
+  // Well past the content's top offset (70px), so the bar is gone before the first card returns to view
+  const compact = useScrolledPast(120);
 
   const IcoBell = (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -118,7 +119,9 @@ export default function PageHeader({ onMessages, onNotifications, onMenu, msgCou
         WebkitBackdropFilter: 'blur(14px)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         transform: compact ? 'translateY(0)' : 'translateY(-110%)',
-        transition: 'transform 0.22s cubic-bezier(0.4,0,0.2,1)',
+        // Hidden when off, so the iOS overscroll bounce cannot pull it into view
+        visibility: compact ? 'visible' : 'hidden',
+        transition: `transform 0.22s cubic-bezier(0.4,0,0.2,1), visibility 0s linear ${compact ? '0s' : '0.22s'}`,
         boxShadow: compact ? '0 1px 0 rgba(255,255,255,0.06)' : 'none',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

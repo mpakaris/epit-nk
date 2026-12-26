@@ -8,6 +8,7 @@ import {
   Loader2, Image as ImageIcon, 
 } from 'lucide-react';
 import { apiFetch } from '@/lib/apiFetch';
+import { trackUpload } from '@/lib/uploadStatus';
 
 export default function SuperadminImageLibraryPage() {
   const [images, setImages] = useState([]);
@@ -55,7 +56,7 @@ export default function SuperadminImageLibraryPage() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await apiFetch('/api/superadmin/about-photo', { method: 'POST', body: fd });
+      const res = await trackUpload(() => apiFetch('/api/superadmin/about-photo', { method: 'POST', body: fd }));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setAboutPhotoUrl(data.url + '?t=' + Date.now());
@@ -78,7 +79,7 @@ export default function SuperadminImageLibraryPage() {
       files.forEach(f => fd.append('files', f));
       if (tradeFilter) fd.append('trade_id', tradeFilter);
       fd.append('orientation', 'horizontal');
-      const res = await apiFetch('/api/superadmin/image-library', { method: 'POST', body: fd });
+      const res = await trackUpload(() => apiFetch('/api/superadmin/image-library', { method: 'POST', body: fd }));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setImages(prev => [...data.images, ...prev]);

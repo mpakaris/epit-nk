@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Loader2, Upload, X, Video } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { trackUpload } from '@/lib/uploadStatus';
 
 export default function GalleryEditor({ content, onChange }) {
   const t = useTranslations('website');
@@ -24,7 +25,7 @@ export default function GalleryEditor({ content, onChange }) {
       const fd = new FormData();
       fd.append('type', 'gallery');
       files.forEach(f => fd.append('files', f));
-      const r = await apiFetch('/api/website/upload', { quiet: true, method: 'POST', body: fd });
+      const r = await trackUpload(() => apiFetch('/api/website/upload', { quiet: true, method: 'POST', body: fd }));
       const d = await r.json();
       if (!r.ok) { setUploadErr(d.error || t('uploadError')); return; }
       onChange({ ...content, items: [...items, ...d.files] });

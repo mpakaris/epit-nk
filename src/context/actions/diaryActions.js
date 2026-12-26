@@ -2,6 +2,7 @@ import { processMediaFiles } from '@/lib/mediaGate';
 import { canMutateEntry } from '@/lib/permissions';
 import { apiFetch } from '@/lib/apiFetch';
 import { refuseOwnerOnly } from '@/lib/ownerOnly';
+import { trackUpload } from '@/lib/uploadStatus';
 
 export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntriesByProject, uid, isEffectiveSuperAdmin, collectives, effectiveUser }) {
   const fetchDiaryEntries = async (projectId) => {
@@ -80,7 +81,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
     });
   };
 
-  const uploadDiaryPhotos = async (projectId, files, isPrivate = false) => {
+  const uploadDiaryPhotos = (projectId, files, isPrivate = false) => trackUpload(async () => {
     const processed = await processMediaFiles(files);
     const formData = new FormData();
     for (const file of processed) formData.append('files', file);
@@ -90,7 +91,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Hiba a fotók feltöltésekor');
     return data.photos;
-  };
+  });
 
   return { fetchDiaryEntries, createDiaryEntry, updateDiaryEntry, deleteDiaryEntry, deleteDiaryPhoto, uploadDiaryPhotos };
 }

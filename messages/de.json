@@ -3955,6 +3955,12 @@
     "publish": "Auf der Website zeigen",
     "hide": "Von der Website nehmen"
   },
+  "uploadStatus": {
+    "uploadingTitle": "Wird hochgeladen",
+    "uploadingBody": "Bitte schließe die App nicht, solange der Upload läuft.",
+    "doneTitle": "Hochgeladen",
+    "doneBody": "Deine Dateien sind gespeichert."
+  },
   "feedback": {
     "offline": "Keine Internetverbindung. Bitte prüfen und erneut versuchen.",
     "network": "Der Server ist nicht erreichbar. Bitte erneut versuchen.",

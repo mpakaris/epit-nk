@@ -11,6 +11,7 @@ import { invoiceFileSrc } from '@/lib/invoiceFile';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { LABEL } from '@/app/[locale]/projektek/[id]/components/fieldStyles';
+import { trackUpload } from '@/lib/uploadStatus';
 
 const CAT_LABEL_KEYS = {
   material:  'catMaterial',
@@ -133,6 +134,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
     if (!file || !onUploadImage) return;
     setUploading(true);
     try {
+      await trackUpload(async () => {
       const processed = file.type === 'application/pdf' ? file : await processMediaFile(file);
       const { imageUrl, storagePath } = await onUploadImage(processed);
       const res = await apiFetch(`/api/invoices/${invoice.id}/media`, { quiet: true,
@@ -144,6 +146,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
       const { media } = await res.json();
       setMediaItems(prev => [...prev, media]);
       onMediaAdded?.(media);
+      });
     } catch (err) {
       setError(err.message || t('uploadError'));
     } finally {

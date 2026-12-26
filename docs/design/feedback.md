@@ -40,3 +40,7 @@ The provider is mounted in `AppShell` and `DemoClientLayout`. A dialog that repl
 - Success messages and warnings that screens draw by hand (`docs/refactoring/mobile-dialogs.md`, section 3).
 - Checkout and subscription flows keep their own handling; "payment went through but we lost the connection" still reads as an error instead of "pending".
 - Screens that turn a failed load into an empty list (`docs/refactoring/mobile-error-handling.md`).
+
+## Uploads
+
+Every file upload runs inside `trackUpload()` (`src/lib/uploadStatus.js`). `components/feedback/UploadStatus` (mounted by `FeedbackProvider`) shows the progress sheet and the success message. Do not build a second spinner or success message for an upload. When a record is saved together with its file, wrap both.

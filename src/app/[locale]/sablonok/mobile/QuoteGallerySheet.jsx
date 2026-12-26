@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Sheet from '@/components/mobile/Sheet';
 import { apiFetch } from '@/lib/apiFetch';
+import { markUploadFailed, trackUpload } from '@/lib/uploadStatus';
 
 export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '', t }) {
   const [uploads,    setUploads]    = useState([]);
@@ -43,10 +44,11 @@ export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '',
     try {
       const fd = new FormData();
       toUpload.forEach(f => fd.append('file', f));
-      const res = await apiFetch('/api/uploaded-quotes', { quiet: true, method: 'POST', body: fd });
+      const res = await trackUpload(() => apiFetch('/api/uploaded-quotes', { quiet: true, method: 'POST', body: fd }));
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || t('offerUploadError')); }
       const { uploaded, errors } = await res.json();
       if (uploaded?.length) setUploads(prev => [...uploaded, ...prev]);
+      if (errors?.length) markUploadFailed();
       if (errors?.length) setError(errors.map(e => `${e.file_name}: ${e.error}`).join('\n'));
     } catch (err) { setError(err.message || t('offerUploadError')); }
     finally { setUploading(false); }

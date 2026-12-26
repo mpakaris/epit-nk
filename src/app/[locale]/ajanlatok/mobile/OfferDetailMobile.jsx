@@ -30,7 +30,6 @@ import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext'
 import QuickClientSheet from './QuickClientSheet';
 import HistorySheet from '@/components/mobile/pods/HistorySheet';
 import DrawingsSection from '@/components/DrawingsSection';
-import { processMediaFile } from '@/lib/mediaGate';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
@@ -46,6 +45,9 @@ import { CARD_SHADOW } from '@/lib/mobileShadow';
 import { InfoPod, SectionPod, SheetRowInline } from '@/components/mobile/DetailPods';
 import { SectionEditSheet } from './SectionEditSheet';
 import { OfferRoomCard } from './OfferRoomCard';
+import { uploadQuoteMedia } from '@/lib/quoteMedia';
+import { trackUpload } from '@/lib/uploadStatus';
+import { ItemExtras } from '@/components/mobile/ItemExtras';
 
 const STATUS_STYLE = {
   draft:    { bg: '#F0F0F2', fg: '#2B3038' },
@@ -316,9 +318,9 @@ function OfferDetailMobileInner({ quoteId }) {
             unit_price:                up,
             amount_huf:                amount,
             notes:                     e.notes || null,
+            steps:                     e.steps,
             pricing_product_id:        e.pricing_product_id        ?? null,
             pricing_product_name:      e.pricing_product_name      ?? null,
-            steps:                     e.steps,
             pricing_product_url:       e.pricing_product_url       ?? null,
             pricing_product_image_url: e.pricing_product_image_url ?? null,
           }),
@@ -465,7 +467,7 @@ function OfferDetailMobileInner({ quoteId }) {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await apiFetch(`/api/quotes/${quoteId}/terms-pdf`, { method: 'POST', body: fd });
+      const res = await trackUpload(() => apiFetch(`/api/quotes/${quoteId}/terms-pdf`, { method: 'POST', body: fd }));
       setTermsUploading(false);
       if (!res.ok) {
         const { absorbed, error } = await handleResponse(res);
@@ -937,14 +939,7 @@ function OfferDetailMobileInner({ quoteId }) {
                       onUploadMedia={async (files) => {
                         if (guardReadOnly()) return;
                         try {
-                          const processed = await Promise.all(files.map(processMediaFile));
-                          const form = new FormData();
-                          processed.forEach(f => form.append('files', f));
-                          form.append('owner_type', 'quote_section');
-                          form.append('owner_id', sec.id);
-                          const res = await apiFetch(`/api/quotes/${quoteId}/media`, { method: 'POST', body: form });
-                          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
-                          const { media } = await res.json();
+                          const media = await uploadQuoteMedia({ quoteId, files, ownerType: 'quote_section', ownerId: sec.id });
                           setMediaItems(prev => [...prev, ...media]);
                         } catch (err) { setAlertModal({ open: true, message: err.message }); }
                       }}
@@ -1012,6 +1007,11 @@ function OfferDetailMobileInner({ quoteId }) {
                   <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)' }}>{t('desktop.termsNone')}</span>
                 )}
                 </div>
+              </SectionPod>
+            );
+          })()}
+
+        </div>
 
         {/* Page actions, after the content — Preview (flex:1) · Send (flex:2) */}
         <div style={{ padding: '14px 16px 0', display: 'flex', gap: 10 }}>
@@ -1029,11 +1029,6 @@ function OfferDetailMobileInner({ quoteId }) {
               {quote?.status === 'sent' ? t('actionResend') : t('actionSend')}
             </button>
           )}
-        </div>
-              </SectionPod>
-            );
-          })()}
-
         </div>
       </div>
 
@@ -1685,14 +1680,7 @@ function OfferDetailMobileInner({ quoteId }) {
           if (!raw.length) return;
           setMediaUploading(true);
           try {
-            const processed = isDoc ? raw : await Promise.all(raw.map(processMediaFile));
-            const form = new FormData();
-            processed.forEach(f => form.append('files', f));
-            form.append('owner_type', ownType);
-            form.append('owner_id',   ownId);
-            const res = await apiFetch(`/api/quotes/${quoteId}/media`, { method: 'POST', body: form });
-            if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
-            const { media } = await res.json();
+            const media = await uploadQuoteMedia({ quoteId, files: raw, ownerType: ownType, ownerId: ownId, isDocument: isDoc });
             setMediaItems(prev => [...prev, ...media]);
           } catch (err) { setAlertModal({ open: true, message: err.message }); }
           finally { setMediaUploading(false); }

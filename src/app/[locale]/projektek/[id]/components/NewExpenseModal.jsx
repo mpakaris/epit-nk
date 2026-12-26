@@ -15,6 +15,7 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { LABEL } from '@/app/[locale]/projektek/[id]/components/fieldStyles';
+import { trackUploadIf } from '@/lib/uploadStatus';
 
 const CAT_ICONS = {
   'material':  '📦',
@@ -144,18 +145,20 @@ export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onS
 
     setSubmitting(true);
     try {
-      let imageUrl = null, storagePath = null;
-      if (file) ({ imageUrl, storagePath } = await uploadInvoiceImage(file));
-      await createInvoice({
-        projectId,
-        valueHuf:          parseInt(amount, 10),
-        ocrSuggestedValue: ocrValue,
-        category,
-        description:       invDesc.trim(),
-        imageUrl, storagePath,
-        roomId:            invRoom || null,
-        aiLineItems:       aiItems?.length ? aiItems.map(i => ({ ...i, currency: aiCurr })) : null,
-        aiTotal:           aiTotal || null,
+      await trackUploadIf(!!file, async () => {
+        let imageUrl = null, storagePath = null;
+        if (file) ({ imageUrl, storagePath } = await uploadInvoiceImage(file));
+        await createInvoice({
+          projectId,
+          valueHuf:          parseInt(amount, 10),
+          ocrSuggestedValue: ocrValue,
+          category,
+          description:       invDesc.trim(),
+          imageUrl, storagePath,
+          roomId:            invRoom || null,
+          aiLineItems:       aiItems?.length ? aiItems.map(i => ({ ...i, currency: aiCurr })) : null,
+          aiTotal:           aiTotal || null,
+        });
       });
       onSuccess?.();
       onClose();

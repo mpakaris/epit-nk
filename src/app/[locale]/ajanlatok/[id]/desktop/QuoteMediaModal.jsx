@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, X } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
 import Modal from '@/components/Modal';
-import { processMediaFile } from '@/lib/mediaGate';
 import { apiFetch } from '@/lib/apiFetch';
+import { uploadQuoteMedia } from '@/lib/quoteMedia';
 
 const ACCEPT_MEDIA = 'image/*,video/*';
 const ACCEPT_DOCS  = 'application/pdf,.pdf';
@@ -50,14 +50,7 @@ export default function QuoteMediaModal({ isOpen, onClose, quoteId, ownerType, o
     if (!raw.length) return;
     setUploading(true); setError('');
     try {
-      const processed = mode === 'documents' ? raw : await Promise.all(raw.map(processMediaFile));
-      const form = new FormData();
-      processed.forEach(f => form.append('files', f));
-      form.append('owner_type', ownerType);
-      form.append('owner_id',   ownerId);
-      const res = await apiFetch(`/api/quotes/${quoteId}/media`, { quiet: true, method: 'POST', body: form });
-      if (!res.ok) { const { error: e } = await res.json().catch(() => ({})); throw new Error(e || 'Hiba'); }
-      const { media } = await res.json();
+      const media = await uploadQuoteMedia({ quoteId, files: raw, ownerType, ownerId, isDocument: mode === 'documents', quiet: true });
       onUploaded?.(media);
     } catch (err) { setError(err.message); }
     finally { setUploading(false); }

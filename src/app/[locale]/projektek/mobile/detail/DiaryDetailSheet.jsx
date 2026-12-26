@@ -11,6 +11,7 @@ import Sheet from '@/components/mobile/Sheet';
 import { ConfirmModal } from '@/components/Modal';
 import { PROJ_BG } from '../projectDetailShared';
 import { CloseBtnDark } from './sheetParts';
+import { trackUpload } from '@/lib/uploadStatus';
 
 const INPUT = { width: '100%', boxSizing: 'border-box', border: 0, borderRadius: 18, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', outline: 0, boxShadow: '0 1px 0 rgba(14,17,22,0.06), 0 8px 16px -10px rgba(14,17,22,0.3)' };
 
@@ -69,9 +70,12 @@ export default function DiaryDetailSheet({ initialEntry, onClose, isClosed, isOw
     if (!files.length) return;
     setDetailPhotoUploading(true);
     try {
-      const uploaded = await uploadDiaryPhotos(entry.project_id, files);
-      await apiFetch(`/api/diary/${entry.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add_photo_ids: uploaded.map(p => p.id) }) });
-      setEntry(prev => ({ ...prev, photos: [...(prev.photos || []), ...uploaded] }));
+      await trackUpload(async () => {
+        const uploaded = await uploadDiaryPhotos(entry.project_id, files);
+        const res = await apiFetch(`/api/diary/${entry.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add_photo_ids: uploaded.map(p => p.id) }) });
+        setEntry(prev => ({ ...prev, photos: [...(prev.photos || []), ...uploaded] }));
+        return res;
+      });
     } catch {} finally { setDetailPhotoUploading(false); }
   };
 

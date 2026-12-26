@@ -45,6 +45,7 @@ import ProductPicker, { ProductThumb } from '@/components/desktop/ProductPicker'
 import { AiEntriesModal, TemplateModal, PortalCard } from './OfferAiTemplatePortal';
 import { apiFetch } from '@/lib/apiFetch';
 import { isDocOwner } from '@/lib/docAccess';
+import { trackUpload } from '@/lib/uploadStatus';
 import ItemExtras from '@/components/desktop/ItemExtras';
 import StepsField from '@/components/desktop/StepsField';
 import useConfirmDelete from '@/components/mobile/useConfirmDelete';
@@ -1804,7 +1805,7 @@ function OfferDetailDesktopInner() {
                   try {
                     const fd = new FormData();
                     fd.append('file', file);
-                    const res = await apiFetch(`/api/quotes/${id}/terms-pdf`, { method: 'POST', body: fd });
+                    const res = await trackUpload(() => apiFetch(`/api/quotes/${id}/terms-pdf`, { method: 'POST', body: fd }));
                     if (!res.ok) throw new Error((await res.json()).error);
                     const d = await res.json();
                     setTermsLocal(p => ({ ...p, attachments: d.quote.terms_attachments || [] }));

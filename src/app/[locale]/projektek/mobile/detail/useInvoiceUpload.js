@@ -1,5 +1,6 @@
 'use client';
 
+import { markUploadFailed, trackUploadIf } from '@/lib/uploadStatus';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -125,7 +126,7 @@ export default function useInvoiceUpload({ projectId, mode, hasPremium, guardRea
     setSavingInvoices(true);
     try {
       const failed = [];
-      for (const item of invoiceItems) {
+      await trackUploadIf(invoiceItems.some(i => i.file), async () => { for (const item of invoiceItems) {
         try {
           let imageUrl = null, storagePath = null;
           if (item.file) {
@@ -155,8 +156,8 @@ export default function useInvoiceUpload({ projectId, mode, hasPremium, guardRea
             paymentType:      item.paymentType || null,
             invoiceTarget:    mode === 'client' ? 'client' : 'cost',
           });
-        } catch { failed.push(item.file?.name || '?'); }
-      }
+        } catch { markUploadFailed(); failed.push(item.file?.name || '?'); }
+      } });
       setSavingInvoices(false);
       if (failed.length) { onError(tProj2('ocrFailed')); }
       else onDone();

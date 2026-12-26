@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { trackUpload } from '@/lib/uploadStatus';
 
 function getInitials(name) {
   return (name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -231,7 +232,7 @@ export default function ProfileDesktop() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res  = await apiFetch('/api/auth/profile/terms-pdf', { quiet: true, method: 'POST', body: fd });
+      const res  = await trackUpload(() => apiFetch('/api/auth/profile/terms-pdf', { quiet: true, method: 'POST', body: fd }));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Hiba a feltöltéskor');
       setTermsPdfUrl(data.terms_pdf_url);

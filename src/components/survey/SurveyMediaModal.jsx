@@ -8,6 +8,7 @@ import { processMediaFile } from '@/lib/mediaGate';
 import { Plus, Loader2, X, AlertCircle } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { trackUpload } from '@/lib/uploadStatus';
 
 /**
  * Reusable media gallery modal for both survey-level and section-level media.
@@ -60,8 +61,7 @@ export default function SurveyMediaModal({ isOpen, onClose, surveyId, entryId = 
     } else {
       setUploading(true);
       try {
-        const processed = await Promise.all(raw.map(processMediaFile));
-        const newMedia = await uploadSurveyMedia(surveyId, processed, { entryId, mediaType: 'photo' });
+        const newMedia = await trackUpload(async () => uploadSurveyMedia(surveyId, await Promise.all(raw.map(processMediaFile)), { entryId, mediaType: 'photo' }));
         onUploaded?.(newMedia || []);
       } catch { }
       setUploading(false);

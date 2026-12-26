@@ -4,6 +4,7 @@ import { throwOnError } from '@/lib/ReadOnlyError';
 import { apiFetch } from '@/lib/apiFetch';
 import { refuseOwnerOnly } from '@/lib/ownerOnly';
 import { isDocOwner } from '@/lib/docAccess';
+import { trackUpload } from '@/lib/uploadStatus';
 
 export function makeSurveyActions({
   surveys, surveyEntriesBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey,
@@ -86,7 +87,7 @@ export function makeSurveyActions({
     return data;
   };
 
-  const uploadSurveyMedia = async (surveyId, files, { entryId = null, mediaType = 'photo' } = {}) => {
+  const uploadSurveyMedia = (surveyId, files, { entryId = null, mediaType = 'photo' } = {}) => trackUpload(async () => {
     const survey = surveys.find(s => s.id === surveyId);
     if (survey) {
       const isOwner      = isDocOwner(survey, uid);

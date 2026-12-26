@@ -232,7 +232,8 @@ export default function ElofizetesPageMobile() {
     try {
       const res  = await apiFetch('/api/billing/portal');
       const data = await res.json();
-      if (data.portalUrl) window.open(data.portalUrl, '_blank', 'noopener,noreferrer');
+      // Same tab: phone browsers block a new tab opened after waiting for the server
+      if (data.portalUrl) window.location.assign(data.portalUrl);
       else setSubAlertMsg(tp('portalError'));
     } catch { setSubAlertMsg(tp('portalError')); }
     finally { setPortalLoading(false); }

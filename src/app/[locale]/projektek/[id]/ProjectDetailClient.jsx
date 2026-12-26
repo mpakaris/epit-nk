@@ -48,6 +48,7 @@ import { ReadOnlyUpgradeProvider } from '@/context/ReadOnlyUpgradeContext';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { isDocOwner } from '@/lib/docAccess';
+import { trackUpload } from '@/lib/uploadStatus';
 
 function ProjectDetailClientInner({
   project,
@@ -454,7 +455,7 @@ function ProjectDetailClientInner({
     if (file) {
       const fd = new FormData();
       fd.append('file', file);
-      const fileRes = await apiFetch(`/api/payment-plan/${item.id}/files`, { method: 'POST', body: fd });
+      const fileRes = await trackUpload(() => apiFetch(`/api/payment-plan/${item.id}/files`, { method: 'POST', body: fd }));
       if (fileRes.ok) { const { file: uploaded } = await fileRes.json(); item = { ...item, files: [uploaded] }; }
     }
     setPaymentPlan(prev => [...prev, item]);
@@ -1165,7 +1166,7 @@ function ProjectDetailClientInner({
                   if (file) {
                     const fd = new FormData();
                     fd.append('file', file);
-                    const res = await apiFetch(`/api/payment-plan/${editingPayment.id}/files`, { method: 'POST', body: fd });
+                    const res = await trackUpload(() => apiFetch(`/api/payment-plan/${editingPayment.id}/files`, { method: 'POST', body: fd }));
                     if (res.ok) {
                       const { file: uploaded } = await res.json();
                       setPaymentPlan(prev => prev.map(i => i.id === editingPayment.id ? { ...i, files: [...(i.files || []), uploaded] } : i));
@@ -1509,10 +1510,10 @@ function ProjectDetailClientInner({
           : null
         }
         onSave={async (id, fields) => { await ctxUpdateDiaryEntry(id, fields); }}
-        onAddPhotos={async (files) => {
+        onAddPhotos={(files) => trackUpload(async () => {
           const uploaded = await uploadDiaryPhotos(project.id, files);
           await ctxUpdateDiaryEntry(editingDiaryEntry.id, { add_photo_ids: uploaded.map(p => p.id) });
-        }}
+        })}
         onDeletePhoto={async (photoId) => { await ctxDeleteDiaryPhoto(photoId, project.id); }}
         onDelete={!isReadOnly && editingDiaryEntry && (canManageProject || editingDiaryEntry.created_by === currentUser?.id)
           ? () => setConfirmModal({ message: t('deleteDiaryConfirm'), onConfirm: async () => { try { await ctxDeleteDiaryEntry(editingDiaryEntry.id, project.id); setEditingDiaryEntry(null); } catch (err) { setAlertModal({ message: err.message || t('deleteError') }); } } })

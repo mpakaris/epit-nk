@@ -14,6 +14,7 @@ import { AlertModal } from '@/components/Modal';
 import { apiFetch } from '@/lib/apiFetch';
 import { ChevL, ChevR } from '@/components/mobile/websiteIcons';
 import { CheckSvg } from '@/components/mobile/CheckSvg';
+import { trackUpload } from '@/lib/uploadStatus';
 
 const BG      = '#44413B';
 const DEEP    = '#121110';
@@ -300,7 +301,7 @@ export default function ProfileMobile() {
     setPdfError(''); setUploadingPdf(true);
     try {
       const fd = new FormData(); fd.append('file', file);
-      const res  = await apiFetch('/api/auth/profile/terms-pdf', { method: 'POST', body: fd });
+      const res  = await trackUpload(() => apiFetch('/api/auth/profile/terms-pdf', { method: 'POST', body: fd }));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || t('pdfUploadError'));
       setTermsPdfUrl(data.terms_pdf_url); setTermsPdfName(data.terms_pdf_name); setTermsPdfUploadedAt(data.terms_pdf_uploaded_at || null);

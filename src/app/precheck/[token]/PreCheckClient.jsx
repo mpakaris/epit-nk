@@ -2,6 +2,8 @@
 
 import { useState, useRef, useCallback } from 'react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
+import { trackUpload } from '@/lib/uploadStatus';
 
 const ACCENT = '#0284C7';
 const DEEP   = '#0C2340';
@@ -18,8 +20,6 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
   const [answers, setAnswers]     = useState({});
   const [clientNote, setClientNote] = useState('');
   const [media, setMedia]         = useState([]); // { id, url, mime, name }
-  const [uploading, setUploading] = useState(false);
-  const [uploadQueue, setUploadQueue] = useState([]); // filenames being uploaded
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted]   = useState(false);
   const [error, setError]         = useState('');
@@ -48,20 +48,17 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
 
   const handleUpload = useCallback(async (files) => {
     if (!files?.length) return;
-    const names = Array.from(files).map(f => f.name);
-    setUploadQueue(names);
-    setUploading(true);
     setError('');
     try {
       const fd = new FormData();
       Array.from(files).forEach(f => fd.append('files', f));
-      const res = await fetch(`/api/check/${token}/upload`, { method: 'POST', body: fd });
+      const res = await trackUpload(() => apiFetch(`/api/check/${token}/upload`, { method: 'POST', body: fd }));
+      if (!res.ok) return; // apiFetch shows the message
       const data = await res.json();
-      if (!res.ok) { setError(data.error || 'Feltöltési hiba.'); return; }
       setMedia(prev => [...prev, ...data.media.map(m => ({ id: m.id, url: m.public_url, mime: m.mime_type, name: m.file_name }))]);
+    } catch {
+      // a dropped connection: apiFetch shows the message
     } finally {
-      setUploading(false);
-      setUploadQueue([]);
       if (fileRef.current) fileRef.current.value = '';
     }
   }, [token]);
@@ -175,13 +172,6 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
   // ── Media grid (shared between media step and photo question) ─────────────
   const MediaGrid = () => (
     <>
-      {/* Upload spinner rows */}
-      {uploading && uploadQueue.map((name, i) => (
-        <div key={i} style={{ aspectRatio: '1', minWidth: 0, borderRadius: 14, background: 'rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }}><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
-          <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', textAlign: 'center', padding: '0 4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>{name}</span>
-        </div>
-      ))}
       {/* Uploaded thumbnails */}
       {media.map((m, i) => (
         <div key={m.id} style={{ aspectRatio: '1', minWidth: 0, borderRadius: 14, overflow: 'hidden', position: 'relative', background: 'rgba(255,255,255,0.08)' }}>
@@ -201,7 +191,6 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
           </button>
         </div>
       ))}
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </>
   );
 
@@ -331,19 +320,16 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
             <input ref={fileRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }}
               onChange={e => handleUpload(e.target.files)} />
 
-            {(media.length > 0 || uploading) && (
+            {media.length > 0 && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, width: '100%', overflow: 'hidden' }}>
                 <MediaGrid />
               </div>
             )}
             {media.length > 0 && <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', textAlign: 'center' }}>Koppints egy képre a megtekintéshez</span>}
 
-            <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
-              style={{ width: '100%', height: 72, border: `2px dashed rgba(2,132,199,0.4)`, borderRadius: 20, background: uploading ? 'rgba(2,132,199,0.05)' : 'rgba(2,132,199,0.1)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: uploading ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-              {uploading
-                ? <><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }}><path d="M21 12a9 9 0 11-6.219-8.56"/></svg> Feltöltés…</>
-                : <><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Fotók / videók hozzáadása</>
-              }
+            <button type="button" onClick={() => fileRef.current?.click()}
+              style={{ width: '100%', height: 72, border: `2px dashed rgba(2,132,199,0.4)`, borderRadius: 20, background: 'rgba(2,132,199,0.1)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Fotók / videók hozzáadása
             </button>
 
             <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -389,10 +375,10 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
             {!preview && (
-              <button onClick={handleSubmit} disabled={submitting || uploading}
-                style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: (submitting || uploading) ? 'rgba(2,132,199,0.5)' : ACCENT, color: '#fff', fontSize: 17, fontWeight: 700, cursor: (submitting || uploading) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-                {submitting ? 'Küldés…' : uploading ? 'Feltöltés folyamatban…' : 'Beküldés'}
-                {!submitting && !uploading && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
+              <button onClick={handleSubmit} disabled={submitting}
+                style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: submitting ? 'rgba(2,132,199,0.5)' : ACCENT, color: '#fff', fontSize: 17, fontWeight: 700, cursor: submitting ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                {submitting ? 'Küldés…' : 'Beküldés'}
+                {!submitting && <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}
               </button>
             )}
             {preview && (

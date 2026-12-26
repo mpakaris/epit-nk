@@ -3955,6 +3955,12 @@
     "publish": "Megjelenítés a weboldalon",
     "hide": "Elrejtés a weboldalról"
   },
+  "uploadStatus": {
+    "uploadingTitle": "Feltöltés folyamatban",
+    "uploadingBody": "Kérlek, ne zárd be az alkalmazást, amíg a feltöltés tart.",
+    "doneTitle": "Sikeres feltöltés",
+    "doneBody": "A fájlok mentve."
+  },
   "feedback": {
     "offline": "Nincs internetkapcsolat. Ellenőrizd, majd próbáld újra.",
     "network": "Nem sikerült elérni a szervert. Próbáld újra.",

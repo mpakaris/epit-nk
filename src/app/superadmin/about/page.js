@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, Upload, Loader2, CheckCircle2, ExternalLink } from 'lucide-react';
 import { apiFetch } from '@/lib/apiFetch';
+import { trackUpload } from '@/lib/uploadStatus';
 
 export default function SuperadminAboutPhotoPage() {
   const [photoUrl, setPhotoUrl]   = useState('');
@@ -27,7 +28,7 @@ export default function SuperadminAboutPhotoPage() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res  = await apiFetch('/api/superadmin/about-photo', { method: 'POST', body: fd });
+      const res  = await trackUpload(() => apiFetch('/api/superadmin/about-photo', { method: 'POST', body: fd }));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setPhotoUrl(data.url + '?t=' + Date.now());

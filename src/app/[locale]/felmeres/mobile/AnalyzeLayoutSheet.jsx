@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { trackUpload } from '@/lib/uploadStatus';
 
 const SURVEY_BG  = '#0A7F72';
 const SURVEY_INK = '#0A5C53';
@@ -155,7 +156,7 @@ export default function AnalyzeLayoutSheet({ surveyId, existingEntries = [], onC
       fd.append('media_type', 'layout');
       fd.append('files', file);
 
-      const res = await apiFetch('/api/surveys/upload', { quiet: true, method: 'POST', body: fd });
+      const res = await trackUpload(() => apiFetch('/api/surveys/upload', { quiet: true, method: 'POST', body: fd }));
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
         throw new Error(j.error || 'Feltöltési hiba');

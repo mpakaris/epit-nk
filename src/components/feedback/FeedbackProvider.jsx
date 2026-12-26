@@ -9,6 +9,7 @@ import { AlertModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
 import CollectiveSubscriptionModal from '@/components/CollectiveSubscriptionModal';
 import { connectFeedback } from '@/lib/feedbackBus';
+import UploadStatus from '@/components/feedback/UploadStatus';
 
 const FeedbackContext = createContext(null);
 export const useFeedback = () => useContext(FeedbackContext);
@@ -38,6 +39,7 @@ export default function FeedbackProvider({ children }) {
   return (
     <FeedbackContext.Provider value={api}>
       {children}
+      <UploadStatus />
       <AlertModal
         isOpen={!!notice && !gate}
         onClose={close}

@@ -18,6 +18,7 @@ import InvoiceProjectPicker from '@/components/mobile/pods/InvoiceProjectPicker'
 import { invoiceTargets, byRecentUse } from '@/lib/invoiceProjects';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { trackUpload } from '@/lib/uploadStatus';
 
 const CATEGORIES = [['material', 'catMaterial'], ['labour', 'catLabour'], ['equipment', 'catTools'], ['delivery', 'catDelivery'], ['parking', 'catParking'], ['other', 'catOther']];
 
@@ -105,7 +106,7 @@ export default function InvoiceCapture({ available, tier }) {
       setError('');
       let left = invoices;
       try {
-        for (const invoice of invoices) {
+        await trackUpload(async () => { for (const invoice of invoices) {
           const picture = await stitchPages(invoice.files);
           const { imageUrl, storagePath } = await uploadInvoiceImage(invoice.files.length > 1 ? picture : await processMediaFile(picture));
           await createInvoice({
@@ -129,7 +130,7 @@ export default function InvoiceCapture({ available, tier }) {
           total.current += Math.round(Number(invoice.valueHuf));
           left = left.filter(i => i.id !== invoice.id);
           setInvoices(left);
-        }
+        } });
         const project = workspace.projects.find(p => p.id === chosen);
         setSaved({ id: chosen, collectiveId: project.collective_id || null, project: project.name, workspace: workspace.name, color: workspace.color, total: total.current });
         reset();

@@ -3955,6 +3955,12 @@
     "publish": "Show on website",
     "hide": "Hide from website"
   },
+  "uploadStatus": {
+    "uploadingTitle": "Uploading",
+    "uploadingBody": "Please don't close the app while the upload is running.",
+    "doneTitle": "Upload complete",
+    "doneBody": "Your files are saved."
+  },
   "feedback": {
     "offline": "No internet connection. Check it and try again.",
     "network": "The server could not be reached. Try again.",

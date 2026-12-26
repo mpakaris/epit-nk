@@ -1,4 +1,6 @@
-import { getTranslations } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations } from 'next-intl/server';
+import FeedbackProvider from '@/components/feedback/FeedbackProvider';
 import PreCheckClient from './PreCheckClient';
 import { getPublicPreCheck } from '@/lib/publicPreCheck';
 
@@ -38,5 +40,12 @@ export default async function PreCheckPage({ params, searchParams }) {
     );
   }
 
-  return <PreCheckClient preCheck={data} token={token} preview={preview === '1'} />;
+  // Outside [locale]: brings the app's own dialogs and upload status with it.
+  return (
+    <NextIntlClientProvider locale="hu" messages={await getMessages({ locale: 'hu' })}>
+      <FeedbackProvider>
+        <PreCheckClient preCheck={data} token={token} preview={preview === '1'} />
+      </FeedbackProvider>
+    </NextIntlClientProvider>
+  );
 }
