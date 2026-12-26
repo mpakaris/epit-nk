@@ -131,14 +131,14 @@ export default function PreCheckDetailMobile() {
 
   // ── Loading ───────────────────────────────────────────────────────────────
   if (loading) return (
-    <div style={{ minHeight: 'var(--100vh,100dvh)', background: DEEP, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ minHeight: '100dvh', background: DEEP, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }}><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 
   if (!preCheck) return (
-    <div style={{ minHeight: 'var(--100vh,100dvh)', background: DEEP, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 16 }}>
+    <div style={{ minHeight: '100dvh', background: DEEP, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 16 }}>
       {tP('notFound')}
     </div>
   );
@@ -151,7 +151,7 @@ export default function PreCheckDetailMobile() {
   const getAnswer = (qId) => answers.find(a => a.question_id === qId);
 
   return (
-    <div style={{ minHeight: 'var(--100vh,100dvh)', background: DEEP, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", color: '#fff' }}>
+    <div style={{ minHeight: '100dvh', background: DEEP, fontFamily: "'Plus Jakarta Sans',system-ui,sans-serif", color: '#fff' }}>
 
       {/* ── Header ────────────────────────────────────────────────────────── */}
       <header style={{ position: 'relative', overflow: 'hidden', padding: 'calc(env(safe-area-inset-top) + 14px) 16px 20px', background: C, borderRadius: '0 0 32px 32px' }}>

@@ -8,7 +8,8 @@
 import { isDocOwner } from '@/lib/docAccess';
 import { ownerOnlyClick, tellOwnerOnly } from '@/lib/ownerOnly';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useScrolledPast } from '@/hooks/useDocumentScroll';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -81,16 +82,8 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const p = useCallback((path) => `${path}`, []);
 
-  const scrollRef    = useRef(null);
-  const [compactBar, setCompactBar] = useState(false);
+  const compactBar = useScrolledPast(80);
 
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const onScroll = () => setCompactBar(el.scrollTop > 80);
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
-  }, []);
 
   const [openSectionPods, setOpenSectionPods] = useState({ overview: false, sections: false, expenses: true, diary: false, payments: false });
   const [openSectionSheet, setOpenSectionSheet] = useState(null); // room object
@@ -455,7 +448,7 @@ function ProjectDetailMobileInner({ projectId }) {
         </button>
       </div>
 
-      <div ref={scrollRef} className="m-scroll" style={{ paddingBottom: !isClosed ? 'calc(env(safe-area-inset-bottom) + 140px)' : 'calc(env(safe-area-inset-bottom) + 100px)', background: 'var(--m-canvas)' }}>
+      <div className="m-scroll" style={{ paddingBottom: !isClosed ? 'calc(env(safe-area-inset-bottom) + 140px)' : 'calc(env(safe-area-inset-bottom) + 100px)', background: 'var(--m-canvas)' }}>
 
         {/* Header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: PROJ_BG, color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>

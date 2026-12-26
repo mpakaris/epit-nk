@@ -20,11 +20,13 @@ They can disagree (an iPad or a narrow desktop window). `dashboard/page.js` uses
 
 ## Viewport and PWA
 
-- `ViewportHeight.jsx` (mounted in `.m-root`) sets `--100vh` to `window.innerHeight`, on both `window.resize` and `visualViewport.resize` (iOS fires only the latter when the address bar moves). Use `var(--100vh, 100dvh)`, never `100vh`.
-- `.m-root` is height-locked with `overflow: hidden`. **The window does not scroll**; each page scrolls its own container:
-  - `.m-screen-1`: light page that scrolls itself.
+- **The page (window) is the only scroller.** Screens grow with their content. Do not give a screen a fixed height or its own `overflow`; only sheets and dialogs scroll inside.
+  - `.m-screen-1`: light page.
   - `.m-screen-2` with an inner `.m-scroll` (or both classes on one element): dark detail pages.
-- The body/html background must be the canvas colour (`globals.css` under 767 px, plus `ViewportHeight`), or iOS overscroll shows a white bar.
+- Pinned bars use `position: fixed` or `sticky`. Use `overflow-x: clip`, never `hidden`, above a sticky element.
+- React to scrolling with `useScrolledPast(px)`, and reset to the top between form steps with `useScrollTopOnChange(step)` (`@/hooks/useDocumentScroll`).
+- For full-height minimums use `100dvh`, never `100vh`.
+- `MobileDocument.jsx` puts `m-doc` on `<html>`; `globals.css` paints the background behind the app, so iOS overscroll shows no white bar.
 - PWA meta tags and `viewport-fit=cover` are in `src/app/layout.js`. Keep them. The status bar overlays the app, so:
   - Page top padding: `calc(env(safe-area-inset-top) + 66px)`
   - Bottom padding under the dock: about `170px`

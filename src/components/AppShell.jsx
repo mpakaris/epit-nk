@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import LoadingGate from '@/components/LoadingGate';
 import DesktopShell from '@/components/desktop/DesktopShell';
-import ViewportHeight from '@/components/mobile/ViewportHeight';
+import MobileDocument from '@/components/mobile/MobileDocument';
 import FeedbackProvider from '@/components/feedback/FeedbackProvider';
 
 // Landing page routes — no shell wrapper so position:fixed elements reach the viewport.
@@ -25,8 +25,8 @@ function Shell({ children, isMobile }) {
   return (
     <LoadingGate>
       {isMobile ? (
-        <div className="m-root" style={{ height: 'var(--100vh, 100dvh)', overflow: 'hidden', background: 'var(--m-canvas)' }}>
-          <ViewportHeight />
+        <div className="m-root" style={{ minHeight: '100dvh', background: 'var(--m-canvas)' }}>
+          <MobileDocument />
           {children}
         </div>
       ) : (

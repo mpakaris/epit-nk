@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useScrolledPast } from '@/hooks/useDocumentScroll';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -67,7 +68,7 @@ export default function SablonokMobile() {
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [query, setQuery]         = useState('');
   const [openTrade, setOpenTrade] = useState(null);
-  const [compactBar, setCompactBar] = useState(false);
+  const compactBar = useScrolledPast(100);
   const [formOpen,       setFormOpen]       = useState(false);
   const [formMode,       setFormMode]       = useState('create');
   const [formTemplate,   setFormTemplate]   = useState(null);
@@ -163,14 +164,6 @@ export default function SablonokMobile() {
     setFormOpen(false);
   }
 
-  const scrollRef = useRef(null);
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const onScroll = () => setCompactBar(el.scrollTop > 100);
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
-  }, []);
 
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
@@ -241,7 +234,7 @@ export default function SablonokMobile() {
       </div>
 
       {/* Scroll container */}
-      <div ref={scrollRef} style={{ overflowY: 'auto', height: '100%', background: 'var(--m-canvas)',
+      <div className="m-scroll" style={{ background: 'var(--m-canvas)',
         paddingBottom: 'calc(env(safe-area-inset-bottom) + 80px)' }}>
 
         {/* Full header */}

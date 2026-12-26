@@ -2280,46 +2280,47 @@ input[type="month"] {
 
 /* ─────────────────────────────────────────────────────────────────────────
    MOBILE SCREEN LAYOUT CLASSES
-   Two page patterns. m-root is always height:100vh + overflow:hidden.
-   All page roots use height:100% — never minHeight/maxHeight with 100vh.
+   The page (window) is the only scroller. Screens grow with their content:
+   no fixed heights and no inner overflow. Pinned bars use position: fixed or
+   sticky; overflow-x is `clip`, because `hidden` would break sticky.
+   Only sheets and dialogs scroll on their own.
 
    Screen 1  (PageHeader + Dock, sand background):
      <div className="m-screen-1">…</div>
 
    Screen 2  (custom coloured header, dark background):
-     <div className="m-screen-2" style={{ background: DEEP }}>   ← outer clip
-       <div className="m-scroll" style={{ background: DEEP }}>   ← inner scroll
+     <div className="m-screen-2" style={{ background: DEEP }}>
+       <div className="m-scroll" style={{ background: DEEP }}>   ← fills the screen
          <header>…</header>
          …content…
        </div>
      </div>
 
-   Simple dark pages with no separate scroll container:
-     <div className="m-screen-2 m-scroll" style={{ background: DEEP }}>…</div>
+   Simple dark pages: <div className="m-screen-2 m-scroll" style={{ background: DEEP }}>…</div>
    ───────────────────────────────────────────────────────────────────────── */
+html.m-doc, html.m-doc body { min-height: 100dvh; background: #EDEBE5; }
+html.m-doc body { overflow-x: clip; }
+/* Dark screens: the overscroll bounce must not flash the sand canvas */
+html.m-doc:has(.m-screen-2), html.m-doc:has(.m-screen-2) body { background: #0D0F13; }
 
-/* Screen 1 — full-height canvas page that scrolls directly */
 .m-screen-1 {
-  height: 100%;
+  display: flow-root;
+  min-height: 100dvh;
   background: var(--m-canvas);
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
-/* Screen 2 — outer viewport clip (combine with m-scroll on the inner div) */
 .m-screen-2 {
-  height: 100%;
-  overflow: hidden;
+  min-height: 100dvh;
   position: relative;
 }
+.m-screen-2:not(.m-scroll) { display: flex; flex-direction: column; }
+.m-screen-2 > .m-scroll { flex: 1 0 auto; }
 
-/* Scroll container — used as the inner scroll div inside .m-screen-2,
-   OR on a simple dark page that scrolls directly (combine both classes) */
 .m-scroll {
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
+  display: flow-root;
+  overflow-x: clip;
 }
 
 /* ── Bottom sheet → desktop modal ── */

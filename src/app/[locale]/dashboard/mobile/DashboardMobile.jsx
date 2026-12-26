@@ -119,7 +119,6 @@ function DashboardMobileInner({ currentUser }) {
   const [dayData, setDayData] = useState({ date: null, events: [] });
   const [pickTarget, setPickTarget]   = useState(null); // 'invoice' | 'diary'
   const [alertModal, setAlertModal]   = useState(null); // { title, message } | null
-  const [compact,    setCompact]      = useState(false);
 
   // MESSAGING DISABLED — restore when messaging is re-introduced
   // const [msgCount,   setMsgCount]   = useState(0);
@@ -158,12 +157,6 @@ function DashboardMobileInner({ currentUser }) {
   // In-app notifications
   const [notifList,    setNotifList]    = useState([]);
   const [notifUnread,  setNotifUnread]  = useState(0);
-
-  useEffect(() => {
-    const onScroll = () => setCompact(window.scrollY > 48);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     apiFetch('/api/collectives/my-invitations')
@@ -451,7 +444,6 @@ function DashboardMobileInner({ currentUser }) {
         onMenu={() => setSheet('menu')}
         msgCount={0}
         notifCount={notifUnread}
-        compact={compact}
       />
 
       {/* Scrollable body */}

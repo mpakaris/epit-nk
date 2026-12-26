@@ -14,6 +14,7 @@ import { AiDisclaimerCard } from '@/components/mobile/AiDisclaimerCard';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useScrolledPast } from '@/hooks/useDocumentScroll';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useConfirmDelete from '@/components/mobile/useConfirmDelete';
@@ -104,16 +105,8 @@ function OfferDetailMobileInner({ quoteId }) {
   const [termsLocal,        setTermsLocal]        = useState(null);  // local copy for T&C pod
   const [sendSelectedTerms, setSendSelectedTerms] = useState({ profileTerms: true, fileIds: [] });
   const quoteTermsRef = useRef(null); // for quote-level T&C upload
-  const scrollRef     = useRef(null);
-  const [compactBar,  setCompactBar]  = useState(false);
+  const compactBar = useScrolledPast(80);
 
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const onScroll = () => setCompactBar(el.scrollTop > 80);
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
-  }, []);
   const [clientSearch, setClientSearch] = useState('');
   const [sectionMenuId,    setSectionMenuId]    = useState(null);
   const [openInfoPods,     setOpenInfoPods]     = useState({ summary: false, client: false, details: false });
@@ -652,7 +645,7 @@ function OfferDetailMobileInner({ quoteId }) {
         </button>
       </div>
 
-      <div ref={scrollRef} className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 200px)', background: '#121110' }}>
+      <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 200px)', background: '#121110' }}>
         {/* Violet header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: 'var(--m-offer, #6D3FD1)', color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.10)' }} />
@@ -1837,9 +1830,9 @@ function OfferDetailMobileInner({ quoteId }) {
             )}
             {isVideo
               ? <video src={item.cdn_url} controls autoPlay onClick={e => e.stopPropagation()}
-                  style={{ maxWidth: 'calc(100vw - 100px)', maxHeight: 'calc(var(--100vh, 100dvh) - 120px)', borderRadius: 12, background: '#000' }} />
+                  style={{ maxWidth: 'calc(100vw - 100px)', maxHeight: 'calc(100dvh - 120px)', borderRadius: 12, background: '#000' }} />
               : <img src={item.cdn_url} alt="" onClick={e => e.stopPropagation()}
-                  style={{ maxWidth: 'calc(100vw - 100px)', maxHeight: 'calc(var(--100vh, 100dvh) - 120px)', objectFit: 'contain', borderRadius: 12 }} />}
+                  style={{ maxWidth: 'calc(100vw - 100px)', maxHeight: 'calc(100dvh - 120px)', objectFit: 'contain', borderRadius: 12 }} />}
             {items.length > 1 && (
               <button onClick={e => { e.stopPropagation(); setLightboxCtx(c => ({ ...c, idx: (c.idx + 1) % items.length })); }}
                 style={{ position: 'absolute', right: 8, width: 44, height: 44, borderRadius: 22, background: 'rgba(255,255,255,0.12)', border: 0, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>

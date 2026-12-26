@@ -2,6 +2,7 @@
 
 import AiWorking from '@/components/mobile/AiWorking';
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useScrollTopOnChange } from '@/hooks/useDocumentScroll';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useClientRights from '@/hooks/useClientRights';
@@ -378,9 +379,11 @@ export default function OfferNewMobile() {
     }
   };
 
+  useScrollTopOnChange(step);
+
   // ── Shared outer container ────────────────────────────────────────────────
   const outerStyle = {
-    height: '100%', overflow: 'hidden', background: VIOLET.deep, color: '#fff',
+    background: VIOLET.deep, color: '#fff',
     fontFamily: 'var(--font-main, "Plus Jakarta Sans", system-ui, sans-serif)',
   };
 
@@ -421,9 +424,9 @@ export default function OfferNewMobile() {
   // ── STEP: workspace ───────────────────────────────────────────────────────
   if (step === 'workspace') {
     return (
-      <div className="m-root" style={outerStyle}>
+      <div className="m-root m-screen-2" style={outerStyle}>
         {!isOnline && <div style={{ position: 'sticky', top: 0, zIndex: 30, background: '#B71C1C', color: '#fff', padding: '10px 16px', fontSize: 14, fontWeight: 700, textAlign: 'center' }}>{t('offlineBanner')}</div>}
-        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep, height: '100%' }}>
+        <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -524,8 +527,8 @@ export default function OfferNewMobile() {
     };
 
     return (
-      <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep, height: '100%' }}>
+      <div className="m-root m-screen-2" style={outerStyle}>
+        <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
@@ -576,8 +579,8 @@ export default function OfferNewMobile() {
   // ── STEP: ai-describe ────────────────────────────────────────────────────
   if (step === 'ai-describe') {
     return (
-      <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep, height: '100%' }}>
+      <div className="m-root m-screen-2" style={outerStyle}>
+        <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
@@ -605,7 +608,7 @@ export default function OfferNewMobile() {
                   background: '#fff', color: '#0E1116',
                   fontSize: 16, fontWeight: 500, lineHeight: 1.6,
                   resize: 'none', outline: 'none', fontFamily: 'inherit',
-                  minHeight: 'calc(var(--100vh, 100dvh) - 420px)',
+                  minHeight: 'calc(100dvh - 420px)',
                   overflowY: 'auto', display: 'block',
                   boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)',
                   WebkitAppearance: 'none', appearance: 'none',
@@ -671,8 +674,8 @@ export default function OfferNewMobile() {
     const hasSurveys = surveyGroups.some(g => g.items.length > 0);
 
     return (
-      <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep, height: '100%' }}>
+      <div className="m-root m-screen-2" style={outerStyle}>
+        <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
@@ -750,8 +753,8 @@ export default function OfferNewMobile() {
   // ── STEP: quote-pick ──────────────────────────────────────────────────────
   if (step === 'quote-pick') {
     return (
-      <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep, height: '100%' }}>
+      <div className="m-root m-screen-2" style={outerStyle}>
+        <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />
@@ -844,8 +847,8 @@ export default function OfferNewMobile() {
   if (step === 'details') {
 
     return (
-      <div className="m-root" style={outerStyle}>
-        <div style={{ overflowY: 'auto', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep, height: '100%' }}>
+      <div className="m-root m-screen-2" style={outerStyle}>
+        <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)', background: VIOLET.deep }}>
           <header style={headerStyle}>
             <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.08)' }} />
             <StepHeader stepStack={stepStack} totalSteps={totalSteps} onBack={goBack} onClose={handleClose} />

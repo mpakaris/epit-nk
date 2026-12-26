@@ -85,7 +85,7 @@ export default function PodProjects({
   return (
     <>
       {groups.length > 0 && (
-        <div style={{ position: 'sticky', top: -16, zIndex: 2, flexShrink: 0, margin: '-16px -12px -2px', padding: '16px 12px 8px', background: 'inherit', display: 'flex', gap: 6 }}>
+        <div style={{ position: 'sticky', top: 'calc(env(safe-area-inset-top) + 40px)', zIndex: 2, flexShrink: 0, margin: '-16px -12px -2px', padding: '16px 12px 8px', background: 'inherit', display: 'flex', gap: 6 }}>
           <input maxLength={LIMIT.search}
             type="search"
             value={query}

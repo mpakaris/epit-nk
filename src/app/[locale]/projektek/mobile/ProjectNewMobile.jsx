@@ -7,6 +7,7 @@
  */
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useScrollTopOnChange } from '@/hooks/useDocumentScroll';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useClientRights from '@/hooks/useClientRights';
@@ -63,6 +64,7 @@ export default function ProjectNewMobile() {
   const searchParams = useSearchParams();
   const fromCard = searchParams.get('from') === 'card';
   const [step, setStep] = useState(fromCard || searchParams.get('ws') ? 2 : 1);
+  useScrollTopOnChange(step);
   const [space, setSpace] = useState(() => searchParams.get('ws') || 'personal');
   const [name, setName] = useState(() => searchParams.get('title') || '');
   const [quoteId, setQuoteId] = useState(() => searchParams.get('quote'));

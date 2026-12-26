@@ -6,6 +6,7 @@ import { InfoPod, SectionPod } from '@/components/mobile/DetailPods';
 import { mergeDrawing, svgInner } from '@/lib/drawing';
 import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useScrolledPast } from '@/hooks/useDocumentScroll';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useConfirmDelete from '@/components/mobile/useConfirmDelete';
@@ -185,16 +186,8 @@ function SurveyDetailMobileInner() {
   const drawingPadRef   = useRef(null);
   const cacheSurveyRef  = useRef(cacheSurvey);
   cacheSurveyRef.current = cacheSurvey;
-  const scrollRef       = useRef(null);
-  const [compactBar,    setCompactBar] = useState(false);
+  const compactBar = useScrolledPast(80);
 
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const onScroll = () => setCompactBar(el.scrollTop > 80);
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!dataReady) return;
@@ -511,7 +504,7 @@ function SurveyDetailMobileInner() {
       </div>
 
       {/* Scroll container */}
-      <div ref={scrollRef} className="m-scroll" style={{ boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 190px)', background: SURVEY_DEEP }}>
+      <div className="m-scroll" style={{ boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 190px)', background: SURVEY_DEEP }}>
 
         {/* Offline banner */}
         {!online && (

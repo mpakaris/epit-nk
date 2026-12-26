@@ -110,4 +110,14 @@ describe('scroll lock', () => {
     expect(style.position).toBe('')
     expect(window.scrollTo).toHaveBeenCalledWith(0, 40)
   })
+
+  it('does not scroll the next page when a dialog closes by navigating away', () => {
+    const window = { scrollY: 40, scrollTo: vi.fn(), location: { pathname: '/a' } }
+    vi.stubGlobal('window', window)
+    vi.stubGlobal('document', { body: { style: {} } })
+    const sheet = lockScroll()
+    window.location.pathname = '/b'
+    sheet()
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
+  })
 })

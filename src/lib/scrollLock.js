@@ -3,6 +3,9 @@
 
 let locks = 0;
 let scrollY = 0;
+let path = '';
+
+export const isScrollLocked = () => locks > 0;
 
 const set = (overflow, position, width, top) =>
   Object.assign(document.body.style, { overflow, position, width, top });
@@ -10,6 +13,7 @@ const set = (overflow, position, width, top) =>
 export function lockScroll() {
   if (locks++ === 0) {
     scrollY = window.scrollY;
+    path = window.location?.pathname;
     set('hidden', 'fixed', '100%', `-${scrollY}px`);
   }
   let released = false;
@@ -18,7 +22,8 @@ export function lockScroll() {
     released = true;
     if (--locks === 0) {
       set('', '', '', '');
-      window.scrollTo(0, scrollY);
+      // A dialog closed by navigating away must not scroll the next page
+      window.scrollTo(0, window.location?.pathname === path ? scrollY : 0);
     }
   };
 }

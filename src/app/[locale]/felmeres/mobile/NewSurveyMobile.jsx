@@ -2,6 +2,7 @@
 
 import AiWorking from '@/components/mobile/AiWorking';
 import { useState, useCallback, useEffect } from 'react';
+import { useScrollTopOnChange } from '@/hooks/useDocumentScroll';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useConfirmDelete from '@/components/mobile/useConfirmDelete';
@@ -69,6 +70,7 @@ export default function NewSurveyMobile() {
   const [step, setStep] = useState(fromCard || searchParams.get('ws') ? 2 : 1);
   const [selectedWs, setSelectedWs] = useState(() => searchParams.get('ws') || 'personal');
   const [mode, setMode] = useState(null); // 'blank' | 'duplicate' | 'ai' | 'precheck'
+  useScrollTopOnChange(`${step}-${mode}`);
 
   // Pre-check state
   const [pcId, setPcId] = useState(null);
@@ -671,7 +673,7 @@ export default function NewSurveyMobile() {
                 value={pcDictateText}
                 onChange={e => setPcDictateText(e.target.value)}
                 placeholder={tP('dictateExample')}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '16px 60px 16px 16px', borderRadius: 20, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', lineHeight: 1.6, resize: 'none', outline: 'none', fontFamily: 'inherit', minHeight: 'calc(var(--100vh, 100dvh) - 440px)', overflowY: 'auto', display: 'block' }}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '16px 60px 16px 16px', borderRadius: 20, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', lineHeight: 1.6, resize: 'none', outline: 'none', fontFamily: 'inherit', minHeight: 'calc(100dvh - 440px)', overflowY: 'auto', display: 'block' }}
               />
               <button type="button" onClick={() => setPcTriggerCount(c => c + 1)}
                 title={t('addRecordingBtn')}
@@ -829,7 +831,7 @@ export default function NewSurveyMobile() {
                   fontSize: 16, fontWeight: 500, color: 'var(--m-ink)',
                   lineHeight: 1.6, resize: 'none', outline: 'none',
                   fontFamily: 'inherit',
-                  minHeight: 'calc(var(--100vh, 100dvh) - 420px)',
+                  minHeight: 'calc(100dvh - 420px)',
                   overflowY: 'auto', display: 'block',
                 }}
               />

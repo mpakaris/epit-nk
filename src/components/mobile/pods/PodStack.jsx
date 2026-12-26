@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -22,6 +22,17 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(EMPTY_FILTER);
   const [elsewhere, setElsewhere] = useState(null); // every workspace's documents, for search hints
+
+  // Opening a pod closes the one above it, which can push the new one off the screen
+  const tapped = useRef(null);
+  const openRef = useRef(null);
+  const activate = (id) => { tapped.current = id; onActivate(id); };
+  useLayoutEffect(() => {
+    if (tapped.current !== activeId) return;
+    tapped.current = null;
+    const el = openRef.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+  }, [activeId]);
 
   const searching = !!query.trim();
   useEffect(() => {
@@ -65,12 +76,13 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
         return (
           <section
             key={ws.id}
+            ref={isActive ? openRef : null}
             style={{
               flexShrink: 0, boxSizing: 'border-box',
               // clip, not hidden: the search row inside has to stay sticky
               overflow: 'clip', borderRadius: 28,
-              // The open pod is as tall as its content, up to one screen; after that it scrolls inside
-              ...(isActive ? { display: 'flex', flexDirection: 'column', maxHeight: '100dvh' } : null),
+              // Room for the compact header when the pod is scrolled into view
+              scrollMarginTop: 'calc(env(safe-area-inset-top) + 56px)',
               background: deep, color: '#FFFFFF',
               boxShadow: '0 24px 40px -24px rgba(14,17,22,0.5)',
               opacity: isNotActivated ? 0.65 : 1,
@@ -82,7 +94,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
               <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -130, width: 280, height: 280, borderRadius: 140, background: glow, pointerEvents: 'none' }} />
               <button
                 onClick={() => {
-                  if (!isActive) { onActivate(ws.id); setQuery(''); setFilter(EMPTY_FILTER); }
+                  if (!isActive) { activate(ws.id); setQuery(''); setFilter(EMPTY_FILTER); }
                 }}
                 aria-label={`${ws.name} ${t('open')}`}
                 aria-pressed={isActive}
@@ -121,7 +133,6 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
             {isActive && (
             <div style={{
               boxSizing: 'border-box', background: deep, padding: '16px 12px 20px',
-              flex: '0 1 auto', minHeight: 0, overflowY: 'auto',
               display: 'flex', flexDirection: 'column', gap: 10,
             }}>
               {/* Frozen workspace notice */}
@@ -168,7 +179,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
                   items={items}
                   userCurrency={userCurrency}
                   others={others}
-                  onJump={(id) => { onActivate(id); setFilter(EMPTY_FILTER); }}
+                  onJump={(id) => { activate(id); setFilter(EMPTY_FILTER); }}
                   onOpenDoc={openDoc}
                   onCreate={ws.canCreate !== false ? () => onCreateIn?.(ws.id, 'survey') : null}
                   createColors={colors}
