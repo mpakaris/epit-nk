@@ -6,6 +6,7 @@ import { getEmailContent, wrapEmail, buildOfferDetailHtml, buildPortalCtaHtml } 
 import { generateOfferPdf } from '@/lib/generateOfferPdf';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -49,7 +50,7 @@ export async function POST(request, { params }) {
   }
 
   if (!isSuperAdmin && !isOwner && !isKollektivOwner)
-    return Response.json({ error: 'Csak az ajánlat tulajdonosa küldhet ajánlatot az ügyfélnek.' }, { status: 403 });
+    return ownerOnlyResponse();
 
   if (!isSuperAdmin && quote.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });

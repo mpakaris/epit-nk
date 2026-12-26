@@ -7,6 +7,7 @@ import { sendEmail } from '@/lib/email';
 import { buildDiaryNotificationHtml, wrapEmail } from '@/lib/emailTemplates';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { listLimitBlock } from '@/lib/listLimits';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getAuth(supabase, admin) {
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -53,8 +54,11 @@ export async function PATCH(request, { params }) {
   const isCreator = entry.created_by === user.id;
   if (!isSuperAdmin && !entry.isKollektivOwner && !isCreator) {
     logAudit({ entityId: entry.project_id, userId: user.id, userName: profile.display_name, action: 'Diary entry edit denied', targetType: 'diary_entry', targetId: id, details: { error: 'Permission denied' } });
-    return Response.json({ error: 'Nincs jogosultsága szerkeszteni ezt a bejegyzést.' }, { status: 403 });
+    return ownerOnlyResponse();
   }
+
+  // What the owner has published to the client is no longer the writer's to change
+  if (!isSuperAdmin && !entry.isKollektivOwner && entry.is_public) return ownerOnlyResponse();
 
   const statusBlocked = await checkCollectiveStatus(admin, entry.collectiveId);
   if (statusBlocked) return statusBlocked;
@@ -76,7 +80,7 @@ export async function PATCH(request, { params }) {
   if ('entry_date'    in body) updateFields.entry_date    = entry_date || undefined;
   if ('is_public' in body) {
     if (is_public === true && !entry.isKollektivOwner && !isSuperAdmin)
-      return Response.json({ error: 'Csak a projekt tulajdonosa teheti nyilvánossá a bejegyzést.' }, { status: 403 });
+      return ownerOnlyResponse();
     updateFields.is_public = typeof is_public === 'boolean' ? is_public : undefined;
   }
   if ('room_id'       in body) updateFields.room_id       = room_id || null;
@@ -99,7 +103,7 @@ export async function PATCH(request, { params }) {
   }
 
   if (Array.isArray(add_photo_ids) && add_photo_ids.length > 0) {
-    await admin.from('diary_photos').update({ entry_id: id }).in('id', add_photo_ids);
+    await admin.from('diary_photos').update({ entry_id: id }).in('id', add_photo_ids).eq('uploaded_by', user.id).is('entry_id', null);
   }
 
   const { data: photos } = await admin
@@ -218,7 +222,7 @@ export async function DELETE(request, { params }) {
 
   const isCreator = entry.created_by === user.id;
   if (!isSuperAdmin && !entry.isKollektivOwner && !isCreator) {
-    return Response.json({ error: 'Nincs jogosultsága törölni ezt a bejegyzést' }, { status: 403 });
+    return ownerOnlyResponse();
   }
 
   const statusBlockedDel = await checkCollectiveStatus(admin, entry.collectiveId);

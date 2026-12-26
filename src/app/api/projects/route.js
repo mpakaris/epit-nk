@@ -7,6 +7,7 @@ import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { jobLink } from '@/lib/jobs';
 import { hasPendingTransfer } from '@/lib/transferLock';
 import { liveProject, linkQuoteToProject, copyQuoteRooms, reopenJob } from '@/lib/quoteProject';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -42,7 +43,7 @@ export async function POST(request) {
       .eq('status', 'active')
       .single();
     if (!mem || (mem.role !== 'owner'))
-      return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre projektet.' }, { status: 403 });
+      return ownerOnlyResponse();
   }
 
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);

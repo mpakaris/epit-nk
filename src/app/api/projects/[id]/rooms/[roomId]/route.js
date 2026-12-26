@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { listLimitBlock } from '@/lib/listLimits';
+import { holdsOthersRows, ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getCtx(projectId, userId) {
   const admin = createAdminClient();
@@ -28,6 +29,12 @@ async function getCtx(projectId, userId) {
   return { profile, admin, project, isOwner, isKollektivOwner, isContributor };
 }
 
+// A split has no creator of its own: it belongs to whoever uploaded the invoice
+async function holdsOthersSplits(admin, userId, roomId) {
+  const { data, error } = await admin.from('invoice_section_splits').select('invoices(uploaded_by)').eq('room_id', roomId);
+  return !!error || (data || []).some(s => s.invoices?.uploaded_by !== userId);
+}
+
 export async function PATCH(request, { params }) {
   const { id: projectId, roomId } = await params;
   const supabase = await createClient();
@@ -43,7 +50,7 @@ export async function PATCH(request, { params }) {
   if (ctx.isContributor) {
     const { data: room } = await ctx.admin.from('project_rooms').select('created_by').eq('id', roomId).single();
     if (!room || room.created_by !== user.id)
-      return Response.json({ error: 'Csak a saját szekciót szerkesztheted.' }, { status: 403 });
+      return ownerOnlyResponse();
   }
 
   const body = await request.json();
@@ -91,11 +98,14 @@ export async function DELETE(request, { params }) {
   if (ctx.profile.role !== 'superadmin' && ctx.project.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 
-  if (ctx.isContributor) {
-    const { data: room } = await ctx.admin.from('project_rooms').select('created_by').eq('id', roomId).single();
-    if (!room || room.created_by !== user.id)
-      return Response.json({ error: 'Csak a saját szekciót törölheted.' }, { status: 403 });
-  }
+  // The unassigning below goes by room id alone, so the room must be this project's
+  const { data: room } = await ctx.admin.from('project_rooms').select('created_by').eq('id', roomId).eq('project_id', projectId).maybeSingle();
+  if (!room) return Response.json({ error: 'Not found' }, { status: 404 });
+
+  if (ctx.isContributor && (room.created_by !== user.id || await holdsOthersRows(ctx.admin, user.id, roomId, [
+    ['invoices', 'room_id', 'uploaded_by'], ['labour_entries', 'room_id', 'uploaded_by'], ['diary_entries', 'room_id', 'created_by'],
+  ]) || await holdsOthersSplits(ctx.admin, user.id, roomId)))
+    return ownerOnlyResponse();
 
   // Unassign all related entries before deleting the room (move to general/unassigned)
   await Promise.all([

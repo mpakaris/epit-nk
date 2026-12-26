@@ -16,10 +16,11 @@ const MODEL = 'gpt-6.2-sol';
 
 async function fetchExistingItems(admin, surveyId, entryId) {
   const { data } = await admin.from('survey_entry_items')
-    .select('id, description, entry_type, unit, quantity, sort_order')
+    .select('id, description, entry_type, unit, quantity, sort_order, created_by')
     .eq('survey_id', surveyId)
     .eq('entry_id', entryId)
     .eq('is_confirmed', true)
+    .is('deleted_at', null)
     .order('sort_order');
   return data || [];
 }
@@ -44,9 +45,11 @@ export async function POST(request, { params }) {
     .eq('id', surveyId).is('deleted_at', null).single();
   if (!survey) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  if (profile.role !== 'superadmin') {
+  let manages = profile.role === 'superadmin';
+  if (!manages) {
     const access = await checkSurveyAccess(admin, survey, user.id, surveyId);
     if (!access.allowed) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    manages = access.isOwner || access.memberRole === 'owner';
   }
   if (profile.role !== 'superadmin' && survey.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });
@@ -367,7 +370,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
   }
 
   // ── Apply removes ─────────────────────────────────────────────────────────────
-  const validExistingIds = new Set(existingItems.map(i => i.id));
+  const validExistingIds = new Set(existingItems.filter(i => manages || i.created_by === user.id).map(i => i.id));
   const safeRemoveIds = toRemove.filter(id => validExistingIds.has(id));
   if (safeRemoveIds.length) {
     await admin.from('survey_entry_items')

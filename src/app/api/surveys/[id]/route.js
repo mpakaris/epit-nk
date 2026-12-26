@@ -6,6 +6,7 @@ import { logAudit } from '@/lib/audit';
 import { hasPendingTransfer, canUnlockToPersonal } from '@/lib/transferLock';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getCallerAndSurvey(id) {
   const supabase = await createClient();
@@ -71,9 +72,8 @@ export async function PATCH(request, { params }) {
   const isKollektivOwner = ctx.memberRole === 'owner';
   const isContributor    = ctx.memberRole === 'contributor';
 
-  // Contributors may only update property info fields — all other mutations require owner/admin
   if (!isOwner && !isSuperAdmin && !isKollektivOwner && !isContributor)
-    return Response.json({ error: 'Csak a tulajdonos módosíthatja a felmérést.' }, { status: 403 });
+    return Response.json({ error: 'Forbidden' }, { status: 403 });
 
   if (!isSuperAdmin && ctx.survey.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
@@ -104,20 +104,15 @@ export async function PATCH(request, { params }) {
   if (!isSuperAdmin && !isOwner && await hasPendingTransfer('survey', id))
     return Response.json({ error: 'Ez a dokumentum átadás alatt áll, ezért nem módosítható.' }, { status: 423 });
 
-  // Contributors are restricted to property info fields only
-  const PROPERTY_FIELDS = ['plot_size_m2', 'garden_size_m2', 'electrical_phases', 'electrical_ampere', 'electrical_voltage', 'heating_type', 'property_notes'];
-  const ALL_FIELDS = ['title', 'notes', 'date', 'location', 'client_id', 'shared_with', 'status', 'done_at', 'reopened_at', 'archived_at', 'voice_notes', ...PROPERTY_FIELDS];
-  const allowedFields = (isContributor && !isKollektivOwner && !isOwner && !isSuperAdmin) ? PROPERTY_FIELDS : ALL_FIELDS;
+  if (!isOwner && !isSuperAdmin && !isKollektivOwner) return ownerOnlyResponse();
+
+  const ALL_FIELDS = ['title', 'notes', 'date', 'location', 'client_id', 'shared_with', 'status', 'done_at', 'reopened_at', 'archived_at', 'voice_notes',
+    'plot_size_m2', 'garden_size_m2', 'electrical_phases', 'electrical_ampere', 'electrical_voltage', 'heating_type', 'property_notes'];
 
   const update = {};
-  for (const k of allowedFields) if (k in fields) update[k] = fields[k];
+  for (const k of ALL_FIELDS) if (k in fields) update[k] = fields[k];
 
-  // Contributor tried to edit fields outside their allowed set — all were stripped
-  if (Object.keys(update).length === 0) {
-    if (isContributor && !isOwner && !isSuperAdmin && !isKollektivOwner)
-      return Response.json({ error: 'Csak a tulajdonos módosíthatja a felmérést.' }, { status: 403 });
-    return Response.json({ survey: ctx.survey }); // no-op for owner/admin
-  }
+  if (Object.keys(update).length === 0) return Response.json({ survey: ctx.survey });
 
   if ('shared_with' in update) {
     const sharing = await cleanSharedWith(ctx.admin, update.shared_with, ctx.survey.collective_id);
@@ -153,7 +148,7 @@ export async function DELETE(request, { params }) {
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
   const isKollektivOwner = ctx.memberRole === 'owner';
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)
-    return Response.json({ error: 'Csak a tulajdonos törölheti a felmérést.' }, { status: 403 });
+    return ownerOnlyResponse();
 
   if (!isSuperAdmin && ctx.survey.is_seed)
     return Response.json({ error: 'A mintadokumentum nem törölhető.' }, { status: 403 });

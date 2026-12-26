@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id: sourceId } = await params;
@@ -64,7 +65,7 @@ export async function POST(request, { params }) {
       .eq('status', 'active')
       .maybeSingle();
     if (!mem || (mem.role !== 'owner'))
-      return Response.json({ error: 'Csak a kollektíva tulajdonosa vagy adminja hozhat létre ajánlatot.' }, { status: 403 });
+      return ownerOnlyResponse();
   }
 
   const createBlocked = documentCreateBlock(profile, 'quote', !!collectiveId);

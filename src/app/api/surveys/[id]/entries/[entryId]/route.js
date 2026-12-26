@@ -5,6 +5,7 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { readOnlyResponse } from '@/lib/readOnlyGuard';
+import { holdsOthersRows, ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -45,7 +46,7 @@ export async function PATCH(request, { params }) {
   const canEdit = ctx.isSuperAdmin || ctx.isKollektivOwner || entry.created_by === ctx.user.id;
   if (!canEdit) {
     logAudit({ entityId: ctx.user.id, userId: ctx.user.id, userName: ctx.profile.display_name || '', action: 'Survey entry update denied', targetType: 'survey_entry', targetId: entryId, details: { error: 'Permission denied', entryId, surveyId } });
-    return Response.json({ error: 'Csak a bejegyzés létrehozója vagy a kollektíva tulajdonosa módosíthat.' }, { status: 403 });
+    return ownerOnlyResponse();
   }
 
   const statusBlocked = await checkCollectiveStatus(ctx.admin, ctx.collectiveId);
@@ -85,8 +86,11 @@ export async function DELETE(request, { params }) {
   const canDelete = ctx.isSuperAdmin || ctx.isKollektivOwner || entry.created_by === ctx.user.id;
   if (!canDelete) {
     logAudit({ entityId: ctx.user.id, userId: ctx.user.id, userName: ctx.profile.display_name || '', action: 'Survey entry delete denied', targetType: 'survey_entry', targetId: entryId, details: { error: 'Permission denied', entryId, surveyId } });
-    return Response.json({ error: 'Csak a bejegyzés létrehozója vagy a kollektíva tulajdonosa törölhet.' }, { status: 403 });
+    return ownerOnlyResponse();
   }
+  if (!ctx.isSuperAdmin && !ctx.isKollektivOwner && await holdsOthersRows(ctx.admin, ctx.user.id, entryId, [
+    ['survey_entry_items', 'entry_id', 'created_by'], ['survey_media', 'entry_id', 'uploaded_by'], ['survey_drawings', 'entry_id', 'created_by'],
+  ])) return ownerOnlyResponse();
 
   const readOnly = readOnlyResponse(ctx.survey, ctx.profile.role);
   if (readOnly) return readOnly;

@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id: sourceId } = await params;
@@ -31,6 +32,8 @@ export async function POST(request, { params }) {
   if (profile.role !== 'superadmin') {
     const access = await checkSurveyAccess(admin, source, user.id, sourceId);
     if (!access.allowed) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    // Copying a collective survey takes its content out of the collective's hands
+    if (source.collective_id && !access.isOwner && access.memberRole !== 'owner') return ownerOnlyResponse();
   }
 
   const body = await request.json();
@@ -48,7 +51,7 @@ export async function POST(request, { params }) {
       .eq('status', 'active')
       .maybeSingle();
     if (!mem || (mem.role !== 'owner'))
-      return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre felmérést.' }, { status: 403 });
+      return ownerOnlyResponse();
   }
 
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);

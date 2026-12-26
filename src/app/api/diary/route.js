@@ -116,8 +116,8 @@ export async function POST(request) {
 
   let photos = [];
   if (Array.isArray(photo_ids) && photo_ids.length > 0) {
-    await admin.from('diary_photos').update({ entry_id: entry.id }).in('id', photo_ids);
-    const { data: linkedPhotos } = await admin.from('diary_photos').select('*').in('id', photo_ids).order('created_at');
+    await admin.from('diary_photos').update({ entry_id: entry.id }).in('id', photo_ids).eq('uploaded_by', user.id).is('entry_id', null);
+    const { data: linkedPhotos } = await admin.from('diary_photos').select('*').eq('entry_id', entry.id).order('created_at');
     photos = linkedPhotos || [];
   }
 

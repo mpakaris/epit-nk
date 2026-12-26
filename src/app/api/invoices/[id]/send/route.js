@@ -8,6 +8,7 @@ import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { invoiceBucketPath } from '@/lib/invoiceFile';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -44,7 +45,7 @@ export async function POST(request, { params }) {
       isKollektivOwner = mem?.role === 'owner';
     }
     if (!isOwner && !isKollektivOwner)
-      return Response.json({ error: 'Csak a projekt tulajdonosa küldhet számlát.' }, { status: 403 });
+      return ownerOnlyResponse();
   }
 
   const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);

@@ -3951,6 +3951,7 @@
     "readonly": "Ez a dokumentum csak olvasható.",
     "frozen": "Ez a kollektíva jelenleg nem módosítható.",
     "rejected": "A művelet nem sikerült.",
+    "ownerOnly": "Ezt csak a tulajdonos teheti meg.",
     "signIn": "Bejelentkezés",
     "loadFailed": "Nem sikerült betölteni az adatokat.",
     "retry": "Újra",

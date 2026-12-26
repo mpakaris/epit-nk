@@ -2,6 +2,7 @@ import { processMediaFiles } from '@/lib/mediaGate';
 import { canMutateEntry } from '@/lib/permissions';
 import { throwOnError } from '@/lib/ReadOnlyError';
 import { apiFetch } from '@/lib/apiFetch';
+import { refuseOwnerOnly } from '@/lib/ownerOnly';
 
 export function makeSurveyActions({
   surveys, surveyEntriesBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey,
@@ -34,7 +35,7 @@ export function makeSurveyActions({
     const survey = surveys.find(s => s.id === surveyId);
     const isSurveyOwner    = survey?.owner_id === uid || survey?.created_by === uid;
     const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner'));
-    if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) throw new Error('Csak a felmérés tulajdonosa módosíthat!');
+    if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) refuseOwnerOnly();
     const res = await apiFetch(`/api/surveys/${surveyId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -52,7 +53,7 @@ export function makeSurveyActions({
     const isKollektivOwner = survey
       ? collectives.some(c => c.collective_id === survey.collective_id && (c.role === 'owner'))
       : collectives.some(c => c.role === 'owner');
-    if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) throw new Error('Csak a felmérés tulajdonosa törölhet!');
+    if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) refuseOwnerOnly();
     const res = await apiFetch(`/api/surveys/${surveyId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a felmérés törlésekor');
@@ -90,7 +91,7 @@ export function makeSurveyActions({
       const isOwner      = survey.owner_id === uid || survey.created_by === uid;
       const isShared     = (survey.shared_with || []).includes(effectiveUser?.id);
       const isCollMember = collectives.some(c => c.collective_id === survey.collective_id);
-      if (!isEffectiveSuperAdmin && !isOwner && !isShared && !isCollMember) throw new Error('Nincs jogosultsága!');
+      if (!isEffectiveSuperAdmin && !isOwner && !isShared && !isCollMember) refuseOwnerOnly();
     }
     const processed = await processMediaFiles(files);
     const formData = new FormData();
@@ -129,7 +130,7 @@ export function makeSurveyActions({
     const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner'));
     const isCollMember     = collectives.some(c => c.collective_id === survey?.collective_id);
     // Allow collective members through — API enforces per-file uploader check
-    if (!isEffectiveSuperAdmin && !isOwner && !isShared && !isKollektivOwner && !isCollMember) throw new Error('Nincs jogosultsága!');
+    if (!isEffectiveSuperAdmin && !isOwner && !isShared && !isKollektivOwner && !isCollMember) refuseOwnerOnly();
     const res = await apiFetch(`/api/surveys/${surveyId}/media/${mediaId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a média törlésekor');
@@ -174,7 +175,7 @@ export function makeSurveyActions({
     const survey = surveys.find(s => s.id === surveyId);
     const entry = (surveyEntriesBySurvey[surveyId] || []).find(e => e.id === entryId);
     if (!canMutateEntry({ doc: survey, entry, uid, isEffectiveSuperAdmin, collectives }))
-      throw new Error('Nincs jogosultsága!');
+      refuseOwnerOnly();
     const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entryId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -195,7 +196,7 @@ export function makeSurveyActions({
     const survey = surveys.find(s => s.id === surveyId);
     const entry = (surveyEntriesBySurvey[surveyId] || []).find(e => e.id === entryId);
     if (!canMutateEntry({ doc: survey, entry, uid, isEffectiveSuperAdmin, collectives }))
-      throw new Error('Nincs jogosultsága!');
+      refuseOwnerOnly();
     const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entryId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a törléskor');

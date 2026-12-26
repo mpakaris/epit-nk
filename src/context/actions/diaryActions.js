@@ -1,6 +1,7 @@
 import { processMediaFiles } from '@/lib/mediaGate';
 import { canMutateEntry } from '@/lib/permissions';
 import { apiFetch } from '@/lib/apiFetch';
+import { refuseOwnerOnly } from '@/lib/ownerOnly';
 
 export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntriesByProject, uid, isEffectiveSuperAdmin, collectives, effectiveUser }) {
   const fetchDiaryEntries = async (projectId) => {
@@ -32,7 +33,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
     const proj  = entry ? projects.find(p => p.id === entry.project_id) : null;
     if (proj) {
       if (!canMutateEntry({ doc: proj, entry: { ...entry, user_id: entry.created_by }, uid, isEffectiveSuperAdmin, collectives }))
-        throw new Error('Nincs jogosultsága!');
+        refuseOwnerOnly();
     }
     const res = await apiFetch(`/api/diary/${entryId}`, {
       method: 'PATCH',

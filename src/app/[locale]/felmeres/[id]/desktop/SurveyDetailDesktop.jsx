@@ -195,7 +195,7 @@ function SurveyDetailDesktopInner() {
   const isDone     = survey.status === 'done';
   const isArchived = !!survey.archived_at;
   // Status and visibility are the owner's; a read-only document shows the upgrade prompt on click
-  const canManage  = (isOwner || isKollektivOwner) && !isDocLocked;
+  const canManage  = (isOwner || isCollMember) && !isDocLocked; // a contributor's try is refused with a message
   const statusKey  = isArchived ? 'statusInactive' : isDone ? 'statusDone' : survey.status === 'reopened' ? 'statusReopened' : 'statusActive';
   const totalArea  = entries.reduce((sum, e) => {
     const w = Number(e.width_m) || 0, l = Number(e.length_m) || 0;
@@ -417,7 +417,7 @@ function SurveyDetailDesktopInner() {
                   onNotes={() => { setModalEntry(entry); setNotesOpen(true); }}
                   onMedia={() => { setModalEntry(entry); setMediaOpen(true); }}
                   onDrawings={() => { setModalEntry(entry); setDrawingsOpen(true); }}
-                  onDeleteEntry={(isKollektivOwner || isOwner) ? () => handleDeleteEntry(entry) : undefined}
+                  onDeleteEntry={(isKollektivOwner || isOwner || isCollMember) ? () => handleDeleteEntry(entry) : undefined}
                   onAi={() => openAi(entry.id)}
                   onAccept={acceptItems}
                   onReject={rejectItems}

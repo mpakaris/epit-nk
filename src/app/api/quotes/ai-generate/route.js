@@ -9,6 +9,7 @@ import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { jobLink } from '@/lib/jobs';
 import { promptBlockedResponse } from '@/lib/promptGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -47,7 +48,7 @@ export async function POST(request) {
       .maybeSingle();
     if (!mem || mem.status !== 'active') return Response.json({ error: 'Forbidden' }, { status: 403 });
     if (profile.role !== 'superadmin' && mem.role !== 'owner')
-      return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre ajánlatot.' }, { status: 403 });
+      return ownerOnlyResponse();
     const statusBlocked = await checkCollectiveStatus(admin, collective_id);
     if (statusBlocked) return statusBlocked;
   }

@@ -28,7 +28,7 @@ export default function FeedbackProvider({ children }) {
   }), [show, t]);
 
   useEffect(() => connectFeedback(
-    (error) => show({ variant: 'error', message: error.message, kind: error.kind }),
+    (error) => show({ variant: error.kind === 'ownerOnly' ? 'warning' : 'error', message: error.message, kind: error.kind }),
     (key) => t(key),
   ), [show, t]);
 

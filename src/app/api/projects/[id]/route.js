@@ -6,6 +6,7 @@ import { hasPendingTransfer, canUnlockToPersonal } from '@/lib/transferLock';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail, buildProjectStatusEmailHtml } from '@/lib/emailTemplates';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getCallerAndProject(id) {
   const supabase = await createClient();
@@ -114,7 +115,7 @@ export async function PATCH(request, { params }) {
   const isKollektivOwner = ctx.memberRole === 'owner';
 
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)
-    return Response.json({ error: 'Csak a tulajdonos módosíthatja a projektet.' }, { status: 403 });
+    return ownerOnlyResponse();
 
   if (!isSuperAdmin && ctx.project.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
@@ -235,7 +236,7 @@ export async function DELETE(request, { params }) {
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
   const isKollektivOwner = ctx.memberRole === 'owner';
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)
-    return Response.json({ error: 'Csak a tulajdonos törölheti a projektet.' }, { status: 403 });
+    return ownerOnlyResponse();
 
   if (!isSuperAdmin && ctx.project.is_seed)
     return Response.json({ error: 'A mintadokumentum nem törölhető.' }, { status: 403 });

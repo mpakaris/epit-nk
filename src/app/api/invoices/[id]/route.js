@@ -3,12 +3,13 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { invoiceFileRef } from '@/lib/invoiceFile';
+import { ownerOnlyResponse, rowBelongs } from '@/lib/docAccess';
 
 async function resolveAccess(user, invoiceId) {
   const admin = createAdminClient();
   const [{ data: profile }, { data: invoice }] = await Promise.all([
     admin.from('profiles').select('role, display_name').eq('id', user.id).single(),
-    admin.from('invoices').select('id, project_id, uploaded_by, value_huf, category, image_url').eq('id', invoiceId).is('deleted_at', null).single(),
+    admin.from('invoices').select('id, project_id, uploaded_by, value_huf, category, image_url, is_approved, portal_visible, invoice_status').eq('id', invoiceId).is('deleted_at', null).single(),
   ]);
   if (!profile || !invoice) return null;
 
@@ -23,7 +24,7 @@ async function resolveAccess(user, invoiceId) {
   const isProjectOwner = project.owner_id === user.id || project.created_by === user.id;
   const isOwnEntry     = invoice.uploaded_by === user.id;
 
-  if (isSuperAdmin || isProjectOwner || isOwnEntry) return { admin, profile, invoice, project };
+  if (isSuperAdmin || isProjectOwner) return { admin, profile, invoice, project, isManager: true };
 
   if (project.collective_id) {
     const { data: mem } = await admin.from('collective_members')
@@ -32,10 +33,13 @@ async function resolveAccess(user, invoiceId) {
       .eq('user_id', user.id)
       .eq('status', 'active')
       .maybeSingle();
-    if (mem && (mem.role === 'owner')) return { admin, profile, invoice, project };
+    if (mem?.role === 'owner') return { admin, profile, invoice, project, isManager: true };
+    if (mem && isOwnEntry) return { admin, profile, invoice, project, isManager: false };
+    if (mem) return { ownerOnly: true };
+    return null;
   }
 
-  return null;
+  return isOwnEntry ? { admin, profile, invoice, project, isManager: false } : null;
 }
 
 export async function PATCH(request, { params }) {
@@ -46,6 +50,7 @@ export async function PATCH(request, { params }) {
 
   const ctx = await resolveAccess(user, id);
   if (!ctx) return Response.json({ error: 'Nincs hozzáférés' }, { status: 403 });
+  if (ctx.ownerOnly) return ownerOnlyResponse();
   const { admin, profile, project } = ctx;
 
   const statusBlocked = await checkCollectiveStatus(admin, project.collective_id);
@@ -59,6 +64,16 @@ export async function PATCH(request, { params }) {
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
 
+  if (!ctx.isManager) {
+    // An approved expense is the owner's decision; payment and client visibility always are
+    const changes = key => key in fields && (fields[key] || false) !== (ctx.invoice[key] || false);
+    if (ctx.invoice.is_approved || changes('portal_visible') || changes('invoice_status')) return ownerOnlyResponse();
+    delete update.portal_visible;
+    delete update.invoice_status;
+  }
+  if (!await rowBelongs(admin, 'project_rooms', update.room_id, 'project_id', project.id))
+    return Response.json({ error: 'Not found' }, { status: 404 });
+
   // The storage path follows from the file, and only a changed file is checked
   if ('image_url' in fields && fields.image_url !== ctx.invoice.image_url) {
     const file = invoiceFileRef(fields.image_url, { userId: user.id, isSuperAdmin: profile.role === 'superadmin' });
@@ -66,7 +81,10 @@ export async function PATCH(request, { params }) {
     Object.assign(update, file);
   }
 
-  const { data, error } = await admin.from('invoices').update(update).eq('id', id).select().single();
+  let write = admin.from('invoices').update(update).eq('id', id);
+  // An approval that lands while this request runs wins
+  if (!ctx.isManager) write = write.not('is_approved', 'is', true);
+  const { data, error } = await write.select().single();
   if (error) {
     logAudit({ entityId: project.collective_id || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'invoice.edit_failed', targetType: 'project', targetId: project.id, targetName: project.name, details: { invoice_id: id, error: error.message } });
     return Response.json({ error: error.message }, { status: 400 });
@@ -104,6 +122,7 @@ export async function DELETE(request, { params }) {
 
   const ctx = await resolveAccess(user, id);
   if (!ctx) return Response.json({ error: 'Nincs hozzáférés' }, { status: 403 });
+  if (ctx.ownerOnly) return ownerOnlyResponse();
   const { admin, profile, project } = ctx;
 
   const statusBlockedDel = await checkCollectiveStatus(admin, project.collective_id);
@@ -111,6 +130,8 @@ export async function DELETE(request, { params }) {
 
   if (ctx.profile.role !== 'superadmin' && project.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
+
+  if (!ctx.isManager && ctx.invoice.is_approved) return ownerOnlyResponse();
 
   const { error } = await admin.from('invoices').update({
     deleted_at:       new Date().toISOString(),

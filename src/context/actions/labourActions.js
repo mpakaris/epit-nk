@@ -1,5 +1,6 @@
 import { canMutateEntry } from '@/lib/permissions';
 import { apiFetch } from '@/lib/apiFetch';
+import { refuseOwnerOnly } from '@/lib/ownerOnly';
 
 export function makeLabourActions({
   labourEntries, projects, setLabourEntries,
@@ -23,7 +24,7 @@ export function makeLabourActions({
     const proj  = entry ? projects.find(p => p.id === entry.project_id) : null;
     if (proj) {
       if (!canMutateEntry({ doc: proj, entry, uid, isEffectiveSuperAdmin, collectives }))
-        throw new Error('Nincs jogosultsága!');
+        refuseOwnerOnly();
     }
     const res = await apiFetch(`/api/labour-entries/${entryId}`, {
       method: 'PATCH',
@@ -41,7 +42,7 @@ export function makeLabourActions({
     const proj  = entry ? projects.find(p => p.id === entry.project_id) : null;
     if (proj) {
       if (!canMutateEntry({ doc: proj, entry, uid, isEffectiveSuperAdmin, collectives }))
-        throw new Error('Nincs jogosultsága!');
+        refuseOwnerOnly();
     }
     const res = await apiFetch(`/api/labour-entries/${entryId}`, { method: 'DELETE' });
     const json = await res.json();

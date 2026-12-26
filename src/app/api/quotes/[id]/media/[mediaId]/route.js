@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function DELETE(request, { params }) {
   const { id: quoteId, mediaId } = await params;
@@ -26,8 +27,8 @@ export async function DELETE(request, { params }) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', quote.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
-    if (!mem || (mem.role !== 'owner'))
-      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (!mem) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (mem.role !== 'owner') return ownerOnlyResponse();
   }
 
   const readOnly = await checkReadOnly(admin, 'quotes', quoteId, profile?.role);

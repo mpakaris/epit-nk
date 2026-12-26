@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { holdsOthersRows, ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getCtx(quoteId, sectionId) {
   const supabase = await createClient();
@@ -63,7 +64,7 @@ export async function PATCH(request, { params }) {
 
   // Members can only edit their own sections; quote owner/collective owner/superadmin can edit all
   if (!ctx.isSuperAdmin && !ctx.isQuoteOwner && !ctx.isKollektivOwner && !ctx.isSectionOwner)
-    return Response.json({ error: 'Csak a saját szekciót szerkesztheted.' }, { status: 403 });
+    return ownerOnlyResponse();
 
   const statusBlocked = await checkCollectiveStatus(ctx.admin, ctx.quote.collective_id);
   if (statusBlocked) return statusBlocked;
@@ -100,7 +101,10 @@ export async function DELETE(request, { params }) {
 
   // Members can only delete their own sections; quote owner/collective owner/superadmin can delete all
   if (!ctx.isSuperAdmin && !ctx.isQuoteOwner && !ctx.isKollektivOwner && !ctx.isSectionOwner)
-    return Response.json({ error: 'Csak a saját szekciót törölheted.' }, { status: 403 });
+    return ownerOnlyResponse();
+  if (!ctx.isSuperAdmin && !ctx.isQuoteOwner && !ctx.isKollektivOwner && await holdsOthersRows(ctx.admin, ctx.user.id, sectionId, [
+    ['quote_entries', 'section_id', 'user_id'], ['quote_drawings', 'section_id', 'created_by'], ['media_items', 'owner_id', 'created_by'],
+  ])) return ownerOnlyResponse();
 
   // Section deletion is allowed even in frozen collectives — skip collective status check here.
 

@@ -3,11 +3,12 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { invoiceFileRef } from '@/lib/invoiceFile';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function resolveCtx(user, invoiceId) {
   const admin = createAdminClient();
   const { data: invoice } = await admin.from('invoices')
-    .select('id, project_id, uploaded_by').eq('id', invoiceId).is('deleted_at', null).single();
+    .select('id, project_id, uploaded_by, is_approved').eq('id', invoiceId).is('deleted_at', null).single();
   if (!invoice) return null;
   const { data: project } = await admin.from('projects')
     .select('id, owner_id, created_by, collective_id').eq('id', invoice.project_id).is('deleted_at', null).single();
@@ -19,14 +20,16 @@ async function resolveCtx(user, invoiceId) {
   const isEntryOwner   = invoice.uploaded_by === user.id;
 
   let memberRole = null;
-  if (!isSuperAdmin && !isProjectOwner && !isEntryOwner && project.collective_id) {
+  if (!isSuperAdmin && !isProjectOwner && project.collective_id) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', project.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
     memberRole = mem?.role ?? null;
   }
 
-  return { admin, invoice, project, isSuperAdmin, isProjectOwner, isEntryOwner, memberRole };
+  // Former members keep nothing, not even their own uploads
+  const own = isEntryOwner && (!project.collective_id || isSuperAdmin || isProjectOwner || memberRole !== null);
+  return { admin, invoice, project, isSuperAdmin, isProjectOwner, isEntryOwner: own, memberRole };
 }
 
 // GET — any project member may view
@@ -59,7 +62,9 @@ export async function POST(request, { params }) {
 
   const isKollektivOwner = ctx.memberRole === 'owner';
   if (!ctx.isSuperAdmin && !ctx.isProjectOwner && !ctx.isEntryOwner && !isKollektivOwner)
-    return Response.json({ error: 'Csak a számla feltöltője vagy a projekt tulajdonosa adhat hozzá bizonylatot.' }, { status: 403 });
+    return ownerOnlyResponse();
+  if (!ctx.isSuperAdmin && !ctx.isProjectOwner && !isKollektivOwner && ctx.invoice.is_approved)
+    return ownerOnlyResponse();
 
   const readOnly = await checkReadOnly(ctx.admin, 'projects', ctx.project.id, ctx.isSuperAdmin ? 'superadmin' : null);
   if (readOnly) return readOnly;

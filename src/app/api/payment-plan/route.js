@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { projectAccess } from '@/lib/projectAccess';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function resolveAccess(userId) {
   const admin = createAdminClient();
@@ -78,7 +79,7 @@ export async function POST(request) {
     const { allowed } = await isProjectOwnerOrAdmin(admin, user.id, project_id);
     if (!allowed) {
       logAudit({ entityId: user.id, userId: user.id, userName: profile.display_name || '', action: 'Payment plan creation denied', targetType: 'payment_item', details: { error: 'Permission denied', project_id } });
-      return Response.json({ error: 'Csak a projekt tulajdonosa adhat hozzá fizetési tételt.' }, { status: 403 });
+      return ownerOnlyResponse();
     }
   }
 

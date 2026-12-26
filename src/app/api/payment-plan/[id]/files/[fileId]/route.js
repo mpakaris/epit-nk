@@ -5,6 +5,7 @@ import { logAudit } from '@/lib/audit';
 import { projectAccess } from '@/lib/projectAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function DELETE(request, { params }) {
   const { id: itemId, fileId } = await params;
@@ -31,7 +32,7 @@ export async function DELETE(request, { params }) {
   const { data: item } = await admin.from('payment_plan_items').select('project_id').eq('id', itemId).maybeSingle();
   const { project, canManage } = await projectAccess(admin, item?.project_id, user.id, profile.role);
   if (!project) return Response.json({ error: 'Projekt nem található' }, { status: 404 });
-  if (!canManage) return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });
+  if (!canManage) return ownerOnlyResponse();
   const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
   if (readOnly) return readOnly;
   const frozen = await checkCollectiveStatus(admin, project.collective_id);

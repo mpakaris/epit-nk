@@ -3951,6 +3951,7 @@
     "readonly": "Dieses Dokument ist schreibgeschützt.",
     "frozen": "Dieses Kollektiv kann derzeit nicht geändert werden.",
     "rejected": "Die Aktion ist fehlgeschlagen.",
+    "ownerOnly": "Das ist nur dem Inhaber erlaubt.",
     "signIn": "Anmelden",
     "loadFailed": "Die Daten konnten nicht geladen werden.",
     "retry": "Erneut versuchen",

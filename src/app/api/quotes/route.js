@@ -7,6 +7,7 @@ import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { jobLink } from '@/lib/jobs';
 import { preCheckLink } from '@/lib/preCheckPrefill';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 // Returns the caller's personal quotes (collective_id IS NULL) regardless of active workspace.
 // Used by the project/survey new-form pickers when the user is in collective context.
@@ -66,7 +67,7 @@ export async function POST(request) {
       .eq('status', 'active')
       .maybeSingle();
     if (!mem || (mem.role !== 'owner'))
-      return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre ajánlatot.' }, { status: 403 });
+      return ownerOnlyResponse();
   }
 
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);

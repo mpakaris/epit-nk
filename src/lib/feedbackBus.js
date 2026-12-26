@@ -24,7 +24,7 @@ export function dialogOpened() {
 }
 
 // The standard dialog, only when the screen does not show its own message in the meantime.
-export function reportFailure(error) {
+export function reportFailure(error, delay = FALLBACK_DELAY) {
   if (!listener) return;
-  setTimeout(() => { if (openDialogs === 0) listener?.(error); }, FALLBACK_DELAY);
+  setTimeout(() => { if (openDialogs === 0) listener?.(error); }, delay);
 }

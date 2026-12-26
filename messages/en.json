@@ -3951,6 +3951,7 @@
     "readonly": "This document is read-only.",
     "frozen": "This collective cannot be changed at the moment.",
     "rejected": "That did not work.",
+    "ownerOnly": "This is allowed only for the owner.",
     "signIn": "Sign in",
     "loadFailed": "Your data could not be loaded.",
     "retry": "Try again",

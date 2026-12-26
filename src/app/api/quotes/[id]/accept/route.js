@@ -5,6 +5,7 @@ import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { hasPendingTransfer } from '@/lib/transferLock';
 import { liveProject, linkQuoteToProject, copyQuoteRooms, reopenJob } from '@/lib/quoteProject';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -32,7 +33,7 @@ export async function POST(request, { params }) {
     isKollektivOwner = mem?.role === 'owner';
   }
   if (!isOwner && !isKollektivOwner) {
-    return Response.json({ error: 'Csak a tulajdonos fogadhatja el az ajánlatot.' }, { status: 403 });
+    return ownerOnlyResponse();
   }
 
   if (quote.is_read_only)

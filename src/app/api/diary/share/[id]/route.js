@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { projectAccess } from '@/lib/projectAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 // DELETE /api/diary/share/[id] — delete share token (project owner or collective owner)
 export async function DELETE(request, { params }) {
@@ -20,7 +21,7 @@ export async function DELETE(request, { params }) {
   const { data: token } = await admin.from('diary_share_tokens').select('id, project_id').eq('id', id).single();
   if (!token) return Response.json({ error: 'Token not found' }, { status: 404 });
   const { project, canManage } = await projectAccess(admin, token.project_id, user.id, profile.role);
-  if (!project || !canManage) return Response.json({ error: 'Access denied' }, { status: 403 });
+  if (!project || !canManage) return ownerOnlyResponse();
   const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
   if (readOnly) return readOnly;
   const frozen = await checkCollectiveStatus(admin, project.collective_id);

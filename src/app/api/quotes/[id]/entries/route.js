@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkItemLimit } from '@/lib/subscriptionLimits';
+import { rowBelongs } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id: quoteId } = await params;
@@ -33,11 +34,16 @@ export async function POST(request, { params }) {
 
   const body = await request.json();
 
+  if (!await rowBelongs(admin, 'quote_sections', body.section_id, 'quote_id', quoteId))
+    return Response.json({ error: 'Not found' }, { status: 404 });
+
   if (body.section_id) {
     const itemCheck = await checkItemLimit(admin, body.section_id, 'quote_entries', 'section_id');
     if (!itemCheck.allowed)
       return Response.json({ error: `Szekciónként maximum ${itemCheck.limit} tétel adható hozzá.` }, { status: 403 });
   }
+
+  const { data: author } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
 
   const { data, error } = await admin.from('quote_entries').insert([{
     quote_id:         quoteId,
@@ -50,7 +56,7 @@ export async function POST(request, { params }) {
     amount_huf:       Number(body.amount_huf),
     notes:            body.notes            || '',
     section_id:            body.section_id            || null,
-    created_by_name:       body.created_by_name       || null,
+    created_by_name:       author?.display_name || null,
     pricing_product_id:         body.pricing_product_id         || null,
     pricing_product_name:       body.pricing_product_name       || null,
     pricing_product_image_url:  body.pricing_product_image_url  || null,
@@ -59,10 +65,9 @@ export async function POST(request, { params }) {
 
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
-  const { data: userName } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
   logAudit({
     entityId: quote.collective_id || user.id, userId: user.id,
-    userName: userName?.display_name || user.email,
+    userName: author?.display_name || user.email,
     action: 'entry.added', targetType: 'quote', targetId: quoteId,
     details: { work_description: data.work_description, amount_huf: data.amount_huf, entry_type: data.entry_type },
   });

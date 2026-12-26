@@ -1,6 +1,7 @@
 'use client';
 
 import TransferButton from '@/components/desktop/TransferButton';
+import { ownerOnlyClick } from '@/lib/ownerOnly';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
@@ -267,6 +268,11 @@ function ProjectDetailClientInner({
   const isCollectiveFrozen = !!project.collective_id && collectives?.find(c => c.collective_id === project.collective_id)?.status === 'frozen';
   const canManageProject = !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isKollektivOwner || project.created_by === currentUser?.id || project.owner_id === currentUser?.id);
 
+  // Contributors see the owner's controls too; using one says why nothing happens
+  const isContributorHere = !isKollektivOwner && project.owner_id !== currentUser?.id && project.created_by !== currentUser?.id;
+  const mayAddOwn = isContributorHere && !isDocLocked && !isReadOnly && !isCollectiveFrozen;
+  const ownerOnly = isContributorHere ? ownerOnlyClick : undefined;
+
   // Routes upgrade modal to owner, "contact owner" message to contributors
   const guardReadOnly = (flag = isReadOnly || isCollectiveFrozen) => {
     if (!flag) return false;
@@ -372,12 +378,12 @@ function ProjectDetailClientInner({
   // One-time room import on first load for projects with a linked quote but no rooms yet
   const syncedRef = React.useRef(false);
   React.useEffect(() => {
-    if (syncedRef.current || projectRooms.length > 0) return;
+    if (syncedRef.current || projectRooms.length > 0 || !canManageProject) return;
     const linkedQuote = (quotes || []).find(q => q.project_id === project.id);
     if (!linkedQuote) return;
     syncedRef.current = true;
     syncRoomsFromQuote(project.id).catch(() => {});
-  }, [project.id, projectRooms.length, quotes]);
+  }, [project.id, projectRooms.length, quotes, canManageProject]);
 
   const [openSections, setOpenSections] = useState({ expenses: true, diary: false, payment: false });
 
@@ -809,7 +815,7 @@ function ProjectDetailClientInner({
           <span style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em', color: '#0E1116' }}>{t('headlineExpenses')}</span>
           <span className="dk-badge">{fin.projectInvoices.filter(i => i.category !== 'labour').length + fin.projectLabour.length + fin.projectInvoices.filter(i => i.category === 'labour').length}</span>
           <span style={{ flex: 1 }} />
-          {(canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && openSections.expenses && (
+          {(mayAddOwn || canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && openSections.expenses && (
             <button type="button" className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', flexShrink: 0, background: '#263248', color: '#fff' }} onClick={e => { e.stopPropagation(); if (guardReadOnly()) return; setNewExpenseOpen(true); }}>
               <Plus size={14} /> {t('newExpenseBtn')}
             </button>
@@ -873,7 +879,7 @@ function ProjectDetailClientInner({
                 <Receipt size={28} style={{ margin: '0 auto 0.5rem', display: 'block', opacity: 0.4 }} />
                 <div style={{ fontWeight: 700, fontSize: 15, color: '#0E1116', marginBottom: 4 }}>{t('noExpensesTitle')}</div>
                 <div style={{ fontSize: 13, marginBottom: 16 }}>{t('noExpensesText')}</div>
-                {(canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && (
+                {(mayAddOwn || canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && (
                   <button type="button" onClick={e => { if (guardReadOnly()) return; setNewExpenseOpen(true); }} className="dk-btn dk-btn-dark" style={{ height: 40, fontSize: 13, margin: '0 auto' }}>
                     <Plus size={15} /> {t('newExpenseBtn')}
                   </button>
@@ -1089,8 +1095,8 @@ function ProjectDetailClientInner({
               <span style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em', color: '#0E1116' }}>{t('sectionPayments')}</span>
               <span className="dk-badge">{paymentPlan.length}</span>
               <span style={{ flex: 1 }} />
-              {(canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && openSections.payment && (
-                <button type="button" className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', flexShrink: 0, background: '#263248', color: '#fff' }} onClick={e => { e.stopPropagation(); if (guardReadOnly()) return; setEditingPayment(null); setShowPaymentModal(true); }}>
+              {(isContributorHere || canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && openSections.payment && (
+                <button type="button" onClickCapture={ownerOnly} className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', flexShrink: 0, background: '#263248', color: '#fff' }} onClick={e => { e.stopPropagation(); if (guardReadOnly()) return; setEditingPayment(null); setShowPaymentModal(true); }}>
                   <Plus size={14} /> {t('addPaymentItem')}
                 </button>
               )}
@@ -1100,8 +1106,8 @@ function ProjectDetailClientInner({
               <div style={{ padding: '2.5rem 1.5rem', textAlign: 'center', borderTop: '1px solid #EDEBE5' }}>
                 <Wallet size={28} style={{ margin: '0 auto 0.5rem', display: 'block', opacity: 0.4 }} />
                 <div style={{ fontWeight: 700, fontSize: 15, color: '#0E1116', marginBottom: 4 }}>{t('paymentPlanEmpty')}</div>
-                {(canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && (
-                  <button type="button" className="dk-btn" style={{ height: 40, fontSize: 13, margin: '12px auto 0', background: '#263248', color: '#fff' }} onClick={() => { if (guardReadOnly()) return; setEditingPayment(null); setShowPaymentModal(true); }}>
+                {(isContributorHere || canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && (
+                  <button type="button" className="dk-btn" style={{ height: 40, fontSize: 13, margin: '12px auto 0', background: '#263248', color: '#fff' }} onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; setEditingPayment(null); setShowPaymentModal(true); }}>
                     <Plus size={15} /> {t('addPaymentItem')}
                   </button>
                 )}
@@ -1122,6 +1128,7 @@ function ProjectDetailClientInner({
                   return (
                     <button key={item.id} type="button"
                       className="dk-tr dk-sr" style={{ display: 'grid', gridTemplateColumns: '1fr 110px 24px 110px 100px', cursor: (canManageProject || isReadOnly) ? 'pointer' : 'default' }}
+                      onClickCapture={ownerOnly}
                       onClick={() => { if (canManageProject || isReadOnly) { setEditingPayment(item); setShowPaymentModal(true); } }}
                     >
                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{item.label}</b></span>
@@ -1215,13 +1222,14 @@ function ProjectDetailClientInner({
                   <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>{t('asideStatusLabel')}</span>
                   <div style={{ display: 'flex', gap: 6 }}>
                     {['active', 'paused', 'closed'].map(s => {
-                      const canClick = canManageProject || (isOwner && isReadOnly);
+                      const canClick = isContributorHere || canManageProject || (isOwner && isReadOnly);
                       return (
                         <button
                           key={s}
                           type="button"
                           className="dk-chip"
                           disabled={!canClick}
+                          onClickCapture={ownerOnly}
                           onClick={() => {
                             if (isCollectiveFrozen) { openContactOwner(); return; }
                             if (isOwner && isReadOnly) { openUpgrade(); return; }
@@ -1299,12 +1307,13 @@ function ProjectDetailClientInner({
                   const hasLinkedQuote = quoteTotal > 0;
                   if (hasLinkedQuote) return null;
                   const targetCost = hasLinkedQuote ? quoteTotal : (liveProject.cost_target ?? null);
-                  const canEditTarget = canManageProject || (isOwner && isReadOnly);
+                  const canEditTarget = isContributorHere || canManageProject || (isOwner && isReadOnly);
                   const isClickable = !hasLinkedQuote && canEditTarget;
                   return (
                     <section
                       className="dk-card"
                       style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10, cursor: isClickable ? 'pointer' : 'default' }}
+                      onClickCapture={ownerOnly}
                       onClick={isClickable ? () => { if (guardReadOnly()) return; setCostTargetInput(liveProject.cost_target != null ? String(liveProject.cost_target) : ''); setCostTargetModal(true); } : undefined}
                       role={isClickable ? 'button' : undefined}
                       tabIndex={isClickable ? 0 : undefined}

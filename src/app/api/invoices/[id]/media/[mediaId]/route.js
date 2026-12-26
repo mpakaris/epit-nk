@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function DELETE(request, { params }) {
   const { id, mediaId } = await params;
@@ -11,7 +12,7 @@ export async function DELETE(request, { params }) {
 
   const admin = createAdminClient();
   const { data: invoice } = await admin.from('invoices')
-    .select('project_id, uploaded_by').eq('id', id).is('deleted_at', null).single();
+    .select('project_id, uploaded_by, is_approved').eq('id', id).is('deleted_at', null).single();
   if (!invoice) return Response.json({ error: 'Not found' }, { status: 404 });
 
   const { data: project } = await admin.from('projects')
@@ -23,16 +24,20 @@ export async function DELETE(request, { params }) {
   const isEntryOwner   = invoice.uploaded_by === user.id;
 
   let isKollektivOwner = false;
-  if (!isSuperAdmin && !isProjectOwner && !isEntryOwner && project?.collective_id) {
+  let isMember = false;
+  if (!isSuperAdmin && !isProjectOwner && project?.collective_id) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', project.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
     isKollektivOwner = mem?.role === 'owner';
+    isMember = !!mem;
   }
 
-  if (!isSuperAdmin && !isProjectOwner && !isEntryOwner && !isKollektivOwner) {
+  const manages = isSuperAdmin || isProjectOwner || isKollektivOwner;
+  const ownOpen = isEntryOwner && !invoice.is_approved && (!project?.collective_id || isMember);
+  if (!manages && !ownOpen) {
     logAudit({ userId: user.id, action: 'Invoice media delete denied', targetType: 'invoice_media', targetId: mediaId, details: { error: 'Permission denied', invoice_id: id } });
-    return Response.json({ error: 'Csak a számla feltöltője vagy a projekt tulajdonosa törölhet bizonylatot.' }, { status: 403 });
+    return ownerOnlyResponse();
   }
 
   const readOnly = await checkReadOnly(admin, 'projects', invoice.project_id, profile?.role);

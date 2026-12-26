@@ -15,7 +15,7 @@ export async function surveyLink(admin, { surveyId, userId, collectiveId }) {
     || (!!survey.collective_id && (access.memberRole === 'owner')));
   const sameSpace = !!survey && ((survey.collective_id || null) === workspace
     || (!survey.collective_id && survey.owner_id === userId));
-  const linkable = !!access?.allowed && (workspace ? manages && sameSpace : !!survey.collective_id || access.isOwner);
+  const linkable = !!access?.allowed && (workspace ? manages && sameSpace : manages || access.isOwner);
   return { survey, linkable, manages };
 }
 

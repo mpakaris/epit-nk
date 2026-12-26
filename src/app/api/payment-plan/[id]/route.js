@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function resolveItem(userId, itemId) {
   const admin = createAdminClient();
@@ -35,7 +36,7 @@ export async function PATCH(request, { params }) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const { admin, profile, item, project, allowed } = await resolveItem(user.id, id);
-  if (!allowed) return Response.json({ error: 'Csak a projekt tulajdonosa módosíthatja a fizetési tervet.' }, { status: 403 });
+  if (!allowed) return ownerOnlyResponse();
   if (!item) return Response.json({ error: 'Nem található' }, { status: 404 });
 
   const readOnly = await checkReadOnly(admin, 'projects', item.project_id, profile.role);
@@ -66,7 +67,7 @@ export async function DELETE(request, { params }) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const { admin, profile: profileDel, item, project, allowed } = await resolveItem(user.id, id);
-  if (!allowed) return Response.json({ error: 'Csak a projekt tulajdonosa törölhet fizetési tételt.' }, { status: 403 });
+  if (!allowed) return ownerOnlyResponse();
   if (!item) return Response.json({ error: 'Nem található' }, { status: 404 });
 
   const readOnly = await checkReadOnly(admin, 'projects', item.project_id, profileDel.role);

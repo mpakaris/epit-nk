@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, r2PublicUrl } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 const MAX_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
 
@@ -34,7 +35,7 @@ export async function POST(request, { params }) {
       const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', project.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
       isKollektivOwner = mem?.role === 'owner';
     }
-    if (!isOwner && !isKollektivOwner) return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });
+    if (!isOwner && !isKollektivOwner) return ownerOnlyResponse();
   }
 
   const readOnly = await checkReadOnly(admin, 'projects', item.project_id, profile.role);

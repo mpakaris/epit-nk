@@ -6,6 +6,7 @@ import { getEmailContent, wrapEmail, buildPortalCtaHtml } from '@/lib/emailTempl
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id: itemId } = await params;
@@ -42,7 +43,7 @@ export async function POST(request, { params }) {
     }
     if (!isOwner && !isKollektivOwner) {
       logAudit({ entityId: project.collective_id || user.id, userId: user.id, userName: profile.display_name || '', action: 'Client invoice send denied', targetType: 'payment_item', targetId: itemId, details: { error: 'Permission denied' } });
-      return Response.json({ error: 'Csak a projekt tulajdonosa küldhet számlát.' }, { status: 403 });
+      return ownerOnlyResponse();
     }
   }
 

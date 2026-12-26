@@ -3,12 +3,13 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse, rowBelongs } from '@/lib/docAccess';
 
 async function resolveAccess(user, entryId) {
   const admin = createAdminClient();
   const [{ data: profile }, { data: entry }] = await Promise.all([
     admin.from('profiles').select('role, display_name').eq('id', user.id).single(),
-    admin.from('labour_entries').select('id, project_id, uploaded_by, labour_type, hours, unit, value_huf').eq('id', entryId).single(),
+    admin.from('labour_entries').select('id, project_id, uploaded_by, labour_type, hours, hourly_rate, unit, value_huf, portal_visible').eq('id', entryId).single(),
   ]);
   if (!profile || !entry) return null;
 
@@ -23,7 +24,7 @@ async function resolveAccess(user, entryId) {
   const isProjectOwner = project.owner_id === user.id || project.created_by === user.id;
   const isOwnEntry     = entry.uploaded_by === user.id;
 
-  if (isSuperAdmin || isProjectOwner || isOwnEntry) return { admin, profile, entry, project };
+  if (isSuperAdmin || isProjectOwner) return { admin, profile, entry, project, isManager: true };
 
   if (project.collective_id) {
     const { data: mem } = await admin.from('collective_members')
@@ -32,10 +33,13 @@ async function resolveAccess(user, entryId) {
       .eq('user_id', user.id)
       .eq('status', 'active')
       .maybeSingle();
-    if (mem && (mem.role === 'owner')) return { admin, profile, entry, project };
+    if (mem?.role === 'owner') return { admin, profile, entry, project, isManager: true };
+    if (mem && isOwnEntry) return { admin, profile, entry, project, isManager: false };
+    if (mem) return { ownerOnly: true };
+    return null;
   }
 
-  return null;
+  return isOwnEntry ? { admin, profile, entry, project, isManager: false } : null;
 }
 
 export async function PATCH(request, { params }) {
@@ -46,6 +50,7 @@ export async function PATCH(request, { params }) {
 
   const ctx = await resolveAccess(user, id);
   if (!ctx) return Response.json({ error: 'Nincs hozzáférés' }, { status: 403 });
+  if (ctx.ownerOnly) return ownerOnlyResponse();
   const { admin, profile, entry, project } = ctx;
 
   const statusBlocked = await checkCollectiveStatus(admin, project.collective_id);
@@ -58,6 +63,13 @@ export async function PATCH(request, { params }) {
   const allowed = ['labour_type', 'hours', 'hourly_rate', 'unit', 'date', 'end_date', 'description', 'room_id', 'portal_visible', 'counts_as_expense'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
+
+  if (!ctx.isManager) {
+    if ('portal_visible' in update && !!update.portal_visible !== !!entry.portal_visible) return ownerOnlyResponse();
+    delete update.portal_visible;
+  }
+  if (!await rowBelongs(admin, 'project_rooms', update.room_id, 'project_id', project.id))
+    return Response.json({ error: 'Not found' }, { status: 404 });
 
   if ('hours' in update || 'hourly_rate' in update) {
     const h = update.hours       ?? entry.hours       ?? 0;
@@ -98,6 +110,7 @@ export async function DELETE(request, { params }) {
 
   const ctx = await resolveAccess(user, id);
   if (!ctx) return Response.json({ error: 'Nincs hozzáférés' }, { status: 403 });
+  if (ctx.ownerOnly) return ownerOnlyResponse();
   const { admin, profile, project } = ctx;
 
   const statusBlockedDel = await checkCollectiveStatus(admin, project.collective_id);

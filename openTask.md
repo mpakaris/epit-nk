@@ -418,3 +418,22 @@ To check on a phone and on desktop (tests do not cover this UI):
 
 - [ ] The `demo_events` database table is no longer written or read. Dropping it needs a migration and deletes its history.
 - [ ] The login form shows the raw English message "Invalid login credentials" (R8, R10).
+
+## Collective permissions (audit 2026-12-26)
+
+The leaks are fixed in code (`docs/_audit/collective-permissions-2026-12-26.md`); deploy them.
+
+Still hidden or unchanged:
+- [ ] Phone screens: show the owner's controls to contributors (waits for the mobile refactor).
+- [ ] Desktop project: client sharing block, and approve / send in the invoice drawer, are still hidden from contributors.
+
+Decide:
+- [ ] May contributors add drawings and photos to an offer? Today owner-only.
+- [ ] A contributor whose document was transferred into the collective still counts as its owner (`created_by`).
+
+Reported in review, not verified, not fixed:
+- [ ] `room_id` not checked against the project: `invoices` POST, `labour-entries` POST, `diary` POST/PATCH, `invoice-splits`. `entry_id` / `section_id` on drawings, `survey_entry_id` on offer sections, `source_section_id` on project rooms, and `apply-template` (section and another user's template).
+- [ ] Survey content can still leave through `quotes/[id]/duplicate-survey-media` and `import-survey`.
+- [ ] `shared_with` is not cleaned when a member is removed; shared users get more rights in the UI than on the server.
+- [ ] Accepted or rejected offers are locked only in the UI.
+- [ ] Frozen-collective check missing on survey items, generate-items, project rooms, drawings, invoice media, splits, payment plan.

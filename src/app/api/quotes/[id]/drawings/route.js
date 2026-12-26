@@ -4,6 +4,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getCallerAndQuote(quoteId, user, admin) {
   const { data: quote } = await admin
@@ -16,8 +17,8 @@ async function getCallerAndQuote(quoteId, user, admin) {
     const { data: mem } = await admin.from('collective_members')
       .select('role').eq('collective_id', quote.collective_id)
       .eq('user_id', user.id).eq('status', 'active').maybeSingle();
-    if (!mem || (mem.role !== 'owner'))
-      return { err: 'Forbidden', status: 403 };
+    if (!mem) return { err: 'Forbidden', status: 403 };
+    if (mem.role !== 'owner') return { err: 'Forbidden', status: 403, ownerOnly: true };
   }
   return { quote };
 }
@@ -33,6 +34,7 @@ export async function POST(request, { params }) {
   const { data: profile } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
 
   const ctx = await getCallerAndQuote(quoteId, user, admin);
+  if (ctx.ownerOnly) return ownerOnlyResponse();
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
   if (ctx.quote.is_read_only)

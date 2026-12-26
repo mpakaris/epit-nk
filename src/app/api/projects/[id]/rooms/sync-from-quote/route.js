@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { copyQuoteRooms } from '@/lib/quoteProject';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id: projectId } = await params;
@@ -20,12 +21,16 @@ export async function POST(request, { params }) {
   const isSuperAdmin = profile.role === 'superadmin';
   const isOwner = project.owner_id === user.id || project.created_by === user.id;
   let isCollectiveMember = false;
+  let isKollektivOwner = false;
   if (!isSuperAdmin && !isOwner && project.collective_id) {
-    const { data: mem } = await admin.from('collective_members').select('user_id').eq('collective_id', project.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
+    const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', project.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
     isCollectiveMember = !!mem;
+    isKollektivOwner = mem?.role === 'owner';
   }
   if (!isSuperAdmin && !isOwner && !isCollectiveMember)
     return Response.json({ error: 'Forbidden' }, { status: 403 });
+  // It writes the quoted amounts, which are the owner's
+  if (!isSuperAdmin && !isOwner && !isKollektivOwner) return ownerOnlyResponse();
   if (!isSuperAdmin && project.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 

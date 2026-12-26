@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { listLimitBlock } from '@/lib/listLimits';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 // PUT — replace all splits for one invoice
 export async function PUT(request) {
@@ -33,7 +34,7 @@ export async function PUT(request) {
       isCollectiveAdmin = mem?.role === 'owner';
     }
     if (!isOwner && !isCollectiveAdmin) {
-      return Response.json({ error: 'Nincs jogosultság' }, { status: 403 });
+      return ownerOnlyResponse();
     }
   }
 

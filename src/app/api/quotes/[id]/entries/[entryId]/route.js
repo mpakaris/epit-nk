@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { isActiveMember, ownerOnlyResponse, rowBelongs } from '@/lib/docAccess';
 
 async function getCtx(quoteId, entryId) {
   const supabase = await createClient();
@@ -10,7 +11,7 @@ async function getCtx(quoteId, entryId) {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
-  const { data: entry } = await admin.from('quote_entries').select('*').eq('id', entryId).single();
+  const { data: entry } = await admin.from('quote_entries').select('*').eq('id', entryId).eq('quote_id', quoteId).maybeSingle();
   if (!entry) return { err: 'Not found', status: 404 };
 
   const isSuperAdmin = profile?.role === 'superadmin';
@@ -18,10 +19,11 @@ async function getCtx(quoteId, entryId) {
 
   // Always fetch quote so we have collective_id for status check
   const { data: quote } = await admin.from('quotes').select('collective_id, owner_id, created_by, is_read_only').eq('id', quoteId).is('deleted_at', null).single();
-  const collectiveId = quote?.collective_id || null;
+  if (!quote) return { err: 'Not found', status: 404 };
+  const collectiveId = quote.collective_id || null;
   const isReadOnly   = !!quote?.is_read_only;
 
-  if (isSuperAdmin || isOwn) return { user, admin, entry, isSuperAdmin, collectiveId, isReadOnly };
+  if (isSuperAdmin || (isOwn && (!collectiveId || await isActiveMember(admin, collectiveId, user.id)))) return { user, admin, entry, isSuperAdmin, collectiveId, isReadOnly };
 
   // Quote owner or collective owner can also modify
   const isQuoteOwner = quote?.owner_id === user.id || quote?.created_by === user.id;
@@ -33,12 +35,13 @@ async function getCtx(quoteId, entryId) {
     if (mem?.role === 'owner') return { user, admin, entry, isSuperAdmin, collectiveId, isReadOnly };
   }
 
-  return { err: 'Forbidden', status: 403 };
+  return { err: 'Forbidden', status: 403, ownerOnly: !!collectiveId && await isActiveMember(admin, collectiveId, user.id) };
 }
 
 export async function PATCH(request, { params }) {
   const { id: quoteId, entryId } = await params;
   const ctx = await getCtx(quoteId, entryId);
+  if (ctx.ownerOnly) return ownerOnlyResponse();
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
   if (!ctx.isSuperAdmin && ctx.isReadOnly)
@@ -51,6 +54,9 @@ export async function PATCH(request, { params }) {
   const allowed = ['work_description', 'quantity', 'unit', 'unit_price', 'amount_huf', 'notes', 'entry_type', 'section_id', 'pricing_product_id', 'pricing_product_name', 'pricing_product_image_url', 'pricing_product_url'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
+
+  if (!await rowBelongs(ctx.admin, 'quote_sections', update.section_id, 'quote_id', quoteId))
+    return Response.json({ error: 'Not found' }, { status: 404 });
 
   const { data, error } = await ctx.admin.from('quote_entries').update(update).eq('id', entryId).select().single();
   if (error) return Response.json({ error: error.message }, { status: 400 });
@@ -69,6 +75,7 @@ export async function PATCH(request, { params }) {
 export async function DELETE(request, { params }) {
   const { id: quoteId, entryId } = await params;
   const ctx = await getCtx(quoteId, entryId);
+  if (ctx.ownerOnly) return ownerOnlyResponse();
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
   if (!ctx.isSuperAdmin && ctx.isReadOnly)

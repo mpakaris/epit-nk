@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -43,7 +44,7 @@ export async function PUT(request, { params }) {
   const canEdit = ctx.isSuperAdmin || ctx.isKollektivOwner || existing.created_by === ctx.user.id;
   if (!canEdit) {
     logAudit({ entityId: ctx.survey?.collective_id || ctx.user.id, userId: ctx.user.id, userName: ctx.profile.display_name || '', action: 'Survey item update denied', targetType: 'survey_item', targetId: itemId, details: { error: 'Permission denied', surveyId } });
-    return Response.json({ error: 'Nincs jogosultság a módosításhoz' }, { status: 403 });
+    return ownerOnlyResponse();
   }
 
   const body = await request.json();
@@ -80,7 +81,7 @@ export async function DELETE(request, { params }) {
   const canDelete = ctx.isSuperAdmin || ctx.isKollektivOwner || existing.created_by === ctx.user.id;
   if (!canDelete) {
     logAudit({ entityId: ctx.survey?.collective_id || ctx.user.id, userId: ctx.user.id, userName: ctx.profile.display_name || '', action: 'Survey item delete denied', targetType: 'survey_item', targetId: itemId, details: { error: 'Permission denied', surveyId } });
-    return Response.json({ error: 'Nincs jogosultság a törléshez' }, { status: 403 });
+    return ownerOnlyResponse();
   }
 
   const { error } = await ctx.admin.from('survey_entry_items')

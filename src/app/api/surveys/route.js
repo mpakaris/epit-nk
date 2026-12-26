@@ -7,6 +7,7 @@ import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { jobLink } from '@/lib/jobs';
 import { preCheckLink } from '@/lib/preCheckPrefill';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function getCallerProfile(supabase, admin) {
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -75,7 +76,7 @@ export async function POST(request) {
       .eq('status', 'active')
       .maybeSingle();
     if (!mem || (mem.role !== 'owner'))
-      return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre felmérést.' }, { status: 403 });
+      return ownerOnlyResponse();
   }
 
   const statusBlocked = await checkCollectiveStatus(admin, collectiveId);

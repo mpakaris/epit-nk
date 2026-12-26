@@ -1,5 +1,6 @@
 import { canMutateEntry } from '@/lib/permissions';
 import { apiFetch } from '@/lib/apiFetch';
+import { refuseOwnerOnly } from '@/lib/ownerOnly';
 
 export function makeInvoiceActions({
   invoices, projects, setInvoices,
@@ -32,7 +33,7 @@ export function makeInvoiceActions({
     const proj    = invoice ? projects.find(p => p.id === invoice.project_id) : null;
     if (proj) {
       if (!canMutateEntry({ doc: proj, entry: invoice, uid, isEffectiveSuperAdmin, collectives }))
-        throw new Error('Nincs jogosultsága!');
+        refuseOwnerOnly();
     }
     const res = await apiFetch(`/api/invoices/${invoiceId}`, {
       method: 'PATCH',
@@ -50,7 +51,7 @@ export function makeInvoiceActions({
     const proj    = invoice ? projects.find(p => p.id === invoice.project_id) : null;
     if (proj) {
       if (!canMutateEntry({ doc: proj, entry: invoice, uid, isEffectiveSuperAdmin, collectives }))
-        throw new Error('Nincs jogosultsága!');
+        refuseOwnerOnly();
     }
     const res = await apiFetch(`/api/invoices/${invoiceId}`, { method: 'DELETE' });
     const json = await res.json();

@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { projectAccess } from '@/lib/projectAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { ownerOnlyResponse } from '@/lib/docAccess';
 
 async function requireAuth(supabase, admin) {
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -52,7 +53,7 @@ export async function POST(request) {
 
   const { project, canManage } = await projectAccess(admin, project_id, profile.id, profile.role);
   if (!project) return Response.json({ error: 'Project not found' }, { status: 404 });
-  if (!canManage) return Response.json({ error: 'Access denied' }, { status: 403 });
+  if (!canManage) return ownerOnlyResponse();
 
   const readOnly = await checkReadOnly(admin, 'projects', project.id, profile.role);
   if (readOnly) return readOnly;

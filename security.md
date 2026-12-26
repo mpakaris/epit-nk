@@ -39,6 +39,8 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 
 ## Fixed since the 2026-10-24 audit
 
+- 2026-12-26, open until deployed: any signed-in user could edit or delete any offer line by id and take over diary photos; collective contributors could change approved expenses, client visibility and other people's entries. `docs/_audit/collective-permissions-2026-12-26.md`; remaining items in `openTask.md`.
+
 Website route accepted any profile column, including owner and premium flag (2026-12-26, not deployed); photo limits were never applied (2026-12-26); plan gates for client portal and calendar (2026-12-26). Diary share token rate limit; invitation registration refuses existing emails; password reset no longer returns the password; god mode UUID is validated on the server; `Secure` flag on god cookies over HTTPS; RLS deny policies and revoked grants (134-138, 141).
 
 ## Rules

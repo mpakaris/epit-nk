@@ -1,6 +1,7 @@
 'use client';
 
 import TransferButton from '@/components/desktop/TransferButton';
+import { ownerOnlyClick } from '@/lib/ownerOnly';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
@@ -397,6 +398,7 @@ function OfferDetailDesktopInner() {
   const canModify     = !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isQuoteOwner || isKollektivOwner || (quote.shared_with || []).includes(currentUser?.id) || isCollMember);
   const isLocked      = quote.status === 'accepted' || quote.status === 'rejected';
   const canEdit       = canModify && !isLocked;
+  const ownerOnly     = isQuoteOwner || isKollektivOwner ? undefined : ownerOnlyClick;
   const linkedProject = quote.project_id ? projects.find(pr => pr.id === quote.project_id) : null;
   const linkedSurvey  = linkedSurveyData;
   const sections      = resolvedSections.sort((a, b) => a.sort_order - b.sort_order || new Date(a.created_at) - new Date(b.created_at));
@@ -866,8 +868,8 @@ function OfferDetailDesktopInner() {
                 <Plus size={13} /> {t('desktop.addEntry')}
               </button>
             )}
-            {!isGeneral && (isQuoteOwner || isKollektivOwner) && (
-              <button type="button" onClick={e => { e.stopPropagation(); setSectionActionMenu(sectionId); }}
+            {!isGeneral && (
+              <button type="button" onClickCapture={ownerOnly} onClick={e => { e.stopPropagation(); setSectionActionMenu(sectionId); }}
                 style={{ width: 32, height: 32, borderRadius: 16, border: 0, background: '#1E293B', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                 <MoreHorizontal size={14} />
               </button>
@@ -1244,8 +1246,8 @@ function OfferDetailDesktopInner() {
                   })()}
 
                   {/* Status actions */}
-                  {(isQuoteOwner || isKollektivOwner) && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {(
+                    <div onClickCapture={ownerOnly} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {!isLocked && (
                         <button className="dk-btn dk-btn-dark" onClick={isCollectiveFrozen ? openContactOwner : isReadOnly ? openUpgrade : openSendConfirm} style={{ width: '100%', justifyContent: 'center', background: '#1D4ED8', color: '#fff' }}>
                           <Send size={16} aria-hidden="true" /> {t('actionSend')}
@@ -1280,7 +1282,8 @@ function OfferDetailDesktopInner() {
                   {/* Secondary actions */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {/* PDF */}
-                    {(isQuoteOwner || isKollektivOwner) && (
+                    <div onClickCapture={ownerOnly} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {(
                       quote.status === 'accepted' ? (
                         <button className="dk-btn dk-btn-l" onClick={handleDownloadPdf} disabled={downloadingPdf} style={{ width: '100%', justifyContent: 'flex-start' }}>
                           {downloadingPdf ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />}
@@ -1294,11 +1297,12 @@ function OfferDetailDesktopInner() {
                     )}
 
                     {/* Duplicate */}
-                    {(isQuoteOwner || isKollektivOwner) && (
+                    {(
                       <button className="dk-btn dk-btn-l" onClick={isCollectiveFrozen ? openContactOwner : isReadOnly ? openUpgrade : () => { setDuplicateTitle(`${quote.title} – ${t('duplicateSuffix')}`); setDuplicateWithClient(true); setDuplicateWithSections(true); setShowDuplicateModal(true); }} style={{ width: '100%', justifyContent: 'flex-start' }}>
                         <Copy size={16} /> {t('actionCopy')}
                       </button>
                     )}
+                    </div>
 
                     {/* History */}
                     <button className="dk-btn dk-btn-l" onClick={openHistory} style={{ width: '100%', justifyContent: 'flex-start' }}>
@@ -1306,8 +1310,8 @@ function OfferDetailDesktopInner() {
                     </button>
 
                     {/* Delete */}
-                    {canModify && (isQuoteOwner || isKollektivOwner) && !quote?.is_seed && (
-                      <button className="dk-btn" onClick={handleDeleteQuote} style={{ width: '100%', justifyContent: 'flex-start', background: '#FDECEC', color: '#B71C1C' }}>
+                    {canModify && !quote?.is_seed && (
+                      <button className="dk-btn" onClickCapture={ownerOnly} onClick={handleDeleteQuote} style={{ width: '100%', justifyContent: 'flex-start', background: '#FDECEC', color: '#B71C1C' }}>
                         <Trash2 size={16} /> {t('actionDelete')}
                       </button>
                     )}
@@ -1318,6 +1322,7 @@ function OfferDetailDesktopInner() {
                 {(isQuoteOwner || isKollektivOwner || client) && (
                   <div
                     className="dk-card"
+                    onClickCapture={ownerOnly}
                     onClick={isCollectiveFrozen ? openContactOwner : isReadOnly ? openUpgrade : canEdit ? () => setShowClientModal(true) : undefined}
                     style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10, cursor: (isCollectiveFrozen || isReadOnly || canEdit) ? 'pointer' : 'default' }}
                   >

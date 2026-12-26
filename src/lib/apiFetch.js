@@ -43,9 +43,11 @@ export async function apiFetch(url, { quiet = false, timeout = READ_TIMEOUT, ...
   let body = null;
   try { body = await res.clone().json(); } catch { /* an HTML error page from a proxy or crash */ }
   const kind = kindOf(res.status, body);
-  report(new AppError(kind, { status: res.status, body, message: readableServerMessage(res.status, body) || errorText(kind) }));
+  // "Only the owner" is one sentence in the reader's language, also for screens that show body.error
+  const ownSentence = kind === 'ownerOnly';
+  report(new AppError(kind, { status: res.status, body, message: (!ownSentence && readableServerMessage(res.status, body)) || errorText(kind) }));
 
-  if (body) return res;
+  if (body && !ownSentence) return res;
   // Callers call res.json() next: give them a message instead of a parser error.
-  return new Response(JSON.stringify({ error: errorText(kind) }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify({ ...body, error: errorText(kind) }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
 }
