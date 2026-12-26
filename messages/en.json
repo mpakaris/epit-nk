@@ -802,7 +802,9 @@
       "detailEditClient": "Edit",
       "detailExportPdf": "Export as PDF",
       "detailEditItemTitle": "Edit item"
-    }
+    },
+    "newClientGdprRequired": "Client consent is required.",
+    "errorUnknown": "Unknown error"
   },
   "projects": {
     "pageTitle": "Projects",
@@ -970,7 +972,8 @@
     "catOtherDesc": "Meals, miscellaneous expenses",
     "invoiceSearch": "Search invoices…",
     "cardQuoteLabel": "Quote",
-    "cardTarget": "Target"
+    "cardTarget": "Target",
+    "collectiveFallback": "Collective"
   },
   "clients": {
     "pageTitle": "Clients",
@@ -1116,7 +1119,8 @@
     "detailExpenses": "Expenses",
     "sharedWithCount": "Shared with {count} collective(s)",
     "editTypePersonal": "Individual",
-    "editTypeCompany": "Company"
+    "editTypeCompany": "Company",
+    "newClientDuplicateEmail": "This email address already belongs to a client: {name}. Find them in the client list."
   },
   "calendar": {
     "pageTitle": "Calendar",
@@ -1947,7 +1951,16 @@
     "subNextPaymentNone": "None (cancelled)",
     "subLoadingDetails": "Loading...",
     "subBillingCyclesLabel": "Billing cycles",
-    "subscriptionBadgeFree": "Free"
+    "subscriptionBadgeFree": "Free",
+    "portalError": "The billing portal could not be opened.",
+    "checkoutStartError": "The payment could not be started.",
+    "pdfUploadError": "The file could not be uploaded.",
+    "pdfDeleteError": "The file could not be deleted.",
+    "passwordTooShort": "The password needs at least 8 characters.",
+    "passwordNeedsUpper": "The password needs at least one capital letter.",
+    "passwordNeedsNumber": "The password needs at least one number.",
+    "passwordMismatch": "The passwords do not match.",
+    "passwordChangeError": "The password could not be changed."
   },
   "subscription": {
     "pageTitle": "Subscription",
@@ -2735,7 +2748,8 @@
     "sectionDeleteTitle": "Delete section",
     "sectionDeleteMsg": "Are you sure you want to delete this section?",
     "sectionDeleteWithCostsMsg": "This section has {count} costs assigned to it. On delete, they will be moved to the general section where you can no longer edit them.",
-    "sectionDeleteBtn": "Delete"
+    "sectionDeleteBtn": "Delete",
+    "statusExpired": "Expired"
   },
   "surveyDetail": {
     "contributorNote": "As a contributor, you can only add and edit your own rooms and items.",
@@ -2971,7 +2985,8 @@
     "confirmReopenMsg": "Sections added after reopening will be marked.",
     "closeSurveyBtn": "Close Survey",
     "deactivateSurveyBtn": "Deactivate Survey",
-    "propertyAiFilled": "Fields filled in. Check them, then save."
+    "propertyAiFilled": "Fields filled in. Check them, then save.",
+    "cancelBtn": "Cancel"
   },
   "sablonok": {
     "aiUsedBody": "Basic lets you generate templates from your own quotes once. With Premium you can do it again any time, plus more AI features.",

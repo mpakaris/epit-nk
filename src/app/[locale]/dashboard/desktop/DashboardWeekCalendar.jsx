@@ -149,13 +149,16 @@ export default function DashboardWeekCalendar({ navPrefix }) {
             {rangeLabel}
           </div>
         </div>
-        <Link
-          href={`${navPrefix}/naptar`}
-          className="dk-btn dk-btn-l"
-          style={{ display: 'flex', alignItems: 'center', gap: 5, textDecoration: 'none', fontSize: 13, height: 36 }}
-        >
-          {tCal('pageTitle')} <ChevronRight size={14} />
-        </Link>
+        {/* The demo has no calendar page. */}
+        {!navPrefix && (
+          <Link
+            href={`${navPrefix}/naptar`}
+            className="dk-btn dk-btn-l"
+            style={{ display: 'flex', alignItems: 'center', gap: 5, textDecoration: 'none', fontSize: 13, height: 36 }}
+          >
+            {tCal('pageTitle')} <ChevronRight size={14} />
+          </Link>
+        )}
         <button
           type="button"
           onClick={() => setNewApptOpen(true)}

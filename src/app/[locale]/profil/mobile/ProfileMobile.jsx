@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/constants';
 import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import { AlertModal } from '@/components/Modal';
 import { apiFetch } from '@/lib/apiFetch';
 
 const BG      = '#44413B';
@@ -320,7 +321,7 @@ export default function ProfileMobile() {
       const fd = new FormData(); fd.append('file', file);
       const res  = await apiFetch('/api/auth/profile/terms-pdf', { method: 'POST', body: fd });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Hiba a feltöltéskor');
+      if (!res.ok) throw new Error(data.error || t('pdfUploadError'));
       setTermsPdfUrl(data.terms_pdf_url); setTermsPdfName(data.terms_pdf_name); setTermsPdfUploadedAt(data.terms_pdf_uploaded_at || null);
       flash(t('saved'));
     } catch (err) { setPdfError(err.message); }
@@ -331,7 +332,7 @@ export default function ProfileMobile() {
     setUploadingPdf(true);
     try {
       const res = await apiFetch('/api/auth/profile/terms-pdf', { quiet: true, method: 'DELETE' });
-      if (!res.ok) throw new Error('Hiba a törléskor');
+      if (!res.ok) throw new Error(t('pdfDeleteError'));
       setTermsPdfUrl(null); setTermsPdfName(null); setTermsPdfUploadedAt(null);
     } catch (err) { setPdfError(err.message); }
     finally { setUploadingPdf(false); }
@@ -350,17 +351,17 @@ export default function ProfileMobile() {
 
   const handleChangePassword = async () => {
     setPwErr('');
-    if (newPw.length < 8)         { setPwErr('A jelszónak legalább 8 karakterből kell állnia!'); return; }
-    if (!/[A-Z]/.test(newPw))     { setPwErr('A jelszónak tartalmaznia kell legalább 1 nagybetűt!'); return; }
-    if (!/[0-9]/.test(newPw))     { setPwErr('A jelszónak tartalmaznia kell legalább 1 számot!'); return; }
-    if (newPw !== confirmPw)       { setPwErr('A jelszavak nem egyeznek!'); return; }
+    if (newPw.length < 8)         { setPwErr(t('passwordTooShort')); return; }
+    if (!/[A-Z]/.test(newPw))     { setPwErr(t('passwordNeedsUpper')); return; }
+    if (!/[0-9]/.test(newPw))     { setPwErr(t('passwordNeedsNumber')); return; }
+    if (newPw !== confirmPw)       { setPwErr(t('passwordMismatch')); return; }
     setPwSaving(true);
     try {
       await changePassword(newPw);
       setOpenSheet(null);
       flash(t('passwordSaved'));
       setCurrentPw(''); setNewPw(''); setConfirmPw('');
-    } catch (err) { setPwErr(err.message || 'Hiba a jelszóváltoztatáskor'); }
+    } catch (err) { setPwErr(err.message || t('passwordChangeError')); }
     finally { setPwSaving(false); }
   };
 
@@ -372,7 +373,7 @@ export default function ProfileMobile() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setDeleteSheet(false); logout();
-    } catch (err) { setAlertSheet({ title: tc('error'), msg: err.message || 'Hiba történt.' }); }
+    } catch (err) { setAlertSheet({ title: tc('error'), msg: err.message || tc('genericError') }); }
     finally { setDeleting(false); }
   };
 
@@ -441,7 +442,7 @@ export default function ProfileMobile() {
     try {
       const res  = await apiFetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, successUrl: '/checkout-popup-success?checkout_type=premium' }) });
       const data = await res.json();
-      if (!data.checkoutUrl) { setAlertSheet({ title: tc('error'), msg: data.error || 'Hiba a fizetési folyamat indításakor.' }); setCheckoutBusy(false); return; }
+      if (!data.checkoutUrl) { setAlertSheet({ title: tc('error'), msg: data.error || t('checkoutStartError') }); setCheckoutBusy(false); return; }
 
       const handleSuccess = async (payload) => {
         window.removeEventListener('storage', onStorage);
@@ -459,7 +460,7 @@ export default function ProfileMobile() {
       window.addEventListener('storage', onStorage);
       window.addEventListener('message', onMessage);
       setCheckoutIframeUrl(data.checkoutUrl);
-    } catch { setAlertSheet({ title: tc('error'), msg: 'Hiba a fizetési folyamat indításakor.' }); setCheckoutBusy(false); }
+    } catch { setAlertSheet({ title: tc('error'), msg: t('checkoutStartError') }); setCheckoutBusy(false); }
   };
 
   // ── Derived display values ────────────────────────────────────────────────
@@ -980,19 +981,7 @@ export default function ProfileMobile() {
       </Sheet>
 
       {/* ── Alert Sheet ────────────────────────────────────────────────── */}
-      <Sheet
-        isOpen={!!alertSheet}
-        onClose={() => setAlertSheet(null)}
-        ariaLabel={alertSheet?.title}
-        zIndex={90}
-        footer={alertSheet ? (
-          <button onClick={() => setAlertSheet(null)} style={{ height: 60, border: 0, borderRadius: 30, background: BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('ok')}</button>
-        ) : undefined}
-      >
-        {alertSheet && (
-          <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{alertSheet.msg}</span>
-        )}
-      </Sheet>
+      <AlertModal isOpen={!!alertSheet} onClose={() => setAlertSheet(null)} title={alertSheet?.title} message={alertSheet?.msg} />
 
       {/* ── Checkout iframe ────────────────────────────────────────────── */}
       {checkoutIframeUrl && (

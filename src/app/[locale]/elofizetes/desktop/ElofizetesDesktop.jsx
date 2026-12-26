@@ -22,6 +22,7 @@ import PageSpinner from '@/components/PageSpinner';
 import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
 import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/components/SubscriptionStatusSheets';
 import { LIMIT } from '@/lib/textLimits';
+import { isCollectiveActive } from '@/lib/collectiveActivation';
 import { apiFetch } from '@/lib/apiFetch';
 
 const HEADER_COLOR = '#B45309';
@@ -487,9 +488,7 @@ export default function ElofizetesDesktop() {
         try {
           const r = await apiFetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
-          const { profile } = await r.json();
-          const updated = (profile?.collectives || []).find(c => c.collective_id === collectiveId);
-          if (updated?.status === 'active') onCollectiveSuccess();
+          if (isCollectiveActive(await r.json(), collectiveId)) onCollectiveSuccess();
         } catch {}
       }, 1500);
     } catch { setAlertModal({ variant: 'error', message: t('checkoutError') }); setActivatingCollective(false); }

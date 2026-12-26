@@ -721,7 +721,9 @@
       "detailEditClient": "Szerkesztés",
       "detailExportPdf": "Exportálás PDF-be",
       "detailEditItemTitle": "Tétel szerkesztése"
-    }
+    },
+    "newClientGdprRequired": "Az ügyfél hozzájárulása szükséges.",
+    "errorUnknown": "Ismeretlen hiba"
   },
   "projects": {
     "pageTitle": "Projektek",
@@ -889,7 +891,8 @@
     "catOtherDesc": "Étkezés, vegyes kiadás",
     "invoiceSearch": "Keresés a számlák között…",
     "cardQuoteLabel": "Ajánlat",
-    "cardTarget": "Célösszeg"
+    "cardTarget": "Célösszeg",
+    "collectiveFallback": "Kollektíva"
   },
   "clients": {
     "pageTitle": "Ügyfelek",
@@ -1035,7 +1038,8 @@
     "detailExpenses": "Kiadás",
     "sharedWithCount": "{count} kollektívával megosztva",
     "editTypePersonal": "Magánszemély",
-    "editTypeCompany": "Vállalkozás"
+    "editTypeCompany": "Vállalkozás",
+    "newClientDuplicateEmail": "Ez az e-mail cím már tartozik egy ügyfélhez: {name}. Keresd meg az ügyfelek között."
   },
   "calendar": {
     "pageTitle": "Naptár",
@@ -1866,7 +1870,16 @@
     "subNextPaymentNone": "Nincs (lemondva)",
     "subLoadingDetails": "Betöltés...",
     "subBillingCyclesLabel": "Számlázási ciklusok",
-    "subscriptionBadgeFree": "Ingyenes"
+    "subscriptionBadgeFree": "Ingyenes",
+    "portalError": "Nem sikerült megnyitni a fizetési portált.",
+    "checkoutStartError": "Nem sikerült elindítani a fizetést.",
+    "pdfUploadError": "Nem sikerült feltölteni a fájlt.",
+    "pdfDeleteError": "Nem sikerült törölni a fájlt.",
+    "passwordTooShort": "A jelszónak legalább 8 karakterből kell állnia!",
+    "passwordNeedsUpper": "A jelszónak tartalmaznia kell legalább 1 nagybetűt!",
+    "passwordNeedsNumber": "A jelszónak tartalmaznia kell legalább 1 számot!",
+    "passwordMismatch": "A jelszavak nem egyeznek!",
+    "passwordChangeError": "Nem sikerült megváltoztatni a jelszót."
   },
   "subscription": {
     "pageTitle": "Előfizetés",
@@ -2735,7 +2748,8 @@
     "sectionDeleteTitle": "Szekció törlése",
     "sectionDeleteMsg": "Biztosan törölni szeretnéd ezt a szekciót?",
     "sectionDeleteWithCostsMsg": "Ehhez a szekcióhoz {count} kiadás van rendelve. Törlés esetén ezek az általános szekcióba kerülnek, ahol nem módosíthatod őket.",
-    "sectionDeleteBtn": "Törlés"
+    "sectionDeleteBtn": "Törlés",
+    "statusExpired": "Lejárt"
   },
   "surveyDetail": {
     "contributorNote": "Közreműködőként csak saját helyszíneket és tételeket adhatsz hozzá és módosíthatsz.",
@@ -2971,7 +2985,8 @@
     "confirmReopenMsg": "Az újranyitás után hozzáadott szekciók jelölve lesznek.",
     "closeSurveyBtn": "Felmérés lezárása",
     "deactivateSurveyBtn": "Felmérés inaktiválása",
-    "propertyAiFilled": "Mezők kitöltve. Ellenőrizze, majd mentse."
+    "propertyAiFilled": "Mezők kitöltve. Ellenőrizze, majd mentse.",
+    "cancelBtn": "Mégse"
   },
   "sablonok": {
     "aiUsedBody": "Az Alap csomagban egyszer generálhatsz sablonokat a saját ajánlataidból. Prémiummal bármikor újra, és további AI funkciókat is kapsz.",

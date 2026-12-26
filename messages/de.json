@@ -802,7 +802,9 @@
       "detailEditClient": "Bearbeiten",
       "detailExportPdf": "Als PDF exportieren",
       "detailEditItemTitle": "Position bearbeiten"
-    }
+    },
+    "newClientGdprRequired": "Zustimmung des Kunden ist erforderlich.",
+    "errorUnknown": "Unbekannter Fehler"
   },
   "projects": {
     "pageTitle": "Projekte",
@@ -970,7 +972,8 @@
     "catOtherDesc": "Verpflegung, Sonstiges",
     "invoiceSearch": "Rechnungen suchen…",
     "cardQuoteLabel": "Angebot",
-    "cardTarget": "Zielkosten"
+    "cardTarget": "Zielkosten",
+    "collectiveFallback": "Kollektiv"
   },
   "clients": {
     "pageTitle": "Kunden",
@@ -1116,7 +1119,8 @@
     "detailExpenses": "Ausgaben",
     "sharedWithCount": "Geteilt mit {count} Kollektiv(en)",
     "editTypePersonal": "Privatperson",
-    "editTypeCompany": "Unternehmen"
+    "editTypeCompany": "Unternehmen",
+    "newClientDuplicateEmail": "Diese E-Mail-Adresse gehört bereits einem Kunden: {name}. Suche in der Kundenliste."
   },
   "calendar": {
     "pageTitle": "Kalender",
@@ -1947,7 +1951,16 @@
     "subNextPaymentNone": "Keine (gekündigt)",
     "subLoadingDetails": "Lädt...",
     "subBillingCyclesLabel": "Abrechnungszyklen",
-    "subscriptionBadgeFree": "Kostenlos"
+    "subscriptionBadgeFree": "Kostenlos",
+    "portalError": "Das Zahlungsportal konnte nicht geöffnet werden.",
+    "checkoutStartError": "Die Zahlung konnte nicht gestartet werden.",
+    "pdfUploadError": "Die Datei konnte nicht hochgeladen werden.",
+    "pdfDeleteError": "Die Datei konnte nicht gelöscht werden.",
+    "passwordTooShort": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+    "passwordNeedsUpper": "Das Passwort braucht mindestens einen Großbuchstaben.",
+    "passwordNeedsNumber": "Das Passwort braucht mindestens eine Ziffer.",
+    "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+    "passwordChangeError": "Das Passwort konnte nicht geändert werden."
   },
   "subscription": {
     "pageTitle": "Abonnement",
@@ -2735,7 +2748,8 @@
     "sectionDeleteTitle": "Abschnitt löschen",
     "sectionDeleteMsg": "Möchtest du diesen Abschnitt wirklich löschen?",
     "sectionDeleteWithCostsMsg": "Diesem Abschnitt sind {count} Ausgaben zugeordnet. Beim Löschen werden sie in den allgemeinen Abschnitt verschoben, wo du sie nicht mehr bearbeiten kannst.",
-    "sectionDeleteBtn": "Löschen"
+    "sectionDeleteBtn": "Löschen",
+    "statusExpired": "Abgelaufen"
   },
   "surveyDetail": {
     "contributorNote": "Als Mitarbeiter kannst du nur eigene Räume und Positionen hinzufügen und bearbeiten.",
@@ -2971,7 +2985,8 @@
     "confirmReopenMsg": "Nach der Wiedereröffnung hinzugefügte Abschnitte werden markiert.",
     "closeSurveyBtn": "Aufmaß abschließen",
     "deactivateSurveyBtn": "Aufmaß deaktivieren",
-    "propertyAiFilled": "Felder ausgefüllt. Bitte prüfen und speichern."
+    "propertyAiFilled": "Felder ausgefüllt. Bitte prüfen und speichern.",
+    "cancelBtn": "Abbrechen"
   },
   "sablonok": {
     "aiUsedBody": "Im Basis-Paket können Sie einmal Vorlagen aus Ihren Angeboten generieren. Mit Premium jederzeit erneut, inklusive weiterer KI-Funktionen.",

@@ -18,6 +18,8 @@ import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/component
 import { formatDate } from '@/lib/constants';
 import { MenuSheet } from '@/components/mobile/pods/Sheets';
 import { LIMIT } from '@/lib/textLimits';
+import { isCollectiveActive } from '@/lib/collectiveActivation';
+import { AlertModal } from '@/components/Modal';
 import { apiFetch } from '@/lib/apiFetch';
 
 const HEADER  = '#B45309';
@@ -190,7 +192,7 @@ export default function ElofizetesPageMobile() {
     try {
       const res  = await apiFetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, collectiveId, successUrl: '/checkout-popup-success?checkout_type=collective_activate' }) });
       const data = await res.json();
-      if (!data.checkoutUrl) { setActivatingCollective(false); return; }
+      if (!data.checkoutUrl) { setSubAlertMsg(data.error || t('checkoutError')); setActivatingCollective(false); return; }
 
       let colActivated = false;
 
@@ -237,14 +239,12 @@ export default function ElofizetesPageMobile() {
         try {
           const r = await apiFetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
-          const { collectives: profileCollectives } = await r.json();
-          const updated = (profileCollectives || []).find(c => c.collective_id === collectiveId);
-          if (updated?.status === 'active') onColSuccess();
+          if (isCollectiveActive(await r.json(), collectiveId)) onColSuccess();
         } catch {}
       }, 1500);
 
       setCheckoutIframeUrl(data.checkoutUrl);
-    } catch { setActivatingCollective(false); }
+    } catch { setSubAlertMsg(t('checkoutError')); setActivatingCollective(false); }
   }
 
   async function closeCollectiveCheckoutMobile() {
@@ -309,7 +309,8 @@ export default function ElofizetesPageMobile() {
       const res  = await apiFetch('/api/billing/portal');
       const data = await res.json();
       if (data.portalUrl) window.open(data.portalUrl, '_blank', 'noopener,noreferrer');
-    } catch {}
+      else setSubAlertMsg(data.error || tp('portalError'));
+    } catch { setSubAlertMsg(tp('portalError')); }
     finally { setPortalLoading(false); }
   }
 
@@ -1443,23 +1444,7 @@ export default function ElofizetesPageMobile() {
         );
       })()}
 
-      <Sheet
-        isOpen={!!subAlertMsg}
-        onClose={() => setSubAlertMsg('')}
-        ariaLabel={tc('error')}
-        zIndex={90}
-        footer={subAlertMsg ? (
-          <button onClick={() => setSubAlertMsg('')} style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('ok')}</button>
-        ) : undefined}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tc('error')}</span>
-          <button onClick={() => setSubAlertMsg('')} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-        </div>
-        {subAlertMsg && (
-          <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{subAlertMsg}</span>
-        )}
-      </Sheet>
+      <AlertModal isOpen={!!subAlertMsg} onClose={() => setSubAlertMsg('')} message={subAlertMsg} />
 
       <Sheet
         isOpen={upgradeOpen}
