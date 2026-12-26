@@ -10,7 +10,10 @@ Subscriptions through Creem. Tiers, prices and what each includes: [/PRICING.md]
 | `src/lib/billing.js` | `grantPlan`, `endPlan`: the database writes |
 | `src/lib/downgradeLock.js` | locking and unlocking ([read-only rules](auth-and-permissions.md#read-only-documents)) |
 | `src/lib/subscriptionOwnership.js` | is this subscription the caller's? Fails closed |
-| `api/checkout`, `api/checkout/activate` | start checkout; fast activation |
+| `api/checkout`, `api/checkout/confirm` | start checkout; is it paid? (`lib/checkoutConfirm.js`) |
+| `hooks/useCreemCheckout.js` | the payment window, `mobile/CheckoutSheet`, `desktop/CheckoutDialog` |
+| `src/lib/addonActivation.js` | the collective add-on writes, shared by webhook and confirm |
+| `api/checkout/activate`, `/checkout-popup-success` | only for checkouts that return with a URL; remove after one release |
 | `api/webhooks/creem` | authoritative events |
 | `api/subscriptions/{status,history,cancel,resume,upgrade}`, `api/billing/portal` | management |
 | `api/collectives/activate` | create a paid collective from a verified add-on subscription |
@@ -18,13 +21,15 @@ Subscriptions through Creem. Tiers, prices and what each includes: [/PRICING.md]
 ## Flow
 
 ```
-POST /api/checkout {productId}  → Creem checkout URL, metadata {userId, collectiveId?}
-  → payment in iframe → /checkout-popup-success → parent page detects it
-  → POST /api/checkout/activate {subscriptionId}
+POST /api/checkout {productId}  → {checkoutUrl, checkoutId}, metadata {userId, collectiveId?}; no success_url
+  → @creem_io/embed mount() inside our sheet or dialog
+  → POST /api/checkout/confirm {checkoutId}, repeated until paid
 Creem → POST /api/webhooks/creem   (independent of the browser)
 ```
 
-`activate` grants only what Creem's API confirms: the subscription belongs to this user, is active and is a personal plan. Otherwise it returns 402, 403, 409 or 503 (pending; the webhook will grant).
+Closing the window is not a cancel: the hook keeps asking for a minute, remembers the checkout on the device (`okos_checkout`) and checks it before starting another. Apple Pay is not available in the embed (Creem and Apple restriction); Google Pay is.
+
+`confirm` reads the checkout and subscription from Creem. The checkout's `metadata.userId` must be the caller (no email fallback). Answers: 200 `{ok}`, 202 or 503 pending, 402 ended, 403 not yours, 409 not applicable. It never brings an ended plan back, and an add-on is applied once (its `subscriptions` row is the marker), so an old checkout cannot unfreeze a collective. The webhook alone sends the admin mail, clears grace dates and creates the inclusive collective.
 
 ## Product families
 

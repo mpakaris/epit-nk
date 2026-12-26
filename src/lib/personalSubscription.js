@@ -2,7 +2,7 @@
 // Collective add-ons are not personal: any number of them can run beside Premium.
 import { LIVE_STATUSES, PERSONAL_FAMILIES } from '@/lib/billingPlans';
 
-const creemBase = () => process.env.CREEM_API_KEY?.startsWith('creem_test_')
+export const creemBase = () => process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
   : 'https://api.creem.io';
 

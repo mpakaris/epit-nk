@@ -4,14 +4,14 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveBilling } from '@/lib/collectiveBilling';
 import { familyForProduct, tierForFamily } from '@/lib/billingPlans';
-import { liveSubscriptions } from '@/lib/personalSubscription';
+import { creemBase, fetchSubscription, liveSubscriptions } from '@/lib/personalSubscription';
 
 export async function POST(request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const { productId, successUrl, collectiveId } = await request.json();
+  const { productId, collectiveId } = await request.json();
   if (!productId) return NextResponse.json({ error: 'productId required' }, { status: 400 });
 
   const admin = createAdminClient();
@@ -22,7 +22,7 @@ export async function POST(request) {
     if (access === 'error') return NextResponse.json({ error: 'Checkout creation failed' }, { status: 500 });
     if (access === 'denied') {
       logAudit({ userId: user.id, userName: profile?.email || '', action: 'Checkout blocked — not collective owner', targetType: 'billing', targetId: String(collectiveId), details: { product_id: productId } });
-      return NextResponse.json({ error: 'Csak a kollektíva tulajdonosa fizethet érte.' }, { status: 403 });
+      return NextResponse.json({ error: 'Csak a kollektíva tulajdonosa fizethet érte.', code: 'not_owner' }, { status: 403 });
     }
   }
 
@@ -34,35 +34,38 @@ export async function POST(request) {
       live = await liveSubscriptions(admin, user.id);
     } catch (err) {
       logAudit({ userId: user.id, userName: profile?.email || '', action: 'Checkout failed — subscription check', targetType: 'billing', details: { error: err.message, product_id: productId } });
-      return NextResponse.json({ error: 'Az előfizetés most nem ellenőrizhető. Próbáld újra.' }, { status: 500 });
+      return NextResponse.json({ error: 'Az előfizetés most nem ellenőrizhető. Próbáld újra.', code: 'unverifiable' }, { status: 500 });
     }
     if (live.length) {
       logAudit({ userId: user.id, userName: profile?.email || '', action: 'Checkout blocked — already subscribed', targetType: 'billing', targetId: live[0].id, details: { product_id: productId, subscription_id: live[0].id, creem_status: live[0].subscription.status } });
-      return NextResponse.json({ error: 'Már van futó előfizetésed.' }, { status: 409 });
+      return NextResponse.json({ error: 'Már van futó előfizetésed.', code: 'already_subscribed' }, { status: 409 });
     }
   }
 
-  // Derive base URL from the actual request host so the success_url is always
-  // same-origin with the browsing context (works with ngrok, localhost, and production).
-  const fwdProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
-  const host     = request.headers.get('host') || '';
-  const proto    = fwdProto || (host.startsWith('localhost') ? 'http' : 'https');
-  const baseUrl  = host ? `${proto}://${host}` : (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000');
-  const base = successUrl ? `${baseUrl}${successUrl}` : `${baseUrl}/profil`;
-  const returnUrl = `${base}${base.includes('?') ? '&' : '?'}upgraded=1`;
+  // A second add-on for the same collective would replace the first one, which keeps billing unseen
+  if (collectiveId && familyForProduct(productId) === 'addon') {
+    const { data: col } = await admin.from('collectives').select('creem_subscription_id').eq('id', collectiveId).maybeSingle();
+    const recorded = col?.creem_subscription_id;
+    if (recorded?.startsWith('sub_')) {
+      let other;
+      try { other = await fetchSubscription(recorded); } catch {
+        return NextResponse.json({ error: 'Az előfizetés most nem ellenőrizhető. Próbáld újra.', code: 'unverifiable' }, { status: 500 });
+      }
+      if (other && !['canceled', 'expired'].includes(other.status)) {
+        return NextResponse.json({ error: 'Ennek a kollektívának már van futó előfizetése.', code: 'team_already_subscribed' }, { status: 409 });
+      }
+    }
+  }
 
+  // No success_url on purpose: with one, Creem tries to move the whole app window away from
+  // the payment sheet, the browser blocks that and the window hangs. See useCreemCheckout.
   const body = {
     product_id: productId,
-    success_url: returnUrl,
     customer: { email: profile?.email || user.email },
     metadata: { userId: user.id, ...(collectiveId ? { collectiveId } : {}) },
   };
 
-  const creemBase = process.env.CREEM_API_KEY?.startsWith('creem_test_')
-    ? 'https://test-api.creem.io'
-    : 'https://api.creem.io';
-
-  const res = await fetch(`${creemBase}/v1/checkouts`, {
+  const res = await fetch(`${creemBase()}/v1/checkouts`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -81,5 +84,5 @@ export async function POST(request) {
   }
 
   logAudit({ userId: user.id, userName: profile?.email || '', action: 'Checkout initiated', targetType: 'billing', details: { product_id: productId } });
-  return NextResponse.json({ checkoutUrl: data.checkout_url || data.checkoutUrl });
+  return NextResponse.json({ checkoutUrl: data.checkout_url || data.checkoutUrl, checkoutId: data.id });
 }

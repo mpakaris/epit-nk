@@ -9,7 +9,7 @@ const READ_TIMEOUT = 30_000;
 // Background traffic, and calls whose "failures" are expected: never a dialog.
 const QUIET = [
   '/api/audit', '/api/notifications', '/api/messages/unread-count',
-  '/api/checkout/activate', '/api/ocr', '/api/invoice-ai', '/api/website/slug-check',
+  '/api/checkout/activate', '/api/checkout/confirm', '/api/ocr', '/api/invoice-ai', '/api/website/slug-check',
   // Startup (LoadingGate shows its own screen) and forms with inline errors.
   '/api/auth/profile?', '/api/auth/register', '/api/auth/request-password-reset', '/api/auth/confirm-password-reset',
 ];

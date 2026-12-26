@@ -130,18 +130,22 @@ Basic, Premium and collective S/M/L. Env vars: `NEXT_PUBLIC_CREEM_{BASIC,PREMIUM
 
 ### Checkout and activation
 
-1. `POST /api/checkout` with `productId` returns a Creem URL, shown in one shared iframe.
-2. `/checkout-popup-success` writes `localStorage.creem_checkout_done` and sends `postMessage`.
-3. The page also polls `GET /api/auth/profile?real=1` (personal: 3 s desktop and mobile; collective: 1.5 s) and gives up after 90 s with a "pending" banner.
-4. Fast path: `/api/checkout/activate` (personal) or `/api/collectives/activate` (collective). Both fail closed: the subscription is read from Creem and must belong to the caller. Anything unverifiable is left to the webhook.
+Phone and desktop share `src/hooks/useCreemCheckout.js`; details in [payments](docs/architecture/payments.md#flow).
 
-Local development needs a public tunnel (ngrok) for the webhook; browse through that URL.
+1. `POST /api/checkout` returns the Creem URL and checkout ID. It sends **no `success_url`**.
+2. Creem's `@creem_io/embed` draws the form inside our sheet (phone) or dialog (desktop).
+3. `POST /api/checkout/confirm` asks Creem whether that checkout is paid and applies it. Polled while the window is open, at once on Creem's "completed" message, when the app comes back to the foreground, and for a minute after the window is closed (the payment may still be processing). The checkout ID is kept on the device for an hour, so a reload picks it up and a new purchase checks it first.
+4. Apple Pay is hidden inside an embedded form, so Apple devices also get a "Pay with Apple Pay" link to the same checkout on Creem's page in a new tab; step 3 picks it up.
+5. The webhook does the same independently. Neither the redirect nor the webhook is needed for the window to close, so localhost needs no tunnel for this.
 
 ### Checkout pitfalls (do not reintroduce)
 
-- In the profile response `collectives` is top-level, **not** inside `profile`.
-- One iframe, two flows: the close button must pick the handler at render time (`activatingCollective ? closeCollective... : closeCheckoutIframe`).
-- Guard the success handler so the three detection paths run it once; remove the `storage` and `message` listeners on cleanup.
+- No `success_url` for the in-app window: Creem then tries to move the whole app window, the browser blocks it and the window hangs.
+- Creem's browser message is not proof of payment; only the server's answer from Creem is.
+- Closing the window does not stop a payment already submitted. Never treat a close as a cancel.
+- Error messages: the routes send a `code`, the app shows its own translation (`checkoutErrorKey`).
+- Never use `openCheckout` from the embed package: it draws its own overlay instead of our sheet.
+- Product return URLs in the Creem dashboard should stay empty.
 - `checkout.completed` stores a `ch_` checkout ID; the real `sub_` ID arrives with `subscription.active`. Cancel and resume need `sub_`.
 
 ### Webhook (`POST /api/webhooks/creem`)

@@ -9,6 +9,7 @@ import { escapeHtml } from '@/lib/escapeHtml';
 import { grantPlan, endPlan } from '@/lib/billing';
 import { retractPendingInvitations } from '@/lib/downgradeLock';
 import { checkCollectiveBilling } from '@/lib/collectiveBilling';
+import { writeAddonActivation, collectiveSizeFor } from '@/lib/addonActivation';
 import { familyForProduct, productIdOf, tierForFamily } from '@/lib/billingPlans';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
@@ -21,15 +22,6 @@ function verifySignature(payload, signature, secret) {
   const received = Buffer.from(signature);
   return expected.length === received.length && crypto.timingSafeEqual(expected, received);
 }
-
-// ── Collective add-on sizes ──────────────────────────────────────────────────
-// Product -> family mapping lives in lib/billingPlans.js.
-
-const PRODUCT_TO_TIER = {
-  [process.env.NEXT_PUBLIC_CREEM_COLLECTIVE_SMALL_PRODUCT_ID]:  's',
-  [process.env.NEXT_PUBLIC_CREEM_COLLECTIVE_MEDIUM_PRODUCT_ID]: 'm',
-  [process.env.NEXT_PUBLIC_CREEM_COLLECTIVE_LARGE_PRODUCT_ID]:  'l',
-};
 
 // ── Subscription helpers ─────────────────────────────────────────────────────
 
@@ -394,7 +386,7 @@ async function handleWebhook(request) {
         await alertOwner('Creem payment without a user: no plan granted');
       }
       if (family === 'addon' && collectiveId && subscriptionId) {
-        const tierCode = PRODUCT_TO_TIER[productId] || null;
+        const tierCode = collectiveSizeFor(productId);
         const updateData = { creem_subscription_id: subscriptionId, status: 'active' };
         if (tierCode) updateData.collective_tier = tierCode;
         const { error: colErr } = await admin.from('collectives')
@@ -444,18 +436,8 @@ async function handleWebhook(request) {
         // If collectiveId is in the metadata, update by collective.id so the correct
         // subscription ID is written and cancel/resume calls work against the right resource.
         if (collectiveId) {
-          const addonPeriodIso = parsePeriodEnd(periodEnd);
-          const addonUpdate = { creem_subscription_id: subscriptionId, status: 'active', subscription_status: 'active' };
-          if (addonPeriodIso) addonUpdate.subscription_period_end = addonPeriodIso;
-          const { error: addonErr } = await admin.from('collectives').update(addonUpdate).eq('id', collectiveId);
-          if (addonErr) { failed = true; console.error('[creem webhook] addon activation by collectiveId error:', addonErr.message); }
-          // Store in subscriptions table so cancel/resume can look up by collective_id
-          if (userId) {
-            const addonRow = { user_id: userId, creem_subscription_id: subscriptionId, product_family: 'addon', status: 'active', collective_id: collectiveId, updated_at: new Date().toISOString() };
-            if (addonPeriodIso) addonRow.period_end = addonPeriodIso;
-            const { error: rowErr } = await admin.from('subscriptions').upsert(addonRow, { onConflict: 'creem_subscription_id' });
-            if (rowErr) { failed = true; console.error('[creem webhook] addon subscription row error:', rowErr.message); }
-          }
+          const failure = await writeAddonActivation(admin, { collectiveId, subscriptionId, userId, periodEnd: parsePeriodEnd(periodEnd) });
+          if (failure) { failed = true; console.error('[creem webhook] addon activation by collectiveId error:', failure); }
         } else {
           await updateCollectiveStatus(admin, subscriptionId, 'active', periodEnd);
         }
@@ -523,7 +505,7 @@ async function handleWebhook(request) {
       if (isPersonal && userId && ['active', 'trialing'].includes(payload?.status)) {
         failed = !(await grantPersonalPlan(admin, userId, subscriptionId, family, parsePeriodEnd(periodEnd)));
       } else if (family === 'addon' && productId && subscriptionId) {
-        const tierCode = PRODUCT_TO_TIER[productId] || null;
+        const tierCode = collectiveSizeFor(productId);
         if (tierCode) {
           await admin.from('collectives')
             .update({ collective_tier: tierCode })

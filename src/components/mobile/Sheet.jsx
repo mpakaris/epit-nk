@@ -35,6 +35,7 @@ const KEYFRAMES = `
  *   zIndex      — explicit z-index; auto-stacks via SheetDepthContext if omitted
  *   gap         — gap between children in the scroll area (default 12)
  *   variant     — 'default' | 'flex'
+ *   persistent  — a tap on the backdrop does not close (a payment in progress)
  */
 export default function Sheet({
   isOpen,
@@ -48,6 +49,7 @@ export default function Sheet({
   zIndex: zIndexProp,
   gap = 12,
   variant = 'default',
+  persistent = false,
 }) {
   const depth  = useContext(SheetDepthContext);
   const zIndex = zIndexProp ?? (50 + depth * 50);
@@ -125,7 +127,7 @@ export default function Sheet({
 
   const backdrop = (
     <div
-      onClick={handleClose}
+      onClick={persistent ? undefined : handleClose}
       style={{
         position: 'fixed', inset: 0,
         background: 'rgba(13,15,19,.45)',

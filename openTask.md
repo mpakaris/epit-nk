@@ -13,6 +13,13 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] Set `ADMIN_EMAIL` in Vercel; failure alerts (`lib/alertOwner.js`) send only in production. Trigger one to prove delivery. A cron that never runs is not detected.
 - [ ] Creem webhook writes that fail but still answer 200 (no retry, no alert): `updateCollectiveStatus`, add-on tier change, payment-failed grace date, inclusive collective create/unfreeze.
 - [ ] By hand: signup, invitation, emails, one real purchase, a backup restore, a real phone.
+- [x] In-app checkout hanging after payment: fixed 2026-12-26. Tapped through in test mode on localhost with no webhook: Basic (phone), Premium (desktop), collective add-on S (phone), and closing without paying (phone). Failure paths tried on the phone screen: declined, insufficient funds, wrong CVC, expired card, retry after decline, X tapped during processing, reload during processing, server unreachable, checkout not created. Still to try: a real phone with 3-D Secure or a banking app, and a real Google Pay payment.
+- [ ] Creem's form says "you allow OkosSzaki.hu to save this card and charge it later for top-ups". There are no top-ups: check the setting in the Creem dashboard.
+- [ ] Apple Pay: built 2026-12-26 as a link to Creem's page in a new tab (Apple devices only). Owner to try on an iPhone: does the button appear, does Creem's page offer Apple Pay, does the app update on return.
+- [ ] Other screens still show Hungarian-only server error messages in German and English (fixed on `/elofizetes` only).
+- [ ] Creem renewals (`subscription.paid`) can unfreeze a collective whose owner no longer has Premium (webhook, found 2026-12-26).
+- [ ] After one release, remove `/checkout-popup-success`, `/api/checkout/activate` and the `?upgraded=1` handlers on both `/elofizetes` screens.
+
 
 ## Desktop dashboard rebuild (2026-12-26)
 

@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1147.0",
+    "@creem_io/embed": "0.3.4",
     "@creem_io/nextjs": "^0.6.4",
     "@microsoft/clarity": "^1.0.2",
     "@react-pdf/renderer": "^4.9.0",

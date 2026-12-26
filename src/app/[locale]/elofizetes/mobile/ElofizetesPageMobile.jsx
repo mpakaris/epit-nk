@@ -18,7 +18,9 @@ import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/component
 import { formatDate } from '@/lib/constants';
 import { MenuSheet } from '@/components/mobile/pods/Sheets';
 import { LIMIT } from '@/lib/textLimits';
-import { isCollectiveActive } from '@/lib/collectiveActivation';
+import CheckoutSheet from '@/components/mobile/CheckoutSheet';
+import { useCreemCheckout } from '@/hooks/useCreemCheckout';
+import { checkoutErrorKey } from '@/lib/checkoutPolling';
 import { AlertModal } from '@/components/Modal';
 import { apiFetch } from '@/lib/apiFetch';
 import { CheckSvg } from '@/components/mobile/CheckSvg';
@@ -116,11 +118,21 @@ export default function ElofizetesPageMobile() {
   const [checkoutError,     setCheckoutError]     = useState('');
   const [activationBanner,  setActivationBanner]  = useState(null);
   const [menuOpen,          setMenuOpen]          = useState(false);
-  const [checkoutIframeUrl, setCheckoutIframeUrl] = useState(null);
   const [openPlan,          setOpenPlan]          = useState('my_subscription'); // My Subscription open by default
-  const checkoutPollRef  = useRef(null);
-  const webhookPollRef   = useRef(null);
-  const checkoutCleanup  = useRef(null); // stops polling and listeners of the open checkout
+  const [activatedName,     setActivatedName]     = useState(''); // team that was just paid for
+  // What was bought decides what has to be refreshed when the payment window is done
+  const checkout = useCreemCheckout({ onDone: async (outcome, meta) => {
+    setLoadingPlan(null);
+    setActivatingCollective(false);
+    await refreshCurrentUser?.();
+    refreshSupabaseData?.();
+    refreshCollectives?.();
+    setSubReloadKey(k => k + 1);
+    if (outcome === 'cancelled') return;
+    if (meta.name && outcome !== 'failed') setActivateSheet(null);
+    if (meta.name && outcome === 'paid') setActivatedName(meta.name);
+    else setActivationBanner(outcome === 'paid' ? 'success' : outcome === 'pending' ? 'pending' : 'error');
+  } });
 
   // ── Subscription management state (single source of truth) ───────────────
   const [premiumSubId,             setPremiumSubId]             = useState(null);
@@ -151,12 +163,7 @@ export default function ElofizetesPageMobile() {
   const [activateSheet,          setActivateSheet]          = useState(null); // { id, name }
   const [activateTier,           setActivateTier]           = useState(null);
   const [activatingCollective,   setActivatingCollective]   = useState(false);
-  const collectiveCheckoutPollRef = useRef(null);
-  const collectiveWebhookPollRef  = useRef(null);
-  const collectiveCleanup         = useRef(null);
 
-  // There is no checkout timeout (the user may still be paying), so leaving the page must stop the polling
-  useEffect(() => () => { checkoutCleanup.current?.(); collectiveCleanup.current?.(); }, []);
   const [changePlanSheet,        setChangePlanSheet]        = useState(null); // { id, name, tier }
   const [changePlanTier,         setChangePlanTier]         = useState(null);
   const [changingPlan,           setChangingPlan]           = useState(false);
@@ -189,92 +196,8 @@ export default function ElofizetesPageMobile() {
     const productId = TIER_PRODUCT_M[tier];
     if (!productId) return;
     setActivatingCollective(true);
-    localStorage.removeItem('creem_checkout_done');
-    try {
-      const res  = await apiFetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, collectiveId, successUrl: '/checkout-popup-success?checkout_type=collective_activate' }) });
-      const data = await res.json();
-      if (!data.checkoutUrl) { setSubAlertMsg(data.error || t('checkoutError')); setActivatingCollective(false); return; }
-
-      let colActivated = false;
-
-      const colCleanup = () => {
-        clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
-        clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
-        window.removeEventListener('storage', onColStorage);
-        window.removeEventListener('message', onColMessage);
-        localStorage.removeItem('creem_checkout_done');
-        setCheckoutIframeUrl(null);
-        setActivatingCollective(false);
-      };
-
-      collectiveCleanup.current = colCleanup;
-
-      const onColSuccess = async () => {
-        if (colActivated) return;
-        colActivated = true;
-        colCleanup();
-        await refreshCurrentUser?.();
-        refreshCollectives?.();
-        setSubReloadKey(k => k + 1);
-        setActivateSheet(null);
-        setActivationBanner('success');
-      };
-
-      const onColStorage = (e) => { if (e.key !== 'creem_checkout_done') return; let d; try { d = JSON.parse(e.newValue); } catch { return; } if (d?.checkoutType !== 'collective_activate') return; onColSuccess(); };
-      const onColMessage = (e) => { if (e.origin !== window.location.origin) return; if (e.data?.type !== 'creem_checkout_success') return; if (e.data?.checkoutType !== 'collective_activate') return; onColSuccess(); };
-
-      collectiveCheckoutPollRef.current = setInterval(() => {
-        const stored = localStorage.getItem('creem_checkout_done');
-        if (!stored) return;
-        let d; try { d = JSON.parse(stored); } catch { return; }
-        if (d?.checkoutType !== 'collective_activate') return;
-        onColSuccess();
-      }, 400);
-
-      window.addEventListener('storage', onColStorage);
-      window.addEventListener('message', onColMessage);
-
-      // Webhook poll — catches the case where localStorage/postMessage is missed.
-      // NOTE: /api/auth/profile returns { profile, collectives } — collectives is top-level, NOT inside profile.
-      collectiveWebhookPollRef.current = setInterval(async () => {
-        try {
-          const r = await apiFetch('/api/auth/profile?real=1', { cache: 'no-store' });
-          if (!r.ok) return;
-          if (isCollectiveActive(await r.json(), collectiveId)) onColSuccess();
-        } catch {}
-      }, 1500);
-
-      setCheckoutIframeUrl(data.checkoutUrl);
-    } catch { setSubAlertMsg(t('checkoutError')); setActivatingCollective(false); }
-  }
-
-  async function closeCollectiveCheckoutMobile() {
-    collectiveCleanup.current?.();
-    clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
-    clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
-    setCheckoutIframeUrl(null);
-    setActivatingCollective(false);
-    // Check if payment already went through before manual close
-    try {
-      const r = await apiFetch('/api/auth/profile?real=1', { cache: 'no-store' });
-      if (r.ok) {
-        const { collectives: profileCollectives } = await r.json();
-        const updated = (profileCollectives || []).find(c => c.collective_id === activateSheet?.id);
-        if (updated?.status === 'active') {
-          setActivateSheet(null);
-          setActivationBanner('success');
-          refreshCurrentUser?.();
-          refreshCollectives?.();
-          setSubReloadKey(k => k + 1);
-          return;
-        }
-      }
-    } catch {}
-    // Payment not confirmed yet — refresh anyway and show pending
-    await refreshCurrentUser?.();
-    refreshCollectives?.();
-    setSubReloadKey(k => k + 1);
-    setActivationBanner('pending');
+    const { errorKey } = await checkout.start({ productId, collectiveId }, { name: activateSheet?.name || '' });
+    if (errorKey) { setCheckoutError(t(errorKey)); setActivatingCollective(false); }
   }
 
   const [resumeColSheet,       setResumeColSheet]       = useState(null); // { collectiveId, name, creem_subscription_id, periodEnd }
@@ -292,7 +215,7 @@ export default function ElofizetesPageMobile() {
         await refreshCurrentUser?.();
         setResumeColSheet(null);
       } else {
-        setSubAlertMsg(data.error || tk('resumeError'));
+        setSubAlertMsg(tk('resumeError'));
       }
     } catch { setSubAlertMsg(tk('resumeError')); }
     finally { setResumingCollectiveId(null); }
@@ -310,7 +233,7 @@ export default function ElofizetesPageMobile() {
       const res  = await apiFetch('/api/billing/portal');
       const data = await res.json();
       if (data.portalUrl) window.open(data.portalUrl, '_blank', 'noopener,noreferrer');
-      else setSubAlertMsg(data.error || tp('portalError'));
+      else setSubAlertMsg(tp('portalError'));
     } catch { setSubAlertMsg(tp('portalError')); }
     finally { setPortalLoading(false); }
   }
@@ -322,7 +245,7 @@ export default function ElofizetesPageMobile() {
       const res  = await apiFetch(`/api/collectives/${collectiveId}/change-plan`, { quiet: true, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier }) });
       const data = await res.json();
       if (res.status === 422 && data.error === 'too_many_members') { setChangePlanError(tk('changePlanDowngradeBlock', { n: data.current - data.allowed })); setChangingPlan(false); return; }
-      if (!res.ok) { setChangePlanError(data.error || tk('errorGeneric')); setChangingPlan(false); return; }
+      if (!res.ok) { setChangePlanError(tk('errorGeneric')); setChangingPlan(false); return; }
       setChangePlanSheet(null);
       setChangePlanConfirm(false);
       setSubReloadKey(k => k + 1);
@@ -397,11 +320,6 @@ export default function ElofizetesPageMobile() {
     // Tab-fallback: Creem redirected back after collective activation payment
     if (params.has('collective_activated')) {
       window.history.replaceState({}, '', '/elofizetes');
-      clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
-      clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
-      localStorage.removeItem('creem_checkout_done');
-      setCheckoutIframeUrl(null);
-      setActivatingCollective(false);
       refreshCurrentUser?.().then(() => {
         refreshCollectives?.();
         setSubReloadKey(k => k + 1);
@@ -449,7 +367,7 @@ export default function ElofizetesPageMobile() {
     },
     {
       key: 'trial',
-      name: t('trial'), price: `${daysLeft} nap`, priceNote: t('trialActive'), icon: Clock, color: '#C2410C',
+      name: t('trial'), price: t('daysCount', { n: daysLeft }), priceNote: t('trialActive'), icon: Clock, color: '#C2410C',
       note: t('trialCardNote'),
       features: [t('trialFeature1'), t('trialFeature2'), { text: t('trialFeature3'), highlight: true }, t('trialFeature4'), t('trialFeature5')],
       cta: t('trialCta'),
@@ -491,7 +409,7 @@ export default function ElofizetesPageMobile() {
         setPremiumIsScheduledCancel(true); setPremiumCancelAt(endDate); setPremiumRenewalAt(null);
         setSubSheet(null);
         setCanceledSheet({ accessUntil: endDate ? formatDate(endDate) : null });
-      } else { setSubAlertMsg(data.error || tp('cancelErrorMsg')); }
+      } else { setSubAlertMsg(tp('cancelErrorMsg')); }
     } catch { setSubAlertMsg(tp('cancelErrorMsg')); }
     finally { setSubBusy(false); }
   };
@@ -506,7 +424,7 @@ export default function ElofizetesPageMobile() {
         setSubSheet(null);
         setResumedSheet(true);
         await refreshCurrentUser();
-      } else { const d = await res.json(); setSubAlertMsg(d.error || tp('resumeErrorMsg')); }
+      } else { const d = await res.json(); setSubAlertMsg(tp('resumeErrorMsg')); }
     } catch { setSubAlertMsg(tp('resumeErrorMsg')); }
     finally { setSubBusy(false); }
   };
@@ -521,7 +439,7 @@ export default function ElofizetesPageMobile() {
         const end = data.subscription_period_end ?? null;
         setCollectiveSubs(prev => prev.map(c => c.collective_id === collective.collective_id ? { ...c, subscription_status: 'scheduled_cancel', subscription_period_end: end } : c));
         setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: collective.name });
-      } else { setSubAlertMsg(data.error || tp('cancelErrorMsg')); }
+      } else { setSubAlertMsg(tp('cancelErrorMsg')); }
     } catch { setSubAlertMsg(tp('cancelErrorMsg')); }
     finally { setSubBusy(false); }
   };
@@ -561,7 +479,7 @@ export default function ElofizetesPageMobile() {
     try {
       const res  = await apiFetch('/api/subscriptions/upgrade-personal', { quiet: true, method: 'POST' });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) setCheckoutError(data.error || t('checkoutError'));
+      if (!res.ok) setCheckoutError(t(checkoutErrorKey(data.code, res.status)));
       else if (data.pending) setActivationBanner('pending');
       else {
         await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
@@ -578,101 +496,8 @@ export default function ElofizetesPageMobile() {
     if (!plan.productId) { if (plan.href) router.push(plan.href); else setCheckoutError(t('checkoutError')); return; }
     setLoadingPlan(plan.key);
     setCheckoutError('');
-    try {
-      const res  = await apiFetch('/api/checkout', { quiet: true, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId: plan.productId, successUrl: '/checkout-popup-success?checkout_type=elofizetes_premium' }) });
-      const data = await res.json();
-      if (!data.checkoutUrl) { setCheckoutError(data.error || t('checkoutError')); setLoadingPlan(null); return; }
-
-      let activated = false;
-
-      const cleanupCheckout = () => {
-        clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
-        clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
-        window.removeEventListener('storage', onStorage);
-        window.removeEventListener('message', onMessage);
-        localStorage.removeItem('creem_checkout_done');
-        setCheckoutIframeUrl(null);
-        setLoadingPlan(null);
-      };
-
-      checkoutCleanup.current = cleanupCheckout;
-
-      const activate = async (payload) => {
-        if (activated) return;
-        // Clear localStorage immediately so a second event can't double-fire
-        localStorage.removeItem('creem_checkout_done');
-
-        if (payload._fromWebhook) {
-          activated = true;
-          cleanupCheckout();
-          await refreshCurrentUser(); refreshSupabaseData?.();
-          setActivationBanner('success');
-          setSubReloadKey(k => k + 1);
-          return;
-        }
-
-        try {
-          const r = await apiFetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
-          if (r.ok) {
-            activated = true;
-            cleanupCheckout();
-            await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
-            setActivationBanner('success');
-          } else if (r.status === 503) {
-            // Paid but not verifiable yet: the webhook grants it, so keep polling
-            setCheckoutIframeUrl(null);
-            setActivationBanner('pending');
-          } else if (r.status === 401) {
-            // Session expired — webhook poll will catch the premium grant, keep running
-            console.warn('[checkout] activate 401: session expired, webhook poll will recover');
-          } else {
-            activated = true;
-            cleanupCheckout();
-            setActivationBanner('error');
-          }
-        } catch {
-          // Network error — webhook poll will recover
-          console.warn('[checkout] activate network error, webhook poll will recover');
-        }
-      };
-
-      const onStorage = (e) => { if (e.key !== 'creem_checkout_done') return; let d; try { d = JSON.parse(e.newValue); } catch { return; } if (d?.checkoutType !== 'elofizetes_premium') return; activate(d); };
-      const onMessage = (e) => { if (e.origin !== window.location.origin) return; if (e.data?.type !== 'creem_checkout_success') return; if (e.data?.checkoutType !== 'elofizetes_premium') return; activate(e.data); };
-
-      checkoutPollRef.current = setInterval(() => { const stored = localStorage.getItem('creem_checkout_done'); if (!stored) return; let d; try { d = JSON.parse(stored); } catch { return; } if (d?.checkoutType !== 'elofizetes_premium') return; activate(d); }, 400);
-      window.addEventListener('storage', onStorage);
-      window.addEventListener('message', onMessage);
-      setCheckoutIframeUrl(data.checkoutUrl);
-
-      webhookPollRef.current = setInterval(async () => {
-        try {
-          const r = await apiFetch('/api/auth/profile?real=1', { cache: 'no-store' });
-          if (!r.ok) return;
-          const { profile } = await r.json();
-          if (plan.key === 'basic' ? profile?.subscription_tier === 'basic' : profile?.is_subscription_premium) activate({ _fromWebhook: true });
-        } catch {}
-      }, 3000);
-
-    } catch { setCheckoutError(t('checkoutError')); setLoadingPlan(null); }
-  }
-
-  async function closeCheckoutIframe() {
-    const stored = localStorage.getItem('creem_checkout_done');
-    checkoutCleanup.current?.();
-    if (stored) {
-      try {
-        const d = JSON.parse(stored);
-        if (d?.checkoutType === 'elofizetes_premium' && d?.subscriptionId) {
-          setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done');
-          apiFetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: d.subscriptionId, customerId: d.customerId }) })
-            .then(async r => { if (r.ok) { await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); } setActivationBanner(r.ok ? 'success' : r.status === 503 ? 'pending' : 'error'); })
-            .catch(() => setActivationBanner('error'));
-          setLoadingPlan(null); return;
-        }
-      } catch {}
-    }
-    setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done'); setLoadingPlan(null);
-    await refreshCurrentUser();
+    const { errorKey } = await checkout.start({ productId: plan.productId }, {});
+    if (errorKey) { setCheckoutError(t(errorKey)); setLoadingPlan(null); }
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -711,26 +536,6 @@ export default function ElofizetesPageMobile() {
       <div style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
         {/* Activation banners */}
-        {activationBanner === 'error' && (
-          <div style={{ background: 'var(--m-danger-bg)', borderRadius: 18, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AlertCircle size={18} color="var(--m-danger)" style={{ flexShrink: 0 }} />
-            <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--m-danger)' }}>{t('activateError')}</span>
-            <button type="button" onClick={() => setActivationBanner(null)} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--m-danger)', display: 'flex' }}><X size={16} /></button>
-          </div>
-        )}
-        {activationBanner === 'pending' && (
-          <div style={{ background: '#FFF7ED', borderRadius: 18, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Clock size={18} color="#B45309" style={{ flexShrink: 0 }} />
-            <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#78350F', lineHeight: 1.4 }}>{t('activatePending')}</span>
-            <button type="button" onClick={() => setActivationBanner(null)} style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', color: '#B45309', display: 'flex' }}><X size={16} /></button>
-          </div>
-        )}
-        {checkoutError && (
-          <div style={{ background: 'var(--m-danger-bg)', borderRadius: 18, padding: '12px 14px', display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-            <AlertCircle size={16} color="var(--m-danger)" style={{ flexShrink: 0, marginTop: 1 }} />
-            <span style={{ fontSize: 14, color: 'var(--m-danger)' }}>{checkoutError}</span>
-          </div>
-        )}
 
         {/* ── Section: Active Subscriptions ──────────────────────────────── */}
         <h2 style={{ margin: '8px 0 4px', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}>{t('sectionActiveSubscriptions')}</h2>
@@ -844,7 +649,7 @@ export default function ElofizetesPageMobile() {
               {subHistoryLoading && <span style={{ fontSize: 12, color: '#8A8F98' }}>{tp('subLoadingDetails')}</span>}
               {!subHistoryLoading && subHistory?.length === 0 && <span style={{ fontSize: 12, color: '#8A8F98' }}>{tp('historyEmpty')}</span>}
               {!subHistoryLoading && subHistory?.length > 0 && (
-                <div className="scroll-y-hidden" style={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 280 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                   {subHistory.slice(0, 10).map((ev, i) => {
                     const isLast = i === Math.min(subHistory.length, 10) - 1;
                     const isPayment = ev.source === 'creem';
@@ -1303,24 +1108,7 @@ export default function ElofizetesPageMobile() {
         )}
       </Sheet>
 
-      {/* ── Checkout iframe (shared: premium + collective) ───────────────────── */}
-      {checkoutIframeUrl && (() => {
-        const onClose = activatingCollective ? closeCollectiveCheckoutMobile : closeCheckoutIframe;
-        return (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(3px)' }}>
-            <div style={{ position: 'absolute', inset: 0 }} onClick={onClose} />
-            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '92vh', borderRadius: '16px 16px 0 0', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.6rem 1rem 0.5rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', flexShrink: 0 }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>{t('securePayment')}</span>
-                <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#64748b' }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-              </div>
-              <iframe src={checkoutIframeUrl} style={{ flex: 1, border: 'none', width: '100%' }} aria-label={t('securePayment')} allow="payment" />
-            </div>
-          </div>
-        );
-      })()}
+      <CheckoutSheet checkout={checkout} />
 
       {/* ── Subscription sub-sheets ─────────────────────────────────────────── */}
       <Sheet
@@ -1458,6 +1246,7 @@ export default function ElofizetesPageMobile() {
       })()}
 
       <AlertModal isOpen={!!subAlertMsg} onClose={() => setSubAlertMsg('')} message={subAlertMsg} />
+      <AlertModal isOpen={!!activatedName} onClose={() => setActivatedName('')} variant="success" title={tk('activateSuccess', { name: activatedName })} />
 
       <Sheet
         isOpen={upgradeOpen}
@@ -1472,6 +1261,12 @@ export default function ElofizetesPageMobile() {
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6 }}>{t('upgradeConfirmBody', { price: planPrice('premium', locale) })}</p>
       </Sheet>
 
+      <AlertModal
+        isOpen={!!checkoutError || activationBanner === 'error' || activationBanner === 'pending'}
+        onClose={() => { setCheckoutError(''); setActivationBanner(null); }}
+        variant={!checkoutError && activationBanner === 'pending' ? 'warning' : 'error'}
+        message={checkoutError || t(activationBanner === 'pending' ? 'activatePending' : 'activateError')}
+      />
       <SubscriptionSuccessSheet
         isOpen={activationBanner === 'success'}
         onClose={() => setActivationBanner(null)}
