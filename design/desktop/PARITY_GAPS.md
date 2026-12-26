@@ -97,7 +97,7 @@ The gate to use: `src/lib/featureGates.js` (rules), `src/lib/checkGate.js` (API)
   - Accept when: Free and Basic get 403 from the API and an upgrade prompt in UI.
 
 - [x] **A10. AI routes found without a tier gate**
-  - `app/api/sablonok/ai-generate`, `pre-checks/generate-questions`, `pre-checks/[id]/generate-questions`, `jarvis/classify`, `format-notes`. Found by text search: read each, then add `checkGate` with the right feature. CLAUDE.md R16 also requires `globalRateLimit`.
+  - `app/api/sablonok/ai-generate`, `pre-checks/generate-questions`, `pre-checks/[id]/generate-questions`, `format-notes`. Found by text search: read each, then add `checkGate` with the right feature. CLAUDE.md R16 also requires `globalRateLimit`.
 
 - [ ] **A11. Marketing and app copy**
   - `src/lib/landingI18n.js`: `freeItems` lines 34 (HU), 336 (DE), 622 (EN) say 1 project, 5 quotes, 5 surveys. Must be 1 of each. Check Free "can be invited to collectives" against C2.

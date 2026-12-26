@@ -65,7 +65,7 @@ The owner said on 2026-12-25 not to build it yet. Start only on the owner's word
   - Basic: 3 AI prompts per month, **typed only**. On every AI use, an info popup: upgrade to Premium for dictation and "unlimited" (fair-use) AI.
   - Premium (and trial): unlimited AI including dictation, fair use based on consumption (cost).
   - Today: Basic has no AI prompts or dictation; Premium has 20 per month.
-  - Advisor notes: one prompt = one job description returning a list; preparation calls are free; invoice reading, Jarvis, floor plan, template AI and Pre-Check stay Premium; one-time template generation stays separate; refund failed runs; count atomically (new migration, separate Basic and Premium counters); limit audio size and length on the server; `getRateFromMap` uses a wrong fallback rate and the main models have no price, so fix that before any cost cap; popup and "n of 3 left" built separately for mobile and desktop.
+  - Advisor notes: one prompt = one job description returning a list; preparation calls are free; invoice reading, floor plan, template AI and Pre-Check stay Premium; one-time template generation stays separate; refund failed runs; count atomically (new migration, separate Basic and Premium counters); limit audio size and length on the server; `getRateFromMap` uses a wrong fallback rate and the main models have no price, so fix that before any cost cap; popup and "n of 3 left" built separately for mobile and desktop.
   - To decide: cost ceiling per Premium user per month (suggestion: USD 6); AI on collective documents Premium only (suggested yes).
 
 ## Owner decisions
@@ -342,7 +342,7 @@ Desktop detail: `A/projektek/[id]/ProjectDetailClient.jsx` (everything after the
 - [x] **B6.1 Notifications.** The bell at `A/dashboard/desktop/DashboardDesktop.jsx` ~306 has no click handler. Add list, mark one, mark all. Ref `DashboardMobile.jsx` 354-375 (`/api/notifications`).
 - [x] **B6.2 Quick actions:** new Pre-Check (after B7), diary entry with project picker, snap invoice with project picker, new client. Ref `DashboardMobile.jsx` `handleSnapInvoice` 556, `handleDiaryTap` 557; `components/mobile/QuickCostSheet.jsx`, `QuickDiarySheet.jsx` (desktop project detail already uses both).
 - [x] **B6.3 "Continue where you left off".** Not built: obsolete, mobile never renders the card. Ref `DashboardMobile.jsx` `ContinueCard` 30.
-- [x] **B6.4 Voice assistant (Jarvis).** Dropped by the owner (2026-12-26). Ref `components/mobile/JarvisSheet.jsx`, gate `ai_prompts`, `/api/transcribe` + `/api/jarvis/classify`. Desktop needs its own modal wrapper.
+- [x] **B6.4 Voice assistant (Jarvis).** Dropped by the owner and deleted (2026-12-26).
 
 ### B7. Client Pre-Check (whole feature, Premium only)
 
@@ -431,4 +431,4 @@ Open:
 - [ ] The phone project screen no longer has a payment plan (replaced by client invoices in `9e8d7b1`), desktop still does. Decide: bring it back on phones or drop it on desktop. The unreachable phone sheets are removed.
 - [ ] Phones have no "add work hours" button since `19e4ee4`; the unreachable form is removed. Confirm this is wanted.
 - [ ] These can never open (their state is only ever set to closed). Check each: lost feature or dead code?
-  `DashboardMobile` `aiUpgradeOpen` · `SurveyDetailMobile` `appSheet` · `WebsiteMobile` `showQr` · `ElofizetesPageMobile` `subOkData` and `ElofizetesDesktop` `cancelSuccessModal` (success messages after subscribing/cancelling may never show) · `SurveyDetailDesktop` `openItemMenuId` · `ProjectDetailClient` `successMsg` · `superadmin/page` `successMsg`, `confirmModal` · `superadmin/ajanlatok` `confirmModal`, `alertModal` · `KnowledgeBasePanel` `source` · `LockedDocumentModal` `retrying`
+  `SurveyDetailMobile` `appSheet` · `WebsiteMobile` `showQr` · `ElofizetesPageMobile` `subOkData` and `ElofizetesDesktop` `cancelSuccessModal` (success messages after subscribing/cancelling may never show) · `SurveyDetailDesktop` `openItemMenuId` · `ProjectDetailClient` `successMsg` · `superadmin/page` `successMsg`, `confirmModal` · `superadmin/ajanlatok` `confirmModal`, `alertModal` · `KnowledgeBasePanel` `source` · `LockedDocumentModal` `retrying`

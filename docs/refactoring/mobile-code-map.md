@@ -12,7 +12,7 @@ Snapshot: 2026-12-26, commit `fa36f4d` plus uncommitted desktop work. Nothing wa
 
 | Section | State | What is left |
 |---|---|---|
-| 3 Unreachable files | ✅ | only the JARVIS sheet (owner decides) |
+| 3 Unreachable files | ✅ | none |
 | 4.1 Dead mobile branches | ✅ | |
 | 4.2 Unused code | 🟡 | about 40 half-used variables (one half of a state pair, API routes) |
 | 5 Shared components | 🟡 | exact copies merged; AI busy screen, dictation sheet, detail pods and sheet rows are shared; other near-copies and tokens are open |
@@ -53,7 +53,7 @@ Items (survey) 1,452  37           ┘   api/      fetchJson + per-domain calls
 **Decided and ✅ done (`8db45c9`):** the old mobile list screens and the parts only they used are deleted. `docs/design/mobile.md` now points to another screen. `useMobileListRedirect` stays.
 
 **Still open:**
-- ⬜ **JARVIS voice sheet** (`JarvisSheet`, 334 lines): its only button is inside `{false && ...}` in `DashboardMobile` (~819), so nobody can open it. Delete, or keep for a relaunch? A kept feature should live behind a feature gate, not `false &&`.
+- ✅ The JARVIS voice sheet and its `jarvis/classify` route are deleted (a test that did not pan out).
 
 ## 3. A: Unreachable files
 
@@ -74,7 +74,6 @@ No route imports them, directly or indirectly.
 | ✅ deleted | `components/mobile/WorkspaceSectionHeader.jsx` | 80 | |
 | ✅ deleted | `components/mobile/StatusBadge.jsx` | 38 | via `ItemCard` only |
 | ✅ deleted | `components/mobile/ExpandButton.jsx` | 29 | |
-| ⬜ | `components/mobile/JarvisSheet.jsx` | 334 | imported, but only openable from a `{false && ...}` button (section 2) |
 
 After deleting, `PodList` has one user left (`KollektivakMobile`).
 

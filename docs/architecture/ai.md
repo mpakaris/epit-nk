@@ -18,7 +18,6 @@ Model names change often; the code is authoritative.
 | Feature | Route under `src/app/api` | Model |
 |---|---|---|
 | Transcription | `transcribe` | ElevenLabs Scribe |
-| Voice intent (Jarvis) | `jarvis/classify` | `gpt-4o-mini` |
 | Survey from voice note | `surveys/[id]/generate-from-voice` | `gpt-6.2-sol` (`lib/generateWorkProgram.js`) |
 | Items for a room | `surveys/[id]/entries/[entryId]/generate-items` | `gpt-6.2-sol` |
 | Fill a room | `surveys/[id]/entries/[entryId]/fill-entry` | `gpt-5.2` |
@@ -37,11 +36,3 @@ Model names change often; the code is authoritative.
 2. `lib/generateWorkProgram.js` builds rooms/sections and items; surveys and quotes share it.
 3. Prices: material items are matched in `pricing_products` by `lib/surveyPricing.js` (keyword and embedding search, a small model picks the product, pack prices are converted per unit using `package_size_kg` / `package_size_l`). Failures give `null`, never a guess. Labour rates come from `labour_rates` with fallbacks.
 4. A quote created by AI may hold a placeholder section; importing a survey is a separate step.
-
-## Jarvis (voice assistant)
-
-Mobile dashboard only (`components/mobile/JarvisSheet.jsx`): record → `transcribe` → `jarvis/classify` → confirm card → create or navigate.
-
-Principles: propose, never auto-execute; create in the personal workspace; the transcript is the brief (do not ask the user to repeat it); a few reliable intents rather than many. Intents: new or specific survey, quote or project, navigation to the main screens, `unknown`. A short command creates an empty document without generation.
-
-Not built: client matching, pick list for ambiguous matches, editing existing entries, desktop.

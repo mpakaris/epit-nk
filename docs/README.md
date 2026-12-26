@@ -35,7 +35,7 @@ Project rules for agents: [CLAUDE.md](../CLAUDE.md), [AGENTS.md](../AGENTS.md). 
 14. [Collectives](product/features/14-Collectives.md)
 15. [Dashboard and workspaces](product/features/15-Dashboard-and-Workspaces.md)
 16. [Messaging and notifications](product/features/16-Messaging-and-Notifications.md)
-17. [Voice and WhatsApp assistants](product/features/17-Voice-Assistant-and-WhatsApp.md)
+17. [WhatsApp assistant](product/features/17-WhatsApp-Assistant.md)
 18. [Document transfer](product/features/18-Document-Transfer.md)
 19. [Account and subscription](product/features/19-Account-and-Subscription.md)
 20. [Public pages](product/features/20-Public-Pages-and-Demo.md)

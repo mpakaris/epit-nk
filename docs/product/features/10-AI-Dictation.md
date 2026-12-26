@@ -7,7 +7,7 @@ Speak or type, get structured data.
 - Survey creation, room items, item fill and property info.
 - Quote section items and whole quotes.
 - Pre-Check questions, note formatting, invoice reading.
-- [Voice assistant](17-Voice-Assistant-and-WhatsApp.md).
+- [WhatsApp assistant](17-WhatsApp-Assistant.md).
 
 ## How it works
 

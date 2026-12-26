@@ -17,9 +17,7 @@ import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext'
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
-import JarvisSheet from '@/components/mobile/JarvisSheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
-import UpgradePrompt from '@/components/UpgradePrompt';
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import InvoiceCapture from '@/components/mobile/pods/InvoiceCapture';
 import { invoiceTargets } from '@/lib/invoiceProjects';
@@ -110,16 +108,14 @@ function DashboardMobileInner({ currentUser }) {
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
   const premium    = isEffectivePremium(appUser || {});
   const isFrozen   = activeColl?.status === 'frozen';
-  const { allowed: canUseAI } = useFeatureGate('ai_prompts');
   const { allowed: canCreate, effectiveTier } = useFeatureGate('document_create');
-  const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
 
   const p = (path) => path;
 
   const [preChecks, setPreChecks] = useState([]);
   const [jobs, setJobs] = useState([]); // renamed and closed project cards
   const [appointments, setAppointments] = useState([]);
-  const [sheet, setSheet] = useState(null); // 'create'|'notifications'|'menu'|'day'|'inv'|'tr'|'pick-project'|'jarvis'
+  const [sheet, setSheet] = useState(null); // 'create'|'notifications'|'menu'|'day'|'inv'|'tr'|'pick-project'
   const [dayData, setDayData] = useState({ date: null, events: [] });
   const [pickTarget, setPickTarget]   = useState(null); // 'invoice' | 'diary'
   const [alertModal, setAlertModal]   = useState(null); // { title, message } | null
@@ -604,10 +600,6 @@ function DashboardMobileInner({ currentUser }) {
         </div>
       </div>
 
-      {/* JARVIS floating button — appears when compact (full header scrolled away).
-          Only shown for Premium users (ai_prompts gate). */}
-      {aiUpgradeOpen && <UpgradePrompt target="premium" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
-
       {/* Floating dock */}
       <Dock
         onCreatePress={() => setSheet('create')}
@@ -690,7 +682,6 @@ function DashboardMobileInner({ currentUser }) {
           t={tDash}
         />
       )}
-      {sheet === 'jarvis' && <JarvisSheet onClose={() => setSheet(null)} />}
       <Sheet isOpen={!!alertModal} onClose={() => setAlertModal(null)} title={alertModal?.title || ''}>
         <p style={{ fontSize: 15, color: '#5A5F68', lineHeight: 1.6, margin: 0 }}>{alertModal?.message}</p>
       </Sheet>
