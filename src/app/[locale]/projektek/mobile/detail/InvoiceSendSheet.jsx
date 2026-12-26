@@ -22,29 +22,34 @@ export default function InvoiceSendSheet({ invoice: inv, client, onClose, onErro
 
   const handleSendInvoice = async ({ invoiceId, preview = false }) => {
     if (!preview) setSendingInvoice(true);
-    const res = await apiFetch(`/api/invoices/${invoiceId}/send`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        preview,
-        custom_message: sendCustomMsg.trim() || undefined,
-        to_email: sendToEmail.trim() || undefined,
-      }),
-    });
-    if (!preview) setSendingInvoice(false);
-    if (!res.ok) {
-      const { error } = await res.json().catch(() => ({}));
-      onError(error || t('saveError'));
-      return;
+    try {
+      const res = await apiFetch(`/api/invoices/${invoiceId}/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          preview,
+          custom_message: sendCustomMsg.trim() || undefined,
+          to_email: sendToEmail.trim() || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        onError(error || t('saveError'));
+        return;
+      }
+      if (preview) {
+        const { html } = await res.json();
+        setPreviewHtml(html);
+        return;
+      }
+      onSent();
+      refreshSupabaseData?.();
+      onClose();
+    } catch {
+      // apiFetch has already told the user
+    } finally {
+      if (!preview) setSendingInvoice(false);
     }
-    if (preview) {
-      const { html } = await res.json();
-      setPreviewHtml(html);
-      return;
-    }
-    onSent();
-    refreshSupabaseData?.();
-    onClose();
   };
 
   return (

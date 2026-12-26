@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { planPrice } from '@/lib/prices';
 import { useApp } from '@/context/AppContext';
 import { useCollectives } from '@/hooks/useCollectives';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
@@ -40,6 +41,7 @@ function SectionLabel({ label }) {
 
 export default function KollektivakDesktop() {
   const t      = useTranslations('collectives');
+  const locale = useLocale();
   const router = useRouter();
   const { currentUser, loading, dataReady } = useApp();
   const { collectives, myInvitations, transferRequests, premiumSubScheduledCancel, fetching, refresh, actions } = useCollectives();
@@ -404,7 +406,7 @@ export default function KollektivakDesktop() {
                   {t('premiumGateTitle')}
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#6F93FF', marginTop: 4 }}>
-                  {t('premiumGatePrice')}
+                  {t('premiumGatePrice', { price: planPrice('premium', locale) })}
                 </div>
               </div>
             </div>

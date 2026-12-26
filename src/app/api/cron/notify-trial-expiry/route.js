@@ -2,6 +2,7 @@ import { isCronRequest } from '@/lib/cronAuth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail }         from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
+import { withFailureAlert } from '@/lib/alertOwner';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://okosszaki.hu';
 
@@ -18,7 +19,7 @@ const MILESTONE_META = {
 
 // Called by Vercel Cron daily at 08:00 UTC.
 // Sends trial-expiry reminders at 7, 3, 1 and 0 days before trial_ends_at.
-export async function GET(request) {
+async function notifyTrialExpiry(request) {
   if (!isCronRequest(request))
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -26,6 +27,7 @@ export async function GET(request) {
   const todayUtc = new Date().toISOString().slice(0, 10); // 'YYYY-MM-DD'
 
   const results = [];
+  let failed = 0;
 
   for (const days of MILESTONES) {
     const targetDate = new Date();
@@ -42,6 +44,7 @@ export async function GET(request) {
       .is('deleted_at', null);
 
     if (error) {
+      failed++;
       results.push({ days, error: error.message });
       continue;
     }
@@ -91,6 +94,7 @@ export async function GET(request) {
           metadata:    { days_left: days, trial_ends_at: user.trial_ends_at },
         });
       } catch {
+        failed++;
         // Logging already written by sendEmail on failure; continue to next user
         continue;
       }
@@ -113,5 +117,7 @@ export async function GET(request) {
     results.push({ days, sent });
   }
 
-  return Response.json({ ok: true, results, run_date: todayUtc });
+  return Response.json({ ok: !failed, results, run_date: todayUtc }, { status: failed ? 500 : 200 });
 }
+
+export const GET = withFailureAlert('Cron: trial reminders', notifyTrialExpiry);

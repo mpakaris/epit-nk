@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale } from 'next-intl';
 import { formatDate } from '@/lib/constants';
 import { Clock, FolderKanban, FileText } from 'lucide-react';
 import { EVENT_H, DAY_NUM_H } from '@/lib/calendarEvents';
@@ -26,11 +27,14 @@ export function monthColor(monthIndex) {
 
 // ─── Month grid (rendered inside the dark pod body) ──────────────────────────
 export function MonthGrid({ y, m, weekSlices, weeks, today, AppLink, setSelectedApptId }) {
+  const weekday = new Intl.DateTimeFormat(useLocale(), { weekday: 'short' });
+  // 1 January 2024 was a Monday
+  const weekdays = Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2024, 0, 1 + i)));
   return (
     <>
       {/* Day-of-week headers */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 2 }}>
-        {['H','K','Sze','Cs','P','Szo','V'].map((d, i) => (
+        {weekdays.map((d, i) => (
           <div key={i} style={{
             textAlign: 'center', fontSize: '0.68rem', fontWeight: 700,
             color: i >= 5 ? '#FF8A8A' : 'rgba(255,255,255,0.55)',

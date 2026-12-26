@@ -4,6 +4,8 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
+import { alertOwner, withFailureAlert } from '@/lib/alertOwner';
+import { escapeHtml } from '@/lib/escapeHtml';
 import { grantPlan, endPlan } from '@/lib/billing';
 import { retractPendingInvitations } from '@/lib/downgradeLock';
 import { checkCollectiveBilling } from '@/lib/collectiveBilling';
@@ -223,13 +225,9 @@ async function notifyAdmin({ subject, bodyHtml }) {
   );
 }
 
-function escapeHtml(value) {
-  return String(value ?? '—').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-}
-
 // ── Handler ──────────────────────────────────────────────────────────────────
 
-export async function POST(request) {
+async function handleWebhook(request) {
   const body = await request.text();
   const signature = request.headers.get('creem-signature');
   const webhookSecret = process.env.CREEM_WEBHOOK_SECRET;
@@ -241,16 +239,8 @@ export async function POST(request) {
   }
   if (!signature || !verifySignature(body, signature, webhookSecret)) {
     logAudit({ action: 'Webhook signature invalid', targetType: 'payment', details: { error: 'Invalid or missing creem-signature header', has_signature: !!signature } });
-    // Alert admin — wrong secret means ALL future payments will silently fail
-    notifyAdmin({
-      subject: '🚨 Creem webhook signature hiba — OkosSzaki',
-      bodyHtml: `
-        <h2 style="margin:0 0 12px;font-size:18px;color:#991b1b;">Webhook aláírás érvénytelen</h2>
-        <p style="color:#334155;font-size:14px;">A Creem webhook érkezett, de az aláírás nem egyezik a <code>CREEM_WEBHOOK_SECRET</code> értékével.</p>
-        <p style="color:#334155;font-size:14px;"><strong>Következmény:</strong> minden beérkező fizetés feldolgozatlan marad, amíg a secret nem kerül javításra.</p>
-        <p style="color:#334155;font-size:14px;">Ellenőrizd a Vercel env vars értékét és a Creem dashboard webhook signing secret értékét.</p>
-        <p style="color:#64748b;font-size:12px;">Időpont: ${new Date().toLocaleString('hu-HU')}</p>`,
-    }).catch(() => {});
+    // A wrong secret means every payment fails. Throttled: anyone can send a bad signature.
+    await alertOwner('Creem webhook: invalid signature (check CREEM_WEBHOOK_SECRET)');
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
   }
 
@@ -401,6 +391,7 @@ export async function POST(request) {
         failed = !(await grantPersonalPlan(admin, userId, subscriptionId, family));
       } else if (isPersonal && !userId) {
         logAudit({ action: 'Checkout completed — plan not granted: userId missing', targetType: 'payment', targetId: subscriptionId, details: { event_type: eventType, product_id: productId } });
+        await alertOwner('Creem payment without a user: no plan granted');
       }
       if (family === 'addon' && collectiveId && subscriptionId) {
         const tierCode = PRODUCT_TO_TIER[productId] || null;
@@ -445,6 +436,7 @@ export async function POST(request) {
         }
       } else if (isPersonal && !userId) {
         logAudit({ action: `Subscription ${eventType} — userId missing`, targetType: 'payment', targetId: subscriptionId, details: { family, error: 'Cannot grant plan: userId not in payload' } });
+        await alertOwner('Creem payment without a user: no plan granted');
       }
       if ((family === 'addon') && subscriptionId) {
         // checkout.completed stored the checkout ID (ch_xxx) in creem_subscription_id;
@@ -575,3 +567,5 @@ export async function POST(request) {
   if (failed) return NextResponse.json({ error: 'Processing failed' }, { status: 500 });
   return NextResponse.json({ received: true });
 }
+
+export const POST = withFailureAlert('Creem webhook', handleWebhook);

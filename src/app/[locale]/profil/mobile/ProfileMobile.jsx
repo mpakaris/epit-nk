@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
+import { planLabel } from '@/lib/planLabel';
 import { getEffectiveTier } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
@@ -179,8 +180,7 @@ export default function ProfileMobile() {
 
   // Derived
   const isPremium    = currentUser?.is_subscription_premium ?? false;
-  const isOnTrial    = !isPremium && currentUser?.subscription_tier === 'trial'
-    && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date();
+  const isOnTrial    = !isPremium && planLabel(currentUser) === 'trial';
   const trialDays    = isOnTrial ? Math.max(0, Math.ceil((new Date(currentUser.trial_ends_at) - new Date()) / 86400000)) : 0;
   const userCurrency = currentUser?.currency || 'HUF';
 

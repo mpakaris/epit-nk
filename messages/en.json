@@ -1627,7 +1627,7 @@
     "nameRequired": "Collective name is required",
     "premiumGateTitle": "Premium required",
     "premiumGateText": "Collectives — shared projects, invited team members, shared quotes — are a Premium feature. Please activate Premium first, then come back to create a collective.",
-    "premiumGatePrice": "HUF 7,990 / month + VAT",
+    "premiumGatePrice": "{price} / month + VAT",
     "premiumActivateBtn": "Activate Premium →",
     "premiumActiveText": "Your Premium subscription is active — the prices below are add-on fees.",
     "collectiveNameLabel": "Collective name:",

@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { planPrice } from '@/lib/prices';
 import { AlertCircle, CheckCircle2, Loader2, X, Zap } from 'lucide-react';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
@@ -11,6 +12,7 @@ import { LIMIT } from '@/lib/textLimits';
 /** The "new collective" sheet and the one confirming it was created. */
 export default function CreateCollectiveSheets({ isOpen, onClose, onCreate, onCancelled, isPremium, canCreateCollective, premiumSubScheduledCancel }) {
   const t = useTranslations('collectives');
+  const locale = useLocale();
   const router = useRouter();
   const [createName, setCreateName] = useState('');
   const [creating, setCreating] = useState(false);
@@ -111,7 +113,7 @@ export default function CreateCollectiveSheets({ isOpen, onClose, onCreate, onCa
               <div style={{ width: 60, height: 60, borderRadius: 20, background: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Zap size={28} color="#6F93FF" fill="#6F93FF" />
               </div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#6F93FF' }}>{t('premiumGatePrice')}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#6F93FF' }}>{t('premiumGatePrice', { price: planPrice('premium', locale) })}</div>
             </div>
             <div style={{ background: '#F5F5F7', borderRadius: 16, padding: '14px 16px', fontSize: 14, color: '#3A3F4A', lineHeight: 1.65 }}>
               {t('premiumGateText')}

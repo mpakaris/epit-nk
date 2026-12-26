@@ -1,6 +1,7 @@
 // Server side of the billing rules: writes plan changes to the database.
 // Shared by the Creem webhook and /api/checkout/activate.
 import { logAudit } from '@/lib/audit';
+import { alertOwner } from '@/lib/alertOwner';
 import { applyDowngradeLock, clearDowngradeLock, freezeInclusiveCollective } from '@/lib/downgradeLock';
 import { getEffectiveTier } from '@/lib/featureGates';
 import { PERSONAL_FAMILIES, revokeDecision, tierAfterGrant } from '@/lib/billingPlans';
@@ -38,6 +39,8 @@ export async function grantPlan(admin, { userId, subscriptionId, family, periodE
     if (error) {
       console.error('[billing] subscription row write failed:', error.message);
       logAudit({ userId, action: 'Subscription row write failed', targetType: 'subscription', targetId: subscriptionId, details: { family, error: error.message } });
+      // Without the row the plan cannot be changed or cancelled, and could be bought twice
+      await alertOwner('Payment taken but the subscription was not recorded', { error });
     }
   }
 

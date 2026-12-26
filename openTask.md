@@ -4,6 +4,16 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 
 `A/` = `src/app/[locale]/`. Tick a box when done. Pricing rules: `PRICING.md`.
 
+## Before launch (audit 2026-12-26)
+
+- [ ] **The GitHub repository is public.** Make it private. The database backup with client records is removed from the tree but stays in the history of every pushed branch: rewrite history, and treat the data as exposed.
+- [ ] **Apply `213_basic_billing_and_member_status.sql` to production.** Not applied: a Basic purchase (test mode) granted the plan but the subscription row was refused, so it could not be upgraded or cancelled and a second checkout was allowed. Afterwards repeat: buy Basic, upgrade, cancel, resume.
+- [ ] Confirm 212, 214, 221 and 224 are applied (not checkable from the API). 211, 215-220, 222 and 223 are live.
+- [ ] 223 is applied but `main` has no private invoice file route: deploy this branch, or invoice files are broken on the live site.
+- [ ] Set `ADMIN_EMAIL` in Vercel; failure alerts (`lib/alertOwner.js`) send only in production. Trigger one to prove delivery. A cron that never runs is not detected.
+- [ ] Creem webhook writes that fail but still answer 200 (no retry, no alert): `updateCollectiveStatus`, add-on tier change, payment-failed grace date, inclusive collective create/unfreeze.
+- [ ] By hand: signup, invitation, emails, one real purchase, a backup restore, a real phone.
+
 ## Desktop dashboard rebuild (2026-12-26)
 
 - [ ] Click through logged in: pod counts per workspace, switching, contributor, frozen and not-activated teams, card menu, "New" menu, Transfer and Revoke on the offer and project pages, the home logo over each page header, a window under 1200 px. Only the demo dashboard was looked at.

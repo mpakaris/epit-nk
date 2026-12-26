@@ -8,8 +8,8 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 | Tier | `subscription_tier` | Price (net, per month) | Documents (survey, quote, project) | Collectives |
 |---|---|---|---|---|
 | Free | `free` | 0 | The 1 pre-filled document of each type. No new ones | No |
-| Basic | `basic` | 3 999 Ft + VAT | Unlimited | No |
-| Premium | `premium` | 7 999 Ft + VAT (see open questions) | Unlimited | Yes |
+| Basic | `basic` | 10,99 € + VAT | Unlimited | No |
+| Premium | `premium` | 17,50 € + VAT | Unlimited | Yes |
 | Trial | `trial` | 0, 14 days | Same as Premium | Same as Premium |
 
 `getEffectiveTier()` returns only `free`, `basic` or `premium`. An active trial counts as `premium`; an expired one as `free`. Superadmins count as `premium` and pass every gate.
@@ -94,9 +94,9 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 | Kind | Size (besides the owner) | Price (net, per month) |
 |---|---|---|
 | Inclusive (`is_inclusive`, tier `xs`), 1 per Premium | 1 | Included |
-| S | 3 | 4 500 Ft |
-| M | 6 | 9 000 Ft |
-| L | 9 | 13 500 Ft |
+| S | 3 | 15 € |
+| M | 6 | 30 € |
+| L | 9 | 45 € |
 
 - Paid collectives are Creem add-ons on top of Premium. Seats in use = active non-owner members + pending invitations.
 - The inclusive collective cannot be deleted or cancelled. It is frozen when Premium ends.
@@ -187,7 +187,7 @@ Set `subscription_tier='free'`, `is_subscription_premium=false`, and null `creem
 
 ## 11. Open questions
 
-1. **Premium price.** App: 7 999 Ft (subscription page) and 7 990 Ft (collectives screen, desktop totals). Landing: 7 990 Ft (HU), 6 999 Ft (DE, EN).
+1. **Live prices.** Every screen reads `src/lib/prices.js` (EUR, with an approximate HUF figure). The values come from the Creem test products: the live products must match.
 2. **Extra seats.** Landing page and `pricing_config.extra_seat_huf` say 1 500 Ft per person; the app sells S/M/L packages.
 3. **Landing copy** still says Free = 1 project, 5 quotes, 5 surveys. In-app strings still mention 5 templates and a 3 member inclusive collective (the code allows owner + 1).
 4. Templates on Free: none, or some?
