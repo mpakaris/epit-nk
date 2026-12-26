@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, Eye, FileText, Ruler, Trash2 } from 'lucide-react';
+import { Eye, FileText, Ruler, Trash2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { ConfirmModal } from '@/components/Modal';
 import { newDocumentPath } from '@/lib/cardSteps';
@@ -65,9 +65,6 @@ export default function PreCheckDetailDesktop() {
     <div className="dk-page dk-mod-precheck">
       <header className="dk-mh">
         <span className="dk-gl" aria-hidden="true" />
-        <button type="button" className="dk-btn dk-btn-g" onClick={() => router.push(`${prefix}/elozetesek`)} aria-label={tc('back')} style={{ width: 44, padding: 0, justifyContent: 'center' }}>
-          <ArrowLeft size={20} aria-hidden="true" />
-        </button>
         <div style={{ flex: 1, minWidth: 0 }}>
           <span className="dk-kick">{t('detailTitle')}</span>
           <h1 className="dk-h1">{preCheck?.title || (loading ? '…' : error ? t('detailTitle') : t('notFound'))}</h1>

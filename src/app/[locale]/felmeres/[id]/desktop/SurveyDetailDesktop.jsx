@@ -27,7 +27,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider, useReadOnlyUpgradeContext } from '@/context/ReadOnlyUpgradeContext';
 import {
-  Plus, Trash2, FileText, Check, Loader2, AlertCircle, RefreshCw, CheckCircle2, Edit3, X, Copy, Clipboard, ArrowLeft, MoreHorizontal, GripVertical, Search, Camera, ChevronLeft, ChevronRight, Ruler, Pencil, Sparkles, RotateCcw, Archive, ArrowRightLeft,
+  Plus, Trash2, FileText, Check, Loader2, AlertCircle, RefreshCw, CheckCircle2, Edit3, X, Copy, Clipboard, MoreHorizontal, GripVertical, Search, Camera, ChevronLeft, ChevronRight, Ruler, Pencil, Sparkles, RotateCcw, Archive, ArrowRightLeft,
 } from 'lucide-react';
 import { ITEM_TYPE_ORDER, ITEM_TYPE_ICONS, ITEM_TYPE_COLORS, ITEM_TYPE_LABEL_KEYS, inferType } from '../components/itemTypes';
 
@@ -1372,10 +1372,6 @@ function SurveyDetailDesktopInner() {
       {/* ── Header ────────────────────────────────────────────────────────────── */}
       <header className="dk-mh">
         <span className="dk-gl" aria-hidden="true" />
-        {/* Back icon — always visible; at ≤1023px sits right of the hamburger */}
-        <button className="dk-btn dk-btn-g" onClick={() => router.push(p('/felmeres'))} aria-label={ts('back')} style={{ width: 44, padding: 0, justifyContent: 'center', flexShrink: 0 }}>
-          <ArrowLeft size={20} aria-hidden="true" />
-        </button>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span className="dk-kick">{ts('desktop.kicker')}</span>
           <h1 className="dk-h1">{survey.title}</h1>

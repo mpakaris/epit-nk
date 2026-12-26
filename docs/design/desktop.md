@@ -15,7 +15,7 @@ div.dk-root            bg #EDEBE5, padding 12, gap 12, height 100vh, max-width 1
     div.dk-page.dk-mod-<module>
       header.dk-mh     span.dk-gl (glow), span.dk-kick, h1.dk-h1, right actions
       div.dk-body      scrolls, padding 20 28 24, gap 16
-  a.dk-home            logo, top left, on every page except the dashboard
+  button.dk-home       back arrow, top left in the title bar, on every page except the dashboard
 ```
 
 Styles live in `src/styles/desktop.css` (imported by `DesktopShell`), scoped under `.dk-root`.
@@ -24,7 +24,7 @@ A page without a `.dk-page` wrapper renders as a white scrolling area.
 
 ## Navigation: no sidebar
 
-As on the phone, the logo leads home and the dashboard leads everywhere else (tiles and the "New" menu).
+The dashboard leads everywhere (tiles and the "New document" dialog). Every other page has a back arrow (`BackButton`): one step back, or the dashboard when the page was opened directly. Do not add a second arrow in a page header. The dashboard header shows the logo and name, no greeting.
 There are no survey, quote or project lists in the navigation: project cards replace them.
 
 ## Dashboard

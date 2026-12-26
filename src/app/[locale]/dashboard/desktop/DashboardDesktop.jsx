@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { Hammer } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import NotificationsButton from '@/components/desktop/NotificationsButton';
 import ProjectBoard from '@/components/desktop/ProjectBoard';
@@ -19,9 +20,7 @@ import useWorkspaceCounts from '@/hooks/useWorkspaceCounts';
 import '@/styles/dashboard-desktop.css';
 
 export default function DashboardDesktop({ currentUser: initialUser }) {
-  const t = useTranslations('dashboard');
   const tCommon = useTranslations('common');
-  const tSidebar = useTranslations('sidebar');
   const { collectives = [], activeCollectiveId, currentUser, isDemoMode } = useApp();
   const cardData = useCardData();
   const counts = useWorkspaceCounts(cardData);
@@ -42,8 +41,10 @@ export default function DashboardDesktop({ currentUser: initialUser }) {
     <OpenCreate.Provider value={openCreate}>
     <div className="dk-db">
       <header className="dk-db-head">
-        <Link href={`${prefix}/dashboard`} className="dk-db-logo" aria-label={tSidebar('nav.dashboard')}>O</Link>
-        <h1 className="dk-db-title">{t('greeting', { name: user?.display_name?.split(' ')[0] || '' })}</h1>
+        <h1 className="dk-db-title">
+          <span className="dk-db-logo"><Hammer size={20} aria-hidden="true" /></span>
+          OkosSzaki
+        </h1>
         {user?.subscription_tier === 'trial' && (
           <Link href={`${prefix}/elofizetes`} className="dk-btn dk-db-trial">
             {tCommon('trialBannerKicker')} · {tCommon('trialBannerBtn')}

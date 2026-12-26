@@ -8,7 +8,8 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 
 - [ ] Click through logged in: pod counts per workspace, switching, contributor, frozen and not-activated teams, card menu, "New" menu, Transfer and Revoke on the offer and project pages, the home logo over each page header, a window under 1200 px. Only the demo dashboard was looked at.
 - [ ] New pre-check / survey / offer / project dialogs: create one of each logged in (copy, AI, from survey, contributor, plan limit, pre-check send). Only opened in the demo.
-- [ ] Back buttons on document pages still point at the old list routes (they redirect to the dashboard).
+- [ ] Superadmin: no screen has a button to leave god mode (`stopImpersonation` has no caller; the only one was in the unused `components/Sidebar.jsx`).
+- [ ] Demo: some dashboard tiles (Templates, seen) open a page outside the demo.
 
 ## Rules for every agent
 

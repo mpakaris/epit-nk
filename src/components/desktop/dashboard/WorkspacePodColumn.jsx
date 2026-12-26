@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Globe, Lock, UsersRound } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import AccountButtons from './AccountButtons';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 
 const podVars = (c) => ({ '--pod': c.bg, '--pod-deep': c.deep, '--pod-fg': c.fg });
@@ -32,20 +33,23 @@ export default function WorkspacePodColumn({ counts, children }) {
 
   return (
     <div className={`dk-db-main${open === workspaces[0] ? ' dk-pods-first' : ''}`}>
-      <div className="dk-pods" role="tablist" aria-orientation="vertical" aria-label={t('workspacesTitle')}>
-        {workspaces.map(ws => (
-          <button
-            key={ws.id || 'personal'} type="button" role="tab" aria-selected={ws === open}
-            className="dk-pods-tab" style={podVars(ws.colors)}
-            onClick={() => ws !== open && setActiveContext(ws.id)}
-          >
-            <span className="dk-pods-icon">
-              {ws.blocked || !ws.id ? <Lock size={19} aria-hidden="true" /> : <UsersRound size={20} aria-hidden="true" />}
-            </span>
-            <span className="dk-pods-text"><b>{ws.name}</b><span>{ws.sub}</span></span>
-            <span className="dk-pods-count">{counts[ws.id || 'personal'] ?? ''}</span>
-          </button>
-        ))}
+      <div className="dk-pods-col">
+        <div className="dk-pods" role="tablist" aria-orientation="vertical" aria-label={t('workspacesTitle')}>
+          {workspaces.map(ws => (
+            <button
+              key={ws.id || 'personal'} type="button" role="tab" aria-selected={ws === open}
+              className="dk-pods-tab" style={podVars(ws.colors)}
+              onClick={() => ws !== open && setActiveContext(ws.id)}
+            >
+              <span className="dk-pods-icon">
+                {ws.blocked || !ws.id ? <Lock size={19} aria-hidden="true" /> : <UsersRound size={20} aria-hidden="true" />}
+              </span>
+              <span className="dk-pods-text"><b>{ws.name}</b><span>{ws.sub}</span></span>
+              <span className="dk-pods-count">{counts[ws.id || 'personal'] ?? ''}</span>
+            </button>
+          ))}
+        </div>
+        <AccountButtons />
       </div>
 
       <section className="dk-pod-open" role="tabpanel" aria-label={open.name} style={podVars(open.colors)}>

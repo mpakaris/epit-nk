@@ -313,9 +313,9 @@ body:has(.dk-root) {
   width: 44px; height: 44px; border-radius: 14px;
   background: #0E1116; color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 700; text-decoration: none;
+  border: 0; padding: 0; cursor: pointer;
 }
-.dk-home:hover { color: #fff; opacity: 0.88; }
+.dk-home:hover { opacity: 0.88; }
 .dk-mh { padding-left: 84px !important; }
 
 /* ── Responsive: strip shell chrome at mobile breakpoint (≤ 767 px) ─────────── */

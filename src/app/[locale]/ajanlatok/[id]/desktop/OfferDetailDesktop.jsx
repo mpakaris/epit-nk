@@ -972,9 +972,6 @@ function OfferDetailDesktopInner() {
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <header className="dk-mh">
         <span className="dk-gl" aria-hidden="true" />
-        <button className="dk-btn dk-btn-g" onClick={() => router.push(p('/ajanlatok'))} aria-label={t('back')} style={{ width: 44, padding: 0, justifyContent: 'center', flexShrink: 0 }}>
-          <ArrowLeft size={20} aria-hidden="true" />
-        </button>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span className="dk-kick">{t('desktop.kicker')} · {workspaceLabel}</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'nowrap' }}>

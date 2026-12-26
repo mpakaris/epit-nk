@@ -20,7 +20,7 @@ import QuickDiarySheet from '@/components/mobile/QuickDiarySheet';
 import useMobile from '@/hooks/useMobile';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import {
-  ArrowLeft, Plus, Receipt, Coins, Users, TrendingUp, TrendingDown,
+  Plus, Receipt, Coins, Users, TrendingUp, TrendingDown,
   CheckCircle2, Camera, ArrowRight, Hammer, Clock, Trash2, Wallet, BookOpen,
   Edit3, UserCheck, CalendarDays, BookUser, BarChart3, ShieldCheck,
   Phone, Mail, MapPin, ChevronUp, Link2, Copy, Check, AlertCircle, Lock,
@@ -587,15 +587,6 @@ function ProjectDetailClientInner({
       {/* ── Module header ─────────────────────────────────────────────────────── */}
       <header className="dk-mh">
         <span className="dk-gl" aria-hidden="true" />
-        {/* Back button — left of title, same pattern as /ajanlatok/[id] */}
-        <AppLink
-          href={currentUser?.role === 'superadmin' ? '/superadmin/projektek' : `${navPrefix}/projektek`}
-          className="dk-btn dk-btn-g"
-          aria-label={t('back')}
-          style={{ width: 44, padding: 0, justifyContent: 'center', flexShrink: 0 }}
-        >
-          <ArrowLeft size={20} aria-hidden="true" />
-        </AppLink>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span className="dk-kick">
             {t('detailKicker')}{client ? ` · ${client.name}` : ''}
