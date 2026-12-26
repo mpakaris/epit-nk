@@ -7,7 +7,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 ## Before launch (audit 2026-12-26)
 
 - [ ] **The GitHub repository is public.** History was rewritten and force-pushed 2026-12-26, so no branch holds the database backup. GitHub still serves it by old commit id: ask GitHub Support to remove cached views and unreferenced commits, or make the repository private. Delete `~/epitek-db-backups/repo-before-rewrite-2026-12-26.bundle` once nothing is missing. Other clones must be cloned again.
-- [x] 213 applied 2026-12-26. Test mode, phone: buy Basic, second purchase refused (409), upgrade to Premium, cancel, resume: all passed, subscription row correct at each step. Still open: failed payment, expiry, collective add-on, webhook delivery, one real purchase.
+- [x] 213 applied 2026-12-26. Test mode, emulated phone, app API called directly (buttons and in-app checkout frame not tapped): buy Basic, second purchase refused (409), upgrade to Premium, cancel, resume: all passed, subscription row correct at each step. Still open: failed payment, expiry, collective add-on, webhook delivery, one real purchase.
 - [ ] Confirm 212, 214, 221 and 224 are applied (not checkable from the API). 211, 215-220, 222 and 223 are live.
 - [ ] 223 is applied but `main` has no private invoice file route: deploy this branch, or invoice files are broken on the live site.
 - [ ] Set `ADMIN_EMAIL` in Vercel; failure alerts (`lib/alertOwner.js`) send only in production. Trigger one to prove delivery. A cron that never runs is not detected.
