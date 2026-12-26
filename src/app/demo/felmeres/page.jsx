@@ -1,2 +1,5 @@
-'use client';
-export { default } from '@/app/[locale]/felmeres/page.js';
+import { redirect } from 'next/navigation';
+
+export default function Page() {
+  redirect('/demo/dashboard');
+}

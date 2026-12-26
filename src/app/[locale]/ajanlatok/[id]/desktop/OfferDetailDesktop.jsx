@@ -1,5 +1,6 @@
 'use client';
 
+import TransferButton from '@/components/desktop/TransferButton';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
@@ -989,6 +990,7 @@ function OfferDetailDesktopInner() {
             {savingMeta ? tc('saving') : tc('save')}
           </button>
         )}
+        <TransferButton documentType="quote" doc={quote} />
         {/* Document-level media menu trigger */}
         <button className="dk-btn dk-btn-g" onClick={() => setShowHeaderMenu(true)}
           style={{ width: 44, padding: 0, justifyContent: 'center', flexShrink: 0 }} aria-label={t('mediaMenu')}>

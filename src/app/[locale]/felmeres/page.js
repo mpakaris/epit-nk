@@ -1,9 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import useMobileListRedirect from '@/hooks/useMobileListRedirect';
-import SurveyListDesktop from './SurveyListDesktop';
-
-export default function SurveyListPage() {
-  if (useMobileListRedirect()) return null;
-  return <SurveyListDesktop />;
+// No document lists: the project cards on the dashboard replace them
+export default function Page() {
+  redirect('/dashboard');
 }

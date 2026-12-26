@@ -1,5 +1,6 @@
 'use client';
 
+import TransferButton from '@/components/desktop/TransferButton';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
@@ -601,6 +602,7 @@ function ProjectDetailClientInner({
           </span>
           <h1 className="dk-h1">{project.name}</h1>
         </div>
+        <TransferButton documentType="project" doc={project} />
         {/* "..." context menu trigger */}
         <button
           type="button"

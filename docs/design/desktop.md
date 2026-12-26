@@ -11,27 +11,31 @@ Desktop is a separate tree from mobile. A desktop change must leave the 390 px v
 
 ```
 div.dk-root            bg #EDEBE5, padding 12, gap 12, height 100vh, max-width 1850
-  aside.dk-sd          DesktopSidebar: 264 px, light linen #EFEDE6, radius 32
   main.dk-mn           flex 1, radius 32, overflow hidden
     div.dk-page.dk-mod-<module>
       header.dk-mh     span.dk-gl (glow), span.dk-kick, h1.dk-h1, right actions
       div.dk-body      scrolls, padding 20 28 24, gap 16
+  a.dk-home            logo, top left, on every page except the dashboard
 ```
 
-Styles live in `src/styles/desktop.css` (imported by `DesktopShell`), scoped under `.dk-root`. Below 1024 px the sidebar collapses behind a hamburger.
+Styles live in `src/styles/desktop.css` (imported by `DesktopShell`), scoped under `.dk-root`.
 
 A page without a `.dk-page` wrapper renders as a white scrolling area.
 
-## Sidebar: navigation only
+## Navigation: no sidebar
 
-The sidebar has the nav links, trial banner and user card. **It has no workspace switcher.**
+As on the phone, the logo leads home and the dashboard leads everywhere else (tiles and the "New" menu).
+There are no survey, quote or project lists in the navigation: project cards replace them.
 
-- Items: Dashboard; Documents: surveys, quotes, projects, clients; Work: calendar, templates, website, collectives, subscription. Demo mode hides several.
-- Active link colour comes from `MODULE_ACTIVE_COLOR` in `DesktopSidebar.jsx`. A new route needs an entry there.
+## Dashboard
 
-## Workspace pods: in the main panel
+`dashboard/desktop/DashboardDesktop.jsx` + `components/desktop/dashboard/`, styles in `src/styles/dashboard-desktop.css`.
+Three columns, each scrolling on its own: `WorkspacePodColumn` (one pod per workspace, fixed order, the open
+one joined to its content), the project cards (`ProjectBoard`, `ProjectCard`), then `DashboardWeek` and `DashboardTiles`.
 
-`src/components/desktop/WorkspacePodStack.jsx` renders one pod per workspace inside `.dk-body`, with the open one holding the content. Used by the dashboard, survey, quote and project lists, and the website builder.
+## Workspace pods on other pages
+
+`src/components/desktop/WorkspacePodStack.jsx` renders one pod per workspace inside `.dk-body`, with the open one holding the content. Used by the website builder.
 
 ```jsx
 <WorkspacePodStack>

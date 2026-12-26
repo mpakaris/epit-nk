@@ -13,7 +13,7 @@ export default function NaploLayout({ children }) {
         }
         /* New desktop shell: hide sidebar, let main fill the viewport */
         .dk-root { padding: 0 !important; gap: 0 !important; }
-        .dk-sd   { display: none !important; }
+        .dk-home { display: none !important; }
         .dk-mn   { border-radius: 0 !important; }
       `}</style>
       {children}

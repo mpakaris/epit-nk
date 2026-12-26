@@ -25,6 +25,16 @@ const PALETTE = [
   { bg: '#E11D48', deep: '#3B0618', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.14)', glow: 'rgba(255,255,255,0.09)', plusBg: '#E11D48', plusFg: '#FFFFFF' },
   // amber (replaces violet which was too close to offer colour #6D3FD1)
   { bg: '#D97706', deep: '#2D1A00', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.14)', glow: 'rgba(255,255,255,0.09)', plusBg: '#D97706', plusFg: '#FFFFFF' },
+  // plum
+  { bg: '#8E2C6F', deep: '#2C0C22', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.15)', glow: 'rgba(255,255,255,0.09)', plusBg: '#8E2C6F', plusFg: '#FFFFFF' },
+  // steel
+  { bg: '#3F5F78', deep: '#132330', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.15)', glow: 'rgba(255,255,255,0.09)', plusBg: '#3F5F78', plusFg: '#FFFFFF' },
+  // indigo
+  { bg: '#4338CA', deep: '#17144A', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.15)', glow: 'rgba(255,255,255,0.09)', plusBg: '#4338CA', plusFg: '#FFFFFF' },
+  // brick
+  { bg: '#9A3B26', deep: '#2E120C', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.15)', glow: 'rgba(255,255,255,0.09)', plusBg: '#9A3B26', plusFg: '#FFFFFF' },
+  // lavender
+  { bg: '#5B4B8A', deep: '#1E1833', fg: '#FFFFFF', soft: 'rgba(255,255,255,0.84)', glass: 'rgba(255,255,255,0.15)', glow: 'rgba(255,255,255,0.09)', plusBg: '#5B4B8A', plusFg: '#FFFFFF' },
 ];
 
 export const PERSONAL_COLOR = {

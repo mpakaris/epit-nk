@@ -1,30 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Archive, Check, FolderKanban, Lock, PenLine, Plus, RotateCcw, User } from 'lucide-react';
+import { Archive, PenLine, RotateCcw, User } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import Modal, { AlertModal } from '@/components/Modal';
 import AftersalesModal from '@/components/desktop/AftersalesModal';
 import ProjectClientModal from '@/components/desktop/ProjectClientModal';
 import useProjectCardActions from '@/hooks/useProjectCardActions';
+import ProjectCard from '@/components/desktop/dashboard/ProjectCard';
 import { buildProjectGroups } from '@/lib/projectGroups';
-import { addableSteps, stepStatuses } from '@/lib/cardSteps';
 import { searchProjects, quoteTotals, quoteItems, isFiltering, EMPTY_FILTER } from '@/lib/projectSearch';
 import { formatMoney } from '@/lib/constants';
 import { LIMIT } from '@/lib/textLimits';
-import { apiFetch } from '@/lib/apiFetch';
 
-const PAGE = 5;
-
-const STEPS = [
-  { id: 'precheck', list: 'prechecks', route: 'elozetesek' },
-  { id: 'survey',   list: 'surveys',  route: 'felmeres' },
-  { id: 'quote',    list: 'quotes',   route: 'ajanlatok' },
-  { id: 'project',  list: 'projects', route: 'projektek' },
-  { id: 'followUp' },
-];
+const PAGE = 12;
 
 const FILTERS = [
   { type: 'all' }, { type: 'precheck' }, { type: 'survey' }, { type: 'quote' },
@@ -32,33 +23,22 @@ const FILTERS = [
   { type: 'project' }, { type: 'closed' },
 ];
 
-// Project cards of the active workspace (desktop)
-export default function ProjectBoard() {
+// Project cards of the active workspace (desktop). cardData comes from useCardData.
+export default function ProjectBoard({ cardData }) {
   const t = useTranslations('mobilePods');
   const router = useRouter();
   const {
     surveys = [], quotes = [], projects = [], clients = [], collectives = [], quoteEntries = [], quoteSections = [],
-    activeCollectiveId, isDemoMode, impersonating, dataReady, userCurrency, refreshSupabaseData,
-    jobs: demoJobs,
+    activeCollectiveId, isDemoMode, userCurrency, refreshSupabaseData,
   } = useApp();
+  const { preChecks, jobs, reload } = cardData;
 
-  const [preChecks, setPreChecks] = useState([]);
-  const [jobs, setJobs] = useState([]);
   const [query, setQuery] = useState('');
   const [filterIndex, setFilterIndex] = useState(0);
   const [limit, setLimit] = useState(PAGE);
   const [choose, setChoose] = useState(null);     // { step, docs }
   const [renaming, setRenaming] = useState(null); // { group, title }
-
-  // Pre-checks and jobs are not in the context. Both routes answer for the signed-in user,
-  // so while impersonating they would show the superadmin's own data: skip them.
-  const loadCardData = useCallback(() => {
-    if (isDemoMode || impersonating) return;
-    apiFetch('/api/pre-checks?all=1').then(r => (r.ok ? r.json() : null)).then(d => d && setPreChecks(d.pre_checks || [])).catch(() => {});
-    apiFetch('/api/jobs').then(r => (r.ok ? r.json() : null)).then(d => d && setJobs(d.jobs || [])).catch(() => {});
-  }, [isDemoMode, impersonating]);
-
-  useEffect(() => { if (dataReady !== false) loadCardData(); }, [dataReady, loadCardData]);
+  const [menu, setMenu] = useState(null);         // group
 
   const col = collectives.find(c => c.collective_id === activeCollectiveId);
   const ws = col
@@ -67,12 +47,12 @@ export default function ProjectBoard() {
   const inWs = (d) => (col ? d.collective_id === col.collective_id : !d.collective_id);
 
   const { canChange, canRename, canClose, canAssign, add, rename, setClosed, saving, alert, clearAlert, followUp, closeFollowUp, picking, assignClient, pickClient, closePicker } =
-    useProjectCardActions(ws, () => { loadCardData(); refreshSupabaseData?.(); });
+    useProjectCardActions(ws, () => { reload(); refreshSupabaseData?.(); });
 
   const wsQuotes = quotes.filter(inWs);
   const groups = buildProjectGroups({
     surveys: surveys.filter(inWs), quotes: wsQuotes, projects: projects.filter(inWs),
-    preChecks: preChecks.filter(inWs), clients, jobs: demoJobs || jobs,
+    preChecks: preChecks.filter(inWs), clients, jobs,
   });
   const totals = quoteTotals(wsQuotes, quoteEntries);
   const items = quoteItems(quoteEntries, quoteSections);
@@ -90,100 +70,82 @@ export default function ProjectBoard() {
   const open = (route, id) => router.push(`${isDemoMode ? '/demo' : ''}/${route}/${id}`);
   const tapStep = (step, docs) => (docs.length === 1 ? open(step.route, docs[0].id) : setChoose({ step, docs }));
 
+  const manageable = (g) => (g.jobId || isDemoMode) && !g.locked;
+  const assignable = (g) => canAssign && !g.locked && (g.clientJobIds.length > 0 || isDemoMode);
+  const hasMenu = (g) => (manageable(g) && (canRename || canClose)) || assignable(g);
+  const fromMenu = (run) => () => { const g = menu; setMenu(null); run(g); };
+  // Money is only summed while the quote filter is on, as on the phone
+  const sum = chosen.type === 'quote'
+    ? found.reduce((s, r) => s + r.docs.reduce((n, d) => n + (totals[d.id] || 0), 0), 0)
+    : 0;
+
   const saveName = async (e) => {
     e.preventDefault();
     if (await rename(renaming.group, renaming.title)) setRenaming(null);
   };
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }} aria-label={t('pipeline.boardTitle')}>
-      <div className="dk-pj-head">
-        <h2 className="dk-pj-title"><FolderKanban size={20} aria-hidden="true" /> {t('pipeline.boardTitle')}</h2>
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-label={t('pipeline.boardTitle')}>
+      <div className="dk-pb-tools">
         <input maxLength={LIMIT.search}
-          type="search" className="dk-input dk-pj-search" value={query}
+          type="search" className="dk-input dk-pb-search" value={query}
           onChange={e => { setQuery(e.target.value); setLimit(PAGE); }}
           placeholder={t('pipeline.search')} aria-label={t('pipeline.search')}
         />
         <select
-          className="dk-input dk-pj-filter" value={filterIndex} aria-label={t('pipeline.filter')}
+          className="dk-input dk-pb-filter" value={filterIndex} aria-label={t('pipeline.filter')}
           onChange={e => { setFilterIndex(Number(e.target.value)); setLimit(PAGE); }}
         >
           {FILTERS.map((f, i) => <option key={i} value={i}>{filterLabel(f)}</option>)}
         </select>
       </div>
 
-      {found.slice(0, limit).map(({ group }) => {
-        const statuses = stepStatuses(group);
-        const addable = addableSteps(group);
-        const manageable = (group.jobId || isDemoMode) && !group.locked;
-        return (
-          <article key={group.key} className="dk-card dk-pj-card">
-            <div className="dk-pj-name">
-              <b>
-                {group.locked && <Lock size={13} role="img" aria-label={t('locked')} />} {group.title}
-              </b>
-              <span className="dk-m">{[group.clientName, group.closed && t('pipeline.badge.closed')].filter(Boolean).join(' · ')}</span>
-            </div>
+      <div className="dk-pb-count">
+        <span>{isFiltering(query, filter) ? t('pipeline.count.results', { count: found.length }) : `${groups.filter(g => !g.closed).length} ${t('activeProjects')}`}</span>
+        {sum > 0 && <span>{formatMoney(sum, userCurrency)}</span>}
+      </div>
 
-            <div className="dk-pj-steps">
-              {STEPS.map(step => {
-                const docs = step.list ? group[step.list] : [];
-                const present = docs.length > 0;
-                const canAdd = !present && canChange && addable.includes(step.id);
-                const status = statuses[step.id];
-                const total = step.id === 'quote' && docs[0] ? totals[docs[0].id] : 0;
-                const label = t(`pipeline.step.${step.id}`);
-                const enabled = canAdd || (present && !!step.route);
-                return (
-                  <button
-                    key={step.id} type="button" disabled={!enabled}
-                    className={`dk-pj-step ${present ? `dk-pj-${step.id}` : canAdd ? 'dk-pj-add' : 'dk-pj-none'}`}
-                    onClick={() => (present ? tapStep(step, docs) : add(group, step.id))}
-                    aria-label={`${label}: ${present ? docs.length : canAdd ? t('pipeline.add.chip') : t('pipeline.missing')}`}
-                  >
-                    <span className="dk-pj-step-label">
-                      {present ? <Check size={14} aria-hidden="true" /> : canAdd ? <Plus size={14} aria-hidden="true" /> : null}
-                      {label}{docs.length > 1 ? ` ×${docs.length}` : ''}
-                    </span>
-                    {status && <span className="dk-pj-step-status">{[t(`pipeline.stepStatus.${status}`), total > 0 && formatMoney(total, userCurrency)].filter(Boolean).join(' · ')}</span>}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="dk-pj-actions">
-              {manageable && canRename && (
-                <button type="button" className="dk-pj-icon" title={t('pipeline.renameTitle')} aria-label={`${t('pipeline.renameTitle')}: ${group.title}`} onClick={() => setRenaming({ group, title: group.title })}>
-                  <PenLine size={17} aria-hidden="true" />
-                </button>
-              )}
-              {canAssign && !group.locked && (group.clientJobIds.length > 0 || isDemoMode) && (
-                <button type="button" className="dk-pj-icon" title={t('pipeline.client')} aria-label={`${t('pipeline.client')}: ${group.title}`} onClick={() => pickClient(group)}>
-                  <User size={17} aria-hidden="true" />
-                </button>
-              )}
-              {manageable && canClose && (group.closedByUser ? (
-                <button type="button" className="dk-pj-icon" disabled={saving} title={t('pipeline.reopen')} aria-label={`${t('pipeline.reopen')}: ${group.title}`} onClick={() => setClosed(group, false)}>
-                  <RotateCcw size={17} aria-hidden="true" />
-                </button>
-              ) : (
-                <button type="button" className="dk-pj-icon" disabled={saving} title={t('pipeline.close')} aria-label={`${t('pipeline.close')}: ${group.title}`} onClick={() => setClosed(group, true)}>
-                  <Archive size={17} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </article>
-        );
-      })}
+      <div className="dk-pb-grid">
+        {found.slice(0, limit).map(({ group }) => (
+          <ProjectCard
+            key={group.key} group={group} canAdd={canChange}
+            onStep={tapStep} onAdd={(step) => add(group, step)}
+            onMenu={hasMenu(group) ? () => setMenu(group) : null}
+          />
+        ))}
+      </div>
 
       {found.length === 0 && (
-        <div className="dk-card dk-pj-empty dk-m">{isFiltering(query, filter) ? t('pipeline.noResults') : t('pipeline.empty')}</div>
+        <div className="dk-pb-empty">{isFiltering(query, filter) ? t('pipeline.noResults') : t('pipeline.empty')}</div>
       )}
       {found.length > limit && (
         <button type="button" className="dk-btn dk-btn-l" style={{ alignSelf: 'center' }} onClick={() => setLimit(n => n + PAGE)}>
           {t('showMoreItems', { count: Math.min(PAGE, found.length - limit) })}
         </button>
       )}
+
+      <Modal isOpen={!!menu} onClose={() => setMenu(null)} title={menu?.title} maxWidth="420px">
+        {menu && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {manageable(menu) && canRename && (
+              <button type="button" className="dk-btn dk-btn-l" onClick={fromMenu(g => setRenaming({ group: g, title: g.title }))}>
+                <PenLine size={17} aria-hidden="true" /> {t('pipeline.renameTitle')}
+              </button>
+            )}
+            {assignable(menu) && (
+              <button type="button" className="dk-btn dk-btn-l" onClick={fromMenu(pickClient)}>
+                <User size={17} aria-hidden="true" /> {t('pipeline.client')}
+              </button>
+            )}
+            {manageable(menu) && canClose && (
+              <button type="button" className="dk-btn dk-btn-l" disabled={saving} onClick={fromMenu(g => setClosed(g, !g.closedByUser))}>
+                {menu.closedByUser ? <RotateCcw size={17} aria-hidden="true" /> : <Archive size={17} aria-hidden="true" />}
+                {menu.closedByUser ? t('pipeline.reopen') : t('pipeline.close')}
+              </button>
+            )}
+          </div>
+        )}
+      </Modal>
 
       <Modal isOpen={!!choose} onClose={() => setChoose(null)} title={choose ? t(`pipeline.step.${choose.step.id}`) : ''}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

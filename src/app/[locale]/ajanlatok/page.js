@@ -1,9 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import useMobileListRedirect from '@/hooks/useMobileListRedirect';
-import OfferListDesktop from './OfferListDesktop';
-
-export default function QuotesListPage() {
-  if (useMobileListRedirect()) return null;
-  return <OfferListDesktop />;
+// No document lists: the project cards on the dashboard replace them
+export default function Page() {
+  redirect('/dashboard');
 }

@@ -1,9 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import useMobileListRedirect from '@/hooks/useMobileListRedirect';
-import ProjectsListDesktop from './desktop/ProjectsListDesktop';
-
-export default function ProjectsListPage() {
-  if (useMobileListRedirect()) return null;
-  return <ProjectsListDesktop />;
+// No document lists: the project cards on the dashboard replace them
+export default function Page() {
+  redirect('/dashboard');
 }
