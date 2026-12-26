@@ -26,7 +26,7 @@ Local dev server against the real database. Collective "Claude Audit (teszt)": `
 | 1 | High | Raise an **already approved** expense (5 000 to 900 000) and it stays approved | `api/invoices/[id]` PATCH | live |
 | 2 | High | Mark own unapproved expense as paid; make own expense visible to the **client** in the portal | same | live |
 | 3 | High | Add a line into any offer section by its id, including in the owner's **personal** offer | `api/quotes/[id]/entries` POST does not check `section_id` | live |
-| 4 | High | "Generate items" (AI) on the owner's survey room can remove or rewrite the **owner's** items | `api/surveys/[id]/entries/[entryId]/generate-items` | code only |
+| 4 | High | "Generate items" (AI) on the owner's survey room can remove or rewrite the **owner's** items | `api/surveys/[id]/entries/[entryId]/generate-items` | code only (fix verified live later) |
 | 5 | High | Delete own room and the owner's item inside it is destroyed | `api/surveys/[id]/entries/[entryId]` DELETE | live |
 | 6 | Medium | Copy the collective's whole survey into their personal workspace (13 rooms, 6 items) | `api/surveys/[id]/duplicate` | live |
 | 7 | Medium | Change the survey's property data (plot size, notes) | `api/surveys/[id]` PATCH, property fields | live |
@@ -49,7 +49,7 @@ Also by code reading: adding survey items and deleting a room skip the frozen-co
 Desktop shows no "you are a contributor" note on the survey or project; the phone does.
 
 ## Not covered
-- AI routes were not run (cost); finding 4 rests on the code.
+- AI routes were not run in the audit. After the fix, "generate items" was run live: a contributor removes only own items. That run also showed AI removals had never worked (missing `deleted_at` column); fixed.
 - Real file uploads, sending to a client, transfers between workspaces, frozen or read-only documents.
 - Phone survey item sheet; the phone screens had another session's unfinished refactor in them.
 - The client portal's view of the data.

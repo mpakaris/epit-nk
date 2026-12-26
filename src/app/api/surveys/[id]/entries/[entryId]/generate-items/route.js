@@ -20,7 +20,6 @@ async function fetchExistingItems(admin, surveyId, entryId) {
     .eq('survey_id', surveyId)
     .eq('entry_id', entryId)
     .eq('is_confirmed', true)
-    .is('deleted_at', null)
     .order('sort_order');
   return data || [];
 }
@@ -373,9 +372,8 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
   const validExistingIds = new Set(existingItems.filter(i => manages || i.created_by === user.id).map(i => i.id));
   const safeRemoveIds = toRemove.filter(id => validExistingIds.has(id));
   if (safeRemoveIds.length) {
-    await admin.from('survey_entry_items')
-      .update({ deleted_at: new Date().toISOString() })
-      .in('id', safeRemoveIds);
+    const { error: removeErr } = await admin.from('survey_entry_items').delete().in('id', safeRemoveIds);
+    if (removeErr) return Response.json({ error: removeErr.message }, { status: 500 });
   }
 
   // ── Apply updates ─────────────────────────────────────────────────────────────
@@ -473,7 +471,6 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
     .select('*')
     .eq('survey_id', surveyId)
     .eq('entry_id', entryId)
-    .is('deleted_at', null)
     .order('sort_order');
 
   const confirmed = (allItems || []).filter(i => i.is_confirmed);
