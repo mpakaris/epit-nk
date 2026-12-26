@@ -8,6 +8,7 @@ import {
   Mail, ArrowLeft, Send, CheckCircle2, AlertCircle, Loader2,
   Monitor, Smartphone, RefreshCw, X, ChevronRight,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 // Groups for section headers in the sidebar list
 const GROUPS = ['Auth', 'Kollektíva', 'Dokumentum', 'Próbaidő'];
@@ -131,7 +132,7 @@ export default function EmailTestPage() {
 
         {/* Recipient + locale + send */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <input
+          <input maxLength={LIMIT.email}
             type="email"
             className="form-control"
             placeholder="Teszt e-mail cím…"

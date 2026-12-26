@@ -16,6 +16,7 @@ import {
   Plus, Search, Phone, Mail, MapPin, Globe, Copy, Check,
   ExternalLink, Pencil, Trash2, Send, X,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const AVATAR_COLORS = [
   '#B8456B', '#0A7F72', '#263248', '#C2562B',
@@ -109,7 +110,7 @@ function MessagesTab({ clientId, quotes }) {
               {(th.messages || []).map(msg => <MessageBubble key={msg.id} msg={msg} />)}
             </div>
             <div style={{ padding: '8px 14px', borderTop: '1px solid #EDEBE5', display: 'flex', gap: 8 }}>
-              <input
+              <input maxLength={LIMIT.text}
                 className="dk-input"
                 style={{ background: '#F4F5F8', boxShadow: 'none', borderRadius: 23, height: 40 }}
                 placeholder={t('replyPlaceholder')}
@@ -367,7 +368,7 @@ export default function ClientsDesktop() {
                 {/* Search */}
                 <label style={{ position: 'relative', display: 'block', flexShrink: 0 }}>
                   <Search size={20} style={{ position: 'absolute', left: 14, top: 12, color: '#5A5F68', pointerEvents: 'none' }} />
-                  <input
+                  <input maxLength={LIMIT.search}
                     className="dk-input"
                     type="text"
                     placeholder={t('searchPlaceholder')}
@@ -747,12 +748,12 @@ export default function ClientsDesktop() {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                     <span>{t('contactName')}</span>
-                    <input className="dk-input" type="text" required autoFocus value={editName} onChange={e => setEditName(e.target.value)} placeholder={t('namePlaceholder')} />
+                    <input maxLength={LIMIT.name} className="dk-input" type="text" required autoFocus value={editName} onChange={e => setEditName(e.target.value)} placeholder={t('namePlaceholder')} />
                   </label>
                   {editIsCompany && (
                     <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                       <span>{t('companyName')}</span>
-                      <input className="dk-input" type="text" value={editCompany} onChange={e => setEditCompany(e.target.value)} placeholder={t('companyPlaceholder')} />
+                      <input maxLength={LIMIT.name} className="dk-input" type="text" value={editCompany} onChange={e => setEditCompany(e.target.value)} placeholder={t('companyPlaceholder')} />
                     </label>
                   )}
                 </div>
@@ -762,7 +763,7 @@ export default function ClientsDesktop() {
                   <div style={{ display: 'flex', gap: 10 }}>
                     <label style={{ flex: 2, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                       <span>{t('taxNumber')}</span>
-                      <input className="dk-input" type="text" value={editTax} onChange={e => setEditTax(e.target.value)} placeholder={t('taxNumberPlaceholder')} />
+                      <input maxLength={LIMIT.name} className="dk-input" type="text" value={editTax} onChange={e => setEditTax(e.target.value)} placeholder={t('taxNumberPlaceholder')} />
                     </label>
                     <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                       <span>{t('discount')}</span>
@@ -780,24 +781,24 @@ export default function ClientsDesktop() {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                     <span>E-mail</span>
-                    <input className="dk-input" type="email" value={editEmail} onChange={e => setEditEmail(e.target.value)} placeholder={t('emailPlaceholder')} />
+                    <input maxLength={LIMIT.email} className="dk-input" type="email" value={editEmail} onChange={e => setEditEmail(e.target.value)} placeholder={t('emailPlaceholder')} />
                   </label>
                   <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                     <span>{t('phone')}</span>
-                    <input className="dk-input" type="tel" value={editPhone} onChange={e => setEditPhone(e.target.value)} placeholder={t('phonePlaceholder')} />
+                    <input maxLength={LIMIT.phone} className="dk-input" type="tel" value={editPhone} onChange={e => setEditPhone(e.target.value)} placeholder={t('phonePlaceholder')} />
                   </label>
                 </div>
 
                 {/* Address — full row */}
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                   <span>{t('address')}</span>
-                  <input className="dk-input" type="text" value={editAddress} onChange={e => setEditAddress(e.target.value)} placeholder={t('addressPlaceholder')} />
+                  <input maxLength={LIMIT.address} className="dk-input" type="text" value={editAddress} onChange={e => setEditAddress(e.target.value)} placeholder={t('addressPlaceholder')} />
                 </label>
 
                 {/* Notes */}
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                   <span>{t('notes')}</span>
-                  <textarea
+                  <textarea maxLength={LIMIT.text}
                     style={{ width: '100%', border: 0, outline: 'none', borderRadius: 16, background: '#F4F5F8', color: '#0E1116', padding: '12px 14px', fontSize: 15, fontWeight: 500, fontFamily: 'inherit', resize: 'vertical', minHeight: 72, boxSizing: 'border-box' }}
                     value={editNotes}
                     onChange={e => setEditNotes(e.target.value)}
@@ -916,12 +917,12 @@ export default function ClientsDesktop() {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                     <span>{t('contactName')}</span>
-                    <input className="dk-input" type="text" required autoFocus value={formName} onChange={e => setFormName(e.target.value)} placeholder={t('namePlaceholder')} />
+                    <input maxLength={LIMIT.name} className="dk-input" type="text" required autoFocus value={formName} onChange={e => setFormName(e.target.value)} placeholder={t('namePlaceholder')} />
                   </label>
                   {formIsCompany && (
                     <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                       <span>{t('companyName')}</span>
-                      <input className="dk-input" type="text" value={formCompany} onChange={e => setFormCompany(e.target.value)} placeholder={t('companyPlaceholder')} />
+                      <input maxLength={LIMIT.name} className="dk-input" type="text" value={formCompany} onChange={e => setFormCompany(e.target.value)} placeholder={t('companyPlaceholder')} />
                     </label>
                   )}
                 </div>
@@ -931,7 +932,7 @@ export default function ClientsDesktop() {
                   <div style={{ display: 'flex', gap: 10 }}>
                     <label style={{ flex: 2, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                       <span>{t('taxNumber')}</span>
-                      <input className="dk-input" type="text" value={formTax} onChange={e => setFormTax(e.target.value)} placeholder={t('taxNumberPlaceholder')} />
+                      <input maxLength={LIMIT.name} className="dk-input" type="text" value={formTax} onChange={e => setFormTax(e.target.value)} placeholder={t('taxNumberPlaceholder')} />
                     </label>
                     <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                       <span>{t('discount')}</span>
@@ -949,18 +950,18 @@ export default function ClientsDesktop() {
                 <div style={{ display: 'flex', gap: 10 }}>
                   <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                     <span>E-mail</span>
-                    <input className="dk-input" type="email" value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder={t('emailPlaceholder')} />
+                    <input maxLength={LIMIT.email} className="dk-input" type="email" value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder={t('emailPlaceholder')} />
                   </label>
                   <label style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                     <span>{t('phone')}</span>
-                    <input className="dk-input" type="tel" value={formPhone} onChange={e => setFormPhone(e.target.value)} placeholder={t('phonePlaceholder')} />
+                    <input maxLength={LIMIT.phone} className="dk-input" type="tel" value={formPhone} onChange={e => setFormPhone(e.target.value)} placeholder={t('phonePlaceholder')} />
                   </label>
                 </div>
 
                 {/* Address — full row */}
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 700 }}>
                   <span>{t('address')}</span>
-                  <input className="dk-input" type="text" value={formAddress} onChange={e => setFormAddress(e.target.value)} placeholder={t('addressPlaceholder')} />
+                  <input maxLength={LIMIT.address} className="dk-input" type="text" value={formAddress} onChange={e => setFormAddress(e.target.value)} placeholder={t('addressPlaceholder')} />
                 </label>
 
                 {/* GDPR */}

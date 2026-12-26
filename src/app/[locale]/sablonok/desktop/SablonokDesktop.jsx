@@ -9,6 +9,7 @@ import Modal, { ConfirmModal } from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
 import { Plus, Search, X, Star, Copy } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { LIMIT } from '@/lib/textLimits';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -289,7 +290,7 @@ function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClose, t }
       {/* Description */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('formEntryNameLabel')}</span>
-        <input autoFocus={!isEdit} style={FLD} value={desc} onChange={e => setDesc(e.target.value)} placeholder={t('formEntryNamePlaceholder')} />
+        <input maxLength={LIMIT.line} autoFocus={!isEdit} style={FLD} value={desc} onChange={e => setDesc(e.target.value)} placeholder={t('formEntryNamePlaceholder')} />
       </label>
 
       {/* Qty + unit */}
@@ -415,7 +416,7 @@ function TemplateFormModal({ mode, template, onSave, onDelete, onClose, onDuplic
         {/* Template name */}
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('formNameLabel')}</span>
-          <input autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('formNamePlaceholder')} style={FLD} />
+          <input maxLength={LIMIT.name} autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('formNamePlaceholder')} style={FLD} />
         </label>
 
         {/* Entry list */}
@@ -628,7 +629,7 @@ export default function SablonokDesktop() {
             <span style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: '#5A5F68', display: 'flex', pointerEvents: 'none' }}>
               <Search size={18} aria-hidden="true" />
             </span>
-            <input
+            <input maxLength={LIMIT.search}
               type="search"
               className="dk-input"
               placeholder={t('searchPlaceholder')}

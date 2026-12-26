@@ -12,6 +12,7 @@ import {
   AlertCircle, Loader2, CheckCircle2, AlertTriangle, ExternalLink, Check,
 } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
+import { LIMIT } from '@/lib/textLimits';
 
 function Avatar({ name }) {
   const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -78,8 +79,8 @@ function InlineField({ label, value, onSave, type = 'text', placeholder, require
         {saved  && <Check size={11} style={{ color: 'var(--success-text)', flexShrink: 0 }} />}
       </div>
       {multiline
-        ? <textarea rows={2} value={val} onChange={e => setVal(e.target.value)} onBlur={handleBlur} placeholder={placeholder} style={{ ...base, resize: 'vertical' }} />
-        : <input type={type} value={val} onChange={e => setVal(e.target.value)} onBlur={handleBlur} placeholder={placeholder} style={base} />
+        ? <textarea maxLength={LIMIT.text} rows={2} value={val} onChange={e => setVal(e.target.value)} onBlur={handleBlur} placeholder={placeholder} style={{ ...base, resize: 'vertical' }} />
+        : <input maxLength={LIMIT.address} type={type} value={val} onChange={e => setVal(e.target.value)} onBlur={handleBlur} placeholder={placeholder} style={base} />
       }
       {err && <p style={{ fontSize: '0.72rem', color: 'var(--danger-text)', margin: '0.15rem 0 0' }}>{err}</p>}
     </div>
@@ -201,7 +202,7 @@ function ClientThreads({ clientId, t, tc }) {
       )}
       {showNew && (
         <div className="card" style={{ padding: '0.85rem', marginBottom: '0.75rem' }}>
-          <textarea autoFocus value={newMsg} onChange={e => setNewMsg(e.target.value)}
+          <textarea maxLength={LIMIT.text} autoFocus value={newMsg} onChange={e => setNewMsg(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleNewThread(); } }}
             placeholder={t('newMessagePlaceholder')} rows={3}
             style={{ width: '100%', boxSizing: 'border-box', border: '1.5px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '0.5rem 0.65rem', fontSize: '0.875rem', fontFamily: 'inherit', resize: 'none', outline: 'none', marginBottom: '0.5rem' }} />
@@ -246,7 +247,7 @@ function ClientThreads({ clientId, t, tc }) {
 
             {/* Reply input */}
             <div style={{ padding: '0.5rem 0.85rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', gap: '0.4rem', alignItems: 'flex-end' }}>
-              <textarea
+              <textarea maxLength={LIMIT.text}
                 value={replies[thread.id] || ''}
                 onChange={e => setReplies(prev => ({ ...prev, [thread.id]: e.target.value }))}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleReply(thread.id); } }}

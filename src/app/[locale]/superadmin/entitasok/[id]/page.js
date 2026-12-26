@@ -11,6 +11,7 @@ import {
   ArrowLeft, ArrowUpRight, Users, FolderKanban, Plus, Eye, Trash2,
   UserPlus, RotateCcw, Lock, CheckCircle2, AlertCircle, ShieldCheck, Briefcase,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function EntityDetailPage() {
   const { id } = useParams();
@@ -337,15 +338,15 @@ export default function EntityDetailPage() {
         <form onSubmit={handleCreateUser}>
           <div className="form-group">
             <label className="form-label" htmlFor="su-name">Name *</label>
-            <input id="su-name" type="text" className="form-control" required value={newName} onChange={e => setNewName(e.target.value)} />
+            <input maxLength={LIMIT.name} id="su-name" type="text" className="form-control" required value={newName} onChange={e => setNewName(e.target.value)} />
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="su-email">Email *</label>
-            <input id="su-email" type="email" className="form-control" required value={newEmail} onChange={e => setNewEmail(e.target.value)} />
+            <input maxLength={LIMIT.email} id="su-email" type="email" className="form-control" required value={newEmail} onChange={e => setNewEmail(e.target.value)} />
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="su-pass">Temporary password *</label>
-            <input id="su-pass" type="text" className="form-control text-mono" required value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+            <input maxLength={LIMIT.name} id="su-pass" type="text" className="form-control text-mono" required value={newPassword} onChange={e => setNewPassword(e.target.value)} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowCreateUser(false)}>Cancel</button>
@@ -368,7 +369,7 @@ export default function EntityDetailPage() {
           </div>
           <div className="form-group" style={{ marginBottom: '1.25rem' }}>
             <label className="form-label">New temporary password *</label>
-            <input type="text" required minLength={6} className="form-control text-mono" value={tempPass} onChange={e => setTempPass(e.target.value)} />
+            <input maxLength={LIMIT.name} type="text" required minLength={6} className="form-control text-mono" value={tempPass} onChange={e => setTempPass(e.target.value)} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setResetTarget(null)}>Cancel</button>
@@ -387,11 +388,11 @@ export default function EntityDetailPage() {
         <form onSubmit={handleCreateProject}>
           <div className="form-group">
             <label className="form-label" htmlFor="proj-name">Project name *</label>
-            <input id="proj-name" type="text" className="form-control" required value={projName} onChange={e => setProjName(e.target.value)} />
+            <input maxLength={LIMIT.name} id="proj-name" type="text" className="form-control" required value={projName} onChange={e => setProjName(e.target.value)} />
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="proj-desc">Description</label>
-            <input id="proj-desc" type="text" className="form-control" value={projDesc} onChange={e => setProjDesc(e.target.value)} />
+            <input maxLength={LIMIT.line} id="proj-desc" type="text" className="form-control" value={projDesc} onChange={e => setProjDesc(e.target.value)} />
           </div>
           <div className="grid-2col" style={{ marginBottom: '1.25rem' }}>
             <div className="form-group" style={{ marginBottom: 0 }}>
@@ -420,19 +421,19 @@ export default function EntityDetailPage() {
         <form onSubmit={handleCreateClient}>
           <div className="form-group">
             <label className="form-label" htmlFor="cl-name">Client name *</label>
-            <input id="cl-name" type="text" className="form-control" required value={clientName} onChange={e => setClientName(e.target.value)} />
+            <input maxLength={LIMIT.name} id="cl-name" type="text" className="form-control" required value={clientName} onChange={e => setClientName(e.target.value)} />
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="cl-email">Email</label>
-            <input id="cl-email" type="email" className="form-control" value={clientEmail} onChange={e => setClientEmail(e.target.value)} />
+            <input maxLength={LIMIT.email} id="cl-email" type="email" className="form-control" value={clientEmail} onChange={e => setClientEmail(e.target.value)} />
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="cl-phone">Phone</label>
-            <input id="cl-phone" type="text" className="form-control" value={clientPhone} onChange={e => setClientPhone(e.target.value)} />
+            <input maxLength={LIMIT.phone} id="cl-phone" type="text" className="form-control" value={clientPhone} onChange={e => setClientPhone(e.target.value)} />
           </div>
           <div className="form-group" style={{ marginBottom: '1.25rem' }}>
             <label className="form-label" htmlFor="cl-address">Address</label>
-            <input id="cl-address" type="text" className="form-control" value={clientAddress} onChange={e => setClientAddress(e.target.value)} />
+            <input maxLength={LIMIT.address} id="cl-address" type="text" className="form-control" value={clientAddress} onChange={e => setClientAddress(e.target.value)} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowCreateClientModal(false)}>Cancel</button>

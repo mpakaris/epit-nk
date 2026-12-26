@@ -32,6 +32,7 @@ const ViberIcon = ({ size = 15 }) => (
 );
 import { useSearchParams } from 'next/navigation';
 import { resolveTheme } from '@/lib/websiteThemes';
+import { LIMIT } from '@/lib/textLimits';
 
 const ServiceAreaMap = dynamic(() => import('@/components/ServiceAreaMap'), { ssr: false, loading: () => null });
 
@@ -784,7 +785,7 @@ function ContactSection({ content, slug, T, isPremium, photoUrl, i18n }) {
                 ].map(f => (
                   <div key={f.key}>
                     <label style={{ display: 'block', fontSize: '0.775rem', fontWeight: 600, color: 'rgba(255,255,255,0.7)', marginBottom: '0.35rem', letterSpacing: '0.03em' }}>{f.label}</label>
-                    <input className="sp-input" type={f.type} value={form[f.key]}
+                    <input maxLength={LIMIT.name} className="sp-input" type={f.type} value={form[f.key]}
                       onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
                       onBlur={f.type === 'tel' ? e => setForm(p => ({ ...p, phone: formatHunPhone(e.target.value) })) : undefined}
                       placeholder={f.ph} />
@@ -792,7 +793,7 @@ function ContactSection({ content, slug, T, isPremium, photoUrl, i18n }) {
                 ))}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.775rem', fontWeight: 600, color: 'rgba(255,255,255,0.7)', marginBottom: '0.35rem', letterSpacing: '0.03em' }}>{i18n.formMessageLabel}</label>
-                  <textarea className="sp-input" rows={3} value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} placeholder={i18n.formMessagePlaceholder} style={{ resize: 'none' }} />
+                  <textarea maxLength={LIMIT.text} className="sp-input" rows={3} value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} placeholder={i18n.formMessagePlaceholder} style={{ resize: 'none' }} />
                 </div>
                 {err && (
                   <p style={{ margin: 0, fontSize: '0.8rem', color: '#fca5a5', display: 'flex', gap: '0.35rem', alignItems: 'center' }}>

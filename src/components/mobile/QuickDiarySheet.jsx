@@ -12,6 +12,7 @@ import {
   Camera, Image as ImageIcon, X, Check, Loader2, AlertCircle,
   ChevronLeft, ChevronRight, Lock, Eye, Home, Video,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const S = {
   heading: { fontSize: 20, fontWeight: 800, color: '#0f172a', margin: '0 0 6px', lineHeight: 1.25 },
@@ -211,7 +212,7 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess,
       {isMobile && <h2 style={S.heading}>{t('whatHeading')}</h2>}
       <div style={{ marginBottom: 16 }}>
         <label style={labelStyle}>{t('titleLabel')}</label>
-        <input
+        <input maxLength={LIMIT.name}
           type="text"
           className={inputCls}
           placeholder={t('titlePlaceholder')}
@@ -227,7 +228,7 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess,
         </div>
         <div>
           <label style={labelStyle}>{t('workTypeLabel')}</label>
-          <input
+          <input maxLength={LIMIT.name}
             type="text"
             className={inputCls}
             placeholder={t('workTypePlaceholder')}
@@ -291,7 +292,7 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess,
       {canPublish && isPublic && (
         <div style={{ marginBottom: 16 }}>
           <label style={S.label}>{t('clientMessageLabel')}</label>
-          <textarea rows={3} className="form-control" placeholder={t('clientMessagePh')} value={clientNote} onChange={e => setClientNote(e.target.value)} style={{ resize: 'none' }} />
+          <textarea maxLength={LIMIT.text} rows={3} className="form-control" placeholder={t('clientMessagePh')} value={clientNote} onChange={e => setClientNote(e.target.value)} style={{ resize: 'none' }} />
         </div>
       )}
 
@@ -299,7 +300,7 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess,
         <label style={{ ...S.label, display: 'flex', alignItems: 'center', gap: 5 }}>
           <Lock size={11} /> {t('privateNoteLabel')}
         </label>
-        <textarea rows={2} className="form-control" placeholder={t('privateNotePh')} value={internalNote} onChange={e => setInternalNote(e.target.value)} style={{ resize: 'none' }} />
+        <textarea maxLength={LIMIT.text} rows={2} className="form-control" placeholder={t('privateNotePh')} value={internalNote} onChange={e => setInternalNote(e.target.value)} style={{ resize: 'none' }} />
       </div>
     </>
   );

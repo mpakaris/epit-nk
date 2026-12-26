@@ -13,6 +13,7 @@ import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/S
 import useMobile from '@/hooks/useMobile';
 import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
+import { LIMIT } from '@/lib/textLimits';
 
 const FONT         = `-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif`;
 const SLATE        = '#0f172a';
@@ -120,7 +121,7 @@ function MissingSheet({ profile, checklist, navPrefix, quoteId, onClose, onSaved
   const field = (key, label, placeholder, type = 'text') => (
     <label key={key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <span style={LBL}>{label}</span>
-      <input type={type} value={form[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} placeholder={placeholder} className="dk-input" />
+      <input maxLength={LIMIT.address} type={type} value={form[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} placeholder={placeholder} className="dk-input" />
     </label>
   );
 
@@ -221,7 +222,7 @@ function ClientSheet({ quote, offerMissing, onClose, onSaved, t, isModal }) {
       {needsNum && (
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={LBL}>{t('checkOfferNum')}</span>
-          <input value={form.offer_number} onChange={e => setForm(f => ({ ...f, offer_number: e.target.value }))} placeholder="2024/001" className="dk-input" />
+          <input maxLength={LIMIT.code} value={form.offer_number} onChange={e => setForm(f => ({ ...f, offer_number: e.target.value }))} placeholder="2024/001" className="dk-input" />
         </label>
       )}
       {needsValid && (
@@ -233,7 +234,7 @@ function ClientSheet({ quote, offerMissing, onClose, onSaved, t, isModal }) {
       {needsTerms && (
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={LBL}>{t('checkTerms')}</span>
-          <textarea value={form.offer_terms_text} onChange={e => setForm(f => ({ ...f, offer_terms_text: e.target.value }))} placeholder="…" rows={3} className="dk-input" style={{ height: 'auto', padding: '12px 16px', resize: 'vertical' }} />
+          <textarea maxLength={LIMIT.long} value={form.offer_terms_text} onChange={e => setForm(f => ({ ...f, offer_terms_text: e.target.value }))} placeholder="…" rows={3} className="dk-input" style={{ height: 'auto', padding: '12px 16px', resize: 'vertical' }} />
         </label>
       )}
       {error && <span style={{ fontSize: 13, fontWeight: 600, color: '#9B1C1C' }}>{error}</span>}
@@ -293,7 +294,7 @@ function CombinedMissingModal({ profile, checklist, quote, clients, onClose, onS
   const inp = (key, setter, placeholder, type = 'text') => (
     <label key={key} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <span style={LBL}>{t(`check${key.charAt(0).toUpperCase() + key.slice(1).replace('_', '')}`) || key}</span>
-      <input type={type} value={setter === setProfileForm ? profileForm[key] : offerForm[key]}
+      <input maxLength={LIMIT.address} type={type} value={setter === setProfileForm ? profileForm[key] : offerForm[key]}
         onChange={e => setter(f => ({ ...f, [key]: e.target.value }))}
         placeholder={placeholder} className="dk-input" />
     </label>
@@ -330,24 +331,24 @@ function CombinedMissingModal({ profile, checklist, quote, clients, onClose, onS
             {profileItems.some(i => i.key === 'name') && <>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <span style={LBL}>{t('labelCompanyName')}</span>
-                <input value={profileForm.company_name} onChange={e => setProfileForm(f => ({ ...f, company_name: e.target.value }))} placeholder="Nemes Renováló Kft." className="dk-input" />
+                <input maxLength={LIMIT.name} value={profileForm.company_name} onChange={e => setProfileForm(f => ({ ...f, company_name: e.target.value }))} placeholder="Nemes Renováló Kft." className="dk-input" />
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <span style={LBL}>{t('labelLastName')}</span>
-                  <input value={profileForm.last_name} onChange={e => setProfileForm(f => ({ ...f, last_name: e.target.value }))} placeholder="Nemes" className="dk-input" />
+                  <input maxLength={LIMIT.name} value={profileForm.last_name} onChange={e => setProfileForm(f => ({ ...f, last_name: e.target.value }))} placeholder="Nemes" className="dk-input" />
                 </label>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <span style={LBL}>{t('labelFirstName')}</span>
-                  <input value={profileForm.first_name} onChange={e => setProfileForm(f => ({ ...f, first_name: e.target.value }))} placeholder="Péter" className="dk-input" />
+                  <input maxLength={LIMIT.name} value={profileForm.first_name} onChange={e => setProfileForm(f => ({ ...f, first_name: e.target.value }))} placeholder="Péter" className="dk-input" />
                 </label>
               </div>
             </>}
-            {profileItems.some(i => i.key === 'tax')   && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkTax')}</span><input value={profileForm.tax_number}   onChange={e => setProfileForm(f => ({ ...f, tax_number:   e.target.value }))} placeholder="12345678-2-41"              className="dk-input" /></label>}
-            {profileItems.some(i => i.key === 'phone')  && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkPhone')}</span><input value={profileForm.phone}        onChange={e => setProfileForm(f => ({ ...f, phone:        e.target.value }))} placeholder="+36 70 …" type="tel"       className="dk-input" /></label>}
+            {profileItems.some(i => i.key === 'tax')   && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkTax')}</span><input maxLength={LIMIT.code} value={profileForm.tax_number}   onChange={e => setProfileForm(f => ({ ...f, tax_number:   e.target.value }))} placeholder="12345678-2-41"              className="dk-input" /></label>}
+            {profileItems.some(i => i.key === 'phone')  && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkPhone')}</span><input maxLength={LIMIT.phone} value={profileForm.phone}        onChange={e => setProfileForm(f => ({ ...f, phone:        e.target.value }))} placeholder="+36 70 …" type="tel"       className="dk-input" /></label>}
             {profileItems.some(i => i.key === 'bank')   && <>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkBank')}</span><input value={profileForm.bank_account} onChange={e => setProfileForm(f => ({ ...f, bank_account: e.target.value }))} placeholder="12345678-12345678-12345678" className="dk-input" /></label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('labelBankName')}</span><input value={profileForm.bank_name}    onChange={e => setProfileForm(f => ({ ...f, bank_name:    e.target.value }))} placeholder="OTP Bank"                  className="dk-input" /></label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkBank')}</span><input maxLength={LIMIT.code} value={profileForm.bank_account} onChange={e => setProfileForm(f => ({ ...f, bank_account: e.target.value }))} placeholder="12345678-12345678-12345678" className="dk-input" /></label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('labelBankName')}</span><input maxLength={LIMIT.code} value={profileForm.bank_name}    onChange={e => setProfileForm(f => ({ ...f, bank_name:    e.target.value }))} placeholder="OTP Bank"                  className="dk-input" /></label>
             </>}
           </div>
         )}
@@ -365,9 +366,9 @@ function CombinedMissingModal({ profile, checklist, quote, clients, onClose, onS
                 </select>
               </label>
             )}
-            {offerItems.some(i => i.key === 'num') && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkOfferNum')}</span><input value={offerForm.offer_number} onChange={e => setOfferForm(f => ({ ...f, offer_number: e.target.value }))} placeholder="2024/001" className="dk-input" /></label>}
+            {offerItems.some(i => i.key === 'num') && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkOfferNum')}</span><input maxLength={LIMIT.code} value={offerForm.offer_number} onChange={e => setOfferForm(f => ({ ...f, offer_number: e.target.value }))} placeholder="2024/001" className="dk-input" /></label>}
             {offerItems.some(i => i.key === 'valid') && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkValidUntil')}</span><input type="date" value={offerForm.valid_until} onChange={e => setOfferForm(f => ({ ...f, valid_until: e.target.value }))} className="dk-input" /></label>}
-            {offerItems.some(i => i.key === 'terms') && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkTerms')}</span><textarea value={offerForm.offer_terms_text} onChange={e => setOfferForm(f => ({ ...f, offer_terms_text: e.target.value }))} placeholder="…" rows={3} className="dk-input" style={{ height: 'auto', padding: '12px 14px', resize: 'vertical' }} /></label>}
+            {offerItems.some(i => i.key === 'terms') && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><span style={LBL}>{t('checkTerms')}</span><textarea maxLength={LIMIT.long} value={offerForm.offer_terms_text} onChange={e => setOfferForm(f => ({ ...f, offer_terms_text: e.target.value }))} placeholder="…" rows={3} className="dk-input" style={{ height: 'auto', padding: '12px 14px', resize: 'vertical' }} /></label>}
           </div>
         )}
 

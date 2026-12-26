@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, Search, Users, ChevronRight } from 'lucide-react';
 import PageSpinner from '@/components/PageSpinner';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function SuperadminPortalsPage() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function SuperadminPortalsPage() {
 
       <div style={{ position: 'relative', marginBottom: '1.25rem', maxWidth: 420 }}>
         <Search size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-        <input
+        <input maxLength={LIMIT.search}
           type="text"
           placeholder="Search by email or name…"
           value={query}

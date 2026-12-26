@@ -13,6 +13,7 @@ import {
   HardHat, Loader2, Trash2, Video, Image
 } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
+import { LIMIT } from '@/lib/textLimits';
 
 const WORK_TYPES = [
   'Alapozás', 'Ácsmunka', 'Ajtócsere', 'Ablakcsere', 'Bontás',
@@ -258,7 +259,7 @@ export default function EditDiaryEntryPage() {
 
           <div className="form-group">
             <label className="form-label" htmlFor="entry-title">Cím *</label>
-            <input id="entry-title" type="text" required className="form-control" value={title} onChange={e => setTitle(e.target.value)} />
+            <input maxLength={LIMIT.name} id="entry-title" type="text" required className="form-control" value={title} onChange={e => setTitle(e.target.value)} />
           </div>
 
           <div className="grid-2col">
@@ -268,7 +269,7 @@ export default function EditDiaryEntryPage() {
             </div>
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label" htmlFor="work-type">Munka típusa</label>
-              <input
+              <input maxLength={LIMIT.name}
                 id="work-type"
                 type="text"
                 className="form-control"
@@ -303,7 +304,7 @@ export default function EditDiaryEntryPage() {
 
           <div className="form-group">
             <label className="form-label">Leírás / üzenet az ügyfélnek</label>
-            <textarea
+            <textarea maxLength={LIMIT.long}
               rows={4}
               className="form-control"
               placeholder="Ez a szöveg megjelenik az ügyfél oldalán…"
@@ -361,7 +362,7 @@ export default function EditDiaryEntryPage() {
             <span style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: '#dc2626', borderRadius: '4px', padding: '2px 7px' }}>PRIVÁT</span>
           </div>
           <div className="form-group">
-            <textarea
+            <textarea maxLength={LIMIT.text}
               rows={3}
               className="form-control"
               placeholder="Csak én látom — soha nem jelenik meg az ügyfélnek…"

@@ -17,6 +17,7 @@ import Sheet from '@/components/mobile/Sheet';
 import CardContext from '@/components/mobile/CardContext';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { LIMIT } from '@/lib/textLimits';
 
 function AiDisclaimerCard({ text }) {
   return (
@@ -566,7 +567,7 @@ export default function NewSurveyMobile() {
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tS('titleLabel')}</span>
-              <input
+              <input maxLength={LIMIT.name}
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder={tS('titlePlaceholder')}
@@ -607,7 +608,7 @@ export default function NewSurveyMobile() {
             {/* Search */}
             <div style={{ position: 'relative' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2.2" strokeLinecap="round" style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-              <input
+              <input maxLength={LIMIT.search}
                 type="text"
                 value={dupSearch}
                 onChange={e => setDupSearch(e.target.value)}
@@ -684,12 +685,12 @@ export default function NewSurveyMobile() {
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{tP('titleLabel')}</span>
-              <input value={pcTitle} onChange={e => setPcTitle(e.target.value)} placeholder={tP('titlePlaceholder')} autoFocus
+              <input maxLength={LIMIT.name} value={pcTitle} onChange={e => setPcTitle(e.target.value)} placeholder={tP('titlePlaceholder')} autoFocus
                 style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.7)' }} />
             </label>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>{tP('dictateInstructions')}</p>
             <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
-              <textarea
+              <textarea maxLength={LIMIT.prompt}
                 value={pcDictateText}
                 onChange={e => setPcDictateText(e.target.value)}
                 placeholder={tP('dictateExample')}
@@ -795,7 +796,7 @@ export default function NewSurveyMobile() {
                 <>
                   <PreCheckClientSelect collectiveId={collectiveId} value={clientId} onChoose={c => { setClientId(c?.id || ''); if (c) setPcEmailInput(c.email); }}
                     style={{ width: '100%', boxSizing: 'border-box', height: 52, border: '1.5px solid #E5E2DB', borderRadius: 16, background: '#FAFAF8', padding: '0 16px', fontSize: 16, color: 'var(--m-ink)' }} />
-                  <input type="email" value={pcEmailInput} onChange={e => setPcEmailInput(e.target.value)}
+                  <input maxLength={LIMIT.email} type="email" value={pcEmailInput} onChange={e => setPcEmailInput(e.target.value)}
                     placeholder={tP('contactEmailPlaceholder')} inputMode="email" autoComplete="email"
                     style={{ width: '100%', boxSizing: 'border-box', height: 52, border: '1.5px solid #E5E2DB', borderRadius: 16, background: '#FAFAF8', padding: '0 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', fontFamily: 'inherit' }} />
                   <button type="button" onClick={handlePcSendViaEmail}
@@ -839,7 +840,7 @@ export default function NewSurveyMobile() {
               {t('aiDescriptionHint')}
             </p>
             <div style={{ position: 'relative' }}>
-              <textarea
+              <textarea maxLength={LIMIT.prompt}
                 value={aiText}
                 onChange={e => setAiText(e.target.value)}
                 placeholder={t('aiDescriptionPlaceholder')}
@@ -940,7 +941,7 @@ export default function NewSurveyMobile() {
             </div>
           }
         >
-          <textarea
+          <textarea maxLength={LIMIT.text}
             value={pcEditQText}
             onChange={e => setPcEditQText(e.target.value)}
             autoFocus

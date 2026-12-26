@@ -18,6 +18,7 @@ import {
   ShieldCheck, Pencil, Check, MoreHorizontal, ChevronRight, ChevronDown, RefreshCw,
   Rocket,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const CARD_SH = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,.70), 0 3px 6px -2px rgba(0,0,0,.30)';
 
@@ -199,7 +200,7 @@ function CollectivePodCard({
           </span>
           {isOwner && editingName ? (
             <form onSubmit={e => { e.preventDefault(); saveName(); }} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-              <input
+              <input maxLength={LIMIT.name}
                 autoFocus
                 className="dk-input"
                 value={nameValue}
@@ -908,7 +909,7 @@ export default function KollektivakDesktop() {
             )}
             <div>
               <label style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#0E1116', marginBottom: 6 }}>{t('collectiveName')}</label>
-              <input
+              <input maxLength={LIMIT.name}
                 type="text"
                 required
                 autoFocus
@@ -944,7 +945,7 @@ export default function KollektivakDesktop() {
         <form onSubmit={handleInvite} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <label style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#0E1116', marginBottom: 6 }}>{t('inviteEmail')}</label>
-            <input
+            <input maxLength={LIMIT.email}
               type="email"
               required
               autoFocus
@@ -1020,7 +1021,7 @@ export default function KollektivakDesktop() {
         <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 8 }}>
           {t('deleteConfirmPrompt')} <strong>{deleteModal?.name}</strong>
         </p>
-        <input
+        <input maxLength={LIMIT.name}
           type="text"
           autoFocus
           className="dk-input"

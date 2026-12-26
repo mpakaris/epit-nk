@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, ArrowRight, RotateCcw } from 'lucide-react';
 import { PORTAL_I18N } from '@/lib/landingI18n';
 import { useLandingLocale } from '@/hooks/useLandingLocale';
+import { LIMIT } from '@/lib/textLimits';
 
 const SAND         = '#EDEBE5';
 const INK          = '#0E1116';
@@ -142,7 +143,7 @@ function PortalLoginForm() {
               <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: INK, marginBottom: 8 }}>
                 {i.emailLabel}
               </label>
-              <input
+              <input maxLength={LIMIT.email}
                 type="email" autoFocus required value={email}
                 onChange={e => { setEmail(e.target.value); setError(''); }}
                 placeholder={i.emailPh}

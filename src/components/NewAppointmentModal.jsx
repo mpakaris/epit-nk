@@ -11,6 +11,7 @@ import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { Ruler, FileText, FolderKanban, CalendarDays, Plus, Loader2 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 function todayStr() {
   return new Date().toISOString().split('T')[0];
@@ -157,7 +158,7 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
         {/* Title */}
         <div>
           <label className="form-label">{t('titleLabel')}</label>
-          <input
+          <input maxLength={LIMIT.name}
             autoFocus
             style={INPUT}
             placeholder={t('titlePlaceholder')}

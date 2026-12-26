@@ -9,6 +9,7 @@ import AudioRecorder from '@/components/AudioRecorder';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import Sheet from '@/components/mobile/Sheet';
+import { LIMIT } from '@/lib/textLimits';
 
 export const OFFER_BG   = '#6D3FD1';
 const OFFER_DEEP = '#1C1038';
@@ -338,7 +339,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
       {/* Description */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tS('itemsDescLabel')}</span>
-        <input autoFocus={!isEdit} style={FLD} value={desc} onChange={e => setDesc(e.target.value)}
+        <input maxLength={LIMIT.line} autoFocus={!isEdit} style={FLD} value={desc} onChange={e => setDesc(e.target.value)}
           placeholder={tS(`itemsPlaceholder${type.charAt(0).toUpperCase() + type.slice(1)}`)} />
       </label>
 
@@ -449,7 +450,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
       {/* Notes */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tS('itemsNotesLabel')}</span>
-        <input style={{ ...FLD, height: 48, fontSize: 15 }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={tS('itemsNotesPlaceholder')} />
+        <input maxLength={LIMIT.line} style={{ ...FLD, height: 48, fontSize: 15 }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={tS('itemsNotesPlaceholder')} />
       </label>
 
       {/* Product picker sheet */}
@@ -464,7 +465,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
           <style>{`@keyframes shimmer{0%{opacity:.45}60%{opacity:1}100%{opacity:.45}}`}</style>
           <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet,#F5F5F5)', paddingBottom: 4, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ position: 'relative' }}>
-              <input
+              <input maxLength={LIMIT.search}
                 autoFocus
                 value={productQuery}
                 onChange={async e => {
@@ -973,7 +974,7 @@ function OfferItemsMobileInner() {
             {tM('itemsTextInputPlaceholder')}
           </span>
           <div style={{ position: 'relative' }}>
-            <textarea
+            <textarea maxLength={LIMIT.prompt}
               autoFocus
               value={promptText}
               onChange={e => setPromptText(e.target.value)}

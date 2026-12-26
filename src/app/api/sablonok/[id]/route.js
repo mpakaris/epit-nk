@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
+import { listLimitBlock } from '@/lib/listLimits';
 
 async function getAuth() {
   const supabase = await createClient();
@@ -33,6 +34,8 @@ export async function PATCH(request, { params }) {
 
   const body = await request.json();
   const { name, trade, description, section_names, entries = [], source } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
   if (!name?.trim())
     return Response.json({ error: 'A sablon neve kötelező.' }, { status: 400 });
 

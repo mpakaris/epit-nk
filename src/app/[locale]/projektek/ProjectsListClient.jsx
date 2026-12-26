@@ -26,6 +26,7 @@ import ExpandButton from '@/components/mobile/ExpandButton';
 import useMobile from '@/hooks/useMobile';
 import { collectiveColor } from '@/lib/collectiveColor';
 import ProjectsListMobile from './mobile/ProjectsListMobile';
+import { LIMIT } from '@/lib/textLimits';
 
 const PREVIEW_COUNT = 3;
 
@@ -429,7 +430,7 @@ export default function ProjectsListClient({
             ) : (
               <div style={{ position: 'relative' }}>
                 <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-                <input
+                <input maxLength={LIMIT.search}
                   type="text"
                   className="form-control"
                   style={{ paddingLeft: '2.25rem' }}
@@ -459,11 +460,11 @@ export default function ProjectsListClient({
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="mp-name">{t('name')}</label>
-            <input id="mp-name" type="text" className="form-control" required autoFocus value={projName} onChange={e => setProjName(e.target.value)} placeholder={t('namePlaceholder')} />
+            <input maxLength={LIMIT.name} id="mp-name" type="text" className="form-control" required autoFocus value={projName} onChange={e => setProjName(e.target.value)} placeholder={t('namePlaceholder')} />
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="mp-desc">{t('descLabel')}</label>
-            <textarea id="mp-desc" rows={2} className="form-control" value={projDesc} onChange={e => setProjDesc(e.target.value)} placeholder={t('descPh')} />
+            <textarea maxLength={LIMIT.prompt} id="mp-desc" rows={2} className="form-control" value={projDesc} onChange={e => setProjDesc(e.target.value)} placeholder={t('descPh')} />
           </div>
           <div className="form-group">
             <label className="form-label">{t('clientLabel')}</label>
@@ -482,12 +483,12 @@ export default function ProjectsListClient({
               <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.65rem' }}>{t('newClientSection')}</div>
               {newClientError && <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', padding: '0.45rem 0.65rem', borderRadius: 'var(--radius-md)', fontSize: '0.8rem', marginBottom: '0.55rem' }}>{newClientError}</div>}
               <div>
-                <div className="form-group"><label className="form-label">{tForms('nameLabel')}</label><input type="text" className="form-control" value={newClientName} onChange={e => setNewClientName(e.target.value)} placeholder="Horváth Béla" autoFocus /></div>
+                <div className="form-group"><label className="form-label">{tForms('nameLabel')}</label><input maxLength={LIMIT.name} type="text" className="form-control" value={newClientName} onChange={e => setNewClientName(e.target.value)} placeholder="Horváth Béla" autoFocus /></div>
                 <div className="grid-2col">
-                  <div className="form-group" style={{ margin: 0 }}><label className="form-label">{tForms('phone')}</label><input type="tel" className="form-control" value={newClientPhone} onChange={e => setNewClientPhone(e.target.value)} /></div>
-                  <div className="form-group" style={{ margin: 0 }}><label className="form-label">{tForms('emailRequired')}</label><input type="email" className="form-control" value={newClientEmail} onChange={e => setNewClientEmail(e.target.value)} /></div>
+                  <div className="form-group" style={{ margin: 0 }}><label className="form-label">{tForms('phone')}</label><input maxLength={LIMIT.phone} type="tel" className="form-control" value={newClientPhone} onChange={e => setNewClientPhone(e.target.value)} /></div>
+                  <div className="form-group" style={{ margin: 0 }}><label className="form-label">{tForms('emailRequired')}</label><input maxLength={LIMIT.email} type="email" className="form-control" value={newClientEmail} onChange={e => setNewClientEmail(e.target.value)} /></div>
                 </div>
-                <div className="form-group" style={{ marginTop: '0.65rem' }}><label className="form-label">{tForms('address')}</label><input type="text" className="form-control" value={newClientAddr} onChange={e => setNewClientAddr(e.target.value)} /></div>
+                <div className="form-group" style={{ marginTop: '0.65rem' }}><label className="form-label">{tForms('address')}</label><input maxLength={LIMIT.name} type="text" className="form-control" value={newClientAddr} onChange={e => setNewClientAddr(e.target.value)} /></div>
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.6rem', borderRadius: 'var(--radius-md)', background: '#fff', border: `1px solid ${newClientGdpr ? 'var(--success-border)' : 'var(--border-subtle)'}`, cursor: 'pointer', marginBottom: '0.65rem' }}>
                   <input type="checkbox" checked={newClientGdpr} onChange={e => setNewClientGdpr(e.target.checked)} style={{ marginTop: '0.15rem', flexShrink: 0, accentColor: 'var(--accent)', width: 14, height: 14 }} />
                   <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{t('gdprConsentText')} <span style={{ color: 'var(--danger-text)', fontWeight: 700 }}>*</span></span>

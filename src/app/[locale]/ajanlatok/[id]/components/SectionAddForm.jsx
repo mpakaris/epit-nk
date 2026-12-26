@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { WINDOW_M2, DOOR_M2 } from './AreaSummary';
+import { LIMIT } from '@/lib/textLimits';
 
 const LBL = { fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 6, display: 'block' };
 
@@ -68,7 +69,7 @@ export default function SectionAddForm({ onSave, onCancel }) {
 
       <div style={{ marginBottom: '0.75rem' }}>
         <span style={LBL}>{t('sectionNameLabel')}</span>
-        <input type="text" className="dk-input" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder={t('sectionNamePh')} />
+        <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder={t('sectionNamePh')} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '0.5rem', marginBottom: computedArea != null ? '0.25rem' : '0.75rem' }}>
@@ -96,7 +97,7 @@ export default function SectionAddForm({ onSave, onCancel }) {
 
       <div style={{ marginBottom: '0.75rem' }}>
         <span style={LBL}>{t('sectionDescLabel')}</span>
-        <textarea rows={2} className="dk-input" style={{ height: 72, resize: 'none', paddingTop: 12, paddingBottom: 12 }} value={description} onChange={e => setDescription(e.target.value)} placeholder={t('sectionDescPh')} />
+        <textarea maxLength={LIMIT.prompt} rows={2} className="dk-input" style={{ height: 72, resize: 'none', paddingTop: 12, paddingBottom: 12 }} value={description} onChange={e => setDescription(e.target.value)} placeholder={t('sectionDescPh')} />
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>

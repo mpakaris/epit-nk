@@ -6,6 +6,7 @@ import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { sendEmail } from '@/lib/email';
 import { buildDiaryNotificationHtml, wrapEmail } from '@/lib/emailTemplates';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { listLimitBlock } from '@/lib/listLimits';
 
 async function getAuth(supabase, admin) {
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -63,6 +64,8 @@ export async function PATCH(request, { params }) {
 
   const body = await request.json();
   const { title, body: entryBody, work_type, internal_note, client_note, entry_date, add_photo_ids, is_public, room_id } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
 
   const updateFields = {};
   if ('title'         in body) updateFields.title         = title?.trim();

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, Hammer, Save, ToggleLeft, ToggleRight, Loader2 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const UNIT_LABEL = { 'm²': 'Ft/m²', 'h': 'Ft/h', 'db': 'Ft/db' };
 
@@ -118,7 +119,7 @@ export default function LabourRatesPage() {
       </div>
 
       {/* Search */}
-      <input
+      <input maxLength={LIMIT.search}
         type="search"
         placeholder="Filter by trade, description or keyword…"
         value={filter}

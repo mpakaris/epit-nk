@@ -4,6 +4,7 @@ import { checkGate } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { listLimitBlock } from '@/lib/listLimits';
 
 export async function GET(request) {
   const supabase = await createClient();
@@ -54,6 +55,8 @@ export async function POST(request) {
 
   const body = await request.json().catch(() => ({}));
   const { title, contact_email, contact_phone, contact_name, collective_id, questions, voice_notes } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
 
   if (!title?.trim())
     return Response.json({ error: 'A cím megadása kötelező.' }, { status: 400 });

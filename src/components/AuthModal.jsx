@@ -5,6 +5,7 @@ import { useApp } from '@/context/AppContext';
 import { Mail, Lock, AlertCircle, X, User, ArrowLeft, Check } from 'lucide-react';
 import { useLandingLocale } from '@/hooks/useLandingLocale';
 import { AUTH_I18N } from '@/lib/landingI18n';
+import { LIMIT } from '@/lib/textLimits';
 
 const GoogleIcon = () => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -253,7 +254,7 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
                 <div style={{ marginBottom: 12 }}>
                   <label style={LABEL_STYLE}>{T.emailLabel}</label>
                   <div style={{ position: 'relative' }}>
-                    <input type="email" required autoFocus placeholder={T.emailPh} value={lEmail} onChange={e => setLEmail(e.target.value)} className="auth-input" />
+                    <input maxLength={LIMIT.email} type="email" required autoFocus placeholder={T.emailPh} value={lEmail} onChange={e => setLEmail(e.target.value)} className="auth-input" />
                     <Mail size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
@@ -287,14 +288,14 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
                 <div style={{ marginBottom: 12 }}>
                   <label style={LABEL_STYLE}>{T.nameLabel}</label>
                   <div style={{ position: 'relative' }}>
-                    <input type="text" required autoFocus placeholder={T.namePh} value={rName} onChange={e => setRName(e.target.value)} className="auth-input" />
+                    <input maxLength={LIMIT.name} type="text" required autoFocus placeholder={T.namePh} value={rName} onChange={e => setRName(e.target.value)} className="auth-input" />
                     <User size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
                 <div style={{ marginBottom: 12 }}>
                   <label style={LABEL_STYLE}>{T.emailLabel}</label>
                   <div style={{ position: 'relative' }}>
-                    <input type="email" required placeholder={T.emailPh} value={rEmail} onChange={e => setREmail(e.target.value)} className="auth-input" />
+                    <input maxLength={LIMIT.email} type="email" required placeholder={T.emailPh} value={rEmail} onChange={e => setREmail(e.target.value)} className="auth-input" />
                     <Mail size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   </div>
                 </div>
@@ -350,7 +351,7 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
               <div style={{ marginBottom: 20 }}>
                 <label style={LABEL_STYLE}>{T.emailLabel}</label>
                 <div style={{ position: 'relative' }}>
-                  <input type="email" required autoFocus placeholder={T.emailPh} value={fEmail} onChange={e => setFEmail(e.target.value)} className="auth-input" />
+                  <input maxLength={LIMIT.email} type="email" required autoFocus placeholder={T.emailPh} value={fEmail} onChange={e => setFEmail(e.target.value)} className="auth-input" />
                   <Mail size={14} color="rgba(14,17,22,0.35)" style={{ position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 </div>
               </div>

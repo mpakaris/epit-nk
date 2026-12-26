@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, X, ChevronDown, Loader2, Image } from 'lucide-react';
 import useMobile from '@/hooks/useMobile';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function ImagePickerModal({ tradeId, selectedImageId, onSelect, onClose, orientation }) {
   const t = useTranslations('website');
@@ -69,7 +70,7 @@ export default function ImagePickerModal({ tradeId, selectedImageId, onSelect, o
           zIndex: 50, overflow: 'hidden',
         }}>
           <div style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-subtle)' }}>
-            <input
+            <input maxLength={LIMIT.search}
               type="text" autoFocus
               value={tradeSearch}
               onChange={e => setTradeSearch(e.target.value)}

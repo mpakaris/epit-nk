@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { logAudit } from '@/lib/audit';
+import { listLimitBlock } from '@/lib/listLimits';
 
 export async function POST(request, { params }) {
   const { token } = await params;
@@ -26,6 +27,8 @@ export async function POST(request, { params }) {
 
   const body = await request.json().catch(() => ({}));
   const { answers, client_note } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
 
   if (!Array.isArray(answers))
     return Response.json({ error: 'Érvénytelen válaszok.' }, { status: 400 });

@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { listLimitBlock } from '@/lib/listLimits';
 
 // PUT — replace all splits for one invoice
 export async function PUT(request) {
@@ -14,6 +15,8 @@ export async function PUT(request) {
   if (!profile) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const { invoice_id, splits } = await request.json();
+  const tooMany = listLimitBlock({ splits });
+  if (tooMany) return tooMany;
   if (!invoice_id) return Response.json({ error: 'invoice_id kötelező' }, { status: 400 });
 
   const { data: invoice } = await admin.from('invoices').select('project_id').eq('id', invoice_id).is('deleted_at', null).single();

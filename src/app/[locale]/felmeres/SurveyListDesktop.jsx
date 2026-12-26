@@ -16,6 +16,7 @@ import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import { Search, Plus, Trash2, X, ArrowRightLeft, Camera, Edit3, MoreHorizontal, Lock } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { LIMIT } from '@/lib/textLimits';
 
 const GRID = '20px 2.4fr 1.8fr 1.4fr 44px';
 
@@ -178,7 +179,7 @@ export default function SurveyListDesktop() {
             <span style={{ position: 'absolute', left: 14, top: 12, color: '#5A5F68', display: 'flex', pointerEvents: 'none' }}>
               <Search size={20} aria-hidden="true" />
             </span>
-            <input
+            <input maxLength={LIMIT.search}
               type="search"
               className="dk-input"
               placeholder={t('searchPlaceholder')}

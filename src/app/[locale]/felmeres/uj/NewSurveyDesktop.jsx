@@ -23,6 +23,7 @@ import useMobile from '@/hooks/useMobile';
 import { formatDate } from '@/lib/constants';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { LIMIT } from '@/lib/textLimits';
 
 function NewClientModal({ isOpen, onClose, onCreate }) {
   const t = useTranslations('surveys');
@@ -53,12 +54,12 @@ function NewClientModal({ isOpen, onClose, onCreate }) {
     <Modal isOpen={isOpen} onClose={handleClose} title={t('newClientTitle')}>
       <ErrorBanner message={error} style={{ marginBottom: '0.85rem' }} />
       <form onSubmit={handleSubmit}>
-        <div className="form-group"><label className="form-label">{t('newClientNameLabel')}</label><input type="text" className="form-control" required autoFocus value={name} onChange={e => setName(e.target.value)} placeholder={t('newClientNamePlaceholder')} /></div>
+        <div className="form-group"><label className="form-label">{t('newClientNameLabel')}</label><input maxLength={LIMIT.name} type="text" className="form-control" required autoFocus value={name} onChange={e => setName(e.target.value)} placeholder={t('newClientNamePlaceholder')} /></div>
         <div className="grid-2col">
-          <div className="form-group" style={{ margin: 0 }}><label className="form-label">{t('newClientPhoneLabel')}</label><input type="tel" className="form-control" value={phone} onChange={e => setPhone(e.target.value)} /></div>
-          <div className="form-group" style={{ margin: 0 }}><label className="form-label">{t('newClientEmailLabel')}</label><input type="email" className="form-control" required value={email} onChange={e => setEmail(e.target.value)} /></div>
+          <div className="form-group" style={{ margin: 0 }}><label className="form-label">{t('newClientPhoneLabel')}</label><input maxLength={LIMIT.phone} type="tel" className="form-control" value={phone} onChange={e => setPhone(e.target.value)} /></div>
+          <div className="form-group" style={{ margin: 0 }}><label className="form-label">{t('newClientEmailLabel')}</label><input maxLength={LIMIT.email} type="email" className="form-control" required value={email} onChange={e => setEmail(e.target.value)} /></div>
         </div>
-        <div className="form-group" style={{ marginTop: '0.75rem' }}><label className="form-label">{t('newClientAddressLabel')}</label><input type="text" className="form-control" value={address} onChange={e => setAddress(e.target.value)} /></div>
+        <div className="form-group" style={{ marginTop: '0.75rem' }}><label className="form-label">{t('newClientAddressLabel')}</label><input maxLength={LIMIT.address} type="text" className="form-control" value={address} onChange={e => setAddress(e.target.value)} /></div>
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.65rem', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', border: `1px solid ${gdpr ? 'var(--success-border)' : 'var(--border-subtle)'}`, cursor: 'pointer', margin: '0.75rem 0' }}>
           <input type="checkbox" checked={gdpr} onChange={e => setGdpr(e.target.checked)} style={{ marginTop: '0.15rem', flexShrink: 0, accentColor: 'var(--accent)', width: 14, height: 14 }} />
           <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{t('newClientGdprText')} <span style={{ color: 'var(--danger-text)', fontWeight: 700 }}>*</span></span>
@@ -370,14 +371,14 @@ export default function NewSurveyPage() {
                   <form id="new-survey-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }} htmlFor="sv-title">{t('titleLabel')}</label>
-                      <input id="sv-title" type="text" className="dk-input" required autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('titlePlaceholder')} />
+                      <input maxLength={LIMIT.name} id="sv-title" type="text" className="dk-input" required autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('titlePlaceholder')} />
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }} htmlFor="sv-location">{t('locationLabel')}</label>
                       <div style={{ position: 'relative' }}>
                         <MapPin size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} aria-hidden="true" />
-                        <input id="sv-location" type="text" className="dk-input" style={{ paddingLeft: 42 }} value={location} onChange={e => setLocation(e.target.value)} placeholder={t('locationPlaceholder')} />
+                        <input maxLength={LIMIT.address} id="sv-location" type="text" className="dk-input" style={{ paddingLeft: 42 }} value={location} onChange={e => setLocation(e.target.value)} placeholder={t('locationPlaceholder')} />
                       </div>
                     </div>
 
@@ -430,7 +431,7 @@ export default function NewSurveyPage() {
 
                   <div style={{ position: 'relative', marginBottom: 14 }}>
                     <Search size={15} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} />
-                    <input type="text" className="dk-input" style={{ paddingLeft: 42 }} placeholder={t('duplicateSearch')} value={dupSearch} onChange={e => setDupSearch(e.target.value)} disabled={dupLoading} />
+                    <input maxLength={LIMIT.search} type="text" className="dk-input" style={{ paddingLeft: 42 }} placeholder={t('duplicateSearch')} value={dupSearch} onChange={e => setDupSearch(e.target.value)} disabled={dupLoading} />
                   </div>
 
                   {dupLoading ? (
@@ -643,7 +644,7 @@ export default function NewSurveyPage() {
         <>
           <div style={{ position: 'relative', marginBottom: 12 }}>
             <Search size={15} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} />
-            <input type="text" className="form-control" style={{ paddingLeft: 42 }} placeholder={t('duplicateSearch')} value={dupSearch} onChange={e => setDupSearch(e.target.value)} disabled={dupLoading} />
+            <input maxLength={LIMIT.search} type="text" className="form-control" style={{ paddingLeft: 42 }} placeholder={t('duplicateSearch')} value={dupSearch} onChange={e => setDupSearch(e.target.value)} disabled={dupLoading} />
           </div>
 
           {dupLoading ? (
@@ -721,14 +722,14 @@ export default function NewSurveyPage() {
 
           <div className="form-group">
             <label className="form-label" htmlFor="sv-title">{t('titleLabel')}</label>
-            <input id="sv-title" type="text" className="form-control" required autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('titlePlaceholder')} />
+            <input maxLength={LIMIT.name} id="sv-title" type="text" className="form-control" required autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('titlePlaceholder')} />
           </div>
 
           <div className="form-group">
             <label className="form-label" htmlFor="sv-location">{t('locationLabel')}</label>
             <div style={{ position: 'relative' }}>
               <MapPin size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none' }} aria-hidden="true" />
-              <input id="sv-location" type="text" className="form-control" style={{ paddingLeft: 40 }} value={location} onChange={e => setLocation(e.target.value)} placeholder={t('locationPlaceholder')} />
+              <input maxLength={LIMIT.address} id="sv-location" type="text" className="form-control" style={{ paddingLeft: 40 }} value={location} onChange={e => setLocation(e.target.value)} placeholder={t('locationPlaceholder')} />
             </div>
           </div>
 
@@ -746,7 +747,7 @@ export default function NewSurveyPage() {
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="sv-notes">{t('notesLabel')}</label>
-              <textarea id="sv-notes" rows={3} className="form-control" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('notesPlaceholder')} />
+              <textarea maxLength={LIMIT.long} id="sv-notes" rows={3} className="form-control" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('notesPlaceholder')} />
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
+import { LIMIT } from '@/lib/textLimits';
 
 const ACCENT = '#0284C7';
 const DEEP   = '#0C2340';
@@ -264,7 +265,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
             <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.3 }}>{currentQ.text}</span>
 
             {currentQ.answer_type === 'text' && (
-              <textarea value={answers[currentQ.id] || ''} onChange={e => setAnswer(currentQ.id, e.target.value)}
+              <textarea maxLength={LIMIT.text} value={answers[currentQ.id] || ''} onChange={e => setAnswer(currentQ.id, e.target.value)}
                 placeholder="Írd ide a válaszod…" rows={4}
                 style={{ width: '100%', boxSizing: 'border-box', padding: '14px 16px', borderRadius: 20, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: '#0E1116', lineHeight: 1.6, resize: 'none', outline: 'none', fontFamily: 'inherit' }} />
             )}
@@ -347,7 +348,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
 
             <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={{ fontSize: 15, fontWeight: 700 }}>Megjegyzés (opcionális)</span>
-              <textarea value={clientNote} onChange={e => setClientNote(e.target.value)}
+              <textarea maxLength={LIMIT.text} value={clientNote} onChange={e => setClientNote(e.target.value)}
                 placeholder="Van valami, amit fontosnak tartasz megemlíteni?" rows={4}
                 style={{ width: '100%', boxSizing: 'border-box', padding: '14px 16px', borderRadius: 20, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: '#0E1116', lineHeight: 1.6, resize: 'none', outline: 'none', fontFamily: 'inherit' }} />
             </label>

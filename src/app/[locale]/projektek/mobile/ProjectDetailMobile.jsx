@@ -35,6 +35,7 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { invoiceFileSrc } from '@/lib/invoiceFile';
+import { LIMIT } from '@/lib/textLimits';
 
 const PROJ_BG   = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -1611,7 +1612,7 @@ function ProjectDetailMobileInner({ projectId }) {
                     <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#8A8F97', display: 'flex', pointerEvents: 'none' }} aria-hidden="true">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 11a7 7 0 1014 0 7 7 0 10-14 0M20 20l-4-4"/></svg>
                     </span>
-                    <input
+                    <input maxLength={LIMIT.search}
                       type="search"
                       value={invSearch}
                       onChange={e => setInvSearch(e.target.value)}
@@ -1727,7 +1728,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#8A8F97', display: 'flex', pointerEvents: 'none' }} aria-hidden="true">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 11a7 7 0 1014 0 7 7 0 10-14 0M20 20l-4-4"/></svg>
                 </span>
-                <input
+                <input maxLength={LIMIT.search}
                   type="search"
                   value={diarySearch}
                   onChange={e => setDiarySearch(e.target.value)}
@@ -2098,7 +2099,7 @@ function ProjectDetailMobileInner({ projectId }) {
                           </div>
 
                           {/* Description */}
-                          <input type="text" placeholder={item.descriptionSuggestion || tProj2('invoiceDescription')} value={item.description} onChange={e => updateInvoiceItem(item.localId, { description: e.target.value })}
+                          <input maxLength={LIMIT.line} type="text" placeholder={item.descriptionSuggestion || tProj2('invoiceDescription')} value={item.description} onChange={e => updateInvoiceItem(item.localId, { description: e.target.value })}
                             style={FLD} />
 
                           {isManual ? (
@@ -2165,7 +2166,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
                           {/* Invoice metadata */}
                           <div style={{ borderTop: '1px solid #E5E3DC', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            <input type="text" placeholder={t('invoiceNumberPh')} value={item.invoiceNumber} onChange={e => updateInvoiceItem(item.localId, { invoiceNumber: e.target.value })}
+                            <input maxLength={LIMIT.code} type="text" placeholder={t('invoiceNumberPh')} value={item.invoiceNumber} onChange={e => updateInvoiceItem(item.localId, { invoiceNumber: e.target.value })}
                               style={{ ...FLD, fontSize: 14 }} />
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -2238,7 +2239,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 )}
               </div>
               {canEdit ? (
-                <input type="text" value={invDetailDesc} onChange={e => setInvDetailDesc(e.target.value)} placeholder={t('invoiceDescPh')}
+                <input maxLength={LIMIT.line} type="text" value={invDetailDesc} onChange={e => setInvDetailDesc(e.target.value)} placeholder={t('invoiceDescPh')}
                   style={{ width: '100%', boxSizing: 'border-box', height: 44, border: 'none', borderRadius: 12, background: '#fff', padding: '0 14px', fontSize: 15, fontWeight: 600, color: 'var(--m-ink)', outline: 'none', boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }} />
               ) : inv.description ? (
                 <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--m-ink)', lineHeight: 1.3 }}>{inv.description}</span>
@@ -2461,19 +2462,19 @@ function ProjectDetailMobileInner({ projectId }) {
                 {/* Title */}
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tDiary('entryTitle')}</span>
-                  <input type="text" value={diaryDetailTitle} onChange={e => setDiaryDetailTitle(e.target.value)} placeholder={tDiary('entryTitlePlaceholder')} style={{ ...inp, height: 52 }} />
+                  <input maxLength={LIMIT.name} type="text" value={diaryDetailTitle} onChange={e => setDiaryDetailTitle(e.target.value)} placeholder={tDiary('entryTitlePlaceholder')} style={{ ...inp, height: 52 }} />
                 </label>
 
                 {/* Work type */}
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tDiary('entryWorkType')}</span>
-                  <input type="text" value={diaryDetailWorkType} onChange={e => setDiaryDetailWorkType(e.target.value)} placeholder={tDiary('entryWorkTypePlaceholder')} style={{ ...inp, height: 52 }} />
+                  <input maxLength={LIMIT.name} type="text" value={diaryDetailWorkType} onChange={e => setDiaryDetailWorkType(e.target.value)} placeholder={tDiary('entryWorkTypePlaceholder')} style={{ ...inp, height: 52 }} />
                 </label>
 
                 {/* Body */}
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tDiary('entryText')}</span>
-                  <textarea value={diaryDetailBody} onChange={e => setDiaryDetailBody(e.target.value)} placeholder={tDiary('entryBodyPlaceholder')} rows={3}
+                  <textarea maxLength={LIMIT.long} value={diaryDetailBody} onChange={e => setDiaryDetailBody(e.target.value)} placeholder={tDiary('entryBodyPlaceholder')} rows={3}
                     style={{ ...inp, height: 88, padding: '14px', resize: 'none' }} />
                 </label>
 
@@ -2497,7 +2498,7 @@ function ProjectDetailMobileInner({ projectId }) {
                     {tDiary('entryInternalNote')}
                     <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: '#dc2626', borderRadius: 4, padding: '1px 6px' }}>PRIVÁT</span>
                   </span>
-                  <textarea value={diaryDetailInternalNote} onChange={e => setDiaryDetailInternalNote(e.target.value)} placeholder={tDiary('entryInternalNotePlaceholder')} rows={2}
+                  <textarea maxLength={LIMIT.text} value={diaryDetailInternalNote} onChange={e => setDiaryDetailInternalNote(e.target.value)} placeholder={tDiary('entryInternalNotePlaceholder')} rows={2}
                     style={{ ...inp, height: 72, padding: '14px', resize: 'none' }} />
                 </label>
               </>
@@ -2583,7 +2584,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{tProj('nameLabel')} *</span>
-              <input
+              <input maxLength={LIMIT.name}
                 type="text" autoFocus
                 value={editForm.name}
                 onChange={e => setEditForm(f => ({ ...f, name: e.target.value }))}
@@ -2688,7 +2689,7 @@ function ProjectDetailMobileInner({ projectId }) {
           <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>
             {mode === 'pause' ? t('statusPausedPrompt') : mode === 'close' ? t('statusClosedPrompt') : mode === 'reopen' ? t('statusReopenPrompt') : t('statusContinuePrompt')}
           </span>
-          <textarea
+          <textarea maxLength={LIMIT.text}
             value={statusReason}
             onChange={e => setStatusReason(e.target.value)}
             placeholder={t('statusReasonPlaceholder')}
@@ -2736,7 +2737,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Label */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{t('paymentLabelField')} *</span>
-              <input type="text" value={paymentForm.label} onChange={e => setPaymentForm(f => ({ ...f, label: e.target.value }))} placeholder={t('paymentLabelPlaceholder')} style={inputStyle} />
+              <input maxLength={LIMIT.name} type="text" value={paymentForm.label} onChange={e => setPaymentForm(f => ({ ...f, label: e.target.value }))} placeholder={t('paymentLabelPlaceholder')} style={inputStyle} />
             </label>
 
             {/* Amount + Due date */}
@@ -2757,7 +2758,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Note */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{t('paymentNoteField')}</span>
-              <textarea value={paymentForm.note} onChange={e => setPaymentForm(f => ({ ...f, note: e.target.value }))} placeholder={t('paymentNotePlaceholder')} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
+              <textarea maxLength={LIMIT.text} value={paymentForm.note} onChange={e => setPaymentForm(f => ({ ...f, note: e.target.value }))} placeholder={t('paymentNotePlaceholder')} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
             </label>
 
         </Sheet>
@@ -2800,7 +2801,7 @@ function ProjectDetailMobileInner({ projectId }) {
           {/* Note */}
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8A8F97' }}>{t('notesMenuLabel')}</span>
-            <textarea value={editPaymentNote} onChange={e => setEditPaymentNote(e.target.value)} placeholder={t('notesPlaceholder')} rows={3}
+            <textarea maxLength={LIMIT.text} value={editPaymentNote} onChange={e => setEditPaymentNote(e.target.value)} placeholder={t('notesPlaceholder')} rows={3}
               style={{ width: '100%', boxSizing: 'border-box', minHeight: 80, border: 'none', borderRadius: 14, background: '#fff', padding: '12px 14px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', outline: 'none' }} />
           </label>
 
@@ -2914,7 +2915,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Email input */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('invoiceSendEmailLabel')}</span>
-              <input type="email" autoComplete="email" value={sendToEmail} onChange={e => setSendToEmail(e.target.value)} placeholder="ugyfel@email.hu"
+              <input maxLength={LIMIT.email} type="email" autoComplete="email" value={sendToEmail} onChange={e => setSendToEmail(e.target.value)} placeholder="ugyfel@email.hu"
                 style={{ width: '100%', boxSizing: 'border-box', height: 52, border: 0, borderRadius: 18, background: '#fff', padding: '0 16px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0 }} />
               <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>
                 {client?.email ? t('invoiceSendEmailPrefilled') : t('invoiceSendNoEmailHint')}
@@ -2924,7 +2925,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Custom message */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('sendCustomMessageLabel')}</span>
-              <textarea value={sendCustomMsg} onChange={e => setSendCustomMsg(e.target.value)} placeholder={t('sendCustomMessagePh')} rows={4}
+              <textarea maxLength={LIMIT.text} value={sendCustomMsg} onChange={e => setSendCustomMsg(e.target.value)} placeholder={t('sendCustomMessagePh')} rows={4}
                 style={{ width: '100%', boxSizing: 'border-box', border: 0, borderRadius: 18, background: '#fff', padding: '14px 16px', fontSize: 15, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)', outline: 0, resize: 'none', fontFamily: 'inherit', lineHeight: 1.6 }} />
             </label>
 
@@ -2975,7 +2976,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Title */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tDiary('entryTitle')} *</span>
-              <input autoFocus type="text" value={diaryForm.title} onChange={e => setDiaryForm(f => ({ ...f, title: e.target.value }))} placeholder={tDiary('entryTitlePlaceholder')} style={inputStyle} />
+              <input maxLength={LIMIT.name} autoFocus type="text" value={diaryForm.title} onChange={e => setDiaryForm(f => ({ ...f, title: e.target.value }))} placeholder={tDiary('entryTitlePlaceholder')} style={inputStyle} />
             </label>
 
             {/* Date + Work type */}
@@ -2986,7 +2987,7 @@ function ProjectDetailMobileInner({ projectId }) {
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{tDiary('entryWorkType')}</span>
-                <input type="text" value={diaryForm.workType} onChange={e => setDiaryForm(f => ({ ...f, workType: e.target.value }))} placeholder={tDiary('entryWorkTypePlaceholder')} style={inputStyle} />
+                <input maxLength={LIMIT.name} type="text" value={diaryForm.workType} onChange={e => setDiaryForm(f => ({ ...f, workType: e.target.value }))} placeholder={tDiary('entryWorkTypePlaceholder')} style={inputStyle} />
               </label>
             </div>
 
@@ -2996,7 +2997,7 @@ function ProjectDetailMobileInner({ projectId }) {
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>
                 {tDiary('clientMessage')}
               </span>
-              <textarea value={diaryForm.body} onChange={e => setDiaryForm(f => ({ ...f, body: e.target.value }))} placeholder={tDiary('entryBodyPlaceholder')} rows={3} style={{ width: '100%', boxSizing: 'border-box', height: 88, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
+              <textarea maxLength={LIMIT.long} value={diaryForm.body} onChange={e => setDiaryForm(f => ({ ...f, body: e.target.value }))} placeholder={tDiary('entryBodyPlaceholder')} rows={3} style={{ width: '100%', boxSizing: 'border-box', height: 88, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
             </label>
 
             {/* Is public toggle — owner only */}
@@ -3018,7 +3019,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 {tDiary('entryInternalNote')}
                 <span style={{ marginLeft: 4, fontSize: 10, fontWeight: 800, letterSpacing: '0.06em', color: '#fff', background: '#dc2626', borderRadius: 4, padding: '1px 6px' }}>PRIVÁT</span>
               </span>
-              <textarea value={diaryForm.internalNote} onChange={e => setDiaryForm(f => ({ ...f, internalNote: e.target.value }))} placeholder={tDiary('entryInternalNotePlaceholder')} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
+              <textarea maxLength={LIMIT.text} value={diaryForm.internalNote} onChange={e => setDiaryForm(f => ({ ...f, internalNote: e.target.value }))} placeholder={tDiary('entryInternalNotePlaceholder')} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
             </label>
 
             {/* Photo picker */}
@@ -3124,7 +3125,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Work type */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{t('labourType')}</span>
-              <input type="text" autoFocus placeholder={t('labourType')} value={labourForm.work_type} onChange={e => setLabourForm(f => ({ ...f, work_type: e.target.value }))} style={inputStyle} />
+              <input maxLength={LIMIT.name} type="text" autoFocus placeholder={t('labourType')} value={labourForm.work_type} onChange={e => setLabourForm(f => ({ ...f, work_type: e.target.value }))} style={inputStyle} />
             </label>
 
             {/* Date range */}
@@ -3201,7 +3202,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {/* Notes */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--m-ink)' }}>{t('labourNotes')}</span>
-              <textarea placeholder={t('labourNotes')} value={labourForm.notes} onChange={e => setLabourForm(f => ({ ...f, notes: e.target.value }))} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
+              <textarea maxLength={LIMIT.text} placeholder={t('labourNotes')} value={labourForm.notes} onChange={e => setLabourForm(f => ({ ...f, notes: e.target.value }))} rows={2} style={{ width: '100%', boxSizing: 'border-box', height: 72, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', boxShadow: '0 1px 0 rgba(14,17,22,0.08)', outline: 0 }} />
             </label>
 
             {/* Eigenleistung toggle */}

@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, Upload, X, Video } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function GalleryEditor({ content, onChange }) {
   const t = useTranslations('website');
@@ -87,7 +88,7 @@ export default function GalleryEditor({ content, onChange }) {
             <button type="button" onClick={() => removeItem(item._i)} style={{ position: 'absolute', top: 4, right: 4, background: 'rgba(0,0,0,0.6)', border: 'none', borderRadius: 6, width: 22, height: 22, cursor: 'pointer', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <X size={12} />
             </button>
-            <input type="text" value={item.caption || ''} onChange={e => updateCaption(item._i, e.target.value)} placeholder={t('captionPlaceholder')} style={{ width: '100%', border: 'none', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', fontSize: '0.72rem', padding: '0.3rem 0.4rem', boxSizing: 'border-box' }} />
+            <input maxLength={LIMIT.line} type="text" value={item.caption || ''} onChange={e => updateCaption(item._i, e.target.value)} placeholder={t('captionPlaceholder')} style={{ width: '100%', border: 'none', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', fontSize: '0.72rem', padding: '0.3rem 0.4rem', boxSizing: 'border-box' }} />
           </div>
         );
         return (

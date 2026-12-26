@@ -40,6 +40,7 @@ import {
   X, Copy, ExternalLink, Check, ChevronDown, ChevronUp,
   MessageSquare, RotateCcw, Camera, FileText, PenLine,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const EMPTY_ENTRY_FORM = { entry_type: 'material', work_description: '', quantity: '', unit: 'db', unit_price: '', flat_amount: '', notes: '', user_id: '' };
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
@@ -1011,25 +1012,25 @@ function OfferDetailDesktopInner() {
                           {/* Title */}
                           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                             <span style={LBL}>{t('metaTitle')}</span>
-                            <input type="text" className="dk-input" value={metaTitle} onChange={e => setMetaTitle(e.target.value)} onBlur={autoSaveMeta} placeholder={t('metaTitlePlaceholder')} style={INP} />
+                            <input maxLength={LIMIT.name} type="text" className="dk-input" value={metaTitle} onChange={e => setMetaTitle(e.target.value)} onBlur={autoSaveMeta} placeholder={t('metaTitlePlaceholder')} style={INP} />
                           </label>
 
                           {/* Location + Work type */}
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               <span style={LBL}>{t('location')}</span>
-                              <input type="text" className="dk-input" value={metaLocation} onChange={e => setMetaLocation(e.target.value)} onBlur={autoSaveMeta} placeholder={t('locationPlaceholder')} style={INP} />
+                              <input maxLength={LIMIT.address} type="text" className="dk-input" value={metaLocation} onChange={e => setMetaLocation(e.target.value)} onBlur={autoSaveMeta} placeholder={t('locationPlaceholder')} style={INP} />
                             </label>
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               <span style={LBL}>{t('workType')}</span>
-                              <input type="text" className="dk-input" value={metaWorkType} onChange={e => setMetaWorkType(e.target.value)} onBlur={autoSaveMeta} placeholder={t('workTypePlaceholder')} style={INP} />
+                              <input maxLength={LIMIT.name} type="text" className="dk-input" value={metaWorkType} onChange={e => setMetaWorkType(e.target.value)} onBlur={autoSaveMeta} placeholder={t('workTypePlaceholder')} style={INP} />
                             </label>
                           </div>
 
                           {/* Description */}
                           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                             <span style={LBL}>{t('description')}</span>
-                            <textarea rows={2} className="dk-input" value={metaDescription} onChange={e => setMetaDescription(e.target.value)} onBlur={autoSaveMeta} placeholder={t('descriptionPlaceholder')} style={{ ...INP, padding: '12px 14px', resize: 'vertical' }} />
+                            <textarea maxLength={LIMIT.prompt} rows={2} className="dk-input" value={metaDescription} onChange={e => setMetaDescription(e.target.value)} onBlur={autoSaveMeta} placeholder={t('descriptionPlaceholder')} style={{ ...INP, padding: '12px 14px', resize: 'vertical' }} />
                           </label>
 
                           {/* Dates */}
@@ -1070,7 +1071,7 @@ function OfferDetailDesktopInner() {
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               <span style={LBL}>{t('offerNumber')}</span>
-                              <input type="text" className="dk-input" value={metaOfferNumber} onChange={e => setMetaOfferNumber(e.target.value)} onBlur={autoSaveMeta} placeholder={t('offerNumberPlaceholder')} style={INP} />
+                              <input maxLength={LIMIT.code} type="text" className="dk-input" value={metaOfferNumber} onChange={e => setMetaOfferNumber(e.target.value)} onBlur={autoSaveMeta} placeholder={t('offerNumberPlaceholder')} style={INP} />
                             </label>
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               <span style={LBL}>{t('validUntil')}</span>
@@ -1086,7 +1087,7 @@ function OfferDetailDesktopInner() {
                             </label>
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               <span style={LBL}>{t('paymentMethod')}</span>
-                              <input type="text" className="dk-input" value={metaPaymentMethod} onChange={e => setMetaPaymentMethod(e.target.value)} onBlur={autoSaveMeta} placeholder={t('paymentMethodPlaceholder')} style={INP} />
+                              <input maxLength={LIMIT.line} type="text" className="dk-input" value={metaPaymentMethod} onChange={e => setMetaPaymentMethod(e.target.value)} onBlur={autoSaveMeta} placeholder={t('paymentMethodPlaceholder')} style={INP} />
                             </label>
                           </div>
 
@@ -1105,7 +1106,7 @@ function OfferDetailDesktopInner() {
                           {/* Other terms */}
                           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                             <span style={LBL}>{t('otherTerms')} <span style={{ fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>{t('otherTermsUnit')}</span></span>
-                            <textarea className="dk-input" rows={2} value={metaOfferTerms} onChange={e => setMetaOfferTerms(e.target.value)} onBlur={autoSaveMeta} placeholder={t('otherTermsPlaceholder')} style={{ ...INP, padding: '12px 14px', resize: 'vertical' }} />
+                            <textarea maxLength={LIMIT.long} className="dk-input" rows={2} value={metaOfferTerms} onChange={e => setMetaOfferTerms(e.target.value)} onBlur={autoSaveMeta} placeholder={t('otherTermsPlaceholder')} style={{ ...INP, padding: '12px 14px', resize: 'vertical' }} />
                           </label>
 
                           {creator && (
@@ -1438,7 +1439,7 @@ function OfferDetailDesktopInner() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 4 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={LBL}>{t('entryName')}</span>
-            <input type="text" className="dk-input" autoFocus placeholder={entryForm.entry_type === 'material' ? t('entryNameMaterialPh') : entryForm.entry_type === 'labour' ? t('entryNameLabourPh') : t('entryNameOtherPh')} value={entryForm.work_description} onChange={e => setEntryForm(f => ({ ...f, work_description: e.target.value }))} />
+            <input maxLength={LIMIT.line} type="text" className="dk-input" autoFocus placeholder={entryForm.entry_type === 'material' ? t('entryNameMaterialPh') : entryForm.entry_type === 'labour' ? t('entryNameLabourPh') : t('entryNameOtherPh')} value={entryForm.work_description} onChange={e => setEntryForm(f => ({ ...f, work_description: e.target.value }))} />
           </label>
 
           {(entryForm.entry_type === 'material' || entryForm.entry_type === 'labour') && (
@@ -1473,7 +1474,7 @@ function OfferDetailDesktopInner() {
 
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={LBL}>{t('entryNotes')}</span>
-            <input type="text" className="dk-input" placeholder={t('entryNotesPh')} value={entryForm.notes} onChange={e => setEntryForm(f => ({ ...f, notes: e.target.value }))} />
+            <input maxLength={LIMIT.line} type="text" className="dk-input" placeholder={t('entryNotesPh')} value={entryForm.notes} onChange={e => setEntryForm(f => ({ ...f, notes: e.target.value }))} />
           </label>
         </div>
 
@@ -1625,7 +1626,7 @@ function OfferDetailDesktopInner() {
                 </button>
               )}
               <div style={{ fontSize: 12, color: '#8A8F98', fontWeight: 500 }}>{t('sendRecipientHint')}</div>
-              <input type="email" className="dk-input" value={sendRecipient} onChange={e => setSendRecipient(e.target.value)}
+              <input maxLength={LIMIT.email} type="email" className="dk-input" value={sendRecipient} onChange={e => setSendRecipient(e.target.value)}
                 placeholder={t('sendRecipientPlaceholder')} />
             </div>
 
@@ -1799,11 +1800,11 @@ function OfferDetailDesktopInner() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={LBL}>{t('desktop.sectionName')}</span>
-            <input type="text" className="dk-input" autoFocus value={editSecName} onChange={e => setEditSecName(e.target.value)} />
+            <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={editSecName} onChange={e => setEditSecName(e.target.value)} />
           </label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={LBL}>{t('description')}</span>
-            <textarea rows={3} className="dk-input" value={editSecDesc} onChange={e => setEditSecDesc(e.target.value)} style={{ height: 'auto', padding: '12px 14px', resize: 'vertical' }} />
+            <textarea maxLength={LIMIT.prompt} rows={3} className="dk-input" value={editSecDesc} onChange={e => setEditSecDesc(e.target.value)} style={{ height: 'auto', padding: '12px 14px', resize: 'vertical' }} />
           </label>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
             <button type="button" className="dk-btn" onClick={handleSaveEditSection} disabled={savingSection || !editSecName.trim()} style={{ background: '#6D3FD1', color: '#fff' }}>
@@ -1837,7 +1838,7 @@ function OfferDetailDesktopInner() {
       <Modal isOpen={showDuplicateModal} onClose={() => setShowDuplicateModal(false)} title={t('duplicateTitle')}>
         <div style={{ marginBottom: '1.25rem' }}>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 8 }}>{t('duplicateNewName')}</div>
-          <input type="text" className="dk-input" autoFocus value={duplicateTitle} onChange={e => setDuplicateTitle(e.target.value)} placeholder={`${quote?.title} – ${t('duplicateSuffix')}`} />
+          <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={duplicateTitle} onChange={e => setDuplicateTitle(e.target.value)} placeholder={`${quote?.title} – ${t('duplicateSuffix')}`} />
         </div>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 8 }}>{t('duplicateWhat')}</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.5rem' }}>
@@ -1985,7 +1986,7 @@ function OfferDetailDesktopInner() {
       <Modal isOpen={showRenameModal} onClose={() => setShowRenameModal(false)} title={t('renameModalTitle')}>
         <div style={{ marginBottom: '1.25rem' }}>
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 8, display: 'block' }}>{t('metaTitle').replace(' *', '')}</span>
-          <input
+          <input maxLength={LIMIT.name}
             type="text"
             className="dk-input"
             autoFocus

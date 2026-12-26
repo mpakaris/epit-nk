@@ -13,6 +13,7 @@ import {
   FileText, Upload, Trash2, Check, Clock,
   ShieldCheck, Mail, ChevronRight, Globe, Lock,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 function getInitials(name) {
   return (name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -347,7 +348,7 @@ export default function ProfileDesktop() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div>
                   <FieldLabel>{t('displayName')}</FieldLabel>
-                  <input
+                  <input maxLength={LIMIT.name}
                     className="dk-input"
                     type="text"
                     value={displayName}
@@ -360,15 +361,15 @@ export default function ProfileDesktop() {
                 </div>
                 <FieldRow>
                   <FieldGroup label={t('firstName')}>
-                    <input className="dk-input" type="text" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="pl. János" />
+                    <input maxLength={LIMIT.name} className="dk-input" type="text" value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="pl. János" />
                   </FieldGroup>
                   <FieldGroup label={t('lastName')}>
-                    <input className="dk-input" type="text" value={lastName} onChange={e => setLastName(e.target.value)} placeholder="pl. Kovács" />
+                    <input maxLength={LIMIT.name} className="dk-input" type="text" value={lastName} onChange={e => setLastName(e.target.value)} placeholder="pl. Kovács" />
                   </FieldGroup>
                 </FieldRow>
                 <div>
                   <FieldLabel>{t('phone')}</FieldLabel>
-                  <input className="dk-input" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="pl. +36 30 123 4567" />
+                  <input maxLength={LIMIT.phone} className="dk-input" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="pl. +36 30 123 4567" />
                 </div>
               </div>
             </div>
@@ -385,35 +386,35 @@ export default function ProfileDesktop() {
                     {t('companyName')}{' '}
                     <span style={{ fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>{t('companyNameOptional')}</span>
                   </FieldLabel>
-                  <input className="dk-input" type="text" value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="pl. Kovács Építő Kft." />
+                  <input maxLength={LIMIT.name} className="dk-input" type="text" value={companyName} onChange={e => setCompanyName(e.target.value)} placeholder="pl. Kovács Építő Kft." />
                 </div>
                 <FieldRow>
                   <FieldGroup label={t('street')}>
-                    <input className="dk-input" type="text" value={street} onChange={e => setStreet(e.target.value)} placeholder="pl. Fő utca" />
+                    <input maxLength={LIMIT.address} className="dk-input" type="text" value={street} onChange={e => setStreet(e.target.value)} placeholder="pl. Fő utca" />
                   </FieldGroup>
                   <FieldGroup label={t('streetNumber')} flex="0 0 130px">
-                    <input className="dk-input" type="text" value={streetNumber} onChange={e => setStreetNumber(e.target.value)} placeholder="pl. 12/A" />
+                    <input maxLength={LIMIT.code} className="dk-input" type="text" value={streetNumber} onChange={e => setStreetNumber(e.target.value)} placeholder="pl. 12/A" />
                   </FieldGroup>
                 </FieldRow>
                 <FieldRow>
                   <FieldGroup label={t('zip')} flex="0 0 130px">
-                    <input className="dk-input" type="text" value={zip} onChange={e => setZip(e.target.value)} placeholder="pl. 1234" />
+                    <input maxLength={LIMIT.code} className="dk-input" type="text" value={zip} onChange={e => setZip(e.target.value)} placeholder="pl. 1234" />
                   </FieldGroup>
                   <FieldGroup label={t('city')}>
-                    <input className="dk-input" type="text" value={city} onChange={e => setCity(e.target.value)} placeholder="pl. Budapest" />
+                    <input maxLength={LIMIT.name} className="dk-input" type="text" value={city} onChange={e => setCity(e.target.value)} placeholder="pl. Budapest" />
                   </FieldGroup>
                 </FieldRow>
                 <FieldRow>
                   <FieldGroup label={t('taxNumber')}>
-                    <input className="dk-input" type="text" value={taxNumber} onChange={e => setTaxNumber(e.target.value)} placeholder="pl. 12345678-2-41" />
+                    <input maxLength={LIMIT.code} className="dk-input" type="text" value={taxNumber} onChange={e => setTaxNumber(e.target.value)} placeholder="pl. 12345678-2-41" />
                   </FieldGroup>
                   <FieldGroup label={t('bankName')}>
-                    <input className="dk-input" type="text" value={bankName} onChange={e => setBankName(e.target.value)} placeholder="pl. OTP Bank" />
+                    <input maxLength={LIMIT.code} className="dk-input" type="text" value={bankName} onChange={e => setBankName(e.target.value)} placeholder="pl. OTP Bank" />
                   </FieldGroup>
                 </FieldRow>
                 <div>
                   <FieldLabel>{t('bankAccount')}</FieldLabel>
-                  <input className="dk-input" type="text" value={bankAccount} onChange={e => setBankAccount(e.target.value)} placeholder="pl. HU12 1234 5678 9012 3456 7890" />
+                  <input maxLength={LIMIT.code} className="dk-input" type="text" value={bankAccount} onChange={e => setBankAccount(e.target.value)} placeholder="pl. HU12 1234 5678 9012 3456 7890" />
                 </div>
               </div>
             </div>
@@ -435,7 +436,7 @@ export default function ProfileDesktop() {
                     <input className="dk-input" type="number" min="0" max="365" value={paymentDeadlineDays} onChange={e => setPaymentDeadlineDays(e.target.value)} placeholder="8" />
                   </FieldGroup>
                   <FieldGroup label={t('paymentMethod')}>
-                    <input className="dk-input" type="text" value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} placeholder={t('paymentMethodPlaceholder')} />
+                    <input maxLength={LIMIT.line} className="dk-input" type="text" value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} placeholder={t('paymentMethodPlaceholder')} />
                   </FieldGroup>
                 </FieldRow>
                 <FieldRow>
@@ -451,7 +452,7 @@ export default function ProfileDesktop() {
                     {t('otherTerms')}{' '}
                     <span style={{ fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>{t('otherTermsUnit')}</span>
                   </FieldLabel>
-                  <textarea
+                  <textarea maxLength={LIMIT.long}
                     className="dk-input"
                     value={offerTermsText}
                     onChange={e => setOfferTermsText(e.target.value)}
@@ -770,7 +771,7 @@ export default function ProfileDesktop() {
                   <p style={{ fontSize: 13, fontWeight: 700, color: '#B71C1C', margin: 0 }}>
                     {t('deleteConfirmPrompt')} <strong>{t('deleteConfirmWord')}</strong>
                   </p>
-                  <input
+                  <input maxLength={LIMIT.name}
                     className="dk-input"
                     type="text"
                     placeholder={t('deleteConfirmWord')}

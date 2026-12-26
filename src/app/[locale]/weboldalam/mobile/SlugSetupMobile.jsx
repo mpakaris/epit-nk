@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { toSlug } from '@/lib/utils';
 import { buildSuggestions, splitDisplayName } from '../components/utils';
+import { LIMIT } from '@/lib/textLimits';
 
 const HDR  = '#1A3A5C';
 const DEEP = '#121110';
@@ -185,7 +186,7 @@ export default function SlugSetupMobile({ displayName, onCreated }) {
               <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#5A5F68', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 {t('lastNameLabel')}
               </label>
-              <input
+              <input maxLength={LIMIT.name}
                 type="text" value={lastName}
                 onChange={e => setLastName(e.target.value)}
                 placeholder={t('lastNamePlaceholder')}
@@ -196,7 +197,7 @@ export default function SlugSetupMobile({ displayName, onCreated }) {
               <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#5A5F68', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 {t('firstNameLabel')}
               </label>
-              <input
+              <input maxLength={LIMIT.name}
                 type="text" value={firstName}
                 onChange={e => setFirstName(e.target.value)}
                 placeholder={t('firstNamePlaceholder')}
@@ -307,7 +308,7 @@ export default function SlugSetupMobile({ displayName, onCreated }) {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', border: `1.5px solid ${checkResult?.available === false ? '#F87171' : checkResult?.available ? '#86EFAC' : '#E8E5DF'}`, borderRadius: 16, background: 'var(--m-sheet)', overflow: 'hidden' }}>
                   <span style={{ padding: '0 8px 0 14px', fontSize: 12, fontWeight: 600, color: '#8A8F98', whiteSpace: 'nowrap', flexShrink: 0, height: 52, display: 'flex', alignItems: 'center' }}>/pro/</span>
-                  <input
+                  <input maxLength={LIMIT.slug}
                     type="text" value={customSlug}
                     onChange={e => handleCustomChange(e.target.value)}
                     placeholder="pl. kovacs-peter"

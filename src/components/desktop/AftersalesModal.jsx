@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import Modal, { AlertModal } from '@/components/Modal';
 import useAftersales from '@/hooks/useAftersales';
+import { LIMIT } from '@/lib/textLimits';
 
 const label = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, fontWeight: 700 };
 
@@ -30,7 +31,7 @@ export default function AftersalesModal({ client, onClose }) {
 
               {fields.kind === 'review' && (
                 <label style={label}>{t('googleUrl')}
-                  <input type="url" className="dk-input" value={fields.googleUrl} onChange={e => set('googleUrl', e.target.value)} placeholder="https://g.page/r/…" />
+                  <input maxLength={LIMIT.url} type="url" className="dk-input" value={fields.googleUrl} onChange={e => set('googleUrl', e.target.value)} placeholder="https://g.page/r/…" />
                 </label>
               )}
               {fields.kind === 'bonus' && (

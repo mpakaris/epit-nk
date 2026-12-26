@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Sheet from '@/components/mobile/Sheet';
 import PreCheckClientSelect from '@/components/PreCheckClientSelect';
+import { LIMIT } from '@/lib/textLimits';
 
 const card  = { background: 'var(--m-card)', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 };
 const btn   = { minHeight: 52, border: 0, borderRadius: 26, background: 'var(--m-ink)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' };
@@ -57,7 +58,7 @@ export default function PreCheckSendSheet({ preCheck, onClose }) {
           <>
             <PreCheckClientSelect collectiveId={preCheck.collective_id} value={clientId} onChoose={c => { setClientId(c?.id || ''); if (c) setEmail(c.email); }}
               style={{ height: 52, boxSizing: 'border-box', width: '100%', border: '1.5px solid var(--m-line)', borderRadius: 14, background: 'var(--m-card)', padding: '0 14px', fontSize: 16, color: 'var(--m-ink)' }} />
-            <input
+            <input maxLength={LIMIT.email}
               type="email" inputMode="email" value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder={t('contactEmailPlaceholder')}

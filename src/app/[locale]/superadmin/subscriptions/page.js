@@ -9,6 +9,7 @@ import {
   ArrowLeft, ShieldCheck, CheckCircle2, Crown, Star,
   Users, Search, RefreshCw, Building2
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 function formatLastLogin(iso) {
   if (!iso) return '—';
@@ -190,7 +191,7 @@ export default function SuperadminSubscriptionsPage() {
       <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
         <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
           <Search size={14} style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-          <input
+          <input maxLength={LIMIT.search}
             type="text"
             className="form-control"
             placeholder="Search by name or email…"

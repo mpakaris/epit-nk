@@ -12,6 +12,7 @@ import { INVOICE_CATEGORIES } from '@/lib/constants';
 import { processMediaFile, prepareForOcr } from '@/lib/mediaGate';
 import Modal from '@/components/Modal';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { LIMIT } from '@/lib/textLimits';
 
 const CAT_ICONS = {
   'material':  '📦',
@@ -273,7 +274,7 @@ export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onS
       <div>
         <label style={LABEL}>{tQ('descLabel')}</label>
         <div style={{ position: 'relative' }}>
-          <input type="text" className="dk-input" placeholder={tQ('descPh')} value={invDesc} onChange={e => setInvDesc(e.target.value)} style={{ paddingRight: invDesc ? 40 : 14 }} />
+          <input maxLength={LIMIT.line} type="text" className="dk-input" placeholder={tQ('descPh')} value={invDesc} onChange={e => setInvDesc(e.target.value)} style={{ paddingRight: invDesc ? 40 : 14 }} />
           {invDesc && (
             <button type="button" onClick={() => setInvDesc('')} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#5A5F68', display: 'flex' }}>
               <X size={14} />

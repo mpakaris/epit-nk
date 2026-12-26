@@ -23,6 +23,7 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import Sheet from '@/components/mobile/Sheet';
 import CardContext from '@/components/mobile/CardContext';
+import { LIMIT } from '@/lib/textLimits';
 
 const PROJ_BG = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -254,7 +255,7 @@ export default function ProjectNewMobile() {
             {!(fromCard && searchParams.get('title')) && (
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('nameLabel')} *</span>
-              <input type="text" placeholder={t('namePlaceholder')} value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
+              <input maxLength={LIMIT.name} type="text" placeholder={t('namePlaceholder')} value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
             </label>
             )}
 
@@ -329,7 +330,7 @@ export default function ProjectNewMobile() {
             <span style={{ fontSize: 14, fontWeight: 600, color: '#4A4F57', lineHeight: 1.4, background: '#E3E7EE', borderRadius: 16, padding: '10px 12px' }}>
               {space === 'personal' ? t('quoteContextPersonal') : t('quoteContextCollective', { name: selectedSpace?.name })}
             </span>
-            <input type="search" placeholder={t('quoteSearchPlaceholder')} value={quoteSearch} onChange={e => setQuoteSearch(e.target.value)} aria-label={t('quoteSearchPlaceholder')} style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)' }} />
+            <input maxLength={LIMIT.search} type="search" placeholder={t('quoteSearchPlaceholder')} value={quoteSearch} onChange={e => setQuoteSearch(e.target.value)} aria-label={t('quoteSearchPlaceholder')} style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)' }} />
             {/* Status filter chips */}
             <div className="scroll-x-hidden" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
               {['all', 'draft', 'sent', 'accepted', 'rejected'].map(f => {

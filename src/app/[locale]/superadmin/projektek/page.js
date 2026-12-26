@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { formatHUF } from '@/lib/constants';
 import { FolderKanban, ArrowLeft, Building2, Search, Users, Receipt, Coins } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 function SuperAdminProjectsContent() {
   const { isSuperAdmin, loading, entities, projects, invoices, users } = useApp();
@@ -58,7 +59,7 @@ function SuperAdminProjectsContent() {
       <div style={{ display: 'flex', gap: '0.65rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
         <div style={{ position: 'relative', flex: 1, minWidth: 180 }}>
           <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input
+          <input maxLength={LIMIT.search}
             type="text"
             className="form-control"
             placeholder="Search projects…"

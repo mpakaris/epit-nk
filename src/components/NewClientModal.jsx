@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Modal from '@/components/Modal';
 import { useApp } from '@/context/AppContext';
 import { Loader2, AlertCircle } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 /**
  * Shared "Create new client" modal — used in surveys, quotes, projects, etc.
@@ -65,19 +66,19 @@ export default function NewClientModal({ isOpen, onClose, onCreated }) {
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={lbl}>{t('newClientNameLabel')}</span>
-          <input type="text" className="dk-input" autoFocus value={name} onChange={e => setName(e.target.value)}
+          <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={name} onChange={e => setName(e.target.value)}
             placeholder="Horváth Béla" style={inputSt} />
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={lbl}>{t('newClientEmailLabel')}</span>
-          <input type="email" className="dk-input" value={email} onChange={e => setEmail(e.target.value)}
+          <input maxLength={LIMIT.email} type="email" className="dk-input" value={email} onChange={e => setEmail(e.target.value)}
             placeholder="pl. horvath@email.hu" style={inputSt} />
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={lbl}>{t('newClientPhoneLabel')}</span>
-          <input type="tel" className="dk-input" value={phone} onChange={e => setPhone(e.target.value)}
+          <input maxLength={LIMIT.phone} type="tel" className="dk-input" value={phone} onChange={e => setPhone(e.target.value)}
             placeholder="+36 30 123 4567" style={inputSt} />
         </label>
 

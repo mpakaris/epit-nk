@@ -33,6 +33,7 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import { PHOTOS_PER_SECTION } from '@/lib/featureGates';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 import { newDocumentPath } from '@/lib/cardSteps';
+import { LIMIT } from '@/lib/textLimits';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
@@ -174,7 +175,7 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
       </div>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('metaNameLabel')}</span>
-        <input style={FLD} value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaNamePlaceholder')} />
+        <input maxLength={LIMIT.name} style={FLD} value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaNamePlaceholder')} />
       </label>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -193,11 +194,11 @@ function MetaSheet({ survey, clients, onSave, onClose }) {
       </div>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('metaLocationLabel')}</span>
-        <input style={FLD} value={location} onChange={e => setLocation(e.target.value)} placeholder={t('metaLocationPlaceholder')} />
+        <input maxLength={LIMIT.address} style={FLD} value={location} onChange={e => setLocation(e.target.value)} placeholder={t('metaLocationPlaceholder')} />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('metaNotesLabel')}</span>
-        <textarea style={{ ...FLD, height: 92, padding: '12px 16px', resize: 'none' }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('metaNotesPlaceholder')} />
+        <textarea maxLength={LIMIT.long} style={{ ...FLD, height: 92, padding: '12px 16px', resize: 'none' }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('metaNotesPlaceholder')} />
       </label>
     </Sheet>
   );
@@ -645,7 +646,7 @@ function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items =
             {items.length === 0 ? tM('roomDescribeWorkHint') : tM('roomAddMoreHint')}
           </span>
           <div style={{ position: 'relative' }}>
-            <textarea
+            <textarea maxLength={LIMIT.prompt}
               autoFocus
               value={promptText}
               onChange={e => setPromptText(e.target.value)}
@@ -919,12 +920,12 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
             </label>
             <label>
               <span style={LBL}>{t('propertyHeatingTypeLabel')}</span>
-              <input type="text" style={FLD} value={heatingType} onChange={e => setHeatingType(e.target.value)} />
+              <input maxLength={LIMIT.name} type="text" style={FLD} value={heatingType} onChange={e => setHeatingType(e.target.value)} />
             </label>
           </div>
           <label>
             <span style={LBL}>{t('propertyNotesLabel')}</span>
-            <textarea style={{ ...FLD, height: 86, padding: '12px 14px', resize: 'none' }} value={propNotes} onChange={e => setPropNotes(e.target.value)} placeholder={t('propertyNotesPlaceholder')} />
+            <textarea maxLength={LIMIT.text} style={{ ...FLD, height: 86, padding: '12px 14px', resize: 'none' }} value={propNotes} onChange={e => setPropNotes(e.target.value)} placeholder={t('propertyNotesPlaceholder')} />
           </label>
         </>
       )}

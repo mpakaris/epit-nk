@@ -17,6 +17,7 @@ import Sheet from '@/components/mobile/Sheet';
 import AftersalesSheet from '@/components/mobile/AftersalesSheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { LIMIT } from '@/lib/textLimits';
 
 const CLIENTS_BG = '#B8456B';
 const CLIENTS_DEEP = '#2A0F1A';
@@ -64,7 +65,7 @@ function SendPortalSheet({ client, portalUrl, onClose, t }) {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <label style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#5A5F68' }}>{t('sendPortalEmailLabel')}</label>
-          <input
+          <input maxLength={LIMIT.email}
             type="email"
             value={email}
             onChange={e => { setEmail(e.target.value); setError(''); }}
@@ -163,27 +164,27 @@ function EditSheet({ client, onSave, onClose, t }) {
         {/* Scrollable fields */}
         <div style={{ overflowY: 'auto', flex: 1, padding: '14px 14px 110px' }}>
           <EField label={t('contactName')}>
-            <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('namePlaceholder')} autoFocus style={FIELD_INPUT} />
+            <input maxLength={LIMIT.name} type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('namePlaceholder')} autoFocus style={FIELD_INPUT} />
           </EField>
 
           <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
             <EField label={t('companyName')} style={{ flex: 1 }}>
-              <input type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder={t('companyPlaceholder')} style={FIELD_INPUT} />
+              <input maxLength={LIMIT.name} type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder={t('companyPlaceholder')} style={FIELD_INPUT} />
             </EField>
             <EField label={t('taxNumber')} style={{ flex: 1 }}>
-              <input type="text" value={taxNum} onChange={e => setTaxNum(e.target.value)} placeholder={t('taxNumberPlaceholder')} style={FIELD_INPUT} />
+              <input maxLength={LIMIT.code} type="text" value={taxNum} onChange={e => setTaxNum(e.target.value)} placeholder={t('taxNumberPlaceholder')} style={FIELD_INPUT} />
             </EField>
           </div>
 
           <EField label={t('address')} style={{ marginTop: 10 }}>
-            <input type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('addressPlaceholder')} style={FIELD_INPUT} />
+            <input maxLength={LIMIT.address} type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('addressPlaceholder')} style={FIELD_INPUT} />
           </EField>
 
           <EField label={t('phone')} style={{ marginTop: 10 }}>
-            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} style={FIELD_INPUT} />
+            <input maxLength={LIMIT.phone} type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} style={FIELD_INPUT} />
           </EField>
           <EField label={t('email')} style={{ marginTop: 10 }}>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('emailPlaceholder')} style={FIELD_INPUT} />
+            <input maxLength={LIMIT.email} type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('emailPlaceholder')} style={FIELD_INPUT} />
           </EField>
 
           <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
@@ -194,7 +195,7 @@ function EditSheet({ client, onSave, onClose, t }) {
           </div>
 
           <EField label={t('notes')} style={{ marginTop: 10 }}>
-            <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={t('notesPlaceholder')} style={{ ...FIELD_INPUT, height: 'auto', paddingTop: 12, paddingBottom: 12, resize: 'none' }} />
+            <textarea maxLength={LIMIT.text} value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={t('notesPlaceholder')} style={{ ...FIELD_INPUT, height: 'auto', paddingTop: 12, paddingBottom: 12, resize: 'none' }} />
           </EField>
 
           {/* GDPR */}

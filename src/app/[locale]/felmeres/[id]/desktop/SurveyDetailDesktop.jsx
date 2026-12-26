@@ -51,6 +51,7 @@ function getPodColor(idx) { return POD_COLORS[idx % POD_COLORS.length]; }
 
 import { UNITS_BY_TYPE as ITEM_UNITS_BY_TYPE, DEFAULT_UNIT_BY_TYPE, getUnitLabel } from '@/lib/surveyUnits';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { LIMIT } from '@/lib/textLimits';
 
 // ── AddItemModal ──────────────────────────────────────────────────────────────
 function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
@@ -131,7 +132,7 @@ function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
         {/* Description */}
         <div style={{ marginBottom: '1rem' }}>
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: '#5A6070', display: 'block', marginBottom: 6 }}>{t('itemsDescLabel')}</span>
-          <input autoFocus className="dk-input" type="text" placeholder={PLACEHOLDERS[entryType]}
+          <input maxLength={LIMIT.line} autoFocus className="dk-input" type="text" placeholder={PLACEHOLDERS[entryType]}
             value={desc} onChange={e => setDesc(e.target.value)} required />
         </div>
 
@@ -154,7 +155,7 @@ function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
         {/* Notes */}
         <div style={{ marginBottom: '0.5rem' }}>
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: '#5A6070', display: 'block', marginBottom: 6 }}>{t('itemsNotesLabel')}</span>
-          <input className="dk-input" type="text" placeholder={t('itemsNotesPlaceholder')}
+          <input maxLength={LIMIT.line} className="dk-input" type="text" placeholder={t('itemsNotesPlaceholder')}
             value={notes} onChange={e => setNotes(e.target.value)} />
         </div>
 
@@ -267,7 +268,7 @@ function SectionNotesContent({ entry, surveyId, canEdit }) {
     catch { }
   }, [canEdit, entry.id, surveyId, updateSurveyEntry]);
   return (
-    <textarea
+    <textarea maxLength={LIMIT.prompt}
       className="dk-input"
       disabled={!canEdit}
       value={localNotes}
@@ -341,12 +342,12 @@ function EntryForm({ surveyId, onSave, onCancel }) {
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={lbl}>{t('entryNameLabel')}</span>
-          <input className="dk-input" type="text" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder={t('entryNamePlaceholder')} style={inputSt} />
+          <input maxLength={LIMIT.name} className="dk-input" type="text" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder={t('entryNamePlaceholder')} style={inputSt} />
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={lbl}>{t('entryNotesLabel')}</span>
-          <textarea className="dk-input" rows={4} value={description} onChange={e => setDescription(e.target.value)} placeholder={t('entryNotesPlaceholder')} style={{ ...inputSt, padding: '12px 14px', resize: 'vertical' }} />
+          <textarea maxLength={LIMIT.prompt} className="dk-input" rows={4} value={description} onChange={e => setDescription(e.target.value)} placeholder={t('entryNotesPlaceholder')} style={{ ...inputSt, padding: '12px 14px', resize: 'vertical' }} />
         </label>
 
         <div style={{ display: 'flex', gap: 8 }}>
@@ -405,7 +406,7 @@ function MetaDrawer({ survey, clients: clientsProp, isOpen, onClose, onSave }) {
         {/* Title */}
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={lbl}>{t('metaNameLabel')}</span>
-          <input type="text" className="dk-input" autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaNamePlaceholder')} style={inputSt} />
+          <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaNamePlaceholder')} style={inputSt} />
         </label>
 
         {/* Date + Location */}
@@ -416,7 +417,7 @@ function MetaDrawer({ survey, clients: clientsProp, isOpen, onClose, onSave }) {
           </label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={lbl}>{t('metaLocationLabel')}</span>
-            <input type="text" className="dk-input" value={location} onChange={e => setLocation(e.target.value)} placeholder={t('metaLocationPlaceholder')} style={inputSt} />
+            <input maxLength={LIMIT.address} type="text" className="dk-input" value={location} onChange={e => setLocation(e.target.value)} placeholder={t('metaLocationPlaceholder')} style={inputSt} />
           </label>
         </div>
 
@@ -449,7 +450,7 @@ function MetaDrawer({ survey, clients: clientsProp, isOpen, onClose, onSave }) {
               🎙 Coming soon
             </span>
           </div>
-          <textarea rows={4} className="dk-input" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('metaNotesPlaceholder')} style={{ ...inputSt, padding: '12px 14px', resize: 'vertical' }} />
+          <textarea maxLength={LIMIT.long} rows={4} className="dk-input" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('metaNotesPlaceholder')} style={{ ...inputSt, padding: '12px 14px', resize: 'vertical' }} />
         </div>
 
         {/* Buttons */}
@@ -508,7 +509,7 @@ function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, onDelete 
       {error && <div style={{ background: '#FDECEC', border: '1px solid #FBBABA', color: '#B71C1C', padding: '10px 14px', borderRadius: 14, fontSize: 13, fontWeight: 600, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 }}><AlertCircle size={14} style={{ flexShrink: 0 }} /><span>{error}</span></div>}
       <div style={{ marginBottom: '1rem' }}>
         <span style={lbl}>{t('itemsDescLabel')}</span>
-        <input className="dk-input" type="text" autoFocus value={desc} onChange={e => setDesc(e.target.value)} />
+        <input maxLength={LIMIT.line} className="dk-input" type="text" autoFocus value={desc} onChange={e => setDesc(e.target.value)} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: '1rem' }}>
         <div>
@@ -530,7 +531,7 @@ function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, onDelete 
       </div>
       <div style={{ marginBottom: '0.5rem' }}>
         <span style={lbl}>{t('itemsNotesLabel')}</span>
-        <textarea className="dk-input" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('itemsNotesPlaceholder')} style={{ height: 72, padding: '12px 14px', resize: 'none' }} />
+        <textarea maxLength={LIMIT.text} className="dk-input" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('itemsNotesPlaceholder')} style={{ height: 72, padding: '12px 14px', resize: 'none' }} />
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
         <button type="button" className="dk-btn dk-btn-l" onClick={onClose} disabled={saving} style={{ flex: 1, justifyContent: 'center' }}>{tc('cancel')}</button>
@@ -628,7 +629,7 @@ function MeasurementsBar({ entry, surveyId, canEdit, enqueue, mediaItems }) {
           </div>
           <label className="fl" style={{ flex: 1.3, fontSize: 13, fontWeight: 700 }}>
             <span>{t('entryNotesLabel')}</span>
-            <textarea className="dk-input" disabled={!canEdit} value={localNotes}
+            <textarea maxLength={LIMIT.prompt} className="dk-input" disabled={!canEdit} value={localNotes}
               onChange={e => setLocalNotes(e.target.value)} onBlur={handleBlur}
               placeholder={t('entryNotesPlaceholder')}
               style={{ ...inputSt, height: 46, padding: '12px 14px', resize: 'none' }} />
@@ -739,7 +740,7 @@ function ApplyTemplateModal({ isOpen, onClose, surveyId, entryId }) {
       {!preview && (
         <div style={{ position: 'relative', marginBottom: 14 }}>
           <Search size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#8A8F9A', pointerEvents: 'none' }} aria-hidden="true" />
-          <input className="dk-input" type="search" value={query} onChange={e => setQuery(e.target.value)}
+          <input maxLength={LIMIT.search} className="dk-input" type="search" value={query} onChange={e => setQuery(e.target.value)}
             placeholder={tM('itemsTemplateSearch')}
             style={{ paddingLeft: 42, background: '#F4F5F8', boxShadow: 'none' }} />
         </div>
@@ -945,7 +946,7 @@ function SectionPod({
               <span style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: '#5A5F68', display: 'flex', pointerEvents: 'none' }}>
                 <Search size={15} aria-hidden="true" />
               </span>
-              <input className="dk-input" placeholder={ts('desktop.detailSearchItems')} value={itemSearch} onChange={e => setItemSearch(e.target.value)}
+              <input maxLength={LIMIT.search} className="dk-input" placeholder={ts('desktop.detailSearchItems')} value={itemSearch} onChange={e => setItemSearch(e.target.value)}
                 style={{ paddingLeft: 32, height: 36, width: 190, background: '#fff', boxShadow: 'none', borderRadius: 18, fontSize: 13 }} />
             </label>
             <button className="dk-chip" onClick={() => setTypeFilter('all')}
@@ -1295,7 +1296,7 @@ function SurveyDetailDesktopInner() {
                 <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#5A5F68', display: 'flex', pointerEvents: 'none' }}>
                   <Search size={18} aria-hidden="true" />
                 </span>
-                <input className="dk-input" placeholder={ts('desktop.detailSearchAll')} value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: 42, borderRadius: 23, height: 44, width: '100%' }} />
+                <input maxLength={LIMIT.search} className="dk-input" placeholder={ts('desktop.detailSearchAll')} value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: 42, borderRadius: 23, height: 44, width: '100%' }} />
               </label>
               {canAdd && entries.length < 30 && (
                 <button className="dk-btn dk-btn-g" onClick={() => setShowAddEntry(true)} style={{ gap: 6, flexShrink: 0 }}>
@@ -1393,7 +1394,7 @@ function SurveyDetailDesktopInner() {
             await updateSurveyEntry(id, editingEntry.id, { name });
             setEditingEntry(null);
           }}>
-            <input
+            <input maxLength={LIMIT.name}
               autoFocus
               className="dk-input"
               value={editingEntry.name}

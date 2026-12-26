@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Sparkles, Loader2, Check, AlertCircle } from 'lucide-react';
 import Modal from '@/components/Modal';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function LayoutAnalysisModal({ surveyId, layout, existingEntries = [], onClose, onCreated, createSurveyEntry }) {
   const t = useTranslations('surveyDetail');
@@ -164,7 +165,7 @@ export default function LayoutAnalysisModal({ surveyId, layout, existingEntries 
 
                   {/* Name + existing badge */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', minWidth: 0 }}>
-                    <input
+                    <input maxLength={LIMIT.name}
                       type="text"
                       value={room.name}
                       onChange={e => updateRoom(room._id, 'name', e.target.value)}

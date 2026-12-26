@@ -6,6 +6,7 @@ import { Globe, Check, X, Loader2, ChevronDown, ChevronUp, AlertTriangle } from 
 import { toSlug } from '@/lib/utils';
 import TradeSelect from './TradeSelect';
 import { buildSuggestions, splitDisplayName } from './utils';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function SlugSetup({ displayName, onCreated }) {
   const t = useTranslations('website');
@@ -108,7 +109,7 @@ export default function SlugSetup({ displayName, onCreated }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">{t('lastNameLabel')}</label>
-            <input
+            <input maxLength={LIMIT.name}
               type="text" className="form-control"
               value={lastName}
               onChange={e => setLastName(e.target.value)}
@@ -118,7 +119,7 @@ export default function SlugSetup({ displayName, onCreated }) {
           </div>
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">{t('firstNameLabel')}</label>
-            <input
+            <input maxLength={LIMIT.name}
               type="text" className="form-control"
               value={firstName}
               onChange={e => setFirstName(e.target.value)}
@@ -220,7 +221,7 @@ export default function SlugSetup({ displayName, onCreated }) {
                 <span style={{ padding: '0 0.4rem 0 0.75rem', color: 'var(--text-muted)', fontSize: '0.8rem', whiteSpace: 'nowrap', userSelect: 'none' }}>
                   okosszaki.hu/pro/
                 </span>
-                <input
+                <input maxLength={LIMIT.slug}
                   type="text" value={customSlug}
                   onChange={e => handleCustomChange(e.target.value)}
                   placeholder={t('customSlugPlaceholder')}

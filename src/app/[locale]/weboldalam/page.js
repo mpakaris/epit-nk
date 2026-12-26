@@ -20,6 +20,7 @@ import SlugSetup from './components/SlugSetup';
 import SectionCard from './components/SectionCard';
 import QrModal from './components/QrModal';
 import ImagePickerModal from './components/ImagePickerModal';
+import { LIMIT } from '@/lib/textLimits';
 
 const DEMO_WB_LS_KEY = 'okosszaki_demo_website_builder';
 
@@ -529,7 +530,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
               <div style={{ flex: 1, minWidth: 200 }}>
                 <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', overflow: 'hidden', background: 'var(--bg-input, var(--bg-subtle))' }}>
                   <span style={{ padding: '0.55rem 0.6rem', fontSize: '0.8rem', color: 'var(--text-muted)', borderRight: '1px solid var(--border-subtle)', whiteSpace: 'nowrap', flexShrink: 0 }}>/pro/</span>
-                  <input
+                  <input maxLength={LIMIT.slug}
                     type="text"
                     value={settingsSlug}
                     onChange={e => {

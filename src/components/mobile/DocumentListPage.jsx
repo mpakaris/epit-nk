@@ -30,6 +30,7 @@ import WorkspaceSectionHeader from '@/components/mobile/WorkspaceSectionHeader';
 import ExpandButton from '@/components/mobile/ExpandButton';
 import useMobile from '@/hooks/useMobile';
 import { collectiveColor } from '@/lib/collectiveColor';
+import { LIMIT } from '@/lib/textLimits';
 
 const PREVIEW_COUNT = 3;
 
@@ -191,7 +192,7 @@ export default function DocumentListPage({
         </div>
         <div className="mobile-search-wrap">
           <Search size={18} className="search-icon" aria-hidden="true" />
-          <input
+          <input maxLength={LIMIT.search}
             type="search"
             placeholder={mobileSearchPlaceholder}
             value={search}

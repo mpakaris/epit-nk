@@ -7,6 +7,7 @@ import {
   ArrowLeft, Database, Play, RefreshCw, Package, Search,
   CheckCircle2, XCircle, Loader2, Sparkles, FlaskConical, BookOpen,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const SOURCES = [
   { slug: 'epitoanyag', name: 'Építőanyag.hu' },
@@ -462,7 +463,7 @@ export default function PricingDbPage() {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ position: 'relative' }}>
               <Search size={13} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#8A8F98' }} />
-              <input
+              <input maxLength={LIMIT.search}
                 type="text"
                 placeholder="Search products..."
                 value={searchQ}
@@ -550,7 +551,7 @@ export default function PricingDbPage() {
           Describe a construction task in Hungarian — GPT decomposes into a bill of materials and matches products from the DB.
         </p>
         <div style={{ display: 'flex', gap: 8 }}>
-          <input
+          <input maxLength={LIMIT.search}
             type="text"
             placeholder="e.g. Gipszkartonozok egy 25m2-es falat mindkét oldalán"
             value={bomQuery}
@@ -689,7 +690,7 @@ function KnowledgeBasePanel() {
       </p>
 
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <input
+        <input maxLength={LIMIT.search}
           type="text"
           placeholder="pl. Hogyan kell alápincézett lábazatot szigetelni? / How to insulate a pitched roof?"
           value={query}
@@ -813,7 +814,7 @@ function ProbePanel() {
         Fetch any URL and inspect: meta tags, link patterns, and price text — to verify scraper assumptions.
       </p>
       <div style={{ display: 'flex', gap: 8 }}>
-        <input
+        <input maxLength={LIMIT.url}
           type="text"
           value={probeUrl}
           onChange={e => setProbeUrl(e.target.value)}

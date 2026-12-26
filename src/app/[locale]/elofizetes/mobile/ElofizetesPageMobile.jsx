@@ -17,6 +17,7 @@ import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
 import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/components/SubscriptionStatusSheets';
 import { formatDate } from '@/lib/constants';
 import { MenuSheet } from '@/components/mobile/pods/Sheets';
+import { LIMIT } from '@/lib/textLimits';
 
 const HEADER  = '#B45309';
 const DEEP    = '#120A00';
@@ -1063,7 +1064,7 @@ export default function ElofizetesPageMobile() {
         <form onSubmit={handleCreateCollective} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{tk('collectiveName')}</span>
-            <input type="text" required autoFocus value={createColName} onChange={e => setCreateColName(e.target.value)} placeholder="pl. Kovács és Társai"
+            <input maxLength={LIMIT.name} type="text" required autoFocus value={createColName} onChange={e => setCreateColName(e.target.value)} placeholder="pl. Kovács és Társai"
               style={{ height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: '#0E1116', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 10px 20px -16px rgba(14,17,22,0.4)', width: '100%', boxSizing: 'border-box', outline: 'none' }}
             />
           </label>

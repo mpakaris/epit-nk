@@ -9,6 +9,7 @@ import { ChevronLeft, ClipboardList, FileText, Folder, Search } from 'lucide-rea
 import PageSpinner from '@/components/PageSpinner';
 import CompactRow from '@/components/mobile/CompactRow';
 import { useTranslations } from 'next-intl';
+import { LIMIT } from '@/lib/textLimits';
 
 function OsszesContent() {
   const t = useTranslations('osszes');
@@ -100,7 +101,7 @@ function OsszesContent() {
         </h1>
         <div className="mobile-search-wrap">
           <Search size={18} className="search-icon" aria-hidden="true" />
-          <input
+          <input maxLength={LIMIT.search}
             type="search"
             placeholder={t('searchPlaceholder')}
             value={search}
@@ -121,7 +122,7 @@ function OsszesContent() {
 
       {/* Desktop search */}
       <div className="hide-mobile" style={{ marginBottom: '1.25rem' }}>
-        <input
+        <input maxLength={LIMIT.search}
           type="text"
           className="form-control"
           placeholder={t('searchPlaceholder')}

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import Sheet from '@/components/mobile/Sheet';
 import { AlertModal } from '@/components/Modal';
 import useAftersales from '@/hooks/useAftersales';
+import { LIMIT } from '@/lib/textLimits';
 
 const input = { boxSizing: 'border-box', width: '100%', minHeight: 52, border: 0, borderRadius: 18, padding: '0 16px', fontSize: 16, fontFamily: 'inherit', background: 'var(--m-card)', color: 'var(--m-ink)' };
 const label = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, fontWeight: 700, color: 'var(--m-ink-2)' };
@@ -35,7 +36,7 @@ export default function AftersalesSheet({ client, onClose }) {
 
             {fields.kind === 'review' && (
               <label style={label}>{t('googleUrl')}
-                <input type="url" inputMode="url" value={fields.googleUrl} onChange={e => set('googleUrl', e.target.value)} placeholder="https://g.page/r/…" style={input} />
+                <input maxLength={LIMIT.url} type="url" inputMode="url" value={fields.googleUrl} onChange={e => set('googleUrl', e.target.value)} placeholder="https://g.page/r/…" style={input} />
               </label>
             )}
             {fields.kind === 'bonus' && (

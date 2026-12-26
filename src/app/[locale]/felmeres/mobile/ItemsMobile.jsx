@@ -11,6 +11,7 @@ import { UNIT_I18N } from '@/lib/constants';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import PageSpinner from '@/components/PageSpinner';
 import Sheet from '@/components/mobile/Sheet';
+import { LIMIT } from '@/lib/textLimits';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#06302C';
@@ -471,7 +472,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
       {/* Description */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tS('itemsDescLabel')}</span>
-        <input
+        <input maxLength={LIMIT.line}
           autoFocus={!isEdit}
           style={FLD}
           value={desc}
@@ -546,7 +547,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
       {/* Notes */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tS('itemsNotesLabel')}</span>
-        <input style={{ ...FLD, height: 48, fontSize: 15 }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={tS('itemsNotesPlaceholder')} />
+        <input maxLength={LIMIT.line} style={{ ...FLD, height: 48, fontSize: 15 }} value={notes} onChange={e => setNotes(e.target.value)} placeholder={tS('itemsNotesPlaceholder')} />
       </label>
 
       {/* Product link — only shown for material items */}
@@ -600,7 +601,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
         <Sheet title={tM('itemProductPickerTitle')} onClose={() => setShowProductPicker(false)} maxHeight="92svh" gap={10}>
           <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet,#F5F5F5)', paddingBottom: 4 }}>
             <div style={{ position: 'relative' }}>
-              <input
+              <input maxLength={LIMIT.search}
                 autoFocus
                 value={productQuery}
                 onChange={async e => {
@@ -815,7 +816,7 @@ export function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8F9A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
           <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
         </svg>
-        <input
+        <input maxLength={LIMIT.search}
           type="search"
           value={query}
           onChange={e => setQuery(e.target.value)}

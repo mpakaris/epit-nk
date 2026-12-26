@@ -24,6 +24,7 @@ import {
   ArrowLeft, Check, Loader2, Plus, Ruler, User, Search, X,
   ChevronDown, Users, Info,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const today  = () => new Date().toISOString().split('T')[0];
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
@@ -50,12 +51,12 @@ function NewClientModal({ isOpen, onClose, onCreate }) {
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title={t('newClientTitle')}>
       <ErrorBanner message={error} style={{ marginBottom: '0.85rem' }} />
-      <div className="form-group"><label className="form-label">{t('newClientNameLabel')}</label><input type="text" className="form-control" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder={t('newClientNamePlaceholder')} /></div>
+      <div className="form-group"><label className="form-label">{t('newClientNameLabel')}</label><input maxLength={LIMIT.name} type="text" className="form-control" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder={t('newClientNamePlaceholder')} /></div>
       <div className="grid-2col">
-        <div className="form-group" style={{ margin: 0 }}><label className="form-label">{t('newClientPhoneLabel')}</label><input type="tel" className="form-control" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+36 70 …" /></div>
-        <div className="form-group" style={{ margin: 0 }}><label className="form-label">{t('newClientEmailLabel')}</label><input type="email" className="form-control" required value={email} onChange={e => setEmail(e.target.value)} placeholder="email@…" /></div>
+        <div className="form-group" style={{ margin: 0 }}><label className="form-label">{t('newClientPhoneLabel')}</label><input maxLength={LIMIT.phone} type="tel" className="form-control" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+36 70 …" /></div>
+        <div className="form-group" style={{ margin: 0 }}><label className="form-label">{t('newClientEmailLabel')}</label><input maxLength={LIMIT.email} type="email" className="form-control" required value={email} onChange={e => setEmail(e.target.value)} placeholder="email@…" /></div>
       </div>
-      <div className="form-group" style={{ marginTop: '0.75rem' }}><label className="form-label">{t('newClientAddressLabel')}</label><input type="text" className="form-control" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('newClientAddressPlaceholder')} /></div>
+      <div className="form-group" style={{ marginTop: '0.75rem' }}><label className="form-label">{t('newClientAddressLabel')}</label><input maxLength={LIMIT.address} type="text" className="form-control" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('newClientAddressPlaceholder')} /></div>
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.65rem', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', border: `1px solid ${gdpr ? 'var(--success-border)' : 'var(--border-subtle)'}`, cursor: 'pointer', margin: '0.75rem 0' }}>
         <input type="checkbox" checked={gdpr} onChange={e => setGdpr(e.target.checked)} style={{ marginTop: '0.15rem', flexShrink: 0, accentColor: 'var(--accent)', width: 14, height: 14 }} />
         <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{t('newClientGdprText')} <span style={{ color: 'var(--danger-text)', fontWeight: 700 }}>*</span></span>
@@ -290,7 +291,7 @@ function NewQuotePageInner() {
       ) : (
         <div style={{ position: 'relative' }}>
           <Search size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-          <input
+          <input maxLength={LIMIT.search}
             type="text" className="form-control" style={{ paddingLeft: '2.25rem' }}
             placeholder={templateSurveysLoading ? t('surveysLoading') : templateSurveys.length === 0 ? t('surveysEmpty') : t('surveysSearchPlaceholder')}
             disabled={templateSurveysLoading || templateSurveys.length === 0}
@@ -346,7 +347,7 @@ function NewQuotePageInner() {
       <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '1rem' }}>{t('basicData')}</div>
       <div className="form-group">
         <label className="form-label" htmlFor="q-title">{t('metaTitle')}</label>
-        <input id="q-title" type="text" className="form-control" required autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaTitlePlaceholder')} />
+        <input maxLength={LIMIT.name} id="q-title" type="text" className="form-control" required autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaTitlePlaceholder')} />
       </div>
       <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border-subtle)' }}>
         <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em', marginBottom: '0.85rem' }}>{t('orderer')}</div>
@@ -377,16 +378,16 @@ function NewQuotePageInner() {
       <div className="grid-2col">
         <div className="form-group" style={{ margin: 0 }}>
           <label className="form-label" htmlFor="q-location">{t('location')}</label>
-          <input id="q-location" type="text" className="form-control" value={location} onChange={e => setLocation(e.target.value)} placeholder={t('locationPlaceholder')} />
+          <input maxLength={LIMIT.address} id="q-location" type="text" className="form-control" value={location} onChange={e => setLocation(e.target.value)} placeholder={t('locationPlaceholder')} />
         </div>
         <div className="form-group" style={{ margin: 0 }}>
           <label className="form-label" htmlFor="q-type">{t('workType')}</label>
-          <input id="q-type" type="text" className="form-control" value={workType} onChange={e => setWorkType(e.target.value)} placeholder={t('workTypePlaceholder')} />
+          <input maxLength={LIMIT.name} id="q-type" type="text" className="form-control" value={workType} onChange={e => setWorkType(e.target.value)} placeholder={t('workTypePlaceholder')} />
         </div>
       </div>
       <div className="form-group" style={{ marginTop: '0.75rem' }}>
         <label className="form-label" htmlFor="q-desc">{t('descriptionLabel')}</label>
-        <textarea id="q-desc" rows={2} className="form-control" value={description} onChange={e => setDescription(e.target.value)} placeholder={t('descriptionPlaceholder')} />
+        <textarea maxLength={LIMIT.prompt} id="q-desc" rows={2} className="form-control" value={description} onChange={e => setDescription(e.target.value)} placeholder={t('descriptionPlaceholder')} />
       </div>
       <div className="grid-2col">
         <div className="form-group" style={{ margin: 0 }}>
@@ -421,7 +422,7 @@ function NewQuotePageInner() {
     const surveyDropdown = (
       <div style={{ position: 'relative' }}>
         <Search size={15} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-        <input
+        <input maxLength={LIMIT.search}
           type="text"
           className="dk-input"
           style={{ paddingLeft: 42 }}
@@ -503,11 +504,11 @@ function NewQuotePageInner() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('newClientNameLabel')}</label>
-                      <input type="text" className="dk-input" autoFocus value={ncName} onChange={e => setNcName(e.target.value)} placeholder={t('newClientNamePlaceholder')} />
+                      <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={ncName} onChange={e => setNcName(e.target.value)} placeholder={t('newClientNamePlaceholder')} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('newClientEmailLabel')}</label>
-                      <input type="email" className="dk-input" value={ncEmail} onChange={e => setNcEmail(e.target.value)} placeholder="email@…" />
+                      <input maxLength={LIMIT.email} type="email" className="dk-input" value={ncEmail} onChange={e => setNcEmail(e.target.value)} placeholder="email@…" />
                     </div>
                     <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', borderRadius: 14, background: ncGdpr ? 'var(--success-bg)' : 'var(--bg-subtle)', border: `1px solid ${ncGdpr ? 'var(--success-border)' : 'var(--border-subtle)'}`, cursor: 'pointer' }}>
                       <input type="checkbox" checked={ncGdpr} onChange={e => setNcGdpr(e.target.checked)} style={{ marginTop: 2, flexShrink: 0, accentColor: 'var(--accent)', width: 16, height: 16 }} />
@@ -542,7 +543,7 @@ function NewQuotePageInner() {
                   <form id="new-quote-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('metaTitle')}</label>
-                      <input type="text" className="dk-input" autoFocus required value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaTitlePlaceholder')} />
+                      <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus required value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaTitlePlaceholder')} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('client')}</label>

@@ -16,6 +16,7 @@ import InvoicePagesTray, { PageThumbs } from '@/components/mobile/InvoicePagesTr
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import InvoiceProjectPicker from '@/components/mobile/pods/InvoiceProjectPicker';
 import { invoiceTargets, byRecentUse } from '@/lib/invoiceProjects';
+import { LIMIT } from '@/lib/textLimits';
 
 const CATEGORIES = [['material', 'catMaterial'], ['labour', 'catLabour'], ['equipment', 'catTools'], ['delivery', 'catDelivery'], ['parking', 'catParking'], ['other', 'catOther']];
 
@@ -216,7 +217,7 @@ export default function InvoiceCapture({ available, tier }) {
                   <PageThumbs files={invoice.files} />
                   {invoice.foreignCurrency && <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-warn)' }}>⚠ {tp('invoiceForeignCurrencyWarning')}</div>}
                   <AmountInput value={invoice.valueHuf} onChange={valueHuf => update(invoice.id, { valueHuf })} currency={userCurrency} label={tp('invoiceAmount')} style={{ ...field, height: 60, fontSize: 24, fontWeight: 700 }} />
-                  <input type="text" aria-label={tp('invoiceDescription')} placeholder={tp('invoiceDescription')} value={invoice.description} onChange={e => update(invoice.id, { description: e.target.value })} style={field} />
+                  <input maxLength={LIMIT.line} type="text" aria-label={tp('invoiceDescription')} placeholder={tp('invoiceDescription')} value={invoice.description} onChange={e => update(invoice.id, { description: e.target.value })} style={field} />
                   <select aria-label={t('category')} value={invoice.category} onChange={e => update(invoice.id, { category: e.target.value })} style={field}>
                     {CATEGORIES.map(([id, key]) => <option key={id} value={id}>{tp(key)}</option>)}
                   </select>

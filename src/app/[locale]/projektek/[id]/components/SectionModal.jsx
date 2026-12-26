@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import useMobile from '@/hooks/useMobile';
+import { LIMIT } from '@/lib/textLimits';
 
 const LABEL = {
   display: 'block',
@@ -138,11 +139,11 @@ export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, can
         {error && <div style={{ background: '#FEF2F2', color: '#B91C1C', borderRadius: 14, padding: '10px 14px', fontSize: 14, fontWeight: 600 }}>{error}</div>}
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={LBL_M}>{t('roomNameLabel')}</span>
-          <input type="text" style={FLD} value={name} onChange={e => setName(e.target.value)} placeholder={t('roomNamePh')} disabled={!canEdit} autoFocus />
+          <input maxLength={LIMIT.name} type="text" style={FLD} value={name} onChange={e => setName(e.target.value)} placeholder={t('roomNamePh')} disabled={!canEdit} autoFocus />
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={LBL_M}>{t('roomDescLabel')}</span>
-          <textarea style={{ ...FLD, height: 86, padding: '12px 16px', resize: 'none' }} value={description} onChange={e => setDescription(e.target.value)} disabled={!canEdit} />
+          <textarea maxLength={LIMIT.prompt} style={{ ...FLD, height: 86, padding: '12px 16px', resize: 'none' }} value={description} onChange={e => setDescription(e.target.value)} disabled={!canEdit} />
         </label>
       </Sheet>
     );
@@ -154,11 +155,11 @@ export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, can
         {error && <div style={{ background: '#FEF2F2', color: '#B91C1C', borderRadius: 10, padding: '10px 14px', fontSize: 13, fontWeight: 600 }}>{error}</div>}
         <div>
           <label style={LABEL}>{t('roomNameLabel')}</label>
-          <input type="text" className="dk-input" value={name} onChange={e => setName(e.target.value)} placeholder={t('roomNamePh')} disabled={!canEdit} />
+          <input maxLength={LIMIT.name} type="text" className="dk-input" value={name} onChange={e => setName(e.target.value)} placeholder={t('roomNamePh')} disabled={!canEdit} />
         </div>
         <div>
           <label style={LABEL}>{t('roomDescLabel')}</label>
-          <textarea rows={2} className="dk-input" value={description} onChange={e => setDescription(e.target.value)} disabled={!canEdit} style={{ height: 'auto', padding: '12px 14px', resize: 'none' }} />
+          <textarea maxLength={LIMIT.prompt} rows={2} className="dk-input" value={description} onChange={e => setDescription(e.target.value)} disabled={!canEdit} style={{ height: 'auto', padding: '12px 14px', resize: 'none' }} />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, minHeight: 20, color: saveStatus === 'saved' ? '#16a34a' : '#5A5F68' }}>

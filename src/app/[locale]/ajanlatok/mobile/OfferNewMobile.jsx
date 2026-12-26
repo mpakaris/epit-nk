@@ -17,6 +17,7 @@ import AudioRecorder from '@/components/AudioRecorder';
 import Sheet from '@/components/mobile/Sheet';
 import QuickClientSheet from './QuickClientSheet';
 import CardContext from '@/components/mobile/CardContext';
+import { LIMIT } from '@/lib/textLimits';
 
 const VIOLET = {
   bg: '#6D3FD1', fg: '#fff', deep: '#1C1038',
@@ -603,7 +604,7 @@ export default function OfferNewMobile() {
             </p>
 
             <div style={{ position: 'relative' }}>
-              <textarea
+              <textarea maxLength={LIMIT.prompt}
                 value={aiDescription}
                 onChange={e => setAiDescription(e.target.value)}
                 placeholder={t('aiDescribePlaceholder')}
@@ -705,7 +706,7 @@ export default function OfferNewMobile() {
           </header>
 
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <input
+            <input maxLength={LIMIT.search}
               type="search"
               placeholder={t('surveysSearchPlaceholder')}
               value={surveySearch}
@@ -784,7 +785,7 @@ export default function OfferNewMobile() {
           </header>
 
           <div style={{ padding: '16px 16px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <input
+            <input maxLength={LIMIT.search}
               type="search"
               placeholder={t('quotePickSearch')}
               value={quoteSearch}
@@ -884,7 +885,7 @@ export default function OfferNewMobile() {
             {!(fromCard && searchParams.get('title')) && (
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{t('metaTitle')}</span>
-              <input
+              <input maxLength={LIMIT.name}
                 type="text"
                 autoFocus
                 placeholder={t('metaTitlePlaceholder')}

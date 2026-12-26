@@ -9,6 +9,7 @@ import AudioRecorder from '@/components/AudioRecorder';
 import DrawingsSection from '@/components/DrawingsSection';
 import InlineUpload from './InlineUpload';
 import MediaGrid from './MediaGrid';
+import { LIMIT } from '@/lib/textLimits';
 
 const UTILITY_TYPES = [
   { type: 'electrical_box',  labelKey: 'propertyUtilElectrical', Icon: Zap },
@@ -216,7 +217,7 @@ export default function PropertyInfoSection({ survey, surveyId, canEdit, enqueue
                 </div>
                 <div className="form-group" style={{ margin: 0, gridColumn: isMobile ? 'span 2' : 'auto' }}>
                   <label className="form-label">{t('propertyHeatingTypeLabel')}</label>
-                  <input type="text" className="form-control" value={heatingType} onChange={e => setHeatingType(e.target.value)} onBlur={() => saveAll()} />
+                  <input maxLength={LIMIT.name} type="text" className="form-control" value={heatingType} onChange={e => setHeatingType(e.target.value)} onBlur={() => saveAll()} />
                 </div>
               </div>
               <div className="form-group" style={{ marginBottom: '0.75rem' }}>
@@ -233,7 +234,7 @@ export default function PropertyInfoSection({ survey, surveyId, canEdit, enqueue
                     hint={t('propertyHint')}
                   />
                 </div>
-                <textarea rows={3} className="form-control" value={propNotes}
+                <textarea maxLength={LIMIT.text} rows={3} className="form-control" value={propNotes}
                   onChange={e => setPropNotes(e.target.value)}
                   onBlur={() => saveAll()}
                   placeholder={t('propertyNotesPlaceholder')}

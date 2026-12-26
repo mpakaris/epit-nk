@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getEffectiveTier } from '@/lib/featureGates';
 import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
+import { listLimitBlock } from '@/lib/listLimits';
 
 function resolveTemplates(templates, locale) {
   return (templates || []).map(tmpl => ({
@@ -74,6 +75,8 @@ export async function POST(request) {
   const tier = getEffectiveTier(profile);
   const body = await request.json();
   const { trade, name, description, section_names, entries = [], source: reqSource } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
 
   // Determine effective source
   const source = reqSource === 'duplicated' ? 'duplicated' : 'manual';

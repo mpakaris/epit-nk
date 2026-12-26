@@ -13,6 +13,7 @@ import { buildProjectGroups } from '@/lib/projectGroups';
 import { addableSteps, stepStatuses } from '@/lib/cardSteps';
 import { searchProjects, quoteTotals, quoteItems, isFiltering, EMPTY_FILTER } from '@/lib/projectSearch';
 import { formatMoney } from '@/lib/constants';
+import { LIMIT } from '@/lib/textLimits';
 
 const PAGE = 5;
 
@@ -98,7 +99,7 @@ export default function ProjectBoard() {
     <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }} aria-label={t('pipeline.boardTitle')}>
       <div className="dk-pj-head">
         <h2 className="dk-pj-title"><FolderKanban size={20} aria-hidden="true" /> {t('pipeline.boardTitle')}</h2>
-        <input
+        <input maxLength={LIMIT.search}
           type="search" className="dk-input dk-pj-search" value={query}
           onChange={e => { setQuery(e.target.value); setLimit(PAGE); }}
           placeholder={t('pipeline.search')} aria-label={t('pipeline.search')}

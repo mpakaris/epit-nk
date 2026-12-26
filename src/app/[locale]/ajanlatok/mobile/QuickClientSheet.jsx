@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Sheet from '@/components/mobile/Sheet';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function QuickClientSheet({ onCreated, onClose, onBack, accentColor = 'var(--m-offer, #6D3FD1)', createClient, zIndex = 50 }) {
   const t = useTranslations('quotes');
@@ -49,11 +50,11 @@ export default function QuickClientSheet({ onCreated, onClose, onBack, accentCol
       <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', lineHeight: 1.5, padding: '0 2px' }}>{t('clientQuickCreateHint')}</span>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{t('newClientNameLabel')}</span>
-        <input type="text" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="Horváth Béla" style={INPUT} />
+        <input maxLength={LIMIT.name} type="text" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="Horváth Béla" style={INPUT} />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{t('newClientEmailLabel')}</span>
-        <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="email@example.com" style={INPUT} />
+        <input maxLength={LIMIT.email} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="email@example.com" style={INPUT} />
       </label>
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: 20, background: gdpr ? '#E7F4EC' : '#fff', border: '1.5px solid #E0E0E0', cursor: 'pointer' }}>
         <input type="checkbox" checked={gdpr} onChange={e => setGdpr(e.target.checked)} style={{ marginTop: 2, flexShrink: 0, accentColor, width: 18, height: 18 }} />

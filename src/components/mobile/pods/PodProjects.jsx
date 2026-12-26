@@ -13,6 +13,7 @@ import { useApp } from '@/context/AppContext';
 import useProjectCardActions from '@/hooks/useProjectCardActions';
 import BottomSheet from '@/components/mobile/BottomSheet';
 import { AlertModal } from '@/components/Modal';
+import { LIMIT } from '@/lib/textLimits';
 
 const PAGE_FIRST = 3;    // projects shown by default
 const PAGE_FOUND = 10;   // when searching or filtering
@@ -85,7 +86,7 @@ export default function PodProjects({
     <>
       {groups.length > 0 && (
         <div style={{ position: 'sticky', top: -16, zIndex: 2, flexShrink: 0, margin: '-16px -12px -2px', padding: '16px 12px 8px', background: 'inherit', display: 'flex', gap: 6 }}>
-          <input
+          <input maxLength={LIMIT.search}
             type="search"
             value={query}
             onChange={e => { setQuery(e.target.value); setExtra(0); }}

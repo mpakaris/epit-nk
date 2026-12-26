@@ -25,6 +25,7 @@ export const ITEM_TYPE_COLORS = {
 };
 export const ITEM_TYPE_LABEL_KEYS = { material: 'itemsTypeAnyag', labour: 'itemsTypeMunkadij', equipment: 'itemsTypeEszkozberles', transport: 'itemsTypeSzallitas', other: 'itemsTypeEgyeb' };
 import { UNITS_BY_TYPE as ITEM_UNITS_BY_TYPE, ALL_UNIT_KEYS as ALL_UNITS, DEFAULT_UNIT_BY_TYPE, getUnitLabel } from '@/lib/surveyUnits';
+import { LIMIT } from '@/lib/textLimits';
 
 // ── Infer type for legacy items saved before entry_type was introduced ─────────
 
@@ -115,7 +116,7 @@ function ItemDrawer({ initial, surveyId, entryId, onClose, createSurveyItem, upd
 
           <div className="form-group">
             <label className="form-label">{t('itemsDescLabel')}</label>
-            <input autoFocus type="text" className="form-control" placeholder={PLACEHOLDERS[entryType]} value={desc} onChange={e => setDesc(e.target.value)} required />
+            <input maxLength={LIMIT.line} autoFocus type="text" className="form-control" placeholder={PLACEHOLDERS[entryType]} value={desc} onChange={e => setDesc(e.target.value)} required />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
@@ -134,7 +135,7 @@ function ItemDrawer({ initial, surveyId, entryId, onClose, createSurveyItem, upd
 
           <div className="form-group" style={{ marginTop: '0.75rem' }}>
             <label className="form-label">{t('itemsNotesLabel')}</label>
-            <input type="text" className="form-control" placeholder={t('itemsNotesPlaceholder')} value={notes} onChange={e => setNotes(e.target.value)} />
+            <input maxLength={LIMIT.line} type="text" className="form-control" placeholder={t('itemsNotesPlaceholder')} value={notes} onChange={e => setNotes(e.target.value)} />
           </div>
 
           <div style={{ display: 'flex', gap: '0.65rem', marginTop: '1.25rem', justifyContent: 'space-between' }}>

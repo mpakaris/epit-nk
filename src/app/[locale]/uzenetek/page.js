@@ -8,6 +8,7 @@ import PageSpinner from '@/components/PageSpinner';
 import CollectiveChatSection from '@/components/CollectiveChatSection';
 import Modal from '@/components/Modal';
 import { useLocale } from 'next-intl';
+import { LIMIT } from '@/lib/textLimits';
 
 function relativeTime(isoStr, locale = 'hu') {
   if (!isoStr) return '';
@@ -132,7 +133,7 @@ function ThreadModal({ thread, onClose, onMessageSent, tcl, locale }) {
 
       {/* Reply input */}
       <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '0.75rem', display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
-        <textarea
+        <textarea maxLength={LIMIT.text}
           ref={textareaRef}
           value={reply}
           onChange={e => setReply(e.target.value)}
@@ -438,7 +439,7 @@ export default function UzenetekPage() {
           </select>
         </div>
         <div style={{ marginBottom: '0.85rem' }}>
-          <textarea
+          <textarea maxLength={LIMIT.text}
             autoFocus
             value={composeMsg}
             onChange={e => setComposeMsg(e.target.value)}

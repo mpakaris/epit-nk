@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Send, Loader2, Users } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useTranslations } from 'next-intl';
+import { LIMIT } from '@/lib/textLimits';
 
 // Reusable collective chat widget.
 // Props:
@@ -177,7 +178,7 @@ export default function CollectiveChatSection({ collectiveId, projectId, quoteId
 
         {/* Input area */}
         <div style={{ borderTop: '1px solid #EDEBE5', padding: '0.65rem 1rem', display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
-          <textarea
+          <textarea maxLength={LIMIT.text}
             value={draft}
             onChange={e => setDraft(e.target.value)}
             onKeyDown={handleKeyDown}

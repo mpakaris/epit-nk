@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
+import { LIMIT } from '@/lib/textLimits';
 
 const CLIENTS_BG = '#B8456B';
 const CLIENTS_DEEP = '#2A0F1A';
@@ -149,31 +150,31 @@ export default function ClientFormMobile() {
 
         {/* Name */}
         <Field label={`${t('contactName')}`} required>
-          <input id="cf-name" type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Horváth Béla" autoFocus aria-required="true" style={INPUT_STYLE} />
+          <input maxLength={LIMIT.name} id="cf-name" type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Horváth Béla" autoFocus aria-required="true" style={INPUT_STYLE} />
         </Field>
 
         {/* Company + Tax */}
         <div style={{ display: 'flex', gap: 10 }}>
           <Field label={t('companyName')} style={{ flex: 1 }}>
-            <input type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder="Fekete Kft." style={INPUT_STYLE} />
+            <input maxLength={LIMIT.name} type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder="Fekete Kft." style={INPUT_STYLE} />
           </Field>
           <Field label={t('taxNumber')} style={{ flex: 1 }}>
-            <input type="text" value={taxNumber} onChange={e => setTaxNumber(e.target.value)} placeholder="12345678-1-01" style={INPUT_STYLE} />
+            <input maxLength={LIMIT.code} type="text" value={taxNumber} onChange={e => setTaxNumber(e.target.value)} placeholder="12345678-1-01" style={INPUT_STYLE} />
           </Field>
         </div>
 
         {/* Address */}
         <Field label={t('address')}>
-          <input type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder="8600 Siófok, Fő utca 12." style={INPUT_STYLE} />
+          <input maxLength={LIMIT.address} type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder="8600 Siófok, Fő utca 12." style={INPUT_STYLE} />
         </Field>
 
         {/* Phone + Email */}
         <div style={{ display: 'flex', gap: 10 }}>
           <Field label={t('phone')} style={{ flex: 1 }}>
-            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+36 70 …" style={INPUT_STYLE} />
+            <input maxLength={LIMIT.phone} type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+36 70 …" style={INPUT_STYLE} />
           </Field>
           <Field label={t('email')} style={{ flex: 1 }}>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="email@example.com" style={INPUT_STYLE} />
+            <input maxLength={LIMIT.email} type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="email@example.com" style={INPUT_STYLE} />
           </Field>
         </div>
 
@@ -184,7 +185,7 @@ export default function ClientFormMobile() {
 
         {/* Notes */}
         <Field label={t('notes')}>
-          <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder="Egyéb tudnivalók az ügyfélről…" style={{ ...INPUT_STYLE, resize: 'none', height: 'auto', paddingTop: 12, paddingBottom: 12 }} />
+          <textarea maxLength={LIMIT.text} value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder="Egyéb tudnivalók az ügyfélről…" style={{ ...INPUT_STYLE, resize: 'none', height: 'auto', paddingTop: 12, paddingBottom: 12 }} />
         </Field>
 
         {/* GDPR */}

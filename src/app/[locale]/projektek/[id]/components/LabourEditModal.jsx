@@ -7,6 +7,7 @@ import Modal from '@/components/Modal';
 import ErrorBanner from '@/components/ErrorBanner';
 import { formatMoney } from '@/lib/constants';
 import { useApp } from '@/context/AppContext';
+import { LIMIT } from '@/lib/textLimits';
 
 const LABOUR_UNITS = ['h', 'nap', 'm²', 'm³', 'm', 'fm', 'db', 'l', 'kg'];
 
@@ -90,7 +91,7 @@ export default function LabourEditModal({ entry, onClose, onSave, onDelete, room
       <div>
         <div className="form-group">
           <label className="form-label">{t('typeLabel')}</label>
-          <input type="text" className="form-control" value={labourType} onChange={e => setLabourType(e.target.value)} disabled={!canEdit} />
+          <input maxLength={LIMIT.name} type="text" className="form-control" value={labourType} onChange={e => setLabourType(e.target.value)} disabled={!canEdit} />
         </div>
         <div className="form-group">
           <label className="form-label">{t('dateLabel')}</label>
@@ -119,7 +120,7 @@ export default function LabourEditModal({ entry, onClose, onSave, onDelete, room
         )}
         <div className="form-group" style={{ marginTop: '0.75rem', marginBottom: 0 }}>
           <label className="form-label">{t('noteLabel')}</label>
-          <textarea rows={2} className="form-control" value={description} onChange={e => setDescription(e.target.value)} disabled={!canEdit} />
+          <textarea maxLength={LIMIT.text} rows={2} className="form-control" value={description} onChange={e => setDescription(e.target.value)} disabled={!canEdit} />
         </div>
         {rooms.length > 0 && (
           <div className="form-group" style={{ marginTop: '0.75rem', marginBottom: 0 }}>

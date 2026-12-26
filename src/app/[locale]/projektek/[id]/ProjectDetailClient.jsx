@@ -48,6 +48,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider } from '@/context/ReadOnlyUpgradeContext';
 import Sheet from '@/components/mobile/Sheet';
+import { LIMIT } from '@/lib/textLimits';
 
 
 function ProjectDetailClientInner({
@@ -951,7 +952,7 @@ function ProjectDetailClientInner({
               {/* filters — only for invoices tab */}
               {activeExpenseTab === 'invoices' && (
                 <>
-                  <input type="text" className="dk-input" placeholder={t('searchExpenses')} value={tabSearch} onChange={e => setTabSearch(e.target.value)} style={{ flex: 1, minWidth: 140, height: 36 }} />
+                  <input maxLength={LIMIT.search} type="text" className="dk-input" placeholder={t('searchExpenses')} value={tabSearch} onChange={e => setTabSearch(e.target.value)} style={{ flex: 1, minWidth: 140, height: 36 }} />
                   <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)} className="dk-input" style={{ width: 150, height: 36 }}>
                     <option value="ALL">{t('allCategories')}</option>
                     {INVOICE_CATEGORIES.filter(c => c.id !== 'labour').map(c => <option key={c.id} value={c.id}>{catLabel(c.id)}</option>)}
@@ -972,7 +973,7 @@ function ProjectDetailClientInner({
                 </>
               )}
               {activeExpenseTab === 'labour' && (
-                <input type="text" className="dk-input" placeholder={t('searchExpenses')} value={tabSearch} onChange={e => setTabSearch(e.target.value)} style={{ flex: 1, minWidth: 200, height: 36 }} />
+                <input maxLength={LIMIT.search} type="text" className="dk-input" placeholder={t('searchExpenses')} value={tabSearch} onChange={e => setTabSearch(e.target.value)} style={{ flex: 1, minWidth: 200, height: 36 }} />
               )}
             </div>
 
@@ -1538,7 +1539,7 @@ function ProjectDetailClientInner({
         <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.85rem' }}>
           {statusReasonModal.prompt}
         </p>
-        <textarea
+        <textarea maxLength={LIMIT.text}
           className="form-control"
           placeholder={t('statusReasonPlaceholder')}
           rows={3}

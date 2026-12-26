@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { LIMIT } from '@/lib/textLimits';
 
 export const WORK_TYPE_KEYS = [
   'alapozas', 'acsmunka', 'ajtocseree', 'ablakcsere', 'bontas',
@@ -63,7 +64,7 @@ export default function WorkTypeSelector({ selected, onChange }) {
 
       {/* Custom input row */}
       <div style={{ display: 'flex', gap: 8 }}>
-        <input
+        <input maxLength={LIMIT.name}
           type="text"
           className="dk-input"
           placeholder={t('workTypeCustomPh')}

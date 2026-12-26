@@ -14,6 +14,7 @@ import {
   Globe, Check, Loader2, AlertTriangle, ExternalLink, Eye,
   CheckCircle2, Copy, QrCode, Trash2, Image as ImageIcon, ChevronDown,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const DEMO_WB_LS_KEY = 'okosszaki_demo_website_builder';
 
@@ -654,7 +655,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
                       background: customTrade ? '#0E1116' : '#F5F4F0',
                       borderRadius: 12, overflow: 'hidden', paddingLeft: 14,
                     }}>
-                      <input
+                      <input maxLength={LIMIT.name}
                         value={customTrade}
                         onChange={e => setCustomTrade(e.target.value)}
                         onBlur={handleSaveCustomTrade}

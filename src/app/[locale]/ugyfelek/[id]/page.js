@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import PageSpinner from '@/components/PageSpinner';
 import StatusBadge from '@/components/StatusBadge';
+import { LIMIT } from '@/lib/textLimits';
 
 function relativeTime(isoStr) {
   if (!isoStr) return '';
@@ -136,7 +137,7 @@ function ThreadCard({ thread, quotes, t, onMessageSent }) {
 
       {/* Reply input */}
       <div style={{ padding: '0.65rem 1rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', gap: '0.5rem', alignItems: 'flex-end' }}>
-        <textarea
+        <textarea maxLength={LIMIT.text}
           value={reply}
           onChange={e => setReply(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
@@ -238,7 +239,7 @@ function ClientMessages({ clientId, quotes, t }) {
           <div style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
             {t('newMessageTitle')}
           </div>
-          <textarea
+          <textarea maxLength={LIMIT.text}
             autoFocus
             value={newMsg}
             onChange={e => setNewMsg(e.target.value)}

@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { projectAccess } from '@/lib/projectAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { listLimitBlock } from '@/lib/listLimits';
 
 export async function PUT(request, { params }) {
   const { id } = await params;
@@ -25,6 +26,8 @@ export async function PUT(request, { params }) {
   if (frozen) return frozen;
 
   const { memberIds = [] } = await request.json();
+  const tooMany = listLimitBlock({ memberIds });
+  if (tooMany) return tooMany;
   // Only people of the project's own collective; a personal project has no members
   if (!Array.isArray(memberIds) || (memberIds.length > 0 && !project.collective_id))
     return Response.json({ error: 'Invalid members' }, { status: 400 });

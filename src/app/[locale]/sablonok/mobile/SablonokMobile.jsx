@@ -10,6 +10,7 @@ import { TEMPLATE_SECTIONS, groupEntriesBySections, getSectionName } from '@/lib
 import UpgradeModal from '@/components/UpgradeModal';
 import Sheet from '@/components/mobile/Sheet';
 import { useScrollLock } from '@/hooks/useScrollLock';
+import { LIMIT } from '@/lib/textLimits';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -549,7 +550,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
       {/* Description */}
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('formEntryNameLabel')}</span>
-        <input autoFocus={!isEdit} style={FLD} value={desc} onChange={e => setDesc(e.target.value)} placeholder={t('formEntryNamePlaceholder')} />
+        <input maxLength={LIMIT.line} autoFocus={!isEdit} style={FLD} value={desc} onChange={e => setDesc(e.target.value)} placeholder={t('formEntryNamePlaceholder')} />
       </label>
 
       {/* Section picker */}
@@ -702,7 +703,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
 
           {/* Sticky search input + chips — stays pinned to top while results scroll */}
           <div style={{ position: 'sticky', top: 0, zIndex: 2, background: 'var(--m-sheet, #F5F5F5)', paddingBottom: 4, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input
+            <input maxLength={LIMIT.search}
               autoFocus
               value={productQuery}
               onChange={async e => {
@@ -1266,7 +1267,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
               </span>
             </div>
           )}
-          <input
+          <input maxLength={LIMIT.name}
             autoFocus
             value={name}
             onChange={e => setName(e.target.value)}
@@ -1292,7 +1293,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
             })}
           </div>
           {/* Free-text input — shows localised label when a chip is active, raw text otherwise */}
-          <input
+          <input maxLength={LIMIT.name}
             value={TRADE_I18N_KEY[trade] ? t(TRADE_I18N_KEY[trade]) : trade}
             onChange={e => setTrade(e.target.value)}
             placeholder={t('formTradePlaceholder')}
@@ -1387,7 +1388,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
 
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{t('aiDescriptionLabel')}</span>
-            <textarea
+            <textarea maxLength={LIMIT.prompt}
               value={aiContext}
               onChange={e => setAiContext(e.target.value)}
               placeholder={t('aiDescriptionPlaceholder')}
@@ -1857,7 +1858,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
 
                 {/* Section name or inline rename input */}
                 {isRename ? (
-                  <input
+                  <input maxLength={LIMIT.name}
                     value={renameValue}
                     onChange={e => setRenameValue(e.target.value)}
                     onBlur={commitRename}
@@ -2683,7 +2684,7 @@ export default function SablonokMobile() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8F9A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
               <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
             </svg>
-            <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('searchPlaceholder')}
+            <input maxLength={LIMIT.search} type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('searchPlaceholder')}
               style={{ width: '100%', boxSizing: 'border-box', height: 46, paddingLeft: 40, paddingRight: query ? 42 : 16, borderRadius: 14, border: 0, background: '#fff', fontSize: 15, fontWeight: 500, color: '#0E1116', outline: 'none', boxShadow: '0 2px 10px rgba(0,0,0,0.08)', WebkitAppearance: 'none', appearance: 'none' }}
             />
             {query && (

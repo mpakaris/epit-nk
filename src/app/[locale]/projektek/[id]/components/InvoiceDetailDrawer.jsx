@@ -8,6 +8,7 @@ import Modal from '@/components/Modal';
 import Lightbox from '@/components/Lightbox';
 import { formatDate, INVOICE_CATEGORIES } from '@/lib/constants';
 import { invoiceFileSrc } from '@/lib/invoiceFile';
+import { LIMIT } from '@/lib/textLimits';
 
 const LABEL = {
   display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.07em',
@@ -225,7 +226,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
           {/* Description */}
           <div>
             <label style={LABEL}>{t('descriptionLabel')}</label>
-            <input
+            <input maxLength={LIMIT.line}
               type="text"
               className="dk-input"
               value={editDesc}
@@ -342,7 +343,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
                   {lineItems.map((item, idx) => (
                     canEdit ? (
                       <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 70px 70px 24px', gap: 4, alignItems: 'center' }}>
-                        <input type="text" value={item.name} onChange={e => updateItem(idx, 'name', e.target.value)} placeholder={t('colName')} className="dk-input" style={{ height: 36, fontSize: 12 }} />
+                        <input maxLength={LIMIT.name} type="text" value={item.name} onChange={e => updateItem(idx, 'name', e.target.value)} placeholder={t('colName')} className="dk-input" style={{ height: 36, fontSize: 12 }} />
                         <input type="number" value={item.quantity} onChange={e => updateItem(idx, 'quantity', e.target.value)} step="0.01" min="0" className="dk-input" style={{ height: 36, fontSize: 12, textAlign: 'right' }} />
                         <input type="number" value={item.unitPrice} onChange={e => updateItem(idx, 'unitPrice', e.target.value)} step="any" min="0" className="dk-input" style={{ height: 36, fontSize: 12, textAlign: 'right' }} />
                         <input type="number" value={item.total} onChange={e => { const v = Number(e.target.value); setLineItems(prev => prev.map((it, i) => i === idx ? { ...it, total: v } : it)); }} step="any" min="0" className="dk-input" style={{ height: 36, fontSize: 12, textAlign: 'right', fontWeight: 700 }} />

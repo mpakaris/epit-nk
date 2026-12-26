@@ -13,6 +13,7 @@ import useOnline from '@/hooks/useOnline';
 import ClientDetailMobile from './ClientDetailMobile';
 import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import { AlertModal } from '@/components/Modal';
+import { LIMIT } from '@/lib/textLimits';
 
 const CLIENTS_BG = '#B8456B';
 const CLIENTS_DEEP = '#2A0F1A';
@@ -130,32 +131,32 @@ function CreateClientSheet({ clients, createClient, onClose, t }) {
 
         <div style={{ overflowY: 'auto', flex: 1, padding: '14px 14px 110px' }}>
           <EField label={t('contactName')}>
-            <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('namePlaceholder')} autoFocus style={FIELD_INPUT} />
+            <input maxLength={LIMIT.name} type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('namePlaceholder')} autoFocus style={FIELD_INPUT} />
           </EField>
 
           <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
             <EField label={t('companyName')} style={{ flex: 1 }}>
-              <input type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder={t('companyPlaceholder')} style={FIELD_INPUT} />
+              <input maxLength={LIMIT.name} type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder={t('companyPlaceholder')} style={FIELD_INPUT} />
             </EField>
             <EField label={t('taxNumber')} style={{ flex: 1 }}>
-              <input type="text" value={taxNum} onChange={e => setTaxNum(e.target.value)} placeholder={t('taxNumberPlaceholder')} style={FIELD_INPUT} />
+              <input maxLength={LIMIT.code} type="text" value={taxNum} onChange={e => setTaxNum(e.target.value)} placeholder={t('taxNumberPlaceholder')} style={FIELD_INPUT} />
             </EField>
           </div>
 
           <EField label={t('address')} style={{ marginTop: 10 }}>
-            <input type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('addressPlaceholder')} style={FIELD_INPUT} />
+            <input maxLength={LIMIT.address} type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('addressPlaceholder')} style={FIELD_INPUT} />
           </EField>
 
           <EField label={t('phone')} style={{ marginTop: 10 }}>
-            <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} style={FIELD_INPUT} />
+            <input maxLength={LIMIT.phone} type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('phonePlaceholder')} style={FIELD_INPUT} />
           </EField>
 
           <EField label={t('email')} style={{ marginTop: 10 }}>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('emailPlaceholder')} style={FIELD_INPUT} />
+            <input maxLength={LIMIT.email} type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('emailPlaceholder')} style={FIELD_INPUT} />
           </EField>
 
           <EField label={t('notes')} style={{ marginTop: 10 }}>
-            <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={t('notesPlaceholder')} style={{ ...FIELD_INPUT, height: 'auto', paddingTop: 12, paddingBottom: 12, resize: 'none' }} />
+            <textarea maxLength={LIMIT.text} value={notes} onChange={e => setNotes(e.target.value)} rows={2} placeholder={t('notesPlaceholder')} style={{ ...FIELD_INPUT, height: 'auto', paddingTop: 12, paddingBottom: 12, resize: 'none' }} />
           </EField>
 
           <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: 16, marginTop: 12, background: gdpr ? '#E7F4EC' : '#fff', border: `1.5px solid ${gdpr ? '#86efac' : 'transparent'}`, cursor: 'pointer', boxShadow: gdpr ? 'none' : 'inset 0 1px 0 #fff, 0 10px 24px -8px rgba(0,0,0,0.12), 0 2px 6px -1px rgba(0,0,0,0.07)' }}>
@@ -315,7 +316,7 @@ export default function ClientsListMobile() {
         {/* Search */}
         <div style={{ position: 'relative', marginTop: 14 }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="2" strokeLinecap="round" style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} aria-hidden><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.35-4.35" /></svg>
-          <input
+          <input maxLength={LIMIT.search}
             type="search"
             value={q}
             onChange={e => setQ(e.target.value)}

@@ -22,6 +22,7 @@ import {
   Plus, Lock, Zap, ArrowUpRight, AlertCircle, AlertTriangle, X,
   CheckCircle2, ChevronRight,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const CARD_SH = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,.70), 0 3px 6px -2px rgba(0,0,0,.30)';
 
@@ -766,7 +767,7 @@ export default function KollektivakMobile() {
             )}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('collectiveName')}</span>
-              <input type="text" required autoFocus value={createName} onChange={e => setCreateName(e.target.value)} placeholder="pl. Kovács és Társai"
+              <input maxLength={LIMIT.name} type="text" required autoFocus value={createName} onChange={e => setCreateName(e.target.value)} placeholder="pl. Kovács és Társai"
                 style={{ height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: '#0E1116', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 10px 20px -16px rgba(14,17,22,0.4)', width: '100%', boxSizing: 'border-box', outline: 'none' }}
               />
             </label>
@@ -794,7 +795,7 @@ export default function KollektivakMobile() {
         <form onSubmit={handleInvite} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('inviteEmail')}</span>
-            <input type="email" required autoFocus value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="pelda@email.hu"
+            <input maxLength={LIMIT.email} type="email" required autoFocus value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="pelda@email.hu"
               style={{ height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: '#0E1116', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 10px 20px -16px rgba(14,17,22,0.4)', width: '100%', boxSizing: 'border-box', outline: 'none' }}
             />
             <span style={{ fontSize: 13, color: '#8A8F98', paddingLeft: 4 }}>{t('inviteEmailHint')}</span>
@@ -823,7 +824,7 @@ export default function KollektivakMobile() {
           </div>
         </div>
         <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>{t('deleteConfirmPrompt')} <strong>{deleteModal?.name}</strong></p>
-        <input type="text" autoFocus placeholder={deleteModal?.name} value={deleteInput} onChange={e => setDeleteInput(e.target.value)} disabled={deleteConfirming}
+        <input maxLength={LIMIT.name} type="text" autoFocus placeholder={deleteModal?.name} value={deleteInput} onChange={e => setDeleteInput(e.target.value)} disabled={deleteConfirming}
           style={{ height: 56, border: 0, borderRadius: 20, background: 'var(--bg-subtle)', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--text-primary)', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 10px 20px -16px rgba(14,17,22,0.1)', width: '100%', boxSizing: 'border-box', outline: 'none', marginBottom: '0.5rem' }}
         />
         <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>

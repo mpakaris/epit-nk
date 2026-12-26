@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function ProjectsListDesktop() {
   const router = useRouter();
@@ -343,7 +344,7 @@ export default function ProjectsListDesktop() {
             <span style={{ position: 'absolute', left: 14, top: 12, color: '#5A5F68', display: 'flex', pointerEvents: 'none' }}>
               <Search size={20} />
             </span>
-            <input
+            <input maxLength={LIMIT.search}
               className="dk-input"
               placeholder={t('searchPlaceholder')}
               value={search}
@@ -470,11 +471,11 @@ export default function ProjectsListDesktop() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{tForms('nameLabel')}</label>
-                      <input type="text" className="dk-input" autoFocus value={ncName} onChange={e => setNcName(e.target.value)} placeholder="Horváth Béla" />
+                      <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={ncName} onChange={e => setNcName(e.target.value)} placeholder="Horváth Béla" />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{tForms('emailRequired')}</label>
-                      <input type="email" className="dk-input" value={ncEmail} onChange={e => setNcEmail(e.target.value)} placeholder="email@…" />
+                      <input maxLength={LIMIT.email} type="email" className="dk-input" value={ncEmail} onChange={e => setNcEmail(e.target.value)} placeholder="email@…" />
                     </div>
                     <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', borderRadius: 14, background: ncGdpr ? 'var(--success-bg)' : 'var(--bg-subtle)', border: `1px solid ${ncGdpr ? 'var(--success-border)' : 'var(--border-subtle)'}`, cursor: 'pointer' }}>
                       <input type="checkbox" checked={ncGdpr} onChange={e => setNcGdpr(e.target.checked)} style={{ marginTop: 2, flexShrink: 0, accentColor: 'var(--accent)', width: 16, height: 16 }} />
@@ -516,7 +517,7 @@ export default function ProjectsListDesktop() {
                     {/* Project name */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-secondary)' }}>{t('nameLabel')}</label>
-                      <input
+                      <input maxLength={LIMIT.name}
                         type="text"
                         className="dk-input"
                         autoFocus
@@ -578,7 +579,7 @@ export default function ProjectsListDesktop() {
                         <>
                           <div style={{ position: 'relative' }}>
                             <Search size={15} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} aria-hidden="true" />
-                            <input
+                            <input maxLength={LIMIT.search}
                               type="text"
                               className="dk-input"
                               style={{ paddingLeft: 42 }}

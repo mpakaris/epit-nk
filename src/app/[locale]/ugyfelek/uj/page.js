@@ -11,6 +11,7 @@ import WorkspacePicker from '@/components/mobile/WorkspacePicker';
 import { ArrowLeft, AlertCircle, Check, Loader2 } from 'lucide-react';
 import useMobile from '@/hooks/useMobile';
 import ClientFormMobile from '../mobile/ClientFormMobile';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function NewClientPage() {
   const isMobile = useMobile();
@@ -119,7 +120,7 @@ export default function NewClientPage() {
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label className="form-label" htmlFor="cl-name">{tf('nameLabel')}</label>
-          <input
+          <input maxLength={LIMIT.name}
             id="cl-name" type="text" className="form-control"
             required autoFocus
             value={name} onChange={e => setName(e.target.value)}
@@ -129,7 +130,7 @@ export default function NewClientPage() {
 
         <div className="form-group">
           <label className="form-label" htmlFor="cl-email">{tf('emailRequired')}</label>
-          <input
+          <input maxLength={LIMIT.email}
             id="cl-email" type="email" className="form-control"
             required
             value={email} onChange={e => setEmail(e.target.value)}
@@ -139,7 +140,7 @@ export default function NewClientPage() {
 
         <div className="form-group">
           <label className="form-label" htmlFor="cl-phone">{tf('phone')}</label>
-          <input
+          <input maxLength={LIMIT.phone}
             id="cl-phone" type="tel" className="form-control"
             value={phone} onChange={e => setPhone(e.target.value)}
             placeholder={t('phonePlaceholder')}

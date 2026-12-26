@@ -13,6 +13,7 @@ import {
   BarChart3, Settings, BookOpen, Camera, MessageCircle,
   Send, Bell, Info, AlertTriangle, Megaphone, ChevronDown, Database, Cpu, BrainCircuit,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 // ── Navigation cards definition ────────────────────────────────────────────
 const NAV_CARDS = [
@@ -378,7 +379,7 @@ export default function SuperAdminPage() {
           <h2 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0 }}>Pages</h2>
           <div style={{ position: 'relative' }}>
             <Search size={13} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-            <input
+            <input maxLength={LIMIT.search}
               type="text"
               placeholder="Filter pages…"
               value={navSearch}
@@ -421,7 +422,7 @@ export default function SuperAdminPage() {
           </div>
           <div style={{ position: 'relative' }}>
             <Search size={13} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-            <input
+            <input maxLength={LIMIT.search}
               type="text"
               placeholder="Search by name or email…"
               value={godSearch}
@@ -504,7 +505,7 @@ export default function SuperAdminPage() {
             {msgShowDrop && (
               <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50, background: 'var(--bg-card)', border: '1.5px solid var(--border)', borderRadius: 'var(--radius-md)', boxShadow: '0 4px 16px rgba(0,0,0,.12)', marginTop: 2 }}>
                 <div style={{ padding: '0.4rem' }}>
-                  <input
+                  <input maxLength={LIMIT.search}
                     autoFocus
                     type="text"
                     placeholder="Search…"
@@ -534,7 +535,7 @@ export default function SuperAdminPage() {
             )}
           </div>
 
-          <textarea
+          <textarea maxLength={LIMIT.long}
             placeholder="Message…"
             value={msgBody}
             onChange={e => { setMsgBody(e.target.value); setMsgResult(null); }}
@@ -583,7 +584,7 @@ export default function SuperAdminPage() {
             {notifShowDrop && (
               <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50, background: 'var(--bg-card)', border: '1.5px solid var(--border)', borderRadius: 'var(--radius-md)', boxShadow: '0 4px 16px rgba(0,0,0,.12)', marginTop: 2 }}>
                 <div style={{ padding: '0.4rem' }}>
-                  <input
+                  <input maxLength={LIMIT.search}
                     autoFocus
                     type="text"
                     placeholder="Search…"
@@ -631,7 +632,7 @@ export default function SuperAdminPage() {
             })}
           </div>
 
-          <input
+          <input maxLength={LIMIT.name}
             type="text"
             placeholder="Title *"
             value={notifTitle}
@@ -639,7 +640,7 @@ export default function SuperAdminPage() {
             className="form-control"
             style={{ marginBottom: '0.4rem', fontSize: '0.825rem' }}
           />
-          <textarea
+          <textarea maxLength={LIMIT.long}
             placeholder="Body (optional)"
             value={notifBody}
             onChange={e => setNotifBody(e.target.value)}
@@ -647,7 +648,7 @@ export default function SuperAdminPage() {
             rows={2}
             style={{ resize: 'vertical', fontSize: '0.825rem', marginBottom: '0.4rem' }}
           />
-          <input
+          <input maxLength={LIMIT.name}
             type="text"
             placeholder="Link (optional, e.g. /ajanlatok)"
             value={notifLink}
@@ -682,7 +683,7 @@ export default function SuperAdminPage() {
             Recreates a missing Supabase Auth record for a profile — all data references stay intact.
           </p>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <input type="email" placeholder="user@example.com" value={repairEmail} onChange={e => { setRepairEmail(e.target.value); setRepairResult(null); }} className="form-control" style={{ flex: 1 }} />
+            <input maxLength={LIMIT.email} type="email" placeholder="user@example.com" value={repairEmail} onChange={e => { setRepairEmail(e.target.value); setRepairResult(null); }} className="form-control" style={{ flex: 1 }} />
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleRepairAuth} disabled={repairLoading || !repairEmail.trim()}>
               {repairLoading ? <Loader2 size={13} className="animate-spin" /> : 'Repair'}
             </button>
@@ -704,7 +705,7 @@ export default function SuperAdminPage() {
             Delete by email (GDPR request), or run all pending scheduled deletions.
           </p>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <input type="email" placeholder="user@example.com (optional)" value={deletionEmail} onChange={e => { setDeletionEmail(e.target.value); setDeletionResult(null); }} className="form-control" style={{ flex: 1 }} />
+            <input maxLength={LIMIT.email} type="email" placeholder="user@example.com (optional)" value={deletionEmail} onChange={e => { setDeletionEmail(e.target.value); setDeletionResult(null); }} className="form-control" style={{ flex: 1 }} />
             <button type="button" className="btn btn-danger btn-sm" onClick={() => handleExecuteDeletions(deletionEmail.trim() || null)} disabled={deletionRunning}>
               {deletionRunning ? <Loader2 size={13} className="animate-spin" /> : deletionEmail.trim() ? 'Delete' : 'Run Pending'}
             </button>
@@ -778,7 +779,7 @@ export default function SuperAdminPage() {
         </p>
         <div style={{ position: 'relative', marginBottom: '0.65rem' }}>
           <Search size={13} color="var(--text-muted)" style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-          <input type="text" placeholder="Filter by email or name…" value={recallSearch} onChange={e => setRecallSearch(e.target.value)} style={{ width: '100%', padding: '0.45rem 0.65rem 0.45rem 2rem', border: '1.5px solid var(--border)', borderRadius: 'var(--radius-md)', fontSize: '0.825rem', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
+          <input maxLength={LIMIT.search} type="text" placeholder="Filter by email or name…" value={recallSearch} onChange={e => setRecallSearch(e.target.value)} style={{ width: '100%', padding: '0.45rem 0.65rem 0.45rem 2rem', border: '1.5px solid var(--border)', borderRadius: 'var(--radius-md)', fontSize: '0.825rem', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
         </div>
         {recallResult && (
           <div style={{ marginBottom: '0.65rem', padding: '0.55rem 0.85rem', borderRadius: 'var(--radius-md)', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: recallResult.ok ? 'var(--success-bg)' : 'var(--danger-bg)', border: `1px solid ${recallResult.ok ? 'var(--success-border)' : 'var(--danger-border)'}`, color: recallResult.ok ? 'var(--success-text)' : 'var(--danger-text)' }}>
@@ -826,7 +827,7 @@ export default function SuperAdminPage() {
               This will permanently destroy <strong>every record</strong> for <strong>{recallConfirm.email}</strong> — projects, quotes, collectives, subscriptions, R2 media, auth account. No undo.
             </div>
             <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Type the email to confirm:</p>
-            <input type="text" autoFocus className="form-control" placeholder={recallConfirm.email} value={recallInput} onChange={e => setRecallInput(e.target.value)} style={{ marginBottom: '1rem' }} />
+            <input maxLength={LIMIT.name} type="text" autoFocus className="form-control" placeholder={recallConfirm.email} value={recallInput} onChange={e => setRecallInput(e.target.value)} style={{ marginBottom: '1rem' }} />
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setRecallConfirm(null); setRecallInput(''); }}>Cancel</button>
               <button type="button" className="btn btn-danger btn-sm" disabled={recallInput !== recallConfirm.email || !!recallDeleting} onClick={() => handleTotalRecall(recallConfirm)} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>

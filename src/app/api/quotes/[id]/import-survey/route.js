@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { linkedSurveyAccess } from '@/lib/surveyAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { listLimitBlock } from '@/lib/listLimits';
 
 // POST /api/quotes/[id]/import-survey
 // Copies survey_entries from the quote's linked survey into quote_sections.
@@ -54,6 +55,8 @@ export async function POST(request, { params }) {
 
   // Optional: filter to specific entry IDs if caller requested selective import
   const body = await request.json().catch(() => ({}));
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
   const entryIdFilter = Array.isArray(body.entry_ids) && body.entry_ids.length > 0 ? new Set(body.entry_ids) : null;
   const entriesToImport = entryIdFilter ? surveyEntries.filter(e => entryIdFilter.has(e.id)) : surveyEntries;
 

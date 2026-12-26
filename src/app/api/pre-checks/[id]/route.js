@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { deleteFromR2 } from '@/lib/r2';
 import { checkGate } from '@/lib/checkGate';
+import { listLimitBlock } from '@/lib/listLimits';
 
 async function resolvePreCheck(admin, id, userId) {
   const { data } = await admin
@@ -52,6 +53,8 @@ export async function PATCH(request, { params }) {
 
   const body = await request.json().catch(() => ({}));
   const { action, title, contact_email, contact_phone, contact_name, questions, voice_notes } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
 
   // ── Close / decline ──────────────────────────────────────────────────────
   if (action === 'close') {

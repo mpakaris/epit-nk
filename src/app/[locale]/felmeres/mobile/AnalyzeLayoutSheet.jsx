@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { LIMIT } from '@/lib/textLimits';
 
 const SURVEY_BG  = '#0A7F72';
 const SURVEY_INK = '#0A5C53';
@@ -81,7 +82,7 @@ function RoomCard({ room, existingNames, onToggle, onRename, onUpdate }) {
           )}
         </button>
 
-        <input
+        <input maxLength={LIMIT.name}
           type="text"
           value={room.name}
           onChange={e => onRename(e.target.value)}

@@ -19,6 +19,7 @@ import {
 import useMobile from '@/hooks/useMobile';
 import ProjectNewMobile from '../mobile/ProjectNewMobile';
 import UpgradeModal from '@/components/UpgradeModal';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function NewProjectPage() {
   const router = useRouter();
@@ -251,7 +252,7 @@ export default function NewProjectPage() {
           ) : (
             <div style={{ position: 'relative' }}>
               <Search size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-              <input
+              <input maxLength={LIMIT.search}
                 type="text" className="form-control" style={{ paddingLeft: '2.25rem' }}
                 placeholder={allPickerQuotes.length === 0 ? 'Még nincs ajánlat' : 'Keresés az ajánlatok között…'}
                 disabled={allPickerQuotes.length === 0}
@@ -281,7 +282,7 @@ export default function NewProjectPage() {
         {/* Project name — visible on both */}
         <div className="form-group">
           <label className="form-label" htmlFor="proj-name">Projekt neve *</label>
-          <input
+          <input maxLength={LIMIT.name}
             id="proj-name" type="text" className="form-control"
             required autoFocus
             value={name} onChange={e => setName(e.target.value)}
@@ -300,7 +301,7 @@ export default function NewProjectPage() {
           </div>
           <div className="form-group">
             <label className="form-label" htmlFor="proj-desc">Leírás</label>
-            <textarea id="proj-desc" rows={2} className="form-control" value={description} onChange={e => setDescription(e.target.value)} placeholder="Rövid leírás…" />
+            <textarea maxLength={LIMIT.prompt} id="proj-desc" rows={2} className="form-control" value={description} onChange={e => setDescription(e.target.value)} placeholder="Rövid leírás…" />
           </div>
           <div className="grid-2col" style={{ marginBottom: '1.25rem' }}>
             <div className="form-group" style={{ marginBottom: 0 }}>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
 import { ArrowLeft, Cpu, RefreshCw } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const PAGE_SIZE = 50;
 
@@ -554,7 +555,7 @@ export default function LLMUsagePage() {
           </div>
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">Call type</label>
-            <input type="text" className="form-control form-control-sm" placeholder="e.g. transcribe" value={filterCallType} onChange={e => setFilterCallType(e.target.value)} />
+            <input maxLength={LIMIT.search} type="text" className="form-control form-control-sm" placeholder="e.g. transcribe" value={filterCallType} onChange={e => setFilterCallType(e.target.value)} />
           </div>
           <div className="form-group" style={{ margin: 0 }}>
             <label className="form-label">From</label>

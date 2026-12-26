@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { listLimitBlock } from '@/lib/listLimits';
 
 // GET /api/notifications — returns unread count + 20 most recent notifications
 export async function GET() {
@@ -32,6 +33,8 @@ export async function PATCH(request) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const body = await request.json().catch(() => ({}));
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
   const admin = createAdminClient();
   const now = new Date().toISOString();
 

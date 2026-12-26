@@ -4,6 +4,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 import useMobile from '@/hooks/useMobile';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function RoomChips({ selected = [], onChange }) {
   const t = useTranslations('surveys');
@@ -78,7 +79,7 @@ export default function RoomChips({ selected = [], onChange }) {
       {/* + Other chip */}
       {customOpen ? (
         <div style={{ display: 'flex', gap: 6 }}>
-          <input
+          <input maxLength={LIMIT.name}
             autoFocus
             type="text"
             value={customValue}

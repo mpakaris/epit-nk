@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, ClipboardList, RefreshCw, ChevronLeft, ChevronRight, User, Calendar, Users, Monitor, Smartphone } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 // ── Action label map ──────────────────────────────────────────────────────────
 const ACTION_LABELS = {
@@ -221,7 +222,7 @@ export default function AuditLogPage() {
             <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
               <User size={12} /> User
             </label>
-            <input type="text" className="form-control" placeholder="Name or email…" value={filterUser} onChange={e => setFilterUser(e.target.value)} />
+            <input maxLength={LIMIT.search} type="text" className="form-control" placeholder="Name or email…" value={filterUser} onChange={e => setFilterUser(e.target.value)} />
           </div>
 
           <div className="form-group" style={{ margin: 0 }}>

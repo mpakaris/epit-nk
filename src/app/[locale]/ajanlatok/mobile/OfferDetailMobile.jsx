@@ -34,6 +34,7 @@ import AudioRecorder from '@/components/AudioRecorder';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
+import { LIMIT } from '@/lib/textLimits';
 
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
@@ -1092,7 +1093,7 @@ function OfferDetailMobileInner({ quoteId }) {
             {tM('itemsTextInputPlaceholder')}
           </span>
           <div style={{ position: 'relative' }}>
-            <textarea
+            <textarea maxLength={LIMIT.prompt}
               autoFocus
               value={dictatePromptText}
               onChange={e => setDictatePromptText(e.target.value)}
@@ -1279,19 +1280,19 @@ function OfferDetailMobileInner({ quoteId }) {
               <>
                 <label style={lbl}>
                   <span style={lbTxt}>{t('metaTitle')}</span>
-                  <input type="text" value={metaForm.title || ''} onChange={e => setMetaForm(f => ({ ...f, title: e.target.value }))} style={{ ...inp, ...sh('title', true) }} />
+                  <input maxLength={LIMIT.name} type="text" value={metaForm.title || ''} onChange={e => setMetaForm(f => ({ ...f, title: e.target.value }))} style={{ ...inp, ...sh('title', true) }} />
                 </label>
                 <label style={lbl}>
                   <span style={lbTxt}>{t('offerNumber')}</span>
-                  <input type="text" value={metaForm.offer_number || ''} onChange={e => setMetaForm(f => ({ ...f, offer_number: e.target.value }))} style={{ ...inp, ...sh('offer_number') }} />
+                  <input maxLength={LIMIT.code} type="text" value={metaForm.offer_number || ''} onChange={e => setMetaForm(f => ({ ...f, offer_number: e.target.value }))} style={{ ...inp, ...sh('offer_number') }} />
                 </label>
                 <label style={lbl}>
                   <span style={lbTxt}>{t('location')}</span>
-                  <input type="text" value={metaForm.location || ''} onChange={e => setMetaForm(f => ({ ...f, location: e.target.value }))} style={{ ...inp, ...sh('location') }} />
+                  <input maxLength={LIMIT.address} type="text" value={metaForm.location || ''} onChange={e => setMetaForm(f => ({ ...f, location: e.target.value }))} style={{ ...inp, ...sh('location') }} />
                 </label>
                 <label style={lbl}>
                   <span style={lbTxt}>{t('workType')}</span>
-                  <input type="text" value={metaForm.work_type || ''} onChange={e => setMetaForm(f => ({ ...f, work_type: e.target.value }))} style={{ ...inp, ...sh('work_type') }} />
+                  <input maxLength={LIMIT.name} type="text" value={metaForm.work_type || ''} onChange={e => setMetaForm(f => ({ ...f, work_type: e.target.value }))} style={{ ...inp, ...sh('work_type') }} />
                 </label>
                 <div style={{ display: 'flex', gap: 10 }}>
                   <label style={{ ...lbl, flex: 1 }}>
@@ -1355,7 +1356,7 @@ function OfferDetailMobileInner({ quoteId }) {
                 </div>
                 <label style={lbl}>
                   <span style={lbTxt}>{t('otherTermsLabel', { unit: '' })}</span>
-                  <textarea value={metaForm.other_terms || ''} onChange={e => setMetaForm(f => ({ ...f, other_terms: e.target.value }))} rows={3}
+                  <textarea maxLength={LIMIT.long} value={metaForm.other_terms || ''} onChange={e => setMetaForm(f => ({ ...f, other_terms: e.target.value }))} rows={3}
                     style={{ width: '100%', boxSizing: 'border-box', height: 88, border: 0, borderRadius: 20, background: '#fff', padding: '14px 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', resize: 'none', outline: 0, ...sh('other_terms') }}
                   />
                 </label>
@@ -1417,7 +1418,7 @@ function OfferDetailMobileInner({ quoteId }) {
           </div>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{t('duplicateNewName')}</span>
-            <input value={dupTitle} onChange={e => setDupTitle(e.target.value)} style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)' }} />
+            <input maxLength={LIMIT.name} value={dupTitle} onChange={e => setDupTitle(e.target.value)} style={{ width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.4)' }} />
           </label>
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68' }}>{t('duplicateWhat')}</span>
           <ToggleRow checked={dupClient} onToggle={() => setDupClient(v => !v)} label={t('duplicateWithClient')} sub={client?.name || t('duplicateNoClient')} />
@@ -1521,7 +1522,7 @@ function OfferDetailMobileInner({ quoteId }) {
           )}
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--m-ink)' }}>{t('sendEmailLabel')}</span>
-            <input
+            <input maxLength={LIMIT.email}
               type="email"
               autoComplete="email"
               autoFocus
@@ -1633,7 +1634,7 @@ function OfferDetailMobileInner({ quoteId }) {
             <span style={{ position: 'absolute', left: 16, top: '50%', marginTop: -10, color: '#5A5F68', display: 'flex' }} aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 11a7 7 0 1014 0 7 7 0 10-14 0M20 20l-4-4"/></svg>
             </span>
-            <input
+            <input maxLength={LIMIT.search}
               type="search"
               autoFocus
               placeholder={t('clientPickerSearch')}

@@ -15,6 +15,7 @@ import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import { Search, Plus, Trash2, X, ArrowRightLeft, MoreHorizontal, Lock } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { LIMIT } from '@/lib/textLimits';
 
 const GRID = '2.2fr 1.4fr 1.1fr 110px 90px 90px 40px';
 
@@ -142,7 +143,7 @@ export default function OfferListDesktop() {
             <span style={{ position: 'absolute', left: 14, top: 12, color: '#5A5F68', display: 'flex', pointerEvents: 'none' }}>
               <Search size={20} aria-hidden="true" />
             </span>
-            <input
+            <input maxLength={LIMIT.search}
               type="search"
               className="dk-input"
               placeholder={t('searchPlaceholder')}

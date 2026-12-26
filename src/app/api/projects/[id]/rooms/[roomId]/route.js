@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { listLimitBlock } from '@/lib/listLimits';
 
 async function getCtx(projectId, userId) {
   const admin = createAdminClient();
@@ -46,6 +47,8 @@ export async function PATCH(request, { params }) {
   }
 
   const body = await request.json();
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
   const allowed = ['name', 'size_m2', 'work_types', 'description', 'quoted_amount_net', 'sort_order'];
   const update = {};
   for (const k of allowed) if (k in body) update[k] = body[k];

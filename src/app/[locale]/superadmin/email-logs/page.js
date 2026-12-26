@@ -6,6 +6,7 @@ import {
   Mail, CheckCircle2, AlertCircle, ChevronLeft, ChevronRight,
   Search, X, RefreshCw,
 } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 const TEMPLATE_LABELS = {
   trial_expiry_7:       '7 days left',
@@ -94,7 +95,7 @@ export default function EmailLogsPage() {
         {/* Search */}
         <div style={{ position: 'relative' }}>
           <Search size={13} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
-          <input
+          <input maxLength={LIMIT.search}
             type="text"
             placeholder="Search by email…"
             value={search}

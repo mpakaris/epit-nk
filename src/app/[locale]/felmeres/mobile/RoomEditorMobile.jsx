@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import { LIMIT } from '@/lib/textLimits';
 
 const SURVEY_BG  = '#0A7F72';
 const SURVEY_INK = '#0A5C53';
@@ -214,7 +215,7 @@ export function RoomEditorSheet({ entry, surveyId, onClose, onCreate }) {
           <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>
             {tS('entryNameLabel')}
           </span>
-          <input
+          <input maxLength={LIMIT.name}
             value={name}
             onChange={e => setName(e.target.value)}
             onFocus={() => setActiveField(null)}
@@ -284,7 +285,7 @@ export function RoomEditorSheet({ entry, surveyId, onClose, onCreate }) {
           <h3 style={{ margin: '0 0 10px 2px', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 17, fontWeight: 700, color: '#0E1116' }}>
             {tM('roomEditorNotesLabel')}
           </h3>
-          <textarea
+          <textarea maxLength={LIMIT.prompt}
             value={notes}
             onChange={e => setNotes(e.target.value)}
             onFocus={() => setActiveField(null)}

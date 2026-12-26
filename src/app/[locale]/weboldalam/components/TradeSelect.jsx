@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { X, Check, ChevronDown } from 'lucide-react';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function TradeSelect({ trades, value, onChange }) {
   const [query, setQuery] = useState('');
@@ -55,7 +56,7 @@ export default function TradeSelect({ trades, value, onChange }) {
           transition: 'border-color 0.15s',
         }}
       >
-        <input
+        <input maxLength={LIMIT.name}
           ref={inputRef}
           type="text"
           value={displayValue}

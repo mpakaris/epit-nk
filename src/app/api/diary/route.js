@@ -6,6 +6,7 @@ import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { listLimitBlock } from '@/lib/listLimits';
 
 async function getCallerAndProject(admin, userId, projectId) {
   const { data: profile } = await admin.from('profiles').select('id, role, display_name').eq('id', userId).single();
@@ -76,6 +77,8 @@ export async function POST(request) {
 
   const body = await request.json();
   const { project_id, title, body: entryBody, entry_date, photo_ids, work_type, internal_note, client_note, is_public, room_id } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
   if (!project_id || !title?.trim()) return Response.json({ error: 'project_id és title kötelező' }, { status: 400 });
 
   const admin = createAdminClient();

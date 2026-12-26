@@ -10,6 +10,7 @@ import SectionContentEditor from '../components/SectionContentEditor';
 import ImagePickerModal from '../components/ImagePickerModal';
 import QrModal from '../components/QrModal';
 import Sheet from '@/components/mobile/Sheet';
+import { LIMIT } from '@/lib/textLimits';
 
 const HDR  = '#1A3A5C';
 const DEEP = '#121110';
@@ -642,7 +643,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
           </div>
           <div style={{ display: 'flex', alignItems: 'center', margin: '8px 16px 0' }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F98', whiteSpace: 'nowrap', flexShrink: 0 }}>okosszaki.hu/pro/</span>
-            <input
+            <input maxLength={LIMIT.slug}
               value={settingsSlug}
               onChange={e => { const v = toSlug(e.target.value) || e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,''); setSettingsSlug(v); setSlugSaveErr(''); setSlugSaveOk(false); checkSettingsSlug(v); }}
               onBlur={handleSaveSlug}
@@ -684,7 +685,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
 
           {/* Custom text input — alternative to list */}
           <div style={{ display: 'flex', alignItems: 'center', background: customTrade ? '#0E1116' : '#F5F5F5', borderRadius: 16, overflow: 'hidden', paddingLeft: 16, boxShadow: customTrade ? '0 4px 12px rgba(14,17,22,0.25)' : 'none' }}>
-            <input
+            <input maxLength={LIMIT.name}
               value={customTrade}
               onChange={e => setCustomTrade(e.target.value)}
               onBlur={handleSaveCustomTrade}

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { matchesProject } from '@/lib/invoiceProjects';
+import { LIMIT } from '@/lib/textLimits';
 
 // Raised card with a selection circle: reads as something to tap, unlike the flat fields
 const card = { flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, minHeight: 72, padding: '12px 16px', borderRadius: 16, border: '1.5px solid var(--m-grab)', background: 'var(--m-card)', color: 'var(--m-ink)', boxShadow: '0 4px 10px -6px rgba(14,17,22,0.35)', textAlign: 'left', cursor: 'pointer' };
@@ -38,7 +39,7 @@ export default function InvoiceProjectPicker({ workspaces, workspaceId, onWorksp
 
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, height: 52, flexShrink: 0, padding: '0 14px', borderRadius: 16, background: 'var(--m-card)', color: 'var(--m-neutral-text)' }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-        <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('search')} aria-label={t('search')}
+        <input maxLength={LIMIT.search} type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('search')} aria-label={t('search')}
           style={{ flex: 1, minWidth: 0, height: 44, border: 0, background: 'transparent', fontSize: 16, color: 'var(--m-ink)' }} />
       </label>
 

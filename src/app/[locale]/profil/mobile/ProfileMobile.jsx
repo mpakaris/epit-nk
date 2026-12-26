@@ -8,6 +8,7 @@ import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
 import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
+import { LIMIT } from '@/lib/textLimits';
 
 const BG      = '#44413B';
 const DEEP    = '#121110';
@@ -71,8 +72,8 @@ function FldInput({ value, onChange, placeholder, disabled, type = 'text', texta
     fontSize: 16, fontWeight: 500, color: '#0E1116',
     opacity: disabled ? 0.6 : 1,
   };
-  if (textarea) return <textarea value={value} onChange={onChange} placeholder={placeholder} style={{ ...base, height: 88, padding: '12px 16px', resize: 'none', fontFamily: 'inherit' }} />;
-  return <input type={type} value={value} onChange={onChange} placeholder={placeholder} disabled={disabled} style={{ ...base, height: 52 }} />;
+  if (textarea) return <textarea maxLength={LIMIT.long} value={value} onChange={onChange} placeholder={placeholder} style={{ ...base, height: 88, padding: '12px 16px', resize: 'none', fontFamily: 'inherit' }} />;
+  return <input maxLength={LIMIT.address} type={type} value={value} onChange={onChange} placeholder={placeholder} disabled={disabled} style={{ ...base, height: 52 }} />;
 }
 
 function SheetSaveBtn({ onSave, label, busy }) {

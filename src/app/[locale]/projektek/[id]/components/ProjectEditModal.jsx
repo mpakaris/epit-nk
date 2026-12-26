@@ -9,6 +9,7 @@ import useJobClient from '@/hooks/useJobClient';
 import ProjectClientField from '@/components/ProjectClientField';
 import Modal from '@/components/Modal';
 import NewClientModal from '@/components/NewClientModal';
+import { LIMIT } from '@/lib/textLimits';
 
 const nextDay  = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
 const todayStr = () => new Date().toISOString().split('T')[0];
@@ -101,13 +102,13 @@ export default function ProjectEditModal({ isOpen, onClose, project, clients, on
           {/* Name */}
           <div>
             <label style={LABEL}>{t('projectNameLabel')}</label>
-            <input type="text" className="dk-input" value={name} onChange={e => setName(e.target.value)} />
+            <input maxLength={LIMIT.name} type="text" className="dk-input" value={name} onChange={e => setName(e.target.value)} />
           </div>
 
           {/* Description */}
           <div>
             <label style={LABEL}>{t('descriptionLabel')}</label>
-            <textarea rows={2} className="dk-input" value={desc} onChange={e => setDesc(e.target.value)}style={{ height: 'auto', padding: '12px 14px', resize: 'none' }} />
+            <textarea maxLength={LIMIT.prompt} rows={2} className="dk-input" value={desc} onChange={e => setDesc(e.target.value)}style={{ height: 'auto', padding: '12px 14px', resize: 'none' }} />
           </div>
 
           {/* Dates */}

@@ -9,6 +9,7 @@ import {
 import Lightbox from '@/components/Lightbox';
 import { PORTAL_I18N } from '@/lib/landingI18n';
 import { useLandingLocale } from '@/hooks/useLandingLocale';
+import { LIMIT } from '@/lib/textLimits';
 
 // ── constants ─────────────────────────────────────────────────────────────────
 
@@ -380,7 +381,7 @@ function QuoteCard({ quote, thread, onRespond, onQuestionSent, termsPdfUrl, term
           </p>
           <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '0 0 0.75rem' }}>{i.acceptNote}</p>
           <label style={{ fontSize: '0.8rem', fontWeight: 700, color: BRAND, display: 'block', marginBottom: '0.4rem' }}>{i.acceptCommentLabel}</label>
-          <textarea value={comment} onChange={e => setComment(e.target.value)} placeholder={i.acceptCommentPh} rows={2}
+          <textarea maxLength={LIMIT.text} value={comment} onChange={e => setComment(e.target.value)} placeholder={i.acceptCommentPh} rows={2}
             style={{ width: '100%', boxSizing: 'border-box', border: '1.5px solid #e2e8f0', borderRadius: 10, padding: '0.65rem 0.85rem', fontSize: '0.875rem', fontFamily: FONT, resize: 'vertical', outline: 'none', marginBottom: '1.25rem' }} />
           {respondError && <p style={{ margin: '-0.75rem 0 1rem', fontSize: '0.825rem', color: '#dc2626' }}>{respondError}</p>}
           <div style={{ display: 'flex', gap: '0.6rem', justifyContent: 'flex-end' }}>
@@ -399,7 +400,7 @@ function QuoteCard({ quote, thread, onRespond, onQuestionSent, termsPdfUrl, term
             {i.rejectDesc} <strong style={{ color: BRAND }}>{quote.title}</strong>
           </p>
           <label style={{ fontSize: '0.8rem', fontWeight: 700, color: BRAND, display: 'block', marginBottom: '0.4rem' }}>{i.rejectReasonLabel}</label>
-          <textarea value={comment} onChange={e => setComment(e.target.value)} placeholder={i.rejectPh} rows={3}
+          <textarea maxLength={LIMIT.text} value={comment} onChange={e => setComment(e.target.value)} placeholder={i.rejectPh} rows={3}
             style={{ width: '100%', boxSizing: 'border-box', border: '1.5px solid #e2e8f0', borderRadius: 10, padding: '0.65rem 0.85rem', fontSize: '0.875rem', fontFamily: FONT, resize: 'vertical', outline: 'none', marginBottom: comment.trim().length > 0 && comment.trim().length < 10 ? '0.4rem' : '1.25rem' }} />
           {comment.trim().length > 0 && comment.trim().length < 10 && <p style={{ margin: '0 0 1rem', fontSize: '0.775rem', color: '#94a3b8' }}>{i.rejectMinHint}</p>}
           {respondError && <p style={{ margin: '-0.5rem 0 1rem', fontSize: '0.825rem', color: '#dc2626' }}>{respondError}</p>}
@@ -423,7 +424,7 @@ function QuoteCard({ quote, thread, onRespond, onQuestionSent, termsPdfUrl, term
           ) : (
             <>
               <p style={{ fontSize: '0.875rem', color: '#475569', margin: '0 0 0.75rem' }}>{i.questionDesc}</p>
-              <textarea autoFocus value={comment} onChange={e => setComment(e.target.value)} placeholder={i.questionPh} rows={4}
+              <textarea maxLength={LIMIT.text} autoFocus value={comment} onChange={e => setComment(e.target.value)} placeholder={i.questionPh} rows={4}
                 style={{ width: '100%', boxSizing: 'border-box', border: '1.5px solid #e2e8f0', borderRadius: 10, padding: '0.65rem 0.85rem', fontSize: '0.875rem', fontFamily: FONT, resize: 'vertical', outline: 'none', marginBottom: comment.trim().length > 0 && comment.trim().length < 10 ? '0.4rem' : '1.25rem' }} />
               {comment.trim().length > 0 && comment.trim().length < 10 && <p style={{ margin: '0 0 1rem', fontSize: '0.775rem', color: '#94a3b8' }}>{i.questionMinHint}</p>}
               {respondError && <p style={{ margin: '-0.5rem 0 1rem', fontSize: '0.825rem', color: '#dc2626' }}>{respondError}</p>}

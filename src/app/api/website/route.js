@@ -4,6 +4,7 @@ import { resolveEffectiveUserId } from '@/lib/godMode';
 import { logAudit } from '@/lib/audit';
 import { checkGate } from '@/lib/checkGate';
 import { editableWebsiteFields } from '@/lib/websiteTier';
+import { listLimitBlock } from '@/lib/listLimits';
 
 const SECTION_ORDER = [
   'hero', 'about', 'services', 'certifications', 'gallery',
@@ -57,6 +58,8 @@ export async function POST(request) {
   if (!user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const body = await request.json();
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
   const admin = createAdminClient();
   const effectiveUserId = await resolveEffectiveUserId(request, user, admin);
 

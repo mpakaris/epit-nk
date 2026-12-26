@@ -7,6 +7,7 @@ import { formatHUF, formatDate, QUOTE_STATUSES } from '@/lib/constants';
 import { ConfirmModal, AlertModal } from '@/components/Modal';
 import { FileText, ArrowLeft, Building2, Search } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function SuperAdminQuotesPage() {
   const { isSuperAdmin, loading, entities, quotes, quoteEntries, clients, deleteQuote } = useApp();
@@ -55,7 +56,7 @@ export default function SuperAdminQuotesPage() {
       <div style={{ display: 'flex', gap: '0.65rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
         <div style={{ position: 'relative', flex: 1, minWidth: 160 }}>
           <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input type="text" className="form-control" placeholder="Search quotes…" value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: '2.1rem' }} />
+          <input maxLength={LIMIT.search} type="text" className="form-control" placeholder="Search quotes…" value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: '2.1rem' }} />
         </div>
         <select className="form-control" style={{ minWidth: 150 }} value={entityFilter} onChange={e => setEntityFilter(e.target.value)}>
           <option value="">All entities</option>

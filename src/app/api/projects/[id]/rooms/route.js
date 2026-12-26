@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkSectionLimit } from '@/lib/subscriptionLimits';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { listLimitBlock } from '@/lib/listLimits';
 
 async function getCtx(projectId, userId) {
   const admin = createAdminClient();
@@ -64,6 +65,8 @@ export async function POST(request, { params }) {
 
   const body = await request.json();
   const { name, size_m2, work_types, description, quoted_amount_net, sort_order, source_section_id } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
   if (!name?.trim()) return Response.json({ error: 'A helyiség neve kötelező' }, { status: 400 });
 
   const { data: room, error: insertErr } = await ctx.admin.from('project_rooms').insert([{

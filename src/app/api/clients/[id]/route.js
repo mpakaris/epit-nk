@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { listLimitBlock } from '@/lib/listLimits';
 
 async function getCallerAndClient(id) {
   const supabase = await createClient();
@@ -28,6 +29,8 @@ export async function PATCH(request, { params }) {
 
   const body = await request.json();
   const { collectiveShares, sharesGdprConfirmed, ...rest } = body;
+  const tooMany = listLimitBlock(body);
+  if (tooMany) return tooMany;
 
   const allowed = ['name', 'address', 'phone', 'email', 'notes', 'discount_percent', 'company_name', 'tax_number'];
   const update = {};

@@ -21,6 +21,7 @@ import Modal, { AlertModal } from '@/components/Modal';
 import PageSpinner from '@/components/PageSpinner';
 import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
 import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/components/SubscriptionStatusSheets';
+import { LIMIT } from '@/lib/textLimits';
 
 const HEADER_COLOR = '#B45309';
 
@@ -1286,7 +1287,7 @@ export default function ElofizetesDesktop() {
           )}
           <div>
             <label style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#0E1116', marginBottom: 6 }}>{tk('collectiveName')}</label>
-            <input
+            <input maxLength={LIMIT.name}
               type="text"
               required
               autoFocus

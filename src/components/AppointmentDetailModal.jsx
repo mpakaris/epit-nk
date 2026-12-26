@@ -10,6 +10,7 @@ import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
 import { AlertTriangle, ExternalLink, Ruler, FileText, FolderKanban, CalendarDays, Loader2 } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { LIMIT } from '@/lib/textLimits';
 
 const TYPE_ICON  = { felmeres: Ruler, ajanlat: FileText, projekt: FolderKanban };
 const TYPE_COLOR = { felmeres: '#2563eb', ajanlat: '#7c3aed', projekt: '#059669' };
@@ -155,7 +156,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
             {/* Title */}
             <div>
               <label className="form-label">{t('titleLabel')}</label>
-              <input
+              <input maxLength={LIMIT.name}
                 autoFocus
                 style={INPUT}
                 value={title}

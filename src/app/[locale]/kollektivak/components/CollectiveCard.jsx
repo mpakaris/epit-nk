@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { formatDate } from '@/lib/constants';
 import { TIER_DISPLAY } from '@/lib/collectivesService';
+import { LIMIT } from '@/lib/textLimits';
 
 const ROLE_COLOR = { owner: 'var(--accent)', contributor: 'var(--success-text)' };
 const ROLE_BG    = { owner: 'var(--accent-light)', contributor: 'var(--success-bg)' };
@@ -105,7 +106,7 @@ export default function CollectiveCard({
         <div style={{ flex: 1, minWidth: 0 }}>
           {isOwner && editingName ? (
             <form onSubmit={e => { e.preventDefault(); saveName(); }} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.15rem' }}>
-              <input autoFocus className="form-control" value={nameValue} onChange={e => setNameValue(e.target.value)} onBlur={saveName} onKeyDown={e => e.key === 'Escape' && setEditingName(false)} style={{ fontSize: '1rem', fontWeight: 800, padding: '0.2rem 0.5rem', height: 'auto' }} disabled={savingName} />
+              <input maxLength={LIMIT.name} autoFocus className="form-control" value={nameValue} onChange={e => setNameValue(e.target.value)} onBlur={saveName} onKeyDown={e => e.key === 'Escape' && setEditingName(false)} style={{ fontSize: '1rem', fontWeight: 800, padding: '0.2rem 0.5rem', height: 'auto' }} disabled={savingName} />
               <button type="submit" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--success-text)', padding: '0.2rem', display: 'flex' }}>
                 {savingName ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
               </button>

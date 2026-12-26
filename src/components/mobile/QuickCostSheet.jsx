@@ -13,6 +13,7 @@ import {
   ChevronLeft, ChevronRight, Home,
 } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { LIMIT } from '@/lib/textLimits';
 
 const CAT_ICONS = {
   'material':  '📦',
@@ -317,7 +318,7 @@ export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }
             <div style={{ maxHeight: 220, overflowY: 'auto' }}>
               {aiItems.map((item, i) => (
                 <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 48px 76px 28px', gap: 4, padding: '5px 8px', borderBottom: i < aiItems.length - 1 ? '1px solid var(--border-subtle)' : 'none', background: '#fff', alignItems: 'center' }}>
-                  <input type="text" value={item.name || ''} onChange={e => updateAiItem(i, 'name', e.target.value)} placeholder={t('namePh')}
+                  <input maxLength={LIMIT.name} type="text" value={item.name || ''} onChange={e => updateAiItem(i, 'name', e.target.value)} placeholder={t('namePh')}
                     style={{ fontSize: 12, padding: '3px 5px', border: '1px solid var(--border-subtle)', borderRadius: 5, background: 'var(--bg-subtle)', color: 'var(--text-primary)', width: '100%', minWidth: 0 }} />
                   <input type="number" value={item.quantity ?? 1} onChange={e => updateAiItem(i, 'quantity', e.target.value)} min="0" step="0.01"
                     style={{ fontSize: 12, padding: '3px 4px', border: '1px solid var(--border-subtle)', borderRadius: 5, background: 'var(--bg-subtle)', color: 'var(--text-primary)', width: '100%', fontFamily: 'var(--font-mono)', textAlign: 'right' }} />
@@ -343,7 +344,7 @@ export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }
       <div>
         <label style={S.label}>{t('descLabel')}</label>
         <div style={{ position: 'relative' }}>
-          <input type="text" className="form-control" placeholder={t('descPh')} value={invDesc} onChange={e => setInvDesc(e.target.value)} style={{ paddingRight: invDesc ? '2rem' : undefined }} />
+          <input maxLength={LIMIT.line} type="text" className="form-control" placeholder={t('descPh')} value={invDesc} onChange={e => setInvDesc(e.target.value)} style={{ paddingRight: invDesc ? '2rem' : undefined }} />
           {invDesc && (
             <button type="button" onClick={() => setInvDesc('')}
               style={{ position: 'absolute', right: '0.5rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '2px', display: 'flex', alignItems: 'center' }}>

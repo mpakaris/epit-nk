@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Loader2, Check, Trash2, Send, FileText, X, Image as ImageIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Modal from '@/components/Modal';
+import { LIMIT } from '@/lib/textLimits';
 
 export const STATUS_DISPLAY = {
   pending:   { labelKey: 'statusPending',  bg: '#fefce8', color: '#a16207' },
@@ -264,7 +265,7 @@ export default function PaymentPlanModal({
             ? <p style={{ fontSize: 12, color: '#5A5F68', margin: '0 0 8px' }}>{t('invoiceSendEmailPrefilled')}</p>
             : <p style={{ fontSize: 12, color: '#5A5F68', margin: '0 0 8px' }}>{t('invoiceSendNoEmailHint')}</p>
           }
-          <input autoFocus type="email" className="dk-input" value={sendEmail} onChange={e => setSendEmail(e.target.value)} style={{ width: '100%' }} />
+          <input maxLength={LIMIT.email} autoFocus type="email" className="dk-input" value={sendEmail} onChange={e => setSendEmail(e.target.value)} style={{ width: '100%' }} />
         </div>
         {error && (
           <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', color: 'var(--danger-text)', padding: '0.55rem 0.75rem', borderRadius: 10, fontSize: 13 }}>

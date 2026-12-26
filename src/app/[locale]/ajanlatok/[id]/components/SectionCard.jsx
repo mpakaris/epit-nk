@@ -13,6 +13,7 @@ import BottomSheet from '@/components/mobile/BottomSheet';
 import AreaSummary, { WINDOW_M2, DOOR_M2, PILL_STYLE } from './AreaSummary';
 import SectionPhotoZone from './SectionPhotoZone';
 import { TYPE_ICONS, TYPE_COLORS, QUOTE_ENTRY_LABELS } from './constants';
+import { LIMIT } from '@/lib/textLimits';
 
 export default function SectionCard({ section, surveyEntry, surveyId, quoteId, canEdit, isQuoteOwner, currentUserId, onDelete, onAddEntry, onEditEntry, onDeleteEntry, sectionEntries, quote, onEntriesGenerated, sectionMediaItems = [] }) {
   const { updateQuoteSection, activeCollectiveId, createQuoteEntry, deleteQuoteEntry, userCurrency } = useApp();
@@ -169,7 +170,7 @@ export default function SectionCard({ section, surveyEntry, surveyId, quoteId, c
       <div style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--accent)', letterSpacing: '0.05em', marginBottom: '0.75rem', paddingRight: '1.5rem' }}>Szerkesztés: {section.name}</div>
       <div className="form-group">
         <label className="form-label">Helyiség neve *</label>
-        <input type="text" className="form-control" autoFocus value={name} onChange={e => setName(e.target.value)} onBlur={saveOnly} />
+        <input maxLength={LIMIT.name} type="text" className="form-control" autoFocus value={name} onChange={e => setName(e.target.value)} onBlur={saveOnly} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '0.5rem', marginBottom: computedArea != null ? '0.25rem' : '0.5rem' }}>
         <div className="form-group" style={{ margin: 0 }}><label className="form-label">Szél. (m)</label><input type="number" min="0" step="0.1" className="form-control" value={widthM} onChange={e => setWidthM(e.target.value)} onBlur={saveOnly} placeholder="3.5" /></div>
@@ -189,7 +190,7 @@ export default function SectionCard({ section, surveyEntry, surveyId, quoteId, c
       </div>
       <div className="form-group" style={{ marginBottom: '1rem' }}>
         <label className="form-label">Leírás</label>
-        <textarea
+        <textarea maxLength={LIMIT.prompt}
           rows={7}
           className="form-control"
           value={description}
