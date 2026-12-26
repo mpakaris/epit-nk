@@ -6,8 +6,8 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 
 ## Before launch (audit 2026-12-26)
 
-- [ ] **The GitHub repository is public.** Make it private. The database backup with client records is removed from the tree but stays in the history of every pushed branch: rewrite history, and treat the data as exposed.
-- [ ] **Apply `213_basic_billing_and_member_status.sql` to production.** Not applied: a Basic purchase (test mode) granted the plan but the subscription row was refused, so it could not be upgraded or cancelled and a second checkout was allowed. Afterwards repeat: buy Basic, upgrade, cancel, resume.
+- [ ] **The GitHub repository is public.** History was rewritten and force-pushed 2026-12-26, so no branch holds the database backup. GitHub still serves it by old commit id: ask GitHub Support to remove cached views and unreferenced commits, or make the repository private. Delete `~/epitek-db-backups/repo-before-rewrite-2026-12-26.bundle` once nothing is missing. Other clones must be cloned again.
+- [ ] 213 applied 2026-12-26 (reported by the owner). Repeat: buy Basic, upgrade, cancel, resume.
 - [ ] Confirm 212, 214, 221 and 224 are applied (not checkable from the API). 211, 215-220, 222 and 223 are live.
 - [ ] 223 is applied but `main` has no private invoice file route: deploy this branch, or invoice files are broken on the live site.
 - [ ] Set `ADMIN_EMAIL` in Vercel; failure alerts (`lib/alertOwner.js`) send only in production. Trigger one to prove delivery. A cron that never runs is not detected.

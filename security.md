@@ -7,7 +7,7 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 1. **Sign-up metadata sets the role** (migration 204). Fixed by `214_lock_down_roles.sql`, applied to production 2026-12-25. Role audit the same day found no unknown privileged account.
 2. **Platform `admin` could take over or delete accounts.** Fixed in code: `reset-password` and `delete-user` are superadmin only; only a superadmin can create an `admin`. Open until deployed.
 3. **Old default password.** Removed from the code 2026-12-26; it is still in git history. Accounts created or reset with it may still use it: reset them, starting with `must_change_password = true`. The forced change is only a client redirect.
-4. **Database backup in git history, repository public** (found 2026-12-26). `backup_before_refactor_*.json` (19 client records with contact details, user emails) could be downloaded without a login. Removed from the tree 2026-12-26, still in history. Make the repository private, rewrite history, and treat the data as exposed (GDPR: consider the notification duty).
+4. **Database backup in git history, repository public** (found 2026-12-26). `backup_before_refactor_*.json` (19 client records with contact details, user emails) could be downloaded without a login. Removed from the history of all branches 2026-12-26; GitHub may still serve it by old commit id until Support purges it. The repository is still public. Treat the data as exposed (GDPR: consider the notification duty).
 
 ## High
 
