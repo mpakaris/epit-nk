@@ -47,7 +47,7 @@ createClient()       // @/lib/supabase/client  - client components only
 
 **Key libs (`src/lib/`):** `calculations.js` · `constants.js` (`formatMoney`, `formatDate`, `QUOTE_STATUSES`) · `permissions.js` (`canMutateDoc`, `canMutateEntry`) · `featureGates.js` / `checkGate.js` / `aiGate.js` (tiers) · `readOnlyGuard.js` · `collectiveGuard.js` · `transferLock.js` · `audit.js` · `godMode.js` · `podColor.js` · `publicRoutes.js`.
 
-**AppContext (`useApp()`):** `currentUser` (effective user), `realUser`, `impersonating`, `isSuperAdmin`, `isAdmin`, `activeCollectiveId`, `collectives`, `setActiveContext`, `contextSwitching`, `isDemoMode`, data arrays.
+**AppContext (`useApp()`):** `currentUser` (effective user), `realUser`, `impersonating`, `isSuperAdmin`, `isAdmin`, `activeCollectiveId`, `collectives`, `setActiveContext`, `contextSwitching`, data arrays.
 
 ---
 
@@ -58,7 +58,7 @@ createClient()       // @/lib/supabase/client  - client components only
 **Roles:** `superadmin` (there is exactly one) · collective `owner` (full access) · `contributor` (adds own entries, no document CRUD) · `user`.
 
 **Routes:** `/felmeres` surveys · `/ajanlatok` quotes · `/projektek` projects · `/ugyfelek` clients · `/elozetesek` pre-checks · `/sablonok` templates · `/naptar` calendar · `/naplo` diary · `/kollektivak` collectives · `/weboldalam` website builder · `/elofizetes` subscription.
-**Public:** `/pro/[slug]` tradesperson page · `/portal` client portal (email OTP; there is no `/clients/[id]` page) · `/precheck/[token]` client pre-check form · `/p/[token]` diary share · `/demo/*`.
+**Public:** `/pro/[slug]` tradesperson page · `/portal` client portal (email OTP; there is no `/clients/[id]` page) · `/precheck/[token]` client pre-check form · `/p/[token]` diary share.
 
 A new public route goes into `src/lib/publicRoutes.js`, and check the matcher in `src/proxy.js`.
 
@@ -95,8 +95,8 @@ Never `.delete()` on `projects`, `quotes`, `surveys`, `clients`, `invoices`, `di
 ```
 Clients are always personal, never collective (GDPR).
 
-## R6 Demo mode navigation
-Every `<Link>` and `router.push()` in shared components needs the prefix: `const navPrefix = isDemoMode ? '/demo' : '';`
+## R6 Demo mode (removed)
+There is no demo. Do not add `isDemoMode` checks or `/demo` prefixes; leftover ones are dead code to delete.
 
 ## R7 Design tokens
 No hardcoded hex or radius in JSX `style`. Use CSS variables or the `.dk-*` classes.
@@ -197,5 +197,4 @@ In `AppContext`, the internal `currentUser` state is always the superadmin's own
 # Other notes
 
 - **Payments:** Creem. `POST /api/checkout`; webhooks at `POST /api/webhooks/creem`; plan writes go through `src/lib/billing.js`, pure rules in `billingPlans.js`. Local webhooks need ngrok: set `NEXT_PUBLIC_APP_URL` to it and browse through it.
-- **Demo mode:** `DemoProvider` replaces `AppContext` with fake data in `localStorage` (`epitek_demo_state`). Bump `SEED_VERSION` in `src/context/demo/seed.js` to reset. Most demo pages re-export the `[locale]` pages.
 - **Knowledge base search** (`POST /api/knowledge-base/search`, superadmin): if results are poor or a source returns nothing, check that `knowledge_base_search` still sets `SET LOCAL hnsw.ef_search = 400` and is `VOLATILE` (migration 173). See `docs/architecture/knowledge-base-sources.md`.

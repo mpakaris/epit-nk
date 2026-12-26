@@ -30,7 +30,7 @@ export default function ProjectBoard({ cardData }) {
   const router = useRouter();
   const {
     surveys = [], quotes = [], projects = [], clients = [], collectives = [], quoteEntries = [], quoteSections = [],
-    activeCollectiveId, isDemoMode, userCurrency, refreshSupabaseData,
+    activeCollectiveId, userCurrency, refreshSupabaseData,
   } = useApp();
   const { preChecks, jobs, reload } = cardData;
 
@@ -69,11 +69,11 @@ export default function ProjectBoard({ cardData }) {
     return t(`pipeline.step.${type}`);
   };
 
-  const open = (route, id) => router.push(`${isDemoMode ? '/demo' : ''}/${route}/${id}`);
+  const open = (route, id) => router.push(`${''}/${route}/${id}`);
   const tapStep = (step, docs) => (docs.length === 1 ? open(step.route, docs[0].id) : setChoose({ step, docs }));
 
-  const manageable = (g) => (g.jobId || isDemoMode) && !g.locked;
-  const assignable = (g) => canAssign && !g.locked && (g.clientJobIds.length > 0 || isDemoMode);
+  const manageable = (g) => (g.jobId) && !g.locked;
+  const assignable = (g) => canAssign && !g.locked && (g.clientJobIds.length > 0);
   const hasMenu = (g) => (manageable(g) && (canRename || canClose)) || assignable(g);
   const fromMenu = (run) => () => { const g = menu; setMenu(null); run(g); };
   // Money is only summed while the quote filter is on, as on the phone

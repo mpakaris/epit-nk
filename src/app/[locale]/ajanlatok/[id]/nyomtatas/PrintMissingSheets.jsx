@@ -9,7 +9,7 @@ import useClientRights from '@/hooks/useClientRights';
 import { useApp } from '@/context/AppContext';
 
 // ─── Missing fields sheet / modal ─────────────────────────────────────────────
-export function MissingSheet({ profile, checklist, navPrefix, quoteId, onClose, onSaved, t, isModal }) {
+export function MissingSheet({ profile, checklist, quoteId, onClose, onSaved, t, isModal }) {
   const profileItems = checklist.filter(c => c.isProfile && !c.ok);
 
   const initial = {

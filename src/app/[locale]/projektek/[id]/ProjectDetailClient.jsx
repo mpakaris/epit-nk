@@ -93,7 +93,6 @@ function ProjectDetailClientInner({
     createClient,
     clients: ctxClients,
     collectives,
-    isDemoMode,
     refreshSupabaseData,
     projects: ctxProjects,
     userCurrency,
@@ -112,8 +111,7 @@ function ProjectDetailClientInner({
     other:     'catOther',
   };
   const catLabel = (id) => CAT_LABEL_KEYS[id] ? tP(CAT_LABEL_KEYS[id]) : id;
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const AppLink = LocaleLink;
   const isMobile = useMobile();
 
   const projectRooms = React.useMemo(() => {
@@ -164,7 +162,7 @@ function ProjectDetailClientInner({
     if (sheet !== 'invoice' && sheet !== 'diary') return;
     if (sheet === 'invoice') setShowQuickCostSheet(true);
     else setShowQuickDiarySheet(true);
-    router.replace(`${isDemoMode ? '/demo' : ''}/projektek/${project.id}`, { scroll: false });
+    router.replace(`${''}/projektek/${project.id}`, { scroll: false });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [editingDiaryEntry, setEditingDiaryEntry] = useState(null);
@@ -710,7 +708,7 @@ function ProjectDetailClientInner({
                 <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{linkedSurvey.title}</div>
               </div>
             </div>
-            <AppLink href={`${navPrefix}/felmeres/${linkedSurvey.id}`} className="btn btn-secondary btn-sm"><Ruler size={13} /> {t('viewBtn')}</AppLink>
+            <AppLink href={`/felmeres/${linkedSurvey.id}`} className="btn btn-secondary btn-sm"><Ruler size={13} /> {t('viewBtn')}</AppLink>
           </div>
         );
       })()}
@@ -1190,7 +1188,7 @@ function ProjectDetailClientInner({
         );
       })()}
 
-      {!isDemoMode && canManageProject && !isClosed && (canPortal ? (
+      {canManageProject && !isClosed && (canPortal ? (
         <PortalShareSection
           project={project}
           invoices={fin.projectInvoices.filter(i => i.is_approved !== false)}
@@ -1201,7 +1199,7 @@ function ProjectDetailClientInner({
       ) : <UpgradePrompt target="basic" variant="inline" />)}
 
       {/* Collective team discussion */}
-      {project.collective_id && !isDemoMode && (
+      {project.collective_id && (
         <CollectiveChatSection collectiveId={project.collective_id} projectId={project.id} />
       )}
 
@@ -1270,7 +1268,7 @@ function ProjectDetailClientInner({
                           <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', fontFamily: 'var(--font-mono)' }}>{fmtMoney(grossTotal)}</span>
                         </div>
                       </div>
-                      <AppLink href={`${navPrefix}/ajanlatok/${linkedQuoteAside.id}`} className="dk-btn dk-btn-l" style={{ justifyContent: 'center', fontSize: 13 }}>
+                      <AppLink href={`/ajanlatok/${linkedQuoteAside.id}`} className="dk-btn dk-btn-l" style={{ justifyContent: 'center', fontSize: 13 }}>
                         <FileText size={14} /> {t('viewBtn')}
                       </AppLink>
                     </section>
@@ -1484,7 +1482,7 @@ function ProjectDetailClientInner({
         documentId={project.id}
         lockedReason={project.locked_reason}
         transferAttempts={transferAttemptCount}
-        onDelete={async () => { await ctxDeleteProject(project.id); router.push(`${navPrefix}/projektek`); }}
+        onDelete={async () => { await ctxDeleteProject(project.id); router.push('/projektek'); }}
         onUnlocked={() => setLockedModalOpen(false)}
         onKeepReadOnly={() => setLockedModalOpen(false)}
       />
@@ -1518,8 +1516,7 @@ function ProjectDetailClientInner({
           rooms={projectRooms}
           splits={invoiceSplits.filter(s => s.invoice_id === detailInvoice.id)}
           onClose={() => setDetailInvoice(null)}
-          actions={!isDemoMode && (
-            <InvoiceActions
+          actions={(<InvoiceActions
               key={detailInvoice.id}
               invoice={detailInvoice}
               clientEmail={client?.email}
@@ -1530,8 +1527,7 @@ function ProjectDetailClientInner({
                 setDetailInvoice(prev => (prev ? { ...prev, ...patch } : prev));
                 await refreshSupabaseData?.();
               }}
-            />
-          )}
+            />)}
           onDelete={!isReadOnly ? handleDeleteInvoice : undefined}
           onSave={!isReadOnly ? handleSaveInvoice : undefined}
           onSaveSplits={!isReadOnly ? handleSaveSplits : undefined}

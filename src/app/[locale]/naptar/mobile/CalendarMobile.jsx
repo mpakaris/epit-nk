@@ -31,11 +31,10 @@ export default function CalendarMobile() {
   const locale = useLocale();
   const router = useRouter();
 
-  const { projects = [], quotes = [], clients = [], loading, projectRooms, isDemoMode, collectives, activeCollectiveId } = useApp();
+  const { projects = [], quotes = [], clients = [], loading, projectRooms, collectives, activeCollectiveId } = useApp();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const AppLink = LocaleLink;
 
   const [view,            setView]            = useState('grid');
   const [currentDate,     setCurrentDate]     = useState(new Date());
@@ -56,8 +55,8 @@ export default function CalendarMobile() {
   const today = useMemo(() => { const d = new Date(); d.setHours(0,0,0,0); return d; }, []);
 
   const events = useMemo(
-    () => buildEvents(projects, quotes, clients, projectRooms, appointments, navPrefix),
-    [projects, quotes, clients, projectRooms, appointments, navPrefix]
+    () => buildEvents(projects, quotes, clients, projectRooms, appointments),
+    [projects, quotes, clients, projectRooms, appointments]
   );
 
   // Upcoming events for timeline view
@@ -109,7 +108,7 @@ export default function CalendarMobile() {
 
         {/* Page heading */}
         <button
-          onClick={() => router.push(`${navPrefix}/dashboard`)}
+          onClick={() => router.push(`/dashboard`)}
           style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 0, padding: '0 0 4px 2px', cursor: 'pointer', textAlign: 'left' }}
         >
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--m-ink, #0E1116)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

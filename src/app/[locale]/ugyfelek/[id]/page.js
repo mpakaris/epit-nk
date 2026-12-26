@@ -20,12 +20,11 @@ export default function ClientDetailPage() {
   const isMobile = useMobile();
   const searchParams = useSearchParams();
   const activeThread = searchParams.get('thread');
-  const { loading, dataReady, currentUser, clients, quotes, quoteEntries, projects, invoices, isDemoMode, userCurrency } = useApp();
+  const { loading, dataReady, currentUser, clients, quotes, quoteEntries, projects, invoices, userCurrency } = useApp();
   const fmt = (n) => formatMoney(n, userCurrency);
   const t  = useTranslations('clients');
   const tc = useTranslations('common');
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const AppLink = LocaleLink;
   const [copied, setCopied] = useState(false);
   const [aftersales, setAftersales] = useState(false);
   const tA = useTranslations('aftersales');
@@ -39,7 +38,7 @@ export default function ClientDetailPage() {
     return (
       <div className="container" style={{ paddingTop: '2.5rem', textAlign: 'center' }}>
         <h2>{t('clientNotFound')}</h2>
-        <AppLink href={`${navPrefix}/ugyfelek`} className="btn btn-secondary mt-4"><ArrowLeft size={16} /> {tc('back')}</AppLink>
+        <AppLink href={'/ugyfelek'} className="btn btn-secondary mt-4"><ArrowLeft size={16} /> {tc('back')}</AppLink>
       </div>
     );
   }
@@ -72,7 +71,7 @@ export default function ClientDetailPage() {
   return (
     <div className="container">
       <div style={{ padding: '0.85rem 0 0.25rem' }}>
-        <AppLink href={`${navPrefix}/ugyfelek`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', fontSize: '0.825rem', fontWeight: 600 }}>
+        <AppLink href={'/ugyfelek'} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', fontSize: '0.825rem', fontWeight: 600 }}>
           <ArrowLeft size={15} /> {t('backToClients')}
         </AppLink>
       </div>
@@ -171,14 +170,12 @@ export default function ClientDetailPage() {
       </div>
 
       {/* Messages */}
-      {!isDemoMode && (
-        <div style={{ marginBottom: '1.75rem' }}>
+      {(<div style={{ marginBottom: '1.75rem' }}>
           <h2 style={{ fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }}>
             <MessageSquare size={18} color="var(--accent)" /> {t('messagesSection')}
           </h2>
           <ClientMessages clientId={id} quotes={clientQuotes} t={t} />
-        </div>
-      )}
+        </div>)}
 
       {/* Quotes */}
       <div style={{ marginBottom: '0.75rem' }}>
@@ -207,7 +204,7 @@ export default function ClientDetailPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: '0.95rem' }}>{fmt(qTotal)}</span>
                   <StatusBadge status={q.status} />
-                  <AppLink href={`${navPrefix}/ajanlatok/${q.id}`} className="btn btn-secondary btn-sm" style={{ padding: '0.3rem 0.6rem', fontSize: '0.775rem' }}>
+                  <AppLink href={`/ajanlatok/${q.id}`} className="btn btn-secondary btn-sm" style={{ padding: '0.3rem 0.6rem', fontSize: '0.775rem' }}>
                     {t('detailsBtn')}
                   </AppLink>
                 </div>
@@ -242,7 +239,7 @@ export default function ClientDetailPage() {
                   <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                     <Coins size={14} color="var(--accent)" /> {fmt(pCost)}
                   </span>
-                  <AppLink href={`${navPrefix}/projektek/${p.id}`} className="btn btn-secondary btn-sm" style={{ padding: '0.3rem 0.6rem', fontSize: '0.775rem' }}>
+                  <AppLink href={`/projektek/${p.id}`} className="btn btn-secondary btn-sm" style={{ padding: '0.3rem 0.6rem', fontSize: '0.775rem' }}>
                     {t('detailsBtn')}
                   </AppLink>
                 </div>

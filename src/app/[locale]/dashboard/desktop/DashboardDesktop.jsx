@@ -21,7 +21,7 @@ import '@/styles/dashboard-desktop.css';
 
 export default function DashboardDesktop({ currentUser: initialUser }) {
   const tCommon = useTranslations('common');
-  const { collectives = [], activeCollectiveId, currentUser, isDemoMode } = useApp();
+  const { collectives = [], activeCollectiveId, currentUser } = useApp();
   const cardData = useCardData();
   const counts = useWorkspaceCounts(cardData);
   const [appointmentsSaved, setAppointmentsSaved] = useState(0);
@@ -34,7 +34,6 @@ export default function DashboardDesktop({ currentUser: initialUser }) {
   }, []);
 
   const user = currentUser || initialUser;
-  const prefix = isDemoMode ? '/demo' : '';
   const workspace = collectives.find(c => c.collective_id === activeCollectiveId);
 
   return (
@@ -46,7 +45,7 @@ export default function DashboardDesktop({ currentUser: initialUser }) {
           OkosSzaki
         </h1>
         {user?.subscription_tier === 'trial' && (
-          <Link href={`${prefix}/elofizetes`} className="dk-btn dk-db-trial">
+          <Link href={'/elofizetes'} className="dk-btn dk-db-trial">
             {tCommon('trialBannerKicker')} · {tCommon('trialBannerBtn')}
           </Link>
         )}

@@ -57,8 +57,8 @@ export function useReadOnlyUpgradeContext() {
 
 function UpgradeSheet({ onClose }) {
   const t = useTranslations('upgrade');
-  const { isDemoMode } = useApp();
-  const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
+  const {  } = useApp();
+  const href = `${''}/elofizetes`;
   return (
     <Sheet
       onClose={onClose}
@@ -104,8 +104,8 @@ function UpgradeSheet({ onClose }) {
 
 function ContactOwnerSheet({ onClose, isOwner }) {
   const t = useTranslations('collectiveModal');
-  const { isDemoMode } = useApp();
-  const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
+  const {  } = useApp();
+  const href = `${''}/elofizetes`;
   return (
     <Sheet
       onClose={onClose}

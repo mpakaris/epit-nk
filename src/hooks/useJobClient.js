@@ -9,15 +9,15 @@ import { apiFetch } from '@/lib/apiFetch';
  * documents only show it: it is changed from the project card's menu.
  */
 export default function useJobClient(jobId) {
-  const { jobs: demoJobs, isDemoMode } = useApp();
+  const {  } = useApp();
   const [jobs, setJobs] = useState([]);
 
   useEffect(() => {
-    if (isDemoMode || !jobId) return;
+    if (!jobId) return;
     let stale = false;
     apiFetch('/api/jobs').then(r => (r.ok ? r.json() : null)).then(d => { if (d && !stale) setJobs(d.jobs || []); }).catch(() => {});
     return () => { stale = true; };
-  }, [jobId, isDemoMode]);
+  }, [jobId]);
 
-  return (jobId && (demoJobs || jobs).find(j => j.id === jobId)?.client) || null;
+  return (jobId && (jobs).find(j => j.id === jobId)?.client) || null;
 }

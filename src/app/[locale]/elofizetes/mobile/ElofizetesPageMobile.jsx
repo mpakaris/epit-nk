@@ -97,7 +97,7 @@ function PlanCard({ plan, isCurrent, currentLabel, isOpen, onToggle, isLoading, 
 
 // ── Main component ───────────────────────────────────────────────────────────
 export default function ElofizetesPageMobile() {
-  const { currentUser, refreshSupabaseData, refreshCurrentUser, logout, isDemoMode, collectives: appCollectives } = useApp();
+  const { currentUser, refreshSupabaseData, refreshCurrentUser, logout, collectives: appCollectives } = useApp();
   const router = useRouter();
   const searchParams = useSearchParams();
   const t  = useTranslations('subscription');
@@ -332,7 +332,7 @@ export default function ElofizetesPageMobile() {
 
   // ── Load subscription data on mount ──────────────────────────────────────
   useEffect(() => {
-    if (!currentUser || isDemoMode) return;
+    if (!currentUser) return;
 
     apiFetch('/api/auth/profile')
       .then(r => r.json())

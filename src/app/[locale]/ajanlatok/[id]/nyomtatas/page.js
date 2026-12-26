@@ -48,12 +48,11 @@ export default function OfferPrintPage() {
   const { id } = useParams();
   const router  = useRouter();
   const t = useTranslations('offerPrint');
-  const { quotes, quoteSections, quoteEntries, clients, loading, dataReady, isDemoMode, currentUser, collectives, userCurrency, cacheQuote } = useApp();
+  const { quotes, quoteSections, quoteEntries, clients, loading, dataReady, currentUser, collectives, userCurrency, cacheQuote } = useApp();
   const fmtMoney = (n) => formatMoney(n, userCurrency);
-  const navPrefix = isDemoMode ? '/demo' : '';
 
   const isMobile = useMobile();
-  const [profile,           setProfile]          = useState(isDemoMode ? DEMO_PROFILE_PRINT : null);
+  const [profile,           setProfile]          = useState(null);
   const [freshEntries,      setFreshEntries]      = useState(null);
   const [freshSections,     setFreshSections]     = useState(null);
   const [downloading,       setDownloading]       = useState(false);
@@ -64,7 +63,6 @@ export default function OfferPrintPage() {
   const [activeSheet,       setActiveSheet]       = useState(null);
 
   const doDownload = async () => {
-    if (isDemoMode) { alert(t('demoNoPdf')); return; }
     setDownloading(true);
     try {
       const res = await apiFetch(`/api/quotes/${id}/pdf?accent=${encodeURIComponent(ACCENT)}`, { timeout: 120_000 });
@@ -103,12 +101,10 @@ export default function OfferPrintPage() {
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     apiFetch('/api/auth/profile').then(r => r.json()).then(d => setProfile(d.profile || null));
-  }, [isDemoMode]);
+  }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     apiFetch(`/api/quotes/${id}/sections`)
       .then(r => r.ok ? r.json() : null)
       .then(data => {
@@ -118,7 +114,7 @@ export default function OfferPrintPage() {
         setFreshEntries([...sectioned, ...unsectioned]);
         setFreshSections((data.sections || []).map(({ entries: _e, ...s }) => s));
       });
-  }, [id, isDemoMode]);
+  }, [id]);
 
   useEffect(() => {
     if (!quotes.length) return;
@@ -131,13 +127,13 @@ export default function OfferPrintPage() {
   }, [id, quotes]);
 
   useEffect(() => {
-    if (isDemoMode || !dataReady || !currentUser) return;
+    if (!dataReady || !currentUser) return;
     const q = quotes.find(q => q.id === id);
     if (!q) return;
     const isOwner = q.owner_id === currentUser.id || q.created_by === currentUser.id;
     const isCollectiveMember = q.collective_id && collectives?.some(c => c.collective_id === q.collective_id);
-    if (!isOwner && !isCollectiveMember) router.replace(`${navPrefix}/ajanlatok/${id}`);
-  }, [dataReady, currentUser, id, quotes, collectives, isDemoMode, router, navPrefix]);
+    if (!isOwner && !isCollectiveMember) router.replace(`/ajanlatok/${id}`);
+  }, [dataReady, currentUser, id, quotes, collectives, router]);
 
   if (loading || !dataReady || !profile) {
     return (
@@ -184,7 +180,6 @@ export default function OfferPrintPage() {
   const missing        = [...profileMissing, ...offerMissing];
 
   const handleDownload = () => {
-    if (isDemoMode) { doDownload(); return; }
     if (canOwnerAct && missing.length > 0) {
       if (!isMobile) { setShowMissingModal(true); return; }
       setMissingWarnSheet(true); return;
@@ -250,7 +245,7 @@ export default function OfferPrintPage() {
       <div style={{ padding: isMobile ? '12px 16px 110px' : '24px 24px 48px', display: 'flex', flexDirection: 'column', gap: 12 }}>
 
         {/* Missing fields strips (mobile only — desktop uses toolbar chips) */}
-        {isMobile && !isDemoMode && canOwnerAct && profileMissing.length > 0 && (
+        {isMobile && canOwnerAct && profileMissing.length > 0 && (
           <button type="button" className="no-print" onClick={() => setMissingSheet(true)}
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: '#fff', border: 0, borderRadius: 22, cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.3)' }}>
             <span style={{ width: 40, height: 40, borderRadius: 20, background: '#FFF1E0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -263,7 +258,7 @@ export default function OfferPrintPage() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
         )}
-        {isMobile && !isDemoMode && canOwnerAct && offerMissing.length > 0 && (
+        {isMobile && canOwnerAct && offerMissing.length > 0 && (
           <button type="button" className="no-print" onClick={() => setClientSheet(true)}
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: '#fff', border: 0, borderRadius: 22, cursor: 'pointer', textAlign: 'left', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 10px 20px -16px rgba(14,17,22,0.3)' }}>
             <span style={{ width: 40, height: 40, borderRadius: 20, background: '#FFF1E0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -545,7 +540,6 @@ export default function OfferPrintPage() {
         <MissingSheet
           profile={profile}
           checklist={CHECKLIST}
-          navPrefix={navPrefix}
           quoteId={id}
           onClose={() => setMissingSheet(false)}
           onSaved={setProfile}

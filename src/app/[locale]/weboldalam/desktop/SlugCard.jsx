@@ -7,7 +7,7 @@ import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 
 // Change the public link of the website. The API stays the authority on availability.
-export default function SlugCard({ website, onSaved, isDemoMode, onDemo }) {
+export default function SlugCard({ website, onSaved, onDemo }) {
   const t = useTranslations('website');
   const [slug, setSlug] = useState(website.slug || '');
   const [checking, setChecking] = useState(false);
@@ -26,7 +26,7 @@ export default function SlugCard({ website, onSaved, isDemoMode, onDemo }) {
     latest.current = clean;
     setError(''); setSaved(false); setAvailable(null); setChecking(false);
     clearTimeout(timer.current);
-    if (clean.length < 3 || clean === website.slug || isDemoMode) return;
+    if (clean.length < 3 || clean === website.slug) return;
     setChecking(true);
     timer.current = setTimeout(async () => {
       try {
@@ -43,7 +43,6 @@ export default function SlugCard({ website, onSaved, isDemoMode, onDemo }) {
 
   const save = async (e) => {
     e.preventDefault();
-    if (isDemoMode) { onDemo(); return; }
     const value = toSlug(slug);
     if (value.length < 3) { setError(t('slugTooShort')); return; }
     if (value === website.slug) return;

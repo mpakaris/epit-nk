@@ -36,7 +36,7 @@ export default function InvoiceCapture({ available, tier }) {
   const t = useTranslations('invoicePages');
   const tp = useTranslations('projects');
   const tPods = useTranslations('mobilePods');
-  const { createInvoice, uploadInvoiceImage, userCurrency, projects, clients, collectives, isDemoMode, activeCollectiveId, setActiveContext } = useApp();
+  const { createInvoice, uploadInvoiceImage, userCurrency, projects, clients, collectives, activeCollectiveId, setActiveContext } = useApp();
   const { allowed: useAi } = useFeatureGate('ai_prompts');
   const cameraRef = useRef(null);
   const router = useRouter();
@@ -71,15 +71,13 @@ export default function InvoiceCapture({ available, tier }) {
   const load = async () => {
     const recent = readRecent();
     let all = projects || [];
-    if (!isDemoMode) {
-      try {
+    try {
         const res = await apiFetch('/api/workspace/combined');
         if (res.ok) {
           const data = await res.json();
           all = [...data.personal.projects, ...data.shared.projects];
         }
       } catch { /* offline: the open workspace's projects */ }
-    }
     setLoaded({ projects: all, recent });
   };
 
@@ -149,7 +147,7 @@ export default function InvoiceCapture({ available, tier }) {
     setOpening(true);
     try {
       if ((activeCollectiveId || null) !== saved.collectiveId) await setActiveContext(saved.collectiveId);
-      router.push(`${isDemoMode ? '/demo' : ''}/projektek/${saved.id}`);
+      router.push(`${''}/projektek/${saved.id}`);
       setSaved(null);
     } catch (err) {
       setSaved(prev => ({ ...prev, error: err?.message || tp('ocrFailed') }));

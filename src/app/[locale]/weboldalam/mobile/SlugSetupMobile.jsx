@@ -48,8 +48,8 @@ export default function SlugSetupMobile({ displayName, onCreated }) {
   const router = useRouter();
   const t  = useTranslations('website');
   const tc = useTranslations('common');
-  const { isDemoMode } = useApp();
-  const p  = (path) => isDemoMode ? `/demo${path}` : path;
+  const {  } = useApp();
+  const p  = (path) => path;
 
   const prefill = splitDisplayName(displayName);
   const [trades,     setTrades]     = useState([]);

@@ -128,11 +128,10 @@ export default function OfferNewMobile() {
   const {
     currentUser, surveys: allSurveys = [], clients = [],
     collectives: memberships = [], createQuote, createQuoteSection, createQuoteEntry,
-    createClient, isDemoMode, quotes = [], cacheQuote,
+    createClient, quotes = [], cacheQuote,
   } = useApp();
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
+  const p = useCallback((path) => `${path}`, []);
 
   // ── Navigation stack ──────────────────────────────────────────────────────
   const initialWs = searchParams.get('ws') || 'personal';

@@ -18,12 +18,11 @@ export default function PreCheckListDesktop() {
   const tc = useTranslations('common');
   const locale = useLocale();
   const router = useRouter();
-  const { activeCollectiveId, isDemoMode, collectives = [] } = useApp();
+  const { activeCollectiveId, collectives = [] } = useApp();
   const { allowed } = useFeatureGate('pre_check', { inCollective: false });
   const [rows, setRows] = useState(null);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
-  const prefix = isDemoMode ? '/demo' : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +55,7 @@ export default function PreCheckListDesktop() {
           <input type="search" maxLength={LIMIT.search} className="dk-input" value={search} onChange={e => setSearch(e.target.value)} aria-label={t('listSectionTitle')} style={{ paddingLeft: 42, width: '100%', borderRadius: 23, height: 44 }} />
         </label>
         {canCreateHere && (
-          <button type="button" className="dk-btn dk-btn-w" onClick={() => router.push(`${prefix}/elozetesek/uj`)}>
+          <button type="button" className="dk-btn dk-btn-w" onClick={() => router.push('/elozetesek/uj')}>
             <Plus size={20} aria-hidden="true" /> {t('createOptionLabel')}
           </button>
         )}
@@ -70,7 +69,7 @@ export default function PreCheckListDesktop() {
               {error && <div style={{ padding: 16 }}><span className="dk-error" role="alert">{error}</span></div>}
               {shown.map(r => (
                 <button key={r.id} type="button" className="dk-tr dk-sr" style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 130px 130px' }}
-                  onClick={() => router.push(`${prefix}/elozetesek/${r.id}`)}>
+                  onClick={() => router.push(`/elozetesek/${r.id}`)}>
                   <b style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</b>
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.contact_name || r.contact_email || r.contact_phone || '—'}</span>
                   <span><span className="dk-badge">{t(STATUS_KEY[r.status] || 'statusPending')}</span></span>

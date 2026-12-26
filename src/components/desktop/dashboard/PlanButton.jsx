@@ -11,7 +11,7 @@ export default function PlanButton() {
   const t = useTranslations('sidebar');
   const tc = useTranslations('common');
   const locale = useLocale();
-  const { currentUser, isDemoMode } = useApp();
+  const { currentUser } = useApp();
   if (!currentUser) return null;
 
   const plan = planLabel(currentUser);
@@ -30,7 +30,5 @@ export default function PlanButton() {
   );
 
   // The demo has no subscription to manage.
-  return isDemoMode
-    ? <button type="button" className="dk-account-btn" disabled>{content}</button>
-    : <Link href="/elofizetes" className="dk-account-btn">{content}</Link>;
+  return <Link href="/elofizetes" className="dk-account-btn">{content}</Link>;
 }

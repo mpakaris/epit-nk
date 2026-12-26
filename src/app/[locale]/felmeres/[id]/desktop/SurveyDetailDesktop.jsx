@@ -72,13 +72,12 @@ function SurveyDetailDesktopInner() {
     fetchSurveyMedia, uploadSurveyMedia,
     createSurveyEntry, updateSurveyEntry, deleteSurveyEntry,
     createSurveyItem, updateSurveyItem, deleteSurveyItem,
-    isDemoMode, contextSwitching,
+    contextSwitching,
   } = useApp();
   const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
   const { allowed: canUseAI } = useFeatureGate('ai_prompts');
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const p = (path) => `${navPrefix}${path}`;
+  const p = (path) => `${path}`;
 
   const uploadFn = useCallback(async (rawFile, { surveyId, entryId, mediaType }) => {
     const uploaded = await uploadSurveyMedia(surveyId, [rawFile], { entryId, mediaType });
@@ -150,13 +149,11 @@ function SurveyDetailDesktopInner() {
     const s = surveys.find(sv => sv.id === id) || directSurvey;
     if (s?.locked_reason) {
       setLockedModalOpen(true);
-      if (!isDemoMode) {
-        apiFetch('/api/transfer-requests?outgoing=true').then(r => r.ok ? r.json() : { requests: [] })
+      apiFetch('/api/transfer-requests?outgoing=true').then(r => r.ok ? r.json() : { requests: [] })
           .then(d => { const count = (d.requests || []).filter(tr => tr.document_id === id && (tr.status === 'rejected' || tr.status === 'transfer_expired')).length; setTransferAttemptCount(count); })
           .catch(() => {});
-      }
     }
-  }, [id, surveys, directSurvey, isDemoMode]);
+  }, [id, surveys, directSurvey]);
 
   if (loading || !dataReady || directFetching) return <PageSpinner />;
 

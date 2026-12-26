@@ -30,10 +30,9 @@ const INPUT = {
 
 export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChanged }) {
   const router = useRouter();
-  const { clients, isDemoMode, activeCollectiveId } = useApp();
+  const { clients, activeCollectiveId } = useApp();
   const t = useTranslations('calendar');
   const TYPE_LABEL = { felmeres: t('linkSurvey'), ajanlat: t('linkQuote'), projekt: t('linkProject') };
-  const navPrefix = isDemoMode ? '/demo' : '';
 
   const [appt,             setAppt]             = useState(null);
   const canSetClient = useClientRights(appt ? appt.collective_id : activeCollectiveId);
@@ -141,7 +140,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
 
     onChanged?.();
     onClose();
-    router.push(`${navPrefix}/${TYPE_ROUTE[appt.link_type]}/${newDocId}`);
+    router.push(`/${TYPE_ROUTE[appt.link_type]}/${newDocId}`);
     } finally {
       setRecreating(false);
     }
@@ -236,7 +235,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
             {label && !linkedDocDeleted && linkedDocHref && (
               <button
                 type="button"
-                onClick={() => { onClose(); router.push(`${navPrefix}${linkedDocHref}`); }}
+                onClick={() => { onClose(); router.push(`${linkedDocHref}`); }}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 10,
                   padding: '14px 16px', borderRadius: 14,

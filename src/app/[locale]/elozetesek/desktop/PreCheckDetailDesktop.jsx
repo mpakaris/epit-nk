@@ -20,12 +20,11 @@ export default function PreCheckDetailDesktop() {
   const t = useTranslations('preCheck');
   const tc = useTranslations('common');
   const locale = useLocale();
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [confirmClose, setConfirmClose] = useState(false);
   const [error, setError] = useState('');
-  const prefix = isDemoMode ? '/demo' : '';
 
   useEffect(() => {
     let cancelled = false;
@@ -49,7 +48,7 @@ export default function PreCheckDetailDesktop() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'close' }),
       });
-      if (res.ok) { router.push(`${prefix}/elozetesek`); return; }
+      if (res.ok) { router.push('/elozetesek'); return; }
       setError((await res.json().catch(() => ({}))).error || tc('genericError'));
     } catch {
       setError(tc('genericError'));
@@ -58,7 +57,7 @@ export default function PreCheckDetailDesktop() {
 
   const preCheck = data?.pre_check;
   const media = data?.media || [];
-  const create = (type) => router.push(`${prefix}${newDocumentPath(type, { title: preCheck.title, jobId: preCheck.job_id, collectiveId: preCheck.collective_id, preCheckId: preCheck.id })}`);
+  const create = (type) => router.push(`${newDocumentPath(type, { title: preCheck.title, jobId: preCheck.job_id, collectiveId: preCheck.collective_id, preCheckId: preCheck.id })}`);
   const voiceText = preCheck?.voice_notes?.[0]?.text;
 
   return (

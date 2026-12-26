@@ -8,8 +8,8 @@ import { useApp } from '@/context/AppContext';
 export default function PreCheckClientSelect({ collectiveId, value, onChoose, style }) {
   const canSet = useClientRights(collectiveId);
   const t = useTranslations('mobilePods');
-  const { clients = [], currentUser, isDemoMode } = useApp();
-  const own = clients.filter(c => !c.deleted_at && c.email && (isDemoMode || c.owner_id === currentUser?.id));
+  const { clients = [], currentUser } = useApp();
+  const own = clients.filter(c => !c.deleted_at && c.email && (c.owner_id === currentUser?.id));
   if (!canSet || !own.length) return null;
   return (
     <select value={value} aria-label={t('pipeline.client')} style={style}

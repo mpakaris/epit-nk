@@ -16,11 +16,11 @@ function formatTrialShort(dateStr, locale) {
 export default function PageHeader({ onMessages, onNotifications, onMenu, msgCount = 0, notifCount = 0, compact: compactProp }) {
   const t  = useTranslations('mobilePods');
   const tc = useTranslations('common');
-  const { isDemoMode, currentUser } = useApp();
+  const { currentUser } = useApp();
 
   const isTrial   = currentUser?.subscription_tier === 'trial';
   const trialDate = formatTrialShort(currentUser?.trial_ends_at, currentUser?.locale);
-  const trialHref = `${isDemoMode ? '/demo' : ''}/elofizetes`;
+  const trialHref = `${''}/elofizetes`;
 
   const [scrollCompact, setScrollCompact] = useState(false);
   useEffect(() => {
@@ -90,7 +90,7 @@ export default function PageHeader({ onMessages, onNotifications, onMenu, msgCou
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 4 }}>
           <Link
-            href={isDemoMode ? '/demo/dashboard' : '/dashboard'}
+            href={'/dashboard'}
             style={{ textDecoration: 'none', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--m-ink, #0E1116)' }}
           >
             okosszaki<span style={{ color: '#2F5BFF' }}>.</span>
@@ -130,7 +130,7 @@ export default function PageHeader({ onMessages, onNotifications, onMenu, msgCou
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Link
-            href={isDemoMode ? '/demo/dashboard' : '/dashboard'}
+            href={'/dashboard'}
             style={{ textDecoration: 'none', fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}
           >
             okosszaki<span style={{ color: '#6F93FF' }}>.</span>

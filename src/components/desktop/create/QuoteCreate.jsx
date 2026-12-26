@@ -18,7 +18,7 @@ import { useCreateDoc } from './useCreateDoc';
 export default function QuoteCreate() {
   const t = useTranslations('quotes');
   const ts = useTranslations('surveys');
-  const { quotes = [], currentUser, createQuote, createQuoteSection, createQuoteEntry, cacheQuote, isDemoMode } = useApp();
+  const { quotes = [], currentUser, createQuote, createQuoteSection, createQuoteEntry, cacheQuote } = useApp();
   const doc = useCreateDoc();
   const { params } = doc;
   const { allowed: canUseAI } = useFeatureGate('ai_prompts', { inCollective: !!doc.collectiveId });
@@ -129,10 +129,8 @@ export default function QuoteCreate() {
         disabled={incomplete} submitLabel={t('createQuote')}
       >
         <WorkspaceChips collectives={doc.card ? [] : doc.collectives} value={doc.collectiveId} onChange={(id) => { doc.setCollectiveId(id); setSurveyId(''); }} />
-        {!isDemoMode && (
-          <ModeTabs label={t('originTitle')} value={mode} options={tabs}
-            onChange={key => (key === 'ai' && !canUseAI ? setAiUpgrade(true) : setMode(key))} />
-        )}
+        {(<ModeTabs label={t('originTitle')} value={mode} options={tabs}
+            onChange={key => (key === 'ai' && !canUseAI ? setAiUpgrade(true) : setMode(key))} />)}
         {!doc.card?.name && (
           <Field label={t('metaTitle')}>
             <input className="dk-input" autoFocus required maxLength={LIMIT.name} value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaTitlePlaceholder')} />
@@ -147,7 +145,7 @@ export default function QuoteCreate() {
                 <SurveyOptions groups={groups} />
               </select>
             </Field>
-            {!isDemoMode && !doc.card && (
+            {!doc.card && (
               <label className="dk-cr-check">
                 <input type="checkbox" checked={includeInactive} onChange={e => setIncludeInactive(e.target.checked)} />
                 {t('surveysShowInactive')}

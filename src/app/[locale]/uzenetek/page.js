@@ -174,7 +174,7 @@ function ThreadModal({ thread, onClose, onMessageSent, tcl, locale }) {
 }
 
 export default function UzenetekPage() {
-  const { loading, dataReady, isDemoMode, activeCollectiveId, collectives, clients, currentUser } = useApp();
+  const { loading, dataReady, activeCollectiveId, collectives, clients, currentUser } = useApp();
   const t      = useTranslations('messages');
   const tcl    = useTranslations('clients');
   const tc     = useTranslations('common');
@@ -184,7 +184,7 @@ export default function UzenetekPage() {
   const [tab, setTab] = useState('clients');
 
   const [threads, setThreads]       = useState([]);
-  const [threadsLoading, setLoading] = useState(!isDemoMode);
+  const [threadsLoading, setLoading] = useState(true);
   const [openThread, setOpenThread]  = useState(null);
 
   // Compose new message state
@@ -196,13 +196,12 @@ export default function UzenetekPage() {
   const [teamMembers, setTeamMembers]           = useState([]);
 
   useEffect(() => {
-    if (isDemoMode) return;
     apiFetch('/api/threads?all=1')
       .then(r => r.ok ? r.json() : { threads: [] })
       .then(d => setThreads(d.threads || []))
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [isDemoMode]);
+  }, []);
 
   const handleOpenThread = (thread) => {
     setOpenThread({ ...thread, _myId: currentUser?.id });
@@ -221,12 +220,12 @@ export default function UzenetekPage() {
 
   // Load team members once when compose modal opens
   useEffect(() => {
-    if (!showCompose || isDemoMode) return;
+    if (!showCompose) return;
     apiFetch('/api/users/collective-members')
       .then(r => r.ok ? r.json() : { members: [] })
       .then(d => setTeamMembers(d.members || []))
       .catch(() => {});
-  }, [showCompose, isDemoMode]);
+  }, [showCompose]);
 
   const handleCompose = async () => {
     if (!composeRecipient || !composeMsg.trim() || composeSending) return;
@@ -272,16 +271,14 @@ export default function UzenetekPage() {
           <h1 className="page-title">{t('pageTitle')}</h1>
           <p className="page-subtitle">{t('pageSubtitle')}</p>
         </div>
-        {!isDemoMode && (
-          <button
+        {(<button
             type="button"
             onClick={() => { setShowCompose(true); setComposeError(''); setComposeRecipient(''); setComposeMsg(''); }}
             aria-label={tcl('newMessage')}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: '50%', background: 'var(--primary)', color: '#fff', border: 'none', cursor: 'pointer', flexShrink: 0 }}
           >
             <Plus size={20} />
-          </button>
-        )}
+          </button>)}
       </div>
 
       {/* Tab bar — only shown in collective context */}

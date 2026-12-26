@@ -19,12 +19,11 @@ import { buildEvents, buildMonthData } from '@/lib/calendarEvents';
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function CalendarDesktop() {
-  const { projects, quotes, clients, projectRooms, isDemoMode, contextSwitching, collectives, activeCollectiveId } = useApp();
+  const { projects, quotes, clients, projectRooms, contextSwitching, collectives, activeCollectiveId } = useApp();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
   const t = useTranslations('calendar');
   const locale = useLocale();
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const AppLink = LocaleLink;
 
   const DAYS_LOC = useMemo(() => Array.from({ length: 7 }, (_, i) => {
     const d = new Date(2024, 0, 1 + i);
@@ -51,7 +50,7 @@ export default function CalendarDesktop() {
   useEffect(() => { fetchAppointments(); }, [fetchAppointments]);
 
   const today  = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
-  const events = useMemo(() => buildEvents(projects, quotes, clients, projectRooms, appointments, navPrefix), [projects, quotes, clients, projectRooms, appointments, navPrefix]);
+  const events = useMemo(() => buildEvents(projects, quotes, clients, projectRooms, appointments), [projects, quotes, clients, projectRooms, appointments]);
 
   const year  = currentDate.getFullYear();
   const month = currentDate.getMonth();

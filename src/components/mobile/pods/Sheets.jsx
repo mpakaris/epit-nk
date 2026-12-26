@@ -245,8 +245,8 @@ export function MessagesSheet({ threads, loading = false, onClose }) {
 
 export function MenuSheet({ profile, subscriptionLabel, onLogout, onClose }) {
   const t = useTranslations('mobilePods');
-  const { isDemoMode } = useApp();
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
+  const {  } = useApp();
+  const p = (path) => path;
 
   const initials = (profile?.display_name || profile?.email || 'TE').slice(0, 2).toUpperCase();
 

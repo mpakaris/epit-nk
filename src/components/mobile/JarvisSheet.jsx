@@ -30,18 +30,18 @@ function IronManIcon({ size = 32, color = '#FCD34D' }) {
 
 // ─── INTENT labels + routes ───────────────────────────────────────────────────
 const INTENT_META = {
-  new_survey:      { label: 'Új felmérés',          route: (_, p) => `${p}/felmeres/uj`,      action: 'Létrehozás' },
-  specific_survey: { label: 'Felmérés megnyitása',  route: (id, p) => `${p}/felmeres/${id}`,  action: 'Megnyitás'  },
-  new_quote:       { label: 'Új ajánlat',           route: (_, p) => `${p}/ajanlatok/uj`,     action: 'Létrehozás' },
-  specific_quote:  { label: 'Ajánlat megnyitása',   route: (id, p) => `${p}/ajanlatok/${id}`, action: 'Megnyitás'  },
-  new_project:     { label: 'Új projekt',           route: (_, p) => `${p}/projektek/uj`,     action: 'Létrehozás' },
-  specific_project:{ label: 'Projekt megnyitása',   route: (id, p) => `${p}/projektek/${id}`, action: 'Megnyitás'  },
-  nav_surveys:     { label: 'Felmérések',           route: (_, p) => `${p}/felmeres`,         action: 'Navigálás'  },
-  nav_quotes:      { label: 'Ajánlatok',            route: (_, p) => `${p}/ajanlatok`,        action: 'Navigálás'  },
-  nav_projects:    { label: 'Projektek',            route: (_, p) => `${p}/projektek`,        action: 'Navigálás'  },
-  nav_clients:     { label: 'Ügyfelek',             route: (_, p) => `${p}/ugyfelek`,         action: 'Navigálás'  },
-  nav_calendar:    { label: 'Naptár',               route: (_, p) => `${p}/naptar`,           action: 'Navigálás'  },
-  nav_dashboard:   { label: 'Főoldal',              route: (_, p) => `${p}/dashboard`,        action: 'Navigálás'  },
+  new_survey:      { label: 'Új felmérés',          route: () => '/felmeres/uj',      action: 'Létrehozás' },
+  specific_survey: { label: 'Felmérés megnyitása',  route: (id) => `/felmeres/${id}`,  action: 'Megnyitás'  },
+  new_quote:       { label: 'Új ajánlat',           route: () => '/ajanlatok/uj',     action: 'Létrehozás' },
+  specific_quote:  { label: 'Ajánlat megnyitása',   route: (id) => `/ajanlatok/${id}`, action: 'Megnyitás'  },
+  new_project:     { label: 'Új projekt',           route: () => '/projektek/uj',     action: 'Létrehozás' },
+  specific_project:{ label: 'Projekt megnyitása',   route: (id) => `/projektek/${id}`, action: 'Megnyitás'  },
+  nav_surveys:     { label: 'Felmérések',           route: () => '/felmeres',         action: 'Navigálás'  },
+  nav_quotes:      { label: 'Ajánlatok',            route: () => '/ajanlatok',        action: 'Navigálás'  },
+  nav_projects:    { label: 'Projektek',            route: () => '/projektek',        action: 'Navigálás'  },
+  nav_clients:     { label: 'Ügyfelek',             route: () => '/ugyfelek',         action: 'Navigálás'  },
+  nav_calendar:    { label: 'Naptár',               route: () => '/naptar',           action: 'Navigálás'  },
+  nav_dashboard:   { label: 'Főoldal',              route: () => '/dashboard',        action: 'Navigálás'  },
 };
 
 // ─── Mic button with pulse animation ─────────────────────────────────────────
@@ -89,8 +89,7 @@ function MicButton({ recording, onPress, onRelease, disabled }) {
 // ─── Main sheet ───────────────────────────────────────────────────────────────
 export default function JarvisSheet({ onClose }) {
   const router = useRouter();
-  const { surveys = [], quotes = [], projects = [], isDemoMode } = useApp();
-  const navPrefix = isDemoMode ? '/demo' : '';
+  const { surveys = [], quotes = [], projects = [] } = useApp();
 
   const [phase, setPhase]         = useState('idle');   // idle | recording | processing | result | error
   const [transcript, setTranscript] = useState('');
@@ -194,7 +193,7 @@ export default function JarvisSheet({ onClose }) {
     if (!result) return;
     const meta = INTENT_META[result.intent];
     if (!meta) return;
-    const route = meta.route(result.matched_id, navPrefix);
+    const route = meta.route(result.matched_id);
     onClose();
     router.push(route);
   };

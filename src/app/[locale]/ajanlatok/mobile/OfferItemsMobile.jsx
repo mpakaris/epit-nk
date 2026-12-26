@@ -31,13 +31,13 @@ function OfferItemsMobileInner() {
   const tS = useTranslations('surveyDetail');
   const tM = useTranslations('mobilePods');
   const tc = useTranslations('common');
-  const { currentUser, isDemoMode, userCurrency, quotes = [], refreshSupabaseData } = useApp();
+  const { currentUser, userCurrency, quotes = [], refreshSupabaseData } = useApp();
   const quote = quotes.find(q => q.id === quoteId);
   const quoteTitle = quote?.title || '';
   const isReadOnly = !!quote?.is_read_only;
   const { openUpgrade } = useReadOnlyUpgrade();
 
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
+  const p = (path) => path;
 
   const [sectionName,  setSectionName]  = useState('');
   const [entries,      setEntries]      = useState([]);

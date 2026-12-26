@@ -52,12 +52,11 @@ function ItemsMobileInner() {
     surveyEntriesBySurvey, surveyItemsBySurvey,
     fetchSurveyMedia,
     createSurveyItem, updateSurveyItem, deleteSurveyItem,
-    generateSurveyEntryItems, updateSurveyEntry,
-    isDemoMode, 
+    generateSurveyEntryItems, updateSurveyEntry, 
   } = useApp();
   const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
 
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
+  const p = (path) => path;
 
   const [aiStatus,     setAiStatus]     = useState('idle'); // idle|filling|generating|done|error
   const [genError,     setGenError]     = useState('');

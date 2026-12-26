@@ -67,15 +67,13 @@ function OfferDetailDesktopInner() {
     createQuoteSection, updateQuoteSection, deleteQuoteSection,
     createQuoteEntry, updateQuoteEntry, deleteQuoteEntry,
     fetchSurveyMedia, 
-    isDemoMode,
     userCurrency,
     contextSwitching, refreshSupabaseData,
   } = useApp();
 
   const fmt = (n) => formatMoney(n, userCurrency);
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const p = (path) => `${navPrefix}${path}`;
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const p = (path) => `${path}`;
+  const AppLink = LocaleLink;
 
   const activeColl    = (collectives || []).find(c => c.collective_id === activeCollectiveId);
   const workspaceLabel = activeColl ? activeColl.name : t('desktop.workspacePersonal');
@@ -241,7 +239,7 @@ function OfferDetailDesktopInner() {
   }, [dataReady, ctxQuote, id]);
 
   useEffect(() => {
-    if (!ctxQuote || !id || isDemoMode) return;
+    if (!ctxQuote || !id) return;
     apiFetch(`/api/quotes/${id}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
@@ -275,29 +273,27 @@ function OfferDetailDesktopInner() {
     if (!quote?.survey_id) { setLinkedSurveyData(null); return; }
     const inCtx = surveys.find(s => s.id === quote.survey_id);
     if (inCtx) { setLinkedSurveyData(inCtx); return; }
-    if (!isDemoMode) {
-      apiFetch(`/api/surveys/${quote.survey_id}`)
+    apiFetch(`/api/surveys/${quote.survey_id}`)
         .then(r => r.ok ? r.json() : null)
         .then(d => d?.survey && setLinkedSurveyData(d.survey))
         .catch(() => {});
-    }
-  }, [quote?.survey_id, surveys, isDemoMode]);
+  }, [quote?.survey_id, surveys]);
 
   useEffect(() => {
-    if (!dataReady || isDemoMode) return;
+    if (!dataReady) return;
     apiFetch('/api/auth/profile')
       .then(r => r.ok ? r.json() : {})
       .then(d => { if (d.profile?.terms_pdf_name) setTermsPdfName(d.profile.terms_pdf_name); })
       .catch(() => {});
-  }, [dataReady, isDemoMode]);
+  }, [dataReady]);
 
   useEffect(() => {
-    if (!dataReady || isDemoMode) return;
+    if (!dataReady) return;
     apiFetch('/api/transfer-requests?outgoing=true')
       .then(r => r.ok ? r.json() : { requests: [] })
       .then(d => setOutgoingTransfers(d.requests || []))
       .catch(() => {});
-  }, [dataReady, isDemoMode]);
+  }, [dataReady]);
 
   useEffect(() => {
     if (quote?.locked_reason) setLockedModalOpen(true);
@@ -337,7 +333,7 @@ function OfferDetailDesktopInner() {
 
   // Auto-import survey sections when quote is linked to a survey but has no sections yet
   useEffect(() => {
-    if (!quote?.survey_id || resolvedSections.length > 0 || isDemoMode) return;
+    if (!quote?.survey_id || resolvedSections.length > 0) return;
     apiFetch(`/api/quotes/${id}/import-survey`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -361,7 +357,7 @@ function OfferDetailDesktopInner() {
           });
       })
       .catch(() => {});
-  }, [quote?.survey_id, resolvedSections.length, isDemoMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [quote?.survey_id, resolvedSections.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading || !dataReady || fallbackFetching) return <PageSpinner />;
   if (!quote) return (
@@ -458,12 +454,6 @@ function OfferDetailDesktopInner() {
     if (guardReadOnly()) return;
     setShowSendConfirm(false);
     setSendProgress({ step: 0, done: false, error: null });
-    if (isDemoMode) {
-      const delays = [0, 600, 1100, 1600];
-      delays.forEach((ms, i) => { setTimeout(() => setSendProgress(pr => pr && !pr.done ? { ...pr, step: i } : pr), ms); });
-      setTimeout(() => { setSendProgress({ step: SEND_STEPS.length - 1, done: true, error: null, sentTo: client?.email || 'demo@okosszaki.hu' }); }, 2000);
-      return;
-    }
     const timers = [];
     SEND_STEPS.forEach((s, i) => {
       if (i === 0) return;
@@ -861,7 +851,7 @@ function OfferDetailDesktopInner() {
             {sectionTotal > 0 && (
               <b style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 18, color: '#0E1116' }}>{fmt(sectionTotal)}</b>
             )}
-            {!isGeneral && canEdit && !isCollapsed && !isDemoMode && [
+            {!isGeneral && canEdit && !isCollapsed && [
               { tool: 'ai', allowed: canUseAI, tier: 'premium', icon: Wand2, label: tm('aiItemsTitle') },
               { tool: 'template', allowed: canUseTemplates, tier: 'basic', icon: LayoutTemplate, label: tm('roomUseTemplate') },
             ].map(btn => (
@@ -1185,7 +1175,7 @@ function OfferDetailDesktopInner() {
                 </div>
 
                 {canModify && <ClientComments quoteId={id} />}
-                {quote.collective_id && !isDemoMode && <CollectiveChatSection collectiveId={quote.collective_id} quoteId={id} />}
+                {quote.collective_id && <CollectiveChatSection collectiveId={quote.collective_id} quoteId={id} />}
               </div>
 
               {/* ── Right panel: totals + status + actions ───────────────── */}
@@ -1364,7 +1354,7 @@ function OfferDetailDesktopInner() {
                   </div>
                 )}
 
-                {quote.status !== 'draft' && client && !isDemoMode && (isQuoteOwner || isKollektivOwner) && (
+                {quote.status !== 'draft' && client && (isQuoteOwner || isKollektivOwner) && (
                   <PortalCard client={client} allowed={canPortal} onLocked={() => setUpgradeTool('basic')} />
                 )}
 
@@ -1515,7 +1505,7 @@ function OfferDetailDesktopInner() {
             </label>
           )}
 
-          {entryForm.entry_type === 'material' && !isDemoMode && (
+          {entryForm.entry_type === 'material' && (
             <ProductPicker
               linked={entryForm.pricing_product_id || entryForm.pricing_product_name ? { name: entryForm.pricing_product_name, image: entryForm.pricing_product_image_url } : null}
               initialQuery={entryForm.work_description}
@@ -1721,14 +1711,6 @@ function OfferDetailDesktopInner() {
               </div>
             )}
 
-            {isDemoMode && (
-              <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '0.65rem 0.85rem', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-                <span>{t('sendDemoNote')}</span>
-                <AppLink href={p(`/ajanlatok/${id}/nyomtatas`)} target="_blank" rel="noopener noreferrer" className="dk-btn dk-btn-l" style={{ fontSize: '0.8rem', height: 34 }}>
-                  <Printer size={13} /> {t('sendPdfDownload')}
-                </AppLink>
-              </div>
-            )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
               <button type="button" className="dk-btn" onClick={handleSendEmail} disabled={!sendRecipient.trim()} style={{ background: '#1D4ED8', color: '#fff' }}>

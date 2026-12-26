@@ -38,9 +38,8 @@ export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onS
   const tQ = useTranslations('mobile.quickCost');
   const t  = useTranslations('projectDetail');
   const tP = useTranslations('projects');
-  const { createInvoice, uploadInvoiceImage, isDemoMode } = useApp();
+  const { createInvoice, uploadInvoiceImage } = useApp();
   const router = useRouter();
-  const navPrefix = isDemoMode ? '/demo' : '';
   const { allowed: hasPremium } = useFeatureGate('ai_prompts');
 
   // mode: null = picker, 'media' = with upload, 'manual' = no upload
@@ -189,7 +188,7 @@ export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onS
           </div>
           {!hasPremium && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-              <button onClick={() => router.push(`${navPrefix}/elofizetes`)} style={{ height: 32, padding: '0 14px', border: 'none', borderRadius: 16, background: '#0E1116', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+              <button onClick={() => router.push('/elofizetes')} style={{ height: 32, padding: '0 14px', border: 'none', borderRadius: 16, background: '#0E1116', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
                 {tQ('ocrUpgradeBtn')} →
               </button>
             </div>

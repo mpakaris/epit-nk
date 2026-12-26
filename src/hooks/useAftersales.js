@@ -12,7 +12,7 @@ const LINK_KEY = 'okosszaki_google_review_url';
 export default function useAftersales(client) {
   const t = useTranslations('aftersales');
   const appLocale = useLocale();
-  const { isDemoMode, impersonating } = useApp();
+  const { impersonating } = useApp();
   const { allowed, upgradeTarget } = useFeatureGate('aftersales', { inCollective: false });
   const [fields, setFields] = useState(() => ({
     kind: 'review', locale: appLocale, percent: '10', days: '7', message: '',
@@ -22,7 +22,7 @@ export default function useAftersales(client) {
   const [reviews, setReviews] = useState([]);
   const [sending, setSending] = useState(false);
   const [alert, setAlert] = useState({ open: false, message: '', type: 'error' });
-  const unavailable = isDemoMode || !!impersonating;
+  const unavailable = !!impersonating;
 
   const set = (key, value) => setFields(f => ({ ...f, [key]: value }));
   const fail = (message) => setAlert({ open: true, message: message || t('failed'), type: 'error' });

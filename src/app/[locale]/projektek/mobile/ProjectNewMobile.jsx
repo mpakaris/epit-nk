@@ -43,7 +43,7 @@ export default function ProjectNewMobile() {
   const isOnline = useOnline();
   const {
     currentUser, clients = [], collectives: memberships = [],
-    quotes = [], projects = [], activeCollectiveId, isDemoMode, refreshSupabaseData, createClient,
+    quotes = [], projects = [], activeCollectiveId, refreshSupabaseData, createClient,
   } = useApp();
 
   // When in collective context, AppContext.quotes only has collective quotes.
@@ -57,8 +57,7 @@ export default function ProjectNewMobile() {
       .catch(() => {});
   }, [activeCollectiveId]);
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
+  const p = useCallback((path) => `${path}`, []);
 
   // Opened from a project card's "+": workspace, name, client and offer are already decided
   const searchParams = useSearchParams();

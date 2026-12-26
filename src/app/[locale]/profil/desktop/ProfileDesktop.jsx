@@ -51,15 +51,13 @@ function FieldGroup({ label, children, flex }) {
 
 export default function ProfileDesktop() {
   const {
-    currentUser, logout, changePassword, isDemoMode,
-    updateDisplayName, activeCollectiveId,
+    currentUser, logout, changePassword, updateDisplayName, activeCollectiveId,
   } = useApp();
 
   const t  = useTranslations('profile');
   const tc = useTranslations('common');
   const currentLocale = useLocale();
-  const AppLink = isDemoMode ? Link : LocaleLink;
-  const navPrefix = isDemoMode ? '/demo' : '';
+  const AppLink = LocaleLink;
 
   const wsStyle = activeCollectiveId
     ? { '--dk-c': podColor(activeCollectiveId).deep, '--dk-deep': podColor(activeCollectiveId).deep }
@@ -134,9 +132,7 @@ export default function ProfileDesktop() {
 
   // ── Load profile ───────────────────────────────────────────────────────────
   useEffect(() => {
-    const req = isDemoMode
-      ? Promise.resolve({ profile: { display_name: 'Nemes Péter', first_name: 'Péter', last_name: 'Nemes', company_name: 'Nemes Renováló Kft.', street: 'Alkotás utca', street_number: '15', zip: '1124', city: 'Budapest', tax_number: '99887766-2-43', default_tax_percent: 27 }, premiumSub: null })
-      : apiFetch('/api/auth/profile').then(r => r.json());
+    const req = apiFetch('/api/auth/profile').then(r => r.json());
 
     req
       .then(({ profile, premiumSub }) => {
@@ -169,7 +165,7 @@ export default function ProfileDesktop() {
         setPremiumRenewalAt(premiumSub?.status !== 'scheduled_cancel' ? (premiumSub?.period_end || null) : null);
       })
       .finally(() => setLoadingProfile(false));
-  }, [isDemoMode]);
+  }, []);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
   const handleSaveProfile = async (e) => {
@@ -544,7 +540,7 @@ export default function ProfileDesktop() {
                 )}
               </div>
               <AppLink
-                href={`${navPrefix}/elofizetes`}
+                href={'/elofizetes'}
                 className="dk-btn dk-btn-dark"
                 style={{ width: '100%', justifyContent: 'center', textDecoration: 'none' }}
               >
@@ -625,8 +621,7 @@ export default function ProfileDesktop() {
             </div>
 
             {/* Language & currency pod */}
-            {!isDemoMode && (
-              <div className="dk-card" style={{ padding: '20px 24px' }}>
+            {(<div className="dk-card" style={{ padding: '20px 24px' }}>
                 <PodTitle>{t('preferencesTitle')}</PodTitle>
 
                 <div style={{ marginBottom: 18 }}>
@@ -690,8 +685,7 @@ export default function ProfileDesktop() {
                     <span style={{ fontSize: 11, color: '#854d0e', fontWeight: 600 }}>{t('currencyNote')}</span>
                   </div>
                 </div>
-              </div>
-            )}
+              </div>)}
 
             {/* Security pod */}
             <div className="dk-card" style={{ padding: '20px 24px' }}>

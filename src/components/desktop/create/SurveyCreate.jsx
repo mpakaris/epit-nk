@@ -16,7 +16,7 @@ import { useCreateDoc } from './useCreateDoc';
 
 export default function SurveyCreate() {
   const t = useTranslations('surveys');
-  const { createSurvey, isDemoMode } = useApp();
+  const { createSurvey } = useApp();
   const doc = useCreateDoc();
   const { params } = doc;
   const { allowed: canUseAI } = useFeatureGate('ai_prompts', { inCollective: false });
@@ -87,13 +87,11 @@ export default function SurveyCreate() {
         submitLabel={mode === 'copy' ? t('duplicateBtn') : t('createSurvey')}
       >
         <WorkspaceChips collectives={doc.card ? [] : doc.collectives} value={doc.collectiveId} onChange={doc.setCollectiveId} />
-        {!isDemoMode && (
-          <ModeTabs
+        {(<ModeTabs
             label={t('createOptionTitle')} value={mode}
             options={[['blank', t('createOptionBlank')], ...(doc.card ? [] : [['copy', t('createOptionDuplicate')]]), ['ai', t('createOptionAI')]]}
             onChange={key => (key === 'ai' && !canUseAI ? setAiUpgrade(true) : setMode(key))}
-          />
-        )}
+          />)}
         {mode === 'copy' ? (
           <Field label={t('duplicatePickTitle')}>
             <select className="dk-input" value={sourceId} onChange={e => setSourceId(e.target.value)} disabled={!groups?.length}>

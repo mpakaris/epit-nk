@@ -53,9 +53,9 @@ export default function PreCheckDetailMobile() {
   const tP      = useTranslations('preCheck');
   const tc      = useTranslations('common');
   const locale  = useLocale();
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
 
-  const p = path => isDemoMode ? `/demo${path}` : path;
+  const p = path => path;
 
   const [preCheck, setPreCheck]   = useState(null);
   const [media, setMedia]         = useState([]);

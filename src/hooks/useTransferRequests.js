@@ -8,16 +8,16 @@ import { apiFetch } from '@/lib/apiFetch';
  * Fetches on mount (when dataReady), exposes addTransfer and retractTransfer.
  * retractTransfer throws on API error so callers can surface it their own way.
  */
-export function useTransferRequests({ dataReady, isDemoMode }) {
+export function useTransferRequests({ dataReady }) {
   const [outgoingTransfers, setOutgoingTransfers] = useState([]);
 
   useEffect(() => {
-    if (!dataReady || isDemoMode) return;
+    if (!dataReady) return;
     apiFetch('/api/transfer-requests?outgoing=true')
       .then(r => r.ok ? r.json() : { requests: [] })
       .then(d => setOutgoingTransfers(d.requests || []))
       .catch(() => {});
-  }, [dataReady, isDemoMode]);
+  }, [dataReady]);
 
   const addTransfer = (request) =>
     setOutgoingTransfers(prev => [...prev, request]);

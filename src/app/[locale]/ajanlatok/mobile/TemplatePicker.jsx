@@ -166,9 +166,8 @@ function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initia
 export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, onClose, onApplied, applyFn, hidePrices = false, accentColor }) {
   const tM = useTranslations('mobilePods');
   const locale = useLocale();
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
   const router = useRouter();
-  const navPrefix = isDemoMode ? '/demo' : '';
 
   const [tab,       setTab]       = useState('platform');
   const [openTrade, setOpenTrade] = useState(null);
@@ -333,7 +332,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
             </div>
             <button
               type="button"
-              onClick={() => { onClose(); router.push(`${navPrefix}/sablonok`); }}
+              onClick={() => { onClose(); router.push('/sablonok'); }}
               style={{ height: 52, padding: '0 24px', border: 0, borderRadius: 26, background: '#fff', color: '#0E1116', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}
             >
               {tM('templateCreateFirst')}

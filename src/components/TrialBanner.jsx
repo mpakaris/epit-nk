@@ -23,10 +23,10 @@ function formatTrialEnd(dateStr, locale) {
 // Desktop variant — rendered inside the sidebar between nav and user card.
 export function TrialBannerDesktop() {
   const t = useTranslations('common');
-  const { currentUser, isDemoMode } = useApp();
+  const { currentUser } = useApp();
   if (!currentUser || currentUser.subscription_tier !== 'trial') return null;
 
-  const href      = `${isDemoMode ? '/demo' : ''}/elofizetes`;
+  const href      = `${''}/elofizetes`;
   const expiresOn = formatTrialEnd(currentUser.trial_ends_at, currentUser.locale);
 
   return (
@@ -71,11 +71,11 @@ export function TrialBannerDesktop() {
 // Mobile variant — fixed chip above the dock.
 export function TrialBannerMobile() {
   const t = useTranslations('common');
-  const { currentUser, isDemoMode } = useApp();
+  const { currentUser } = useApp();
   const isMobile = useMobile();
   if (!isMobile || !currentUser || currentUser.subscription_tier !== 'trial') return null;
 
-  const href      = `${isDemoMode ? '/demo' : ''}/elofizetes`;
+  const href      = `${''}/elofizetes`;
   const expiresOn = formatTrialEnd(currentUser.trial_ends_at, currentUser.locale);
 
   return (

@@ -157,7 +157,7 @@ function ProjectDetailMobileInner({ projectId }) {
   const isOnline = useOnline();
   const {
     projects = [], invoices = [], labourEntries = [],
-    clients = [], currentUser, isDemoMode, userCurrency,
+    clients = [], currentUser, userCurrency,
     collectives: userMemberships = [], 
     diaryEntriesByProject = {}, fetchDiaryEntries,
     quotes = [], quoteEntries = [], refreshSupabaseData,
@@ -166,8 +166,7 @@ function ProjectDetailMobileInner({ projectId }) {
     createProjectRoom, updateProjectRoom, deleteProjectRoom,
   } = useApp();
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
+  const p = useCallback((path) => `${path}`, []);
 
   const scrollRef    = useRef(null);
   const cameraRef    = useRef(null);

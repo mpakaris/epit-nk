@@ -82,11 +82,9 @@ export default function EditDiaryEntryPage() {
   const router = useRouter();
   const {
     projects, diaryEntriesByProject, projectRooms: ctxProjectRooms,
-    uploadDiaryPhotos, updateDiaryEntry, deleteDiaryPhoto, isDemoMode,
-    currentUser, collectives,
+    uploadDiaryPhotos, updateDiaryEntry, deleteDiaryPhoto, currentUser, collectives,
   } = useApp();
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const AppLink = LocaleLink;
 
   const project = projects.find(p => p.id === projectId);
   const entry = (diaryEntriesByProject[projectId] || []).find(e => e.id === entryId);
@@ -205,7 +203,7 @@ export default function EditDiaryEntryPage() {
         room_id: roomId || null,
         add_photo_ids: addPhotoIds.length > 0 ? addPhotoIds : undefined,
       });
-      router.push(`${navPrefix}/projektek/${projectId}?tab=naplo`);
+      router.push(`/projektek/${projectId}?tab=naplo`);
     } catch (err) {
       setAlertModal({ message: err.message || 'Hiba a mentésnél' });
     } finally {
@@ -217,7 +215,7 @@ export default function EditDiaryEntryPage() {
     return (
       <div className="container" style={{ paddingTop: '2.5rem', textAlign: 'center' }}>
         <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '0.75rem' }}>A bejegyzés nem található</h2>
-        <AppLink href={`${navPrefix}/projektek/${projectId}?tab=naplo`} className="btn btn-secondary btn-sm"><ArrowLeft size={16} /> Vissza</AppLink>
+        <AppLink href={`/projektek/${projectId}?tab=naplo`} className="btn btn-secondary btn-sm"><ArrowLeft size={16} /> Vissza</AppLink>
       </div>
     );
   }
@@ -226,7 +224,7 @@ export default function EditDiaryEntryPage() {
     return (
       <div className="container" style={{ paddingTop: '2.5rem', textAlign: 'center' }}>
         <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '0.75rem' }}>Nincs jogosultsága szerkeszteni ezt a bejegyzést.</h2>
-        <AppLink href={`${navPrefix}/projektek/${projectId}?tab=naplo`} className="btn btn-secondary btn-sm"><ArrowLeft size={16} /> Vissza</AppLink>
+        <AppLink href={`/projektek/${projectId}?tab=naplo`} className="btn btn-secondary btn-sm"><ArrowLeft size={16} /> Vissza</AppLink>
       </div>
     );
   }
@@ -238,7 +236,7 @@ export default function EditDiaryEntryPage() {
   return (
     <div className="container">
       <div style={{ padding: '0.85rem 0 0.25rem' }}>
-        <AppLink href={`${navPrefix}/projektek/${projectId}?tab=naplo`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', fontSize: '0.825rem', fontWeight: 600 }}>
+        <AppLink href={`/projektek/${projectId}?tab=naplo`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', fontSize: '0.825rem', fontWeight: 600 }}>
           <ArrowLeft size={15} /> Vissza a naplóhoz
         </AppLink>
       </div>
@@ -394,7 +392,7 @@ export default function EditDiaryEntryPage() {
           <button type="submit" className="btn btn-primary" style={{ justifyContent: 'center', gap: '0.5rem' }} disabled={isProcessing}>
             {submitting ? <><Loader2 size={16} className="animate-spin" />Mentés…</> : uploading ? <><Loader2 size={16} className="animate-spin" />Feltöltés…</> : <><CheckCircle2 size={16} /> Mentés</>}
           </button>
-          <AppLink href={`${navPrefix}/projektek/${projectId}?tab=naplo`} className="btn btn-secondary" style={{ justifyContent: 'center' }}>
+          <AppLink href={`/projektek/${projectId}?tab=naplo`} className="btn btn-secondary" style={{ justifyContent: 'center' }}>
             Mégse
           </AppLink>
         </div>

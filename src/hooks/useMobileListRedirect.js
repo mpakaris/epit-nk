@@ -12,11 +12,11 @@ import { useApp } from '@/context/AppContext';
 export default function useMobileListRedirect() {
   const isMobile = useMobile();
   const router = useRouter();
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
 
   useEffect(() => {
-    if (isMobile) router.replace(isDemoMode ? '/demo/dashboard' : '/dashboard');
-  }, [isMobile, isDemoMode, router]);
+    if (isMobile) router.replace('/dashboard');
+  }, [isMobile, router]);
 
   return isMobile;
 }

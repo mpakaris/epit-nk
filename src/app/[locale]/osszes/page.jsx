@@ -14,9 +14,8 @@ import { apiFetch } from '@/lib/apiFetch';
 
 function OsszesContent() {
   const t = useTranslations('osszes');
-  const { loading, dataReady, clients, isDemoMode } = useApp();
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const { loading, dataReady, clients } = useApp();
+  const AppLink = LocaleLink;
   const searchParams = useSearchParams();
   const workspace = searchParams.get('workspace'); // 'personal' | collective UUID
 
@@ -87,7 +86,7 @@ function OsszesContent() {
       {/* Mobile header */}
       <div className="list-page-mobile-header" style={{ marginBottom: 20 }}>
         <AppLink
-          href={`${navPrefix}/dashboard`}
+          href={'/dashboard'}
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 4,
             fontSize: 15, fontWeight: 600, color: '#475569',
@@ -149,9 +148,9 @@ function OsszesContent() {
             if (items.length === 0) return null;
 
             const href = item =>
-              key === 'felmeres' ? `${navPrefix}/felmeres/${item.id}`  :
-              key === 'ajanlat'  ? `${navPrefix}/ajanlatok/${item.id}` :
-                                   `${navPrefix}/projektek/${item.id}`;
+              key === 'felmeres' ? `/felmeres/${item.id}`  :
+              key === 'ajanlat'  ? `/ajanlatok/${item.id}` :
+                                   `/projektek/${item.id}`;
 
             return (
               <section key={key} style={{ marginBottom: 32 }}>

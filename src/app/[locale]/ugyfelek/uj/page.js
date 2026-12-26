@@ -14,13 +14,12 @@ import { LIMIT } from '@/lib/textLimits';
 export default function NewClientPage() {
   const isMobile = useMobile();
   const router = useRouter();
-  const { loading, dataReady, createClient, isDemoMode } = useApp();
+  const { loading, dataReady, createClient } = useApp();
   const t = useTranslations('clients');
   const tf = useTranslations('forms');
   const tc = useTranslations('common');
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const AppLink = LocaleLink;
   const [name, setName]   = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -29,7 +28,7 @@ export default function NewClientPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (isMobile) router.replace(`${navPrefix}/ugyfelek?new=1`);
+    if (isMobile) router.replace('/ugyfelek?new=1');
   }, [isMobile]);
 
   if (isMobile) return <PageSpinner />;
@@ -42,7 +41,7 @@ export default function NewClientPage() {
     setIsSubmitting(true);
     try {
       await createClient({ name: name.trim(), email: email.trim(), phone: phone.trim(), gdprConsent: gdpr });
-      router.push(`${navPrefix}/ugyfelek`);
+      router.push('/ugyfelek');
     } catch (err) {
       setError(err.message || t('createError'));
       setIsSubmitting(false);
@@ -55,7 +54,7 @@ export default function NewClientPage() {
     <div className="container page-body" style={{ maxWidth: '480px' }}>
 
       <div style={{ padding: '0.85rem 0 0.25rem' }}>
-        <AppLink href={`${navPrefix}/ugyfelek`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', fontSize: '0.825rem', fontWeight: 600 }}>
+        <AppLink href={'/ugyfelek'} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', fontSize: '0.825rem', fontWeight: 600 }}>
           <ArrowLeft size={15} /> {t('back')}
         </AppLink>
       </div>

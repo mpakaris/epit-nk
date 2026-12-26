@@ -16,8 +16,8 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
   const t = useTranslations('mobilePods');
   const tColl = useTranslations('collectives');
   const router = useRouter();
-  const { isDemoMode } = useApp();
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
+  const {  } = useApp();
+  const p = (path) => path;
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(EMPTY_FILTER);
@@ -25,12 +25,12 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
 
   const searching = !!query.trim();
   useEffect(() => {
-    if (!searching || elsewhere || isDemoMode || workspaces.length < 2) return;
+    if (!searching || elsewhere || workspaces.length < 2) return;
     apiFetch('/api/workspace/combined')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setElsewhere(data))
       .catch(() => {});
-  }, [searching, elsewhere, isDemoMode, workspaces.length]);
+  }, [searching, elsewhere, workspaces.length]);
 
   const items = useMemo(() => quoteItems(quoteEntries, quoteSections), [quoteEntries, quoteSections]);
 

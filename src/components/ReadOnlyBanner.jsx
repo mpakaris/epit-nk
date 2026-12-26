@@ -14,10 +14,10 @@ const LOCK_ICON = (
 
 export default function ReadOnlyBanner() {
   const t = useTranslations('common');
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
   const isMobile = useMobile();
 
-  const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
+  const href = `${''}/elofizetes`;
 
   return (
     <div style={{

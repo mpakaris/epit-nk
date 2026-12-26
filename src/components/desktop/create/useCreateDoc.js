@@ -16,7 +16,7 @@ export function useCreateDoc() {
   const inPlace = useContext(CreateParams);
   const urlParams = useSearchParams();
   const params = inPlace?.params ?? urlParams;
-  const { effectiveCollectives, activeCollectiveId, setActiveContext, isDemoMode } = useApp();
+  const { effectiveCollectives, activeCollectiveId, setActiveContext } = useApp();
   const ws = params.get('ws');
   const [collectiveId, setCollectiveId] = useState(ws ? (ws === 'personal' ? null : ws) : activeCollectiveId || null);
 
@@ -26,7 +26,6 @@ export function useCreateDoc() {
   const isContributor = !!(collectiveId && selected?.role !== 'owner');
   const ownerCollectiveId = isContributor ? null : collectiveId;
   const gate = useFeatureGate('document_create', { inCollective: !!collectiveId });
-  const prefix = isDemoMode ? '/demo' : '';
 
   const offerToCollective = async (type, id) => {
     if (!isContributor) return;
@@ -40,10 +39,10 @@ export function useCreateDoc() {
   // Switch to the workspace the document lives in, then open it
   const open = (path) => {
     if (ownerCollectiveId !== activeCollectiveId) setActiveContext(ownerCollectiveId);
-    router.push(`${prefix}${path}`);
+    router.push(`${path}`);
   };
 
-  const close = inPlace?.onClose ?? (() => (window.history.length > 1 ? router.back() : router.push(`${prefix}/dashboard`)));
+  const close = inPlace?.onClose ?? (() => (window.history.length > 1 ? router.back() : router.push('/dashboard')));
 
   // Opened from a project card's "+": the card already says which project, client and workspace
   const card = params.get('from') === 'card'
@@ -52,6 +51,6 @@ export function useCreateDoc() {
 
   return {
     card, params, collectives, collectiveId, setCollectiveId, selected, isContributor, ownerCollectiveId,
-    gate, prefix, offerToCollective, open, close,
+    gate, offerToCollective, open, close,
   };
 }

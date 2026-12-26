@@ -18,7 +18,7 @@ export default function PreCheckCreate() {
   const tm = useTranslations('mobilePods');
   const tc = useTranslations('common');
   const tq = useTranslations('quotes');
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
   const doc = useCreateDoc();
   const { allowed } = useFeatureGate('pre_check', { inCollective: false });
   // In a collective only its owner creates documents
@@ -30,7 +30,7 @@ export default function PreCheckCreate() {
   const setField = (key) => (e) => draft.setContact(prev => ({ ...prev, [key]: e.target.value }));
   const dialog = { type: 'precheck', onClose: doc.close, busy, error };
 
-  if (!isDemoMode && !allowed) {
+  if (!allowed) {
     return (
       <CreateDialog {...dialog} title={t('createOptionLabel')} onSubmit={() => {}}>
         <span className="dk-m">{t('premiumGate')}</span>
@@ -42,8 +42,8 @@ export default function PreCheckCreate() {
   if (preCheck) {
     return (
       <CreateDialog {...dialog} title={`${t('sendTitle')} · ${preCheck.title}`} onSubmit={() => doc.open(`/elozetesek/${preCheck.id}`)}
-        submitLabel={isDemoMode ? undefined : tm('openAction')}>
-        {isDemoMode ? <span className="dk-m">{tq('sendDemoNote')}</span> : <SendPreCheck preCheck={preCheck} />}
+        submitLabel={tm('openAction')}>
+        {<SendPreCheck preCheck={preCheck} />}
       </CreateDialog>
     );
   }

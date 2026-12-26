@@ -37,9 +37,8 @@ const S = {
 };
 
 export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }) {
-  const { createInvoice, uploadInvoiceImage, projectRooms, isDemoMode } = useApp();
+  const { createInvoice, uploadInvoiceImage, projectRooms } = useApp();
   const router = useRouter();
-  const navPrefix = isDemoMode ? '/demo' : '';
   const { allowed: hasPremium } = useFeatureGate('ai_prompts');
   const t     = useTranslations('mobile.quickCost');
   const rooms = (projectRooms || []).filter(r => r.project_id === projectId);
@@ -223,7 +222,7 @@ export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }
           </div>
           {!hasPremium && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-              <button onClick={() => router.push(`${navPrefix}/elofizetes`)} style={{ height: 32, padding: '0 14px', border: 'none', borderRadius: 16, background: '#0f172a', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+              <button onClick={() => router.push('/elofizetes')} style={{ height: 32, padding: '0 14px', border: 'none', borderRadius: 16, background: '#0f172a', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
                 {t('ocrUpgradeBtn')} →
               </button>
             </div>

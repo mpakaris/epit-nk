@@ -9,7 +9,7 @@ import PlanButton from './PlanButton';
 // Bottom of the workspace column. The demo has no account, so both are switched off there.
 export default function AccountButtons() {
   const t = useTranslations('mobilePods');
-  const { logout, isDemoMode } = useApp();
+  const { logout } = useApp();
   const account = (
     <>
       <UserRound size={18} aria-hidden="true" /> {t('myAccount')}
@@ -19,10 +19,8 @@ export default function AccountButtons() {
   return (
     <div className="dk-account">
       <PlanButton />
-      {isDemoMode
-        ? <button type="button" className="dk-account-btn" disabled>{account}</button>
-        : <Link href="/profil" className="dk-account-btn">{account}</Link>}
-      <button type="button" className="dk-account-btn" disabled={isDemoMode} onClick={logout}>
+      {<Link href="/profil" className="dk-account-btn">{account}</Link>}
+      <button type="button" className="dk-account-btn" onClick={logout}>
         <LogOut size={18} aria-hidden="true" /> {t('logout')}
       </button>
     </div>

@@ -17,9 +17,9 @@ export function useDocumentTransfer({ documentType, doc, onUpgrade }) {
   const t = useTranslations('mobilePods');
   const tp = useTranslations('projects');
   const router = useRouter();
-  const { currentUser, collectives, isDemoMode, dataReady, refreshSupabaseData } = useApp();
+  const { currentUser, collectives, dataReady, refreshSupabaseData } = useApp();
   const { allowed } = useFeatureGate('collective_access', { inCollective: false });
-  const { outgoingTransfers, addTransfer, retractTransfer } = useTransferRequests({ dataReady, isDemoMode });
+  const { outgoingTransfers, addTransfer, retractTransfer } = useTransferRequests({ dataReady });
 
   const [open, setOpen] = useState(false);
   const [moved, setMoved] = useState(false);
@@ -28,7 +28,7 @@ export function useDocumentTransfer({ documentType, doc, onUpgrade }) {
   const pending = doc && outgoingTransfers.find(r => r.document_id === doc.id);
   const isOwner = !!doc && (doc.owner_id === currentUser?.id || doc.created_by === currentUser?.id);
   const canTransfer = isOwner && !pending && !doc.collective_id && !doc.is_seed && !doc.is_read_only
-    && (collectives || []).length > 0 && !isDemoMode;
+    && (collectives || []).length > 0;
 
   const revoke = async () => {
     try {

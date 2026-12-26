@@ -8,7 +8,7 @@ const READ_TIMEOUT = 30_000;
 
 // Background traffic, and calls whose "failures" are expected: never a dialog.
 const QUIET = [
-  '/api/audit', '/api/demo', '/api/notifications', '/api/messages/unread-count',
+  '/api/audit', '/api/notifications', '/api/messages/unread-count',
   '/api/checkout/activate', '/api/ocr', '/api/invoice-ai', '/api/website/slug-check',
   // Startup (LoadingGate shows its own screen) and forms with inline errors.
   '/api/auth/profile?', '/api/auth/register', '/api/auth/request-password-reset', '/api/auth/confirm-password-reset',
@@ -20,10 +20,8 @@ export async function apiFetch(url, { quiet = false, timeout = READ_TIMEOUT, ...
   const method = (options.method || 'GET').toUpperCase();
   const isRead = method === 'GET';
   const silent = quiet || QUIET.some(prefix => String(url).startsWith(prefix));
-  // Visitors of the demo have no session, so "signed out" means nothing to them.
-  const demo = globalThis.location?.pathname.startsWith('/demo');
   const report = (error) => {
-    if (silent || (demo && error.kind === 'auth')) return;
+    if (silent) return;
     if (!isRead || READ_REPORTS.includes(error.kind)) reportFailure(error);
   };
 

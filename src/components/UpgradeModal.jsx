@@ -20,8 +20,8 @@ import { Sparkles, Lock } from 'lucide-react';
 export default function UpgradeModal({ isOpen, onClose, mode = 'create', docType }) {
   useEffect(() => (isOpen ? dialogOpened() : undefined), [isOpen]);
   const t = useTranslations('upgrade');
-  const { isDemoMode } = useApp();
-  const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
+  const {  } = useApp();
+  const href = `${''}/elofizetes`;
 
   const isReadOnly = mode === 'readOnly';
   const docLabel = t(`docTypes.${docType || 'document'}`);

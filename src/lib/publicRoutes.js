@@ -1,6 +1,6 @@
 export const PUBLIC_PREFIXES = [
   '/login', '/change-password', '/pro/', '/p/', '/precheck/',
-  '/naplo/', '/auth/', '/invitations/', '/demo', '/portal',
+  '/naplo/', '/auth/', '/invitations/', '/portal',
   '/impressum', '/adatkezeles', '/aszf', '/about', '/checkout-popup-success', '/ertekeles/',
 ];
 

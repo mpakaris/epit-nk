@@ -21,10 +21,9 @@ export default function ClientFormMobile() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isOnline = useOnline();
-  const { clients = [], collectives: userMemberships = [], createClient, updateClient, isDemoMode } = useApp();
+  const { clients = [], collectives: userMemberships = [], createClient, updateClient } = useApp();
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const p = (path) => `${navPrefix}${path}`;
+  const p = (path) => `${path}`;
 
   const editId = searchParams.get('edit');
   const isEdit = !!editId;

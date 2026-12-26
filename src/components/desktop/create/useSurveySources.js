@@ -6,12 +6,11 @@ import { apiFetch } from '@/lib/apiFetch';
 
 /** Surveys that can be copied or turned into an offer, grouped by workspace. */
 export function useSurveySources(collectives, personalName, includeInactive = false) {
-  const { surveys = [], isDemoMode } = useApp();
+  const { surveys = [] } = useApp();
   const [groups, setGroups] = useState(null);
   const ids = collectives.map(c => c.id).join(',');
 
   useEffect(() => {
-    if (isDemoMode) return undefined;
     let cancelled = false;
     const load = async (collectiveId) => {
       const query = new URLSearchParams();
@@ -30,9 +29,8 @@ export function useSurveySources(collectives, personalName, includeInactive = fa
       })
       .catch(() => { if (!cancelled) setGroups([]); });
     return () => { cancelled = true; };
-  }, [ids, isDemoMode, includeInactive]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ids, includeInactive]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (isDemoMode) return surveys.length ? [{ id: 'personal', name: personalName, surveys }] : [];
   return groups;
 }
 

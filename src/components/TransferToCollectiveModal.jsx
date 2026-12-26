@@ -11,7 +11,7 @@ import { apiFetch } from '@/lib/apiFetch';
 const DOC_ROUTE = { project: '/projektek', quote: '/ajanlatok', survey: '/felmeres' };
 
 // ─── Shared content across mobile + desktop ───────────────────────────────────
-function TransferContent({ step, selected, available, loading, error, isMobile, movedDirectly, documentType, documentId, documentTitle, navPrefix, t, onClose, onSelect, onConfirm, onBack }) {
+function TransferContent({ step, selected, available, loading, error, isMobile, movedDirectly, documentType, documentId, documentTitle, t, onClose, onSelect, onConfirm, onBack }) {
   const docTypeKey = `docType${documentType.charAt(0).toUpperCase() + documentType.slice(1)}`;
   const docTypeStr = t(docTypeKey);
 
@@ -178,7 +178,7 @@ function TransferContent({ step, selected, available, loading, error, isMobile, 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {movedDirectly && (
               <a
-                href={`${navPrefix}${DOC_ROUTE[documentType]}/${documentId}`}
+                href={`${DOC_ROUTE[documentType]}/${documentId}`}
                 style={{ height: 60, borderRadius: 30, background: '#6D3FD1', color: '#fff', fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
               >
                 {t('view')}
@@ -193,7 +193,7 @@ function TransferContent({ step, selected, available, loading, error, isMobile, 
             <button type="button" className="dk-btn dk-btn-l" onClick={onClose} style={{ flex: 1, justifyContent: 'center' }}>{t('close')}</button>
             {movedDirectly && (
               <a
-                href={`${navPrefix}${DOC_ROUTE[documentType]}/${documentId}`}
+                href={`${DOC_ROUTE[documentType]}/${documentId}`}
                 className="dk-btn dk-btn-dark"
                 style={{ flex: 1, justifyContent: 'center', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}
               >
@@ -213,9 +213,8 @@ function TransferContent({ step, selected, available, loading, error, isMobile, 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function TransferToCollectiveModal({ isOpen, onClose, documentType, documentId, documentTitle, onSuccess }) {
   const t = useTranslations('transferModal');
-  const { collectives: userMemberships, isDemoMode } = useApp();
+  const { collectives: userMemberships } = useApp();
   const isMobile = useMobile();
-  const navPrefix = isDemoMode ? '/demo' : '';
 
   const available = (userMemberships || []).filter(m => m.collective_id);
 
@@ -270,7 +269,7 @@ export default function TransferToCollectiveModal({ isOpen, onClose, documentTyp
       ? t('stepConfirmTitle')
       : movedDirectly ? t('stepSuccessMovedTitle') : t('stepSuccessRequestTitle');
 
-  const sharedProps = { step, selected, available, loading, error, isMobile, movedDirectly, documentType, documentId, documentTitle, navPrefix, t, onClose, onSelect: handleSelect, onConfirm: handleConfirm, onBack: handleBack };
+  const sharedProps = { step, selected, available, loading, error, isMobile, movedDirectly, documentType, documentId, documentTitle, t, onClose, onSelect: handleSelect, onConfirm: handleConfirm, onBack: handleBack };
 
   if (isMobile) {
     if (!isOpen) return null;

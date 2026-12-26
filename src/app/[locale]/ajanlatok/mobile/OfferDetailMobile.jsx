@@ -78,13 +78,12 @@ function OfferDetailMobileInner({ quoteId }) {
   const router = useRouter();
   const isOnline = useOnline();
   const {
-    quotes = [], clients = [], currentUser, isDemoMode, userCurrency,
+    quotes = [], clients = [], currentUser, userCurrency,
     collectives: userMemberships = [], createClient, deleteQuote, deleteQuoteSection,
     updateQuoteStatus, projects = [], dataReady, convertQuoteToProject,
   } = useApp();
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
+  const p = useCallback((path) => `${path}`, []);
   const searchParams = useSearchParams();
 
   const [quote, setQuote] = useState(null);

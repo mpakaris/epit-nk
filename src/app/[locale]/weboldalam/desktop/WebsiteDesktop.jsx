@@ -44,7 +44,7 @@ function PanelKicker({ children }) {
   );
 }
 
-function DkSectionCard({ section, isPremium, expanded, onToggleExpand, onChange, tradeId, navPrefix }) {
+function DkSectionCard({ section, isPremium, expanded, onToggleExpand, onChange, tradeId }) {
   const t    = useTranslations('website');
   const meta = SECTION_META[section.section_type] || {};
   const Icon = meta.icon;
@@ -131,7 +131,7 @@ function DkSectionCard({ section, isPremium, expanded, onToggleExpand, onChange,
               {t('premiumLockedDesc')}
             </p>
             <a
-              href={`${navPrefix}/elofizetes`}
+              href={`/elofizetes`}
               style={{ height: 44, padding: '0 20px', border: 0, borderRadius: 22, background: '#1A3A5C', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}
             >
               {t('premiumLockedBtn')}
@@ -154,8 +154,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
 
   const [website,  setWebsite]  = useState(initialWebsite);
   const [sections, setSections] = useState(initialSections);
-  const { isDemoMode } = useApp();
-  const navPrefix = isDemoMode ? '/demo' : '';
+  const {  } = useApp();
 
   const [showPublishWarning, setShowPublishWarning] = useState(false);
   const [expandedSection,    setExpandedSection]    = useState(null);
@@ -175,7 +174,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
   const [bannerPickerOpen,  setBannerPickerOpen]  = useState(false);
   const [bannerPickerIndex, setBannerPickerIndex] = useState(0);
 
-  const isPremium = website.is_premium || false;
+  const isPremium = website.is_premium;
 
   const saveTimers = useRef({});
   const [toast, setToast] = useState(null);
@@ -193,7 +192,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
   }, [locale]);
 
   useEffect(() => {
-    if (!isDemoMode) return;
+    return;
     try {
       const raw = localStorage.getItem(DEMO_WB_LS_KEY);
       if (!raw) return;
@@ -205,11 +204,6 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
 
   const updateTheme = async (next) => {
     setTheme(next);
-    if (isDemoMode) {
-      try { localStorage.setItem(DEMO_WB_LS_KEY, JSON.stringify({ sections, theme: next })); } catch {}
-      showToast(t('designModified'));
-      return;
-    }
     try {
       const r = await apiFetch('/api/website', {
         method: 'POST',
@@ -223,12 +217,8 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
   const updateSection = (updated) => {
     setSections(prev => {
       const next = prev.map(s => s.section_type === updated.section_type ? updated : s);
-      if (isDemoMode) {
-        try { localStorage.setItem(DEMO_WB_LS_KEY, JSON.stringify({ sections: next, theme })); } catch {}
-      }
       return next;
     });
-    if (isDemoMode) return;
     clearTimeout(saveTimers.current[updated.section_type]);
     saveTimers.current[updated.section_type] = setTimeout(async () => {
       try {
@@ -248,7 +238,6 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
   };
 
   const handlePublish = async () => {
-    if (isDemoMode) { showToast(t('demoPublishUnavailable')); return; }
     setShowPublishWarning(false);
     setPublishing(true);
     setError('');
@@ -271,7 +260,6 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
   };
 
   const handleSaveTrade = async (newTradeId) => {
-    if (isDemoMode) { showToast(t('demoUnavailable')); return; }
     setSettingsTradeId(newTradeId);
     setCustomTrade('');
     setTradeSaving(true); setTradeSaveOk(false);
@@ -291,7 +279,6 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
   };
 
   const handleSaveCustomTrade = async () => {
-    if (isDemoMode) { showToast(t('demoUnavailable')); return; }
     if (!customTrade.trim()) return;
     setSettingsTradeId('');
     try {
@@ -401,7 +388,6 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
                   )}
                   onChange={updateSection}
                   tradeId={website.trade_id}
-                  navPrefix={navPrefix}
                 />
               ))}
             </div>
@@ -611,7 +597,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
               <SectionHeader>{t('tabSettings')}</SectionHeader>
               <div className="dk-card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-                <SlugCard website={website} onSaved={setWebsite} isDemoMode={isDemoMode} onDemo={() => showToast(t('demoUnavailable'))} />
+                <SlugCard website={website} onSaved={setWebsite} onDemo={() => showToast(t('demoUnavailable'))} />
 
                 {/* Trade */}
                 <div>

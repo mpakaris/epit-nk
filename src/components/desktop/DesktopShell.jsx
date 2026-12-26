@@ -6,8 +6,8 @@ import '@/styles/desktop.css';
 
 // No sidebar: the dashboard leads everywhere, and the back arrow leads back
 export default function DesktopShell({ children }) {
-  const { isDemoMode } = useApp();
-  const home = `${isDemoMode ? '/demo' : ''}/dashboard`;
+  const {  } = useApp();
+  const home = `${''}/dashboard`;
 
   return (
     <div className="dk-root">

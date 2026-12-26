@@ -67,11 +67,10 @@ export default function ClientDetailMobile({ clientId, onClose }) {
   const isOnline = useOnline();
   const {
     clients = [], quotes = [], quoteEntries = [], projects = [], invoices = [], surveys = [],
-    isDemoMode, userCurrency, updateClient, deleteClient, currentUser,
+    userCurrency, updateClient, deleteClient, currentUser,
   } = useApp();
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const p = useCallback((path) => `${navPrefix}${path}`, [navPrefix]);
+  const p = useCallback((path) => `${path}`, []);
 
   const [tab, setTab] = useState('s');
   const [mode, setMode] = useState(null); // 'menu' | 'del' | 'edit'

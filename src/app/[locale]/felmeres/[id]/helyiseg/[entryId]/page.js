@@ -7,11 +7,11 @@ import { useApp } from '@/context/AppContext';
 export default function RoomEditorPage() {
   const { id } = useParams();
   const router  = useRouter();
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
 
   useEffect(() => {
-    router.replace(isDemoMode ? `/demo/felmeres/${id}` : `/felmeres/${id}`);
-  }, [id, isDemoMode, router]);
+    router.replace(`/felmeres/${id}`);
+  }, [id, router]);
 
   return null;
 }

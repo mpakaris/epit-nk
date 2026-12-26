@@ -43,7 +43,7 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
   const [selfOpen, setSelfOpen] = useState(false);
   const t  = useTranslations('upgrade');
   const tc = useTranslations('common');
-  const { isDemoMode, currentUser } = useApp();
+  const { currentUser } = useApp();
   const isMobile = useMobile();
   const router = useRouter();
 
@@ -61,10 +61,9 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
   const targetTierLabel   = t(`tierLabels.${target}`);
   const msg  = t('promptMsg',  { currentTierLabel });
   const body = t('promptBody', { targetTierLabel });
-  const navPrefix   = isDemoMode ? '/demo' : '';
 
   const handleClose = () => controlled ? onClose() : setSelfOpen(false);
-  const handleCta   = () => { handleClose(); router.push(`${navPrefix}/elofizetes`); };
+  const handleCta   = () => { handleClose(); router.push('/elofizetes'); };
 
   // ── Shared body ───────────────────────────────────────────────────────────
   const sharedBody = (

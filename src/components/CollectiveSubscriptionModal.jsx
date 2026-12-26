@@ -21,9 +21,9 @@ import { Lock } from 'lucide-react';
 export default function CollectiveSubscriptionModal({ isOpen, onClose, isOwner }) {
   useEffect(() => (isOpen ? dialogOpened() : undefined), [isOpen]);
   const t = useTranslations('collectiveModal');
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
   const isMobile = useMobile();
-  const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;
+  const href = `${''}/elofizetes`;
 
   const content = (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, padding: isMobile ? '8px 0 4px' : '24px 8px 8px', textAlign: 'center' }}>

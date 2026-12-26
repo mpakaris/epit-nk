@@ -44,10 +44,10 @@ export default function NewSurveyMobile() {
   const searchParams = useSearchParams();
   const {
     collectives, clients, surveys,
-    createSurvey, updateSurvey, createClient, isDemoMode,
+    createSurvey, updateSurvey, createClient,
   } = useApp();
 
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
+  const p = (path) => path;
 
   // Auto-select precheck mode — stay on step 1 so user picks workspace first
   useEffect(() => {
@@ -118,14 +118,6 @@ export default function NewSurveyMobile() {
   const loadDupSurveys = useCallback(async () => {
     setDupLoading(true);
     try {
-      if (isDemoMode) {
-        const groups = (surveys || []).length
-          ? [{ id: 'personal', name: t('personal'), surveys: surveys || [], colors: PERSONAL_COLOR }]
-          : [];
-        setDupGroups(groups);
-        setDupExpanded(Object.fromEntries(groups.map((g, i) => [g.id, i === 0])));
-        return;
-      }
 
       // Load personal + each collective in parallel
       const colList = (collectives || []);
@@ -155,7 +147,7 @@ export default function NewSurveyMobile() {
     } finally {
       setDupLoading(false);
     }
-  }, [collectives, isDemoMode, surveys, t]);
+  }, [collectives, surveys, t]);
 
   const handleSelectMode = (selectedMode) => {
     setMode(selectedMode);
@@ -174,7 +166,7 @@ export default function NewSurveyMobile() {
       setError('');
       try {
         const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId, preCheckId });
-        router.push(isDemoMode ? `/demo/felmeres/${survey.id}` : `/felmeres/${survey.id}`);
+        router.push(`/felmeres/${survey.id}`);
       } catch (e) {
         if (e.code === 'LIMIT_REACHED') { setUpgradeDocType(e.docType); setSaving(false); return; }
         setError(e.message || tS('saveError'));
@@ -183,7 +175,7 @@ export default function NewSurveyMobile() {
     } finally {
       setSaving(false);
     }
-  }, [title, clientId, collectiveId, jobId, preCheckId, createSurvey, router, isDemoMode, tS]);
+  }, [title, clientId, collectiveId, jobId, preCheckId, createSurvey, router, tS]);
 
   const handleSubmitAI = useCallback(async () => {
     if (!title.trim()) { setError(tS('titleRequired')); return; }
@@ -224,7 +216,7 @@ export default function NewSurveyMobile() {
         return;
       }
       const { survey } = await res.json();
-      router.push(isDemoMode ? `/demo/felmeres/${survey.id}` : `/felmeres/${survey.id}`);
+      router.push(`/felmeres/${survey.id}`);
     } catch (e) {
       setError(e.message || tS('saveError'));
       setSaving(false);
@@ -232,7 +224,7 @@ export default function NewSurveyMobile() {
     } finally {
       setSaving(false);
     }
-  }, [sourceSurveyId, collectiveId, router, isDemoMode, tS, dupGroups]);
+  }, [sourceSurveyId, collectiveId, router, tS, dupGroups]);
 
   // AI description handlers — transcript appends to the shared text field
   const handleAddRecording = useCallback((transcript) => {
@@ -259,13 +251,13 @@ export default function NewSurveyMobile() {
         return;
       }
       setLabourOnly(false);
-      router.push(isDemoMode ? `/demo/felmeres/${aiSurveyId}` : `/felmeres/${aiSurveyId}`);
+      router.push(`/felmeres/${aiSurveyId}`);
     } catch (e) {
       setGenError(e.message || t('voiceGenError'));
     } finally {
       setGenerating(false);
     }
-  }, [aiSurveyId, aiText, labourOnly, isDemoMode, router, t]);
+  }, [aiSurveyId, aiText, labourOnly, router, t]);
 
   // ── Pre-check handlers ───────────────────────────────────────────────────
 

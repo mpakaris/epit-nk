@@ -13,7 +13,7 @@ export function TemplateDetailSheet({ template, onClose, onDuplicate, t, canDupl
   const [duplicating,       setDuplicating]       = useState(false);
   const [openSection,       setOpenSection]        = useState(null); // one at a time
   const [dupeUpgradeOpen,   setDupeUpgradeOpen]    = useState(false);
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
   const locale = useLocale();
   useScrollLock(Boolean(template));
   if (!template) return null;
@@ -204,7 +204,7 @@ export function TemplateDetailSheet({ template, onClose, onDuplicate, t, canDupl
         <Sheet isOpen onClose={() => setDupeUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} zIndex={402}>
           <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
           <a
-            href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
+            href={'/elofizetes'}
             onClick={() => setDupeUpgradeOpen(false)}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}
           >

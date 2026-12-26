@@ -100,12 +100,11 @@ function DashboardMobileInner({ currentUser }) {
   const {
     projects, quotes, surveys, clients, collectives, quoteEntries, quoteSections,
     activeCollectiveId, setActiveContext,
-    isDemoMode, userCurrency,
+    userCurrency,
     loading, dataReady, contextSwitching, refreshSupabaseData, refreshCollectives,
     currentUser: appUser,
     impersonating,
     logout,
-    jobs: demoJobs,
   } = useApp();
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
@@ -115,7 +114,7 @@ function DashboardMobileInner({ currentUser }) {
   const { allowed: canCreate, effectiveTier } = useFeatureGate('document_create');
   const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
 
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
+  const p = (path) => path;
 
   const [preChecks, setPreChecks] = useState([]);
   const [jobs, setJobs] = useState([]); // renamed and closed project cards
@@ -148,13 +147,13 @@ function DashboardMobileInner({ currentUser }) {
   // loads workspaces only at app start. Ask once here so it shows without visiting Kollektívák.
   const askedForCollective = useRef(false);
   useEffect(() => {
-    if (isDemoMode || askedForCollective.current) return;
+    if (askedForCollective.current) return;
     if ((collectives || []).some(c => c.is_inclusive && c.role === 'owner')) return;
     askedForCollective.current = true;
     apiFetch('/api/collectives', { cache: 'no-store' })
       .then(res => (res.ok ? refreshCollectives() : null))
       .catch(() => {});
-  }, [isDemoMode, collectives, refreshCollectives]);
+  }, [collectives, refreshCollectives]);
 
   // Pending banners
   const [pendingInvitations, setPendingInvitations] = useState([]);
@@ -171,7 +170,6 @@ function DashboardMobileInner({ currentUser }) {
   }, []);
 
   useEffect(() => {
-    if (isDemoMode) return;
     apiFetch('/api/collectives/my-invitations')
       .then(r => r.ok ? r.json() : { invitations: [] })
       .then(d => setPendingInvitations(d.invitations || []))
@@ -184,7 +182,7 @@ function DashboardMobileInner({ currentUser }) {
       .then(r => r.ok ? r.json() : { unreadCount: 0, notifications: [] })
       .then(d => { setNotifUnread(d.unreadCount ?? 0); setNotifList(d.notifications ?? []); })
       .catch(() => {});
-  }, [isDemoMode]);
+  }, []);
 
   const handleMarkNotifRead = (id) => {
     setNotifList(prev => prev.map(n => n.id === id ? { ...n, read_at: n.read_at || new Date().toISOString() } : n));
@@ -200,16 +198,15 @@ function DashboardMobileInner({ currentUser }) {
 
   // Refresh notifications whenever the notifications sheet is opened
   useEffect(() => {
-    if (sheet !== 'notifications' || isDemoMode) return;
+    if (sheet !== 'notifications') return;
     apiFetch('/api/notifications')
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d) { setNotifUnread(d.unreadCount ?? 0); setNotifList(d.notifications ?? []); } })
       .catch(() => {});
-  }, [sheet, isDemoMode]);
+  }, [sheet]);
 
   // MESSAGING DISABLED — restore both effects when messaging is re-introduced
   // useEffect(() => {
-  //   if (isDemoMode) return;
   //   const doFetch = () =>
   //     fetch('/api/messages/unread-count')
   //       .then(r => r.ok ? r.json() : null)
@@ -218,10 +215,10 @@ function DashboardMobileInner({ currentUser }) {
   //   doFetch();
   //   window.addEventListener('epitek:msg-read', doFetch);
   //   return () => window.removeEventListener('epitek:msg-read', doFetch);
-  // }, [isDemoMode]);
+  // }, []);
   //
   // useEffect(() => {
-  //   if (sheet !== 'messages' || isDemoMode) return;
+  //   if (sheet !== 'messages') return;
   //   fetch('/api/threads?all=1')
   //     .then(r => r.ok ? r.json() : { threads: [] })
   //     .then(d => {
@@ -243,7 +240,7 @@ function DashboardMobileInner({ currentUser }) {
   //       setMsgThreads(transformed);
   //     })
   //     .catch(() => setMsgThreads([]));
-  // }, [sheet, isDemoMode, locale]);
+  // }, [sheet, locale]);
 
   // Per-workspace data snapshot — preserved across context switches so pods
   // never flash to 0 while AppContext refetches for the newly active workspace.
@@ -257,15 +254,15 @@ function DashboardMobileInner({ currentUser }) {
   // Pre-checks and appointments are not in the context. Both routes answer for the signed-in
   // user, so while impersonating they would show the superadmin's own data: skip them.
   const loadAppointments = useCallback(() => {
-    if (isDemoMode || impersonating) return;
+    if (impersonating) return;
     apiFetch('/api/appointments?all=1')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setAppointments(data.appointments || []))
       .catch(() => {});
-  }, [isDemoMode, impersonating]);
+  }, [impersonating]);
 
   const loadCardData = useCallback(() => {
-    if (isDemoMode || impersonating) return;
+    if (impersonating) return;
     apiFetch('/api/pre-checks?all=1')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setPreChecks(data.pre_checks || []))
@@ -274,13 +271,13 @@ function DashboardMobileInner({ currentUser }) {
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setJobs(data.jobs || []))
       .catch(() => {});
-  }, [isDemoMode, impersonating]);
+  }, [impersonating]);
 
   useEffect(() => {
-    if (!dataReady || isDemoMode || impersonating) return;
+    if (!dataReady || impersonating) return;
     loadAppointments();
     loadCardData();
-  }, [dataReady, isDemoMode, impersonating, loadAppointments, loadCardData]);
+  }, [dataReady, impersonating, loadAppointments, loadCardData]);
 
   // A rename changes the card and its documents
   const handleRenamed = () => { loadCardData(); refreshSupabaseData?.(); };
@@ -372,8 +369,8 @@ function DashboardMobileInner({ currentUser }) {
     // Pre-check stays Premium; documents and clients follow the create gate.
     const needsUpgrade = rawPath.includes('mode=precheck') ? !premium : !canCreate;
     if (needsUpgrade) { openUpgrade(); return; }
-    router.push(isDemoMode ? `/demo${rawPath}` : rawPath);
-  }, [activeCollectiveId, activeColl, isFrozen, premium, canCreate, openContactOwner, openUpgrade, isDemoMode, router, tPods]);
+    router.push(rawPath);
+  }, [activeCollectiveId, activeColl, isFrozen, premium, canCreate, openContactOwner, openUpgrade, router, tPods]);
 
   // Active projects eligible for invoice/diary creation.
   // Basic users: restricted to the seed project (the free starter project).
@@ -393,9 +390,9 @@ function DashboardMobileInner({ currentUser }) {
     const route = target === 'invoice'
       ? `/projektek/${project.id}?sheet=invoice`
       : `/projektek/${project.id}?sheet=diary`;
-    router.push(isDemoMode ? `/demo${route}` : route);
+    router.push(route);
     setPickTarget(null);
-  }, [isDemoMode, router]);
+  }, [router]);
 
   const makeDocumentHandler = useCallback((target) => () => {
     setSheet(null);
@@ -572,11 +569,11 @@ function DashboardMobileInner({ currentUser }) {
           return (
             <>
               <span style={{ ...slStyle, marginTop: 8 }}>{tPods('workspacesTitle')}</span>
-              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={demoJobs || jobs} onRenamed={handleRenamed} />
+              <PodStack workspaces={ownedWS} activeId={ownedActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={jobs} onRenamed={handleRenamed} />
               {memberWS.length > 0 && (
                 <>
                   <span style={{ ...slStyle, marginTop: 16 }}>{tColl('invitedTo')}</span>
-                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={demoJobs || jobs} onRenamed={handleRenamed} />
+                  <PodStack workspaces={memberWS} activeId={memberActiveId} onActivate={handleActivate} onCreateIn={handleCreateIn} userCurrency={userCurrency} quoteEntries={quoteEntries} quoteSections={quoteSections} preChecks={preChecks} jobs={jobs} onRenamed={handleRenamed} />
                 </>
               )}
             </>
@@ -610,35 +607,6 @@ function DashboardMobileInner({ currentUser }) {
       {/* JARVIS floating button — appears when compact (full header scrolled away).
           Only shown for Premium users (ai_prompts gate). */}
       {aiUpgradeOpen && <UpgradePrompt target="premium" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
-      {false && (
-        <button
-          onClick={() => canUseAI ? setSheet('jarvis') : setAiUpgradeOpen(true)}
-          aria-label="JARVIS megnyitása"
-          style={{
-            position: 'fixed',
-            right: 20,
-            bottom: `calc(96px + env(safe-area-inset-bottom))`,
-            zIndex: 25,
-            width: 56, height: 56, borderRadius: '50%', border: 0, cursor: 'pointer',
-            background: '#1A1A2E',
-            boxShadow: '0 4px 20px rgba(185,28,28,0.45), 0 2px 8px rgba(0,0,0,0.4)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            opacity: compact ? 1 : 0,
-            transform: compact ? 'scale(1)' : 'scale(0.6)',
-            pointerEvents: compact ? 'auto' : 'none',
-            transition: 'opacity 0.25s ease, transform 0.25s ease',
-          }}
-        >
-          {/* Iron Man eyes glow */}
-          <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <path d="M6 9C6 6.2 8.2 4 11 4H21C23.8 4 26 6.2 26 9V19C26 23.5 22 28 16 28C10 28 6 23.5 6 19V9Z" fill="#B91C1C" />
-            <path d="M10 4H22L23 11H9L10 4Z" fill="#991B1B" />
-            <path d="M7.5 13.5L12.5 11.5V14.5L7.5 15.5Z" fill="#FCD34D" />
-            <path d="M24.5 13.5L19.5 11.5V14.5L24.5 15.5Z" fill="#FCD34D" />
-            <rect x="12" y="22" width="8" height="2.5" rx="1.25" fill="#FCD34D" opacity="0.5" />
-          </svg>
-        </button>
-      )}
 
       {/* Floating dock */}
       <Dock
@@ -657,9 +625,9 @@ function DashboardMobileInner({ currentUser }) {
           onNavigate={guardedNavigate}
           onDiary={handleDiaryTap}
           // The demo has no calendar or client pages
-          onAppointment={isDemoMode ? null : () => setSheet('appointment')}
-          onClient={isDemoMode ? null : () => guardedNavigate('/ugyfelek?new=1')}
-          onTemplate={isDemoMode ? null : () => guardedNavigate('/sablonok?new=1')}
+          onAppointment={() => setSheet('appointment')}
+          onClient={() => guardedNavigate('/ugyfelek?new=1')}
+          onTemplate={() => guardedNavigate('/sablonok?new=1')}
         />
       )}
       <NewAppointmentModal

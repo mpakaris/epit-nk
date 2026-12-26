@@ -52,7 +52,7 @@ function TileGrid({ templates, onSelect, t, showTrade = false }) {
 export default function SablonokMobile() {
   const t      = useTranslations('sablonok');
   const router = useRouter();
-  const { currentUser, isDemoMode } = useApp();
+  const { currentUser } = useApp();
   const tier = getEffectiveTier(currentUser ?? {});
   const canCreateOwn  = tier !== 'free'; // Basic+ can create own templates
   const canUseAI      = tier !== 'free'; // Basic+ can use AI generator
@@ -397,7 +397,7 @@ export default function SablonokMobile() {
                                 <>
                                   <p style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 700, color: '#fff' }}>{t('pod1EmptyFreeTitle')}</p>
                                   <p style={{ margin: '0 0 16px', fontSize: 12, color: 'rgba(255,255,255,0.4)', lineHeight: 1.5 }}>{t('pod1EmptyFreeSub')}</p>
-                                  <a href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'} style={{ display: 'inline-flex', alignItems: 'center', height: 40, padding: '0 20px', borderRadius: 20, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+                                  <a href={'/elofizetes'} style={{ display: 'inline-flex', alignItems: 'center', height: 40, padding: '0 20px', borderRadius: 20, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
                                     {t('upgradeCta')}
                                   </a>
                                 </>
@@ -421,7 +421,7 @@ export default function SablonokMobile() {
                                     <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5, display: 'block' }}>
                                       {tier === 'free' ? t('lockedBannerFree') : t('lockedBanner', { count: finalTmpls.filter(tmpl => tmpl.locked).length })}
                                     </span>
-                                    <a href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'} style={{ display: 'inline-flex', alignItems: 'center', marginTop: 8, height: 28, padding: '0 12px', borderRadius: 14, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 11, fontWeight: 700, textDecoration: 'none' }}>
+                                    <a href={'/elofizetes'} style={{ display: 'inline-flex', alignItems: 'center', marginTop: 8, height: 28, padding: '0 12px', borderRadius: 14, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 11, fontWeight: 700, textDecoration: 'none' }}>
                                       {t('upgradeCta')}
                                     </a>
                                   </div>
@@ -437,8 +437,7 @@ export default function SablonokMobile() {
                     </div>
 
                     {/* ── POD 2: Generator + unapproved suggestions — always visible ── */}
-                    {true && (
-                      <div>
+                    {(<div>
                         <button
                           type="button"
                           onClick={() => togglePod(2)}
@@ -476,8 +475,7 @@ export default function SablonokMobile() {
                             ) : null}
                           </div>
                         )}
-                      </div>
-                    )}
+                      </div>)}
 
                     {/* ── POD 3: Sablon Ajánlások (placeholder) ── */}
                     <div>
@@ -579,7 +577,7 @@ export default function SablonokMobile() {
             </div>
           </div>
           <a
-            href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
+            href={'/elofizetes'}
             onClick={() => setAddTmplUpgradeOpen(false)}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none', margin: '8px 0 0' }}
           >

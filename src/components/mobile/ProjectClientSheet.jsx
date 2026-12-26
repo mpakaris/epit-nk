@@ -12,13 +12,13 @@ const row = { flexShrink: 0, minHeight: 56, border: 0, borderRadius: 20, padding
 // Choose the client of a project (mobile). `current` and `locked` describe what it has now.
 export default function ProjectClientSheet({ current, locked, saving, onChoose, onClose }) {
   const t = useTranslations('mobilePods');
-  const { clients = [], currentUser, createClient, isDemoMode } = useApp();
+  const { clients = [], currentUser, createClient } = useApp();
   const [query, setQuery] = useState('');
   const [creating, setCreating] = useState(false);
 
   const q = query.trim().toLowerCase();
   // Only your own clients can be put on a project
-  const own = clients.filter(c => !c.deleted_at && (isDemoMode || c.owner_id === currentUser?.id)
+  const own = clients.filter(c => !c.deleted_at && (c.owner_id === currentUser?.id)
     && (!q || `${c.name} ${c.email || ''}`.toLowerCase().includes(q)));
 
   return (

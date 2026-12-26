@@ -38,7 +38,7 @@ export default function PodProjects({
   others, onJump, onOpenDoc, onCreate, createColors, onRenamed,
 }) {
   const t = useTranslations('mobilePods');
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
   const [extra, setExtra] = useState(0);
   const [openKey, setOpenKey] = useState(null);
   const [menu, setMenu] = useState(false);
@@ -141,7 +141,7 @@ export default function PodProjects({
           onToggle={() => setOpenKey(k => (k === group.key ? null : group.key))}
           onOpenDoc={onOpenDoc}
           onAdd={canChange ? (step) => add(group, step) : null}
-          onMenu={((canRename || canClose) && (group.jobId || isDemoMode) || canAssign && group.clientJobIds.length > 0) && !group.locked ? () => setCardMenu(group) : null}
+          onMenu={((canRename || canClose) && (group.jobId) || canAssign && group.clientJobIds.length > 0) && !group.locked ? () => setCardMenu(group) : null}
         />
       ))}
 
@@ -175,11 +175,11 @@ export default function PodProjects({
         isOpen={!!cardMenu}
         onClose={() => setCardMenu(null)}
         title={cardMenu?.title}
-        onRename={canRename && (cardMenu?.jobId || isDemoMode) ? () => setRenaming({ group: cardMenu, title: cardMenu.title }) : undefined}
+        onRename={canRename && (cardMenu?.jobId) ? () => setRenaming({ group: cardMenu, title: cardMenu.title }) : undefined}
         actions={canClose && cardMenu ? [
           ...(canAssign ? [{ icon: User, label: t('pipeline.client'), onClick: () => pickClient(cardMenu) }] : []),
           // A sample card has no single job to close
-          ...(cardMenu.jobId || isDemoMode ? [cardMenu.closedByUser
+          ...(cardMenu.jobId ? [cardMenu.closedByUser
             ? { icon: RotateCcw, label: t('pipeline.reopen'), onClick: () => setClosed(cardMenu, false) }
             : { icon: Archive, label: t('pipeline.close'), onClick: () => setClosed(cardMenu, true) }] : []),
         ] : []}

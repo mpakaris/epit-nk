@@ -28,7 +28,7 @@ export default function NewMenu({ onAppointmentSaved }) {
   const tDash = useTranslations('dashboard');
   const router = useRouter();
   const openCreate = useContext(OpenCreate);
-  const { projects = [], clients = [], collectives = [], activeCollectiveId, isDemoMode } = useApp();
+  const { projects = [], clients = [], collectives = [], activeCollectiveId } = useApp();
   const preCheck = useFeatureGate('pre_check');
   const create = useFeatureGate('document_create');
   const [picking, setPicking] = useState(null); // 'invoice' | 'diary'
@@ -41,13 +41,12 @@ export default function NewMenu({ onAppointmentSaved }) {
   const [appointment, setAppointment] = useState(false);
   const [frozen, setFrozen] = useState(false);
 
-  const navPrefix = isDemoMode ? '/demo' : '';
   const col = collectives.find(c => c.collective_id === activeCollectiveId);
   const targets = invoiceTargets(projects, { collectives, tier: create.effectiveTier });
 
   const openProject = (project, target) => {
     setPicking(null);
-    router.push(`${navPrefix}/projektek/${project.id}?sheet=${target}`);
+    router.push(`/projektek/${project.id}?sheet=${target}`);
   };
 
   const pickProject = (target) => {
@@ -65,7 +64,7 @@ export default function NewMenu({ onAppointmentSaved }) {
     if (col?.status === 'frozen') { setFrozen(true); return true; }
     return false;
   };
-  const go = (path) => router.push(`${navPrefix}${path}`);
+  const go = (path) => router.push(`${path}`);
   const document = (docType, path) => () => {
     if (blocked()) return;
     if (!create.allowed) { setLimit(docType); return; }
@@ -78,7 +77,7 @@ export default function NewMenu({ onAppointmentSaved }) {
   };
 
   const items = [
-    { key: 'precheck', label: t('pipeline.step.precheck'), run: isDemoMode ? () => openCreate('/elozetesek/uj') : gated(preCheck, () => openCreate('/elozetesek/uj')) },
+    { key: 'precheck', label: t('pipeline.step.precheck'), run: gated(preCheck, () => openCreate('/elozetesek/uj')) },
     { key: 'survey', label: t('pipeline.step.survey'), run: document('survey', '/felmeres/uj') },
     { key: 'quote', label: t('pipeline.step.quote'), run: document('quote', '/ajanlatok/uj') },
     { key: 'project', label: t('pipeline.step.project'), run: document('project', '/projektek/uj') },
@@ -86,10 +85,10 @@ export default function NewMenu({ onAppointmentSaved }) {
     { key: 'diary', label: t('newDiary'), run: () => pickProject('diary') },
     { key: 'invoice', label: t('snapInvoice'), run: () => pickProject('invoice') },
     // The demo has no client or template pages
-    ...(!isDemoMode ? [
+    ...([
       { key: 'client', label: t('newClient'), run: gated(create, () => setNewClient(true)) },
       { key: 'template', label: t('newTemplate'), run: () => go('/sablonok') },
-    ] : []),
+    ]),
   ];
 
   // As on the phone: the four that start a project, then the rest

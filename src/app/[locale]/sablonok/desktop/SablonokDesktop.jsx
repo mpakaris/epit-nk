@@ -79,7 +79,7 @@ function TileGrid({ templates, onSelect, t, showTrade = false }) {
 
 export default function SablonokDesktop() {
   const t = useTranslations('sablonok');
-  const { activeCollectiveId, contextSwitching, isDemoMode } = useApp();
+  const { activeCollectiveId, contextSwitching } = useApp();
   const { allowed: canOwn } = useFeatureGate('templates_own');
   const { allowed: canDuplicate } = useFeatureGate('templates_duplicate');
   const { allowed: canUseAI } = useFeatureGate('ai_prompts', { inCollective: false });
@@ -225,7 +225,7 @@ export default function SablonokDesktop() {
               style={{ paddingLeft: 40, width: 240, borderRadius: 23, height: 44 }}
             />
           </label>
-          {tab === 'user' && !isDemoMode && (
+          {tab === 'user' && (
             <button className="dk-btn dk-btn-g" onClick={() => (canGenerate && !(tier === 'basic' && usedOnce) ? setGalleryOpen(true) : setUpgradeOpen(true))}>
               <Images size={18} aria-hidden="true" />
               {t('galleryOpenBtn')}
@@ -371,7 +371,7 @@ export default function SablonokDesktop() {
                   </div>
                   <p style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: '#0E1116', fontFamily: "'Bricolage Grotesque', sans-serif" }}>{t('premiumTitle')}</p>
                   <p style={{ margin: '0 0 20px', fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>{t('premiumSubtitle')}</p>
-                  <a href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'} className="dk-btn dk-btn-dark" style={{ display: 'inline-flex', textDecoration: 'none', margin: '0 auto' }}>
+                  <a href={'/elofizetes'} className="dk-btn dk-btn-dark" style={{ display: 'inline-flex', textDecoration: 'none', margin: '0 auto' }}>
                     {t('premiumCta')}
                   </a>
                 </div>

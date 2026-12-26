@@ -169,10 +169,10 @@ function SurveyDetailMobileInner() {
     createSurveyDrawing, deleteSurveyDrawing,
     createSurveyItem, updateSurveyItem, deleteSurveyItem,
     generateSurveyEntryItems,
-    isDemoMode, logout,
+    logout,
   } = useApp();
 
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
+  const p = (path) => path;
 
   const { allowed: canUploadVideoMain } = useFeatureGate('video_upload');
 

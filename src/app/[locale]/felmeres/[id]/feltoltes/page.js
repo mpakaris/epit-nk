@@ -13,9 +13,8 @@ import PageSpinner from '@/components/PageSpinner';
 export default function SurveyUploadPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { loading, dataReady, surveys, uploadSurveyMedia, isDemoMode } = useApp();
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const { loading, dataReady, surveys, uploadSurveyMedia } = useApp();
+  const AppLink = LocaleLink;
 
   const fileInputRef   = useRef(null);
   const cameraInputRef = useRef(null);
@@ -31,10 +30,10 @@ export default function SurveyUploadPage() {
   // Auto-navigate back when all uploads succeed
   useEffect(() => {
     if (allDone && totalError === 0) {
-      const t = setTimeout(() => router.push(`${navPrefix}/felmeres/${id}`), 1200);
+      const t = setTimeout(() => router.push(`/felmeres/${id}`), 1200);
       return () => clearTimeout(t);
     }
-  }, [allDone, totalError, id, router, navPrefix]);
+  }, [allDone, totalError, id, router]);
 
   const handleFiles = (files) => {
     const arr = Array.from(files);
@@ -48,14 +47,14 @@ export default function SurveyUploadPage() {
   if (!survey) return (
     <div className="container" style={{ paddingTop: '2.5rem', textAlign: 'center' }}>
       <h2>A felmérés nem található</h2>
-      <AppLink href={`${navPrefix}/felmeres`} className="btn btn-secondary mt-4"><ArrowLeft size={16} /> Vissza</AppLink>
+      <AppLink href={'/felmeres'} className="btn btn-secondary mt-4"><ArrowLeft size={16} /> Vissza</AppLink>
     </div>
   );
 
   return (
     <div className="container" style={{ maxWidth: '580px', paddingBottom: '3rem' }}>
       <div style={{ padding: '0.85rem 0 0.25rem' }}>
-        <AppLink href={`${navPrefix}/felmeres/${id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 600 }}>
+        <AppLink href={`/felmeres/${id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 600 }}>
           <ArrowLeft size={16} /> Vissza: {survey.title}
         </AppLink>
       </div>
@@ -133,7 +132,7 @@ export default function SurveyUploadPage() {
       )}
 
       <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-        <AppLink href={`${navPrefix}/felmeres/${id}`} className="btn btn-secondary">
+        <AppLink href={`/felmeres/${id}`} className="btn btn-secondary">
           {allDone && totalError === 0 ? 'Vissza' : 'Mégse'}
         </AppLink>
         {totalError > 0 && (

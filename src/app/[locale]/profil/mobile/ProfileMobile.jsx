@@ -104,7 +104,7 @@ function Toast({ msg }) {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function ProfileMobile() {
   const router = useRouter();
-  const { currentUser, logout, changePassword, isDemoMode, collectives, updateDisplayName, refreshSupabaseData, refreshCurrentUser } = useApp();
+  const { currentUser, logout, changePassword, collectives, updateDisplayName, refreshSupabaseData, refreshCurrentUser } = useApp();
   const t     = useTranslations('profile');
   const tc    = useTranslations('common');
   const tColl = useTranslations('collectives');
@@ -186,15 +186,6 @@ export default function ProfileMobile() {
 
   // ── Load profile ──────────────────────────────────────────────────────────
   useEffect(() => {
-    if (isDemoMode) {
-      setDisplayName('Nemes Péter'); setFirstName('Péter'); setLastName('Nemes');
-      setCompanyName('Nemes Felújító E.V.'); setStreet('Ráday utca'); setStreetNumber('8.');
-      setZip('1092'); setCity('Budapest'); setTaxNumber('12345678-1-42');
-      setPhone('+36 70 555 0123'); setBankAccount('11773016-11111018'); setBankName('OTP Bank');
-      setDefaultTaxPct('27'); setOfferValidityDays('30'); setPaymentDeadlineDays('8');
-      setLoadingProfile(false);
-      return;
-    }
     apiFetch('/api/auth/profile')
       .then(r => r.json())
       .then(({ profile, premiumSub, ownedCollectiveSubs }) => {
@@ -231,7 +222,7 @@ export default function ProfileMobile() {
         setPremiumRenewalAt(premiumSub?.status !== 'scheduled_cancel' ? (premiumSub?.period_end || null) : null);
       })
       .finally(() => setLoadingProfile(false));
-  }, [isDemoMode]);
+  }, []);
 
   // Creem activation — handle ?upgraded=1 redirect
   useEffect(() => {
@@ -503,7 +494,7 @@ export default function ProfileMobile() {
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 4H5v16h5M15 8l5 4-5 4M20 12H9"/></svg>}
             title={t('logout')}
-            onClick={() => { if (!isDemoMode) logout(); }}
+            onClick={() => { logout(); }}
           />
           <NavRow
             icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>}

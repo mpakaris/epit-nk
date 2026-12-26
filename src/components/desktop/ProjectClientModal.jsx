@@ -9,11 +9,11 @@ import NewClientModal from '@/components/NewClientModal';
 // Choose the client of a project (desktop)
 export default function ProjectClientModal({ current, locked, saving, onChoose, onClose }) {
   const t = useTranslations('mobilePods');
-  const { clients = [], currentUser, createClient, isDemoMode } = useApp();
+  const { clients = [], currentUser, createClient } = useApp();
   const [id, setId] = useState('');
   const [creating, setCreating] = useState(false);
 
-  const own = clients.filter(c => !c.deleted_at && (isDemoMode || c.owner_id === currentUser?.id) && c.id !== current?.id);
+  const own = clients.filter(c => !c.deleted_at && (c.owner_id === currentUser?.id) && c.id !== current?.id);
 
   if (creating) {
     return <NewClientModal isOpen onClose={() => setCreating(false)} onCreate={async (fields) => { const c = await createClient({ ...fields }); setCreating(false); await onChoose(c); }} />;

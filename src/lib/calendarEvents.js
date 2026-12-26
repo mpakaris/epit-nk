@@ -11,7 +11,7 @@ export function diffDays(a, b) {
   return Math.round((toDay(b) - toDay(a)) / 86400000);
 }
 
-export function buildEvents(projects, quotes, clients, projectRooms, appointments = [], navPrefix = '') {
+export function buildEvents(projects, quotes, clients, projectRooms, appointments = []) {
   const events = [];
   for (const p of projects) {
     if (p.start_date || p.end_date) {
@@ -20,7 +20,7 @@ export function buildEvents(projects, quotes, clients, projectRooms, appointment
         id: p.id, title: p.name, clientName: client?.name || null, type: 'project',
         start: p.start_date ? toDay(p.start_date) : null,
         end:   p.end_date   ? toDay(p.end_date)   : null,
-        href: `${navPrefix}/projektek/${p.id}`,
+        href: `/projektek/${p.id}`,
       });
     }
     for (const r of (projectRooms || []).filter(r => r.project_id === p.id && (r.start_date || r.end_date))) {
@@ -28,7 +28,7 @@ export function buildEvents(projects, quotes, clients, projectRooms, appointment
         id: `room-${r.id}`, title: `${p.name} · ${r.name}`, clientName: null, type: 'project',
         start: r.start_date ? toDay(r.start_date) : null,
         end:   r.end_date   ? toDay(r.end_date)   : null,
-        href: `${navPrefix}/projektek/${p.id}`,
+        href: `/projektek/${p.id}`,
       });
     }
   }
@@ -39,7 +39,7 @@ export function buildEvents(projects, quotes, clients, projectRooms, appointment
         id: q.id, title: q.title, clientName: client?.name || null, type: 'quote', status: q.status,
         start: q.start_date ? toDay(q.start_date) : null,
         end:   q.end_date   ? toDay(q.end_date)   : null,
-        href: `${navPrefix}/ajanlatok/${q.id}`,
+        href: `/ajanlatok/${q.id}`,
       });
     }
   }
@@ -47,9 +47,9 @@ export function buildEvents(projects, quotes, clients, projectRooms, appointment
     if (!a.date) continue;
     const client = a.client_id ? clients.find(c => c.id === a.client_id) : null;
     const day  = toDay(a.date);
-    const href = a.linked_survey_id  ? `${navPrefix}/felmeres/${a.linked_survey_id}`
-               : a.linked_quote_id   ? `${navPrefix}/ajanlatok/${a.linked_quote_id}`
-               : a.linked_project_id ? `${navPrefix}/projektek/${a.linked_project_id}`
+    const href = a.linked_survey_id  ? `/felmeres/${a.linked_survey_id}`
+               : a.linked_quote_id   ? `/ajanlatok/${a.linked_quote_id}`
+               : a.linked_project_id ? `/projektek/${a.linked_project_id}`
                : null;
     events.push({ id: `appt-${a.id}`, title: a.title, clientName: client?.name || null, type: 'appointment', start: day, end: day, href, time: a.time, apptId: a.id });
   }

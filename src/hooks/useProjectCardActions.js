@@ -14,7 +14,7 @@ import { patchJob } from '@/lib/jobClient';
  */
 export default function useProjectCardActions(ws, onChanged, openNew) {
   const t = useTranslations('mobilePods');
-  const { impersonating, isDemoMode, updateJob } = useApp();
+  const { impersonating, updateJob } = useApp();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [followUp, setFollowUp] = useState(null); // { clientId }
@@ -49,7 +49,7 @@ export default function useProjectCardActions(ws, onChanged, openNew) {
       preCheckId: group.prechecks[0]?.id,
     });
     if (openNew) openNew(path);
-    else router.push(`${isDemoMode ? '/demo' : ''}${path}`);
+    else router.push(`${''}${path}`);
   };
 
   const save = async (group, fields, failedKey) => {
@@ -78,7 +78,7 @@ export default function useProjectCardActions(ws, onChanged, openNew) {
   const assignClient = async (client) => {
     const { group, then } = picking;
     // The sample card stands for several jobs; the demo keeps one
-    for (const jobId of isDemoMode ? [group.jobId] : group.clientJobIds) {
+    for (const jobId of group.clientJobIds) {
       if (!(await save({ ...group, jobId }, { clientId: client.id }, 'pipeline.clientFailed'))) return;
     }
     setPicking(null);

@@ -43,7 +43,7 @@ export function PrimaryBtn({ onClick, disabled, children }) {
 
 export function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, onClose, onDuplicate, t, locked = false }) {
   const locale = useLocale();
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
   const [lockedUpgradeOpen, setLockedUpgradeOpen] = useState(false);
   useScrollLock(true); // always mounted when open; Sheet children handle their own lock too
 
@@ -898,7 +898,7 @@ export function TemplateFormSheet({ mode, template, platform = [], onSave, onDel
       <Sheet isOpen onClose={() => setLockedUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} zIndex={403}>
         <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
         <a
-          href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
+          href={'/elofizetes'}
           onClick={() => setLockedUpgradeOpen(false)}
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}
         >

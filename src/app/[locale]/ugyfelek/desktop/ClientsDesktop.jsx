@@ -143,13 +143,12 @@ export default function ClientsDesktop() {
   const {
     currentUser, clients, quotes, quoteEntries, projects, invoices, surveys,
     createClient, updateClient, deleteClient,
-    isDemoMode, userCurrency, collectives, activeCollectiveId,
+    userCurrency, collectives, activeCollectiveId,
   } = useApp();
 
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
 
-  const navPrefix = isDemoMode ? '/demo' : '';
-  const AppLink = isDemoMode ? Link : LocaleLink;
+  const AppLink = LocaleLink;
   const fmt = (n) => formatMoney(n, userCurrency);
 
   const [search, setSearch] = useState('');
@@ -558,7 +557,7 @@ export default function ClientsDesktop() {
                             return (
                               <AppLink
                                 key={q.id}
-                                href={`${navPrefix}/ajanlatok/${q.id}`}
+                                href={`/ajanlatok/${q.id}`}
                                 style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
                               >
                                 <div className="dk-tr" style={{ gridTemplateColumns: '1fr 130px 130px' }}>
@@ -589,7 +588,7 @@ export default function ClientsDesktop() {
                             return (
                               <AppLink
                                 key={p.id}
-                                href={`${navPrefix}/projektek/${p.id}`}
+                                href={`/projektek/${p.id}`}
                                 style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
                               >
                                 <div className="dk-tr" style={{ gridTemplateColumns: '1fr 200px' }}>
@@ -618,7 +617,7 @@ export default function ClientsDesktop() {
                           {stats.surveys.map(s => (
                             <AppLink
                               key={s.id}
-                              href={`${navPrefix}/felmeres/${s.id}`}
+                              href={`/felmeres/${s.id}`}
                               style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
                             >
                               <div className="dk-tr" style={{ gridTemplateColumns: '1fr 200px' }}>
@@ -636,16 +635,11 @@ export default function ClientsDesktop() {
                     )}
 
                     {/* Messages */}
-                    {detailTab === 'messages' && !isDemoMode && (
+                    {detailTab === 'messages' && (
                       <MessagesTab
                         clientId={selectedClient.id}
                         quotes={stats.quotes}
                       />
-                    )}
-                    {detailTab === 'messages' && isDemoMode && (
-                      <div style={{ color: '#5A5F68', fontSize: 14, fontWeight: 600, padding: '1rem 0' }}>
-                        {t('noConversations')}
-                      </div>
                     )}
                   </div>
 
@@ -669,7 +663,7 @@ export default function ClientsDesktop() {
                       {copied ? <Check size={18} /> : <Copy size={18} />}
                       {copied ? t('copiedBtn') : t('copyBtn')}
                     </button>
-                    {!isDemoMode && selectedClient.owner_id === currentUser?.id && (
+                    {selectedClient.owner_id === currentUser?.id && (
                       <button
                         className="dk-btn dk-btn-w"
                         style={{ flexShrink: 0 }}

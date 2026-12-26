@@ -140,7 +140,7 @@ export function AiGeneratorSection({ t, onGenerated, canUseAI = true, used = fal
   const [progressState,     setProgressState]     = useState('working');
   const [galleryError,      setGalleryError]      = useState('');
   const [aiUpgradeOpen,     setAiUpgradeOpen]     = useState(false);
-  const { isDemoMode } = useApp();
+  const {  } = useApp();
 
   const handleStartGenerate = async (uploads) => {
     setGeneratingUploads(uploads);
@@ -223,7 +223,7 @@ export function AiGeneratorSection({ t, onGenerated, canUseAI = true, used = fal
         <Sheet isOpen onClose={() => setAiUpgradeOpen(false)} title={used ? t('aiUsedTitle') : t('aiUpgradeTitle')}>
           <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{used ? t('aiUsedBody') : t('aiUpgradeBody')}</p>
           <a
-            href={isDemoMode ? '/demo/elofizetes' : '/elofizetes'}
+            href={'/elofizetes'}
             onClick={() => setAiUpgradeOpen(false)}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none' }}
           >

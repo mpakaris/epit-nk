@@ -14,7 +14,7 @@ const initials = (m) => (m.display_name || m.email || '?').slice(0, 2).toUpperCa
 export default function WorkspacePodColumn({ counts, children }) {
   const t = useTranslations('mobilePods');
   const router = useRouter();
-  const { collectives = [], activeCollectiveId, setActiveContext, contextSwitching, isDemoMode } = useApp();
+  const { collectives = [], activeCollectiveId, setActiveContext, contextSwitching } = useApp();
 
   const owned = collectives.filter(c => c.role === 'owner');
   const member = collectives.filter(c => c.role !== 'owner');
@@ -58,7 +58,7 @@ export default function WorkspacePodColumn({ counts, children }) {
           <div className="dk-pod-members">
             {open.members.slice(0, 3).map((m, i) => <span key={m.user_id || i}>{initials(m)}</span>)}
           </div>
-          <button type="button" className="dk-btn" onClick={() => router.push(`${isDemoMode ? '/demo' : ''}/weboldalam`)}>
+          <button type="button" className="dk-btn" onClick={() => router.push(`${''}/weboldalam`)}>
             <Globe size={18} aria-hidden="true" /> {t('myWebsite')}
           </button>
         </div>

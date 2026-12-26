@@ -192,8 +192,8 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   const t      = useTranslations('website');
   const tc     = useTranslations('common');
   const locale = useLocale();
-  const { isDemoMode } = useApp();
-  const p = (path) => isDemoMode ? `/demo${path}` : path;
+  const {  } = useApp();
+  const p = (path) => path;
 
   const [website,  setWebsite]  = useState(initialWebsite);
   const [sections, setSections] = useState(initialSections);
@@ -233,7 +233,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   }, []);
 
   useEffect(() => {
-    if (!isDemoMode) return;
+    return;
     try {
       const raw = localStorage.getItem(DEMO_WB_LS_KEY);
       if (!raw) return;
@@ -256,17 +256,14 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
 
   const updateTheme = async (next) => {
     setTheme(next);
-    if (isDemoMode) { try { localStorage.setItem(DEMO_WB_LS_KEY, JSON.stringify({ sections, theme: next })); } catch {} return; }
     try { const r = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: next }) }); if (r.ok) flash(t('changesSaved')); } catch {}
   };
 
   const updateSection = (updated) => {
     setSections(prev => {
       const next = prev.map(s => s.section_type === updated.section_type ? updated : s);
-      if (isDemoMode) { try { localStorage.setItem(DEMO_WB_LS_KEY, JSON.stringify({ sections: next, theme })); } catch {} }
       return next;
     });
-    if (isDemoMode) return;
     clearTimeout(saveTimers.current[updated.section_type]);
     saveTimers.current[updated.section_type] = setTimeout(async () => {
       try { const r = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sections: [updated] }) }); if (r.ok) flash(t('changesSaved')); } catch {}
@@ -274,7 +271,6 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   };
 
   const handlePublish = async () => {
-    if (isDemoMode) { flash(t('demoPublishUnavailable')); return; }
     setShowPublishWarning(false);
     setPublishing(true);
     try {
@@ -287,7 +283,6 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   };
 
   const handleSaveSlug = async () => {
-    if (isDemoMode) { flash(t('demoUnavailable')); return; }
     if (!settingsSlug || settingsSlug.length < 3) { setSlugSaveErr(t('slugTooShort')); return; }
     if (settingsSlug === website.slug) return;
     if (slugResult && !slugResult.available) { setSlugSaveErr(t('slugAlreadyTaken')); return; }
@@ -304,7 +299,6 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   };
 
   const handleSaveTrade = async (newTradeId) => {
-    if (isDemoMode) { flash(t('demoUnavailable')); return; }
     setSettingsTradeId(newTradeId);
     setCustomTrade('');
     try {
@@ -315,7 +309,6 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   };
 
   const handleSaveCustomTrade = async () => {
-    if (isDemoMode) { flash(t('demoUnavailable')); return; }
     if (!customTrade.trim()) return;
     setSettingsTradeId('');
     try {
