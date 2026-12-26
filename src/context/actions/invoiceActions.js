@@ -1,12 +1,15 @@
 import { canMutateEntry } from '@/lib/permissions';
 import { apiFetch } from '@/lib/apiFetch';
 import { refuseOwnerOnly } from '@/lib/ownerOnly';
+import { isViewing } from '@/lib/viewAsClient';
 
 export function makeInvoiceActions({
   invoices, projects, setInvoices,
   uid, isEffectiveSuperAdmin, collectives, effectiveUser, supabase,
 }) {
   const uploadInvoiceImage = async (file) => {
+    // Goes straight to storage from the browser, past the view-only guard
+    if (isViewing()) throw new Error('View only: nothing can be uploaded.');
     const fileExt = file.name.split('.').pop();
     const fileName = `${effectiveUser.id}/${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
     const { data, error } = await supabase.storage.from('invoices').upload(fileName, file);

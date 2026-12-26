@@ -17,13 +17,13 @@ import { apiFetch } from '@/lib/apiFetch';
 
 export default function WeboldaPage() {
   const t = useTranslations('website');
-  const { currentUser, isSuperAdmin, impersonating, activeCollectiveId, dataReady } = useApp();
+  const { currentUser, isSuperAdmin, activeCollectiveId, dataReady } = useApp();
   const isMobile = useMobile();
   const [website,  setWebsite]  = useState(undefined); // undefined = loading
   const [sections, setSections] = useState([]);
 
   useEffect(() => {
-    if (!dataReady || !currentUser || (isSuperAdmin && !impersonating)) return;
+    if (!dataReady || !currentUser || (isSuperAdmin)) return;
     apiFetch('/api/website')
       .then(r => r.json())
       .then(d => {
@@ -35,7 +35,7 @@ export default function WeboldaPage() {
 
   if (!dataReady || website === undefined) return <PageSpinner />;
 
-  if (isSuperAdmin && !impersonating) {
+  if (isSuperAdmin) {
     if (!isMobile) {
       return (
         <div className="dk-page dk-mod-weboldalam">

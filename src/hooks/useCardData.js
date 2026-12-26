@@ -7,12 +7,11 @@ import useCachedJson from '@/hooks/useCachedJson';
 const NONE = [];
 
 /**
- * Pre-checks and jobs, which the context does not hold. Both routes answer for the
- * signed-in user, so while impersonating they would show the superadmin's own data: skip them.
+ * Pre-checks and jobs, which the context does not hold.
  */
 export default function useCardData() {
-  const { impersonating, dataReady } = useApp();
-  const enabled = !impersonating && dataReady !== false;
+  const { dataReady } = useApp();
+  const enabled = dataReady !== false;
   const preChecks = useCachedJson('/api/pre-checks?all=1', { enabled });
   const jobs = useCachedJson('/api/jobs', { enabled });
 

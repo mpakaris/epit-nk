@@ -1,7 +1,7 @@
 import './globals.css';
-import { AppProvider } from '@/context/AppContext';
-import ClarityInit from '@/components/ClarityInit';
+import Providers from '@/components/Providers';
 import Analytics from '@/components/Analytics';
+import ViewAsBanner from '@/components/ViewAsBanner';
 
 export const metadata = {
   title: 'okosszaki. – Felmérés, árajánlat és projekt egy helyen',
@@ -32,10 +32,8 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <Analytics />
-        <AppProvider>
-          <ClarityInit />
-          {children}
-        </AppProvider>
+        <ViewAsBanner />
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

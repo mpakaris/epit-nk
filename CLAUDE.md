@@ -16,7 +16,7 @@ Epitek (OkosSzaki): lightweight SaaS for Hungarian solo contractors and small co
 # Advisor
 
 Plan and implement in the main session. Consult the `advisor` subagent (`.claude/agents/advisor.md`, runs on Opus):
-- before changes to migrations, auth/permissions, payments or god mode
+- before changes to migrations, auth/permissions, payments or "view as user"
 - before architecture decisions with several viable approaches
 - after two failed attempts at the same bug
 
@@ -45,9 +45,9 @@ createAdminClient()  // @/lib/supabase/admin   - bypasses RLS; API routes use it
 createClient()       // @/lib/supabase/client  - client components only
 ```
 
-**Key libs (`src/lib/`):** `calculations.js` · `constants.js` (`formatMoney`, `formatDate`, `QUOTE_STATUSES`) · `permissions.js` (`canMutateDoc`, `canMutateEntry`) · `featureGates.js` / `checkGate.js` / `aiGate.js` (tiers) · `readOnlyGuard.js` · `collectiveGuard.js` · `transferLock.js` · `audit.js` · `godMode.js` · `podColor.js` · `publicRoutes.js`.
+**Key libs (`src/lib/`):** `calculations.js` · `constants.js` (`formatMoney`, `formatDate`, `QUOTE_STATUSES`) · `permissions.js` (`canMutateDoc`, `canMutateEntry`) · `featureGates.js` / `checkGate.js` / `aiGate.js` (tiers) · `readOnlyGuard.js` · `collectiveGuard.js` · `transferLock.js` · `audit.js` · `impersonation.js` · `podColor.js` · `publicRoutes.js`.
 
-**AppContext (`useApp()`):** `currentUser` (effective user), `realUser`, `impersonating`, `isSuperAdmin`, `isAdmin`, `activeCollectiveId`, `collectives`, `setActiveContext`, `contextSwitching`, data arrays.
+**AppContext (`useApp()`):** `currentUser`, `isSuperAdmin`, `isAdmin`, `activeCollectiveId`, `collectives`, `setActiveContext`, `contextSwitching`, data arrays.
 
 ---
 
@@ -73,6 +73,7 @@ Two UI trees; never mix them, and changing one must not affect the other. Never 
 Never create a new `position: fixed` overlay. Use:
 - `Modal`, `AlertModal` (success/error/warning), `ConfirmModal` (destructive) from `@/components/Modal.jsx`
 - Mobile: `Sheet` (forms, pickers) and `BottomSheet` (context menu) from `@/components/mobile/`
+- One approved exception: the "view as user" bar (`ViewAsBanner.jsx`).
 
 ## R3 Permissions on both layers
 Client check for fast feedback, API check (re-read from DB, 403) as the authority. In a collective the creator of a document counts for nothing (a transferred document belongs to `owner_id`). Contributors see owner controls; refuse with `ownerOnlyResponse()` / `ownerOnlyClick`, do not hide them. Always both. The owner may create, edit, delete and change status; a contributor only edits or deletes own entries. Membership `status = 'active'` alone is not enough: check the role.
@@ -102,7 +103,7 @@ There is no demo. Do not add `isDemoMode` checks or `/demo` prefixes; leftover o
 No hardcoded hex or radius in JSX `style`. Use CSS variables or the `.dk-*` classes.
 
 ## R8 Translations (zero tolerance)
-Every visible string is translated, Hungarian included.
+Every visible string is translated, Hungarian included. The only exception: `/superadmin` and the "view as user" bar are English only (messages sent to users are still localized).
 - `[locale]` pages: `useTranslations('ns')`. Outside `[locale]`: `LANDING_I18N`/`AUTH_I18N` in `src/lib/landingI18n.js`.
 - Add the key to `messages/hu.json`, `de.json` and `en.json` together, then run the safe tests.
 - The Edit tool can introduce curly quotes that JSON rejects; fix them byte-level.
@@ -180,17 +181,23 @@ Before calling such a change done:
 
 ---
 
-# Superadmin god mode
+# Superadmin console
 
-In `AppContext`, the internal `currentUser` state is always the superadmin's own profile; `impersonating` is the target. `useApp().currentUser` returns `impersonating || currentUser`, `realUser` the superadmin. `isSuperAdmin` comes from the real user's role only.
+The superadmin only administers: no product screen is theirs. The console (`src/app/superadmin`, outside `[locale]`) is its own app: own layout, navigation and data, nothing from the product shell or `AppContext` (`Providers.jsx` leaves them out). Pieces: `src/components/superadmin/`, APIs under `/api/superadmin/`, guard `requireSuperadmin()` (`lib/superadminGuard.js`), account checks `lib/userDiagnosis.js`.
 
-- **GM-1:** `init()` always calls `/api/auth/profile?real=1`.
-- **GM-3:** `setActiveContext` writes the DB for real users; `switchImpersonatingContext` is cookie-only. The AppContext dispatcher routes this; do not bypass it.
-- **GM-4:** Audit logs use `userId: user.id` (the real superadmin) plus `details.on_behalf_of` when impersonating.
-- **GM-5/6:** `resolveEffectiveUserId` only on dual-mode routes (currently auth profile, website, collective invitations, workspace combined). Do not add it to superadmin-only or other routes, and no new `isSuperAdmin` bypasses.
-- **GM-7:** A superadmin language change while impersonating writes the `NEXT_LOCALE` cookie only, never `PATCH /api/auth/profile`.
-- **GM-8:** Start: set cookies, set state, fetch data, navigate. Stop: clear state, clear cookies, refresh own data, go to `/superadmin`.
-- `dataReady = false` shows the full-screen `LoadingGate`; a workspace switch uses `contextSwitching`.
+- English only. One responsive layout with `.sa-*` classes (`console.css`): R1's two UI trees do not apply here.
+- A new tool is a page under `src/app/superadmin/` plus a row in `more/page.js`.
+- Totals are read with `fetchAll()` (`lib/superadminData.js`): a plain query stops at 1000 rows.
+
+# Superadmin: view as user
+
+The superadmin holds a real session of the target user, view-only, for 60 minutes. No route or component knows about it: `currentUser` is simply that user. Start and exit: `src/app/api/superadmin/impersonation/`; rules: `src/lib/impersonation.js`; proxy guard in `src/proxy.js`. Details: `docs/architecture/auth-and-permissions.md`.
+
+- **VA-1:** Looking changes nothing. A `GET` route that writes (seeds, locks, lazy creation, backfill) skips the write when `isViewOnly(request)`.
+- **VA-2:** A write that goes from the browser straight to Supabase (auth, storage) checks `isViewing()` (`lib/viewAsClient.js`); the proxy cannot see it.
+- **VA-3:** Sign out while viewing is `scope: 'local'` or `exitView()`. A global sign-out would log the user out of their devices.
+- **VA-4:** Never add an "act as another user" shortcut to a route (cookie, header or parameter).
+- **VA-5:** Superadmin changes to user data happen in the console, under `/api/superadmin/`, with `logAudit`.
 
 ---
 

@@ -3945,7 +3945,6 @@
     "noEmail": "Dieser Kunde hat keine E-Mail-Adresse.",
     "noClient": "Dieses Projekt hat keinen eigenen Kunden. Bitte zuerst einen Kunden hinzufügen.",
     "upgrade": "Dafür ist das {plan}-Abo nötig.",
-    "unavailable": "Hier kann keine E-Mail gesendet werden.",
     "reviews": "Bewertungen",
     "status": {
       "submitted": "Neu",

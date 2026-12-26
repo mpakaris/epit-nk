@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { resolveEffectiveUserId } from '@/lib/godMode';
 import { logAudit } from '@/lib/audit';
 import { checkGate } from '@/lib/checkGate';
 import { editableWebsiteFields } from '@/lib/websiteTier';
@@ -32,10 +31,9 @@ export async function GET(request) {
   if (!user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const admin = createAdminClient();
-  const effectiveUserId = await resolveEffectiveUserId(request, user, admin);
   const [websiteRes, profileRes] = await Promise.all([
-    admin.from('user_websites').select('*, trade:trades(id, name_hu, slug_prefix)').eq('user_id', effectiveUserId).maybeSingle(),
-    admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
+    admin.from('user_websites').select('*, trade:trades(id, name_hu, slug_prefix)').eq('user_id', user.id).maybeSingle(),
+    admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', user.id).single(),
   ]);
 
   if (!websiteRes.data) return Response.json({ website: null, sections: [] });
@@ -61,12 +59,11 @@ export async function POST(request) {
   const tooMany = listLimitBlock(body);
   if (tooMany) return tooMany;
   const admin = createAdminClient();
-  const effectiveUserId = await resolveEffectiveUserId(request, user, admin);
 
   const { data: existing } = await admin
     .from('user_websites')
     .select('id, slug')
-    .eq('user_id', effectiveUserId)
+    .eq('user_id', user.id)
     .maybeSingle();
 
   if (existing) {
@@ -74,23 +71,22 @@ export async function POST(request) {
     const { action, sections, slug } = body;
     const websiteFields = editableWebsiteFields(body);
 
-    const { data: profile } = await admin.from('profiles').select('display_name').eq('id', effectiveUserId).single();
+    const { data: profile } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
     const userName = profile?.display_name || user.email;
 
-    const impersonation = effectiveUserId !== user.id ? { on_behalf_of: effectiveUserId } : {};
     if (action === 'publish') {
       await admin.from('user_websites').update({
         status: 'published',
         published_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       }).eq('id', existing.id);
-      logAudit({ entityId: effectiveUserId, userId: user.id, userName, action: 'Website published', targetType: 'website', targetId: existing.id, targetName: existing.slug || existing.id, details: impersonation });
+      logAudit({ entityId: user.id, userId: user.id, userName, action: 'Website published', targetType: 'website', targetId: existing.id, targetName: existing.slug || existing.id });
     } else if (action === 'unpublish') {
       await admin.from('user_websites').update({
         status: 'draft',
         updated_at: new Date().toISOString(),
       }).eq('id', existing.id);
-      logAudit({ entityId: effectiveUserId, userId: user.id, userName, action: 'Website unpublished', targetType: 'website', targetId: existing.id, targetName: existing.slug || existing.id, details: impersonation });
+      logAudit({ entityId: user.id, userId: user.id, userName, action: 'Website unpublished', targetType: 'website', targetId: existing.id, targetName: existing.slug || existing.id });
     } else if (action === 'update_slug' && slug) {
       const cleanSlug = slug.toLowerCase().trim();
       if (cleanSlug.length < 3) {
@@ -107,7 +103,7 @@ export async function POST(request) {
         slug: cleanSlug,
         updated_at: new Date().toISOString(),
       }).eq('id', existing.id);
-      logAudit({ entityId: effectiveUserId, userId: user.id, userName, action: 'Website slug changed', targetType: 'website', targetId: existing.id, targetName: cleanSlug, details: { old_slug: existing.slug, ...impersonation } });
+      logAudit({ entityId: user.id, userId: user.id, userName, action: 'Website slug changed', targetType: 'website', targetId: existing.id, targetName: cleanSlug, details: { old_slug: existing.slug } });
     } else if (Object.keys(websiteFields).length > 0) {
       await admin.from('user_websites').update({
         ...websiteFields,
@@ -126,7 +122,7 @@ export async function POST(request) {
 
     const [websiteRefresh, profileRefresh, sectionsRefresh] = await Promise.all([
       admin.from('user_websites').select('*, trade:trades(id, name_hu, slug_prefix)').eq('id', existing.id).single(),
-      admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
+      admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', user.id).single(),
       admin.from('website_sections').select('*').eq('website_id', existing.id).order('order_index'),
     ]);
     const isPremiumPost = checkGate(profileRefresh.data, 'website_premium').allowed;
@@ -141,7 +137,7 @@ export async function POST(request) {
 
   const { data: website, error: createErr } = await admin
     .from('user_websites')
-    .insert({ user_id: effectiveUserId, slug: slug.toLowerCase().trim(), trade_id: trade_id || null, locale: siteLocale })
+    .insert({ user_id: user.id, slug: slug.toLowerCase().trim(), trade_id: trade_id || null, locale: siteLocale })
     .select('*, trade:trades(id, name_hu, slug_prefix)')
     .single();
 
@@ -153,7 +149,7 @@ export async function POST(request) {
   await admin.from('website_sections').insert(buildDefaultSections(website.id));
   const [sectionsCreate, profileCreate] = await Promise.all([
     admin.from('website_sections').select('*').eq('website_id', website.id).order('order_index'),
-    admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
+    admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', user.id).single(),
   ]);
   const isPremiumCreate = checkGate(profileCreate.data, 'website_premium').allowed;
   return Response.json({ website: { ...website, is_premium: isPremiumCreate }, sections: sectionsCreate.data || [] }, { status: 201 });

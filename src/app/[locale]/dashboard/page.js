@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { detectMobile } from '@/lib/detectMobile';
 import DashboardDesktop from './desktop/DashboardDesktop';
@@ -32,17 +31,10 @@ async function DashboardContent() {
 
   const isSuperAdmin = profile.role === 'superadmin';
 
-  const cookieStore = await cookies();
-  let collectiveId = profile.active_collective_id || null;
-  let effectiveUserId = user.id;
-
-  if (isSuperAdmin) {
-    const godUser   = cookieStore.get('god_mode_user')?.value   || null;
-    const godEntity = cookieStore.get('god_mode_entity')?.value || null;
-    if (!godUser) redirect('/superadmin/projektek');
-    effectiveUserId = godUser;
-    collectiveId    = godEntity || null;
-  }
+  // The superadmin has no dashboard of their own
+  if (isSuperAdmin) redirect('/superadmin');
+  const collectiveId = profile.active_collective_id || null;
+  const effectiveUserId = user.id;
 
   const currentUser = {
     id:                effectiveUserId,

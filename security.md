@@ -16,7 +16,7 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 - Server downloads of stored URLs (email attachments) are limited to our own storage (fixed 2026-12-26, `lib/storedFile.js`).
 
 5. **Stored XSS through drawings** (fixed 2026-12-26). The API still stores any string, so drawings must only be shown through `<SvgImage>`.
-6. **God mode cookies are readable by JavaScript** (`god_mode_user`, `god_mode_entity`). The server honours them only for superadmin sessions, but XSS in such a session controls impersonation. Fix: server-set, `HttpOnly`, signed.
+6. **God mode cookies were readable by JavaScript** (fixed 2026-12-26, not deployed). God mode is replaced by a view-only session of the user (`lib/impersonation.js`). View-only is accident protection, not a boundary: the superadmin's session is stashed in an `HttpOnly` cookie, and the user's session can still call Supabase directly. `/adatkezeles` should mention support access.
 7. **Service role everywhere.** Every API route bypasses RLS, so one missing check exposes all data. RLS and revoked grants only cover direct REST access.
 8. **No CSRF token.** Protection relies on `SameSite=Lax`.
 
@@ -35,10 +35,10 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 16. Audit log IP is recorded only when the caller passes `request`, which almost none do.
 17. Upload limits are per file; total request size relies on the platform. Text length limits exist once `224` is applied.
 19. Prompt injection: `lib/promptGuard.js` (2026-12-26) lowers the risk but cannot remove it. Images are not screened, and screening fails open.
-18. `superadmin/data` returns all data without pagination.
 
 ## Fixed since the 2026-10-24 audit
 
+- 2026-12-26, open until deployed: superadmin delete, erase and sign-in repair looked accounts up by email (delete and repair with `ilike`, so `_` matched any character); a delete without an email ran every pending deletion; account deletion and erase left Creem subscriptions running; a plan change reported "canceled" without checking Creem; erase reported success when table deletes failed.
 - 2026-12-26, open until deployed: any signed-in user could edit or delete any offer line by id and take over diary photos; collective contributors could change approved expenses, client visibility and other people's entries. `docs/_audit/collective-permissions-2026-12-26.md`; remaining items in `openTask.md`.
 
 Website route accepted any profile column, including owner and premium flag (2026-12-26, not deployed); photo limits were never applied (2026-12-26); plan gates for client portal and calendar (2026-12-26). Diary share token rate limit; invitation registration refuses existing emails; password reset no longer returns the password; god mode UUID is validated on the server; `Secure` flag on god cookies over HTTPS; RLS deny policies and revoked grants (134-138, 141).

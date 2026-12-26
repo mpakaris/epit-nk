@@ -3945,7 +3945,6 @@
     "noEmail": "This client has no email address.",
     "noClient": "This project has no client of yours. Add a client first.",
     "upgrade": "This needs the {plan} plan.",
-    "unavailable": "Email cannot be sent here.",
     "reviews": "Reviews",
     "status": {
       "submitted": "New",

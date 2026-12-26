@@ -1,11 +1,12 @@
-# Superadmin tools
+# Superadmin console
 
-## `/superadmin`
+`/superadmin` is a separate app for the one superadmin. Phone first, English only. The superadmin has no product screens of their own.
 
-- View and act as a user (impersonation).
-- Subscriptions, pricing config, websites, client portals, demo log.
-- AI usage and cost, labour rates, material price database, image library.
-- Email logs and test emails.
-- "Total recall": permanent removal of a user including stored files.
+| Area | What it does |
+|---|---|
+| Today | Figures, what needs attention, latest activity |
+| Users | Search and filter; one page per account: diagnosis with one-tap repair, plan, teams, AI cost, activity, emails; view as user, notify, reset password, delete, erase |
+| Money | Paid per month, AI cost by day, user, feature and model, subscriptions |
+| More | Activity and email logs, health checks and jobs, email test, websites, client portals, images, About photo, prices and limits, AI rates, labour rates, material price database |
 
-Rules for impersonation are in `CLAUDE.md`; design in [architecture docs](../../architecture/).
+"View as user" is view-only and ends after 60 minutes. Rules are in `CLAUDE.md`; design in [architecture docs](../../architecture/).

@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { softDeleteUser } from '@/lib/softDeleteUser';
 import { logAudit } from '@/lib/audit';
+import { accountTarget } from '@/lib/accountTarget';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -14,33 +15,29 @@ export async function POST(request) {
 
   const body = await request.json().catch(() => ({}));
 
-  // Delete a specific user by email (manual request via email)
-  if (body.email) {
-    const { data: profile } = await admin
-      .from('profiles')
-      .select('id, email, role')
-      .ilike('email', body.email.trim())
-      .maybeSingle();
-
-    if (!profile) return Response.json({ error: 'User not found' }, { status: 404 });
-    if (profile.role === 'superadmin') return Response.json({ error: 'Cannot delete a superadmin' }, { status: 403 });
-
+  // One account
+  if (!body.allDue) {
+    const { profile, response } = await accountTarget(admin, body);
+    if (response) return response;
+    const entry = { userId: user.id, userName: caller.display_name || '', targetType: 'account', targetId: profile.id, targetName: profile.email };
     try {
       await softDeleteUser(profile.id);
-      logAudit({ userId: user.id, userName: caller.display_name || '', action: 'User deleted by admin', targetType: 'account', targetId: profile.id, targetName: profile.email, details: { deleted_count: 1 } });
-      return Response.json({ ok: true, deleted: 1, users: [{ email: profile.email, success: true }] });
     } catch (err) {
+      await logAudit({ ...entry, action: 'User deletion failed', details: { error: err.message } });
       return Response.json({ error: err.message }, { status: 500 });
     }
+    await logAudit({ ...entry, action: 'User deleted by admin', details: { deleted_count: 1 } });
+    return Response.json({ ok: true, deleted: 1, users: [{ email: profile.email, success: true }] });
   }
 
-  // No email provided — process all pending scheduled deletions
+  // Everyone whose waiting period has ended: only when asked for by name
   const { data: pending } = await admin
     .from('profiles')
     .select('id, email')
     .not('scheduled_deletion_at', 'is', null)
     .lt('scheduled_deletion_at', new Date().toISOString())
-    .is('deleted_at', null);
+    .is('deleted_at', null)
+    .neq('role', 'superadmin');
 
   if (!pending?.length) return Response.json({ ok: true, deleted: 0, users: [] });
 
@@ -58,5 +55,9 @@ export async function POST(request) {
   if (successCount > 0) {
     logAudit({ userId: user.id, userName: caller.display_name || '', action: 'Scheduled users deleted by admin', targetType: 'account', details: { deleted_count: successCount, total: pending.length } });
   }
-  return Response.json({ ok: true, deleted: successCount, total: pending.length, users: results });
+  const failed = results.filter(r => !r.success);
+  return Response.json({
+    ok: !failed.length, deleted: successCount, total: pending.length, users: results,
+    ...(failed.length && { error: failed.map(r => `${r.email}: ${r.error}`).join('; ') }),
+  });
 }

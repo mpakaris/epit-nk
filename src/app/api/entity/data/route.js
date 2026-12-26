@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { seedPersonalDocs } from '@/lib/seedPersonalDocs';
+import { isViewOnly } from '@/lib/impersonation';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,20 +30,8 @@ export async function GET(request) {
 
   if (!profile) return Response.json({ error: 'Profile not found' }, { status: 403 });
 
-  let collectiveId = null;
-  let userId = user.id;
-
-  if (profile.role === 'superadmin') {
-    const cookieHeader = request.headers.get('cookie') || '';
-    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    const rawUser   = cookieHeader.match(/god_mode_user=([a-f0-9-]+)/)?.[1];
-    const rawEntity = cookieHeader.match(/god_mode_entity=([a-f0-9-]+)/)?.[1];
-    if (!rawUser || !UUID_RE.test(rawUser)) return Response.json({ error: 'No god mode user set' }, { status: 400 });
-    userId       = rawUser;
-    collectiveId = rawEntity && UUID_RE.test(rawEntity) ? rawEntity : null;
-  } else {
-    collectiveId = profile.active_collective_id || null;
-  }
+  const userId = user.id;
+  const collectiveId = profile.active_collective_id || null;
   const isPersonal = !collectiveId;
 
   // ── Projects ─────────────────────────────────────────────────────────────
@@ -121,7 +110,7 @@ export async function GET(request) {
 
   // Lazy personal seed creation — fills in any missing seed document (new users who
   // bypassed onboarding, invited users, Google OAuth, older accounts without seeds).
-  if (isPersonal && profile.role !== 'superadmin' && [surveys, quotes, projects].some(list => !list.some(d => d.is_seed))) {
+  if (isPersonal && !isViewOnly(request) && profile.role !== 'superadmin' && [surveys, quotes, projects].some(list => !list.some(d => d.is_seed))) {
     const { created } = await seedPersonalDocs(admin, userId);
     if (created) {
       [surveys, quotes, projects] = await Promise.all([

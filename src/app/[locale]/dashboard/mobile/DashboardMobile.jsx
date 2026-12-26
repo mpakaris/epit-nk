@@ -101,7 +101,6 @@ function DashboardMobileInner({ currentUser }) {
     userCurrency,
     loading, dataReady, contextSwitching, refreshSupabaseData, refreshCollectives,
     currentUser: appUser,
-    impersonating,
     logout,
   } = useApp();
   const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
@@ -240,18 +239,15 @@ function DashboardMobileInner({ currentUser }) {
     setActiveContext(id === 'personal' ? null : id);
   }, [setActiveContext]);
 
-  // Pre-checks and appointments are not in the context. Both routes answer for the signed-in
-  // user, so while impersonating they would show the superadmin's own data: skip them.
+  // Pre-checks and appointments are not in the context.
   const loadAppointments = useCallback(() => {
-    if (impersonating) return;
     apiFetch('/api/appointments?all=1')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setAppointments(data.appointments || []))
       .catch(() => {});
-  }, [impersonating]);
+  }, []);
 
   const loadCardData = useCallback(() => {
-    if (impersonating) return;
     apiFetch('/api/pre-checks?all=1')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setPreChecks(data.pre_checks || []))
@@ -260,13 +256,13 @@ function DashboardMobileInner({ currentUser }) {
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setJobs(data.jobs || []))
       .catch(() => {});
-  }, [impersonating]);
+  }, []);
 
   useEffect(() => {
-    if (!dataReady || impersonating) return;
+    if (!dataReady) return;
     loadAppointments();
     loadCardData();
-  }, [dataReady, impersonating, loadAppointments, loadCardData]);
+  }, [dataReady, loadAppointments, loadCardData]);
 
   // A rename changes the card and its documents
   const handleRenamed = () => { loadCardData(); refreshSupabaseData?.(); };

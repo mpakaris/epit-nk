@@ -2,7 +2,7 @@
  * Makes sure the user's personal workspace holds 1 survey, 1 quote and 1 project with
  * is_seed=true. These are the only documents a Free user can edit.
  * Idempotent: each table is checked for a live personal seed and only what is missing is
- * inserted. Superadmins are skipped. Never call this for an impersonated session.
+ * inserted. Superadmins are skipped. Never call this while the superadmin views a user.
  *
  * Called from /api/entity/data and by applyDowngradeLock (before anything gets locked).
  *

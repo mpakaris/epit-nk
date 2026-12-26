@@ -21,11 +21,26 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] After one release, remove `/checkout-popup-success`, `/api/checkout/activate` and the `?upgraded=1` handlers on both `/elofizetes` screens.
 
 
+## Superadmin rebuild (2026-12-26)
+
+Owner decisions: view-only; English only; every screen works on mobile; show mockups before building screens.
+
+- [x] 1. "View as user" replaces god mode. Unit tests and proxy checked; **not tried with a real superadmin login**.
+Owner (2026-12-26): the superadmin is only an administrator, never a contractor. The console is a separate app (`src/app/superadmin`, outside `[locale]`): own layout, navigation, data and APIs, nothing from the product shell or `AppContext`. Product pages redirect a superadmin there; the only way into the product is "view as user".
+
+- [x] 2. Separate console built: Today, Users (diagnose, repair, plan, team, delete), Money, More (old tools moved). Unit tests and screens with invented data checked; **not tried with a real superadmin login**.
+- [ ] Moved tool pages (pricing, AI rates, LLM usage, images, websites) keep their old layout; lint reports setState-in-effect in five; `pricing-db/page.js` is over 500 lines.
+- [ ] Account deletion now refuses when Creem will not cancel; the cancel call is **not tried against Creem test mode**.
+- [ ] `softDeleteUser` still ignores errors on most table deletes (profile and sign-in block are checked). `image-library` uses the browser `confirm()` with Hungarian text.
+- [ ] No direct messages from the console (the superadmin has no `/uzenetek`): one-way notification and email only.
+- [ ] 3. Trustworthy data (migration): unlogged AI calls (`documentExtract`, `pricing/embed`, `agentTools`, `knowledge-base/search`, `pricing/bom-poc`; `sablonok/ai-generate` logs no user; `aiService.logUsage` is not awaited); AI totals on the old tool pages stop at the row limit; `logError` has one caller.
+- [ ] 4. Remove the superadmin branches and bypasses from the product (API routes, nav links, `isSuperAdmin`), including the R18 exemption.
+- [ ] Owner: mention support access in the privacy policy (`/adatkezeles`).
+
 ## Desktop dashboard rebuild (2026-12-26)
 
 - [ ] Click through logged in: pod counts per workspace, switching, contributor, frozen and not-activated teams, card menu, "New" menu, Transfer and Revoke on the offer and project pages, the home logo over each page header, a window under 1200 px. Only the demo dashboard was looked at.
 - [ ] New pre-check / survey / offer / project dialogs: create one of each logged in (copy, AI, from survey, contributor, plan limit, pre-check send). Only opened in the demo.
-- [ ] Superadmin: no screen has a button to leave god mode (`stopImpersonation` has no caller; the only one was in the unused `components/Sidebar.jsx`).
 - [ ] Demo: some dashboard tiles (Templates, seen) open a page outside the demo.
 
 ## Rules for every agent
@@ -419,7 +434,6 @@ Each needs an owner yes and its own story.
 - Offline use on site; logo, email and website on the offer PDF.
 - Mobile dashboard stat cards and latest activity (planned earlier, never built).
 - [unverified] Translate legal pages and Hungarian API error messages.
-- [unverified] Old notes: superadmin impersonation may overwrite the superadmin's `display_name`; superadmin language toggle may be missing from the new shells. Verify before filing as bugs.
 
 ## Desktop speed (audit 2026-12-26)
 
@@ -430,7 +444,6 @@ Each needs an owner yes and its own story.
 ## Found while refactoring (2026-12-26)
 
 Existing bugs, not fixed (found by lint `no-undef`):
-- [ ] `api/superadmin/delete-entity/route.js`: the error handler uses `caller` and `entityId` out of scope, so a failed delete throws again and is not logged.
 - [ ] `lib/waAssistant/logAiUsage.js`: calls `fetchRates`, which does not exist. ElevenLabs usage is probably not logged.
 - [ ] `ajanlatok/[id]/desktop/QuoteMediaModal.jsx`: deleting a file uses `images`, which is not defined.
 

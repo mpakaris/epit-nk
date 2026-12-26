@@ -34,7 +34,7 @@ export function invoiceFileSrc(url, invoiceId, { mediaId, download } = {}) {
 
 /**
  * Checks a file reference sent by a client before it is stored. A user may only attach a
- * bucket file from their own folder (the superadmin also uploads for the impersonated user).
+ * bucket file from their own folder (the superadmin may reference any folder).
  * @returns {{ image_url: string, storage_path: string }|null} null when refused
  */
 export function invoiceFileRef(url, { userId, isSuperAdmin }) {

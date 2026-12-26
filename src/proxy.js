@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import { refreshSession } from './lib/supabase/refreshSession';
 import { routing } from './i18n/routing';
+import { MARKER_COOKIE, guardViewOnly } from './lib/impersonation';
 
 // Build flat first-segment → { locale, canonicalPath } lookup from pathnames
 const slugMap = {};
@@ -45,6 +47,19 @@ function getLocaleFromRequest(request) {
 
 export function proxy(request) {
   const { pathname, search } = request.nextUrl;
+
+  // API calls only reach the proxy while the superadmin views as a user (see matcher): no locale rewrite.
+  if (pathname.startsWith('/api/')) {
+    const refusal = guardViewOnly({ pathname, method: request.method, marker: request.cookies.get(MARKER_COOKIE)?.value });
+    if (!refusal) return NextResponse.next();
+    return refusal.body
+      ? NextResponse.json(refusal.body, { status: refusal.status })
+      : new NextResponse(null, { status: refusal.status });
+  }
+
+  // The console checks the role on the server, which cannot save a renewed token: renew it here.
+  if (pathname === '/superadmin' || pathname.startsWith('/superadmin/')) return refreshSession(request);
+
   const { locale, fromSlug, canonical } = getLocaleFromRequest(request);
 
   let internalPath;
@@ -74,6 +89,9 @@ export function proxy(request) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|.*\\.(?:webmanifest|json|webp|jpg|jpeg|png|gif|svg|ico|css|js|woff2?|ttf|txt|xml|mp4)$|pro/|clients|p/|precheck/|invitations|auth|login|change-password|impressum|adatkezeles|aszf|about|checkout-popup-success|ertekeles|portal).*)',
+    '/((?!api|superadmin|_next/static|_next/image|.*\\.(?:webmanifest|json|webp|jpg|jpeg|png|gif|svg|ico|css|js|woff2?|ttf|txt|xml|mp4)$|pro/|clients|p/|precheck/|invitations|auth|login|change-password|impressum|adatkezeles|aszf|about|checkout-popup-success|ertekeles|portal).*)',
+    '/superadmin/:path*',
+    // Matcher values must be literals: 'vu_mode' is MARKER_COOKIE.
+    { source: '/api/:path*', has: [{ type: 'cookie', key: 'vu_mode' }] },
   ],
 };

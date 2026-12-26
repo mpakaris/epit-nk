@@ -14,7 +14,7 @@ import { patchJob } from '@/lib/jobClient';
  */
 export default function useProjectCardActions(ws, onChanged, openNew) {
   const t = useTranslations('mobilePods');
-  const { impersonating, updateJob } = useApp();
+  const { updateJob } = useApp();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [followUp, setFollowUp] = useState(null); // { clientId }
@@ -22,7 +22,7 @@ export default function useProjectCardActions(ws, onChanged, openNew) {
   const [alert, setAlert] = useState({ open: false, message: '', type: 'error' });
 
   // Contributors cannot create or change, and a frozen or inactive collective takes no changes
-  const canChange = !impersonating && ws.canCreate !== false && (ws.status || 'active') === 'active';
+  const canChange = ws.canCreate !== false && (ws.status || 'active') === 'active';
   // In a collective only its owner renames; owner and admin close and reopen
   const canRename = canChange && (ws.isPersonal || ws.role === 'owner');
   const canClose = canChange && (ws.isPersonal || ws.role === 'owner');

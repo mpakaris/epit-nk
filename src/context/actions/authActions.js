@@ -1,3 +1,4 @@
+import { isViewing, exitView } from '@/lib/viewAsClient';
 
 import { apiFetch } from '@/lib/apiFetch';
 const auditPublic = (action, extras = {}) => {
@@ -33,7 +34,7 @@ function buildUser(authUser, profile) {
 
 export function makeAuthActions({
   supabase, router, fetchProfile, refreshSupabaseData,
-  setCurrentUser, setLoading, setImpersonating, currentUser, clearGodCookie,
+  setCurrentUser, setLoading, currentUser,
 }) {
   const login = async (email, password, { noRedirect = false } = {}) => {
     setLoading(true);
@@ -110,17 +111,17 @@ export function makeAuthActions({
   };
 
   const logout = async () => {
+    // Signing out while viewing means leaving the view, never signing the user out
+    if (isViewing()) return exitView();
     auditPublic('Logout', { userName: currentUser?.display_name || currentUser?.email || '', entityId: currentUser?.active_collective_id || currentUser?.id });
-    try { sessionStorage.removeItem('god_mode'); } catch {}
-    clearGodCookie('god_mode_user');
-    clearGodCookie('god_mode_entity');
     await supabase.auth.signOut().catch(() => {});
     setCurrentUser(null);
-    setImpersonating(null);
     router.push('/');
   };
 
   const changePassword = async (newPassword) => {
+    // Goes straight to Supabase from the browser, past the view-only guard
+    if (isViewing()) throw new Error('View only: the password cannot be changed.');
     const { error } = await supabase.auth.updateUser({
       password: newPassword,
       data: { must_change_password: false },

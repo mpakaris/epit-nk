@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { accountTarget } from '@/lib/accountTarget';
 
 export async function POST(request) {
   // Superadmin only
@@ -12,19 +13,10 @@ export async function POST(request) {
   const { data: callerProfile } = await admin.from('profiles').select('role, display_name').eq('id', user.id).single();
   if (callerProfile?.role !== 'superadmin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
-  const { email } = await request.json().catch(() => ({}));
-  if (!email) return Response.json({ error: 'Email required' }, { status: 400 });
-
-  // 1. Find the orphaned profile
-  const { data: profile, error: profileErr } = await admin
-    .from('profiles')
-    .select('id, email, display_name, role')
-    .ilike('email', email.trim())
-    .maybeSingle();
-
-  if (profileErr || !profile) {
-    return Response.json({ error: 'No profile found with that email' }, { status: 404 });
-  }
+  // 1. The profile the sign-in belongs to
+  const { profile, response } = await accountTarget(admin, await request.json().catch(() => ({})));
+  if (response) return response;
+  const email = profile.email;
 
   // 2. Check if auth user already exists for this UUID
   const { data: existingAuth } = await admin.auth.admin.getUserById(profile.id);

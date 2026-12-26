@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { softDeleteUser } from '@/lib/softDeleteUser';
+import { cancelPaidSubscriptions } from '@/lib/creemCancel';
 import { logAudit } from '@/lib/audit';
 
 export async function DELETE() {
@@ -21,6 +22,13 @@ export async function DELETE() {
   if (profile.role === 'superadmin') return Response.json({ error: 'Superadmin fiók nem törölhető' }, { status: 403 });
 
   const memberName = profile.display_name || profile.email || 'Ismeretlen felhasználó';
+
+  try {
+    await cancelPaidSubscriptions(admin, user.id);
+  } catch (err) {
+    await logAudit({ userId: user.id, userName: memberName, action: 'Account deletion refused: subscription cancel failed', targetType: 'payment', targetId: user.id, details: { error: err.message } });
+    return Response.json({ error: 'Az előfizetést nem sikerült lemondani, ezért a fiók nem törlődött. Kérjük, próbáld újra, vagy írj nekünk.' }, { status: 502 });
+  }
 
   // Notify collective owners before data is wiped
   const { data: memberships } = await admin

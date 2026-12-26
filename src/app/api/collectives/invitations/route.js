@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { resolveEffectiveUserId } from '@/lib/godMode';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +10,7 @@ export async function GET(request) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const admin = createAdminClient();
-  const userId = await resolveEffectiveUserId(request, user, admin);
+  const userId = user.id;
 
   // Get collectives where caller is owner/admin
   const { data: memberships } = await admin

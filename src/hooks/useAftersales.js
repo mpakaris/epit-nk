@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useApp } from '@/context/AppContext';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { apiFetch } from '@/lib/apiFetch';
 
@@ -12,7 +11,6 @@ const LINK_KEY = 'okosszaki_google_review_url';
 export default function useAftersales(client) {
   const t = useTranslations('aftersales');
   const appLocale = useLocale();
-  const { impersonating } = useApp();
   const { allowed, upgradeTarget } = useFeatureGate('aftersales', { inCollective: false });
   const [fields, setFields] = useState(() => ({
     kind: 'review', locale: appLocale, percent: '10', days: '7', message: '',
@@ -22,18 +20,17 @@ export default function useAftersales(client) {
   const [reviews, setReviews] = useState([]);
   const [sending, setSending] = useState(false);
   const [alert, setAlert] = useState({ open: false, message: '', type: 'error' });
-  const unavailable = !!impersonating;
 
   const set = (key, value) => setFields(f => ({ ...f, [key]: value }));
   const fail = (message) => setAlert({ open: true, message: message || t('failed'), type: 'error' });
 
   useEffect(() => {
-    if (unavailable || !client?.id) return;
+    if (!client?.id) return;
     apiFetch(`/api/aftersales?client_id=${client.id}`)
       .then(r => (r.ok ? r.json() : null))
       .then(d => d && setReviews(d.reviews))
       .catch(() => {});
-  }, [client?.id, unavailable]);
+  }, [client?.id]);
 
   const send = async () => {
     setSending(true);
@@ -60,8 +57,7 @@ export default function useAftersales(client) {
   };
 
   // Why nothing can be sent, or null
-  const blocked = unavailable ? t('unavailable')
-    : !client ? t('noClient')
+  const blocked = !client ? t('noClient')
     : !client.email ? t('noEmail')
     : !allowed ? t('upgrade', { plan: upgradeTarget === 'premium' ? 'Premium' : 'Basic' })
     : null;

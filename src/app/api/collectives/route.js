@@ -1,4 +1,5 @@
 import { escapeHtml } from '@/lib/escapeHtml';
+import { isViewOnly } from '@/lib/impersonation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -60,14 +61,7 @@ export async function GET(request) {
     .eq('id', user.id)
     .single();
 
-  // God mode: superadmin impersonating another user
-  let userId = user.id;
-  if (profile?.role === 'superadmin') {
-    const cookieHeader = request.headers.get('cookie') || '';
-    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    const raw = cookieHeader.match(/god_mode_user=([a-f0-9-]+)/)?.[1];
-    if (raw && UUID_RE.test(raw)) userId = raw;
-  }
+  const userId = user.id;
 
   // Don't include is_inclusive in the embedded join — fetch it separately so a
   // missing column (migration 087 not yet applied) doesn't break the whole query.
@@ -133,8 +127,8 @@ export async function GET(request) {
   }));
 
   // === Inclusive collective lazy-creation ===
-  // Skip entirely during god-mode impersonation — don't auto-create on behalf of another user.
-  const isImpersonating = userId !== user.id;
+  // Never while the superadmin views this user: looking must not create anything.
+  const viewing = isViewOnly(request);
   const isSuperAdmin    = profile?.role === 'superadmin';
   const isEffPremium    = checkGate(profile, 'collective_access').allowed;
   const hasInclusiveOwned = collectives.some(c => c.is_inclusive && c.my_role === 'owner');
@@ -155,7 +149,7 @@ export async function GET(request) {
     premiumSubScheduledCancel = premSub?.status === 'scheduled_cancel';
   }
 
-  if (!isImpersonating && isEffPremium && !premiumSubScheduledCancel && !hasInclusiveOwned) {
+  if (!viewing && isEffPremium && !premiumSubScheduledCancel && !hasInclusiveOwned) {
     // Re-query directly before inserting — reduces race window from concurrent requests
     // (React StrictMode fires effects twice; both GETs would otherwise both create a collective)
     const { data: freshCheck } = await admin
@@ -223,7 +217,7 @@ export async function GET(request) {
   const trialExpired = profile?.subscription_tier === 'trial'
     && profile?.trial_ends_at
     && new Date(profile.trial_ends_at) <= new Date();
-  const shouldFreezeInclusive = trialExpired && !profile?.is_subscription_premium;
+  const shouldFreezeInclusive = !viewing && trialExpired && !profile?.is_subscription_premium;
 
   if (shouldFreezeInclusive) {
     const activeInclusive = collectives.find(

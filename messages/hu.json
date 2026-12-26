@@ -3945,7 +3945,6 @@
     "noEmail": "Ennek az ügyfélnek nincs e-mail címe.",
     "noClient": "Ehhez a projekthez nincs saját ügyfele. Előbb adjon hozzá ügyfelet.",
     "upgrade": "Ehhez {plan} előfizetés szükséges.",
-    "unavailable": "Itt nem küldhető e-mail.",
     "reviews": "Vélemények",
     "status": {
       "submitted": "Új",

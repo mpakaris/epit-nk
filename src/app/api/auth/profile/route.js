@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
-import { resolveEffectiveUserId } from '@/lib/godMode';
+import { isViewOnly } from '@/lib/impersonation';
 import { applyDowngradeLock, clearDowngradeLock, freezeInclusiveCollective, unfreezeInclusiveCollective } from '@/lib/downgradeLock';
 import { getEffectiveTier, isEffectivePremium } from '@/lib/subscriptionLimits';
 
@@ -26,22 +26,16 @@ export async function GET(request) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const admin = createAdminClient();
-  // ?real=1 → always return the caller's own profile (used by AppContext init
-  // so SA's role is not overwritten by the impersonated user's role on reload).
-  const url = new URL(request.url);
-  const real = url.searchParams.get('real');
-  const effectiveUserId = real ? user.id : await resolveEffectiveUserId(request, user, admin);
-
   let { data: profile, error } = await admin
     .from('profiles')
     .select('*')
-    .eq('id', effectiveUserId)
+    .eq('id', user.id)
     .maybeSingle();
 
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
-  // Trigger may have failed silently — auto-create a basic profile (only for the real user, not impersonation)
-  if (!profile && effectiveUserId === user.id) {
+  // Trigger may have failed silently — auto-create a basic profile 
+  if (!profile) {
     const displayName = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
     const { data: created, error: createErr } = await admin
       .from('profiles')
@@ -62,9 +56,10 @@ export async function GET(request) {
 
   if (!profile) return Response.json({ error: 'Profile not found' }, { status: 404 });
 
-  // Lock catch-up — only for the caller's own profile, never for an impersonated user.
+  // Lock catch-up. Never while the superadmin views this user: looking must not change anything.
+  const viewing = isViewOnly(request);
   const tier = getEffectiveTier(profile);
-  const isSelf = effectiveUserId === user.id && profile.role !== 'superadmin';
+  const isSelf = !viewing && profile.role !== 'superadmin';
   const trialExpired = profile.subscription_tier === 'trial' &&
     !!profile.trial_ends_at && new Date(profile.trial_ends_at) < new Date();
 
@@ -92,7 +87,7 @@ export async function GET(request) {
   // frozen inclusive collective. Clear both stale states so the UI reflects correct state on next load.
   if (
     isEffectivePremium(profile) &&
-    effectiveUserId === user.id
+    !viewing
   ) {
     const [lockedCounts, inclusiveMembershipsRes] = await Promise.all([
       Promise.all(
@@ -125,7 +120,7 @@ export async function GET(request) {
   const { data: membershipsRaw } = await admin
     .from('collective_members')
     .select('collective_id, role, status, collectives(id, name, status, collective_tier, is_inclusive, color_slot, creem_subscription_id, subscription_status, subscription_period_end)')
-    .eq('user_id', effectiveUserId)
+    .eq('user_id', user.id)
     .eq('status', 'active');
 
   const collectives = (membershipsRaw || []).filter(m => m.collectives && m.collectives.status !== 'deleted').map(m => ({
@@ -150,6 +145,7 @@ export async function GET(request) {
     ? 'https://test-api.creem.io' : 'https://api.creem.io';
 
   const needsBackfill = rawCollectiveSubs.filter(m =>
+    !viewing &&
     !m.collectives.is_inclusive &&
     m.collectives.creem_subscription_id?.startsWith('sub_') &&
     !m.collectives.subscription_period_end &&
@@ -205,7 +201,7 @@ export async function GET(request) {
   const { data: premiumSub } = await admin
     .from('subscriptions')
     .select('creem_subscription_id, product_family, status, period_end, created_at')
-    .eq('user_id', effectiveUserId)
+    .eq('user_id', user.id)
     .in('product_family', ['premium', 'bundle'])
     .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due'])
     .like('creem_subscription_id', 'sub_%')
@@ -219,7 +215,7 @@ export async function GET(request) {
     const { data: checkoutSub } = await admin
       .from('subscriptions')
       .select('creem_subscription_id, product_family, status, period_end, created_at')
-      .eq('user_id', effectiveUserId)
+      .eq('user_id', user.id)
       .in('product_family', ['premium', 'bundle'])
       .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due'])
       .order('created_at', { ascending: false })
@@ -233,7 +229,7 @@ export async function GET(request) {
     const { data: anySub } = await admin
       .from('subscriptions')
       .select('creem_subscription_id, product_family, status, period_end, created_at')
-      .eq('user_id', effectiveUserId)
+      .eq('user_id', user.id)
       .in('product_family', ['premium', 'bundle'])
       .like('creem_subscription_id', 'sub_%')
       .order('created_at', { ascending: false })

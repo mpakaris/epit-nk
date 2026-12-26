@@ -13,13 +13,12 @@ import useCachedJson from '@/hooks/useCachedJson';
 export default function DashboardWeek({ reloadKey }) {
   const t = useTranslations('mobilePods');
   const locale = useLocale();
-  const { projects = [], quotes = [], clients = [], impersonating } = useApp();
+  const { projects = [], quotes = [], clients = [] } = useApp();
   const [adding, setAdding] = useState(false);
   const [today] = useState(() => toDay(new Date()));
   const [selected, setSelected] = useState(() => toDay(new Date()));
 
-  // The route answers for the signed-in user, so skip it while impersonating
-  const { data, reload } = useCachedJson('/api/appointments?all=1', { enabled: !impersonating });
+  const { data, reload } = useCachedJson('/api/appointments?all=1');
   const appointments = data?.appointments || [];
   // A new appointment was saved
   useEffect(() => { if (reloadKey) reload(); }, [reloadKey, reload]);

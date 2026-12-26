@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { resolveEffectiveUserId } from '@/lib/godMode';
 
 export async function GET(request) {
   const supabase = await createClient();
@@ -8,11 +7,10 @@ export async function GET(request) {
   if (authErr || !user) return Response.json({ count: 0 });
 
   const admin = createAdminClient();
-  const effectiveUserId = await resolveEffectiveUserId(request, user, admin);
   const { data: website } = await admin
     .from('user_websites')
     .select('id')
-    .eq('user_id', effectiveUserId)
+    .eq('user_id', user.id)
     .maybeSingle();
 
   if (!website) return Response.json({ count: 0 });

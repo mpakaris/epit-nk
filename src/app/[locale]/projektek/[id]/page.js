@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
 import ProjectDetailClient from './ProjectDetailClient';
 import PageSpinner from '@/components/PageSpinner';
@@ -35,16 +34,8 @@ async function ProjectDetailContent({ params }) {
 
   const isSuperAdminRole = profile.role === 'superadmin';
 
-  const cookieStore = await cookies();
-  let collectiveId    = profile.active_collective_id || null;
-  let effectiveUserId = user.id;
-
-  if (profile.role === 'superadmin') {
-    const godUser   = cookieStore.get('god_mode_user')?.value   || null;
-    const godEntity = cookieStore.get('god_mode_entity')?.value || null;
-    if (godUser) effectiveUserId = godUser;
-    collectiveId = godEntity || null;
-  }
+  const effectiveUserId = user.id;
+  const collectiveId = isSuperAdminRole ? null : profile.active_collective_id || null;
 
   // Fetch project and verify access
   const { data: project } = await admin.from('projects').select('*').eq('id', id).single();

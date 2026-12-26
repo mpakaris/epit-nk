@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, deleteFromR2, r2PublicUrl, toWebp } from '@/lib/r2';
-import { resolveEffectiveUserId } from '@/lib/godMode';
 import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 
@@ -34,18 +33,17 @@ export async function POST(request) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const admin = createAdminClient();
-  const effectiveUserId = await resolveEffectiveUserId(request, user, admin);
 
   const { data: website } = await admin
     .from('user_websites')
     .select('id')
-    .eq('user_id', effectiveUserId)
+    .eq('user_id', user.id)
     .maybeSingle();
   if (!website) return Response.json({ error: 'Weboldal nem található' }, { status: 404 });
 
   // Website images and videos are a Premium extra; deleting stays open
   const { data: tierProfile } = await admin.from('profiles')
-    .select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single();
+    .select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', user.id).single();
   const gate = checkGate(tierProfile, 'website_premium');
   if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
@@ -114,20 +112,19 @@ export async function POST(request) {
     const inputBuffer = Buffer.from(await file.arrayBuffer());
 
     if (isVideo) {
-      const key = galleryKey(effectiveUserId, file.name, true);
+      const key = galleryKey(user.id, file.name, true);
       await uploadToR2(key, inputBuffer, mimeType);
       results.push({ r2_key: key, url: r2PublicUrl(key), caption: '', type: 'video' });
     } else {
       const maxDimension = type === 'about' ? 1200 : 2400;
       const { buffer: webpBuffer } = await toWebp(inputBuffer, { quality: 82, maxDimension });
-      const key = type === 'about' ? aboutKey(effectiveUserId) : galleryKey(effectiveUserId, file.name, false);
+      const key = type === 'about' ? aboutKey(user.id) : galleryKey(user.id, file.name, false);
       await uploadToR2(key, webpBuffer, 'image/webp');
       results.push({ r2_key: key, url: r2PublicUrl(key), caption: '', type: 'image' });
     }
   }
 
-  const impersonation = effectiveUserId !== user.id ? { on_behalf_of: effectiveUserId } : {};
-  logAudit({ userId: user.id, userName: '', action: 'Website media uploaded', targetType: 'website', targetId: website.id, details: { type, count: results.length, ...impersonation } });
+  logAudit({ userId: user.id, userName: '', action: 'Website media uploaded', targetType: 'website', targetId: website.id, details: { type, count: results.length } });
   return Response.json({ files: results });
 }
 
@@ -137,17 +134,15 @@ export async function DELETE(request) {
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const admin = createAdminClient();
-  const effectiveUserId = await resolveEffectiveUserId(request, user, admin);
 
   const { r2_key } = await request.json();
   if (!r2_key) return Response.json({ error: 'r2_key szükséges' }, { status: 400 });
 
-  if (!r2_key.startsWith(`user-uploads/${effectiveUserId}/`)) {
+  if (!r2_key.startsWith(`user-uploads/${user.id}/`)) {
     return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const impersonation = effectiveUserId !== user.id ? { on_behalf_of: effectiveUserId } : {};
   await deleteFromR2(r2_key);
-  logAudit({ userId: user.id, userName: '', action: 'Website media deleted', targetType: 'website', details: { r2_key, ...impersonation } });
+  logAudit({ userId: user.id, userName: '', action: 'Website media deleted', targetType: 'website', details: { r2_key } });
   return Response.json({ success: true });
 }

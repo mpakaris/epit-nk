@@ -1,5 +1,6 @@
 'use client';
 
+import { isViewing } from '@/lib/viewAsClient';
 import { PRICE_EUR, formatEur, approxHuf } from '@/lib/prices';
 import { analyticsConfigured, openConsentBanner } from '@/lib/consent';
 import React, { useEffect, useRef, useState } from 'react';
@@ -48,7 +49,7 @@ export default function HomePage() {
   useEffect(() => {
     if (!loading) {
       if (currentUser) {
-        if (currentUser.must_change_password) router.replace('/change-password');
+        if (currentUser.must_change_password && !isViewing()) router.replace('/change-password');
         else if (currentUser.role === 'superadmin') router.replace('/superadmin');
         else router.replace('/dashboard');
       } else {

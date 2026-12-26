@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { cancelPaidSubscriptions } from '@/lib/creemCancel';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { applyDowngradeLock, clearDowngradeLock, freezeInclusiveCollective, unfreezeInclusiveCollective } from '@/lib/downgradeLock';
@@ -67,9 +68,18 @@ export async function PATCH(request) {
       return Response.json({ error: "userId and tier ('free'|'basic'|'trial'|'premium') are required" }, { status: 400 });
     }
 
-    const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
-      ? 'https://test-api.creem.io'
-      : 'https://api.creem.io';
+    const { data: target } = await admin.from('profiles').select('role').eq('id', userId).maybeSingle();
+    if (!target) return Response.json({ error: 'User not found' }, { status: 404 });
+    if (target.role === 'superadmin') return Response.json({ error: 'Not for a superadmin' }, { status: 403 });
+
+    // A plan set by hand replaces what is being paid: stop that first, or nothing changes.
+    // A paid Basic plan survives a change to 'basic'.
+    try {
+      await cancelPaidSubscriptions(admin, userId, { families: tier === 'basic' ? ['premium', 'bundle'] : ['premium', 'bundle', 'basic'] });
+    } catch (err) {
+      logAudit({ userId: auth.user.id, userName: auth.caller.display_name || '', action: 'Plan change refused: subscription cancel failed', targetType: 'payment', targetId: userId, details: { tier, error: err.message } });
+      return Response.json({ error: err.message }, { status: 502 });
+    }
 
     // Build profile update based on target tier
     let profileUpdate;
@@ -115,41 +125,18 @@ export async function PATCH(request) {
       await applyDowngradeLock(userId, admin);
     }
 
-    // Keep subscriptions table in sync
+    // Keep the subscriptions table in sync: rows without a Creem subscription were set by hand
+    const families = tier === 'basic' ? ['premium', 'bundle'] : ['premium', 'bundle', 'basic'];
+    await admin.from('subscriptions')
+      .update({ status: 'canceled', updated_at: now })
+      .eq('user_id', userId)
+      .in('product_family', families)
+      .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due']);
     if (tier === 'premium') {
-      await admin.from('subscriptions')
-        .update({ status: 'canceled', updated_at: now })
-        .eq('user_id', userId)
-        .in('product_family', ['premium', 'bundle'])
-        .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due']);
       await admin.from('subscriptions').insert({
         user_id: userId, creem_subscription_id: null,
         product_family: 'premium', status: 'active', updated_at: now,
       });
-    } else {
-      // For free/basic/trial: cancel any active Creem subscriptions.
-      // A paid Basic plan survives a change to 'basic', but not to 'free' or 'trial'.
-      const families = tier === 'basic' ? ['premium', 'bundle'] : ['premium', 'bundle', 'basic'];
-      const { data: activeSubs } = await admin.from('subscriptions')
-        .select('creem_subscription_id')
-        .eq('user_id', userId)
-        .in('product_family', families)
-        .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due'])
-        .not('creem_subscription_id', 'is', null);
-
-      await admin.from('subscriptions')
-        .update({ status: 'canceled', updated_at: now })
-        .eq('user_id', userId)
-        .in('product_family', families)
-        .in('status', ['active', 'trialing', 'scheduled_cancel', 'paused', 'past_due']);
-
-      for (const { creem_subscription_id } of (activeSubs ?? [])) {
-        if (!creem_subscription_id) continue;
-        fetch(`${CREEM_BASE}/v1/subscriptions/${creem_subscription_id}/cancel`, {
-          method: 'POST',
-          headers: { 'x-api-key': process.env.CREEM_API_KEY, 'Content-Type': 'application/json' },
-        }).catch(e => console.error('[sa/subscriptions] Creem cancel error:', e.message));
-      }
     }
 
     logAudit({ userId: auth.user.id, userName: auth.caller.display_name || '', action: `Subscription set to ${tier} by superadmin`, targetType: 'subscription', targetId: userId, details: { tier } });

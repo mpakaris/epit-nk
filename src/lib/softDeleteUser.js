@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
+import { cancelPaidSubscriptions } from '@/lib/creemCancel';
 
 /**
  * Soft-deletes a user:
@@ -13,6 +14,9 @@ import { deleteFromR2 } from '@/lib/r2';
  */
 export async function softDeleteUser(userId) {
   const admin = createAdminClient();
+
+  // ── 0. Stop the billing: throws, and nothing is deleted, if Creem refuses ────
+  await cancelPaidSubscriptions(admin, userId);
 
   // ── 1. Delete personal workspace data ────────────────────────────────────────
 
@@ -73,7 +77,7 @@ export async function softDeleteUser(userId) {
   await admin.from('collective_members').delete().eq('user_id', userId);
 
   // ── 3. Anonymize profile ─────────────────────────────────────────────────────
-  await admin.from('profiles').update({
+  const { error: profileError } = await admin.from('profiles').update({
     display_name:          'Törölt felhasználó',
     email:                 null,
     first_name:            null,
@@ -91,7 +95,9 @@ export async function softDeleteUser(userId) {
     scheduled_deletion_at: null,
     deleted_at:            new Date().toISOString(),
   }).eq('id', userId);
+  if (profileError) throw new Error(`The account was not deleted: ${profileError.message}`);
 
   // ── 4. Ban auth user (preserves UUID, blocks login) ──────────────────────────
-  await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' });
+  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' });
+  if (banError) throw new Error(`Data removed, but sign-in is not blocked: ${banError.message}`);
 }

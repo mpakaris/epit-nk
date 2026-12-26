@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
+import { accountTarget } from '@/lib/accountTarget';
+import { cancelPaidSubscriptions } from '@/lib/creemCancel';
 
 async function assertSuperAdmin() {
   const supabase = await createClient();
@@ -42,23 +44,28 @@ export async function DELETE(req) {
   const { admin, user: saUser, profile: saProfile } = await assertSuperAdmin();
   if (!admin) return Response.json({ error: 'Unauthorized' }, { status: 403 });
 
-  const { email } = await req.json();
-  if (!email?.trim()) return Response.json({ error: 'email required' }, { status: 400 });
+  const body = await req.json().catch(() => ({}));
+  const { profile, response } = await accountTarget(admin, body, { allowDeleted: true });
+  if (response) return response;
+  const email = profile.email;
 
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('id')
-    .eq('email', email.trim().toLowerCase())
-    .maybeSingle();
-
-  if (!profile) return Response.json({ error: `No user found for ${email}` }, { status: 404 });
+  // Before anything is removed: the subscription ids are in the rows about to be deleted
+  try {
+    await cancelPaidSubscriptions(admin, profile.id);
+  } catch (err) {
+    await logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall refused: subscription cancel failed', targetType: 'payment', targetId: profile.id, targetName: email, details: { error: err.message } });
+    return Response.json({ error: err.message }, { status: 502 });
+  }
 
   const uid = profile.id;
   await logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall initiated', targetType: 'admin', targetId: uid, targetName: email, details: { target_email: email } });
   const errors = [];
 
   const attempt = async (label, fn) => {
-    try { await fn(); }
+    try {
+      const result = await fn();
+      if (result?.error) throw result.error;
+    }
     catch (e) { errors.push(`${label}: ${e.message}`); }
   };
 
@@ -141,6 +148,16 @@ export async function DELETE(req) {
 
   // ── Delete DB rows ────────────────────────────────────────────────────────
 
+  // Rows that point at the profile without ON DELETE: they would block its removal
+  await attempt('appointments', () => admin.from('appointments').delete().eq('owner_id', uid));
+  await attempt('appointment authors', () => admin.from('appointments').update({ created_by: null }).eq('created_by', uid));
+  await attempt('transfers sent', () => admin.from('transfer_requests').delete().eq('from_user_id', uid));
+  await attempt('transfers resolved', () => admin.from('transfer_requests').update({ resolved_by: null }).eq('resolved_by', uid));
+  await attempt('invitations sent', () => admin.from('collective_members').update({ invited_by: null }).eq('invited_by', uid));
+  await attempt('messages', () => admin.from('messages').update({ sender_user_id: null }).eq('sender_user_id', uid));
+  await attempt('client shares', () => admin.from('client_collective_shares').delete().eq('shared_by', uid));
+  await attempt('resolved comments', () => admin.from('quote_client_comments').update({ resolved_by: null }).eq('resolved_by', uid));
+
   // Personal content
   await attempt('projects',  () => admin.from('projects').delete().eq('owner_id', uid));
   await attempt('quotes',    () => admin.from('quotes').delete().eq('owner_id', uid));
@@ -171,6 +188,12 @@ export async function DELETE(req) {
 
   // Profile row
   await attempt('profiles', () => admin.from('profiles').delete().eq('id', uid));
+
+  // With the profile still there, keep the sign-in account and the files so it can be run again
+  if (errors.some(e => e.startsWith('profiles:'))) {
+    await logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall failed', targetType: 'admin', targetId: uid, targetName: email, details: { errors } });
+    return Response.json({ error: `The account was not erased. ${errors.join('; ')}` }, { status: 500 });
+  }
 
   // Auth user (must come last)
   await attempt('auth.users', async () => {
