@@ -216,7 +216,7 @@ function SurveyDetailDesktopInner() {
   const handleDuplicate = async (item) => {
     if (guardReadOnly()) return;
     try {
-      await createSurveyItem(id, { entry_id: item.entry_id, description: item.description, entry_type: item.entry_type || 'material', quantity: item.quantity, unit: item.unit, notes: item.notes, source: 'manual', is_confirmed: true });
+      await createSurveyItem(id, { entry_id: item.entry_id, description: item.description, entry_type: item.entry_type || 'material', quantity: item.quantity, unit: item.unit, notes: item.notes, steps: item.steps, source: 'manual', is_confirmed: true });
     } catch (err) { if (handleReadOnly(err)) return; setAlertModal({ message: err.message }); }
   };
 

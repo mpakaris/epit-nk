@@ -45,8 +45,12 @@ import ProductPicker, { ProductThumb } from '@/components/desktop/ProductPicker'
 import { AiEntriesModal, TemplateModal, PortalCard } from './OfferAiTemplatePortal';
 import { apiFetch } from '@/lib/apiFetch';
 import { isDocOwner } from '@/lib/docAccess';
+import ItemExtras from '@/components/desktop/ItemExtras';
+import StepsField from '@/components/desktop/StepsField';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
+import { cleanSteps, noteAndSteps } from '@/lib/itemSteps';
 
-const EMPTY_ENTRY_FORM = { entry_type: 'material', work_description: '', quantity: '', unit: 'db', unit_price: '', flat_amount: '', notes: '', user_id: '', pricing_product_id: null, pricing_product_name: null, pricing_product_image_url: null, pricing_product_url: null };
+const EMPTY_ENTRY_FORM = { entry_type: 'material', work_description: '', quantity: '', unit: 'db', unit_price: '', flat_amount: '', notes: '', steps: [], user_id: '', pricing_product_id: null, pricing_product_name: null, pricing_product_image_url: null, pricing_product_url: null };
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
 
 function calcAmount(t, qty, up, flat) {
@@ -122,6 +126,7 @@ function OfferDetailDesktopInner() {
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [editingEntryId,  setEditingEntryId]  = useState(null);
   const [entryForm,       setEntryForm]       = useState(EMPTY_ENTRY_FORM);
+  const { askDelete: askStepDelete, confirmDialog: stepDialog } = useConfirmDelete();
   const [entryError,      setEntryError]      = useState('');
   const [pendingEntries,  setPendingEntries]  = useState([]);
   const [savingEntry,     setSavingEntry]     = useState(false);
@@ -603,11 +608,11 @@ function OfferDetailDesktopInner() {
             door_count: section.door_count || 0, sort_order: section.sort_order ?? 0,
           });
           for (const e of entries.filter(e => e.section_id === section.id)) {
-            await createQuoteEntry({ quoteId: newQuote.id, userId: currentUser.id, workDescription: e.work_description, amountHuf: e.amount_huf, notes: e.notes || '', entryType: e.entry_type, quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price, sectionId: newSection.id });
+            await createQuoteEntry({ quoteId: newQuote.id, userId: currentUser.id, workDescription: e.work_description, amountHuf: e.amount_huf, notes: e.notes || '', steps: e.steps, entryType: e.entry_type, quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price, sectionId: newSection.id });
           }
         }
         for (const e of entries.filter(e => !e.section_id)) {
-          await createQuoteEntry({ quoteId: newQuote.id, userId: currentUser.id, workDescription: e.work_description, amountHuf: e.amount_huf, notes: e.notes || '', entryType: e.entry_type, quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price, sectionId: null });
+          await createQuoteEntry({ quoteId: newQuote.id, userId: currentUser.id, workDescription: e.work_description, amountHuf: e.amount_huf, notes: e.notes || '', steps: e.steps, entryType: e.entry_type, quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price, sectionId: null });
         }
       }
       setShowDuplicateModal(false);
@@ -681,7 +686,7 @@ function OfferDetailDesktopInner() {
       const entry = entries.find(e => e.id === editEntryId);
       if (entry) {
         const useQty = entry.entry_type === 'material' || entry.entry_type === 'labour';
-        setEntryForm({ entry_type: entry.entry_type, work_description: entry.work_description, quantity: entry.quantity != null ? String(entry.quantity) : '', unit: entry.unit || 'db', unit_price: entry.unit_price != null ? String(entry.unit_price) : '', flat_amount: !useQty ? String(entry.amount_huf) : '', notes: entry.notes || '', user_id: entry.user_id || currentUser.id, pricing_product_id: entry.pricing_product_id || null, pricing_product_name: entry.pricing_product_name || null, pricing_product_image_url: entry.pricing_product_image_url || null, pricing_product_url: entry.pricing_product_url || null });
+        setEntryForm({ entry_type: entry.entry_type, work_description: entry.work_description, quantity: entry.quantity != null ? String(entry.quantity) : '', unit: entry.unit || 'db', unit_price: entry.unit_price != null ? String(entry.unit_price) : '', flat_amount: !useQty ? String(entry.amount_huf) : '', notes: noteAndSteps(entry).note, steps: noteAndSteps(entry).steps, user_id: entry.user_id || currentUser.id, pricing_product_id: entry.pricing_product_id || null, pricing_product_name: entry.pricing_product_name || null, pricing_product_image_url: entry.pricing_product_image_url || null, pricing_product_url: entry.pricing_product_url || null });
         setEditingEntryId(editEntryId);
       }
     } else {
@@ -702,6 +707,7 @@ function OfferDetailDesktopInner() {
       unit_price: useQty && entryForm.unit_price ? parseInt(entryForm.unit_price, 10) : null,
       amount_huf: previewAmount,
       notes: entryForm.notes.trim(),
+      steps: cleanSteps(entryForm.steps),
       user_id: entryForm.user_id || currentUser.id,
       pricing_product_id: entryForm.pricing_product_id,
       pricing_product_name: entryForm.pricing_product_name,
@@ -738,7 +744,7 @@ function OfferDetailDesktopInner() {
       } else {
         const allEntries = hasCurrent ? [...pendingEntries, buildEntry()] : pendingEntries;
         for (const e of allEntries) {
-          await createQuoteEntry({ quoteId: id, userId: e.user_id, workDescription: e.work_description, amountHuf: e.amount_huf, notes: e.notes, entryType: e.entry_type, quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price, sectionId: activeSectionId, product: e });
+          await createQuoteEntry({ quoteId: id, userId: e.user_id, workDescription: e.work_description, amountHuf: e.amount_huf, notes: e.notes, steps: e.steps, entryType: e.entry_type, quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price, sectionId: activeSectionId, product: e });
         }
       }
       if (fallbackEntries !== null) await reloadEntries();
@@ -902,14 +908,14 @@ function OfferDetailDesktopInner() {
                   <Icon size={10} /> {ENTRY_TYPE_T[entry.entry_type]}
                 </span>
               </span>
-              <span style={{ minWidth: 0, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ minWidth: 0, fontWeight: 700, padding: '10px 0', overflowWrap: 'anywhere' }}>
                 {entry.pricing_product_name && (
                   <span title={entry.pricing_product_name} style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 8 }}>
                     <ProductThumb url={entry.pricing_product_image_url} size={28} />
                   </span>
                 )}
                 {entry.work_description}
-                {entry.notes && <span style={{ fontSize: 12, color: '#8A8F98', fontWeight: 500, marginLeft: 6 }}>{entry.notes}</span>}
+                <ItemExtras item={entry} />
               </span>
               <span style={{ color: '#5A5F68' }}>{useQty && entry.quantity != null ? entry.quantity : ''}</span>
               <span style={{ color: '#5A5F68' }}>{useQty ? (entry.unit || 'db') : ''}</span>
@@ -1530,6 +1536,8 @@ function OfferDetailDesktopInner() {
 
           {previewAmount > 0 && <div style={{ padding: '0.6rem 0.85rem', borderRadius: 16, background: '#D1FAE5', color: '#065F46', fontWeight: 700, fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}><Coins size={15} /> {t('entryItem')} <span style={{ fontFamily: 'var(--font-mono)' }}>{fmt(previewAmount)}</span></div>}
 
+          <StepsField steps={entryForm.steps} onChange={steps => setEntryForm(f => ({ ...f, steps }))} askDelete={askStepDelete} />
+
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={LBL}>{t('entryNotes')}</span>
             <input maxLength={LIMIT.line} type="text" className="dk-input" placeholder={t('entryNotesPh')} value={entryForm.notes} onChange={e => setEntryForm(f => ({ ...f, notes: e.target.value }))} />
@@ -1550,6 +1558,7 @@ function OfferDetailDesktopInner() {
           </button>
         </div>
       </Modal>
+      {stepDialog}
 
       {/* Convert to project modal */}
       <Modal

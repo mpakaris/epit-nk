@@ -8,6 +8,8 @@ import { ITEM_TYPE_ORDER, ITEM_TYPE_ICONS, ITEM_TYPE_COLORS, ITEM_TYPE_LABEL_KEY
 import { ProductThumb } from '@/components/desktop/ProductPicker';
 import { Suggestions } from '@/app/[locale]/felmeres/[id]/desktop/SurveyAiAndProperty';
 import { LIMIT } from '@/lib/textLimits';
+import ItemExtras from '@/components/desktop/ItemExtras';
+import ItemPrice from '@/components/desktop/ItemPrice';
 
 // ── Pod colour palette — index-derived, stable ────────────────────────────────
 export const POD_COLORS = [
@@ -214,9 +216,9 @@ export function SectionPod({
                     {t(ITEM_TYPE_LABEL_KEYS[type])}
                   </span>
                 </span>
-                <span style={{ minWidth: 0, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ minWidth: 0, fontWeight: 700, padding: '10px 0', overflowWrap: 'anywhere' }}>
                   {item.description}
-                  {item.notes && <span style={{ fontSize: 12, color: '#8A8F98', fontWeight: 500, marginLeft: 6 }}>{item.notes}</span>}
+                  <ItemExtras item={item} />
                   {item.pricing_product_name && (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
                       <ProductThumb url={item.pricing_product_image_url} size={28} />
@@ -225,6 +227,7 @@ export function SectionPod({
                       </span>
                     </span>
                   )}
+                  <ItemPrice item={item} />
                 </span>
                 <span style={{ color: '#5A5F68' }}>{item.quantity != null ? item.quantity : ''}</span>
                 <span style={{ color: '#5A5F68' }}>{item.unit || ''}</span>

@@ -10,6 +10,9 @@ import { ITEM_TYPE_ORDER, ITEM_TYPE_ICONS, ITEM_TYPE_COLORS, ITEM_TYPE_LABEL_KEY
 import { UNITS_BY_TYPE as ITEM_UNITS_BY_TYPE, DEFAULT_UNIT_BY_TYPE, getUnitLabel } from '@/lib/surveyUnits';
 import ProductPicker from '@/components/desktop/ProductPicker';
 import { LIMIT } from '@/lib/textLimits';
+import StepsField from '@/components/desktop/StepsField';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
+import { cleanSteps, noteAndSteps } from '@/lib/itemSteps';
 
 /** Item columns for a linked product; `null` unlinks. */
 export function productFields(product, qty) {
@@ -44,12 +47,14 @@ export function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
   const [saving, setSaving] = useState(false);
   const [error,  setError]  = useState('');
   const [product, setProduct] = useState(null);
+  const [steps, setSteps] = useState([]);
+  const { askDelete, confirmDialog } = useConfirmDelete();
 
   useEffect(() => {
     if (!isOpen) return;
     setProduct(null);
     setEntryType('material'); setDesc(''); setQty('');
-    setUnit(DEFAULT_UNIT_BY_TYPE.material); setNotes(''); setError(''); setSaving(false);
+    setUnit(DEFAULT_UNIT_BY_TYPE.material); setNotes(''); setSteps([]); setError(''); setSaving(false);
   }, [isOpen]);
 
   const handleTypeChange = (type) => {
@@ -65,7 +70,7 @@ export function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
       await createSurveyItem(surveyId, {
         entry_id: entryId, description: desc.trim(), entry_type: entryType,
         quantity: qty ? parseFloat(qty) : null, unit: unit.trim() || null,
-        notes: notes.trim() || null, source: 'manual', is_confirmed: true,
+        notes: notes.trim() || null, steps: cleanSteps(steps), source: 'manual', is_confirmed: true,
         ...(entryType === 'material' && productFields(product, qty)),
       });
       onClose();
@@ -79,6 +84,7 @@ export function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
   };
 
   return (
+    <>
     <Modal isOpen={isOpen} onClose={onClose} title={t('itemsDrawerTitleNew')} maxWidth="500px">
       {error && (
         <div style={{ background: '#FDECEC', border: '1px solid #FBBABA', color: '#B71C1C', padding: '10px 14px', borderRadius: 14, fontSize: 13, fontWeight: 600, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 }}>
@@ -138,6 +144,8 @@ export function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
           </div>
         )}
 
+        <StepsField steps={steps} onChange={setSteps} askDelete={askDelete} />
+
         {/* Notes */}
         <div style={{ marginBottom: '0.5rem' }}>
           <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: '#5A6070', display: 'block', marginBottom: 6 }}>{t('itemsNotesLabel')}</span>
@@ -153,6 +161,8 @@ export function AddItemModal({ isOpen, onClose, surveyId, entryId }) {
         </div>
       </form>
     </Modal>
+    {confirmDialog}
+    </>
   );
 }
 
@@ -170,12 +180,14 @@ export function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, on
   const [saving, setSaving] = useState(false);
   const [error,  setError]  = useState('');
   const [product, setProduct] = useState(undefined); // undefined: unchanged, null: unlinked
+  const [steps, setSteps] = useState([]);
+  const { askDelete, confirmDialog } = useConfirmDelete();
 
   useEffect(() => {
     if (!isOpen || !item) return;
     setProduct(undefined);
     setDesc(item.description || ''); setQty(item.quantity != null ? String(item.quantity) : '');
-    setUnit(item.unit || ''); setNotes(item.notes || ''); setError(''); setSaving(false);
+    setUnit(item.unit || ''); setNotes(noteAndSteps(item).note); setSteps(noteAndSteps(item).steps); setError(''); setSaving(false);
   }, [isOpen, item]);
 
   const handleSave = async () => {
@@ -187,7 +199,7 @@ export function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, on
       const price = product === undefined && item.suggested_unit_price_huf != null && quantity !== item.quantity
         ? { suggested_price_huf: quantity ? Math.round(quantity * item.suggested_unit_price_huf) : null }
         : {};
-      await updateSurveyItem(surveyId, item.id, { description: desc.trim(), quantity, unit: unit.trim() || null, notes: notes.trim() || null, ...price, ...(product !== undefined && productFields(product, qty)) });
+      await updateSurveyItem(surveyId, item.id, { description: desc.trim(), quantity, unit: unit.trim() || null, notes: notes.trim() || null, steps: cleanSteps(steps), ...price, ...(product !== undefined && productFields(product, qty)) });
       onClose();
     }
     catch (err) { if (handleError(err)) return; setError(err.message); setSaving(false); }
@@ -196,6 +208,7 @@ export function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, on
   const lbl = { fontSize: 11, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: '#5A6070', display: 'block', marginBottom: 6 };
 
   return (
+    <>
     <Modal isOpen={isOpen} onClose={onClose} title={td('desktop.detailEditItemTitle')} maxWidth="460px">
       {error && <div style={{ background: '#FDECEC', border: '1px solid #FBBABA', color: '#B71C1C', padding: '10px 14px', borderRadius: 14, fontSize: 13, fontWeight: 600, display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 }}><AlertCircle size={14} style={{ flexShrink: 0 }} /><span>{error}</span></div>}
       <div style={{ marginBottom: '1rem' }}>
@@ -229,6 +242,7 @@ export function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, on
             initialQuery={desc} onPick={setProduct} onClear={() => setProduct(null)} />
         </div>
       )}
+      <StepsField steps={steps} onChange={setSteps} askDelete={askDelete} />
       <div style={{ marginBottom: '0.5rem' }}>
         <span style={lbl}>{t('itemsNotesLabel')}</span>
         <textarea maxLength={LIMIT.text} className="dk-input" value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('itemsNotesPlaceholder')} style={{ height: 72, padding: '12px 14px', resize: 'none' }} />
@@ -258,5 +272,7 @@ export function ItemEditModal({ item, surveyId, isOpen, onClose, onDuplicate, on
         </div>
       )}
     </Modal>
+    {confirmDialog}
+    </>
   );
 }

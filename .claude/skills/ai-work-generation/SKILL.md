@@ -67,3 +67,16 @@ Cost per run is a few US cents; every call is logged in `wa_ai_usage` and shown 
 ## Open points
 
 See `openTask.md` ("AI work generation", "Sub-items on work items"). Draft list of further groups: `docs/product/work-groups-draft.md`. Undecided with the owner: are list prices net or gross (the offer currently adds VAT on top).
+
+## Screens: change both
+
+Item display and editing exist twice (R1). A change to notes, sub-items or prices on one side goes to the other.
+
+| | Phone | Desktop |
+|---|---|---|
+| Row: note, sub-items, price | `components/mobile/ItemExtras`, `ItemPriceLine` | `components/desktop/ItemExtras`, `ItemPrice` |
+| Edit sub-items | `components/mobile/itemForm/StepsField` | `components/desktop/StepsField` |
+| Survey item dialog | `ItemSheet` | `felmeres/[id]/desktop/SurveyItemModals` |
+| Offer item dialog | `OfferItemSheet` | `ajanlatok/[id]/desktop/OfferDetailDesktop` |
+
+The phone and desktop layouts are picked differently (user agent vs. width), so test desktop with a desktop browser and phone with a phone user agent.
