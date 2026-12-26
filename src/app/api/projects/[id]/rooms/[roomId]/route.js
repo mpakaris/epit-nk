@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { listLimitBlock } from '@/lib/listLimits';
-import { holdsOthersRows, ownerOnlyResponse } from '@/lib/docAccess';
+import { holdsOthersRows, ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function getCtx(projectId, userId) {
@@ -13,7 +13,7 @@ async function getCtx(projectId, userId) {
   if (!project) return { err: 'Project not found', status: 404 };
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner = project.owner_id === userId || project.created_by === userId;
+  const isOwner = isDocOwner(project, userId);
 
   let isCollectiveMember = false;
   let memberRole = null;

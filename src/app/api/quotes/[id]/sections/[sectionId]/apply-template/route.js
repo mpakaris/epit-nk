@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkGate } from '@/lib/checkGate';
-import { isActiveMember, closedOfferResponse } from '@/lib/docAccess';
+import { isActiveMember, closedOfferResponse, isDocOwner } from '@/lib/docAccess';
 
 function calcQty(entry, sec) {
   const w = parseFloat(sec.width_m)  || 0;
@@ -43,7 +43,7 @@ export async function POST(request, { params }) {
     .eq('id', quoteId).is('deleted_at', null).single();
   if (!quote) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   if (!isSuperAdmin && !isOwner) {
     if (!quote.collective_id) return Response.json({ error: 'Forbidden' }, { status: 403 });
     const { data: mem } = await admin.from('collective_members')

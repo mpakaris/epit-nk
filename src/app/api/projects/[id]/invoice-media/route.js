@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isDocOwner } from '@/lib/docAccess';
 
 export async function GET(request, { params }) {
   const { id } = await params;
@@ -14,7 +15,7 @@ export async function GET(request, { params }) {
 
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
   const isSuperAdmin   = profile?.role === 'superadmin';
-  const isProjectOwner = project.owner_id === user.id || project.created_by === user.id;
+  const isProjectOwner = isDocOwner(project, user.id);
 
   let allowed = isSuperAdmin || isProjectOwner;
   if (!allowed && project.collective_id) {

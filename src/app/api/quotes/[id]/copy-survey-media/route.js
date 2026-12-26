@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { linkedSurveyAccess } from '@/lib/surveyAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { isDocOwner } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id: quoteId } = await params;
@@ -16,7 +17,7 @@ export async function POST(request, { params }) {
     .from('quotes').select('id, survey_id, owner_id, created_by, collective_id, is_read_only').eq('id', quoteId).is('deleted_at', null).single();
   if (!quote) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   if (!isOwner) {
     if (!quote.collective_id) return Response.json({ error: 'Forbidden' }, { status: 403 });
     const { data: mem } = await admin.from('collective_members')

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isDocOwner } from '@/lib/docAccess';
 
 export async function GET(request, { params }) {
   const { id } = await params;
@@ -16,7 +17,7 @@ export async function GET(request, { params }) {
     .is('deleted_at', null).single();
   if (!quote) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
   const isSuperAdmin = profile?.role === 'superadmin';
 

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
-import { holdsOthersRows, ownerOnlyResponse, closedOfferResponse } from '@/lib/docAccess';
+import { holdsOthersRows, ownerOnlyResponse, closedOfferResponse, isDocOwner } from '@/lib/docAccess';
 import { mayReferEntry } from '@/lib/surveyAccess';
 
 async function getCtx(quoteId, sectionId) {
@@ -31,7 +31,7 @@ async function getCtx(quoteId, sectionId) {
   if (!section) return { err: 'Section not found', status: 404 };
 
   const isSuperAdmin  = profile.role === 'superadmin';
-  const isQuoteOwner  = quote.owner_id === user.id || quote.created_by === user.id;
+  const isQuoteOwner  = isDocOwner(quote, user.id);
   const isShared      = (quote.shared_with || []).includes(user.id);
   const isSectionOwner = section.created_by === user.id;
 

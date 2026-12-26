@@ -42,6 +42,8 @@ const drawing = await import('../../src/app/api/quotes/[id]/drawings/[drawingId]
 const expenses = await import('../../src/app/api/invoices/route');
 const applyTemplate = await import('../../src/app/api/quotes/[id]/sections/[sectionId]/apply-template/route');
 const { checkSurveyAccess } = await import('../../src/lib/surveyAccess');
+const quoteRoute = await import('../../src/app/api/quotes/[id]/route');
+const { isDocOwner } = await import('../../src/lib/docAccess');
 
 const request = body => new Request('http://test', { method: 'POST', body: JSON.stringify(body) });
 const at = params => ({ params: Promise.resolve(params) });
@@ -137,5 +139,24 @@ describe('other doors', () => {
     db.collective_members = [{ collective_id: 'c1', user_id: 'lead', role: 'owner', status: 'active' }];
     const access = await checkSurveyAccess({ from }, { id: 's1', collective_id: 'c1', owner_id: 'boss', shared_with: ['lead'] }, 'lead');
     expect(access).toEqual({ allowed: true, isOwner: false, memberRole: 'owner' });
+  });
+});
+
+describe('a document transferred into a collective', () => {
+  beforeEach(() => {
+    // 'helper' made it, the owner of the collective now holds it
+    db.quotes = [{ id: 'q1', owner_id: 'boss', created_by: 'helper', collective_id: 'c1' }];
+    db.quote_sections = [];
+  });
+
+  it('is no longer its creator\'s to manage', async () => {
+    const res = await quoteRoute.DELETE(request({}), at({ id: 'q1' }));
+    await refused(res);
+  });
+
+  it('still counts the creator for a personal document', () => {
+    expect(isDocOwner({ owner_id: 'boss', created_by: 'helper', collective_id: null }, 'helper')).toBe(true);
+    expect(isDocOwner({ owner_id: 'boss', created_by: 'helper', collective_id: 'c1' }, 'helper')).toBe(false);
+    expect(isDocOwner({ owner_id: 'boss', created_by: 'helper' }, 'helper')).toBe(false);
   });
 });

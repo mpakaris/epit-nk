@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { invoiceFileRef } from '@/lib/invoiceFile';
-import { ownerOnlyResponse, rowBelongs } from '@/lib/docAccess';
+import { ownerOnlyResponse, rowBelongs, isDocOwner } from '@/lib/docAccess';
 
 async function resolveAccess(user, invoiceId) {
   const admin = createAdminClient();
@@ -21,7 +21,7 @@ async function resolveAccess(user, invoiceId) {
   if (!project) return null;
 
   const isSuperAdmin   = profile.role === 'superadmin';
-  const isProjectOwner = project.owner_id === user.id || project.created_by === user.id;
+  const isProjectOwner = isDocOwner(project, user.id);
   const isOwnEntry     = invoice.uploaded_by === user.id;
 
   if (isSuperAdmin || isProjectOwner) return { admin, profile, invoice, project, isManager: true };

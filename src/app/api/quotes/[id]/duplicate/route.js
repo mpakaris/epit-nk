@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id: sourceId } = await params;
@@ -31,7 +31,7 @@ export async function POST(request, { params }) {
 
   // Permission check
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner = source.owner_id === user.id || source.created_by === user.id;
+  const isOwner = isDocOwner(source, user.id);
   if (!isSuperAdmin && !isOwner) {
     if (source.collective_id) {
       const { data: mem } = await admin

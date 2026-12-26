@@ -5,7 +5,7 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { readOnlyResponse } from '@/lib/readOnlyGuard';
-import { holdsOthersRows, ownerOnlyResponse } from '@/lib/docAccess';
+import { holdsOthersRows, ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -18,7 +18,7 @@ async function getCtx(surveyId) {
   if (!survey) return { err: 'Not found', status: 404 };
 
   const isSuperAdmin   = profile.role === 'superadmin';
-  const isSurveyOwner  = survey.owner_id === user.id || survey.created_by === user.id;
+  const isSurveyOwner  = isDocOwner(survey, user.id);
   let memberRole = null;
 
   if (!isSuperAdmin) {

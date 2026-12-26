@@ -47,6 +47,7 @@ import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider } from '@/context/ReadOnlyUpgradeContext';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { isDocOwner } from '@/lib/docAccess';
 
 function ProjectDetailClientInner({
   project,
@@ -266,10 +267,10 @@ function ProjectDetailClientInner({
   const isReadOnly       = !!project.is_read_only;
   const isKollektivOwner = collectives?.some(c => c.collective_id === project.collective_id && (c.role === 'owner'));
   const isCollectiveFrozen = !!project.collective_id && collectives?.find(c => c.collective_id === project.collective_id)?.status === 'frozen';
-  const canManageProject = !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isKollektivOwner || project.created_by === currentUser?.id || project.owner_id === currentUser?.id);
+  const canManageProject = !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isKollektivOwner || isDocOwner(project, currentUser?.id));
 
   // Contributors see the owner's controls too; using one says why nothing happens
-  const isContributorHere = !isKollektivOwner && project.owner_id !== currentUser?.id && project.created_by !== currentUser?.id;
+  const isContributorHere = !isKollektivOwner && !isDocOwner(project, currentUser?.id);
   const mayAddOwn = isContributorHere && !isDocLocked && !isReadOnly && !isCollectiveFrozen;
   const ownerOnly = isContributorHere ? ownerOnlyClick : undefined;
 
@@ -292,7 +293,7 @@ function ProjectDetailClientInner({
 
   const projectStatus = (ctxProjects?.find(p => p.id === project.id)?.status) || project.status || 'active';
   const isClosed      = projectStatus === 'closed';
-  const isOwner       = project.owner_id === currentUser?.id || project.created_by === currentUser?.id;
+  const isOwner       = isDocOwner(project, currentUser?.id);
 
   const STATUS_LABELS = { active: t('statusActive'), paused: t('statusPausedFull'), closed: t('statusClosed') };
   const STATUS_NEXT = [
@@ -516,7 +517,7 @@ function ProjectDetailClientInner({
           <>
             <CollectiveBanner documentCollectiveId={project.collective_id ?? null} />
             {isReadOnly && <ReadOnlyBanner />}
-            {isCollectiveFrozen && !isReadOnly && <WorkspaceFrozenBanner isOwner={isKollektivOwner || project.owner_id === currentUser?.id || project.created_by === currentUser?.id} />}
+            {isCollectiveFrozen && !isReadOnly && <WorkspaceFrozenBanner isOwner={isKollektivOwner || isDocOwner(project, currentUser?.id)} />}
             {isDocLocked && !lockedModalOpen && (
               <div style={{ padding: '0.75rem 1rem', borderRadius: 'var(--radius-md)', background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                 <span style={{ fontSize: '0.85rem', color: 'var(--danger-text)', fontWeight: 600, flex: 1 }}>{t('readOnly')}</span>

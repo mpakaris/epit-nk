@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 export async function DELETE(request, { params }) {
   const { id, mediaId } = await params;
@@ -20,7 +20,7 @@ export async function DELETE(request, { params }) {
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
 
   const isSuperAdmin   = profile?.role === 'superadmin';
-  const isProjectOwner = project?.owner_id === user.id || project?.created_by === user.id;
+  const isProjectOwner = isDocOwner(project, user.id);
   const isEntryOwner   = invoice.uploaded_by === user.id;
 
   let isKollektivOwner = false;

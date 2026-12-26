@@ -8,6 +8,7 @@ import { useTransferRequests } from '@/hooks/useTransferRequests';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
 import { AlertModal } from '@/components/Modal';
+import { isDocOwner } from '@/lib/docAccess';
 
 /**
  * Transfer to a collective, and revoking a pending request, for a mobile detail page.
@@ -26,7 +27,7 @@ export function useDocumentTransfer({ documentType, doc, onUpgrade }) {
   const [alert, setAlert] = useState(null);
 
   const pending = doc && outgoingTransfers.find(r => r.document_id === doc.id);
-  const isOwner = !!doc && (doc.owner_id === currentUser?.id || doc.created_by === currentUser?.id);
+  const isOwner = !!doc && (isDocOwner(doc, currentUser?.id));
   const canTransfer = isOwner && !pending && !doc.collective_id && !doc.is_seed && !doc.is_read_only
     && (collectives || []).length > 0;
 

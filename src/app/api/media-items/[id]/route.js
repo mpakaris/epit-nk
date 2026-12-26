@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { safeDeleteMediaItem } from '@/lib/mediaUsage';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { isDocOwner } from '@/lib/docAccess';
 
 export async function PATCH(request, { params }) {
   const { id: mediaItemId } = await params;
@@ -24,7 +25,7 @@ export async function PATCH(request, { params }) {
     .from(table).select('owner_id, created_by, collective_id').eq('id', item.document_id).single();
   if (!doc) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isOwner = doc.owner_id === user.id || doc.created_by === user.id;
+  const isOwner = isDocOwner(doc, user.id);
   if (!isOwner) {
     if (!doc.collective_id) return Response.json({ error: 'Forbidden' }, { status: 403 });
     const { data: mem } = await admin.from('collective_members')
@@ -82,7 +83,7 @@ export async function DELETE(request, { params }) {
     .from(table).select('owner_id, created_by, collective_id').eq('id', item.document_id).single();
   if (!doc) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isOwner = doc.owner_id === user.id || doc.created_by === user.id;
+  const isOwner = isDocOwner(doc, user.id);
   if (!isOwner) {
     if (!doc.collective_id) return Response.json({ error: 'Forbidden' }, { status: 403 });
     const { data: mem } = await admin.from('collective_members')

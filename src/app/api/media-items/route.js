@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isDocOwner } from '@/lib/docAccess';
 
 // GET /api/media-items?document_type=project&document_id=X
 export async function GET(request) {
@@ -20,7 +21,7 @@ export async function GET(request) {
     .from(table).select('owner_id, created_by, collective_id').eq('id', documentId).single();
   if (!doc) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isOwner = doc.owner_id === user.id || doc.created_by === user.id;
+  const isOwner = isDocOwner(doc, user.id);
   if (!isOwner) {
     const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
     if (profile?.role !== 'superadmin') {

@@ -6,7 +6,7 @@ import { logAudit } from '@/lib/audit';
 import { hasPendingTransfer, canUnlockToPersonal } from '@/lib/transferLock';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { surveyLink } from '@/lib/jobs';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 async function getCallerAndQuote(id) {
   const supabase = await createClient();
@@ -21,7 +21,7 @@ async function getCallerAndQuote(id) {
   if (!quote) return { err: 'Not found', status: 404 };
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner      = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner      = isDocOwner(quote, user.id);
   if (isSuperAdmin) return { user, profile, admin, quote };
   if (isOwner)      return { user, profile, admin, quote };
 
@@ -66,7 +66,7 @@ export async function PATCH(request, { params }) {
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
   const fields = await request.json();
-  const isOwner          = ctx.quote.owner_id === ctx.user.id || ctx.quote.created_by === ctx.user.id;
+  const isOwner          = isDocOwner(ctx.quote, ctx.user.id);
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
   const isKollektivOwner = ctx.memberRole === 'owner';
 
@@ -171,7 +171,7 @@ export async function DELETE(request, { params }) {
   const ctx = await getCallerAndQuote(id);
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
-  const isOwner          = ctx.quote.owner_id === ctx.user.id || ctx.quote.created_by === ctx.user.id;
+  const isOwner          = isDocOwner(ctx.quote, ctx.user.id);
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
   const isKollektivOwner = ctx.memberRole === 'owner';
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)

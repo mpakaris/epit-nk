@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
 import { LIMIT } from '@/lib/textLimits';
+import { isDocOwner } from '@/lib/docAccess';
 
 const WORK_TYPES = [
   'Alapozás', 'Ácsmunka', 'Ajtócsere', 'Ablakcsere', 'Bontás',
@@ -89,7 +90,7 @@ export default function EditDiaryEntryPage() {
   const project = projects.find(p => p.id === projectId);
   const entry = (diaryEntriesByProject[projectId] || []).find(e => e.id === entryId);
 
-  const isProjectOwner = project && (project.owner_id === currentUser?.id || project.created_by === currentUser?.id);
+  const isProjectOwner = project && (isDocOwner(project, currentUser?.id));
   const isCollOwnerAdmin = collectives?.some(c => c.collective_id === project?.collective_id && (c.role === 'owner'));
   const isEntryCreator = entry?.created_by === currentUser?.id;
   const canEdit = isProjectOwner || isCollOwnerAdmin || isEntryCreator;

@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
 import ProjectDetailClient from './ProjectDetailClient';
 import PageSpinner from '@/components/PageSpinner';
+import { isDocOwner } from '@/lib/docAccess';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +50,7 @@ async function ProjectDetailContent({ params }) {
   const { data: project } = await admin.from('projects').select('*').eq('id', id).single();
   if (!project) notFound();
 
-  const isOwner = project.owner_id === effectiveUserId || project.created_by === effectiveUserId;
+  const isOwner = isDocOwner(project, effectiveUserId);
   const isCollectiveMember = project.collective_id && (project.collective_id === collectiveId);
 
   const { data: memberRows } = await admin.from('project_members').select('user_id').eq('project_id', id);

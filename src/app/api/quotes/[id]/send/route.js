@@ -6,7 +6,7 @@ import { getEmailContent, wrapEmail, buildOfferDetailHtml, buildPortalCtaHtml } 
 import { generateOfferPdf } from '@/lib/generateOfferPdf';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -35,7 +35,7 @@ export async function POST(request, { params }) {
   if (!quote) return Response.json({ error: 'Ajánlat nem található' }, { status: 404 });
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner      = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner      = isDocOwner(quote, user.id);
 
   let isKollektivOwner = false;
   if (!isOwner && !isSuperAdmin && quote.collective_id) {

@@ -75,9 +75,9 @@ Never create a new `position: fixed` overlay. Use:
 - Mobile: `Sheet` (forms, pickers) and `BottomSheet` (context menu) from `@/components/mobile/`
 
 ## R3 Permissions on both layers
-Client check for fast feedback, API check (re-read from DB, 403) as the authority. Always both. The owner may create, edit, delete and change status; a contributor only edits or deletes own entries. Membership `status = 'active'` alone is not enough: check the role.
+Client check for fast feedback, API check (re-read from DB, 403) as the authority. In a collective the creator of a document counts for nothing (a transferred document belongs to `owner_id`). Contributors see owner controls; refuse with `ownerOnlyResponse()` / `ownerOnlyClick`, do not hide them. Always both. The owner may create, edit, delete and change status; a contributor only edits or deletes own entries. Membership `status = 'active'` alone is not enough: check the role.
 ```js
-const isOwner = doc.owner_id === user.id || doc.created_by === user.id;
+const isOwner = isDocOwner(doc, user.id);   // @/lib/docAccess; select owner_id, created_by, collective_id
 const isKollektivOwner = memberRole === 'owner';
 if (!isOwner && !isKollektivOwner) return Response.json({ error: '...' }, { status: 403 });
 ```

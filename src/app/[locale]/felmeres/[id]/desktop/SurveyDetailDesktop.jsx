@@ -31,6 +31,7 @@ import { ApplyTemplateModal } from './ApplyTemplateModal';
 import { SectionDimensionsContent, EntryForm } from './SurveyEntryForm';
 import { MetaDrawer } from './SurveyMetaDrawer';
 import { SectionPod } from './SurveySectionPod';
+import { isDocOwner } from '@/lib/docAccess';
 
 // ── SectionNotesContent ───────────────────────────────────────────────────────
 function SectionNotesContent({ entry, surveyId, canEdit }) {
@@ -172,7 +173,7 @@ function SurveyDetailDesktopInner() {
   const allItems = surveyItemsBySurvey?.[id]  || [];
   const mediaAll = surveyMediaBySurvey?.[id]  || [];
 
-  const isOwner          = survey.owner_id === currentUser?.id || survey.created_by === currentUser?.id;
+  const isOwner          = isDocOwner(survey, currentUser?.id);
   const myCollectiveMembership = collectives?.find(c => c.collective_id === survey.collective_id);
   const myCollectiveRole = myCollectiveMembership?.role;
   const isKollektivOwner = myCollectiveRole === 'owner';

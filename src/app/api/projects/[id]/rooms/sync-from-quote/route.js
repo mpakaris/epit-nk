@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { copyQuoteRooms } from '@/lib/quoteProject';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function POST(request, { params }) {
@@ -20,7 +20,7 @@ export async function POST(request, { params }) {
   if (!project) return Response.json({ error: 'Project not found' }, { status: 404 });
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner = project.owner_id === user.id || project.created_by === user.id;
+  const isOwner = isDocOwner(project, user.id);
   let isCollectiveMember = false;
   let isKollektivOwner = false;
   if (!isSuperAdmin && !isOwner && project.collective_id) {

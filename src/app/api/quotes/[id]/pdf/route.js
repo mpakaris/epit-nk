@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { generateOfferPdf } from '@/lib/generateOfferPdf';
 import { logAudit } from '@/lib/audit';
+import { isDocOwner } from '@/lib/docAccess';
 
 export async function GET(request, { params }) {
   const supabase = await createClient();
@@ -15,7 +16,7 @@ export async function GET(request, { params }) {
   if (!quote) return Response.json({ error: 'Not found' }, { status: 404 });
 
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
-  const isOwner      = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner      = isDocOwner(quote, user.id);
   const isSuperAdmin = profile?.role === 'superadmin';
 
   let isKollektivOwner = false;

@@ -4,6 +4,7 @@ import { uploadToR2, deleteFromR2, r2PublicUrl } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { randomUUID } from 'crypto';
 import { readOnlyResponse } from '@/lib/readOnlyGuard';
+import { isDocOwner } from '@/lib/docAccess';
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
@@ -17,7 +18,7 @@ async function authorize(id) {
   const { data: quote }   = await admin.from('quotes').select('*').eq('id', id).is('deleted_at', null).single();
   if (!quote) return { err: 'Not found', status: 404 };
 
-  const isOwner      = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner      = isDocOwner(quote, user.id);
   const isSuperAdmin = profile?.role === 'superadmin';
   if (!isOwner && !isSuperAdmin) return { err: 'Forbidden', status: 403 };
 

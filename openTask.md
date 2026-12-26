@@ -425,4 +425,3 @@ The leaks are fixed in code (`docs/_audit/collective-permissions-2026-12-26.md`)
 
 Open:
 - [ ] Phone screens: show the owner's controls to contributors, and let them add drawings and photos to offers (waits for the mobile work to be committed).
-- [ ] Decide: a contributor whose document was transferred into the collective still counts as its owner (`created_by`, rule R3 in CLAUDE.md).

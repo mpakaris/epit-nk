@@ -4,7 +4,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function getCallerAndQuote(quoteId, user, admin) {
@@ -12,7 +12,7 @@ async function getCallerAndQuote(quoteId, user, admin) {
     .from('quotes').select('id, owner_id, created_by, collective_id, is_read_only').eq('id', quoteId).is('deleted_at', null).single();
   if (!quote) return { err: 'Not found', status: 404 };
 
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   if (!isOwner) {
     if (!quote.collective_id) return { err: 'Forbidden', status: 403 };
     const { data: mem } = await admin.from('collective_members')

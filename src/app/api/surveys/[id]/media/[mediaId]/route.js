@@ -5,7 +5,7 @@ import { checkWhereImageIsUsed } from '@/lib/mediaUsage';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 export async function DELETE(request, { params }) {
   const { id: surveyId, mediaId } = await params;
@@ -30,7 +30,7 @@ export async function DELETE(request, { params }) {
   if (!media) return Response.json({ error: 'Media not found' }, { status: 404 });
 
   if (profile.role !== 'superadmin') {
-    const isOwner  = survey.owner_id === user.id || survey.created_by === user.id;
+    const isOwner  = isDocOwner(survey, user.id);
     if (!isOwner) {
       const access = await checkSurveyAccess(admin, survey, user.id, surveyId);
       if (!access.allowed) return Response.json({ error: 'Forbidden' }, { status: 403 });

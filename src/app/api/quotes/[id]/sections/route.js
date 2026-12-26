@@ -4,7 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkSectionLimit } from '@/lib/subscriptionLimits';
 import { mayReferEntry } from '@/lib/surveyAccess';
-import { closedOfferResponse } from '@/lib/docAccess';
+import { closedOfferResponse, isDocOwner } from '@/lib/docAccess';
 
 async function getCtx(quoteId) {
   const supabase = await createClient();
@@ -17,7 +17,7 @@ async function getCtx(quoteId) {
   if (!quote) return { err: 'Quote not found', status: 404 };
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   const isShared = (quote.shared_with || []).includes(user.id);
 
   let isCollectiveMember = false;

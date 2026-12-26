@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { rowBelongs } from '@/lib/docAccess';
+import { rowBelongs, isDocOwner } from '@/lib/docAccess';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -38,7 +38,7 @@ export async function POST(request) {
   if (project.status === 'closed' || project.status === 'expired') return Response.json({ error: 'Lezárt projekthez nem lehet adatot hozzáadni.' }, { status: 423 });
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner = project.owner_id === user.id || project.created_by === user.id;
+  const isOwner = isDocOwner(project, user.id);
   let isMember = false;
   if (!isSuperAdmin && !isOwner) {
     const { data: membership } = await admin.from('project_members').select('user_id').eq('project_id', projectId).eq('user_id', user.id).maybeSingle();

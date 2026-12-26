@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { invoiceFileRef } from '@/lib/invoiceFile';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function resolveCtx(user, invoiceId) {
@@ -17,7 +17,7 @@ async function resolveCtx(user, invoiceId) {
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
 
   const isSuperAdmin   = profile?.role === 'superadmin';
-  const isProjectOwner = project.owner_id === user.id || project.created_by === user.id;
+  const isProjectOwner = isDocOwner(project, user.id);
   const isEntryOwner   = invoice.uploaded_by === user.id;
 
   let memberRole = null;

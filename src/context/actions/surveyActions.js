@@ -3,6 +3,7 @@ import { canMutateEntry } from '@/lib/permissions';
 import { throwOnError } from '@/lib/ReadOnlyError';
 import { apiFetch } from '@/lib/apiFetch';
 import { refuseOwnerOnly } from '@/lib/ownerOnly';
+import { isDocOwner } from '@/lib/docAccess';
 
 export function makeSurveyActions({
   surveys, surveyEntriesBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey,
@@ -33,7 +34,7 @@ export function makeSurveyActions({
 
   const updateSurvey = async (surveyId, fields) => {
     const survey = surveys.find(s => s.id === surveyId);
-    const isSurveyOwner    = survey?.owner_id === uid || survey?.created_by === uid;
+    const isSurveyOwner    = isDocOwner(survey, uid);
     const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner'));
     if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) refuseOwnerOnly();
     const res = await apiFetch(`/api/surveys/${surveyId}`, {
@@ -49,7 +50,7 @@ export function makeSurveyActions({
 
   const deleteSurvey = async (surveyId, surveyData = null) => {
     const survey = surveyData || surveys.find(s => s.id === surveyId);
-    const isSurveyOwner    = survey?.owner_id === uid || survey?.created_by === uid;
+    const isSurveyOwner    = isDocOwner(survey, uid);
     const isKollektivOwner = survey
       ? collectives.some(c => c.collective_id === survey.collective_id && (c.role === 'owner'))
       : collectives.some(c => c.role === 'owner');
@@ -88,7 +89,7 @@ export function makeSurveyActions({
   const uploadSurveyMedia = async (surveyId, files, { entryId = null, mediaType = 'photo' } = {}) => {
     const survey = surveys.find(s => s.id === surveyId);
     if (survey) {
-      const isOwner      = survey.owner_id === uid || survey.created_by === uid;
+      const isOwner      = isDocOwner(survey, uid);
       const isShared     = (survey.shared_with || []).includes(effectiveUser?.id);
       const isCollMember = collectives.some(c => c.collective_id === survey.collective_id);
       if (!isEffectiveSuperAdmin && !isOwner && !isShared && !isCollMember) refuseOwnerOnly();
@@ -125,7 +126,7 @@ export function makeSurveyActions({
 
   const deleteSurveyMedia = async (mediaId, surveyId, entryId = null, mediaType = 'photo') => {
     const survey = surveys.find(s => s.id === surveyId);
-    const isOwner          = survey?.owner_id === uid || survey?.created_by === uid;
+    const isOwner          = isDocOwner(survey, uid);
     const isShared         = (survey?.shared_with || []).includes(effectiveUser?.id);
     const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner'));
     const isCollMember     = collectives.some(c => c.collective_id === survey?.collective_id);

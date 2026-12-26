@@ -1,3 +1,4 @@
+import { isDocOwner } from '@/lib/docAccess';
 // Who may see and who may manage a project (R3). Contributors and project members only see it.
 // `project` is null when it does not exist or is deleted.
 export async function projectAccess(admin, projectId, userId, profileRole) {
@@ -8,7 +9,7 @@ export async function projectAccess(admin, projectId, userId, profileRole) {
     .eq('id', projectId).is('deleted_at', null).maybeSingle();
   if (!project) return none;
 
-  if (profileRole === 'superadmin' || project.owner_id === userId || project.created_by === userId) {
+  if (profileRole === 'superadmin' || isDocOwner(project, userId)) {
     return { project, canView: true, canManage: true };
   }
   if (project.collective_id) {

@@ -44,6 +44,7 @@ import { LIMIT } from '@/lib/textLimits';
 import ProductPicker, { ProductThumb } from '@/components/desktop/ProductPicker';
 import { AiEntriesModal, TemplateModal, PortalCard } from './OfferAiTemplatePortal';
 import { apiFetch } from '@/lib/apiFetch';
+import { isDocOwner } from '@/lib/docAccess';
 
 const EMPTY_ENTRY_FORM = { entry_type: 'material', work_description: '', quantity: '', unit: 'db', unit_price: '', flat_amount: '', notes: '', user_id: '', pricing_product_id: null, pricing_product_name: null, pricing_product_image_url: null, pricing_product_url: null };
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
@@ -382,7 +383,7 @@ function OfferDetailDesktopInner() {
   const taxRate       = Number(quote.tax_percent ?? 27);
   const taxAmount     = Math.round(netTotal * taxRate / 100);
   const grossTotal    = netTotal + taxAmount;
-  const isQuoteOwner     = quote.created_by === currentUser?.id || quote.owner_id === currentUser?.id;
+  const isQuoteOwner     = isDocOwner(quote, currentUser?.id);
   const quoteCollectiveMembership = collectives?.find(c => c.collective_id === quote.collective_id);
   const isKollektivOwner = quoteCollectiveMembership?.role === 'owner';
   const convertCollectiveName = quoteCollectiveMembership?.name || null;

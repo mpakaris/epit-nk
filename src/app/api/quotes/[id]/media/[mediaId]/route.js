@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function DELETE(request, { params }) {
@@ -22,7 +22,7 @@ export async function DELETE(request, { params }) {
     .from('quotes').select('id, owner_id, created_by, collective_id').eq('id', quoteId).is('deleted_at', null).single();
   if (!quote) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   let contributor = false;
   if (!isOwner) {
     if (!quote.collective_id) return Response.json({ error: 'Forbidden' }, { status: 403 });

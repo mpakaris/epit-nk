@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
-import { isActiveMember, ownerOnlyResponse, rowBelongs, closedOfferResponse } from '@/lib/docAccess';
+import { isActiveMember, ownerOnlyResponse, rowBelongs, closedOfferResponse, isDocOwner } from '@/lib/docAccess';
 
 async function getCtx(quoteId, entryId) {
   const supabase = await createClient();
@@ -26,7 +26,7 @@ async function getCtx(quoteId, entryId) {
   if (isSuperAdmin || (isOwn && (!collectiveId || await isActiveMember(admin, collectiveId, user.id)))) return { user, admin, entry, isSuperAdmin, collectiveId, isReadOnly };
 
   // Quote owner or collective owner can also modify
-  const isQuoteOwner = quote?.owner_id === user.id || quote?.created_by === user.id;
+  const isQuoteOwner = isDocOwner(quote, user.id);
   if (isQuoteOwner) return { user, admin, entry, isSuperAdmin, collectiveId, isReadOnly };
 
   if (collectiveId) {

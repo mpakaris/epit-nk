@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { projectAccess } from '@/lib/projectAccess';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 async function resolveAccess(userId) {
@@ -16,7 +16,7 @@ async function isProjectOwnerOrAdmin(admin, userId, projectId) {
   const { data: project } = await admin.from('projects').select('owner_id, created_by, collective_id').eq('id', projectId).is('deleted_at', null).single();
   if (!project) return { allowed: false, project: null };
 
-  const isOwner = project.owner_id === userId || project.created_by === userId;
+  const isOwner = isDocOwner(project, userId);
   if (isOwner) return { allowed: true, project };
 
   if (project.collective_id) {

@@ -1,3 +1,4 @@
+import { isDocOwner } from '@/lib/docAccess';
 
 /**
  * Collectives whose members reach a survey: its own, or for a personal survey (collective_id = NULL)
@@ -31,7 +32,7 @@ async function resolveCollectiveIds(admin, surveyId, survey) {
  * @returns {{ allowed: boolean, isOwner: boolean, memberRole: string|null }}
  */
 export async function checkSurveyAccess(admin, survey, userId, surveyId) {
-  const isOwner  = survey.owner_id === userId || survey.created_by === userId;
+  const isOwner  = isDocOwner(survey, userId);
   const isShared = (survey.shared_with || []).includes(userId);
   if (isOwner) return { allowed: true, isOwner, memberRole: null };
   // Being named in shared_with lets one in, but must not hide a collective role

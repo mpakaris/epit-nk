@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { copyR2Object, r2PublicUrl, diaryMediaKey } from '@/lib/r2';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { isDocOwner, ownerOnlyResponse } from '@/lib/docAccess';
 
 // POST /api/quotes/[id]/duplicate-survey-media
 // Clones all media from the source survey into a new survey owned by this offer.
@@ -18,9 +18,9 @@ export async function POST(request, { params }) {
 
   const admin = createAdminClient();
 
-  const { data: quote } = await admin.from('quotes').select('id, title, owner_id, created_by, client_id, is_read_only').eq('id', quoteId).is('deleted_at', null).single();
+  const { data: quote } = await admin.from('quotes').select('id, title, owner_id, created_by, collective_id, client_id, is_read_only').eq('id', quoteId).is('deleted_at', null).single();
   if (!quote) return Response.json({ error: 'Quote not found' }, { status: 404 });
-  if (quote.owner_id !== user.id && quote.created_by !== user.id)
+  if (!isDocOwner(quote, user.id))
     return Response.json({ error: 'Forbidden' }, { status: 403 });
   if (quote.is_read_only)
     return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });

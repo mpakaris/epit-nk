@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isDocOwner } from '@/lib/docAccess';
 
 export async function GET(request, { params }) {
   const { id } = await params;
@@ -16,7 +17,7 @@ export async function GET(request, { params }) {
 
   if (!quote) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   const isShared = (quote.shared_with || []).includes(user.id);
   let canAccess = profile?.role === 'superadmin' || isOwner || isShared;
 

@@ -12,6 +12,7 @@ import Sheet from '@/components/mobile/Sheet';
 import { apiFetch } from '@/lib/apiFetch';
 import { MissingSheet, ClientSheet, CombinedMissingModal } from './PrintMissingSheets';
 import { SectionMeasurements } from './SectionMeasurements';
+import { isDocOwner } from '@/lib/docAccess';
 
 const FONT         = `-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif`;
 const SLATE        = '#0f172a';
@@ -130,7 +131,7 @@ export default function OfferPrintPage() {
     if (!dataReady || !currentUser) return;
     const q = quotes.find(q => q.id === id);
     if (!q) return;
-    const isOwner = q.owner_id === currentUser.id || q.created_by === currentUser.id;
+    const isOwner = isDocOwner(q, currentUser.id);
     const isCollectiveMember = q.collective_id && collectives?.some(c => c.collective_id === q.collective_id);
     if (!isOwner && !isCollectiveMember) router.replace(`/ajanlatok/${id}`);
   }, [dataReady, currentUser, id, quotes, collectives, router]);
@@ -149,7 +150,7 @@ export default function OfferPrintPage() {
   const quote    = quotes.find(q => q.id === id);
   if (!quote) return <div style={{ padding: '2rem', fontFamily: FONT }}>{t('notFound')}</div>;
 
-  const isOwner        = currentUser && (quote.owner_id === currentUser.id || quote.created_by === currentUser.id);
+  const isOwner        = currentUser && (isDocOwner(quote, currentUser.id));
   const isKollektivOwner = collectives?.some(c => c.collective_id === quote.collective_id && (c.role === 'owner'));
   const canOwnerAct    = isOwner || isKollektivOwner;
 

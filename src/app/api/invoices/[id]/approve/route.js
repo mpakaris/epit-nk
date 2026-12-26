@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -26,7 +26,7 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Lezárt projekt.' }, { status: 423 });
 
   if (profile.role !== 'superadmin') {
-    const isOwner = project.owner_id === user.id || project.created_by === user.id;
+    const isOwner = isDocOwner(project, user.id);
     let isKollektivOwner = false;
     if (!isOwner && project.collective_id) {
       const { data: mem } = await admin.from('collective_members').select('role')

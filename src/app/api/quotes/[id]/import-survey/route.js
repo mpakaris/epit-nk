@@ -4,7 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { linkedSurveyAccess } from '@/lib/surveyAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { listLimitBlock } from '@/lib/listLimits';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 // POST /api/quotes/[id]/import-survey
 // Copies survey_entries from the quote's linked survey into quote_sections.
@@ -23,7 +23,7 @@ export async function POST(request, { params }) {
   const { data: quote } = await admin.from('quotes').select('id, owner_id, created_by, collective_id, shared_with, survey_id, is_read_only').eq('id', quoteId).is('deleted_at', null).single();
   if (!quote) return Response.json({ error: 'Quote not found' }, { status: 404 });
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   const isShared = (quote.shared_with || []).includes(user.id);
   if (!isSuperAdmin && !isOwner && !isShared) return Response.json({ error: 'Forbidden' }, { status: 403 });
   if (!isSuperAdmin && quote.is_read_only)

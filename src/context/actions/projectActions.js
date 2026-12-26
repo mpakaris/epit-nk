@@ -1,6 +1,7 @@
 import { throwOnError } from '@/lib/ReadOnlyError';
 import { apiFetch } from '@/lib/apiFetch';
 import { refuseOwnerOnly } from '@/lib/ownerOnly';
+import { isDocOwner } from '@/lib/docAccess';
 
 export function makeProjectActions({
   projects, invoices, labourEntries, projectRooms,
@@ -33,7 +34,7 @@ export function makeProjectActions({
 
   const updateProject = async (projectId, fields) => {
     const proj = projects.find(p => p.id === projectId);
-    const isOwner          = proj?.owner_id === uid || proj?.created_by === uid;
+    const isOwner          = isDocOwner(proj, uid);
     const isKollektivOwner = collectives.some(c => c.collective_id === proj?.collective_id && (c.role === 'owner'));
     if (!isEffectiveSuperAdmin && !isOwner && !isKollektivOwner) refuseOwnerOnly();
     const res = await apiFetch(`/api/projects/${projectId}`, {
@@ -49,7 +50,7 @@ export function makeProjectActions({
 
   const updateProjectMembers = async (projectId, memberIds) => {
     const proj = projects.find(p => p.id === projectId);
-    const isOwner = proj?.owner_id === uid || proj?.created_by === uid;
+    const isOwner = isDocOwner(proj, uid);
     if (!isEffectiveSuperAdmin && !isOwner) refuseOwnerOnly();
     const res = await apiFetch(`/api/projects/${projectId}/members`, {
       method: 'PUT',
@@ -70,7 +71,7 @@ export function makeProjectActions({
 
   const deleteProject = async (projectId, projectData = null) => {
     const project = projectData || projects.find(p => p.id === projectId);
-    const isCreator        = project?.created_by === effectiveUser?.id || project?.owner_id === effectiveUser?.id;
+    const isCreator        = isDocOwner(project, effectiveUser?.id);
     const isKollektivOwner = project
       ? collectives.some(c => c.collective_id === project.collective_id && (c.role === 'owner'))
       : collectives.some(c => c.role === 'owner');
@@ -89,7 +90,7 @@ export function makeProjectActions({
   const createProjectRoom = async (projectId, { name, size_m2, work_types, description, quoted_amount_net, sort_order, source_section_id }) => {
     const proj = projects.find(p => p.id === projectId);
     const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
-    if (!isEffectiveSuperAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) refuseOwnerOnly();
+    if (!isEffectiveSuperAdmin && !isDocOwner(proj, uid) && !isCollectiveMember) refuseOwnerOnly();
     const res = await apiFetch(`/api/projects/${projectId}/rooms`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -104,7 +105,7 @@ export function makeProjectActions({
   const updateProjectRoom = async (projectId, roomId, fields) => {
     const proj = projects.find(p => p.id === projectId);
     const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
-    if (!isEffectiveSuperAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) refuseOwnerOnly();
+    if (!isEffectiveSuperAdmin && !isDocOwner(proj, uid) && !isCollectiveMember) refuseOwnerOnly();
     const res = await apiFetch(`/api/projects/${projectId}/rooms/${roomId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -119,7 +120,7 @@ export function makeProjectActions({
   const deleteProjectRoom = async (projectId, roomId) => {
     const proj = projects.find(p => p.id === projectId);
     const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
-    if (!isEffectiveSuperAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) refuseOwnerOnly();
+    if (!isEffectiveSuperAdmin && !isDocOwner(proj, uid) && !isCollectiveMember) refuseOwnerOnly();
     const res = await apiFetch(`/api/projects/${projectId}/rooms/${roomId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a helyiség törlésekor');
@@ -128,7 +129,7 @@ export function makeProjectActions({
 
   const syncRoomsFromQuote = async (projectId) => {
     const proj = projects.find(p => p.id === projectId);
-    if (!isEffectiveSuperAdmin && proj?.owner_id !== uid && proj?.created_by !== uid) refuseOwnerOnly();
+    if (!isEffectiveSuperAdmin && !isDocOwner(proj, uid)) refuseOwnerOnly();
     const res = await apiFetch(`/api/projects/${projectId}/rooms/sync-from-quote`, { method: 'POST' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a szinkronizáláskor');

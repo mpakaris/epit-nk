@@ -5,6 +5,7 @@ import { openaiChat } from '@/lib/aiService';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { promptBlockedResponse } from '@/lib/promptGuard';
+import { isDocOwner } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   try {
@@ -33,7 +34,7 @@ async function handlePost(request, { params }) {
 
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
   if (profile?.role !== 'superadmin') {
-    const isOwner = survey.owner_id === user.id || survey.created_by === user.id;
+    const isOwner = isDocOwner(survey, user.id);
     if (!isOwner) {
       if (survey.collective_id) {
         const { data: mem } = await admin.from('collective_members')

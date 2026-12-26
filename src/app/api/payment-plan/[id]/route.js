@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 async function resolveItem(userId, itemId) {
   const admin = createAdminClient();
@@ -18,7 +18,7 @@ async function resolveItem(userId, itemId) {
   const { data: project } = await admin.from('projects').select('owner_id, created_by, collective_id').eq('id', item.project_id).is('deleted_at', null).single();
   if (!project) return { admin, profile, item, project: null, allowed: false };
 
-  const isOwner = project.owner_id === userId || project.created_by === userId;
+  const isOwner = isDocOwner(project, userId);
   if (isOwner) return { admin, profile, item, project, allowed: true };
 
   if (project.collective_id) {

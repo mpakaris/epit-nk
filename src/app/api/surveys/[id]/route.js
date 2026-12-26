@@ -6,7 +6,7 @@ import { logAudit } from '@/lib/audit';
 import { hasPendingTransfer, canUnlockToPersonal } from '@/lib/transferLock';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 async function getCallerAndSurvey(id) {
   const supabase = await createClient();
@@ -24,7 +24,7 @@ async function getCallerAndSurvey(id) {
     return { user, profile, admin, survey, isOwner: true };
   }
 
-  const isOwner   = survey.owner_id === user.id || survey.created_by === user.id;
+  const isOwner   = isDocOwner(survey, user.id);
 
   if (isOwner) return { user, profile, admin, survey, isOwner };
 
@@ -66,7 +66,7 @@ export async function PATCH(request, { params }) {
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
   const fields = await request.json();
-  const isOwner          = ctx.isOwner || ctx.survey.created_by === ctx.user.id;
+  const isOwner          = ctx.isOwner;
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
   const isKollektivOwner = ctx.memberRole === 'owner';
   const isContributor    = ctx.memberRole === 'contributor';
@@ -143,7 +143,7 @@ export async function DELETE(request, { params }) {
   const ctx = await getCallerAndSurvey(id);
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
-  const isOwner          = ctx.isOwner || ctx.survey.created_by === ctx.user.id;
+  const isOwner          = ctx.isOwner;
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
   const isKollektivOwner = ctx.memberRole === 'owner';
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)

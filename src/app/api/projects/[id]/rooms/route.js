@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { checkSectionLimit } from '@/lib/subscriptionLimits';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { listLimitBlock } from '@/lib/listLimits';
+import { isDocOwner } from '@/lib/docAccess';
 
 async function getCtx(projectId, userId) {
   const admin = createAdminClient();
@@ -13,7 +14,7 @@ async function getCtx(projectId, userId) {
   if (!project) return { err: 'Project not found', status: 404 };
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner = project.owner_id === userId || project.created_by === userId;
+  const isOwner = isDocOwner(project, userId);
 
   // Collective member check
   let isCollectiveMember = false;

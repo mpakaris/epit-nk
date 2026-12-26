@@ -1,4 +1,4 @@
-import { canMutateEntry } from '@/lib/permissions';
+import { canMutateDoc, canMutateEntry } from '@/lib/permissions';
 import { throwOnError } from '@/lib/ReadOnlyError';
 import { apiFetch } from '@/lib/apiFetch';
 import { refuseOwnerOnly } from '@/lib/ownerOnly';
@@ -124,7 +124,7 @@ export function makeQuoteActions({
   const shareQuoteWith = async (quoteId, userId) => {
     const quote = quotes.find(q => q.id === quoteId);
     if (!quote) return;
-    if (quote.created_by !== effectiveUser?.id && !isEffectiveSuperAdmin) refuseOwnerOnly();
+    if (!canMutateDoc({ doc: quote, uid, isEffectiveSuperAdmin, collectives })) refuseOwnerOnly();
     const recipient = users.find(u => u.id === userId);
     if (!recipient) throw new Error('A felhasználó nem található!');
     const newShared = [...new Set([...(quote.shared_with || []), userId])];
@@ -134,7 +134,7 @@ export function makeQuoteActions({
   const unshareQuoteWith = async (quoteId, userId) => {
     const quote = quotes.find(q => q.id === quoteId);
     if (!quote) return;
-    if (quote.created_by !== effectiveUser?.id && !isEffectiveSuperAdmin) refuseOwnerOnly();
+    if (!canMutateDoc({ doc: quote, uid, isEffectiveSuperAdmin, collectives })) refuseOwnerOnly();
     const newShared = (quote.shared_with || []).filter(id => id !== userId);
     return updateQuote(quoteId, { shared_with: newShared });
   };

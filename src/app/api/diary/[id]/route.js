@@ -7,7 +7,7 @@ import { sendEmail } from '@/lib/email';
 import { buildDiaryNotificationHtml, wrapEmail } from '@/lib/emailTemplates';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { listLimitBlock } from '@/lib/listLimits';
-import { ownerOnlyResponse, rowBelongs } from '@/lib/docAccess';
+import { ownerOnlyResponse, rowBelongs, isDocOwner } from '@/lib/docAccess';
 
 async function getAuth(supabase, admin) {
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
@@ -29,7 +29,7 @@ async function resolveEntry(entryId, userId, profile, admin) {
   const { data: project } = await admin.from('projects').select('owner_id, collective_id, created_by').eq('id', entry.project_id).is('deleted_at', null).single();
   if (!project) return null;
   const collectiveId = project.collective_id || null;
-  const isProjectOwner = project.owner_id === userId || project.created_by === userId;
+  const isProjectOwner = isDocOwner(project, userId);
   if (isProjectOwner) return { ...entry, isKollektivOwner: true, collectiveId };
   if (collectiveId) {
     const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', collectiveId).eq('user_id', userId).eq('status', 'active').maybeSingle();

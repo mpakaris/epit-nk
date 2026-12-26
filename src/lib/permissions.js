@@ -1,3 +1,4 @@
+import { isDocOwner } from '@/lib/docAccess';
 /**
  * canMutateEntry — client-side permission check for entry/section mutations.
  *
@@ -12,7 +13,7 @@
  */
 export function canMutateEntry({ doc, entry, uid, isEffectiveSuperAdmin, collectives }) {
   if (!doc) return true;
-  const isOwner          = doc.owner_id === uid || doc.created_by === uid;
+  const isOwner          = isDocOwner(doc, uid);
   const isShared         = (doc.shared_with || []).includes(uid);
   const isKollektivOwner = collectives.some(c =>
     c.collective_id === doc.collective_id && (c.role === 'owner')
@@ -28,7 +29,7 @@ export function canMutateEntry({ doc, entry, uid, isEffectiveSuperAdmin, collect
  */
 export function canMutateDoc({ doc, uid, isEffectiveSuperAdmin, collectives }) {
   if (!doc) return true;
-  const isOwner          = doc.owner_id === uid || doc.created_by === uid;
+  const isOwner          = isDocOwner(doc, uid);
   const isKollektivOwner = collectives.some(c =>
     c.collective_id === doc.collective_id && (c.role === 'owner')
   );

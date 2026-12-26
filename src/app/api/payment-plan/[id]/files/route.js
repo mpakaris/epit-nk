@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, r2PublicUrl } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 const MAX_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
 
@@ -29,7 +29,7 @@ export async function POST(request, { params }) {
 
   if (profile.role !== 'superadmin') {
     const { data: project } = await admin.from('projects').select('owner_id, created_by, collective_id').eq('id', item.project_id).is('deleted_at', null).single();
-    const isOwner = project?.owner_id === user.id || project?.created_by === user.id;
+    const isOwner = isDocOwner(project, user.id);
     let isKollektivOwner = false;
     if (!isOwner && project?.collective_id) {
       const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', project.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();

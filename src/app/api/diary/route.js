@@ -7,7 +7,7 @@ import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { listLimitBlock } from '@/lib/listLimits';
-import { rowBelongs } from '@/lib/docAccess';
+import { rowBelongs, isDocOwner } from '@/lib/docAccess';
 
 async function getCallerAndProject(admin, userId, projectId) {
   const { data: profile } = await admin.from('profiles').select('id, role, display_name').eq('id', userId).single();
@@ -18,7 +18,7 @@ async function getCallerAndProject(admin, userId, projectId) {
 
   if (profile.role === 'superadmin') return { profile, project, isOwner: true };
 
-  const isOwner = project.owner_id === userId || project.created_by === userId;
+  const isOwner = isDocOwner(project, userId);
   if (isOwner) return { profile, project, isOwner: true };
 
   if (project.collective_id) {

@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 // DELETE /api/diary/photos/[id] — admin or entry owner only
 export async function DELETE(request, { params }) {
@@ -36,7 +36,7 @@ export async function DELETE(request, { params }) {
     if (!isEntryCreator && entry.project_id) {
       const { data: proj } = await admin.from('projects').select('owner_id, created_by, collective_id').eq('id', entry.project_id).single();
       if (proj) {
-        isProjectOwner = proj.owner_id === profile.id || proj.created_by === profile.id;
+        isProjectOwner = isDocOwner(proj, profile.id);
         if (!isProjectOwner && proj.collective_id) {
           const { data: mem } = await admin.from('collective_members').select('role').eq('collective_id', proj.collective_id).eq('user_id', profile.id).eq('status', 'active').maybeSingle();
           isProjectOwner = mem?.role === 'owner';

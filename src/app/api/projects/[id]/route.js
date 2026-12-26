@@ -6,7 +6,7 @@ import { hasPendingTransfer, canUnlockToPersonal } from '@/lib/transferLock';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail, buildProjectStatusEmailHtml } from '@/lib/emailTemplates';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 async function getCallerAndProject(id) {
   const supabase = await createClient();
@@ -30,7 +30,7 @@ async function getCallerAndProject(id) {
   if (!project) return { err: 'Not found', status: 404 };
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isOwner      = project.owner_id === user.id || project.created_by === user.id;
+  const isOwner      = isDocOwner(project, user.id);
 
   // Superadmin: always allowed
   if (isSuperAdmin) return { user, profile, admin, project };
@@ -65,7 +65,7 @@ export async function GET(request, { params }) {
 
   const { data: profile } = await admin.from('profiles').select('role, active_collective_id, display_name, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', user.id).single();
   const isSuperAdmin = profile?.role === 'superadmin';
-  const isOwner      = project.owner_id === user.id || project.created_by === user.id;
+  const isOwner      = isDocOwner(project, user.id);
   let allowed = isSuperAdmin || isOwner;
 
   if (!allowed && project.collective_id) {
@@ -110,7 +110,7 @@ export async function PATCH(request, { params }) {
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
   const fields = await request.json();
-  const isOwner          = ctx.project.owner_id === ctx.user.id || ctx.project.created_by === ctx.user.id;
+  const isOwner          = isDocOwner(ctx.project, ctx.user.id);
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
   const isKollektivOwner = ctx.memberRole === 'owner';
 
@@ -232,7 +232,7 @@ export async function DELETE(request, { params }) {
   const ctx = await getCallerAndProject(id);
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
-  const isOwner          = ctx.project.owner_id === ctx.user.id || ctx.project.created_by === ctx.user.id;
+  const isOwner          = isDocOwner(ctx.project, ctx.user.id);
   const isSuperAdmin     = ctx.profile.role === 'superadmin';
   const isKollektivOwner = ctx.memberRole === 'owner';
   if (!isOwner && !isSuperAdmin && !isKollektivOwner)

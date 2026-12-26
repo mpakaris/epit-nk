@@ -4,6 +4,7 @@ import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
+import { isDocOwner } from '@/lib/docAccess';
 
 const MODEL = 'gpt-4o';
 
@@ -27,7 +28,7 @@ export async function POST(request, { params }) {
   if (!quote) return Response.json({ error: 'Ajánlat nem található' }, { status: 404 });
 
   if (profile.role !== 'superadmin') {
-    const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+    const isOwner = isDocOwner(quote, user.id);
     if (!isOwner) {
       if (!quote.collective_id) return Response.json({ error: 'Forbidden' }, { status: 403 });
       const { data: mem } = await admin.from('collective_members')

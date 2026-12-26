@@ -5,7 +5,7 @@ import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { hasPendingTransfer } from '@/lib/transferLock';
 import { liveProject, linkQuoteToProject, copyQuoteRooms, reopenJob } from '@/lib/quoteProject';
-import { ownerOnlyResponse } from '@/lib/docAccess';
+import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -20,7 +20,7 @@ export async function POST(request, { params }) {
   if (!quote) return Response.json({ error: 'Az ajánlat nem található.' }, { status: 404 });
 
   // Only owner/admin can accept
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   let isKollektivOwner = false;
   if (!isOwner && quote.collective_id) {
     const { data: mem } = await admin

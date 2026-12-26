@@ -12,6 +12,7 @@ import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { getMediaLimits } from '@/lib/subscriptionLimits';
 import { fileType, uploadBlock } from '@/lib/mediaUpload';
+import { isDocOwner } from '@/lib/docAccess';
 
 const MAX_FILES = 10;
 
@@ -20,7 +21,7 @@ async function getCallerAndQuote(quoteId, user, admin) {
     .from('quotes').select('id, owner_id, created_by, collective_id, is_read_only').eq('id', quoteId).is('deleted_at', null).single();
   if (!quote) return { err: 'Not found', status: 404 };
 
-  const isOwner = quote.owner_id === user.id || quote.created_by === user.id;
+  const isOwner = isDocOwner(quote, user.id);
   if (!isOwner) {
     if (!quote.collective_id) return { err: 'Forbidden', status: 403 };
     const { data: mem } = await admin.from('collective_members')
