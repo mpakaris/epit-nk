@@ -5,6 +5,8 @@
  * Expenses / Diary / Payment plan / Portal as in-screen tabs
  */
 
+import { isDocOwner } from '@/lib/docAccess';
+import { ownerOnlyClick, tellOwnerOnly } from '@/lib/ownerOnly';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -296,7 +298,7 @@ function ProjectDetailMobileInner({ projectId }) {
     return mem?.role || null;
   }, [project, userMemberships]);
 
-  const isOwner = project ? (project.owner_id === currentUser?.id || project.created_by === currentUser?.id) : false;
+  const isOwner = isDocOwner(project, currentUser?.id);
   const isKollektivOwner = memberRole === 'owner';
   const { allowed: hasPremium } = useFeatureGate('ai_prompts');
   const isReadOnly  = !!project?.is_read_only;
@@ -308,7 +310,11 @@ function ProjectDetailMobileInner({ projectId }) {
   };
   const isMember = !!project?.collective_id && !(isOwner || isKollektivOwner);
   const isClosed = project?.status === 'closed' || project?.status === 'expired';
-  const showOwnerActions = (isOwner || isKollektivOwner) && !isClosed;
+  // Contributors see the owner's controls; using one says it is for the owner
+  const seesOwner = isOwner || isKollektivOwner || isMember;
+  const ownerOnly = isMember ? ownerOnlyClick : undefined;
+  const othersOnly = (by) => (isMember && by !== currentUser?.id ? ownerOnlyClick : undefined);
+  const showOwnerActions = seesOwner && !isClosed;
 
   const projInvoices       = useMemo(() => (invoices || []).filter(inv => inv.project_id === projectId && !inv.deleted_at), [invoices, projectId]);
   const projCostInvoices   = useMemo(() => projInvoices.filter(inv => inv.invoice_target !== 'client'), [projInvoices]);
@@ -1245,7 +1251,7 @@ function ProjectDetailMobileInner({ projectId }) {
             {linkedQuote && <InfoRow label={t('linkedOfferSubtotal')} value={`${linkedQuote.title} · ${formatMoney(linkedOfferSubtotal, userCurrency)}`} />}
             {project.description && <span style={{ fontSize: 14, fontWeight: 500, color: '#4A4F57', lineHeight: 1.5 }}>{project.description}</span>}
             {showOwnerActions && (
-              <button onClick={() => { if (guardReadOnly()) return; openEditSheet(); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+              <button onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; openEditSheet(); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>
                 {t('editProject')}
               </button>
@@ -1285,7 +1291,7 @@ function ProjectDetailMobileInner({ projectId }) {
                   : <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{t('costTargetNone')}</span>
                 }
                 {showOwnerActions && (
-                  <button onClick={() => { if (guardReadOnly()) return; setCostTargetInput(project.cost_target != null ? String(project.cost_target) : ''); setMode('costTarget'); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                  <button onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; setCostTargetInput(project.cost_target != null ? String(project.cost_target) : ''); setMode('costTarget'); }} style={{ marginTop: 4, height: 48, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 22a10 10 0 100-20 10 10 0 000 20zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01"/></svg>
                     {t('setCostTarget')}
                   </button>
@@ -1627,7 +1633,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </div>
 
           {!isClosed && (
-            <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheetMode("client"); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <button onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheetMode("client"); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               {t('addInvoice')}
             </button>
@@ -1686,7 +1692,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 {room.name}
               </span>
               {canEditSection && (
-                <button type="button"
+                <button onClickCapture={othersOnly(room.created_by)} type="button"
                   onClick={() => { setOpenSectionSheet(null); setEditingSection(room); setSectionModalOpen(true); }}
                   style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                   aria-label={t('editProject')}>
@@ -1694,7 +1700,7 @@ function ProjectDetailMobileInner({ projectId }) {
                 </button>
               )}
               {canEditSection && (
-                <button type="button"
+                <button onClickCapture={othersOnly(room.created_by)} type="button"
                   onClick={() => { setOpenSectionSheet(null); setConfirmDeleteSection(room); }}
                   style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#FDECEC', color: '#9B1C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                   aria-label={t('deleteLabel')}>
@@ -2060,8 +2066,8 @@ function ProjectDetailMobileInner({ projectId }) {
             </div>
 
             {/* Paid / Unpaid toggle switch — approved invoices, owner or own member invoice */}
-            {inv.is_approved !== false && ((isOwner || isKollektivOwner) || (isMember && inv.uploaded_by === currentUser?.id)) && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            {inv.is_approved !== false && seesOwner && (
+              <div onClickCapture={othersOnly(inv.uploaded_by)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                 <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--m-ink)' }}>
                   {inv.invoice_status === 'paid' ? t('invoiceStatusPaid') : t('invoiceStatusUnpaid')}
                 </span>
@@ -2154,12 +2160,12 @@ function ProjectDetailMobileInner({ projectId }) {
             )}
 
             {/* Owner: approve + delete for unapproved member invoices */}
-            {(isOwner || isKollektivOwner) && inv.is_approved === false && (
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button onClick={() => { setInvDetailSheet(null); handleDeleteInvoice(inv.id); }} aria-label={t('deleteInvoice')}
+            {seesOwner && inv.is_approved === false && (
+              <div onClickCapture={ownerOnly} style={{ display: 'flex', gap: 10 }}>
+                {!(isMember && inv.uploaded_by === currentUser?.id) && <button onClick={() => { setInvDetailSheet(null); handleDeleteInvoice(inv.id); }} aria-label={t('deleteInvoice')}
                   style={{ flex: 2, height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-                </button>
+                </button>}
                 <button onClick={() => handleApproveInvoice(inv.id)} disabled={approvingInvoiceId === inv.id}
                   style={{ flex: 10, height: 52, border: 0, borderRadius: 26, background: approvingInvoiceId === inv.id ? '#B9B5AA' : '#059669', color: '#fff', fontSize: 15, fontWeight: 700, cursor: approvingInvoiceId === inv.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   {approvingInvoiceId === inv.id ? '…' : t('approveInvoiceBtn')}
@@ -2168,8 +2174,8 @@ function ProjectDetailMobileInner({ projectId }) {
             )}
 
             {/* Bottom actions — hidden when pending approval */}
-            {canEdit && inv.is_approved !== false && (
-              <div style={{ display: 'flex', gap: 8, marginTop: 30 }}>
+            {(canEdit || (isMember && !isClosed)) && inv.is_approved !== false && (
+              <div onClickCapture={othersOnly(inv.uploaded_by)} style={{ display: 'flex', gap: 8, marginTop: 30 }}>
                 <button onClick={() => { setInvDetailSheet(null); handleDeleteInvoice(inv.id); }} aria-label={t('deleteInvoice')}
                   style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
@@ -2178,8 +2184,8 @@ function ProjectDetailMobileInner({ projectId }) {
                   style={{ flex: 8, height: 56, border: 0, borderRadius: 28, background: savingInvDetail ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: savingInvDetail ? 'default' : 'pointer' }}>
                   {savingInvDetail ? '…' : t('costTargetSave')}
                 </button>
-                {(isOwner || isKollektivOwner) && !isClosed && (
-                  <button onClick={() => { setSendInvoiceSheet(inv); setSendCustomMsg(''); setSendToEmail(client?.email || ''); setPreviewHtml(null); setInvDetailSheet(null); }}
+                {seesOwner && !isClosed && (
+                  <button onClickCapture={ownerOnly} onClick={() => { setSendInvoiceSheet(inv); setSendCustomMsg(''); setSendToEmail(client?.email || ''); setPreviewHtml(null); setInvDetailSheet(null); }}
                     style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: inv.sent_to_client_at ? '#E3E7EE' : '#263248', color: inv.sent_to_client_at ? PROJ_BG : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
                   </button>
@@ -2283,8 +2289,8 @@ function ProjectDetailMobileInner({ projectId }) {
                 </label>
 
                 {/* Public toggle — owner only, same position as create sheet */}
-                {(isOwner || isKollektivOwner) && (
-                <button type="button" onClick={() => setDiaryDetailIsPublic(v => !v)}
+                {seesOwner && (
+                <button type="button" onClickCapture={ownerOnly} onClick={() => setDiaryDetailIsPublic(v => !v)}
                   style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', boxSizing: 'border-box', padding: '14px 16px', border: 0, borderRadius: 20, background: diaryDetailIsPublic ? '#E8F4EC' : '#F7F5EF', cursor: 'pointer', textAlign: 'left' }}>
                   <span style={{ flexShrink: 0, width: 36, height: 20, borderRadius: 10, background: diaryDetailIsPublic ? '#14532D' : '#B0ADA6', position: 'relative', transition: 'background 0.2s' }}>
                     <span style={{ position: 'absolute', top: 2, left: diaryDetailIsPublic ? 18 : 2, width: 16, height: 16, borderRadius: 8, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
@@ -2319,8 +2325,8 @@ function ProjectDetailMobileInner({ projectId }) {
             )}
 
             {/* Delete + Save */}
-            {canEdit && (
-              <div style={{ display: 'flex', gap: 10 }}>
+            {(canEdit || (isMember && !isClosed)) && (
+              <div onClickCapture={othersOnly(entry.created_by)} style={{ display: 'flex', gap: 10 }}>
                 <button onClick={() => { setDiaryDetailSheet(null); handleDeleteDiaryEntry(entry.id); }} aria-label={tDiary('deleteEntry')}
                   style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
@@ -2344,12 +2350,14 @@ function ProjectDetailMobileInner({ projectId }) {
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('myOptions')}</span>
             <CloseBtnDark onClick={() => setMode(null)} />
           </div>
+          <div onClickCapture={ownerOnly} style={{ display: 'contents' }}>
           {showOwnerActions && <SheetRowInline icon="edit" label={t('editProject')} onClick={() => { if (guardReadOnly()) return; setMode(null); openEditSheet(); }} />}
           {showOwnerActions && !linkedQuote && <SheetRowInline icon="target" label={t('setCostTarget')} onClick={() => { if (guardReadOnly()) return; setCostTargetInput(project.cost_target != null ? String(project.cost_target) : ''); setMode('costTarget'); }} />}
           {showOwnerActions && project.status !== 'paused' && <SheetRowInline icon="pause" label={t('setPaused')} onClick={() => { if (guardReadOnly()) return; setMode('pause'); }} />}
-          {(isOwner || isKollektivOwner) && project.status === 'paused' && <SheetRowInline icon="play" label={t('setActive')} onClick={() => { if (guardReadOnly()) return; setMode('continue'); }} />}
+          {seesOwner && project.status === 'paused' && <SheetRowInline icon="play" label={t('setActive')} onClick={() => { if (guardReadOnly()) return; setMode('continue'); }} />}
           {showOwnerActions && <SheetRowInline icon="close" label={t('setClosed')} onClick={() => { if (guardReadOnly()) return; setMode('close'); }} />}
-          {isClosed && (isOwner || isKollektivOwner) && <SheetRowInline icon="play" label={t('reopen')} onClick={() => { if (guardReadOnly()) return; setMode('reopen'); }} />}
+          {isClosed && seesOwner && <SheetRowInline icon="play" label={t('reopen')} onClick={() => { if (guardReadOnly()) return; setMode('reopen'); }} />}
+          </div>
           {transfer.action && <SheetRowInline icon={transfer.action.type} label={transfer.action.label} onClick={() => { setMode(null); transfer.action.run(); }} />}
           <SheetRowInline icon="hist" label={t('historyTitle')} onClick={() => {
             setMode('hist');
@@ -2361,7 +2369,7 @@ function ProjectDetailMobileInner({ projectId }) {
               .catch(() => setProjHistory([]))
               .finally(() => setHistLoading(false));
           }} />
-          {(isOwner || isKollektivOwner) && !project?.is_seed && <SheetRowInline icon="trash" label={t('deleteProject')} onClick={() => setMode('delete')} danger />}
+          {seesOwner && !project?.is_seed && <div onClickCapture={ownerOnly} style={{ display: 'contents' }}><SheetRowInline icon="trash" label={t('deleteProject')} onClick={() => setMode('delete')} danger /></div>}
         </Sheet>
       )}
 
@@ -2803,7 +2811,7 @@ function ProjectDetailMobileInner({ projectId }) {
             </label>
 
             {/* Is public toggle — owner only */}
-            {(isOwner || isKollektivOwner) && <button type="button" onClick={() => setDiaryForm(f => ({ ...f, isPublic: !f.isPublic }))}
+            {seesOwner && <button type="button" onClickCapture={ownerOnly} onClick={() => setDiaryForm(f => ({ ...f, isPublic: !f.isPublic }))}
               style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', boxSizing: 'border-box', padding: '14px 16px', border: 0, borderRadius: 20, background: diaryForm.isPublic ? '#E8F4EC' : '#F7F5EF', cursor: 'pointer', textAlign: 'left' }}>
               <span style={{ flexShrink: 0, width: 36, height: 20, borderRadius: 10, background: diaryForm.isPublic ? '#14532D' : '#B0ADA6', position: 'relative', transition: 'background 0.2s' }}>
                 <span style={{ position: 'absolute', top: 2, left: diaryForm.isPublic ? 18 : 2, width: 16, height: 16, borderRadius: 8, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
@@ -3107,7 +3115,7 @@ function ProjectDetailMobileInner({ projectId }) {
         room={editingSection}
         onSave={handleSaveSection}
         canEdit={!isClosed && !isCollectiveFrozen && !isReadOnly}
-        onDelete={editingSection && (showOwnerActions || editingSection?.created_by === currentUser?.id) ? () => { setSectionModalOpen(false); handleDeleteSection(editingSection); } : undefined}
+        onDelete={editingSection && (showOwnerActions || editingSection?.created_by === currentUser?.id) ? () => { if (othersOnly(editingSection.created_by)) return tellOwnerOnly(); setSectionModalOpen(false); handleDeleteSection(editingSection); } : undefined}
       />
     </div>
   );

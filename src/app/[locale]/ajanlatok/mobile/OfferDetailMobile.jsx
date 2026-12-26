@@ -6,6 +6,8 @@
  * client comments, history. Sticky action bar changes with status.
  */
 
+import { isDocOwner } from '@/lib/docAccess';
+import { ownerOnlyClick, tellOwnerOnly } from '@/lib/ownerOnly';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
@@ -251,7 +253,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const jobClient = useJobClient(quote?.job_id);
   const canSetClient = useClientRights(quote?.collective_id);
   const tP = useTranslations('mobilePods');
-  const isOwner = quote ? (quote.owner_id === currentUser?.id || quote.created_by === currentUser?.id) : false;
+  const isOwner = isDocOwner(quote, currentUser?.id);
   const memberRole = useMemo(() => {
     if (!quote?.collective_id) return null;
     const mem = (userMemberships || []).find(m => m.collective_id === quote.collective_id);
@@ -261,7 +263,10 @@ function OfferDetailMobileInner({ quoteId }) {
   const canOwnerAct = isOwner || isKollektivOwner;
   const isMember = !!quote?.collective_id && !canOwnerAct;
   const isLocked = quote?.status === 'accepted' || quote?.status === 'rejected';
-  const showOwnerActions = (isOwner || isKollektivOwner) && !isLocked;
+  // Contributors see the owner's controls; using one says it is for the owner
+  const ownerOnly = canOwnerAct ? undefined : ownerOnlyClick;
+  const showOwnerActions = (canOwnerAct || isMember) && !isLocked;
+  const mayChange = (row) => canOwnerAct || row?.created_by === currentUser?.id;
   const isReadOnly = !!quote?.is_read_only;
   const isCollectiveFrozen = !!quote?.collective_id && (userMemberships || []).find(m => m.collective_id === quote.collective_id)?.status === 'frozen';
   const guardReadOnly = (flag = isReadOnly || isCollectiveFrozen) => {
@@ -616,11 +621,11 @@ function OfferDetailMobileInner({ quoteId }) {
   // Bar config
   const barConfig = (() => {
     const st = quote?.status;
-    if (st === 'draft')    return { label: canOwnerAct ? t('actionSend') : t('memberRestrictionSend'), bg: canOwnerAct ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', go: () => { if (!canOwnerAct) return; if (guardReadOnly()) return; openSendSheet(); } };
-    if (st === 'sent')     return { label: canOwnerAct ? t('actionAccept') : t('statusSent'), bg: canOwnerAct ? '#14532D' : '#B9B5AA', go: () => { if (!canOwnerAct) return; if (guardReadOnly()) return; setMode('accept'); } };
+    if (st === 'draft')    return { label: t('actionSend'), bg: 'var(--m-offer, #6D3FD1)', go: () => { if (!canOwnerAct) return tellOwnerOnly(); if (guardReadOnly()) return; openSendSheet(); } };
+    if (st === 'sent')     return { label: t('actionAccept'), bg: '#14532D', go: () => { if (!canOwnerAct) return tellOwnerOnly(); if (guardReadOnly()) return; setMode('accept'); } };
     // Accepted by the client in the portal, or its project was deleted: offer to create one
-    if (st === 'accepted' && dataReady !== false && canOwnerAct && !projects.some(pr => pr.id === quote.project_id))
-      return { label: t('createProjectFromOffer'), bg: '#fff', fg: 'var(--m-ink)', go: () => { if (guardReadOnly()) return; acceptOffer(); } };
+    if (st === 'accepted' && dataReady !== false && (canOwnerAct || isMember) && !projects.some(pr => pr.id === quote.project_id))
+      return { label: t('createProjectFromOffer'), bg: '#fff', fg: 'var(--m-ink)', go: () => { if (!canOwnerAct) return tellOwnerOnly(); if (guardReadOnly()) return; acceptOffer(); } };
     if (st === 'accepted') return { label: t('viewProject'), bg: '#fff', fg: 'var(--m-ink)', go: () => quote?.project_id && router.push(p(`/projektek/${quote.project_id}`)) };
     if (st === 'rejected') return { label: t('lockedOptions'), bg: '#fff', fg: 'var(--m-ink)', go: () => setMode('locked') };
     return { label: '', bg: '#fff', fg: 'var(--m-ink)', go: () => {} };
@@ -778,7 +783,7 @@ function OfferDetailMobileInner({ quoteId }) {
               )}
               {showOwnerActions && (
                 jobClient || !canSetClient ? <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', textAlign: 'center' }}>{tP(jobClient ? 'pipeline.clientFromProject' : 'pipeline.clientOwnerOnly')}</span> : (
-                <button onClick={() => { if (guardReadOnly()) return; setClientSearch(''); setMode(client ? 'clientMenu' : 'clientPicker'); }} style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                <button onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; setClientSearch(''); setMode(client ? 'clientMenu' : 'clientPicker'); }} style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>
                   {tc('edit')}
                 </button>
@@ -810,7 +815,7 @@ function OfferDetailMobileInner({ quoteId }) {
               ].filter(r => r[1]).map(([k, v], i) => <InfoRow key={i} label={k} value={v} />)}
               <span style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>{t('createdBy')} {quote?.created_at ? formatDate(quote.created_at) : ''}</span>
               {showOwnerActions && (
-                <button onClick={() => { if (guardReadOnly()) return; setMode('meta'); }} style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+                <button onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; setMode('meta'); }} style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>
                   {tc('edit')}
                 </button>
@@ -907,8 +912,7 @@ function OfferDetailMobileInner({ quoteId }) {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {sections.map((sec, idx) => {
-                  const isMine  = sec.created_by === currentUser?.id;
-                  const canEdit = !isCollectiveFrozen && !isLocked && ((isOwner || isKollektivOwner) || isMine);
+                  const canEdit = !isCollectiveFrozen && !isLocked && (canOwnerAct || isMember || sec.created_by === currentUser?.id);
                   const secMedia = mediaItems.filter(m => m.owner_type === 'quote_section' && m.owner_id === sec.id && (m.mime_type?.startsWith('image/') || m.mime_type?.startsWith('video/')));
                   const secDrawings = quoteDrawings.filter(d => d.section_id === sec.id);
                   return (
@@ -920,8 +924,8 @@ function OfferDetailMobileInner({ quoteId }) {
                       onToggle={() => setOpenSections(prev => prev[sec.id] ? {} : { [sec.id]: true })}
                       onMore={() => setSectionMenuId(sec.id)}
                       onAddEntry={() => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry: null }); }}
-                      onEditEntry={(entry) => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
-                      onDeleteEntry={(entryId) => { if (guardReadOnly()) return; handleEntryDelete(entryId).catch(() => {}); }}
+                      onEditEntry={(entry) => { if (!mayChange(entry)) return tellOwnerOnly(); if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
+                      onDeleteEntry={(entryId) => { if (!mayChange((sec.entries || []).find(e => e.id === entryId))) return tellOwnerOnly(); if (guardReadOnly()) return; handleEntryDelete(entryId).catch(() => {}); }}
                       onUseTemplate={() => { if (guardReadOnly()) return; setTemplatePicker({ sectionId: sec.id, entryCount: (sec.entries || []).length }); }}
                       onDictate={() => { if (guardReadOnly()) return; setDictateSection({ sectionId: sec.id, sectionName: sec.name, hasEntries: (sec.entries || []).length > 0 }); }}
                       onDims={() => setSectionEditTarget(sec)}
@@ -974,6 +978,7 @@ function OfferDetailMobileInner({ quoteId }) {
                 title={t('desktop.termsCard')}
                 summary={totalCount > 0 ? String(totalCount) : null}
               >
+                <div onClickCapture={ownerOnly} style={{ display: 'contents' }}>
                 {hasProfile && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 14, background: 'rgba(255,255,255,0.08)' }}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6"/></svg>
@@ -1011,6 +1016,7 @@ function OfferDetailMobileInner({ quoteId }) {
                 {totalCount === 0 && !termsUploading && (
                   <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)' }}>{t('desktop.termsNone')}</span>
                 )}
+                </div>
               </SectionPod>
             );
           })()}
@@ -1171,14 +1177,14 @@ function OfferDetailMobileInner({ quoteId }) {
       {/* Sticky action bar — Preview (flex:1) · Send (flex:2) */}
       <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: 'linear-gradient(to top, #121110 65%, rgba(0,0,0,0))', display: 'flex', gap: 10 }}>
         {/* Preview — left, narrower */}
-        <button aria-label={t('actionPreview')} onClick={() => router.push(p(`/ajanlatok/${quoteId}/nyomtatas`))}
+        <button aria-label={t('actionPreview')} onClickCapture={ownerOnly} onClick={() => router.push(p(`/ajanlatok/${quoteId}/nyomtatas`))}
           style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#fff', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)' }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zM14 2v6h6M4 13h16M8 17h8"/></svg>
           {t('actionPreview')}
         </button>
         {/* Send — right, wider (owners/admins only) */}
-        {canOwnerAct && (
-          <button aria-label={quote?.status === 'sent' ? t('actionResend') : t('actionSend')} onClick={() => { if (guardReadOnly()) return; openSendSheet(); }} disabled={isLocked}
+        {(canOwnerAct || isMember) && (
+          <button onClickCapture={ownerOnly} aria-label={quote?.status === 'sent' ? t('actionResend') : t('actionSend')} onClick={() => { if (guardReadOnly()) return; openSendSheet(); }} disabled={isLocked}
             style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: !isLocked ? 'var(--m-offer, #6D3FD1)' : 'rgba(255,255,255,0.15)', color: '#fff', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: !isLocked ? 'pointer' : 'default', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
             {quote?.status === 'sent' ? t('actionResend') : t('actionSend')}
@@ -1197,11 +1203,13 @@ function OfferDetailMobileInner({ quoteId }) {
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('actions')}</span>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{quote?.title} · {statusLabel}</span>
           </div>
+          <div onClickCapture={ownerOnly} style={{ display: 'contents' }}>
           {showOwnerActions && <SheetRowInline icon="edit" label={tc('edit')} onClick={() => { if (guardReadOnly()) return; setMode('meta'); }} />}
           {showOwnerActions && <SheetRowInline icon="check" label={t('actionAccept')} onClick={() => { if (guardReadOnly()) return; setMode('accept'); }} success />}
           {showOwnerActions && <SheetRowInline icon="x" label={t('actionReject')} onClick={() => { if (guardReadOnly()) return; setMode('reject'); }} danger />}
-          {isLocked && (isOwner || isKollektivOwner) && <SheetRowInline icon="reset" label={t('actionReset')} onClick={() => { if (guardReadOnly()) return; setMode('revert'); }} />}
+          {isLocked && (canOwnerAct || isMember) && <SheetRowInline icon="reset" label={t('actionReset')} onClick={() => { if (guardReadOnly()) return; setMode('revert'); }} />}
           {showOwnerActions && <SheetRowInline icon="copy" label={t('actionCopy')} onClick={() => { if (guardReadOnly()) return; setMode('dup'); }} />}
+          </div>
           {transfer.action && <SheetRowInline icon={transfer.action.type} label={transfer.action.label} onClick={() => { setMode(null); transfer.action.run(); }} />}
           <SheetRowInline icon="hist" label={t('historyTitle')} onClick={async () => {
             setMode('hist');
@@ -1212,8 +1220,7 @@ function OfferDetailMobileInner({ quoteId }) {
               setHistory(j.history || []);
             } catch { /* non-critical */ } finally { setHistLoading(false); }
           }} />
-          {(isOwner || isKollektivOwner) && !quote?.is_seed && <SheetRowInline icon="trash" label={t('actionDelete')} onClick={() => setMode('delete')} danger />}
-          {isMember && <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68', padding: '0 4px', lineHeight: 1.4 }}>{t('offerMemberCannotDelete')}</span>}
+          {(canOwnerAct || isMember) && !quote?.is_seed && <div onClickCapture={ownerOnly} style={{ display: 'contents' }}><SheetRowInline icon="trash" label={t('actionDelete')} onClick={() => setMode('delete')} danger /></div>}
         </Sheet>
       )}
 
@@ -1456,8 +1463,10 @@ function OfferDetailMobileInner({ quoteId }) {
           <span style={{ fontSize: 15, fontWeight: 600, color: '#4A4F57', lineHeight: 1.4 }}>
             {quote?.status === 'accepted' ? t('offerLockedAccepted') : t('offerLockedRejected')}
           </span>
-          {(isOwner || isKollektivOwner) && <SheetRowInline icon="copy" label={t('offerDuplicateAsNew')} onClick={() => { if (guardReadOnly()) return; setMode('dup'); }} />}
-          {(isOwner || isKollektivOwner) && <SheetRowInline icon="reset" label={t('actionReset')} onClick={() => { if (guardReadOnly()) return; setMode('revert'); }} />}
+          <div onClickCapture={ownerOnly} style={{ display: 'contents' }}>
+          {(canOwnerAct || isMember) && <SheetRowInline icon="copy" label={t('offerDuplicateAsNew')} onClick={() => { if (guardReadOnly()) return; setMode('dup'); }} />}
+          {(canOwnerAct || isMember) && <SheetRowInline icon="reset" label={t('actionReset')} onClick={() => { if (guardReadOnly()) return; setMode('revert'); }} />}
+          </div>
           {quote?.status === 'accepted' && quote?.project_id && (
             <SheetRowInline icon="folder" label={t('viewProject')} onClick={() => { setMode(null); router.push(p(`/projektek/${quote.project_id}`)); }} />
           )}
@@ -1681,16 +1690,18 @@ function OfferDetailMobileInner({ quoteId }) {
         const menuSec = sections.find(s => s.id === sectionMenuId);
         if (!menuSec) return null;
         const isSectionMine  = menuSec.created_by === currentUser?.id;
-        const canEditSection = !isLocked && ((isOwner || isKollektivOwner) || isSectionMine);
+        const canEditSection = !isLocked && (canOwnerAct || isMember || isSectionMine);
         const entryCount     = (menuSec.entries || []).length;
         return (
           <Sheet onClose={() => setSectionMenuId(null)} ariaLabel={menuSec.name}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{menuSec.name}</span>
             <SheetRowInline icon="plus" label={tM('roomAddItem')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setItemSheet({ sectionId: sectionMenuId, entry: null }); }} />
+            <div onClickCapture={canOwnerAct || isSectionMine ? undefined : ownerOnlyClick} style={{ display: 'contents' }}>
             {canEditSection && <SheetRowInline icon="mic" label={tM('roomDictate')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); if (!canUseAI) { setAiUpgradeOpen(true); return; } setDictateSection({ sectionId: sectionMenuId, sectionName: menuSec.name, hasEntries: entryCount > 0 }); }} />}
             {canEditSection && <SheetRowInline icon="dims" label={tM('templateDimsMenu')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="edit" label={tc('edit')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => handleSectionDelete(sectionMenuId)} danger />}
+            </div>
             <div style={{ height: 1, background: '#EDEBE5', margin: '4px 0' }} />
             <SheetRowInline icon="filetext" label={t('mediaDocumentsTitle')} onClick={() => { setSectionMenuId(null); setSectionMediaCtx({ sectionId: sectionMenuId, mode: 'documents' }); }} />
           </Sheet>
@@ -1773,7 +1784,7 @@ function OfferDetailMobileInner({ quoteId }) {
                 {isDraw ? (
                   <DrawingsSection
                     drawings={drawings}
-                    canEdit={showOwnerActions && !isCollectiveFrozen}
+                    canEdit={!isLocked && !isCollectiveFrozen}
                     triggerCount={triggerNew}
                     onSave={async (svg) => {
                       if (guardReadOnly()) return;
@@ -1783,7 +1794,8 @@ function OfferDetailMobileInner({ quoteId }) {
                       setQuoteDrawings(prev => [...prev, drawing]);
                     }}
                     onDelete={async (drawingId) => {
-                      await apiFetch(`/api/quotes/${quoteId}/drawings/${drawingId}`, { method: 'DELETE' });
+                      const res = await apiFetch(`/api/quotes/${quoteId}/drawings/${drawingId}`, { method: 'DELETE' });
+                      if (!res.ok) return;
                       setQuoteDrawings(prev => prev.filter(d => d.id !== drawingId));
                     }}
                   />
@@ -1832,7 +1844,7 @@ function OfferDetailMobileInner({ quoteId }) {
               </div>
 
               {/* Upload button (not for drawings, not in frozen collective) */}
-              {!isDraw && !isCollectiveFrozen && showOwnerActions && (
+              {!isDraw && !isCollectiveFrozen && !isLocked && (
                 <div style={{ padding: '8px 14px', paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', flexShrink: 0 }}>
                   <input ref={mediaFileRef} type="file" accept={isDoc ? 'application/pdf,.pdf' : 'image/*,video/*'} multiple onChange={handleUpload} style={{ display: 'none' }} />
                   <button onClick={() => { if (guardReadOnly()) return; mediaFileRef.current?.click(); }} disabled={mediaUploading}
