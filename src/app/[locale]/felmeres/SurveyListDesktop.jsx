@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { formatDate } from '@/lib/constants';
 import Modal from '@/components/Modal';
 import UpgradeModal from '@/components/UpgradeModal';
 import CollectiveSubscriptionModal from '@/components/CollectiveSubscriptionModal';
@@ -13,14 +12,15 @@ import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
 import SurveyMediaModal from '@/components/survey/SurveyMediaModal';
 import SurveyDrawingsModal from '@/components/survey/SurveyDrawingsModal';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
-import { Search, Plus, Trash2, X, ArrowRightLeft, Camera, Edit3, MoreHorizontal, Lock } from 'lucide-react';
+import { Search, Plus, Trash2, MoreHorizontal, Lock } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
 import SortSelect, { sortList } from '@/components/desktop/SortSelect';
 import { useTransferRequests } from '@/hooks/useTransferRequests';
 import { AlertModal } from '@/components/Modal';
-import { apiFetch } from '@/lib/apiFetch';
+import { useSurveySideData } from './desktop/useSurveySideData';
+import SurveySidePanel from './desktop/SurveySidePanel';
 
 const STATUS_FILTERS = [
   { key: 'active', label: 'filterActive' },
@@ -35,17 +35,6 @@ const GRID = '20px 2.4fr 1.8fr 1.4fr 44px';
 function fullDate(dateStr) {
   if (!dateStr) return '';
   return new Date(dateStr).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' });
-}
-
-function entryArea(entry) {
-  const w = Number(entry.width_m), l = Number(entry.length_m);
-  if (w > 0 && l > 0) return w * l;
-  if (entry.size_m2) return Number(entry.size_m2);
-  return 0;
-}
-
-function fmtArea(m2) {
-  return `${m2.toFixed(1).replace('.', ',')} m²`;
 }
 
 export default function SurveyListDesktop() {
@@ -72,16 +61,11 @@ export default function SurveyListDesktop() {
   const [notice, setNotice]           = useState(null);
   const { outgoingTransfers, addTransfer, retractTransfer } = useTransferRequests({ dataReady, isDemoMode });
   const [selectedId, setSelectedId]   = useState(null);
-  const [sideEntries, setSideEntries] = useState([]);
-  const [sideItems, setSideItems]     = useState([]);
-  const [loadedForId, setLoadedForId] = useState(null);
   const [deleteOpen, setDeleteOpen]       = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [transferOpen, setTransferOpen]   = useState(false);
   const [mediaOpen,  setMediaOpen]        = useState(false);
   const [drawingsOpen, setDrawingsOpen]   = useState(false);
-  const [sidePhotos,   setSidePhotos]     = useState([]);
-  const [sideDrawings, setSideDrawings]   = useState([]);
   const [upgradeModal, setUpgradeModal]         = useState(null);
   const [collectiveModal, setCollectiveModal]   = useState(false);
 
@@ -123,43 +107,7 @@ export default function SurveyListDesktop() {
     ? (clients || []).find(c => c.id === selectedSurvey.client_id)
     : null;
 
-  const isLoadingEntries = !!selectedId && selectedId !== loadedForId;
-
-  // Lazy-load entries + items for the side panel
-  useEffect(() => {
-    if (!selectedId) return;
-    setSideEntries([]);
-    setSideItems([]);
-    setSidePhotos([]);
-    setSideDrawings([]);
-    setLoadedForId(null);
-    let cancelled = false;
-    Promise.all([
-      apiFetch(`/api/surveys/${selectedId}`),
-      apiFetch(`/api/surveys/${selectedId}/items`),
-    ])
-      .then(async ([surveyRes, itemsRes]) => {
-        const d = await surveyRes.json();
-        const itemsData = itemsRes.ok ? await itemsRes.json() : { items: [] };
-        if (!cancelled) {
-          setSideEntries(d.entries || []);
-          setSideItems(itemsData.items || []);
-          setSidePhotos(d.photos || []);
-          setSideDrawings((d.drawings || []).filter(dr => !dr.entry_id));
-          setLoadedForId(selectedId);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setSideEntries([]);
-          setSideItems([]);
-          setLoadedForId(selectedId);
-        }
-      });
-    return () => { cancelled = true; };
-  }, [selectedId]);
-
-  const totalArea = useMemo(() => sideEntries.reduce((s, e) => s + entryArea(e), 0), [sideEntries]);
+  const { sideEntries, sideItems, sidePhotos, sideDrawings, setSidePhotos, setSideDrawings, isLoadingEntries } = useSurveySideData(selectedId);
 
   const handleDelete = async () => {
     if (!selectedSurvey) return;
@@ -327,125 +275,21 @@ export default function SurveyListDesktop() {
 
               {/* Side panel — only rendered when a survey is selected */}
               {selectedSurvey && (
-                <aside
-                  className="dk-card"
-                  style={{ flexShrink: 0, width: 400, padding: 20, display: 'flex', flexDirection: 'column', gap: 14, alignSelf: 'flex-start' }}
-                >
-                  {/* Badge + close */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span className="dk-badge" style={{ background: '#D9F2EE', color: '#0A5C53' }}>
-                      {t('desktop.panelBadge')}
-                    </span>
-                    <button
-                      onClick={() => setSelectedId(null)}
-                      aria-label={t('desktop.closePanel')}
-                      style={{ width: 32, height: 32, border: 0, borderRadius: 16, background: '#F1F1F3', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
-                    >
-                      <X size={16} aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <span className="dk-n" style={{ fontSize: 26 }}>{selectedSurvey.title}</span>
-
-                  <span className="dk-m">
-                    {selectedClient
-                      ? t('desktop.panelClientMeta', { client: selectedClient.name, date: formatDate(selectedSurvey.updated_at || selectedSurvey.created_at) })
-                      : t('desktop.panelNoClient', { date: formatDate(selectedSurvey.updated_at || selectedSurvey.created_at) })}
-                  </span>
-
-                  {/* Stats */}
-                  <div style={{ display: 'flex', gap: 10 }}>
-                    {[
-                      { label: t('desktop.panelArea'),  value: isLoadingEntries ? '…' : (totalArea > 0 ? fmtArea(totalArea) : '—') },
-                      { label: t('desktop.panelRooms'), value: isLoadingEntries ? '…' : sideEntries.length },
-                      { label: t('desktop.panelItems'), value: isLoadingEntries ? '…' : sideItems.length },
-                    ].map(stat => (
-                      <div key={stat.label} style={{ flex: 1, padding: 12, borderRadius: 18, background: '#F4F5F8' }}>
-                        <span className="dk-m" style={{ fontSize: 13 }}>{stat.label}</span>
-                        <br />
-                        <b className="dk-n" style={{ fontSize: 22 }}>{stat.value}</b>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Sections label */}
-                  <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
-                    {t('desktop.panelRoomsLabel')}
-                  </span>
-
-                  {/* Sections list — max ~3 visible, scrollable */}
-                  {isLoadingEntries ? (
-                    <span style={{ fontSize: 13, color: '#8A8F98', fontWeight: 600 }}>{t('desktop.loadingRooms')}</span>
-                  ) : sideEntries.length === 0 ? (
-                    <span style={{ fontSize: 13, color: '#8A8F98', fontWeight: 600 }}>{t('desktop.noRooms')}</span>
-                  ) : (
-                    <div className="scroll-y-hidden" style={{ maxHeight: 142, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      {sideEntries.map(entry => {
-                        const area = entryArea(entry);
-                        const itemCount = sideItems.filter(i => i.entry_id === entry.id).length;
-                        return (
-                          <button
-                            key={entry.id}
-                            onClick={() => router.push(p(`/felmeres/${selectedSurvey.id}/helyiseg/${entry.id}`))}
-                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', borderRadius: 14, background: '#F4F5F8', fontSize: 14, fontWeight: 600, border: 0, cursor: 'pointer', textAlign: 'left', width: '100%' }}
-                          >
-                            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>{entry.name}</span>
-                            <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
-                              {area > 0 && <span style={{ fontSize: 13, color: '#5A5F68', fontWeight: 600 }}>{fmtArea(area)}</span>}
-                              <span style={{ fontSize: 11, fontWeight: 700, background: '#1E3A8A', color: '#fff', borderRadius: 8, padding: '2px 7px' }}>
-                                {itemCount}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-
-
-                  {/* Gallery + Sketches */}
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <button className="dk-btn dk-btn-l" onClick={() => setMediaOpen(true)} style={{ flex: 1, justifyContent: 'center' }}>
-                      <Camera size={16} aria-hidden="true" />
-                      {t('desktop.detailMediaTitle')}
-                    </button>
-                    <button className="dk-btn dk-btn-l" onClick={() => setDrawingsOpen(true)} style={{ flex: 1, justifyContent: 'center' }}>
-                      <Edit3 size={16} aria-hidden="true" />
-                      {t('desktop.detailDrawingsTitle')}
-                    </button>
-                  </div>
-
-                  {/* Secondary actions */}
-                  {(canTransfer || pendingTransfer || isOwner(selectedSurvey)) && (
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      {pendingTransfer && (
-                        <button className="dk-btn dk-btn-l" onClick={revoke} style={{ flex: 1, justifyContent: 'center' }}>
-                          {tm('revokeAction')}
-                        </button>
-                      )}
-                      {canTransfer && (
-                        <button
-                          className="dk-btn dk-btn-l"
-                          onClick={() => canUseCollectives ? setTransferOpen(true) : setUpgradeModal({ docType: 'survey' })}
-                          style={{ flex: 1, justifyContent: 'center' }}
-                        >
-                          <ArrowRightLeft size={18} aria-hidden="true" />
-                          {t('desktop.transferAction')}
-                        </button>
-                      )}
-                      {isOwner(selectedSurvey) && !selectedSurvey?.is_seed && (
-                        <button
-                          className="dk-btn"
-                          onClick={() => setDeleteOpen(true)}
-                          style={{ flex: 1, justifyContent: 'center', background: '#FDECEC', color: '#B71C1C' }}
-                        >
-                          <Trash2 size={18} aria-hidden="true" />
-                          {t('desktop.deleteAction')}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </aside>
+                <SurveySidePanel
+                  survey={selectedSurvey}
+                  client={selectedClient}
+                  entries={sideEntries}
+                  items={sideItems}
+                  isLoading={isLoadingEntries}
+                  showActions={Boolean(canTransfer || pendingTransfer || isOwner(selectedSurvey))}
+                  onClose={() => setSelectedId(null)}
+                  onOpenRoom={(entryId) => router.push(p(`/felmeres/${selectedSurvey.id}/helyiseg/${entryId}`))}
+                  onOpenMedia={() => setMediaOpen(true)}
+                  onOpenDrawings={() => setDrawingsOpen(true)}
+                  onRevoke={pendingTransfer ? revoke : null}
+                  onTransfer={canTransfer ? () => (canUseCollectives ? setTransferOpen(true) : setUpgradeModal({ docType: 'survey' })) : null}
+                  onDelete={isOwner(selectedSurvey) && !selectedSurvey.is_seed ? () => setDeleteOpen(true) : null}
+                />
               )}
             </div>
           </>

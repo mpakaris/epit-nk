@@ -33,7 +33,7 @@ Items (survey) 1,452  37           ┘   api/      fetchJson + per-domain calls
 
 ## 2. Decisions
 
-**Decided:** the old mobile list screens go. Not coming back. Deletion approved, not yet done.
+**Done 2026-12-26:** the old mobile list screens and the parts only they used are deleted (the three lists, `ProjectsListClient`, `DocumentListPage`, `ItemCard`, `StatusBadge`, `ExpandButton`, `WorkspaceSectionHeader`, `collectiveColor.js`). Also split below 500 lines: `AudioRecorder`, both calendars, the invitation page, the client page and phone client detail, `SurveyListDesktop`, `TételekSection`. Sections below still list the old state.
 
 When deleting:
 - `docs/design/mobile.md` tells agents to copy `felmeres/mobile/SurveyListMobile.jsx`: point it to another screen.

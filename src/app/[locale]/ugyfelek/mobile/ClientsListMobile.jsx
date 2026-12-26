@@ -14,12 +14,8 @@ import ClientDetailMobile from './ClientDetailMobile';
 import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import { AlertModal } from '@/components/Modal';
 import { LIMIT } from '@/lib/textLimits';
+import { CLIENTS_BG, CLIENTS_DEEP, CLIENTS_TINT, CLIENTS_INK, CARD_SHADOW } from './clientStyles';
 
-const CLIENTS_BG = '#B8456B';
-const CLIENTS_DEEP = '#2A0F1A';
-const CLIENTS_TINT = '#F8E4EC';
-const CLIENTS_INK = '#8A2B4C';
-const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
 // Deterministic avatar colour per client id
 const AVATAR_COLORS = [

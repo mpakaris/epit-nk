@@ -29,9 +29,7 @@ import { ReadOnlyUpgradeProvider, useReadOnlyUpgradeContext } from '@/context/Re
 import {
   Plus, Trash2, FileText, Check, Loader2, AlertCircle, RefreshCw, CheckCircle2, Edit3, X, Copy, Clipboard, ArrowLeft, MoreHorizontal, GripVertical, Search, Camera, ChevronLeft, ChevronRight, Ruler, Pencil, Sparkles, RotateCcw, Archive, ArrowRightLeft,
 } from 'lucide-react';
-import {
-  ITEM_TYPE_ORDER, ITEM_TYPE_ICONS, ITEM_TYPE_COLORS, ITEM_TYPE_LABEL_KEYS, inferType,
-} from '../components/TételekSection';
+import { ITEM_TYPE_ORDER, ITEM_TYPE_ICONS, ITEM_TYPE_COLORS, ITEM_TYPE_LABEL_KEYS, inferType } from '../components/itemTypes';
 
 // ── Pod colour palette — index-derived, stable ────────────────────────────────
 const POD_COLORS = [

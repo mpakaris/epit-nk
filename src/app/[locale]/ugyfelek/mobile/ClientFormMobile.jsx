@@ -13,11 +13,8 @@ import { useApp } from '@/context/AppContext';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import { LIMIT } from '@/lib/textLimits';
+import { CLIENTS_BG, CLIENTS_DEEP } from './clientStyles';
 
-const CLIENTS_BG = '#B8456B';
-const CLIENTS_DEEP = '#2A0F1A';
-const CLIENTS_TINT = '#F8E4EC';
-const CLIENTS_INK = '#8A2B4C';
 
 export default function ClientFormMobile() {
   const t = useTranslations('clients');

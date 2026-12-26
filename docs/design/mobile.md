@@ -43,7 +43,7 @@ They can disagree (an iPad or a narrow desktop window). `dashboard/page.js` uses
 </div>
 ```
 
-Copy a current page such as `felmeres/mobile/SurveyListMobile.jsx`, including its loading and offline (`useOnline`) states.
+Copy a current page such as `ugyfelek/mobile/ClientsListMobile.jsx`, including its loading and offline (`useOnline`) states.
 
 ## Components
 
