@@ -895,8 +895,7 @@ export function TemplateFormSheet({ mode, template, platform = [], onSave, onDel
   return (
     <>
     {lockedUpgradeOpen && (
-      <Sheet isOpen onClose={() => setLockedUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} zIndex={403}>
-        <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
+      <Sheet isOpen onClose={() => setLockedUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} zIndex={403} footer={
         <a
           href={'/elofizetes'}
           onClick={() => setLockedUpgradeOpen(false)}
@@ -904,6 +903,8 @@ export function TemplateFormSheet({ mode, template, platform = [], onSave, onDel
         >
           {t('addTmplUpgradeCta')}
         </a>
+      }>
+        <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
       </Sheet>
     )}
     {confirmDel && (

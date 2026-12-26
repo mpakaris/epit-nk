@@ -28,7 +28,8 @@ const KEYFRAMES = `
  *   onClose     — called by backdrop tap and (when title set) the X button
  *   ariaLabel   — accessible label for the dialog
  *   title       — renders a sticky handle + title + X bar; children scroll below
- *   footer      — ReactNode rendered in a sticky footer outside the scroll area.
+ *   footer      — ReactNode rendered in a sticky footer outside the scroll area. Action buttons belong here.
+ *                 Pass `false` while there is nothing to show (not undefined), so the layout stays put.
  *   maxHeight   — CSS max-height on the panel (default '92svh')
  *   height      — fixed height (overrides content-driven sizing)
  *   zIndex      — explicit z-index; auto-stacks via SheetDepthContext if omitted
@@ -112,7 +113,7 @@ export default function Sheet({
   const hasTitleHeader = Boolean(title);
   const hasFooter      = Boolean(footer);
   const isFlexVariant  = variant === 'flex' && !hasTitleHeader;
-  const useFlexLayout  = hasTitleHeader || hasFooter;
+  const useFlexLayout  = hasTitleHeader || footer !== undefined;
 
   const panelAnim = closing
     ? `sheet-out ${DURATION}ms cubic-bezier(0.4,0,1,1) forwards`
@@ -161,7 +162,7 @@ export default function Sheet({
           aria-label={ariaLabel}
           style={{ ...panelBase, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
         >
-          <div style={{ flexShrink: 0, padding: hasTitleHeader ? '10px 16px 14px' : '10px 16px 0' }}>
+          <div style={{ flexShrink: 0, padding: hasTitleHeader ? '10px 16px 14px' : `10px 16px ${gap}px` }}>
             <SheetHandle />
             {hasTitleHeader && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 18 }}>

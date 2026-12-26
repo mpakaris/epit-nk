@@ -96,6 +96,8 @@ function PlanCard({ plan, isCurrent, currentLabel, isOpen, onToggle, isLoading, 
 }
 
 // ── Main component ───────────────────────────────────────────────────────────
+const TIER_ORDER = { s: 1, m: 2, l: 3 };
+
 export default function ElofizetesPageMobile() {
   const { currentUser, refreshSupabaseData, refreshCurrentUser, logout, collectives: appCollectives } = useApp();
   const router = useRouter();
@@ -1059,14 +1061,23 @@ export default function ElofizetesPageMobile() {
       </div>
 
       {/* ── Create collective sheet ───────────────────────────────────────────── */}
-      <Sheet isOpen={createColOpen} onClose={() => { setCreateColOpen(false); setCreateColName(''); setCreateColError(''); }} ariaLabel={tk('createStep1Title')} zIndex={70}>
+      <Sheet isOpen={createColOpen} onClose={() => { setCreateColOpen(false); setCreateColName(''); setCreateColError(''); }} ariaLabel={tk('createStep1Title')} zIndex={70} footer={
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" onClick={() => { setCreateColOpen(false); setCreateColName(''); setCreateColError(''); }} disabled={creatingCol} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: creatingCol ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: creatingCol ? 0.4 : 1 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <button type="submit" form="create-collective-plan" disabled={!createColName.trim() || creatingCol} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!createColName.trim() || creatingCol) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!createColName.trim() || creatingCol) ? 0.4 : 1 }}>
+            {creatingCol ? <><Loader2 size={18} className="animate-spin" /> {tk('creating')}</> : tk('next')}
+          </button>
+        </div>
+      }>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('createStep1Title')}</span>
         {createColError && (
           <div style={{ background: '#FDECEC', borderRadius: 14, padding: '10px 14px', fontSize: 14, color: '#B71C1C', display: 'flex', gap: 8 }}>
             <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 1 }} /><span>{createColError}</span>
           </div>
         )}
-        <form onSubmit={handleCreateCollective} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <form id="create-collective-plan" onSubmit={handleCreateCollective} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{tk('collectiveName')}</span>
             <input maxLength={LIMIT.name} type="text" required autoFocus value={createColName} onChange={e => setCreateColName(e.target.value)} placeholder="pl. Kovács és Társai"
@@ -1074,19 +1085,22 @@ export default function ElofizetesPageMobile() {
             />
           </label>
           <p style={{ margin: 0, fontSize: 13, color: '#5A5F68', lineHeight: 1.5 }}>{tk('createStep1Hint')}</p>
-          <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
-            <button type="button" onClick={() => { setCreateColOpen(false); setCreateColName(''); setCreateColError(''); }} disabled={creatingCol} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: creatingCol ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: creatingCol ? 0.4 : 1 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-            <button type="submit" disabled={!createColName.trim() || creatingCol} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!createColName.trim() || creatingCol) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!createColName.trim() || creatingCol) ? 0.4 : 1 }}>
-              {creatingCol ? <><Loader2 size={18} className="animate-spin" /> {tk('creating')}</> : tk('next')}
-            </button>
-          </div>
         </form>
       </Sheet>
 
       {/* ── Activation sheet (tier picker) ──────────────────────────────────── */}
-      <Sheet isOpen={!!activateSheet} onClose={() => !activatingCollective && setActivateSheet(null)} ariaLabel={tk('activateTitle')} zIndex={70}>
+      <Sheet isOpen={!!activateSheet} onClose={() => !activatingCollective && setActivateSheet(null)} ariaLabel={tk('activateTitle')} zIndex={70} footer={
+        !!activateSheet && (
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" onClick={() => setActivateSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <button type="button" disabled={!activateTier || activateTier === 'xl' || activatingCollective} onClick={() => handleActivateCollectiveMobile(activateSheet.id, activateTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B45309', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!activateTier || activateTier === 'xl') ? 0.4 : 1 }}>
+              {activatingCollective ? tk('loadingCheckout') : tk('proceedToPayment')}
+            </button>
+          </div>
+        )
+      }>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('activateTitle')}</span>
           <button onClick={() => !activatingCollective && setActivateSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -1115,21 +1129,37 @@ export default function ElofizetesPageMobile() {
                   </button>
                 );
               })}
-              <div style={{ display: 'flex', gap: 10, marginTop: 60 }}>
-                <button type="button" onClick={() => setActivateSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-                <button type="button" disabled={!activateTier || activateTier === 'xl' || activatingCollective} onClick={() => handleActivateCollectiveMobile(activateSheet.id, activateTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B45309', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!activateTier || activateTier === 'xl') ? 0.4 : 1 }}>
-                  {activatingCollective ? tk('loadingCheckout') : tk('proceedToPayment')}
-                </button>
-              </div>
             </>
           );
         })()}
       </Sheet>
 
       {/* ── Change plan sheet ────────────────────────────────────────────────── */}
-      <Sheet isOpen={!!changePlanSheet} onClose={() => !changingPlan && (setChangePlanSheet(null), setChangePlanConfirm(false))} ariaLabel={tk('changePlanTitle')} zIndex={70}>
+      <Sheet isOpen={!!changePlanSheet} onClose={() => !changingPlan && (setChangePlanSheet(null), setChangePlanConfirm(false))} ariaLabel={tk('changePlanTitle')} zIndex={70} footer={
+        !!changePlanSheet && (() => {
+          const isUpgrade = (TIER_ORDER[changePlanTier] ?? 0) > (TIER_ORDER[changePlanSheet.tier] ?? 0);
+          const canProceed = !!changePlanTier && changePlanTier !== changePlanSheet.tier;
+          return changePlanConfirm ? (
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" disabled={changingPlan} onClick={() => setChangePlanConfirm(false)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+              <button type="button" disabled={changingPlan} onClick={() => handleChangePlanMobile(changePlanSheet.id, changePlanTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: isUpgrade ? '#1D4ED8' : '#14532D', color: '#fff', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: changingPlan ? 0.7 : 1 }}>
+                {changingPlan ? <><SpinSvg /> {tk('menuChecking')}</> : (isUpgrade ? tk('changePlanPayNow') : tk('changePlanConfirmDowngrade'))}
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" onClick={() => { setChangePlanSheet(null); setChangePlanConfirm(false); }} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+              <button type="button" disabled={!canProceed} onClick={() => setChangePlanConfirm(true)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canProceed ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: canProceed ? 1 : 0.4 }}>
+                {isUpgrade ? tk('upgradeConfirmLabel') : tk('downgradeConfirmLabel')}
+              </button>
+            </div>
+          );
+        })()
+      }>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>
             {changePlanConfirm ? tk('changePlanConfirmTitle') : tk('changePlanTitle')}
@@ -1148,8 +1178,7 @@ export default function ElofizetesPageMobile() {
             { code: 'm', label: tk('tierM'), price: planPrice('m', locale) },
             { code: 'l', label: tk('tierL'), price: planPrice('l', locale) },
           ];
-          const tierOrder = { s: 1, m: 2, l: 3 };
-          const isUpgrade = (tierOrder[changePlanTier] ?? 0) > (tierOrder[changePlanSheet.tier] ?? 0);
+          const isUpgrade = (TIER_ORDER[changePlanTier] ?? 0) > (TIER_ORDER[changePlanSheet.tier] ?? 0);
           const canProceed = !!changePlanTier && changePlanTier !== changePlanSheet.tier;
           return (
             <>
@@ -1182,22 +1211,13 @@ export default function ElofizetesPageMobile() {
                   </span>
                 </div>
               )}
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button type="button" onClick={() => { setChangePlanSheet(null); setChangePlanConfirm(false); }} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
-                <button type="button" disabled={!canProceed} onClick={() => setChangePlanConfirm(true)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canProceed ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: canProceed ? 1 : 0.4 }}>
-                  {isUpgrade ? tk('upgradeConfirmLabel') : tk('downgradeConfirmLabel')}
-                </button>
-              </div>
             </>
           );
         })()}
 
         {changePlanSheet && changePlanConfirm && (() => {
           const TIER_LABEL = { s: tk('tierS'), m: tk('tierM'), l: tk('tierL') };
-          const tierOrder = { s: 1, m: 2, l: 3 };
-          const isUpgrade = (tierOrder[changePlanTier] ?? 0) > (tierOrder[changePlanSheet.tier] ?? 0);
+          const isUpgrade = (TIER_ORDER[changePlanTier] ?? 0) > (TIER_ORDER[changePlanSheet.tier] ?? 0);
           const net   = PRICE_EUR[changePlanTier] ?? 0;
           const afa   = Math.round(net * 27) / 100;
           const gross = net + afa;
@@ -1231,22 +1251,40 @@ export default function ElofizetesPageMobile() {
                   {isUpgrade ? tk('changePlanChargeNote') : tk('changePlanCreditNote')}
                 </span>
               </div>
-              {/* Action buttons */}
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button type="button" disabled={changingPlan} onClick={() => setChangePlanConfirm(false)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
-                </button>
-                <button type="button" disabled={changingPlan} onClick={() => handleChangePlanMobile(changePlanSheet.id, changePlanTier)} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: isUpgrade ? '#1D4ED8' : '#14532D', color: '#fff', fontSize: 17, fontWeight: 700, cursor: changingPlan ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: changingPlan ? 0.7 : 1 }}>
-                  {changingPlan ? <><SpinSvg /> {tk('menuChecking')}</> : (isUpgrade ? tk('changePlanPayNow') : tk('changePlanConfirmDowngrade'))}
-                </button>
-              </div>
             </>
           );
         })()}
       </Sheet>
 
       {/* ── Cancel collective sheet ──────────────────────────────────────────── */}
-      <Sheet isOpen={!!cancelColSheet} onClose={() => !cancelColBusy && setCancelColSheet(null)} ariaLabel={tk('cancelConfirmTitle')} zIndex={70}>
+      <Sheet isOpen={!!cancelColSheet} onClose={() => !cancelColBusy && setCancelColSheet(null)} ariaLabel={tk('cancelConfirmTitle')} zIndex={70} footer={
+        !!cancelColSheet && (
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" disabled={cancelColBusy} onClick={() => setCancelColSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: cancelColBusy ? 0.4 : 1 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <button type="button" disabled={cancelColBusy} onClick={async () => {
+              const c = cancelColSheet;
+              setCancelColBusy(true);
+              try {
+                const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  const end = data.subscription_period_end ?? null;
+                  setCollectiveSubs(prev => prev.map(s => s.collective_id === c.id ? { ...s, subscription_status: 'scheduled_cancel', subscription_period_end: end } : s));
+                  setSubReloadKey(k => k + 1);
+                  setCancelColSheet(null);
+                  setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: c.name });
+                }
+                await refreshCurrentUser?.(); refreshCollectives?.();
+              } catch {}
+              finally { setCancelColBusy(false); }
+            }} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', opacity: cancelColBusy ? 0.8 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              {cancelColBusy ? <><SpinSvg /> {tp('cancelingBtn')}</> : tk('menuCancelSub')}
+            </button>
+          </div>
+        )
+      }>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{tk('cancelConfirmTitle')}</span>
           <button onClick={() => !cancelColBusy && setCancelColSheet(null)} disabled={cancelColBusy} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: cancelColBusy ? 'default' : 'pointer', flexShrink: 0, opacity: cancelColBusy ? 0.4 : 1 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -1260,30 +1298,6 @@ export default function ElofizetesPageMobile() {
               <span style={{ fontSize: 13, color: '#7A4F00', lineHeight: 1.5 }}>
                 {tp('cancelCollectiveWarning')}
               </span>
-            </div>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" disabled={cancelColBusy} onClick={() => setCancelColSheet(null)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: cancelColBusy ? 0.4 : 1 }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </button>
-              <button type="button" disabled={cancelColBusy} onClick={async () => {
-                const c = cancelColSheet;
-                setCancelColBusy(true);
-                try {
-                  const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
-                  const data = await res.json().catch(() => ({}));
-                  if (res.ok) {
-                    const end = data.subscription_period_end ?? null;
-                    setCollectiveSubs(prev => prev.map(s => s.collective_id === c.id ? { ...s, subscription_status: 'scheduled_cancel', subscription_period_end: end } : s));
-                    setSubReloadKey(k => k + 1);
-                    setCancelColSheet(null);
-                    setCanceledSheet({ accessUntil: end ? formatDate(end) : null, collectiveName: c.name });
-                  }
-                  await refreshCurrentUser?.(); refreshCollectives?.();
-                } catch {}
-                finally { setCancelColBusy(false); }
-              }} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: cancelColBusy ? 'default' : 'pointer', opacity: cancelColBusy ? 0.8 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-                {cancelColBusy ? <><SpinSvg /> {tp('cancelingBtn')}</> : tk('menuCancelSub')}
-              </button>
             </div>
           </>
         )}
@@ -1474,7 +1488,26 @@ export default function ElofizetesPageMobile() {
       />
 
       {portalConfirmOpen && (
-        <Sheet isOpen onClose={() => setPortalConfirmOpen(false)} title={tp('portalConfirmTitle')}>
+        <Sheet isOpen onClose={() => setPortalConfirmOpen(false)} title={tp('portalConfirmTitle')} footer={
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => setPortalConfirmOpen(false)}
+              aria-label={tp('portalConfirmCancel')}
+              style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenPortal}
+              disabled={portalLoading}
+              style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#1e3a8a', color: '#fff', fontSize: 15, fontWeight: 800, cursor: portalLoading ? 'default' : 'pointer', opacity: portalLoading ? 0.6 : 1 }}
+            >
+              {portalLoading ? tp('portalOpening') : tp('portalConfirmCta')}
+            </button>
+          </div>
+        }>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', gap: 12, padding: '14px 16px', borderRadius: 16, background: '#F0F9FF', alignItems: 'flex-start' }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0369A1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true">
@@ -1483,24 +1516,6 @@ export default function ElofizetesPageMobile() {
               <p style={{ margin: 0, fontSize: 14, color: '#0C4A6E', lineHeight: 1.6, fontWeight: 500 }}>
                 {tp('portalConfirmBody')}
               </p>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                type="button"
-                onClick={() => setPortalConfirmOpen(false)}
-                aria-label={tp('portalConfirmCancel')}
-                style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </button>
-              <button
-                type="button"
-                onClick={handleOpenPortal}
-                disabled={portalLoading}
-                style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#1e3a8a', color: '#fff', fontSize: 15, fontWeight: 800, cursor: portalLoading ? 'default' : 'pointer', opacity: portalLoading ? 0.6 : 1 }}
-              >
-                {portalLoading ? tp('portalOpening') : tp('portalConfirmCta')}
-              </button>
             </div>
           </div>
         </Sheet>

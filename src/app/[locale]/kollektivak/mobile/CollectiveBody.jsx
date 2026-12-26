@@ -244,11 +244,7 @@ export function CollectiveBody({ collective, transfers, colors, currentUser, t, 
       </div>
 
       {/* Invite gate — subscription not active */}
-      <Sheet isOpen={inviteGateOpen} onClose={() => setInviteGateOpen(false)}>
-        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('inviteGateTitle')}</span>
-        <div style={{ background: '#FFF8EC', border: '1px solid #F5C842', borderRadius: 16, padding: '14px 16px', fontSize: 14, color: '#7A4F00', lineHeight: 1.6 }}>
-          {t('inviteGateMsg')}
-        </div>
+      <Sheet isOpen={inviteGateOpen} onClose={() => setInviteGateOpen(false)} footer={
         <div style={{ display: 'flex', gap: 10 }}>
           <button type="button" onClick={() => setInviteGateOpen(false)} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -256,6 +252,11 @@ export function CollectiveBody({ collective, transfers, colors, currentUser, t, 
           <button type="button" onClick={() => { setInviteGateOpen(false); window.location.href = '/elofizetes'; }} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
             {t('restorePremiumBtn')}
           </button>
+        </div>
+      }>
+        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('inviteGateTitle')}</span>
+        <div style={{ background: '#FFF8EC', border: '1px solid #F5C842', borderRadius: 16, padding: '14px 16px', fontSize: 14, color: '#7A4F00', lineHeight: 1.6 }}>
+          {t('inviteGateMsg')}
         </div>
       </Sheet>
 

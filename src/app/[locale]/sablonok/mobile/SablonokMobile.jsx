@@ -556,7 +556,15 @@ export default function SablonokMobile() {
 
       {/* Add-template upgrade sheet — shown when Free user taps the + button */}
       {addTmplUpgradeOpen && (
-        <Sheet isOpen onClose={() => setAddTmplUpgradeOpen(false)} title={t('addTmplUpgradeTitle')}>
+        <Sheet isOpen onClose={() => setAddTmplUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} footer={
+          <a
+            href={'/elofizetes'}
+            onClick={() => setAddTmplUpgradeOpen(false)}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none', margin: '8px 0 0' }}
+          >
+            {t('addTmplUpgradeCta')}
+          </a>
+        }>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0 8px' }}>
             <p style={{ margin: 0, fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -576,13 +584,6 @@ export default function SablonokMobile() {
               </div>
             </div>
           </div>
-          <a
-            href={'/elofizetes'}
-            onClick={() => setAddTmplUpgradeOpen(false)}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, borderRadius: 30, background: 'var(--m-ink, #0E1116)', color: '#fff', fontSize: 15, fontWeight: 800, textDecoration: 'none', margin: '8px 0 0' }}
-          >
-            {t('addTmplUpgradeCta')}
-          </a>
         </Sheet>
       )}
     </div>

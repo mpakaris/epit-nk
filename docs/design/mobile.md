@@ -62,7 +62,7 @@ Never create a new `position: fixed` overlay.
 - `AlertModal` / `ConfirmModal` (`components/Modal.jsx`): result messages and destructive confirms.
 
 Sheet rules:
-- Primary and cancel buttons go in `footer`, so they stay reachable above the keyboard. 60 px tall, radius 30; primary `var(--m-ink)` with white text, cancel `#EFEDE6`.
+- Primary and cancel buttons go in `footer`, so they stay reachable above the keyboard, never in the scrolling content. A footer that appears later is passed as `false` until then, not `undefined`, so the sheet does not replay its slide-in. 60 px tall, radius 30; primary `var(--m-ink)` with white text, cancel `#EFEDE6`.
 - Nested sheets stack automatically. The grab handle and, with `title`, the close button are built in.
 - Keyboard shrink (`--vvh`) and scroll lock are built in.
 

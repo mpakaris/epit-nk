@@ -432,7 +432,3 @@ Open:
 - [ ] Phones have no "add work hours" button since `19e4ee4`; the unreachable form is removed. Confirm this is wanted.
 - [ ] These can never open (their state is only ever set to closed). Check each: lost feature or dead code?
   `DashboardMobile` `aiUpgradeOpen` · `SurveyDetailMobile` `appSheet` · `WebsiteMobile` `showQr` · `ElofizetesPageMobile` `subOkData` and `ElofizetesDesktop` `cancelSuccessModal` (success messages after subscribing/cancelling may never show) · `SurveyDetailDesktop` `openItemMenuId` · `ProjectDetailClient` `successMsg` · `superadmin/page` `successMsg`, `confirmModal` · `superadmin/ajanlatok` `confirmModal`, `alertModal` · `KnowledgeBasePanel` `source` · `LockedDocumentModal` `retrying`
-
-## Sheet buttons inside the scroll area (2026-12-26)
-
-- [ ] Action buttons belong in `<Sheet footer={...}>`. Fixed for the project screen's invoice and diary sheets. A text search (not checked on screen) finds the same pattern in: `ElofizetesPageMobile` (3 sheets) · `CreateCollectiveSheets` · `InviteMemberSheet` · `ProfileMobile` · `QuickCostSheet` · `QuickDiarySheet`.

@@ -30,7 +30,16 @@ export default function InviteMemberSheet({ collective, onClose, onInvite, onSen
   }
 
   return (
-      <Sheet isOpen={!!collective} onClose={onClose}>
+      <Sheet isOpen={!!collective} onClose={onClose} footer={
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button type="button" onClick={onClose} disabled={inviting} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: inviting ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: inviting ? 0.4 : 1 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <button type="submit" form="invite-member" disabled={!inviteEmail.trim() || inviting} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!inviteEmail.trim() || inviting) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!inviteEmail.trim() || inviting) ? 0.4 : 1 }}>
+            {inviting ? <><Loader2 size={18} className="animate-spin" /> {t('inviting')}</> : t('invite')}
+          </button>
+        </div>
+      }>
         <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>{t('inviteTitle')}</span>
         {collective && <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68' }}>{collective.name}</span>}
         {inviteError && (
@@ -38,7 +47,7 @@ export default function InviteMemberSheet({ collective, onClose, onInvite, onSen
             <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 1 }} /><span>{inviteError}</span>
           </div>
         )}
-        <form onSubmit={handleInvite} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <form id="invite-member" onSubmit={handleInvite} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('inviteEmail')}</span>
             <input maxLength={LIMIT.email} type="email" required autoFocus value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} placeholder="pelda@email.hu"
@@ -46,14 +55,6 @@ export default function InviteMemberSheet({ collective, onClose, onInvite, onSen
             />
             <span style={{ fontSize: 13, color: '#8A8F98', paddingLeft: 4 }}>{t('inviteEmailHint')}</span>
           </label>
-          <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
-            <button type="button" onClick={onClose} disabled={inviting} style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: '#0E1116', fontSize: 17, fontWeight: 700, cursor: inviting ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: inviting ? 0.4 : 1 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-            <button type="submit" disabled={!inviteEmail.trim() || inviting} style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: (!inviteEmail.trim() || inviting) ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: (!inviteEmail.trim() || inviting) ? 0.4 : 1 }}>
-              {inviting ? <><Loader2 size={18} className="animate-spin" /> {t('inviting')}</> : t('invite')}
-            </button>
-          </div>
         </form>
       </Sheet>
   );

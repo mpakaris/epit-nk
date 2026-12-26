@@ -509,7 +509,9 @@ export default function ProfileMobile() {
       </div>
 
       {/* ── Personal Data Sheet ────────────────────────────────────────── */}
-      <Sheet isOpen={openSheet === 'personal'} onClose={() => setOpenSheet(null)} ariaLabel={t('personalDataTitle')}>
+      <Sheet isOpen={openSheet === 'personal'} onClose={() => setOpenSheet(null)} ariaLabel={t('personalDataTitle')} footer={
+        <SheetSaveBtn onSave={handleSaveProfile} label={saving ? t('saving') : t('save')} busy={saving} />
+      }>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('personalDataTitle')}</span>
           <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -532,11 +534,12 @@ export default function ProfileMobile() {
           </label>
         </div>
         <Fld label={t('phone')}><FldInput value={phone} onChange={e => setPhone(e.target.value)} /></Fld>
-        <SheetSaveBtn onSave={handleSaveProfile} label={saving ? t('saving') : t('save')} busy={saving} />
       </Sheet>
 
       {/* ── Invoice Header Sheet ───────────────────────────────────────── */}
-      <Sheet isOpen={openSheet === 'invoice'} onClose={() => setOpenSheet(null)} ariaLabel={t('invoiceHeader')}>
+      <Sheet isOpen={openSheet === 'invoice'} onClose={() => setOpenSheet(null)} ariaLabel={t('invoiceHeader')} footer={
+        <SheetSaveBtn onSave={handleSaveProfile} label={saving ? t('saving') : t('save')} busy={saving} />
+      }>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('invoiceHeader')}</span>
           <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -585,11 +588,12 @@ export default function ProfileMobile() {
             <FldInput value={bankName} onChange={e => setBankName(e.target.value)} />
           </label>
         </div>
-        <SheetSaveBtn onSave={handleSaveProfile} label={saving ? t('saving') : t('save')} busy={saving} />
       </Sheet>
 
       {/* ── Offer Defaults Sheet ───────────────────────────────────────── */}
-      <Sheet isOpen={openSheet === 'defaults'} onClose={() => setOpenSheet(null)} ariaLabel={t('offerDefaultsTitle')}>
+      <Sheet isOpen={openSheet === 'defaults'} onClose={() => setOpenSheet(null)} ariaLabel={t('offerDefaultsTitle')} footer={
+        <SheetSaveBtn onSave={handleSaveDefaults} label={saving ? t('saving') : t('save')} busy={saving} />
+      }>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('offerDefaultsTitle')}</span>
           <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -625,7 +629,6 @@ export default function ProfileMobile() {
           <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('otherTerms')} {t('otherTermsUnit')}</span>
           <FldInput value={offerTermsText} onChange={e => setOfferTermsText(e.target.value)} textarea />
         </label>
-        <SheetSaveBtn onSave={handleSaveDefaults} label={saving ? t('saving') : t('save')} busy={saving} />
       </Sheet>
 
       {/* ── Terms (ÁSZF) Sheet ─────────────────────────────────────────── */}
@@ -667,7 +670,12 @@ export default function ProfileMobile() {
       </Sheet>
 
       {/* ── Subscription Sheet ─────────────────────────────────────────── */}
-      <Sheet isOpen={openSheet === 'subscription'} onClose={() => setOpenSheet(null)} ariaLabel={t('subscription')}>
+      <Sheet isOpen={openSheet === 'subscription'} onClose={() => setOpenSheet(null)} ariaLabel={t('subscription')} footer={
+        <a href="/elofizetes" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, flexShrink: 0, border: 0, borderRadius: 28, background: BG, color: '#fff', fontSize: 16, fontWeight: 700, textDecoration: 'none' }}>
+          {t('subscriptionPageLink')}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      }>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('subscription')}</span>
           <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -709,11 +717,6 @@ export default function ProfileMobile() {
           )}
         </div>
 
-        {/* Forward to full subscription page — flexShrink:0 so the history div can't squish it */}
-        <a href="/elofizetes" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, flexShrink: 0, border: 0, borderRadius: 28, background: BG, color: '#fff', fontSize: 16, fontWeight: 700, textDecoration: 'none', marginTop: 4 }}>
-          {t('subscriptionPageLink')}
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
       </Sheet>
 
       {/* ── Language & Currency Sheet ──────────────────────────────────── */}
@@ -753,7 +756,9 @@ export default function ProfileMobile() {
       </Sheet>
 
       {/* ── Security / Password Sheet ──────────────────────────────────── */}
-      <Sheet isOpen={openSheet === 'security'} onClose={() => setOpenSheet(null)} ariaLabel={t('passwordChange')}>
+      <Sheet isOpen={openSheet === 'security'} onClose={() => setOpenSheet(null)} ariaLabel={t('passwordChange')} footer={
+        <SheetSaveBtn onSave={handleChangePassword} label={pwSaving ? t('saving') : t('passwordSave')} busy={pwSaving} />
+      }>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('passwordChange')}</span>
           <button onClick={() => setOpenSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -763,7 +768,6 @@ export default function ProfileMobile() {
         <Fld label={t('newPassword')}><FldInput type="password" value={newPw} onChange={e => setNewPw(e.target.value)} placeholder={t('newPasswordPlaceholder')} /></Fld>
         <Fld label={t('passwordConfirm')}><FldInput type="password" value={confirmPw} onChange={e => setConfirmPw(e.target.value)} placeholder={t('passwordRepeatPlaceholder')} /></Fld>
         <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>Min. 8 karakter, 1 nagybetű, 1 szám.</span>
-        <SheetSaveBtn onSave={handleChangePassword} label={pwSaving ? t('saving') : t('passwordSave')} busy={pwSaving} />
       </Sheet>
 
       {/* ── Delete Account Sheet ───────────────────────────────────────── */}

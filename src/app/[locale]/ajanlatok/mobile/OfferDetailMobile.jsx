@@ -1052,7 +1052,22 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Dictate confirm — replace or append? */}
       {dictateStatus === 'confirm' && (
-        <Sheet onClose={() => { setDictateStatus(null); setDictateSection(null); setDictateEntries([]); }} ariaLabel={tM('dictateGenerated', { count: dictateEntries.length })}>
+        <Sheet onClose={() => { setDictateStatus(null); setDictateSection(null); setDictateEntries([]); }} ariaLabel={tM('dictateGenerated', { count: dictateEntries.length })} footer={
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" onClick={() => { setDictateStatus(null); setDictateSection(null); setDictateEntries([]); }} aria-label={tM('templateCancel')}
+              style={{ flexShrink: 0, width: 52, height: 52, border: 0, borderRadius: 26, background: '#EDEBE5', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <button type="button" onClick={() => insertDictateEntries('append')}
+              style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+              {tM('templateAppend')}
+            </button>
+            <button type="button" onClick={() => insertDictateEntries('replace')}
+              style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+              {tM('templateReplace')}
+            </button>
+          </div>
+        }>
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: 'var(--m-ink)' }}>
             {tM('dictateGenerated', { count: dictateEntries.length })}
           </span>
@@ -1070,20 +1085,6 @@ function OfferDetailMobileInner({ quoteId }) {
           </div>
           <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', textAlign: 'center' }}>
             {tM('templateExistingItems', { count: (sections.find(s => s.id === dictateSection?.sectionId)?.entries || []).length })}
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button type="button" onClick={() => { setDictateStatus(null); setDictateSection(null); setDictateEntries([]); }} aria-label={tM('templateCancel')}
-              style={{ flexShrink: 0, width: 52, height: 52, border: 0, borderRadius: 26, background: '#EDEBE5', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
-            <button type="button" onClick={() => insertDictateEntries('append')}
-              style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-              {tM('templateAppend')}
-            </button>
-            <button type="button" onClick={() => insertDictateEntries('replace')}
-              style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-              {tM('templateReplace')}
-            </button>
           </div>
         </Sheet>
       )}

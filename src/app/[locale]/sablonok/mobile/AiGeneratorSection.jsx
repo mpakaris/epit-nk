@@ -220,8 +220,7 @@ export function AiGeneratorSection({ t, onGenerated, canUseAI = true, used = fal
       )}
 
       {aiUpgradeOpen && (
-        <Sheet isOpen onClose={() => setAiUpgradeOpen(false)} title={used ? t('aiUsedTitle') : t('aiUpgradeTitle')}>
-          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{used ? t('aiUsedBody') : t('aiUpgradeBody')}</p>
+        <Sheet isOpen onClose={() => setAiUpgradeOpen(false)} title={used ? t('aiUsedTitle') : t('aiUpgradeTitle')} footer={
           <a
             href={'/elofizetes'}
             onClick={() => setAiUpgradeOpen(false)}
@@ -229,6 +228,8 @@ export function AiGeneratorSection({ t, onGenerated, canUseAI = true, used = fal
           >
             {t('addTmplUpgradeCta')}
           </a>
+        }>
+          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{used ? t('aiUsedBody') : t('aiUpgradeBody')}</p>
         </Sheet>
       )}
     </>

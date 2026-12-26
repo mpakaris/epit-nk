@@ -222,7 +222,30 @@ export default function JarvisSheet({ onClose }) {
           to   { transform: rotate(360deg); }
         }
       `}</style>
-      <Sheet isOpen onClose={onClose} maxHeight="85svh">
+      <Sheet isOpen onClose={onClose} maxHeight="85svh" footer={
+        (phase === 'result' || phase === 'error') && (
+          <>
+            {phase === 'result' && !isUnknown && meta && (
+              <button
+                onClick={handleExecute}
+                style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#1A1A2E', color: '#FCD34D', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}
+              >
+                <IronManIcon size={22} color="#FCD34D" />
+                {meta.action}
+              </button>
+            )}
+    
+            {(phase === 'result' || phase === 'error') && (
+              <button
+                onClick={reset}
+                style={{ width: '100%', height: 56, border: 0, borderRadius: 30, background: '#EDEBE5', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
+              >
+                Próbáld újra
+              </button>
+            )}
+          </>
+        )
+      }>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, paddingTop: 8, paddingBottom: 8 }}>
 
           {/* Header */}
@@ -295,26 +318,6 @@ export default function JarvisSheet({ onClose }) {
             <div style={{ width: '100%', padding: '12px 16px', borderRadius: 16, background: '#FEF2F2', border: '1px solid #FECACA', fontSize: 14, fontWeight: 600, color: '#991B1B' }}>
               {errorMsg}
             </div>
-          )}
-
-          {/* Action buttons */}
-          {phase === 'result' && !isUnknown && meta && (
-            <button
-              onClick={handleExecute}
-              style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: '#1A1A2E', color: '#FCD34D', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}
-            >
-              <IronManIcon size={22} color="#FCD34D" />
-              {meta.action}
-            </button>
-          )}
-
-          {(phase === 'result' || phase === 'error') && (
-            <button
-              onClick={reset}
-              style={{ width: '100%', height: 56, border: 0, borderRadius: 30, background: '#EDEBE5', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
-            >
-              Próbáld újra
-            </button>
           )}
 
           {phase === 'idle' && (

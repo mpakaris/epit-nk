@@ -201,8 +201,7 @@ export function TemplateDetailSheet({ template, onClose, onDuplicate, t, canDupl
       </div>
 
       {dupeUpgradeOpen && (
-        <Sheet isOpen onClose={() => setDupeUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} zIndex={402}>
-          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
+        <Sheet isOpen onClose={() => setDupeUpgradeOpen(false)} title={t('addTmplUpgradeTitle')} zIndex={402} footer={
           <a
             href={'/elofizetes'}
             onClick={() => setDupeUpgradeOpen(false)}
@@ -210,6 +209,8 @@ export function TemplateDetailSheet({ template, onClose, onDuplicate, t, canDupl
           >
             {t('addTmplUpgradeCta')}
           </a>
+        }>
+          <p style={{ margin: '0 0 16px', fontSize: 14, color: '#5A5F68', lineHeight: 1.6 }}>{t('addTmplUpgradeBody')}</p>
         </Sheet>
       )}
     </>
