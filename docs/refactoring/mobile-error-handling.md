@@ -2,7 +2,18 @@
 
 Snapshot: 2026-12-26, commit `fa36f4d` plus uncommitted work. **Nothing was changed in the code.** Line numbers will drift.
 
-**Status:** the app-wide layer in `docs/design/feedback.md` was built after this audit and changes much of what is listed below; the line-by-line findings were not re-audited.
+## Status (checked against the code 2026-12-26, everything done is committed)
+
+✅ done · 🟡 partly · ⬜ open. The tables below are the original snapshot.
+
+- ✅ **The user is now told** when a save or delete fails or the connection drops: `apiFetch` shows a standard dialog unless the screen shows its own (`d328c62`, rules in `docs/design/feedback.md`).
+- ✅ Crash pages, startup error screen, translated messages, HTML error answers, time limit on reads (`d328c62`). Missing texts and double dialogs (`d22b351`).
+- 🟡 **Buttons stuck:** 36 handlers got `finally`. The rerun of the audit finds 2 left: `ElofizetesPageMobile` `setSubDetailLoading`, `ProjectDetailMobile` `setSendingInvoice`.
+- ⬜ **Handlers still without `try/catch`** (list in section 5). A message appears, but the code after the call may not run, or runs as if it had worked.
+- ⬜ Failed reads still look like "no data". No retry button except at startup.
+- ⬜ No clicking through while logged in, no airplane-mode test on a phone, no error monitoring.
+
+In section 5, `[x]` means the gap is closed in the code. `[ ]` with "message ✅" means the user now gets a message but the handler itself is unchanged.
 
 **Goal (owner):** production-safe. Never break, always end gracefully.
 
@@ -26,16 +37,16 @@ Not every silent request is a bug (marking a notification read may fail quietly)
 
 ## 2. Fix first (read and confirmed in the code)
 
-| # | What happens | Where |
-|---|---|---|
-| 1 | **App stays on the loading screen.** If the profile or the main data request fails, `dataReady` is never set. `LoadingGate` has no timeout, message or retry | `AppContext` ~115, ~180-200, `LoadingGate` |
-| 2 | **No crash screen.** There is no `error.js`, `global-error.js` or `not-found.js` anywhere. A render error shows the framework's bare error page | `src/app` |
-| 3 | **Offer items can be lost.** "Replace" after dictation deletes all items of the section, then adds the new ones. Neither step checks the status, so a refused add leaves the section empty or partial with no message | `OfferDetailMobile` ~347-385 |
-| 4 | **Cancelling a collective subscription can fail silently.** No branch for a refused request, and `catch {}`. The sheet just stays open | `ElofizetesPageMobile` ~1267 |
-| 5 | **Checkout can fail silently.** No checkout URL: the spinner stops, nothing is said | `ElofizetesPageMobile` ~190 |
-| 6 | **Deleting a project can fail silently** (`if (!res.ok) return;`) | `ProjectDetailMobile` ~864 |
-| 7 | **Buttons stuck forever** when the network drops: send offer, send invoice, approve invoice, save payment, save labour and others (20 places) | list in section 5 |
-| 8 | **Survey edit is sent twice**, the first time with no check | `SurveyDetailMobile` ~1302-1314 |
+| State | # | What happens | Where |
+|---|---|---|---|
+| ✅ `d328c62` | 1 | **App stays on the loading screen.** If the profile or the main data request fails, `dataReady` is never set. `LoadingGate` has no timeout, message or retry | `AppContext` ~115, ~180-200, `LoadingGate` |
+| ✅ `d328c62` | 2 | **No crash screen.** There is no `error.js`, `global-error.js` or `not-found.js` anywhere. A render error shows the framework's bare error page | `src/app` |
+| ✅ `d328c62` | 3 | **Offer items can be lost.** "Replace" after dictation deletes all items of the section, then adds the new ones. Neither step checks the status, so a refused add leaves the section empty or partial with no message | `OfferDetailMobile` ~347-385 |
+| ✅ message `d328c62` | 4 | **Cancelling a collective subscription can fail silently.** No branch for a refused request, and `catch {}`. The sheet just stays open | `ElofizetesPageMobile` ~1267 |
+| ✅ `d22b351` | 5 | **Checkout can fail silently.** No checkout URL: the spinner stops, nothing is said | `ElofizetesPageMobile` ~190 |
+| ✅ message `d328c62` | 6 | **Deleting a project can fail silently** (`if (!res.ok) return;`) | `ProjectDetailMobile` ~864 |
+| 🟡 18 of 20 | 7 | **Buttons stuck forever** when the network drops: send offer, send invoice, approve invoice, save payment, save labour and others (20 places) | list in section 5 |
+| ✅ `d328c62` | 8 | **Survey edit is sent twice**, the first time with no check | `SurveyDetailMobile` ~1302-1314 |
 
 ## 3. Per screen
 
@@ -89,128 +100,128 @@ Columns count writes, except the last.
 
 **OfferDetailMobile**
 
-- [ ] `:209` POST `/api/quotes/:id/import-survey`: no message
-- [ ] `:335` DELETE `/api/quotes/:id/entries/:id`: no catch
-- [ ] `:354` DELETE `/api/quotes/:id/entries/:id`: no catch, status not checked, no message
-- [ ] `:361` POST `/api/quotes/:id/entries`: no catch, status not checked, no message
-- [ ] `:438` PATCH `/api/quotes/:id`: no catch, button can stick
-- [ ] `:463` PATCH `/api/quotes/:id`: no catch
-- [ ] `:476` POST `/api/quotes/:id/duplicate`: no catch
-- [ ] `:510` POST `/api/quotes/:id/terms-pdf`: no catch, button can stick
-- [ ] `:551` POST `/api/quotes/:id/send`: no catch, button can stick
-- [ ] `:569` PATCH `/api/quotes/:id`: no catch
-- [ ] `:599` PATCH `/api/quotes/:id`: no catch
-- [ ] `:1807` POST `/api/quotes/:id/drawings`: no catch, no message
-- [ ] `:1813` DELETE `/api/quotes/:id/drawings/:id`: no catch, status not checked, no message
+- [x] `:209` POST `/api/quotes/:id/import-survey`: no message
+- [ ] `:335` DELETE `/api/quotes/:id/entries/:id`: message ✅, still no catch
+- [ ] `:354` DELETE `/api/quotes/:id/entries/:id`: message ✅, still no catch
+- [ ] `:361` POST `/api/quotes/:id/entries`: message ✅, still no catch
+- [ ] `:438` PATCH `/api/quotes/:id`: message ✅, still no catch
+- [ ] `:463` PATCH `/api/quotes/:id`: message ✅, still no catch
+- [ ] `:476` POST `/api/quotes/:id/duplicate`: message ✅, still no catch
+- [ ] `:510` POST `/api/quotes/:id/terms-pdf`: message ✅, still no catch
+- [ ] `:551` POST `/api/quotes/:id/send`: message ✅, still no catch
+- [ ] `:569` PATCH `/api/quotes/:id`: message ✅, still no catch
+- [ ] `:599` PATCH `/api/quotes/:id`: message ✅, still no catch
+- [ ] `:1807` POST `/api/quotes/:id/drawings`: message ✅, still no catch
+- [ ] `:1813` DELETE `/api/quotes/:id/drawings/:id`: message ✅, still no catch
 
 **OfferItemsMobile**
 
-- [ ] `:661` POST `/api/quotes/:id/entries`: no catch, status not checked, no message
-- [ ] `:723` DELETE `/api/quotes/:id/entries/:id`: no catch
+- [ ] `:661` POST `/api/quotes/:id/entries`: message ✅, still no catch
+- [ ] `:723` DELETE `/api/quotes/:id/entries/:id`: message ✅, still no catch
 
 **DashboardMobile**
 
-- [ ] `:396` PATCH `/api/notifications`: status not checked, no message
-- [ ] `:402` PATCH `/api/notifications`: status not checked, no message
+- [x] `:396` PATCH `/api/notifications`: status not checked, no message
+- [x] `:402` PATCH `/api/notifications`: status not checked, no message
 
 **ElofizetesPageMobile**
 
-- [ ] `:190` POST `/api/checkout`: no message
-- [ ] `:349` POST `/api/subscriptions/status`: no catch, no message, button can stick
-- [ ] `:419` POST `/api/checkout/activate`: no message
-- [ ] `:608` POST `/api/checkout/activate`: no message
-- [ ] `:660` POST `/api/checkout/activate`: no message
-- [ ] `:1267` POST `/api/subscriptions/cancel`: no message
+- [x] `:190` POST `/api/checkout`: no message
+- [ ] `:349` POST `/api/subscriptions/status`: message ✅, still no catch, button can stick
+- [x] `:419` POST `/api/checkout/activate`: no message
+- [x] `:608` POST `/api/checkout/activate`: no message
+- [x] `:660` POST `/api/checkout/activate`: no message
+- [x] `:1267` POST `/api/subscriptions/cancel`: no message
 
 **PreCheckDetailMobile**
 
-- [ ] `:86` PATCH `/api/pre-checks/:id`: no catch
+- [ ] `:86` PATCH `/api/pre-checks/:id`: message ✅, still no catch
 
 **NewSurveyMobile**
 
-- [ ] `:295` POST `/api/pre-checks/generate-questions`: no catch
-- [ ] `:334` POST `/api/pre-checks`: no catch
-- [ ] `:365` POST `/api/pre-checks/send-email`: no catch
+- [ ] `:295` POST `/api/pre-checks/generate-questions`: message ✅, still no catch
+- [ ] `:334` POST `/api/pre-checks`: message ✅, still no catch
+- [ ] `:365` POST `/api/pre-checks/send-email`: message ✅, still no catch
 
 **RoomEditorMobile**
 
-- [ ] `:176` PATCH `/api/surveys/:id/entries/:id`: no message
+- [x] `:176` PATCH `/api/surveys/:id/entries/:id`: no message
 
 **SurveyDetailMobile**
 
-- [ ] `:1305` PATCH `/api/surveys/:id`: no catch, status not checked, no message
-- [ ] `:1311` PATCH `/api/surveys/:id`: no catch, status not checked, no message
+- [x] `:1305` PATCH `/api/surveys/:id`: no catch, status not checked, no message
+- [x] `:1311` PATCH `/api/surveys/:id`: no catch, status not checked, no message
 
 **KollektivakMobile**
 
-- [ ] `:669` PATCH `/api/notifications`: status not checked, no message
-- [ ] `:674` PATCH `/api/notifications`: status not checked, no message
+- [x] `:669` PATCH `/api/notifications`: status not checked, no message
+- [x] `:674` PATCH `/api/notifications`: status not checked, no message
 
 **ProfileMobile**
 
-- [ ] `:343` PATCH `/api/auth/profile`: no catch
+- [ ] `:343` PATCH `/api/auth/profile`: message ✅, still no catch
 
 **ProjectDetailMobile**
 
-- [ ] `:640` PATCH `/api/projects/:id`: no catch, button can stick
-- [ ] `:696` POST `/api/ocr`: status not checked
-- [ ] `:698` POST `/api/invoice-ai`: status not checked
-- [ ] `:822` PATCH `/api/projects/:id`: no catch, button can stick
-- [ ] `:847` PATCH `/api/projects/:id`: no catch
-- [ ] `:864` DELETE `/api/projects/:id`: no catch
-- [ ] `:877` DELETE `/api/invoices/:id`: no catch
-- [ ] `:898` PATCH `/api/invoices/:id`: no catch, button can stick
-- [ ] `:917` PATCH `/api/invoices/:id`: no catch, button can stick
-- [ ] `:935` POST `/api/invoices/:id/approve`: no catch, button can stick
-- [ ] `:949` PATCH `/api/invoices/:id`: no catch, no message, button can stick
-- [ ] `:962` POST `/api/invoices/:id/send`: no catch, button can stick
-- [ ] `:1003` PATCH `/api/diary/:id`: no catch, button can stick
-- [ ] `:1026` DELETE `/api/diary/:id`: no catch
-- [ ] `:1038` DELETE `/api/labour-entries/:id`: no catch
-- [ ] `:1060` POST `/api/payment-plan`: no catch
-- [ ] `:1084` POST `/api/payment-plan/:id/files`: no catch
-- [ ] `:1093` POST `/api/payment-plan/:id/send`: no catch
-- [ ] `:1118` POST `/api/payment-plan/:id/send`: no catch, button can stick
-- [ ] `:1138` PATCH `/api/payment-plan/:id`: no catch, button can stick
-- [ ] `:1155` DELETE `/api/payment-plan/:id`: no catch
-- [ ] `:1174` PATCH `/api/payment-plan/:id`: no catch, button can stick
-- [ ] `:1227` POST `/api/labour-entries`: no catch, button can stick
-- [ ] `:1255` PATCH `/api/payment-plan/:id`: no catch
-- [ ] `:2420` DELETE `/api/diary/photos/:id`: no catch, no message
-- [ ] `:2441` PATCH `/api/diary/:id`: status not checked, no message
-- [ ] `:2451` PATCH `/api/diary/:id`: status not checked, no message
+- [ ] `:640` PATCH `/api/projects/:id`: message ✅, still no catch
+- [x] `:696` POST `/api/ocr`: status not checked
+- [x] `:698` POST `/api/invoice-ai`: status not checked
+- [ ] `:822` PATCH `/api/projects/:id`: message ✅, still no catch
+- [ ] `:847` PATCH `/api/projects/:id`: message ✅, still no catch
+- [ ] `:864` DELETE `/api/projects/:id`: message ✅, still no catch
+- [ ] `:877` DELETE `/api/invoices/:id`: message ✅, still no catch
+- [ ] `:898` PATCH `/api/invoices/:id`: message ✅, still no catch
+- [ ] `:917` PATCH `/api/invoices/:id`: message ✅, still no catch
+- [ ] `:935` POST `/api/invoices/:id/approve`: message ✅, still no catch
+- [ ] `:949` PATCH `/api/invoices/:id`: message ✅, still no catch
+- [ ] `:962` POST `/api/invoices/:id/send`: message ✅, still no catch, button can stick
+- [ ] `:1003` PATCH `/api/diary/:id`: message ✅, still no catch
+- [ ] `:1026` DELETE `/api/diary/:id`: message ✅, still no catch
+- [ ] `:1038` DELETE `/api/labour-entries/:id`: message ✅, still no catch
+- [ ] `:1060` POST `/api/payment-plan`: message ✅, still no catch
+- [ ] `:1084` POST `/api/payment-plan/:id/files`: message ✅, still no catch
+- [ ] `:1093` POST `/api/payment-plan/:id/send`: message ✅, still no catch
+- [ ] `:1118` POST `/api/payment-plan/:id/send`: message ✅, still no catch
+- [ ] `:1138` PATCH `/api/payment-plan/:id`: message ✅, still no catch
+- [ ] `:1155` DELETE `/api/payment-plan/:id`: message ✅, still no catch
+- [ ] `:1174` PATCH `/api/payment-plan/:id`: message ✅, still no catch
+- [ ] `:1227` POST `/api/labour-entries`: message ✅, still no catch
+- [ ] `:1255` PATCH `/api/payment-plan/:id`: message ✅, still no catch
+- [ ] `:2420` DELETE `/api/diary/photos/:id`: message ✅, still no catch
+- [ ] `:2441` PATCH `/api/diary/:id`: message ✅, still no catch
+- [ ] `:2451` PATCH `/api/diary/:id`: message ✅, still no catch
 
 **SablonokMobile**
 
-- [ ] `:2012` DELETE `/api/uploaded-quotes/:id`: no message
-- [ ] `:2504` PATCH `/api/sablonok/:id`: no catch
-- [ ] `:2512` POST `/api/sablonok`: no catch
-- [ ] `:2523` DELETE `/api/sablonok/:id`: no catch, no message
-- [ ] `:2539` POST `/api/sablonok`: no catch
+- [x] `:2012` DELETE `/api/uploaded-quotes/:id`: no message
+- [ ] `:2504` PATCH `/api/sablonok/:id`: message ✅, still no catch
+- [ ] `:2512` POST `/api/sablonok`: message ✅, still no catch
+- [ ] `:2523` DELETE `/api/sablonok/:id`: message ✅, still no catch
+- [ ] `:2539` POST `/api/sablonok`: message ✅, still no catch
 
 **AboutEditor**
 
-- [ ] `:36` DELETE `/api/website/upload`: status not checked, no message
+- [x] `:36` DELETE `/api/website/upload`: status not checked, no message
 
 **GalleryEditor**
 
-- [ ] `:62` DELETE `/api/website/upload`: status not checked, no message
+- [x] `:62` DELETE `/api/website/upload`: status not checked, no message
 
 **WebsiteMobile**
 
-- [ ] `:297` POST `/api/website`: no catch
-- [ ] `:299` POST `/api/website`: no catch
+- [ ] `:297` POST `/api/website`: message ✅, still no catch
+- [ ] `:299` POST `/api/website`: message ✅, still no catch
 
 **AppointmentDetailModal**
 
-- [ ] `:77` PATCH `/api/appointments/:id`: no catch, button can stick
-- [ ] `:93` DELETE `/api/appointments/:id`: no catch
-- [ ] `:112` POST `docEndpoint`: no catch, button can stick
-- [ ] `:130` PATCH `/api/appointments/:id`: no catch, button can stick
+- [ ] `:77` PATCH `/api/appointments/:id`: message ✅, still no catch
+- [ ] `:93` DELETE `/api/appointments/:id`: message ✅, still no catch
+- [ ] `:112` POST `docEndpoint`: message ✅, still no catch
+- [ ] `:130` PATCH `/api/appointments/:id`: message ✅, still no catch
 
 **NewAppointmentModal**
 
-- [ ] `:73` POST `/api/appointments`: no catch, button can stick
+- [ ] `:73` POST `/api/appointments`: message ✅, still no catch
 
 ## 6. How to fix
 
@@ -227,9 +238,9 @@ Fix it in one place, not 132 times.
 
 ## 7. Order
 
-1. [ ] Section 2, items 1-6 and 8 (small, separate fixes; 4 and 5 are money: R19, advisor, tests).
-2. [ ] `error.js`, `global-error.js`.
-3. [ ] `fetchJson` + hook + translation keys, with unit tests for offline, 500, HTML answer, timeout.
+1. [x] Section 2, items 1-6 and 8 (small, separate fixes; 4 and 5 are money: R19, advisor, tests).
+2. [x] `error.js`, `global-error.js`. `d328c62`
+3. [x] `apiFetch` + provider (instead of a hook per screen) + translation keys, with unit tests for offline, 500, HTML answer, timeout.
 4. [ ] Move screens over one at a time, with the splits in [mobile-code-map.md](mobile-code-map.md).
 5. [ ] Error monitoring (L8).
 6. [ ] Try on a phone: airplane mode mid-save, forced 500, very slow network.

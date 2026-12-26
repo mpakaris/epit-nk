@@ -1,6 +1,19 @@
 # Mobile dialogs: what still uses the old design
 
-Snapshot: 2026-12-26. **Done since:** sections 1, 2 and 5 (dialogs now render as sheets on phones, `components/mobile/DialogSheets.jsx`). Sections 3 and 4 are open. Found by tracing imports from the mobile screens and reading the components. Looks are judged from code, not from a phone. Line numbers will drift.
+Snapshot: 2026-12-26.
+
+## Status (checked against the code 2026-12-26, everything done is committed)
+
+| Section | State | Commits |
+|---|---|---|
+| 1-2 Dialogs as sheets on phones | ✅ | `d328c62` |
+| 3 Hand-made messages | ⬜ all seven rows open. Added since: two hand-made error sheets (subscription, profile) replaced by the shared dialog | `d22b351` |
+| 4 Delete | 🟡 2 of 3 files deleted; the `cancelPrem` / `cancelCol` sheets in `ProfileMobile` remain | `8db45c9` |
+| 5 Success shown as error | ✅ | `d328c62` |
+
+Also new since this audit: one concept for errors, warnings and confirmations (`docs/design/feedback.md`).
+
+Found by tracing imports from the mobile screens and reading the components. Looks are judged from code, not from a phone. Line numbers will drift.
 
 **Reference design (keep):** white `Sheet` with grab handle, footer with a round grey ✕ (flex 2) and a 60 px pill button (flex 10). Example: the mobile branch of `components/UpgradePrompt.jsx`.
 
@@ -70,8 +83,8 @@ Hand-made sheets that are not warnings (same clean-up, lower priority): `ImagePi
 
 | Mark | File | Why |
 |---|---|---|
-| [ ] delete | `components/mobile/ConfirmDialog.jsx` | no screen uses it |
-| [ ] delete | `components/mobile/DocumentListPage.jsx` (has its own dialogs) | no screen uses it |
+| [x] done | `components/mobile/ConfirmDialog.jsx` | no screen uses it |
+| [x] done | `components/mobile/DocumentListPage.jsx` (has its own dialogs) | no screen uses it |
 | [ ] delete | `cancelPrem` / `cancelCol` sheets in `ProfileMobile` ~898-975 | never opened |
 
 ## 5. Bug found on the way: success shown as error

@@ -6,6 +6,23 @@ Snapshot: 2026-12-26, commit `fa36f4d` plus uncommitted desktop work. Nothing wa
 
 **Targets (decided by the owner, 2026-12-26):** SOLID code, maximum reuse, **no source file over 500 lines**. The rule is R20 in `CLAUDE.md`.
 
+## Status (checked against the code 2026-12-26, everything done is committed)
+
+✅ done · 🟡 partly · ⬜ open. Branch `docs/cleanup-and-pricing`, not pushed. The findings below are the original snapshot; line numbers and sizes there are old.
+
+| Section | State | Commits | What is left |
+|---|---|---|---|
+| 3 Unreachable files | ✅ | `8db45c9`, `7952cbd` | only the JARVIS sheet (section 2) |
+| 4.1 Dead mobile branches | 🟡 | `7cb6050`, `956ae02` | `ugyfelek/uj`, `ProjectDetailClient` |
+| 4.2 Unused code | ⬜ | | 153 unused variables in `app/**/mobile/` |
+| 5 Shared components | ⬜ | (dialogs only: `d328c62`) | primitives, patterns, tokens |
+| 6 One item editor | ⬜ | | including the survey quantity bug |
+| 7 Hooks and lib | 🟡 | `d328c62`, `8db45c9` | most of 7.1, 7.3, 7.4 |
+| 8 Split plan | 🟡 | `8db45c9`, `7952cbd` | 10 mobile screen files over 500 lines |
+| 9 Rule violations | ⬜ | | R2, R7, R8 |
+
+**Over 500 lines today:** 35 files in `src` (CSS included). Mobile: `ProjectDetailMobile` 3,370 · `SablonokMobile` 2,987 · `OfferDetailMobile` 2,420 · `SurveyDetailMobile` 2,186 · `ElofizetesPageMobile` 1,511 · `ItemsMobile` 1,453 · `NewSurveyMobile` 1,102 · `OfferItemsMobile` 1,023 · `ProfileMobile` 1,015 · `OfferNewMobile` 1,003 · `DashboardMobile` 945 · `WebsiteMobile` 744.
+
 ## 1. Summary
 
 About 32,000 lines of mobile code. Realistic target: **25-30 % smaller** with no change in behaviour.
@@ -33,58 +50,53 @@ Items (survey) 1,452  37           ┘   api/      fetchJson + per-domain calls
 
 ## 2. Decisions
 
-**Done 2026-12-26:** the old mobile list screens and the parts only they used are deleted (the three lists, `ProjectsListClient`, `DocumentListPage`, `ItemCard`, `StatusBadge`, `ExpandButton`, `WorkspaceSectionHeader`, `collectiveColor.js`). Also split below 500 lines: `AudioRecorder`, both calendars, the invitation page, the client page and phone client detail, `SurveyListDesktop`, `TételekSection`. Sections below still list the old state.
-
-When deleting:
-- `docs/design/mobile.md` tells agents to copy `felmeres/mobile/SurveyListMobile.jsx`: point it to another screen.
-- `openTask.md` B1.9 uses the same file as reference: update it, and check that anything only the lists could do (sort, status filter, revoke transfer) is on the dashboard Pods or listed as open.
-- `useMobileListRedirect` stays (it redirects phones to the dashboard).
+**Decided and ✅ done (`8db45c9`):** the old mobile list screens and the parts only they used are deleted. `docs/design/mobile.md` now points to another screen. `useMobileListRedirect` stays.
 
 **Still open:**
-- **JARVIS voice sheet** (`JarvisSheet`, 334 lines): its only button is inside `{false && ...}` in `DashboardMobile` (~819), so nobody can open it. Delete, or keep for a relaunch? A kept feature should live behind a feature gate, not `false &&`.
+- ⬜ **JARVIS voice sheet** (`JarvisSheet`, 334 lines): its only button is inside `{false && ...}` in `DashboardMobile` (~819), so nobody can open it. Delete, or keep for a relaunch? A kept feature should live behind a feature gate, not `false &&`.
 
 ## 3. A: Unreachable files
 
 No route imports them, directly or indirectly.
 
-| File | Lines | Note |
-|---|---|---|
-| `felmeres/mobile/SurveyListMobile.jsx` | 571 | `docs/design/mobile.md` says to copy it: update the doc |
-| `ajanlatok/mobile/OfferListMobile.jsx` | 503 | |
-| `projektek/mobile/ProjectsListMobile.jsx` | 503 | only imported by `ProjectsListClient` |
-| `projektek/ProjectsListClient.jsx` (shared) | 567 | nothing imports it |
-| `components/mobile/DocumentListPage.jsx` | 366 | |
-| `components/mobile/ItemCard.jsx` | 317 | via `ProjectsListClient` only |
-| `components/mobile/FloatingNav.jsx` | 234 | via `Sidebar.jsx`, itself unreachable |
-| `components/MobileFAB.jsx` | 117 | also orphans `InvoiceSnapModal` (332), `QuickSnapModal` (327) |
-| `components/mobile/SheetFooterActions.jsx` | 112 | good component, never used: **adopt it** (5.1) or delete |
-| `components/mobile/ConfirmDialog.jsx` | 68 | |
-| `components/mobile/WorkspaceSectionHeader.jsx` | 80 | |
-| `components/mobile/StatusBadge.jsx` | 38 | via `ItemCard` only |
-| `components/mobile/ExpandButton.jsx` | 29 | |
-| `components/mobile/JarvisSheet.jsx` | 334 | imported, but only openable from a `{false && ...}` button (section 2) |
+| State | File | Lines | Note |
+|---|---|---|---|
+| ✅ deleted | `felmeres/mobile/SurveyListMobile.jsx` | 571 | `docs/design/mobile.md` says to copy it: update the doc |
+| ✅ deleted | `ajanlatok/mobile/OfferListMobile.jsx` | 503 | |
+| ✅ deleted | `projektek/mobile/ProjectsListMobile.jsx` | 503 | only imported by `ProjectsListClient` |
+| ✅ deleted | `projektek/ProjectsListClient.jsx` (shared) | 567 | nothing imports it |
+| ✅ deleted | `components/mobile/DocumentListPage.jsx` | 366 | |
+| ✅ deleted | `components/mobile/ItemCard.jsx` | 317 | via `ProjectsListClient` only |
+| ✅ deleted | `components/mobile/FloatingNav.jsx` | 234 | via `Sidebar.jsx`, itself unreachable |
+| ✅ deleted | `components/MobileFAB.jsx` | 117 | also orphans `InvoiceSnapModal` (332), `QuickSnapModal` (327) |
+| ✅ deleted | `components/mobile/SheetFooterActions.jsx` | 112 | good component, never used: **adopt it** (5.1) or delete |
+| ✅ deleted | `components/mobile/ConfirmDialog.jsx` | 68 | |
+| ✅ deleted | `components/mobile/WorkspaceSectionHeader.jsx` | 80 | |
+| ✅ deleted | `components/mobile/StatusBadge.jsx` | 38 | via `ItemCard` only |
+| ✅ deleted | `components/mobile/ExpandButton.jsx` | 29 | |
+| ⬜ | `components/mobile/JarvisSheet.jsx` | 334 | imported, but only openable from a `{false && ...}` button (section 2) |
 
 After deleting, `PodList` has one user left (`KollektivakMobile`).
 
-For the desktop pass, also unreachable: `Sidebar`, `ClientDetailModal`, `CalendarWidget`, `SectionCard` (quotes), `PropertyInfoSection`, `SurveyEntryCard`, `CollectiveCard`, `InvitationCard`, `PortalShareSection`, `DiaryDetailSheet`, `BannerEditor`, `OnboardingModal`, `UpcomingEvents`, `preview/*`, `Badge`, `EmptyState`, `EntitySelector`, `LocaleSwitcher`, `WorkspaceBadge`.
+`PortalShareSection` is in use again. ✅ Also deleted (`8db45c9`): `Sidebar`, `ClientDetailModal`, `CalendarWidget`, `SectionCard` (quotes), `PropertyInfoSection`, `SurveyEntryCard`, `CollectiveCard`, `InvitationCard`, `DiaryDetailSheet`, `BannerEditor`, `OnboardingModal`, `UpcomingEvents`, `preview/*`, `Badge`, `EmptyState`, `EntitySelector`, `LocaleSwitcher`, `WorkspaceBadge`.
 
 ## 4. B: Dead code inside live files
 
 ### 4.1 Mobile branches that can never run (the page already returned the mobile component)
 
-| File | What |
-|---|---|
-| `felmeres/uj/NewSurveyDesktop.jsx` | mobile step 2/3 markup after the `!isMobile` block (from ~511) |
-| `ajanlatok/uj/page.js` | "Mobile step 2" block (~587 to end) |
-| `projektek/uj/page.js` | mobile step 1, top bar, sticky submit (~152 on) |
-| `ugyfelek/uj/page.js` | mobile step 1, top bar, sticky submit |
-| `projektek/[id]/ProjectDetailClient.jsx` | mobile options button + sheet (~1735-1810) and `.show-mobile` FAB (~1811-1831), all after `return <ProjectDetailMobile>` |
+| State | File | What |
+|---|---|---|
+| ✅ file gone | `felmeres/uj/NewSurveyDesktop.jsx` | mobile step 2/3 markup after the `!isMobile` block (from ~511) |
+| ✅ | `ajanlatok/uj/page.js` | "Mobile step 2" block (~587 to end) |
+| ✅ | `projektek/uj/page.js` | mobile step 1, top bar, sticky submit (~152 on) |
+| ⬜ | `ugyfelek/uj/page.js` | mobile step 1, top bar, sticky submit |
+| ⬜ | `projektek/[id]/ProjectDetailClient.jsx` | mobile options button + sheet (~1735-1810) and `.show-mobile` FAB (~1811-1831), all after `return <ProjectDetailMobile>` |
 
 `ProjectDetailClient` also runs all its hooks and effects on phones before returning the mobile screen. Split it so the choice happens first.
 
 `QuickCostSheet` (453) and `QuickDiarySheet` (436) live in `components/mobile/` but **only desktop can show them now** (opened from `ProjectDetailClient`, after the mobile return). They are not dead. Move or replace them in the desktop pass.
 
-### 4.2 Unused variables, state and components (ESLint: 160 in mobile files)
+### 4.2 ⬜ Unused variables, state and components (ESLint: 160 in mobile files, 153 today)
 
 | File | Count | Biggest items |
 |---|---|---|
@@ -99,7 +111,7 @@ For the desktop pass, also unreachable: `Sidebar`, `ClientDetailModal`, `Calenda
 
 ## 5. C: Missing or unused components
 
-### 5.1 Primitives (`components/mobile/ui/`)
+### 5.1 ⬜ Primitives (`components/mobile/ui/`)
 
 | Component | Today | Replaces |
 |---|---|---|
@@ -114,7 +126,7 @@ For the desktop pass, also unreachable: `Sidebar`, `ClientDetailModal`, `Calenda
 | `ConfirmSheet` | `DeleteSheet` x3, `ConfirmSheet`, per-screen delete sheets; `ConfirmModal` exists | |
 | `Toast` | `ProfileMobile`, `WebsiteMobile` | |
 
-### 5.2 Patterns
+### 5.2 ⬜ Patterns
 
 | Component / hook | Copies |
 |---|---|
@@ -128,13 +140,13 @@ For the desktop pass, also unreachable: `Sidebar`, `ClientDetailModal`, `Calenda
 | `MobilePage` (PageHeader + Menu/Notif sheets + Dock) | Dashboard, Calendar, Kollektivak |
 | `StepHeader`, `ChoiceCard` (create wizards) | OfferNew, NewSurvey, ProjectNew, Sablonok |
 
-### 5.3 Design tokens (breaks rule R7 today)
+### 5.3 ⬜ Design tokens (breaks rule R7 today)
 
 Literals in mobile: `#0E1116` 436x (is `--m-ink`), `#5A5F68` 290x (`--m-ink-2`), `#B71C1C` 139x (`--m-danger`), Bricolage font string 229x, card shadow 51x. `CARD_SHADOW` is declared in 10 files; module colours (`SURVEY_BG`, `PROJ_BG`, `CLIENTS_*`) are redeclared in 3-4 files each, although `--m-*` tokens exist. `STATUS_STYLE`, `TRADE_ORDER`, `TRADE_COLOR`, `TYPE_META` are also declared more than once.
 
 Fix: add `--m-shadow-card`, `--m-shadow-row`, `--m-font-head`; a few `.m-*` classes; one `lib/mobileStatus.js`.
 
-## 6. D: One item editor instead of three
+## 6. D: One item editor instead of three ⬜
 
 | Quote | Survey | Template |
 |---|---|---|
@@ -156,7 +168,7 @@ Also shared: `ItemRow`/`EntryRow`/`PendingItemRow`, `ProductSubCard` (x2), `Type
 
 The copies have already drifted. Settle these while merging:
 
-- **Bug:** the survey quantity field strips every non-digit (`ItemsMobile` ~522), so "2.5" becomes 25. The column is decimal and the quote sheet accepts decimals.
+- ⬜ **Bug:** the survey quantity field strips every non-digit (`ItemsMobile` ~522), so "2.5" becomes 25. The column is decimal and the quote sheet accepts decimals.
 - Survey cards and sheet print "Ft" and ignore the user's currency.
 - Supplier filter chips exist in quote and template pickers, not in the survey picker.
 
@@ -168,24 +180,26 @@ The one-sided endpoints are worth a look in the desktop pass, as possible featur
 
 ### 7.1 Pure functions (`lib/`), safest first
 
-| Module | Takes over | Copies today |
-|---|---|---|
-| `lib/calendar.js` | `toDay`, `diffDays`, `buildEvents`, `assignLanes` are **identical** in `CalendarMobile` and `CalendarDesktop`; `buildMonthData` nearly | 2-3 |
-| `normalizeHU` (exists in `lib/utils.js`) | local `norm = s => s.normalize('NFD')...` | 9 |
-| `lib/person.js` | `getInitials` / `initials`, `avatarColor` | 6+ / 2 |
-| `lib/statusStyles.js` | `STATUS_STYLE`, `STATUS_COLOR(S)`, `QUOTE_STATUS`, `QUOTE_BADGE`, project status styles | 6+ |
-| `lib/calculations.js` | quote total `reduce(... amount_huf)` | 26 |
-| `lib/passwordRules.js` | password checks in both profiles, invitation page, `AuthModal` (different wording each; R19 applies) | 4 |
-| `trialDaysLeft()` next to the billing rules | profile and subscription screens, both trees | 4 |
-| `scanInvoice()` in `lib/invoicePages.js` | OCR + AI + field mapping in `ProjectDetailMobile`, `QuickCostSheet`, desktop `NewExpenseModal`; `InvoiceCapture` already uses the lib. The copies differ slightly | 3 |
+| State | Module | Takes over | Copies today |
+|---|---|---|---|
+| ✅ `8db45c9` (as `lib/calendarEvents.js`) | `lib/calendar.js` | `toDay`, `diffDays`, `buildEvents`, `assignLanes` are **identical** in `CalendarMobile` and `CalendarDesktop`; `buildMonthData` nearly | 2-3 |
+| ⬜ | `normalizeHU` (exists in `lib/utils.js`) | local `norm = s => s.normalize('NFD')...` | 9 |
+| ⬜ | `lib/person.js` | `getInitials` / `initials`, `avatarColor` | 6+ / 2 |
+| ⬜ | `lib/statusStyles.js` | `STATUS_STYLE`, `STATUS_COLOR(S)`, `QUOTE_STATUS`, `QUOTE_BADGE`, project status styles | 6+ |
+| ⬜ | `lib/calculations.js` | quote total `reduce(... amount_huf)` | 26 |
+| ⬜ | `lib/passwordRules.js` | password checks in both profiles, invitation page, `AuthModal` (different wording each; R19 applies) | 4 |
+| ⬜ | `trialDaysLeft()` next to the billing rules | profile and subscription screens, both trees | 4 |
+| ⬜ | `scanInvoice()` in `lib/invoicePages.js` | OCR + AI + field mapping in `ProjectDetailMobile`, `QuickCostSheet`, desktop `NewExpenseModal`; `InvoiceCapture` already uses the lib. The copies differ slightly | 3 |
 
-### 7.2 API layer
+### 7.2 🟡 API layer
+
+✅ `d328c62`: every `/api/` call in the signed-in app goes through `apiFetch` / `fetchJson` (`docs/design/feedback.md`), enforced by a test. ⬜ No per-domain `lib/api/*` modules.
 
 `lib/api/{quotes,surveys,projects,payments,billing,website,...}.js` on the existing `fetchJson`. Today: 181 raw `fetch` calls in 28 mobile files; `fetchJson` is not used by any file.
 
 Extend `fetchJson` first: it throws only the message. Screens also need `status` and `code` (`LIMIT_REACHED`, read-only handling in `useReadOnlyUpgrade`). One error path then covers R10.
 
-### 7.3 Hooks
+### 7.3 ⬜ Hooks
 
 | Hook | Takes over | Used by |
 |---|---|---|
@@ -204,7 +218,7 @@ Extend `fetchJson` first: it throws only the message. Screens also need `status`
 | `useMediaUpload` | media and drawings (inline in OfferDetail JSX) | detail screens |
 | `useNavPrefix` | `isDemoMode ? '/demo' : ''` in 16 files | all |
 
-### 7.4 More shared UI found on the second reading
+### 7.4 ⬜ More shared UI found on the second reading
 
 | Component | Copies |
 |---|---|
@@ -216,13 +230,13 @@ Extend `fetchJson` first: it throws only the message. Screens also need `status`
 
 ### 7.5 Behaviour to check while refactoring (noticed in the code, not reproduced)
 
-- **Offer duplication in `OfferNewMobile`** copies sections and entries from the phone, one request each, so it can fail half-way. `/api/quotes/[id]/duplicate` exists (used by OfferDetail). Extend it for section selection.
-- **Collective colours:** OfferNew and ProjectNew call `podColor(collective_id)` and skip `color_slot`, so a collective may get a different colour there.
-- **`DashboardMobile` compact header** listens to `window.scrollY` (~372); if the page scrolls inside `.m-root`, it never fires.
+- ⬜ **Offer duplication in `OfferNewMobile`** copies sections and entries from the phone, one request each, so it can fail half-way. `/api/quotes/[id]/duplicate` exists (used by OfferDetail). Extend it for section selection.
+- ⬜ **Collective colours:** OfferNew and ProjectNew call `podColor(collective_id)` and skip `color_slot`, so a collective may get a different colour there.
+- ⬜ **`DashboardMobile` compact header** listens to `window.scrollY` (~372); if the page scrolls inside `.m-root`, it never fires.
 
 ## 8. Split plan: every mobile file over 500 lines
 
-15 live files (the 3 dead lists are deleted). Do sections 3-7 first: they shrink these before any split.
+⬜ unless marked. 15 files at the time (the 3 dead lists are deleted). Do sections 3-7 first: they shrink these before any split.
 
 **Layout**
 
@@ -241,7 +255,7 @@ Each sheet owns its own form state. The screen keeps only "which sheet, for whic
 
 Numbers are estimated lines per new file. All must land at 500 or below; aim for under 350 so there is room to grow.
 
-### 8.1 `ProjectDetailMobile` 3,321 (one component, 90 `useState`)
+### 8.1 `ProjectDetailMobile` 3,321 (one component, 90 `useState`) ⬜
 
 | New file | From (~lines) | Est. |
 |---|---|---|
@@ -258,7 +272,7 @@ Numbers are estimated lines per new file. All must land at 500 or below; aim for
 | `sheets/ProjectMenuSheets` (menu, edit, delete, target, status) | 2534-2701 | 220 |
 | hooks: `useProjectFinancials`, `useInvoiceDraft`, `usePaymentPlan`, `useDiaryEntry`, `useLabourEntry` | logic ~330-1285 | 80-200 each |
 
-### 8.2 `SablonokMobile` 2,986
+### 8.2 `SablonokMobile` 2,986 ⬜
 
 | New file | Est. |
 |---|---|
@@ -271,7 +285,7 @@ Numbers are estimated lines per new file. All must land at 500 or below; aim for
 | `form/ManualEditor` (section pods, rename) | 250 |
 | `gallery/QuoteGallerySheet`, `gallery/GenerateProgressSheet`, `gallery/AiGeneratorSection` | 200 + 120 + 80 |
 
-### 8.3 `OfferDetailMobile` 2,402
+### 8.3 `OfferDetailMobile` 2,402 ⬜
 
 | New file | Est. |
 |---|---|
@@ -282,7 +296,7 @@ Numbers are estimated lines per new file. All must land at 500 or below; aim for
 | `sheets/DictateSheets`, `MediaDrawer` (shared with survey) | 150 + 150 |
 | `useOfferDetail`, `useOfferDictation` | 250 + 150 |
 
-### 8.4 `SurveyDetailMobile` 2,187
+### 8.4 `SurveyDetailMobile` 2,187 ⬜
 
 `RoomCard` alone is ~550 lines, so it splits too.
 
@@ -294,7 +308,7 @@ Numbers are estimated lines per new file. All must land at 500 or below; aim for
 | `sheets/MetaSheet`, `PropInfoSheet`, `SurveyMenuSheets`, `MediaDrawer` use | 80 + 180 + 200 + 100 |
 | `useSurveyDetail`, `useRoomDictation` | 250 + 150 |
 
-### 8.5 `ElofizetesPageMobile` 1,521
+### 8.5 `ElofizetesPageMobile` 1,521 ⬜
 
 | New file | Est. |
 |---|---|
@@ -307,18 +321,18 @@ Money area: R19, advisor before editing.
 
 ### 8.6 The rest
 
-| File | Now | New files (est. lines) |
-|---|---|---|
-| `ItemsMobile` | 1,452 | screen 300 · `ItemRows` 180 · `ItemSheet` adapter 100 · `TemplateSheet` 200 · `useSurveyItems` 250 |
-| `NewSurveyMobile` | 1,093 | step switch 150 · `BlankFlow` 180 · `AiFlow` 150 · `DuplicateFlow` 150 · `PreCheckFlow` 250 · `usePreCheckWizard` 150 · `useSurveyCreate` 100 |
-| `ProfileMobile` | 1,025 | screen 250 (after ~170 dead lines) · one file per sheet 80-120 · `useProfileForm` 150 (one form object, not ~25 `useState`) |
-| `OfferItemsMobile` | 1,022 | screen 350 · `EntryRow` 120 · `OfferItemSheet` adapter 100 · rest to `ItemForm` |
-| `OfferNewMobile` | 1,002 | step switch 150 · one file per step (6 × 60-130) · `SectionPicker` 60 · `useOfferCreate` 200 |
-| `DashboardMobile` | 944 | screen 250 (after ~200 dead lines) · `QuickTiles` 100 · `PendingBanners` 100 · `ListSheets` 120 · `useDashboardData` 180 |
-| `KollektivakMobile` | 863 | screen 200 · `CollectiveBody` 200 · `MemberCard` 100 (today defined inside another component, so it remounts) · `sheets/` 250 |
-| `WebsiteMobile` | 743 | screen 250 · `SectionCard` 150 · `PublishSheet` / `DesignSheet` 180 · `useWebsiteBuilder` 200 |
-| `ClientDetailMobile` | 617 | screen 280 · `ClientEditSheet` 150 (same fields as `ClientFormMobile`: one `ClientFields`) · `SendPortalSheet` 80 · `DocumentTabs` 120 |
-| `CalendarMobile` | 601 | screen 200 · `MonthGrid` 150 · `lib/calendar.js` 150 |
+| State | File | Now | New files (est. lines) |
+|---|---|---|---|
+| ⬜ | `ItemsMobile` | 1,452 | screen 300 · `ItemRows` 180 · `ItemSheet` adapter 100 · `TemplateSheet` 200 · `useSurveyItems` 250 |
+| ⬜ | `NewSurveyMobile` | 1,093 | step switch 150 · `BlankFlow` 180 · `AiFlow` 150 · `DuplicateFlow` 150 · `PreCheckFlow` 250 · `usePreCheckWizard` 150 · `useSurveyCreate` 100 |
+| ⬜ | `ProfileMobile` | 1,025 | screen 250 (after ~170 dead lines) · one file per sheet 80-120 · `useProfileForm` 150 (one form object, not ~25 `useState`) |
+| ⬜ | `OfferItemsMobile` | 1,022 | screen 350 · `EntryRow` 120 · `OfferItemSheet` adapter 100 · rest to `ItemForm` |
+| ⬜ | `OfferNewMobile` | 1,002 | step switch 150 · one file per step (6 × 60-130) · `SectionPicker` 60 · `useOfferCreate` 200 |
+| ⬜ | `DashboardMobile` | 944 | screen 250 (after ~200 dead lines) · `QuickTiles` 100 · `PendingBanners` 100 · `ListSheets` 120 · `useDashboardData` 180 |
+| ✅ 429 `7952cbd` | `KollektivakMobile` | 863 | screen 200 · `CollectiveBody` 200 · `MemberCard` 100 (today defined inside another component, so it remounts) · `sheets/` 250 |
+| ⬜ | `WebsiteMobile` | 743 | screen 250 · `SectionCard` 150 · `PublishSheet` / `DesignSheet` 180 · `useWebsiteBuilder` 200 |
+| ✅ 417 `8db45c9` | `ClientDetailMobile` | 617 | screen 280 · `ClientEditSheet` 150 (same fields as `ClientFormMobile`: one `ClientFields`) · `SendPortalSheet` 80 · `DocumentTabs` 120 |
+| ✅ 283 `8db45c9` | `CalendarMobile` | 601 | screen 200 · `MonthGrid` 150 · `lib/calendar.js` 150 |
 
 ### 8.7 Under 500 today, watch
 
@@ -326,26 +340,27 @@ Money area: R19, advisor before editing.
 
 ### 8.8 Outside mobile (for the desktop pass)
 
-39 more source files are over 500 lines (36 UI/lib/CSS and 3 API routes). Largest: `globals.css` 2,353 (also holds mobile styles: split by area), `OfferDetailDesktop` ~2,150, `ProjectDetailClient` ~1,860, `SurveyDetailDesktop` ~1,690, `ElofizetesDesktop` 1,344, `landingI18n.js` 1,289.
+✅ Split or removed: desktop calendar, client page, invitation page, `AudioRecorder`, AI usage page (`8db45c9`, `7952cbd`), website builder `page.js` (old editor deleted, `7952cbd`). The desktop document lists were removed by the dashboard rebuild (`7cb6050`).
+⬜ Still large, among others: `globals.css`, `OfferDetailDesktop`, `ProjectDetailClient`, `SurveyDetailDesktop`, `ElofizetesDesktop`, `landingI18n.js`.
 
 ## 9. Rule violations seen on the way
 
-- **R2** hand-made fixed overlays: `SablonokMobile` (~127, ~1078, ~2246), `SurveyDetailMobile` (~2029-2067), `OfferDetailMobile` (~1785, ~1884), `ClientDetailMobile`, `ClientsListMobile`, `ProfileMobile`.
-- **R8** hard-coded Hungarian: "Elfogad" (`ItemsMobile`), "Mind" (`OfferItemsMobile`), `aria-label="Bezárás"` (`Sheet`), `"Törlés"` (`SheetFooterActions`, `OfferItemsMobile`), more in `NewSurveyMobile`, `JarvisSheet`, `UploadProgressBadge` (~19 aria-labels in total).
-- **R7** hex values in JSX: see 5.3.
+- ⬜ **R2** hand-made fixed overlays: `SablonokMobile` (~127, ~1078, ~2246), `SurveyDetailMobile` (~2029-2067), `OfferDetailMobile` (~1785, ~1884), `ClientDetailMobile`, `ClientsListMobile`, `ProfileMobile`.
+- ⬜ **R8** hard-coded Hungarian: "Elfogad" (`ItemsMobile`), "Mind" (`OfferItemsMobile`), `aria-label="Bezárás"` (`Sheet`), `"Törlés"` (`SheetFooterActions`, `OfferItemsMobile`), more in `NewSurveyMobile`, `JarvisSheet`, `UploadProgressBadge` (~19 aria-labels in total).
+- ⬜ **R7** hex values in JSX: see 5.3.
 
 ## 10. Order of work
 
 Small PRs, each checked on a phone. The safe unit tests do not cover this UI. Moving code and changing behaviour go in separate PRs.
 
-1. [ ] Delete unreachable files (section 3), including the old lists (section 2).
+1. [x] Delete unreachable files (section 3), including the old lists (section 2). `8db45c9`, `7952cbd`
 2. [ ] Remove dead code (section 4). Turn on the unused-variable lint rule, and add a `max-lines: 500` rule as a warning.
 3. [ ] Fix the survey quantity bug (section 6). Small and independent.
-4. [ ] Pure functions into `lib/` (7.1), with unit tests. Low risk, both trees benefit.
-5. [ ] `fetchJson` extension and API layer (7.2).
+4. [ ] Pure functions into `lib/` (7.1), with unit tests. Low risk, both trees benefit. *Started: calendar.*
+5. [x] One way to call the API (7.2). `d328c62` (domain modules not done)
 6. [ ] Tokens and primitives (5.3, 5.1). Migrate one screen first as the model.
 7. [ ] `ItemForm` + `ProductPicker` (6).
 8. [ ] Shared patterns (5.2, 7.4) and hooks (7.3). Subscription and permission hooks need the advisor.
-9. [ ] Split the big files (8), one per PR. Suggested model first: `ClientDetailMobile` (smallest risk), then `ProjectDetailMobile`.
+9. [ ] Split the big files (8), one per PR. *Done: `ClientDetailMobile`, `KollektivakMobile`, `CalendarMobile`. Suggested next: `WebsiteMobile`, then `ProjectDetailMobile`.*
 
 Done when no source file is over 500 lines and the lint rule can become an error.
