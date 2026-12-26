@@ -16,6 +16,7 @@ import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import useClientRights from '@/hooks/useClientRights';
 import useJobClient from '@/hooks/useJobClient';
 import { useApp } from '@/context/AppContext';
@@ -67,6 +68,8 @@ function OfferDetailMobileInner({ quoteId }) {
   const tS = useTranslations('surveyDetail');
   const tc = useTranslations('common');
   const tAR = useTranslations('audioRecorder');
+  const tD = useTranslations('drawings');
+  const { askDelete, confirmDialog } = useConfirmDelete();
   const router = useRouter();
   const isOnline = useOnline();
   const {
@@ -562,6 +565,16 @@ function OfferDetailMobileInner({ quoteId }) {
     }
   };
 
+  const askDeleteSection = (section) => {
+    setSectionMenuId(null);
+    const entryCount = (section.entries || []).length;
+    const drawingCount = quoteDrawings.filter(d => d.section_id === section.id).length;
+    // Items stay on the offer without a section; sketches of the section go with it
+    const extra = (entryCount ? ' ' + t('sectionItemsKept', { count: entryCount }) : '')
+      + (drawingCount ? tS('deleteEntryWith', { items: tS('deleteSurveyDrawings', { count: drawingCount }) }) : '');
+    askDelete(() => handleSectionDelete(section.id), { message: t('deleteSectionConfirm', { name: section.name, extra }) });
+  };
+
   const handleClientRemove = async () => {
     if (guardReadOnly()) return;
     const res = await apiFetch(`/api/quotes/${quoteId}`, {
@@ -984,7 +997,7 @@ function OfferDetailMobileInner({ quoteId }) {
                       <div style={{ fontWeight: 700, fontSize: 14, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{att.name}</div>
                       <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>{t('desktop.termsCustom')}</div>
                     </div>
-                    <button type="button" onClick={() => handleTermsDelete(att.id)}
+                    <button type="button" onClick={() => { if (guardReadOnly()) return; askDelete(() => handleTermsDelete(att.id), { name: att.name }); }}
                       style={{ width: 36, height: 36, borderRadius: 18, background: 'rgba(185,28,28,0.3)', border: 0, color: '#FCA5A5', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
                     </button>
@@ -1134,6 +1147,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Sheets */}
 
+      {confirmDialog}
       {transfer.element}
 
       {/* Action menu */}
@@ -1541,7 +1555,7 @@ function OfferDetailMobileInner({ quoteId }) {
             <CloseBtn onClick={() => setMode(null)} />
           </div>
           <SheetRowInline icon="swap" label={t('clientChangeAction')} onClick={() => { setClientSearch(''); setMode('clientPicker'); }} />
-          <SheetRowInline icon="trash" label={t('clientRemoveAction')} onClick={() => { setMode(null); handleClientRemove(); }} danger />
+          <SheetRowInline icon="trash" label={t('clientRemoveAction')} onClick={() => { if (guardReadOnly()) return; setMode(null); askDelete(handleClientRemove, { title: t('clientRemoveAction'), confirmLabel: t('clientRemoveAction'), message: t('clientRemoveConfirm', { name: client.name }) }); }} danger />
         </Sheet>
       )}
 
@@ -1640,7 +1654,7 @@ function OfferDetailMobileInner({ quoteId }) {
             {canEditSection && <SheetRowInline icon="mic" label={tM('roomDictate')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); if (!canUseAI) { setAiUpgradeOpen(true); return; } setDictateSection({ sectionId: sectionMenuId, sectionName: menuSec.name, hasEntries: entryCount > 0 }); }} />}
             {canEditSection && <SheetRowInline icon="dims" label={tM('templateDimsMenu')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="edit" label={tc('edit')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
-            {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => handleSectionDelete(sectionMenuId)} danger />}
+            {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => { if (guardReadOnly()) return; askDeleteSection(menuSec); }} danger />}
             </div>
             <div style={{ height: 1, background: '#EDEBE5', margin: '4px 0' }} />
             <SheetRowInline icon="filetext" label={t('mediaDocumentsTitle')} onClick={() => { setSectionMenuId(null); setSectionMediaCtx({ sectionId: sectionMenuId, mode: 'documents' }); }} />
@@ -1723,6 +1737,7 @@ function OfferDetailMobileInner({ quoteId }) {
               <div style={{ flex: 1, padding: '0 14px 8px', boxSizing: 'border-box' }}>
                 {isDraw ? (
                   <DrawingsSection
+                    confirmDelete={(run) => { if (guardReadOnly()) return; askDelete(run, { message: tD('deleteConfirm') }); }}
                     drawings={drawings}
                     canEdit={!isLocked && !isCollectiveFrozen}
                     triggerCount={triggerNew}
@@ -1747,7 +1762,7 @@ function OfferDetailMobileInner({ quoteId }) {
                         style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 18, background: '#fff', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 8px 16px -12px rgba(14,17,22,0.3)', marginBottom: 8, textDecoration: 'none', color: 'var(--m-ink)' }}>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D3FD1" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6"/></svg>
                         <span style={{ flex: 1, fontSize: 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.r2_key?.split('/').pop() || 'Dokumentum'}</span>
-                        <button onClick={e => { e.preventDefault(); handleDelete(item); }} disabled={mediaDeleting === item.id}
+                        <button onClick={e => { e.preventDefault(); if (guardReadOnly()) return; askDelete(() => handleDelete(item), { message: tS('deleteMediaConfirm') }); }} disabled={mediaDeleting === item.id}
                           style={{ width: 32, height: 32, borderRadius: 16, background: '#FEE2E2', border: 0, color: '#B91C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
                         </button>
@@ -1770,7 +1785,7 @@ function OfferDetailMobileInner({ quoteId }) {
                                   ? <div style={{ width: '100%', height: '100%', background: '#1a1a2e', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 24 }}>▶</div>
                                   : <img src={item.thumbnail_url || item.cdn_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                               </button>
-                              <button onClick={() => handleDelete(item)} disabled={mediaDeleting === item.id}
+                              <button onClick={() => { if (guardReadOnly()) return; askDelete(() => handleDelete(item), { message: tS('deleteMediaConfirm') }); }} disabled={mediaDeleting === item.id}
                                 style={{ position: 'absolute', top: 5, right: 5, width: 26, height: 26, borderRadius: 13, background: 'rgba(183,28,28,.85)', border: 0, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                               </button>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import { apiFetch } from '@/lib/apiFetch';
 import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import SheetTitle from '@/components/mobile/itemForm/SheetTitle';
@@ -92,6 +93,8 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
     setSaving(false);
   };
 
+  const { askDelete, confirmDialog } = useConfirmDelete();
+
   const handleDelete = async () => {
     setDeleting(true);
     try { await onDelete(); onClose(); } catch {}
@@ -105,6 +108,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
   const canSave = !saving && desc.trim() && amount > 0;
 
   return (
+    <>
     <Sheet
       onClose={onClose}
       ariaLabel={isEdit ? t('entryModalEdit') : t('entryModalAdd')}
@@ -113,7 +117,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
         isEdit ? (
           /* Edit mode: [trash icon] [Update wide] — 1 row */
           <div style={{ display: 'flex', gap: 10 }}>
-            <button type="button" onClick={handleDelete} disabled={deleting} aria-label={tS('itemsDeleteBtn')}
+            <button type="button" onClick={() => askDelete(handleDelete, { name: desc })} disabled={deleting} aria-label={tS('itemsDeleteBtn')}
               style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
               {deleting
                 ? <span style={{ fontSize: 18 }}>…</span>
@@ -172,5 +176,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
           title={t('entryProductPickerTitle')} placeholder={t('entryProductPickerPlaceholder')} emptyText={t('entryProductPickerEmpty')} />
       )}
     </Sheet>
+    {confirmDialog}
+    </>
   );
 }

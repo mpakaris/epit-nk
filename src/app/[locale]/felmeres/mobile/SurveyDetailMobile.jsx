@@ -8,6 +8,7 @@ import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import { useApp } from '@/context/AppContext';
 import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import BottomSheet from '@/components/mobile/BottomSheet';
@@ -111,6 +112,7 @@ function SurveyDetailMobileInner() {
   const tM      = useTranslations('mobilePods');
   const tc      = useTranslations('common');
   const tD      = useTranslations('drawings');
+  const { askDelete, confirmDialog } = useConfirmDelete();
 
   const {
     loading, dataReady, surveys, quotes, projects, clients, collectives,
@@ -456,11 +458,24 @@ function SurveyDetailMobileInner() {
     },
   ].filter(Boolean);
 
+  const askDeleteRoom = (roomId) => {
+    const room = entries.find(e => e.id === roomId);
+    if (!room) return;
+    const mediaCount = room.media?.length || 0;
+    const drawingCount = drawings.filter(d => d.entry_id === roomId).length;
+    const parts = [
+      mediaCount && t('deleteSurveyMedia', { count: mediaCount }),
+      drawingCount && t('deleteSurveyDrawings', { count: drawingCount }),
+    ].filter(Boolean);
+    const detail = parts.length ? t('deleteEntryWith', { items: parts.join(', ') }) : '';
+    askDelete(() => deleteSurveyEntry(id, roomId), { message: t('deleteEntryConfirm', { name: room.name, detail }) });
+  };
+
   const roomMenuItems = [
     { open: true, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>, label: tM('roomAddItem'), onClick: () => { if (guardReadOnly()) return; closeSheet(); if (activeRoomId) setItemSheet({ mode: 'add', entryId: activeRoomId }); } },
     { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 012-2h12a2 2 0 012 2v2M4 8h16v12H4zM9 12h6"/></svg>, label: tM('roomDimsBtn'), onClick: () => { if (guardReadOnly()) return; closeSheet(); if (activeRoomId) setEditRoomEntry(entries.find(e => e.id === activeRoomId) || null); } },
     { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 3l5 5L9 20H4v-5z"/></svg>, label: tM('roomEditAction'), onClick: () => { if (guardReadOnly()) return; closeSheet(); if (activeRoomId) setEditRoomEntry(entries.find(e => e.id === activeRoomId) || null); } },
-    { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>, label: tM('roomDeleteAction'), onClick: async () => { closeSheet(); if (activeRoomId) { try { await deleteSurveyEntry(id, activeRoomId); } catch { /* ignore */ } } }, danger: true },
+    { icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>, label: tM('roomDeleteAction'), onClick: () => { if (guardReadOnly()) return; closeSheet(); if (activeRoomId) askDeleteRoom(activeRoomId); }, danger: true },
   ];
 
   // Room changes are for the owner or whoever made the section
@@ -984,7 +999,7 @@ function SurveyDetailMobileInner() {
                   <img src={item.thumbnail_url || item.drive_view_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </button>
                 {showOwnerActions && (
-                  <button type="button" onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; deleteSurveyMedia(item.id, id, null, 'layout'); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  <button type="button" onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; askDelete(() => deleteSurveyMedia(item.id, id, null, 'layout'), { message: t('deleteMediaConfirm') }); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
                   </button>
                 )}
@@ -1019,7 +1034,7 @@ function SurveyDetailMobileInner() {
               <div key={d.id} style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', aspectRatio: '4/3', background: '#F7F5EF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <button type="button" onClick={() => { if (isOwner || isKollektivOwner) { if (guardReadOnly()) return; setSheet(null); setSketchEntryId(null); setEditingSketch(d); setShowSketch(true); } else { setPreviewSketch(d); } }} style={{ width: '100%', height: '100%', padding: 8, boxSizing: 'border-box', border: 0, background: 'transparent', cursor: 'pointer' }}><SvgImage svg={d.svg_data} /></button>
                 {showOwnerActions && (
-                  <button type="button" onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; deleteSurveyDrawing(id, d.id); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  <button type="button" onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; askDelete(() => deleteSurveyDrawing(id, d.id), { message: tD('deleteConfirm') }); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
                   </button>
                 )}
@@ -1089,7 +1104,7 @@ function SurveyDetailMobileInner() {
                       )}
                     </button>
                     {(
-                      <button onClickCapture={mayChange({ created_by: item.uploaded_by }) ? undefined : ownerOnlyClick} type="button" onClick={() => { if (guardReadOnly()) return; deleteSurveyMedia(item.id, id, sheetEntry.id, 'photo'); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                      <button onClickCapture={mayChange({ created_by: item.uploaded_by }) ? undefined : ownerOnlyClick} type="button" onClick={() => { if (guardReadOnly()) return; askDelete(() => deleteSurveyMedia(item.id, id, sheetEntry.id, 'photo'), { message: t('deleteMediaConfirm') }); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
                       </button>
                     )}
@@ -1133,7 +1148,7 @@ function SurveyDetailMobileInner() {
                       onClick={() => { if (isOwner || !!myCollectiveRole) { if (guardReadOnly()) return; setRoomSketchSheet(null); setSketchEntryId(roomSketchSheet); setEditingSketch(d); setShowSketch(true); } else { setPreviewSketch(d); } }}
                       style={{ width: '100%', height: '100%', padding: 8, boxSizing: 'border-box', border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SvgImage svg={d.svg_data} /></button>
                     {(
-                      <button onClickCapture={mayChange(d) ? undefined : ownerOnlyClick} type="button" onClick={() => { if (guardReadOnly()) return; deleteSurveyDrawing(id, d.id); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                      <button onClickCapture={mayChange(d) ? undefined : ownerOnlyClick} type="button" onClick={() => { if (guardReadOnly()) return; askDelete(() => deleteSurveyDrawing(id, d.id), { message: tD('deleteConfirm') }); }} style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: 16, border: 0, background: 'rgba(14,17,22,0.65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
                       </button>
                     )}
@@ -1167,7 +1182,7 @@ function SurveyDetailMobileInner() {
         <div style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(14,17,22,0.95)', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', flexShrink: 0 }}>
             {showOwnerActions && (
-              <button type="button" onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; deleteSurveyDrawing(id, previewSketch.id); setPreviewSketch(null); }} style={{ height: 44, padding: '0 16px', border: 0, borderRadius: 22, background: 'rgba(183,28,28,0.9)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+              <button type="button" onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; const drawingId = previewSketch.id; askDelete(async () => { await deleteSurveyDrawing(id, drawingId); setPreviewSketch(null); }, { message: tD('deleteConfirm') }); }} style={{ height: 44, padding: '0 16px', border: 0, borderRadius: 22, background: 'rgba(183,28,28,0.9)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
                 {tc('delete')}
               </button>
             )}
@@ -1297,6 +1312,7 @@ function SurveyDetailMobileInner() {
         />
       </div>
 
+      {confirmDialog}
       {transfer.element}
     </div>
   );

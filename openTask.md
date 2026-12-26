@@ -432,3 +432,7 @@ Open:
 - [ ] Phones have no "add work hours" button since `19e4ee4`; the unreachable form is removed. Confirm this is wanted.
 - [ ] These can never open (their state is only ever set to closed). Check each: lost feature or dead code?
   `SurveyDetailMobile` `appSheet` · `WebsiteMobile` `showQr` · `ElofizetesPageMobile` `subOkData` and `ElofizetesDesktop` `cancelSuccessModal` (success messages after subscribing/cancelling may never show) · `SurveyDetailDesktop` `openItemMenuId` · `ProjectDetailClient` `successMsg` · `superadmin/page` `successMsg`, `confirmModal` · `superadmin/ajanlatok` `confirmModal`, `alertModal` · `KnowledgeBasePanel` `source` · `LockedDocumentModal` `retrying`
+
+## Desktop delete confirmations (found 2026-12-26)
+- [ ] Desktop offer: the sketch trash button (`DrawingsSection`) deletes without asking. Pass it `confirmDelete`, as mobile does.
+- [ ] Desktop offer: the delete-section message says the items are deleted too, but the API keeps them without a section.

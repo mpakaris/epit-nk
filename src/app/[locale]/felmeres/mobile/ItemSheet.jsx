@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import SheetTitle from '@/components/mobile/itemForm/SheetTitle';
 import TypeGrid from '@/components/mobile/itemForm/TypeGrid';
@@ -117,6 +118,8 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
     setSaving(false);
   };
 
+  const { askDelete, confirmDialog } = useConfirmDelete();
+
   const handleDelete = async () => {
     setDeleting(true);
     try { await onDelete(); onClose(); } catch {}
@@ -126,6 +129,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
   const units = UNITS_BY_TYPE[type] || UNITS_BY_TYPE.other;
 
   return (
+    <>
     <Sheet
       onClose={onClose}
       ariaLabel={isEdit ? tM('itemsEditSheetTitle') : tM('itemsManualSheetTitle')}
@@ -135,7 +139,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
           <div style={{ display: 'flex', gap: 10 }}>
             <button
               type="button"
-              onClick={handleDelete}
+              onClick={() => askDelete(handleDelete, { name: desc })}
               disabled={deleting}
               aria-label={tS('itemsDeleteBtn')}
               style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
@@ -216,5 +220,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
           title={tM('itemProductPickerTitle')} placeholder={tM('itemProductPickerPlaceholder')} emptyText={tM('itemProductPickerEmpty')} />
       )}
     </Sheet>
+    {confirmDialog}
+    </>
   );
 }

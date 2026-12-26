@@ -4,6 +4,7 @@ import AiWorking from '@/components/mobile/AiWorking';
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import useClientRights from '@/hooks/useClientRights';
 import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useApp } from '@/context/AppContext';
@@ -41,6 +42,7 @@ export default function NewSurveyMobile() {
   const tS = useTranslations('surveys');
   const tc = useTranslations('common');
   const tP = useTranslations('preCheck');
+  const { askDelete, confirmDialog } = useConfirmDelete();
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -711,7 +713,7 @@ export default function NewSurveyMobile() {
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       Szerkesztés
                     </button>
-                    <button type="button" onClick={() => handlePcDeleteQuestion(q.id)}
+                    <button type="button" onClick={() => askDelete(() => handlePcDeleteQuestion(q.id), { name: q.text })}
                       style={{ height: 40, padding: '0 16px', border: 0, borderRadius: 20, background: '#FEE2E2', color: '#B91C1C', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                       {tP('questionDeleteBtn')}
@@ -1031,6 +1033,7 @@ export default function NewSurveyMobile() {
         )}
       </div>
 
+      {confirmDialog}
       <UpgradeModal isOpen={!!upgradeDocType} onClose={() => setUpgradeDocType(null)} docType={upgradeDocType} />
 
       {clientSheet && (

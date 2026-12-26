@@ -214,6 +214,8 @@
     "newClient": "Neuer Kunde"
   },
   "quotes": {
+    "clientRemoveConfirm": "{name} aus diesem Angebot entfernen? Die Kundendaten bleiben erhalten.",
+    "sectionItemsKept": "{count} Positionen bleiben im Angebot, ohne Abschnitt.",
     "pageTitle": "Angebote",
     "pageSubtitle": "An Kunden gesendete Angebote und deren Status",
     "searchPlaceholder": "Suche nach Titel oder Kunde",
@@ -3211,6 +3213,7 @@
     "pod3CardText": "Hier informieren wir dich, wenn Änderungen an deinen Vorlagen sinnvoll wären. Keine Sorge – du erhältst eine E-Mail, sobald unser Algorithmus eine Empfehlung hat."
   },
   "drawings": {
+    "deleteConfirm": "Diese Skizze löschen?",
     "drawLabel": "Skizze zeichnen",
     "newTitle": "Neue Skizze",
     "editTitle": "Skizze bearbeiten",
@@ -3369,6 +3372,7 @@
     "sectionProjects": "Projekte"
   },
   "mobilePods": {
+    "rejectAllConfirm": "Alle {count} vorgeschlagenen Positionen löschen?",
     "addStep": "{step} hinzufügen",
     "createAppointment": "Termin",
     "pipeline": {

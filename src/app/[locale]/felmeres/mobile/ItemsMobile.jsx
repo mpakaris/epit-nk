@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import { useApp } from '@/context/AppContext';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
@@ -46,6 +47,7 @@ function ItemsMobileInner() {
   const tM           = useTranslations('mobilePods');
   const tS           = useTranslations('surveyDetail');
   const tc           = useTranslations('common');
+  const { askDelete, confirmDialog } = useConfirmDelete();
 
   const {
     loading, dataReady, surveys,
@@ -207,14 +209,20 @@ function ItemsMobileInner() {
     );
   };
 
-  const handleRejectAll = async () => {
+  const rejectAll = async () => {
     await Promise.allSettled(
       suggestions.map(i => deleteSurveyItem(surveyId, i.id).catch(() => {}))
     );
   };
 
-  const handleRejectOne = async (id) => {
-    await deleteSurveyItem(surveyId, id).catch(() => {});
+  const handleRejectAll = () => {
+    if (isReadOnly) { openUpgrade(); return; }
+    askDelete(rejectAll, { message: tM('rejectAllConfirm', { count: suggestions.length }) });
+  };
+
+  const handleRejectOne = (item) => {
+    if (isReadOnly) { openUpgrade(); return; }
+    askDelete(() => deleteSurveyItem(surveyId, item.id), { name: item.description });
   };
 
   const handleSaveItem = async (fields) => {
@@ -397,7 +405,7 @@ function ItemsMobileInner() {
                       key={item.id}
                       item={item}
                       onAccept={() => updateSurveyItem(surveyId, item.id, { is_confirmed: true })}
-                      onDismiss={() => handleRejectOne(item.id)}
+                      onDismiss={() => handleRejectOne(item)}
                     />
                   )
                 )}
@@ -549,6 +557,7 @@ function ItemsMobileInner() {
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>
 
+      {confirmDialog}
     </div>
   );
 }

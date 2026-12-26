@@ -133,6 +133,8 @@
     "newClient": "Új ügyfél"
   },
   "quotes": {
+    "clientRemoveConfirm": "Eltávolítja {name} ügyfelet az ajánlatból? Az ügyfél adatai megmaradnak.",
+    "sectionItemsKept": "{count} tétel az ajánlatban marad, szakasz nélkül.",
     "pageTitle": "Ajánlatok",
     "pageSubtitle": "Ügyfeleknek küldött árajánlatok és státuszaik",
     "searchPlaceholder": "Keresés cím vagy ügyfél szerint",
@@ -3211,6 +3213,7 @@
     "pod3CardText": "Ide fogjuk jelezni, ha szükséges változtatást tennünk a sablonokban. Ne aggódj – emailben értesítünk, ha az algoritmusunk javaslatot tesz."
   },
   "drawings": {
+    "deleteConfirm": "Törli ezt a vázlatot?",
     "drawLabel": "Vázlat rajzolása",
     "newTitle": "Új vázlat",
     "editTitle": "Vázlat szerkesztése",
@@ -3369,6 +3372,7 @@
     "sectionProjects": "Projektek"
   },
   "mobilePods": {
+    "rejectAllConfirm": "Törli mind a(z) {count} javasolt tételt?",
     "addStep": "{step} hozzáadása",
     "createAppointment": "Időpont",
     "pipeline": {

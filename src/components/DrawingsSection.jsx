@@ -9,7 +9,7 @@ import DrawingPad from '@/components/DrawingPad';
 import useMobile from '@/hooks/useMobile';
 
 
-export default function DrawingsSection({ drawings = [], onSave, onDelete, canEdit = true, canAdd = canEdit, canDelete = canEdit, compact = false, triggerCount = 0, hideHeader = false }) {
+export default function DrawingsSection({ drawings = [], onSave, onDelete, canEdit = true, canAdd = canEdit, canDelete = canEdit, compact = false, triggerCount = 0, hideHeader = false, confirmDelete }) {
   const t  = useTranslations('drawings');
   const tc = useTranslations('common');
 
@@ -102,7 +102,7 @@ export default function DrawingsSection({ drawings = [], onSave, onDelete, canEd
               {canDelete && (
                 <button
                   type="button"
-                  onClick={(e) => { e.stopPropagation(); handleDelete(d.id); }}
+                  onClick={(e) => { e.stopPropagation(); if (confirmDelete) confirmDelete(() => handleDelete(d.id)); else handleDelete(d.id); }}
                   disabled={deleting === d.id}
                   style={{ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, background: deleting === d.id ? 'rgba(0,0,0,.35)' : 'rgba(183,28,28,.85)', border: 0, color: '#fff', cursor: deleting === d.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}
                   aria-label={tc('delete')}
