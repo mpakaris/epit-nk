@@ -122,7 +122,7 @@ export function makeSurveyActions({
       }));
     }
     return data.media;
-  };
+  });
 
   const deleteSurveyMedia = async (mediaId, surveyId, entryId = null, mediaType = 'photo') => {
     const survey = surveys.find(s => s.id === surveyId);
@@ -258,11 +258,11 @@ export function makeSurveyActions({
     }));
   };
 
-  const generateSurveyEntryItems = async (surveyId, entryId, { deltaPrompt, includeProducts = false, labourOnly = false } = {}) => {
+  const generateSurveyEntryItems = async (surveyId, entryId, { deltaPrompt, includeProducts = false } = {}) => {
     const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entryId}/generate-items`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...(deltaPrompt ? { deltaPrompt } : {}), includeProducts, labourOnly }),
+      body: JSON.stringify({ ...(deltaPrompt ? { deltaPrompt } : {}), includeProducts }),
     });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a tételek generálásakor');

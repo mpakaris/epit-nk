@@ -3,7 +3,7 @@ export async function copyQuoteSections({ source, sectionIds, quoteId, userId, c
   const sections = (source.sections || []).filter(s => sectionIds.has(s.id));
   const entries = source.entries || [];
   const copyEntry = (e, sectionId) => createQuoteEntry({
-    quoteId, userId, workDescription: e.work_description, amountHuf: e.amount_huf,
+    quoteId, userId, workDescription: e.work_description, amountHuf: e.amount_huf, steps: e.steps,
     notes: e.notes || '', entryType: e.entry_type, quantity: e.quantity, unit: e.unit,
     unitPrice: e.unit_price, sectionId, product: e,
   });

@@ -120,7 +120,6 @@ function OfferDetailMobileInner({ quoteId }) {
   const [dictateEntries,      setDictateEntries]      = useState([]);
   const [dictatePromptText,   setDictatePromptText]   = useState('');
   const [dictateGenerating,   setDictateGenerating]   = useState(false);
-  const [dictateLabourOnly,   setDictateLabourOnly]   = useState(false);
   const { allowed: canUseAI, upgradeTarget: aiUpgradeTarget } = useFeatureGate('ai_prompts');
   const { allowed: canCreateDoc, upgradeTarget: createUpgradeTarget } = useFeatureGate('document_create', {
     inCollective: !!quote?.collective_id,
@@ -319,6 +318,7 @@ function OfferDetailMobileInner({ quoteId }) {
             notes:                     e.notes || null,
             pricing_product_id:        e.pricing_product_id        ?? null,
             pricing_product_name:      e.pricing_product_name      ?? null,
+            steps:                     e.steps,
             pricing_product_url:       e.pricing_product_url       ?? null,
             pricing_product_image_url: e.pricing_product_image_url ?? null,
           }),
@@ -347,7 +347,7 @@ function OfferDetailMobileInner({ quoteId }) {
       const res = await apiFetch(`/api/quotes/${quoteId}/sections/${dictateSection.sectionId}/generate-entries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transcript: dictatePromptText.trim(), labourOnly: dictateLabourOnly }),
+        body: JSON.stringify({ transcript: dictatePromptText.trim() }),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || t('errorUnknown'));
       const { entries } = await res.json();
@@ -645,7 +645,7 @@ function OfferDetailMobileInner({ quoteId }) {
         </button>
       </div>
 
-      <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 200px)', background: '#121110' }}>
+      <div className="m-scroll" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)', background: '#121110' }}>
         {/* Violet header */}
         <header style={{ position: 'relative', overflow: 'hidden', boxSizing: 'border-box', padding: 'max(18px, env(safe-area-inset-top)) 16px 20px', borderRadius: '0 0 32px 32px', background: 'var(--m-offer, #6D3FD1)', color: '#fff', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span aria-hidden="true" style={{ position: 'absolute', right: -90, top: -120, width: 300, height: 300, borderRadius: 150, background: 'rgba(255,255,255,0.10)' }} />
@@ -1012,6 +1012,24 @@ function OfferDetailMobileInner({ quoteId }) {
                   <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)' }}>{t('desktop.termsNone')}</span>
                 )}
                 </div>
+
+        {/* Page actions, after the content — Preview (flex:1) · Send (flex:2) */}
+        <div style={{ padding: '14px 16px 0', display: 'flex', gap: 10 }}>
+          {/* Preview — left, narrower */}
+          <button aria-label={t('actionPreview')} onClickCapture={ownerOnly} onClick={() => router.push(p(`/ajanlatok/${quoteId}/nyomtatas`))}
+            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#fff', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zM14 2v6h6M4 13h16M8 17h8"/></svg>
+            {t('actionPreview')}
+          </button>
+          {/* Send — right, wider (owners/admins only) */}
+          {(canOwnerAct || isMember) && (
+            <button onClickCapture={ownerOnly} aria-label={quote?.status === 'sent' ? t('actionResend') : t('actionSend')} onClick={() => { if (guardReadOnly()) return; openSendSheet(); }} disabled={isLocked}
+              style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: !isLocked ? 'var(--m-offer, #6D3FD1)' : 'rgba(255,255,255,0.15)', color: '#fff', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: !isLocked ? 'pointer' : 'default' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
+              {quote?.status === 'sent' ? t('actionResend') : t('actionSend')}
+            </button>
+          )}
+        </div>
               </SectionPod>
             );
           })()}
@@ -1050,9 +1068,7 @@ function OfferDetailMobileInner({ quoteId }) {
           }
         >
           <DescribeWork title={tM('roomDescribeWork')} hint={tM('itemsTextInputPlaceholder')} placeholder={tM('itemsTextInputPlaceholder')} micLabel={tM('itemsDictateBtn')}
-            text={dictatePromptText} onText={setDictatePromptText} color="var(--m-offer, #6D3FD1)" recorderHint={dictateSection.sectionName}
-            labourOnly={dictateLabourOnly} onToggleLabourOnly={() => setDictateLabourOnly(p => !p)}
-            labels={{ labourOnly: tM('labourOnlyLabel'), labourAndMaterial: tM('labourAndMaterialLabel') }} />
+            text={dictatePromptText} onText={setDictatePromptText} color="var(--m-offer, #6D3FD1)" recorderHint={dictateSection.sectionName} />
         </Sheet>
       )}
 
@@ -1083,7 +1099,10 @@ function OfferDetailMobileInner({ quoteId }) {
               return (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 12, background: m.bg }}>
                   <span style={{ width: 7, height: 7, borderRadius: 4, background: m.fg, flexShrink: 0 }} />
-                  <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: '#0E1116' }}>{e.work_description}</span>
+                  <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, color: '#0E1116' }}>
+                    {e.work_description}
+                    <ItemExtras note={e.notes} steps={e.steps} />
+                  </span>
                   {e.unit_price > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>{formatMoney(Math.round((e.quantity ?? 1) * e.unit_price), userCurrency)}</span>}
                 </div>
               );
@@ -1119,24 +1138,6 @@ function OfferDetailMobileInner({ quoteId }) {
           userCurrency={userCurrency}
         />
       )}
-
-      {/* Sticky action bar — Preview (flex:1) · Send (flex:2) */}
-      <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: 'linear-gradient(to top, #121110 65%, rgba(0,0,0,0))', display: 'flex', gap: 10 }}>
-        {/* Preview — left, narrower */}
-        <button aria-label={t('actionPreview')} onClickCapture={ownerOnly} onClick={() => router.push(p(`/ajanlatok/${quoteId}/nyomtatas`))}
-          style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#fff', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zM14 2v6h6M4 13h16M8 17h8"/></svg>
-          {t('actionPreview')}
-        </button>
-        {/* Send — right, wider (owners/admins only) */}
-        {(canOwnerAct || isMember) && (
-          <button onClickCapture={ownerOnly} aria-label={quote?.status === 'sent' ? t('actionResend') : t('actionSend')} onClick={() => { if (guardReadOnly()) return; openSendSheet(); }} disabled={isLocked}
-            style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: !isLocked ? 'var(--m-offer, #6D3FD1)' : 'rgba(255,255,255,0.15)', color: '#fff', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: !isLocked ? 'pointer' : 'default', boxShadow: '0 10px 22px -10px rgba(14,17,22,0.4)' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>
-            {quote?.status === 'sent' ? t('actionResend') : t('actionSend')}
-          </button>
-        )}
-      </div>
 
       {/* Sheets */}
 

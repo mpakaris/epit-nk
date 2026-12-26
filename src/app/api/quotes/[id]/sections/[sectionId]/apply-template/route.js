@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { isPendingSuggestion } from '@/lib/templateAccess';
+import { workOnly } from '@/lib/labourPrompt';
 import { checkGate } from '@/lib/checkGate';
 import { isActiveMember, closedOfferResponse, isDocOwner } from '@/lib/docAccess';
 
@@ -58,10 +60,6 @@ export async function POST(request, { params }) {
   const statusBlocked = await checkCollectiveStatus(admin, quote.collective_id);
   if (statusBlocked) return statusBlocked;
 
-  const templateGate = checkGate(profile, 'templates_manual');
-  if (!templateGate.allowed)
-    return Response.json({ error: templateGate.error, upgrade_required: templateGate.upgradeTarget }, { status: 403 });
-
   const closed = await closedOfferResponse(admin, quoteId, profile?.role);
   if (closed) return closed;
 
@@ -72,11 +70,18 @@ export async function POST(request, { params }) {
 
   // Fetch template entries (include qty_formula for dimension cross-reference)
   const { data: template } = await admin.from('templates')
-    .select('id, name, owner_id, collective_id, is_platform, template_entries(id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, pricing_product_id, pricing_product_name)')
+    .select('id, name, owner_id, collective_id, is_platform, source, trade, template_entries(id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, pricing_product_id, pricing_product_name)')
     .eq('id', template_id).single();
   const usable = !!template && (isSuperAdmin || template.is_platform || template.owner_id === user.id
     || (!!template.collective_id && await isActiveMember(admin, template.collective_id, user.id)));
   if (!usable) return Response.json({ error: 'Sablon nem található' }, { status: 404 });
+
+  // Default templates are open to every tier; own ones need Basic. Before anything is replaced.
+  const templateGate = checkGate(profile, template.is_platform ? 'templates_default' : 'templates_manual');
+  if (!templateGate.allowed)
+    return Response.json({ error: templateGate.error, upgrade_required: templateGate.upgradeTarget }, { status: 403 });
+  if (!template.is_platform && isPendingSuggestion(template))
+    return Response.json({ error: 'Előbb hagyd jóvá ezt a sablonjavaslatot.' }, { status: 403 });
 
   // Fetch section dimensions for quantity cross-reference
   const { data: section } = await admin.from('quote_sections')
@@ -90,7 +95,9 @@ export async function POST(request, { params }) {
     await admin.from('quote_entries').delete().eq('section_id', sectionId).eq('quote_id', quoteId);
   }
 
-  const rows = (template.template_entries || [])
+  // The default templates still list materials; offers carry labour only
+  const lines = template.is_platform ? workOnly(template.template_entries) : (template.template_entries || []);
+  const rows = lines
     .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
     .map(e => {
       const qty = calcQty(e, section || {});

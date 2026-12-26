@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { pickableTemplates } from '@/lib/templateAccess';
 import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import { SURVEY_BG } from './surveyItemShared';
 
@@ -37,6 +39,7 @@ export function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
   const [error,        setError]        = useState(false);
   const [platform,     setPlatform]     = useState([]);
   const [userTmpls,    setUserTmpls]    = useState([]);
+  const { allowed: canUseOwn } = useFeatureGate('templates_manual');
   const [tab,          setTab]          = useState('platform');
   const [query,        setQuery]        = useState('');
   const [preview,      setPreview]      = useState(null);
@@ -63,7 +66,7 @@ export function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
     setApplying(false);
   };
 
-  const activeList = tab === 'platform' ? platform : userTmpls;
+  const activeList = tab === 'platform' ? platform : pickableTemplates(userTmpls, canUseOwn);
   const q = query.trim().toLowerCase();
   const filtered = q
     ? activeList.filter(t =>

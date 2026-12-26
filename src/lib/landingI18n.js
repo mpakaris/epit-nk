@@ -36,7 +36,7 @@ export const LANDING_I18N = {
       basicName:        'Alap',
       basicTag:         'Napi melókhoz',
       basicDesc:        'Ha már saját dokumentumokkal dolgoznál, korlát nélkül.',
-      basicItems:       ['Korlátlan felmérés, ajánlat és projekt', 'Korlátlan saját sablon', 'Ügyfélportál és naptár', 'Fotók (10 szakaszonként)', 'Egyszeri sablonkészítés AI-val a régi ajánlataidból'],
+      basicItems:       ['Korlátlan felmérés, ajánlat és projekt', '5 saját sablon', 'Ügyfélportál és naptár', 'Fotók (10 szakaszonként)', 'Egyszeri sablonkészítés AI-val a régi ajánlataidból'],
       basicBtn:         'Alap csomag indítása',
     },
     faq: {
@@ -338,7 +338,7 @@ export const LANDING_I18N = {
       basicName:        'Basis',
       basicTag:         'Für den Alltag',
       basicDesc:        'Wenn du mit eigenen Dokumenten ohne Limit arbeiten willst.',
-      basicItems:       ['Unbegrenzte Aufmaße, Angebote und Projekte', 'Unbegrenzte eigene Vorlagen', 'Kundenportal und Kalender', 'Fotos (10 pro Abschnitt)', 'Einmalige KI-Vorlagen aus deinen alten Angeboten'],
+      basicItems:       ['Unbegrenzte Aufmaße, Angebote und Projekte', '5 eigene Vorlagen', 'Kundenportal und Kalender', 'Fotos (10 pro Abschnitt)', 'Einmalige KI-Vorlagen aus deinen alten Angeboten'],
       basicBtn:         'Basis-Paket starten',
     },
     faq: {
@@ -624,7 +624,7 @@ export const LANDING_I18N = {
       basicName:        'Basic',
       basicTag:         'For daily work',
       basicDesc:        'When you want to work with your own documents, without limits.',
-      basicItems:       ['Unlimited surveys, quotes and projects', 'Unlimited own templates', 'Client portal and calendar', 'Photos (10 per section)', 'One-time AI templates from your old quotes'],
+      basicItems:       ['Unlimited surveys, quotes and projects', '5 own templates', 'Client portal and calendar', 'Photos (10 per section)', 'One-time AI templates from your old quotes'],
       basicBtn:         'Start Basic plan',
     },
     faq: {

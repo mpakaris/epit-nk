@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import { TYPE_META, TYPE_ICON_BG, TypeIcon } from '@/components/mobile/itemTypeUi';
 import { useState, useRef } from 'react';
 import { SURVEY_BG } from './surveyItemShared';
+import { ItemExtras } from '@/components/mobile/ItemExtras';
+import { ItemPriceLine } from '@/components/mobile/ItemPriceLine';
 
 export function inferType(item) {
   if (item.entry_type && item.entry_type !== 'material') return item.entry_type;
@@ -12,10 +14,8 @@ export function inferType(item) {
   return item.entry_type || 'material';
 }
 
-export function ProductSubCard({ item, fgColor, tM }) {
+export function ProductSubCard({ item }) {
   if (!item.pricing_product_name) return null;
-  const hasPrice     = item.suggested_price_huf != null;
-  const hasUnitPrice = item.suggested_unit_price_huf != null && item.quantity != null;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: '#fff', borderRadius: 10 }}>
       <div style={{ width: 44, height: 44, borderRadius: 8, background: '#F1F1F3', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -28,18 +28,6 @@ export function ProductSubCard({ item, fgColor, tM }) {
         <div style={{ fontSize: 13, color: '#5A5F68', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {item.pricing_product_name}
         </div>
-        {hasPrice && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 3 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: fgColor }}>
-              {hasUnitPrice
-                ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}`
-                : ''}
-            </span>
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', flexShrink: 0 }}>
-              {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
-            </span>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -64,7 +52,7 @@ export function ItemRow({ item, onEdit }) {
           <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.35 }}>
             {item.description}
           </div>
-          {item.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 2 }}>{item.notes}</div>}
+          <ItemExtras note={item.notes} steps={item.steps} />
         </div>
         <div style={{ flexShrink: 0, paddingTop: 1, fontSize: 15, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap' }}>
           {item.quantity != null ? Number(item.quantity).toLocaleString('hu-HU') : ''}
@@ -72,21 +60,8 @@ export function ItemRow({ item, onEdit }) {
         </div>
       </div>
       {/* Material: white product sub-card */}
-      {type === 'material' && <ProductSubCard item={item} fgColor={m.fg} tM={tM} />}
-
-      {/* Labour/equipment: simple price line */}
-      {type !== 'material' && item.suggested_price_huf != null && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 46 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: '#8A8F97' }}>
-            {item.quantity != null && item.suggested_unit_price_huf != null
-              ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}`
-              : ''}
-          </span>
-          <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap' }}>
-            {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
-          </span>
-        </div>
-      )}
+      {type === 'material' && <ProductSubCard item={item} />}
+      <ItemPriceLine item={item} />
     </button>
   );
 }
@@ -145,21 +120,9 @@ export function PendingItemRow({ item, onAccept, onDismiss }) {
         </div>
 
         {/* Material: product sub-card */}
-        {inferType(item) === 'material' && <ProductSubCard item={item} fgColor={SURVEY_BG} tM={tM} />}
+        {inferType(item) === 'material' && <ProductSubCard item={item} />}
 
-        {/* Labour/equipment: simple price line */}
-        {inferType(item) !== 'material' && item.suggested_price_huf != null && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 46 }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>
-              {item.quantity != null && item.suggested_unit_price_huf != null
-                ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}`
-                : ''}
-            </span>
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap' }}>
-              {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
-            </span>
-          </div>
-        )}
+        <ItemPriceLine item={item} />
 
         {/* Accept row */}
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

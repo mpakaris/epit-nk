@@ -4,6 +4,7 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { ownerOnlyResponse } from '@/lib/docAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { cleanSteps } from '@/lib/itemSteps';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -61,6 +62,7 @@ export async function PUT(request, { params }) {
     update.description = update.description?.trim();
     if (!update.description) return Response.json({ error: 'A tétel leírása nem lehet üres' }, { status: 400 });
   }
+  if ('steps' in body) update.steps = cleanSteps(body.steps);
   if ('quantity' in update && update.quantity != null) update.quantity = Number(update.quantity);
 
   const { data: item, error } = await ctx.admin.from('survey_entry_items')

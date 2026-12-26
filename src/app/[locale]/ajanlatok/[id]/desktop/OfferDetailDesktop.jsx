@@ -208,7 +208,7 @@ function OfferDetailDesktopInner() {
   const [createGateOpen, setCreateGateOpen] = useState(false);
   const inCollective = !!(ctxQuote || fallbackQuote)?.collective_id;
   const { allowed: canUseAI } = useFeatureGate('ai_prompts', { inCollective });
-  const { allowed: canUseTemplates } = useFeatureGate('templates_manual', { inCollective });
+  const { allowed: canUseTemplates } = useFeatureGate('templates_default', { inCollective });
   const { allowed: canPortal } = useFeatureGate('client_portal', { inCollective });
 
   useEffect(() => {

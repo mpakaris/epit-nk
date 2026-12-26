@@ -145,7 +145,11 @@ export default function SablonokDesktop() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: `${template.name}_copy`, trade: template.trade_key || template.trade || 'általános', entries, source: 'duplicated' }),
     });
-    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'Hiba történt'); }
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      if (d.limit_reached) { setUpgradeOpen(true); return; }
+      throw new Error(d.error || 'Hiba történt');
+    }
     refresh();
     setTab('user');
     setSelected(null);

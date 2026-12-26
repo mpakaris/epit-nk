@@ -50,7 +50,6 @@ function OfferItemsMobileInner() {
   const [genError,      setGenError]      = useState('');
   const [promptOpen,      setPromptOpen]      = useState(false);
   const [promptText,      setPromptText]      = useState('');
-  const [promptLabourOnly,setPromptLabourOnly]= useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -96,7 +95,7 @@ function OfferItemsMobileInner() {
       const res = await apiFetch(`/api/quotes/${quoteId}/sections/${sectionId}/generate-entries`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transcript: text.trim(), labourOnly: promptLabourOnly }),
+        body: JSON.stringify({ transcript: text.trim() }),
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
@@ -116,6 +115,7 @@ function OfferItemsMobileInner() {
               unit_price:                e.unit_price,
               amount_huf:                (e.quantity && e.unit_price) ? Math.round(e.quantity * e.unit_price) : (e.flat_amount || 0),
               notes:                     e.notes || null,
+              steps:                     e.steps,
               pricing_product_id:        e.pricing_product_id        ?? null,
               pricing_product_name:      e.pricing_product_name      ?? null,
               pricing_product_url:       e.pricing_product_url       ?? null,
@@ -397,9 +397,7 @@ function OfferItemsMobileInner() {
         >
           <DescribeWork title={tM('roomDescribeWork')} hint={tM('itemsTextInputPlaceholder')} placeholder={tM('itemsTextInputPlaceholder')} micLabel={tM('itemsDictateBtn')}
             text={promptText} onText={setPromptText} onTranscript={handlePromptTranscript} color={OFFER_BG}
-            recorderHint={sectionName ? `Ez a „${sectionName}" szakasz tételeinek felvétele.` : undefined}
-            labourOnly={promptLabourOnly} onToggleLabourOnly={() => setPromptLabourOnly(p => !p)}
-            labels={{ labourOnly: tM('labourOnlyLabel'), labourAndMaterial: tM('labourAndMaterialLabel') }} />
+            recorderHint={sectionName ? `Ez a „${sectionName}" szakasz tételeinek felvétele.` : undefined} />
         </Sheet>
       )}
 

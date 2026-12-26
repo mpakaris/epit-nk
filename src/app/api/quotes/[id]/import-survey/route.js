@@ -5,6 +5,7 @@ import { linkedSurveyAccess } from '@/lib/surveyAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { listLimitBlock } from '@/lib/listLimits';
 import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
+import { stepsColumn } from '@/lib/itemSteps';
 
 // POST /api/quotes/[id]/import-survey
 // Copies survey_entries from the quote's linked survey into quote_sections.
@@ -110,6 +111,8 @@ export async function POST(request, { params }) {
           section_id:                 sectionMap[item.entry_id],
           survey_entry_id:            item.entry_id,
           work_description:           item.description,
+          notes:                      item.notes || '',
+          ...stepsColumn(item.steps),
           entry_type:                 item.entry_type || 'material',
           quantity:                   qty,
           unit:                       item.unit       || null,
@@ -128,9 +131,15 @@ export async function POST(request, { params }) {
       const sourceItems = surveyItems.filter(item => sectionMap[item.entry_id]);
       const { data: createdEntries, error: entriesErr } = await admin
         .from('quote_entries')
-        .insert(entryRows)
+        .insert(entryRows, { defaultToNull: false }) // rows without steps keep the column default
         .select('id');
 
+      if (entriesErr) {
+        logAudit({ entityId: quote.collective_id || user.id, userId: user.id, userName: profile.display_name || '', action: 'Survey import failed', targetType: 'quote', targetId: quoteId, details: { survey_id: quote.survey_id, error: entriesErr.message } });
+        // The new sections are removed, so a retry imports again
+        await admin.from('quote_sections').delete().in('id', sections.map(sec => sec.id));
+        return Response.json({ error: entriesErr.message }, { status: 500 });
+      }
       if (!entriesErr && createdEntries?.length) entriesCreated = createdEntries.length;
 
       if (!entriesErr && createdEntries?.length && writeBack) {

@@ -6,6 +6,7 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { generateWorkProgram } from '@/lib/generateWorkProgram';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { promptBlockedResponse } from '@/lib/promptGuard';
+import { stepsColumn } from '@/lib/itemSteps';
 
 export async function POST(request, { params }) {
   const { id: surveyId } = await params;
@@ -38,7 +39,6 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Ez a dokumentum csak olvasható.', read_only: true }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
-  const labourOnly = body.labourOnly === true;
 
   const notes = (survey.voice_notes || []).filter(n => n.text?.trim());
   if (notes.length === 0) return Response.json({ entries_count: 0, items_count: 0 });
@@ -47,15 +47,12 @@ export async function POST(request, { params }) {
   if (aiBlocked) return aiBlocked;
 
   const text = notes.map(n => n.text.trim()).join(' ');
-  const openaiKey = process.env.OPEN_AI_OCR_KEY;
 
   let result;
   try {
     result = await generateWorkProgram(admin, {
       text,
       userId: user.id,
-      labourOnly,
-      openaiKey,
       callType: 'generate_from_voice',
     });
   } catch (e) {
@@ -97,7 +94,9 @@ export async function POST(request, { params }) {
       entry_id:                  entry.id,
       owner_id:                  user.id,
       created_by:                user.id,
-      description:               item.description,
+      description:               item.short_name,
+      notes:                     item.description,
+      ...stepsColumn(item.steps),
       quantity:                  item.quantity,
       unit:                      item.unit,
       entry_type:                item.entry_type,
@@ -107,13 +106,9 @@ export async function POST(request, { params }) {
       suggested_unit_price_huf:  item.suggested_unit_price_huf,
       suggested_price_huf:       item.suggested_price_huf,
       is_price_estimated:        item.is_price_estimated,
-      pricing_product_id:        item.pricing_product_id,
-      pricing_product_name:      item.pricing_product_name,
-      pricing_product_url:       item.pricing_product_url,
-      pricing_product_image_url: item.pricing_product_image_url,
     }));
 
-    const { data: ins, error: itemsErr } = await admin.from('survey_entry_items').insert(toInsert).select('id');
+    const { data: ins, error: itemsErr } = await admin.from('survey_entry_items').insert(toInsert, { defaultToNull: false }).select('id');
     if (itemsErr) console.error('[generate-from-voice] items insert error:', itemsErr.message);
     totalItems += (ins || []).length;
   }

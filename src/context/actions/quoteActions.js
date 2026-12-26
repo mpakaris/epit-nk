@@ -141,7 +141,7 @@ export function makeQuoteActions({
 
   // ---- Quote entries ----------------------------------------------------------
 
-  const createQuoteEntry = async ({ quoteId, userId, workDescription, amountHuf, notes, entryType, quantity, unit, unitPrice, sectionId, product }) => {
+  const createQuoteEntry = async ({ quoteId, userId, workDescription, amountHuf, notes, entryType, quantity, unit, unitPrice, sectionId, product, steps }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
     const payload = {
       quote_id: quoteId,
@@ -153,6 +153,7 @@ export function makeQuoteActions({
       unit_price: unitPrice != null ? Number(unitPrice) : null,
       amount_huf: Number(amountHuf),
       notes: notes || '',
+      steps: steps || [],
       section_id: sectionId || null,
       created_by_name: effectiveUser.display_name || null,
       pricing_product_id: product?.pricing_product_id || null,

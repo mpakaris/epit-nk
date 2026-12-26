@@ -14,6 +14,8 @@ import ProductPickerSheet from '@/components/mobile/itemForm/ProductPickerSheet'
 import { FIELD } from '@/components/mobile/itemForm/styles';
 import { NO_PRODUCT, productFromItem, productFields, productFromResult } from '@/lib/productLink';
 import { SURVEY_BG } from './surveyItemShared';
+import { StepsField } from '@/components/mobile/itemForm/StepsField';
+import { useItemSteps } from '@/hooks/useItemSteps';
 
 export const SURVEY_INK  = '#0A5C53';
 
@@ -21,10 +23,10 @@ export const TYPE_ORDER = ['material', 'labour', 'equipment', 'transport', 'othe
 
 export const UNITS_BY_TYPE = {
   material:  ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'csomag', 'm³'],
-  labour:    ['m²', 'm', 'fm', 'db', 'nap', 'h'],
+  labour:    ['m²', 'm³', 'm', 'fm', 'db', 'alk', 'nap', 'h'],
   equipment: ['nap', 'db', 'h'],
   transport: ['db', 'km', 'nap'],
-  other:     ['db', 'h', 'nap', 'm²'],
+  other:     ['db', 'alk', 'h', 'nap', 'm²'],
 };
 
 export const DEFAULT_UNIT = { material: 'm²', labour: 'm²', equipment: 'nap', transport: 'db', other: 'db' };
@@ -33,11 +35,12 @@ const ACCENT = { strong: SURVEY_BG, tint: '#D9F2EE', ink: SURVEY_INK };
 
 export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClose, tS, tM, tc }) {
   const isEdit = !!initial?.id;
+  const sub = useItemSteps(initial);
   const [type,  setType]  = useState(initial?.entry_type || 'material');
   const [desc,  setDesc]  = useState(initial?.description || '');
   const [qty,   setQty]   = useState(initial?.quantity != null ? initial.quantity : 0);
   const [unit,  setUnit]  = useState(initial?.unit || DEFAULT_UNIT['material']);
-  const [notes, setNotes] = useState(initial?.notes || '');
+  const [notes, setNotes] = useState(sub.note);
   const [saving,   setSaving]   = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -72,6 +75,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
       quantity:                  qty || null,
       unit:                      unit || null,
       notes:                     notes.trim() || null,
+      ...sub.fields,
       // Labour/equipment: user-entered unit price
       ...(isLabour && {
         suggested_unit_price_huf: up,
@@ -114,6 +118,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
       setDesc('');
       setQty(0);
       setNotes('');
+      sub.setSteps([]);
     } catch {}
     setSaving(false);
   };
@@ -159,24 +164,16 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
             </button>
           </div>
         ) : (
-          <>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving || !desc.trim()}
-              style={{ height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', opacity: saving || !desc.trim() ? 0.6 : 1, width: '100%' }}
-            >
-              {saving ? tS('itemsSavingBtn') : tS('itemsAddNewBtn')}
-            </button>
-            <button
-              type="button"
-              onClick={handleSaveAndNext}
-              disabled={saving || !desc.trim()}
-              style={{ height: 54, border: 0, borderRadius: 27, background: '#F1F1F3', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: saving || !desc.trim() ? 0.5 : 1, width: '100%' }}
-            >
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" onClick={handleSaveAndNext} disabled={saving || !desc.trim()}
+              style={{ flex: 1, minWidth: 0, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, lineHeight: 1.2, padding: '0 8px', cursor: saving || !desc.trim() ? 'default' : 'pointer', opacity: saving || !desc.trim() ? 0.5 : 1 }}>
               {tS('itemsAddAndNext')}
             </button>
-          </>
+            <button type="button" onClick={handleSave} disabled={saving || !desc.trim()}
+              style={{ flex: 1, minWidth: 0, height: 60, border: 0, borderRadius: 30, background: SURVEY_BG, color: '#fff', fontSize: 16, fontWeight: 700, lineHeight: 1.2, padding: '0 8px', cursor: saving || !desc.trim() ? 'default' : 'pointer', opacity: saving || !desc.trim() ? 0.5 : 1 }}>
+              {saving ? tS('itemsSavingBtn') : tS('itemsAddNewBtn')}
+            </button>
+          </div>
         )
       }
     >
@@ -202,6 +199,13 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
       {/* Unit price — labour / equipment only */}
       {type !== 'material' && (
         <PriceTotalFields priceLabel={tM('itemUnitPriceLabel')} totalLabel={tM('itemTotalLabel')} price={unitPrice} onPrice={setUnitPrice} total={labourTotal} currency="Ft" accent={ACCENT} />
+      )}
+
+      {/* Sub-items: the price above covers all of them */}
+      <StepsField steps={sub.steps} onChange={sub.setSteps} askDelete={askDelete}
+        labels={{ title: tS('itemsStepsTitle'), add: tS('itemsStepsAdd'), remove: tS('itemsDeleteBtn') }} />
+      {isEdit && sub.changed && type !== 'material' && unitPrice && (
+        <div style={{ fontSize: 13, color: '#5A5F68' }}>{tS('itemsStepsPriceCheck')}</div>
       )}
 
       {/* Notes */}

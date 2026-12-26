@@ -10,6 +10,7 @@ import { aiPromptBlock } from '@/lib/aiGate';
 import { jobLink } from '@/lib/jobs';
 import { promptBlockedResponse } from '@/lib/promptGuard';
 import { ownerOnlyResponse } from '@/lib/docAccess';
+import { stepsColumn } from '@/lib/itemSteps';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -35,7 +36,7 @@ export async function POST(request) {
   try { body = await request.json(); }
   catch { return Response.json({ error: 'Érvénytelen kérés' }, { status: 400 }); }
 
-  const { description, title, client_id, collective_id, tax_percent, labourOnly = false, job_id } = body;
+  const { description, title, client_id, collective_id, tax_percent, job_id } = body;
 
   if (!description?.trim()) return Response.json({ error: 'Leírás kötelező' }, { status: 400 });
   if (!title?.trim())       return Response.json({ error: 'Cím kötelező' },    { status: 400 });
@@ -66,16 +67,12 @@ export async function POST(request) {
   const aiBlocked = await aiPromptBlock(user.id);
   if (aiBlocked) return aiBlocked;
 
-  const openaiKey = process.env.OPEN_AI_OCR_KEY;
-
-  // Run the shared o3 work-program pipeline
+  // Run the shared work-program pipeline
   let workProgram;
   try {
     workProgram = await generateWorkProgram(admin, {
       text: description.trim(),
       userId: user.id,
-      labourOnly: !!labourOnly,
-      openaiKey,
       callType: 'ai_quote_generate',
       entityType: 'quote',
       entityId: null, // quote is created after the LLM call completes
@@ -144,31 +141,29 @@ export async function POST(request) {
       const unitPrice = item.suggested_unit_price_huf;
       const amount    = item.suggested_price_huf ?? (unitPrice && qty ? Math.round(unitPrice * qty) : 0);
 
-      await admin.from('quote_entries').insert([{
-        quote_id:                   quote.id,
-        section_id:                 section.id,
-        user_id:                    user.id,
-        entry_type:                 item.entry_type,
-        work_description:           item.short_name,
-        notes:                      item.description || '',
-        quantity:                   qty,
-        unit:                       item.unit,
-        unit_price:                 unitPrice,
-        amount_huf:                 amount,
-        pricing_product_id:         item.pricing_product_id,
-        pricing_product_name:       item.pricing_product_name,
-        pricing_product_image_url:  item.pricing_product_image_url,
-        pricing_product_url:        item.pricing_product_url,
-        created_by_name:            profile.display_name || null,
+      const { error: lineErr } = await admin.from('quote_entries').insert([{
+        quote_id:         quote.id,
+        section_id:       section.id,
+        user_id:          user.id,
+        entry_type:       item.entry_type,
+        work_description: item.short_name,
+        notes:            item.description || '',
+        ...stepsColumn(item.steps),
+        quantity:         qty,
+        unit:             item.unit,
+        unit_price:       unitPrice,
+        amount_huf:       amount,
+        created_by_name:  profile.display_name || null,
       }]);
-      totalEntries++;
+      if (lineErr) console.error('[quotes/ai-generate] line insert error:', lineErr.message);
+      else totalEntries++;
     }
   }
 
   logAudit({
     entityId: collective_id || user.id, userId: user.id, userName: profile.display_name || user.email,
     action: 'quote.ai_created', targetType: 'quote', targetId: quote.id, targetName: title.trim(),
-    details: { section_count: workProgram.entries.length, entry_count: totalEntries, labourOnly },
+    details: { section_count: workProgram.entries.length, entry_count: totalEntries },
   });
 
   return Response.json({ quoteId: quote.id }, { status: 201 });

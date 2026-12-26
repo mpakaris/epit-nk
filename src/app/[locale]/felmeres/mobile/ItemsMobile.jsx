@@ -56,7 +56,7 @@ function ItemsMobileInner() {
     createSurveyItem, updateSurveyItem, deleteSurveyItem,
     generateSurveyEntryItems, updateSurveyEntry, 
   } = useApp();
-  const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
+  const { allowed: canUseTemplates } = useFeatureGate('templates_default');
 
   const p = (path) => path;
 
@@ -417,7 +417,6 @@ function ItemsMobileInner() {
           {suggestions.length === 0 && grouped.map(({ type, items: typeItems }) => {
             const m      = TYPE_META[type] || TYPE_META.other;
             const isOpen = !!openPods[type];
-            const typeTotal = typeItems.reduce((s, i) => s + (i.suggested_price_huf || 0), 0);
             return (
               <section key={type} style={{ background: m.dark, borderRadius: 26, overflow: 'hidden', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 26px -14px rgba(0,0,0,0.7)` }}>
                 <button
@@ -432,11 +431,6 @@ function ItemsMobileInner() {
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.7)', flexShrink: 0 }}>
                     {typeItems.length}×
                   </span>
-                  {typeTotal > 0 && (
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.55)', flexShrink: 0 }}>
-                      {tM('itemPriceHuf', { amount: Math.round(typeTotal).toLocaleString('hu-HU') })}
-                    </span>
-                  )}
                   <span style={{ flex: 1 }} />
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
                     <path d="M6 9l6 6 6-6"/>

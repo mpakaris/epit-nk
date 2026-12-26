@@ -27,7 +27,9 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 | Create documents, personal workspace (`document_create`) | No | Yes | Yes |
 | Create documents in a collective (`document_create`) | No | No | Yes |
 | Client Pre-Check (`pre_check`) | No | No | Yes |
-| Apply, duplicate, create own templates (`templates_manual`, `templates_duplicate`, `templates_own`) | No; own templates are read-only | Unlimited | Unlimited |
+| Apply default templates (`templates_default`) | Yes | Yes | Yes |
+| Own templates, copies included (`templates_duplicate`, `templates_own`) | No; earlier ones are read-only | 5 | Unlimited |
+| Apply own templates (`templates_manual`) | No | Yes | Yes |
 | Upload past quotes (`upload_quotes`) | No | Yes | Yes |
 | AI template generation from uploads (`templates_ai`) | No | Once | No limit |
 | AI dictation, generation and OCR (`ai_prompts`) | No | No | 20 calls per month |
@@ -87,6 +89,7 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 - Code: `lib/downgradeLock.js`, `lib/billing.js`. `/api/auth/profile` repairs stale locks on load (never for impersonated sessions).
 - If seeding a type fails, that type is not locked.
 - Read-only documents cannot be moved to a collective.
+- The Basic limit of 5 (`lib/templateAccess.js`, `lib/templateLimit.js`) counts approved own templates; AI suggestions neither count nor apply until approved. After a downgrade, templates over the limit stay usable and editable.
 - Templates are never deleted. On Free, own templates are read-only; pending AI suggestions are never locked.
 
 ## 6. Collectives
@@ -194,7 +197,7 @@ Set `subscription_tier='free'`, `is_subscription_premium=false`, and null `creem
 1. **Live prices.** Every screen reads `src/lib/prices.js` (EUR, with an approximate HUF figure). The values come from the Creem test products: the live products must match.
 2. **Extra seats.** Landing page and `pricing_config.extra_seat_huf` say 1 500 Ft per person; the app sells S/M/L packages.
 3. **Landing copy** still says Free = 1 project, 5 quotes, 5 surveys. In-app strings still mention 5 templates and a 3 member inclusive collective (the code allows owner + 1).
-4. Templates on Free: none, or some?
+4. Decided 2026-12-26: Free uses the default templates, Basic has 5 own, Premium unlimited.
 5. May Free and Basic users be invited into another user's collective? Today: yes.
 6. Do Basic's section and photo caps stay? Free has no photo upload, even on its editable seed documents.
 7. May Premium run template generation more than once? Today: yes.

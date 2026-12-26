@@ -4,6 +4,8 @@ import { getEffectiveTier } from '@/lib/featureGates';
 import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 import { listLimitBlock } from '@/lib/listLimits';
+import { templateLimitBlock } from '@/lib/templateLimit';
+import { workOnly } from '@/lib/labourPrompt';
 
 function resolveTemplates(templates, locale) {
   return (templates || []).map(tmpl => ({
@@ -19,7 +21,7 @@ function resolveTemplates(templates, locale) {
   }));
 }
 
-// Free: own templates are read-only ("saved for later" until upgrade). Basic and Premium: unlimited.
+// Free: own templates are read-only ("saved for later" until upgrade).
 // Pending AI suggestions are never locked.
 function applyLocks(templates, tier) {
   return templates.map(t => ({ ...t, locked: tier === 'free' && t.source !== 'ai_generated' }));
@@ -56,7 +58,8 @@ export async function GET() {
   const userTemplates = applyLocks(rawUserTemplates || [], tier);
 
   return Response.json({
-    platform:               resolveTemplates(platform, locale),
+    // Default templates are labour only, in the pickers and in the copies made from them
+    platform:               resolveTemplates(platform, locale).map(t => ({ ...t, template_entries: workOnly(t.template_entries) })),
     user:                   resolveTemplates(userTemplates, locale),
     ai_templates_generated: profile?.ai_templates_generated ?? false,
   });
@@ -69,7 +72,7 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles')
-    .select('display_name, active_collective_id, is_subscription_premium, subscription_tier, trial_ends_at')
+    .select('role, display_name, active_collective_id, is_subscription_premium, subscription_tier, trial_ends_at')
     .eq('id', user.id).single();
 
   const tier = getEffectiveTier(profile);
@@ -93,6 +96,9 @@ export async function POST(request) {
   if (!trade?.trim() || !name?.trim())
     return Response.json({ error: 'A szakma és a sablon neve kötelező.' }, { status: 400 });
 
+  const atLimit = await templateLimitBlock(admin, profile, user.id);
+  if (atLimit) return atLimit;
+
   const { data: tmpl, error: tmplErr } = await admin.from('templates').insert([{
     owner_id:      user.id,
     collective_id: profile.active_collective_id || null,
@@ -108,6 +114,12 @@ export async function POST(request) {
     logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
       action: 'Template creation failed', targetType: 'template', details: { error: tmplErr.message } });
     return Response.json({ error: tmplErr.message }, { status: 400 });
+  }
+
+  const overLimit = await templateLimitBlock(admin, profile, user.id, { written: true });
+  if (overLimit) {
+    await admin.from('templates').delete().eq('id', tmpl.id);
+    return overLimit;
   }
 
   if (entries.length > 0) {

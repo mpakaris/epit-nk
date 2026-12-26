@@ -1,30 +1,10 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { SwipeToDismiss } from '@/components/mobile/SwipeToDismiss';
+import { ItemExtras } from '@/components/mobile/ItemExtras';
 import { TYPE_META, TYPE_ICON_BG, TypeIcon } from '@/components/mobile/itemTypeUi';
 
-// ─── Swipe-to-dismiss (copied from survey's ItemsMobile) ─────────────────────
-export function SwipeToDismiss({ onDismiss, children }) {
-  const [tx, setTx] = useState(0);
-  const startX = useRef(0);
-  const REVEAL = 72;
-  const SNAP   = 110;
-  return (
-    <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 16 }}>
-      <div aria-hidden="true" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: REVEAL, background: '#EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 16 }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-      </div>
-      <div
-        onTouchStart={e => { startX.current = e.touches[0].clientX; }}
-        onTouchMove={e => { const d = e.touches[0].clientX - startX.current; if (d < 0) setTx(Math.max(d, -REVEAL)); }}
-        onTouchEnd={() => { setTx(0); if (tx < -(SNAP - REVEAL)) onDismiss(); }}
-        style={{ transform: `translateX(${tx}px)`, transition: tx === 0 ? 'transform 0.22s ease' : 'none' }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
+export { SwipeToDismiss };
 
 // ─── Product sub-card — same design as survey's ItemsMobile ──────────────────
 export function ProductSubCard({ entry, fgColor }) {
@@ -92,7 +72,7 @@ export function EntryRow({ entry, onEdit }) {
           <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.35 }}>
             {entry.work_description}
           </div>
-          {entry.notes && <div style={{ fontSize: 12, color: '#5A5F68', fontStyle: 'italic', marginTop: 2 }}>{entry.notes}</div>}
+          <ItemExtras note={entry.notes} steps={entry.steps} />
         </div>
         {/* Qty badge — same as survey */}
         {entry.quantity != null && (

@@ -11,7 +11,6 @@ import { apiFetch } from '@/lib/apiFetch';
 export default function AiDescribeStep({ surveyId, onDone, onBusyChange }) {
   const t = useTranslations('mobilePods');
   const [text, setText] = useState('');
-  const [labourOnly, setLabourOnly] = useState(false);
   const [micTrigger, setMicTrigger] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -31,7 +30,7 @@ export default function AiDescribeStep({ surveyId, onDone, onBusyChange }) {
       const res = saved.ok && await apiFetch(`/api/surveys/${surveyId}/generate-from-voice`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ labourOnly }),
+        body: JSON.stringify({}),
       });
       if (!res || !res.ok) {
         const { error: message } = await (res || saved).json().catch(() => ({}));
@@ -55,10 +54,6 @@ export default function AiDescribeStep({ surveyId, onDone, onBusyChange }) {
         <button type="button" className="dk-btn dk-btn-l" disabled={busy} onClick={() => setMicTrigger(n => n + 1)}>
           <Mic size={16} aria-hidden="true" /> {t('roomDictate')}
         </button>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-          <input type="checkbox" checked={labourOnly} disabled={busy} onChange={e => setLabourOnly(e.target.checked)} />
-          {t('labourOnlyLabel')}
-        </label>
       </div>
       <AudioRecorder hideTriggerButton externalTrigger={micTrigger} onError={setError}
         onTranscript={spoken => setText(prev => (prev ? `${prev} ${spoken}` : spoken))} />

@@ -144,8 +144,8 @@ function SurveyDetailMobileInner() {
   const [promptStatus,    setPromptStatus]    = useState('idle'); // idle|generating|done|error — for prompt sheet
   const [promptError,     setPromptError]     = useState('');
   const dictateEntryIdRef = useRef(null);
-  const [openSectionPods, setOpenSectionPods] = useState({ general: false, sections: true, costs: false, transcripts: false });
-  const toggleSectionPod = (key) => setOpenSectionPods(p => ({ general: false, sections: false, costs: false, transcripts: false, [key]: !p[key] }));
+  const [openSectionPods, setOpenSectionPods] = useState({ general: false, sections: true, transcripts: false });
+  const toggleSectionPod = (key) => setOpenSectionPods(p => ({ general: false, sections: false, transcripts: false, [key]: !p[key] }));
   const [transcriptSheet, setTranscriptSheet] = useState(null); // { index, text }
   const [openPods,        setOpenPods]        = useState({ property: false, linked: true });
   const togglePod = (key) => setOpenPods(p => ({ ...p, [key]: !p[key] }));
@@ -328,7 +328,7 @@ function SurveyDetailMobileInner() {
     if (itemSheet?.mode === 'edit') await deleteSurveyItem(id, itemSheet.item.id);
   };
 
-  const handleRoomTranscript = async (text, directEntryId, labourOnly = false) => {
+  const handleRoomTranscript = async (text, directEntryId) => {
     const entryId     = directEntryId || dictateEntryIdRef.current;
     const fromSheet   = !!directEntryId; // true = typed in sheet, false = voice mic
     if (!entryId) return;
@@ -371,7 +371,7 @@ function SurveyDetailMobileInner() {
       if (Object.keys(extraFields).length > 0) {
         await updateSurveyEntry(id, entryId, extraFields);
       }
-      await generateSurveyEntryItems(id, entryId, { deltaPrompt: description, labourOnly });
+      await generateSurveyEntryItems(id, entryId, { deltaPrompt: description });
       // Re-sync all survey state from DB so items are guaranteed in React state when the overlay closes.
       await fetchSurveyMedia(id).catch(() => {});
       setStatus('done');
@@ -481,7 +481,6 @@ function SurveyDetailMobileInner() {
     delete:  { title: t('confirmTitle'), msg: t('deleteSurveyConfirm', { title: survey.title, detail: '' }), btn: t('deleteBtn'), bg: '#B71C1C', onConfirm: () => { handleDelete(); closeSheet(); } },
   };
 
-  const anySheet = !!(sheet || appSheet || analyzeSheet || editRoomEntry || roomSketchSheet || itemSheet || templateSheet);
 
   const contextPill = workspaceName;
 
@@ -504,7 +503,7 @@ function SurveyDetailMobileInner() {
       </div>
 
       {/* Scroll container */}
-      <div className="m-scroll" style={{ boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 190px)', background: SURVEY_DEEP }}>
+      <div className="m-scroll" style={{ boxSizing: 'border-box', paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)', background: SURVEY_DEEP }}>
 
         {/* Offline banner */}
         {!online && (
@@ -683,37 +682,6 @@ function SurveyDetailMobileInner() {
             })()}
           </SectionPod>
 
-          {/* ── Pod 2: Cost estimate ── */}
-          {(() => {
-            const labourTotal   = Math.max(0, surveyItems.filter(i => i.entry_type !== 'material').reduce((s, i) => s + (i.suggested_price_huf || 0), 0));
-            const materialTotal = Math.max(0, surveyItems.filter(i => i.entry_type === 'material').reduce((s, i) => s + (i.suggested_price_huf || 0), 0));
-            const fmt = (n) => Math.round(n).toLocaleString('hu-HU');
-            return (
-              <SectionPod
-                isOpen={openSectionPods.costs}
-                onToggle={() => toggleSectionPod('costs')}
-                title={tM('costPodTitle')}
-              >
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '14px 14px 12px', borderRadius: 20, background: '#fff', boxShadow: CARD_SHADOW }}>
-                    <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: '#FEE2CC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2410C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
-                    </span>
-                    <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#5A5F68', marginTop: 2 }}>{tM('costLabourLabel')}</span>
-                    <span style={{ fontSize: 18, fontWeight: 800, color: labourTotal > 0 ? '#C2410C' : '#B0ABA4', fontFamily: "'Bricolage Grotesque', sans-serif", lineHeight: 1.1 }}>{tM('itemPriceHuf', { amount: fmt(labourTotal) })}</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '14px 14px 12px', borderRadius: 20, background: '#fff', boxShadow: CARD_SHADOW }}>
-                    <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: '#DBEAFE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
-                    </span>
-                    <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#5A5F68', marginTop: 2 }}>{tM('costMaterialLabel')}</span>
-                    <span style={{ fontSize: 18, fontWeight: 800, color: materialTotal > 0 ? '#1D4ED8' : '#B0ABA4', fontFamily: "'Bricolage Grotesque', sans-serif", lineHeight: 1.1 }}>{tM('itemPriceHuf', { amount: fmt(materialTotal) })}</span>
-                  </div>
-                </div>
-              </SectionPod>
-            );
-          })()}
-
           {/* ── Pod 3: Sections & Items ── */}
           <SectionPod
             isOpen={openSectionPods.sections}
@@ -856,33 +824,33 @@ function SurveyDetailMobileInner() {
           })()}
 
         </div>
-      </div>
 
-      {/* ── Bottom action bar ── */}
-      {(isDone || canQuote) && (
-        <div style={{ position: 'fixed', zIndex: 20, left: 0, right: 0, bottom: 0, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${SURVEY_DEEP} 65%, rgba(0,0,0,0))`, display: 'flex', gap: 10, pointerEvents: anySheet ? 'none' : 'auto' }}>
-          {isDone && <button
-            type="button"
-            disabled={statusSaving}
-            onClickCapture={ownerOnly}
-            onClick={() => { setConfirmOp('reopen'); setSheet('confirm'); }}
-            style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#fff', color: SURVEY_BG, fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.4)', cursor: 'pointer', opacity: statusSaving ? 0.7 : 1 }}
-          >
-            {t('reopenBtn')}
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6M20 10a8 8 0 00-14-3M4 14a8 8 0 0014 3"/></svg>
-          </button>}
-          {canQuote && (
-            <button
+        {/* ── Page actions, after the content ── */}
+        {(isDone || canQuote) && (
+          <div style={{ padding: '14px 16px 0', display: 'flex', gap: 10 }}>
+            {isDone && <button
               type="button"
+              disabled={statusSaving}
               onClickCapture={ownerOnly}
-              onClick={createQuoteFromSurvey}
-              style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: 'var(--m-offer)', color: '#fff', fontSize: 17, fontWeight: 700, boxShadow: '0 14px 26px -12px rgba(14,17,22,0.6)', cursor: 'pointer' }}
+              onClick={() => { setConfirmOp('reopen'); setSheet('confirm'); }}
+              style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#fff', color: SURVEY_BG, fontSize: 17, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', opacity: statusSaving ? 0.7 : 1 }}
             >
-              {tM('pipeline.createQuote')}
-            </button>
-          )}
-        </div>
-      )}
+              {t('reopenBtn')}
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6M20 10a8 8 0 00-14-3M4 14a8 8 0 0014 3"/></svg>
+            </button>}
+            {canQuote && (
+              <button
+                type="button"
+                onClickCapture={ownerOnly}
+                onClick={createQuoteFromSurvey}
+                style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}
+              >
+                {tM('pipeline.createQuote')}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* ── Sheets ── */}
 

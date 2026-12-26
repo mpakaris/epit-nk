@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 const { db } = vi.hoisted(() => ({ db: {} }));
 const removed = [];
 // The real columns: a query naming any other one fails, as it does in the database
-const ITEM_COLUMNS = ['id', 'survey_id', 'entry_id', 'description', 'entry_type', 'unit', 'quantity', 'sort_order', 'created_by', 'is_confirmed'];
+const ITEM_COLUMNS = ['id', 'survey_id', 'entry_id', 'description', 'entry_type', 'unit', 'quantity', 'sort_order', 'created_by', 'is_confirmed', 'suggested_unit_price_huf', 'is_price_estimated'];
 
 function from(table) {
   let rows = db.tables[table] || [];
@@ -28,11 +28,10 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { g
 vi.mock('@/lib/aiService', () => ({ openaiChat: async () => ({ content: JSON.stringify({ remove: ['owners', 'helpers'] }) }) }));
 vi.mock('@/lib/surveyAccess', () => ({ checkSurveyAccess: async () => ({ allowed: true, isOwner: db.me === 'boss', memberRole: db.me === 'boss' ? 'owner' : 'contributor' }) }));
 vi.mock('@/lib/rateLimitGlobal', () => ({ globalRateLimit: async () => ({ allowed: true }) }));
-vi.mock('@/lib/surveyPricing', () => ({ fetchMaterialPrices: async () => ({}), fetchLabourRates: async () => ({}), fetchKBContext: async () => '' }));
 vi.mock('@/lib/collectiveGuard', () => ({ checkCollectiveStatus: async () => null }));
 vi.mock('@/lib/aiGate', () => ({ aiPromptBlock: async () => null }));
 vi.mock('@/lib/promptGuard', () => ({ userText: t => String(t || ''), promptBlockedResponse: () => null }));
-vi.mock('../../src/app/api/surveys/[id]/entries/[entryId]/generate-items/context', () => ({ fetchPastQuoteContext: async () => '', fetchTemplateContext: async () => '', TRADE_KEYWORDS: [] }));
+vi.mock('@/lib/aiContext', () => ({ fetchOwnTemplates: async () => ({ text: '', prices: new Map() }), fetchDefaultTemplates: async () => '', fetchPastQuoteContext: async () => '', priceKey: () => '' }));
 
 const route = await import('../../src/app/api/surveys/[id]/entries/[entryId]/generate-items/route');
 

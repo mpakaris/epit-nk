@@ -2,8 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
-import { checkGate } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { stepsColumn } from '@/lib/itemSteps';
 
 async function getCtx(surveyId) {
   const supabase = await createClient();
@@ -48,13 +48,7 @@ export async function POST(request, { params }) {
   if (frozen) return frozen;
 
   const body = await request.json();
-  const { entry_id, description, quantity, unit, notes, entry_type = 'material', source = 'manual', is_confirmed = true, catalogue_item_id, sort_order = 0, from_template = false, suggested_unit_price_huf = null, suggested_price_huf = null } = body;
-
-  if (from_template) {
-    const gate = checkGate(ctx.profile, 'templates_manual');
-    if (!gate.allowed)
-      return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
-  }
+  const { entry_id, description, quantity, unit, notes, entry_type = 'material', source = 'manual', is_confirmed = true, catalogue_item_id, sort_order = 0, suggested_unit_price_huf = null, suggested_price_huf = null } = body;
 
   if (!entry_id) return Response.json({ error: 'entry_id kötelező' }, { status: 400 });
   if (!description?.trim()) return Response.json({ error: 'A tétel leírása kötelező' }, { status: 400 });
@@ -71,6 +65,7 @@ export async function POST(request, { params }) {
     quantity: quantity != null ? Number(quantity) : null,
     unit: unit?.trim() || null,
     notes: notes?.trim() || null,
+    ...stepsColumn(body.steps),
     entry_type: ['material', 'labour', 'equipment', 'transport', 'other'].includes(entry_type) ? entry_type : 'material',
     source,
     is_confirmed,

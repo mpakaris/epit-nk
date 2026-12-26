@@ -22,7 +22,7 @@ Desktop supports listing, creating, editing, deleting and duplicating. Only on m
 
 ## Access
 
-Basic and higher, unlimited. On Free own templates are read-only. See [PRICING.md](../../../PRICING.md).
+Default templates: every tier. Own templates: Basic up to 5, Premium unlimited. On Free earlier own templates are read-only. See [PRICING.md](../../../PRICING.md).
 
 ## Route
 

@@ -211,7 +211,6 @@ Files: `A/elofizetes/**`, `src/lib/landingI18n.js`, `messages/*`, `A/superadmin/
 
 **P2. Old limits in copy.** As a visitor I want correct plan descriptions. PG A11. Verified. **Fixed 2026-12-26, committed.**
 - `landingI18n.js` `freeItems` (HU/DE/EN) says 1 project, 5 quotes, 5 surveys.
-- `subscription.basicFeature3`, `sablonok.pod1EmptyFreeSub`, `sablonok.addTmplUpgradeBody` still say 5 templates.
 - `subscription.premiumFeature4` (1+1) and `collectives.inclusiveLockedText` (3) disagree (C3).
 - `common.basicCreateLimit` and `projects.basicLimitReached` hold old text and appear unused: remove.
 
@@ -237,6 +236,19 @@ Files: `A/elofizetes/**`, `src/lib/landingI18n.js`, `messages/*`, `A/superadmin/
 **F4. Pre-Check does not prefill.** As a contractor I want the new survey or offer to start from the pre-check answers. Verified. **Done 2026-12-25, committed 2026-12-26, not tried.**
 - `A/elozetesek/[id]/PreCheckDetailMobile.jsx` (~265) only navigates. Pass the pre-check ID; prefill client and description in the mobile create forms.
 - Also store the link: new migration with a nullable, indexed `pre_check_id` on `surveys` and `quotes` (`ON DELETE SET NULL`), checked on the server. Never create a client from the contact without the user confirming.
+## AI work generation: short, labour-only (owner, 2026-12-26)
+
+Done: labour only, one job per line, 6-8 lines per room, own templates and their prices first, survey prices hidden.
+
+- [ ] Replay 8-10 jobs from `docs/Quotes/`; count lines deleted and added, and the difference in total.
+- [ ] Packages with one rough price per unit (m², piece, lump sum). Needs a migration.
+- [ ] 25-30 short default packages, checked by a tradesperson, replacing the 50 detailed ones.
+- [x] Apply migration 226 too (237 rates for the whole house, many estimated).
+- [x] Apply migration 225 (58 more labour rates), then have a tradesperson check the list: net or gross, overlapping old rows ("Bontás munkadíj", "Ajtó beépítés", "Gipszkarton kiépítés").
+- [ ] Rubble removal and cleaning have no price: decide per room or per job.
+- [ ] Superadmin labour rates (in rebuild): GET does not select `is_active`; `fm`/`alk` have no unit label; the subtitle and `fetchLabourRates` describe a keyword pre-fill nothing calls.
+- [ ] AI generation no longer uses the knowledge base or the material price database: check landing and plan texts that promise manufacturer data sheets and a pricing database.
+
 
 **F5. Mobile header and dock on scroll [unverified].** As a mobile user I want the compact header and dock auto-hide to work.
 - `components/mobile/pods/PageHeader.jsx` and `Dock.jsx` read `window.scrollY`, but pages appear to scroll inside `.m-scroll`. Check on a device first.
@@ -453,3 +465,14 @@ Open:
 ## Desktop delete confirmations (found 2026-12-26)
 - [ ] Desktop offer: the sketch trash button (`DrawingsSection`) deletes without asking. Pass it `confirmDelete`, as mobile does.
 - [ ] Desktop offer: the delete-section message says the items are deleted too, but the API keeps them without a section.
+
+## Sub-items on work items (2026-12-26)
+
+Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one price per item, set by hand.
+
+- [x] Migration 228 applied; saving sub-items and survey → offer checked on a phone view (2026-12-26).
+- [ ] Apply `supabase/migrations/229_labour_rates_demolition_groups.sql`, then re-run the AI offer test.
+- [ ] Offer section AI: new lines often get no price (not in the list, or m² vs fm).
+- [ ] Desktop: show and edit sub-items (and carry them through the desktop AI template portal).
+- [ ] Show sub-items on offer PDF, print view, email, client portal and diary offer.
+- [ ] After 228, remove the "· lines in the note" fallback (`noteAndSteps` in `lib/itemSteps.js`).

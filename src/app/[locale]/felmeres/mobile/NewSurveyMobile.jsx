@@ -106,7 +106,6 @@ export default function NewSurveyMobile() {
   // AI description state (step 4) — typed or dictated, combined into one field
   const [aiSurveyId, setAiSurveyId] = useState(null);
   const [aiText, setAiText] = useState('');
-  const [labourOnly, setLabourOnly] = useState(false);
   const [triggerCount, setTriggerCount] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState('');
@@ -248,21 +247,20 @@ export default function NewSurveyMobile() {
       const res = await apiFetch(`/api/surveys/${aiSurveyId}/generate-from-voice`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ labourOnly }),
+        body: JSON.stringify({}),
       });
       if (!res.ok) {
         const { error: errMsg } = await res.json().catch(() => ({}));
         setGenError(errMsg || t('voiceGenError'));
         return;
       }
-      setLabourOnly(false);
       router.push(`/felmeres/${aiSurveyId}`);
     } catch (e) {
       setGenError(e.message || t('voiceGenError'));
     } finally {
       setGenerating(false);
     }
-  }, [aiSurveyId, aiText, labourOnly, router, t]);
+  }, [aiSurveyId, aiText, router, t]);
 
   // ── Pre-check handlers ───────────────────────────────────────────────────
 
@@ -844,20 +842,6 @@ export default function NewSurveyMobile() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
               </button>
             </div>
-            {/* Product pricing toggle */}
-            <button
-              type="button"
-              onClick={() => setLabourOnly(p => !p)}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
-            >
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>
-                {labourOnly ? t('labourOnlyLabel') : t('labourAndMaterialLabel')}
-              </span>
-              <div style={{ width: 48, height: 28, borderRadius: 14, background: labourOnly ? '#fff' : 'rgba(255,255,255,0.25)', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
-                <div style={{ position: 'absolute', top: 4, left: labourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: labourOnly ? headerBg : '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
-              </div>
-            </button>
-
             {genError && (
               <div style={{ padding: '12px 16px', borderRadius: 20, background: 'var(--m-danger-bg)', color: 'var(--m-danger)', fontSize: 14, fontWeight: 600 }}>{genError}</div>
             )}

@@ -23,6 +23,7 @@ export const SURVEY_UNITS = [
   { key: 'g'       },
   { key: 't'       },
   { key: 'l'       },
+  { key: 'alk',      tKey: 'itemsUnitAlk'     },   // lump sum / pauschal
   // ── Time ─────────────────────────────────────────────────────
   { key: 'h',        tKey: 'itemsUnitH'       },   // hour / Stunde
   { key: 'nap',      tKey: 'itemsUnitNap'     },   // day / Tag
@@ -35,10 +36,10 @@ export const SURVEY_UNITS = [
 // Unit subsets shown per item type (order determines dropdown order)
 export const UNITS_BY_TYPE = {
   material:  ['m²', 'm', 'fm', 'm³', 'cm', 'mm', 'db', 'csomag', 'zsák', 'doboz', 'tekercs', 'lap', 'kg', 'g', 't', 'l'],
-  labour:    ['m²', 'm³', 'm', 'fm', 'db', 'h', 'nap', 'hét', 'hó'],
+  labour:    ['m²', 'm³', 'm', 'fm', 'db', 'alk', 'h', 'nap', 'hét', 'hó'],
   equipment: ['db', 'h', 'nap', 'hét', 'hó'],
   transport: ['db', 'm³', 'km', 'nap', 't', 'kg'],
-  other:     ['db', 'h', 'nap', 'hét', 'm²', 'm³', 'csomag'],
+  other:     ['db', 'alk', 'h', 'nap', 'hét', 'm²', 'm³', 'csomag'],
 };
 
 // All keys as a flat array (fallback when type is unknown)

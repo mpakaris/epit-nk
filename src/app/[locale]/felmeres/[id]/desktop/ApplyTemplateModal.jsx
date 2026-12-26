@@ -8,6 +8,8 @@ import Modal from '@/components/Modal';
 import { ITEM_TYPE_COLORS, ITEM_TYPE_LABEL_KEYS } from '@/app/[locale]/felmeres/[id]/components/itemTypes';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { pickableTemplates } from '@/lib/templateAccess';
 
 // ── ApplyTemplateModal ────────────────────────────────────────────────────────
 export const TMPL_TRADE_ORDER = ['burkoló', 'festő', 'gipszkartonos', 'kőműves', 'vízszerelő', 'villanyszerelő', 'ács', 'általános'];
@@ -37,6 +39,7 @@ export function ApplyTemplateModal({ isOpen, onClose, surveyId, entryId }) {
   const [error,        setError]        = useState(false);
   const [platform,     setPlatform]     = useState([]);
   const [userTmpls,    setUserTmpls]    = useState([]);
+  const { allowed: canUseOwn } = useFeatureGate('templates_manual');
   const [tab,          setTab]          = useState('platform');
   const [query,        setQuery]        = useState('');
   const [preview,      setPreview]      = useState(null);
@@ -76,7 +79,7 @@ export function ApplyTemplateModal({ isOpen, onClose, surveyId, entryId }) {
     setApplying(false);
   };
 
-  const activeList = tab === 'platform' ? platform : userTmpls;
+  const activeList = tab === 'platform' ? platform : pickableTemplates(userTmpls, canUseOwn);
   const q = query.trim().toLowerCase();
   const filtered = q
     ? activeList.filter(tmpl => tmpl.name.toLowerCase().includes(q) || (tmpl.trade || '').toLowerCase().includes(q))

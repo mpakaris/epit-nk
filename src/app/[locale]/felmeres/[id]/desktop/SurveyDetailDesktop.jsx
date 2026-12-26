@@ -75,7 +75,7 @@ function SurveyDetailDesktopInner() {
     createSurveyItem, updateSurveyItem, deleteSurveyItem,
     contextSwitching,
   } = useApp();
-  const { allowed: canUseTemplates } = useFeatureGate('templates_manual');
+  const { allowed: canUseTemplates } = useFeatureGate('templates_default');
   const { allowed: canUseAI } = useFeatureGate('ai_prompts');
 
   const p = (path) => `${path}`;
@@ -381,7 +381,7 @@ function SurveyDetailDesktopInner() {
               )}
             </div>
 
-            <SurveySummary survey={survey} entries={entries} items={confirmed} onEditProperty={() => setPropertyOpen(true)} />
+            <SurveySummary survey={survey} entries={entries} onEditProperty={() => setPropertyOpen(true)} />
 
             {/* ── Section pods ─────────────────────────────────────────────────── */}
             {entries

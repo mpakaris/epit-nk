@@ -5,10 +5,10 @@ import AudioRecorder from '@/components/AudioRecorder';
 import { LIMIT } from '@/lib/textLimits';
 
 /**
- * Content of the "describe the work" sheet: text field with a dictation button and the
- * labour-only switch. `onText` receives a value or an updater, like a state setter.
+ * Content of the "describe the work" sheet: text field with a dictation button.
+ * `onText` receives a value or an updater, like a state setter.
  */
-export default function DescribeWork({ title, hint, placeholder, micLabel, text, onText, onTranscript, recorderHint, color, labourOnly, onToggleLabourOnly, labels }) {
+export default function DescribeWork({ title, hint, placeholder, micLabel, text, onText, onTranscript, recorderHint, color }) {
   const [micTrigger, setMicTrigger] = useState(0);
   const append = (spoken) => onText(prev => (prev ? prev + ' ' + spoken : spoken));
 
@@ -25,13 +25,6 @@ export default function DescribeWork({ title, hint, placeholder, micLabel, text,
         </button>
       </div>
       <AudioRecorder hideTriggerButton externalTrigger={micTrigger} onTranscript={onTranscript || append} onError={() => {}} hint={recorderHint} />
-      <button type="button" onClick={onToggleLabourOnly}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{labourOnly ? labels.labourOnly : labels.labourAndMaterial}</span>
-        <div style={{ width: 48, height: 28, borderRadius: 14, background: labourOnly ? color : '#D1D5DB', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
-          <div style={{ position: 'absolute', top: 4, left: labourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
-        </div>
-      </button>
     </>
   );
 }

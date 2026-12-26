@@ -14,6 +14,8 @@ import LinkedProduct from '@/components/mobile/itemForm/LinkedProduct';
 import ProductPickerSheet from '@/components/mobile/itemForm/ProductPickerSheet';
 import { FIELD } from '@/components/mobile/itemForm/styles';
 import { NO_PRODUCT, productFromItem, productFields, productFromResult } from '@/lib/productLink';
+import { StepsField } from '@/components/mobile/itemForm/StepsField';
+import { useItemSteps } from '@/hooks/useItemSteps';
 
 export const OFFER_BG   = '#6D3FD1';
 
@@ -21,7 +23,7 @@ export const OFFER_INK  = '#4A2796';
 
 export const TYPE_ORDER = ['material', 'labour', 'equipment', 'transport', 'other'];
 
-export const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'csomag', 'm³', 'nap', 'h', 'km'];
+export const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'alk', 'kg', 'l', 'zsák', 'csomag', 'm³', 'nap', 'h', 'km'];
 
 export const DEFAULT_UNIT = 'db';
 
@@ -30,12 +32,13 @@ const ACCENT = { strong: OFFER_BG, tint: '#EDE7FB', ink: OFFER_INK };
 // ─── Item sheet ─────────────────────────────────────────────────────────────────
 export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, userCurrency }) {
   const isEdit = !!initial?.id;
+  const sub = useItemSteps(initial);
   const [type,              setType]              = useState(() => initial?.entry_type || 'material');
   const [desc,              setDesc]              = useState(() => initial?.work_description || '');
   const [qty,               setQty]               = useState(() => initial?.quantity  != null ? initial.quantity  : 1);
   const [unit,              setUnit]              = useState(() => initial?.unit || DEFAULT_UNIT);
   const [unitPrice,         setUnitPrice]         = useState(() => initial?.unit_price != null ? String(initial.unit_price) : '');
-  const [notes,             setNotes]             = useState(() => initial?.notes || '');
+  const [notes,             setNotes]             = useState(sub.note);
   const [saving,            setSaving]            = useState(false);
   const [deleting,          setDeleting]          = useState(false);
   const [product,           setProduct]           = useState(() => productFromItem(initial));
@@ -72,6 +75,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
     unit_price:            parseFloat(unitPrice) || null,
     amount_huf:            amount,
     notes:                 notes.trim() || null,
+    ...sub.fields,
     ...productFields(product),
   });
 
@@ -87,7 +91,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
     setSaving(true);
     try {
       await onSave(buildFields());
-      setDesc(''); setQty(1); setUnitPrice(''); setNotes('');
+      setDesc(''); setQty(1); setUnitPrice(''); setNotes(''); sub.setSteps([]);
       setProduct(NO_PRODUCT);
     } catch {}
     setSaving(false);
@@ -130,17 +134,17 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
             </button>
           </div>
         ) : (
-          /* New mode: Save (full) + Save & Next */
-          <>
-            <button type="button" onClick={handleSave} disabled={!canSave}
-              style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? OFFER_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', width: '100%' }}>
-              {saving ? tS('itemsSavingBtn') : tS('itemsAddNewBtn')}
-            </button>
+          /* New mode: [Add + next] [Add] — 1 row, 50:50 */
+          <div style={{ display: 'flex', gap: 10 }}>
             <button type="button" onClick={handleSaveAndNext} disabled={!canSave}
-              style={{ height: 54, border: 0, borderRadius: 27, background: '#F1F1F3', color: 'var(--m-ink, #0E1116)', fontSize: 16, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', opacity: canSave ? 1 : 0.5, width: '100%' }}>
+              style={{ flex: 1, minWidth: 0, height: 60, border: 0, borderRadius: 30, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, lineHeight: 1.2, padding: '0 8px', cursor: !canSave ? 'default' : 'pointer', opacity: !canSave ? 0.5 : 1 }}>
               {tS('itemsAddAndNext')}
             </button>
-          </>
+            <button type="button" onClick={handleSave} disabled={!canSave}
+              style={{ flex: 1, minWidth: 0, height: 60, border: 0, borderRadius: 30, background: OFFER_BG, color: '#fff', fontSize: 16, fontWeight: 700, lineHeight: 1.2, padding: '0 8px', cursor: !canSave ? 'default' : 'pointer', opacity: !canSave ? 0.5 : 1 }}>
+              {saving ? tS('itemsSavingBtn') : tS('itemsAddNewBtn')}
+            </button>
+          </div>
         )
       }
     >
@@ -163,6 +167,13 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
       {type === 'material' && (
         <LinkedProduct product={product} onSearch={() => setShowProductPicker(true)} onUnlink={() => setProduct(NO_PRODUCT)}
           labels={{ search: t('entrySearchProduct'), linked: t('entryProductLinked'), swap: t('entryProductSwap'), unlink: t('entryProductUnlink') }} />
+      )}
+
+      {/* Sub-items: the price above covers all of them */}
+      <StepsField steps={sub.steps} onChange={sub.setSteps} askDelete={askDelete}
+        labels={{ title: tS('itemsStepsTitle'), add: tS('itemsStepsAdd'), remove: tS('itemsDeleteBtn') }} />
+      {isEdit && sub.changed && unitPrice && (
+        <div style={{ fontSize: 13, color: '#5A5F68' }}>{tS('itemsStepsPriceCheck')}</div>
       )}
 
       {/* Notes */}

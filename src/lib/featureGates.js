@@ -32,11 +32,13 @@ export const FEATURE_GATES = {
   aftersales:             { minTier: 'basic' },
 
   // ── Templates ────────────────────────────────────────────────────
-  // Basic+ can duplicate platform templates, no limit
+  // Every tier may apply the default templates in a survey or offer
+  templates_default:      { minTier: 'free' },
+  // Copies and own templates: Basic has a limit (lib/templateLimit.js), Premium has none
   templates_duplicate:    { minTier: 'basic' },
-  // Basic+ can apply templates in survey/quote UI (no limit on apply)
+  // Basic+ can apply their own templates
   templates_manual:       { minTier: 'basic' },
-  // Basic+ can create/approve own templates, no limit
+  // Basic+ can create/approve own templates, up to the same limit
   templates_own:          { minTier: 'basic' },
   // AI generation from uploaded quotes: Premium unlimited, Basic once (profiles.ai_templates_generated)
   templates_ai:           { minTier: 'basic' },

@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useReadOnlyUpgradeContext } from '@/context/ReadOnlyUpgradeContext';
 import { Plus, Trash2, FileText, Edit3, Clipboard, MoreHorizontal, Search, Camera, Ruler, Pencil, Sparkles } from 'lucide-react';
 import { ITEM_TYPE_ORDER, ITEM_TYPE_ICONS, ITEM_TYPE_COLORS, ITEM_TYPE_LABEL_KEYS, inferType } from '@/app/[locale]/felmeres/[id]/components/itemTypes';
-import { huf, ProductThumb } from '@/components/desktop/ProductPicker';
-import { Suggestions, costTotals } from '@/app/[locale]/felmeres/[id]/desktop/SurveyAiAndProperty';
+import { ProductThumb } from '@/components/desktop/ProductPicker';
+import { Suggestions } from '@/app/[locale]/felmeres/[id]/desktop/SurveyAiAndProperty';
 import { LIMIT } from '@/lib/textLimits';
 
 // ── Pod colour palette — index-derived, stable ────────────────────────────────
@@ -52,7 +52,6 @@ export function SectionPod({
   const roomItems  = allItems.filter(item => item.entry_id === entry.id);
   const entryItems = roomItems.filter(item => item.is_confirmed !== false);
   const pending    = roomItems.filter(item => item.is_confirmed === false);
-  const cost       = costTotals(entryItems);
   const area       = entryArea(entry);
 
   useEffect(() => {
@@ -218,11 +217,11 @@ export function SectionPod({
                 <span style={{ minWidth: 0, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {item.description}
                   {item.notes && <span style={{ fontSize: 12, color: '#8A8F98', fontWeight: 500, marginLeft: 6 }}>{item.notes}</span>}
-                  {(item.pricing_product_name || item.suggested_price_huf != null) && (
+                  {item.pricing_product_name && (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
-                      {item.pricing_product_name && <ProductThumb url={item.pricing_product_image_url} size={28} />}
+                      <ProductThumb url={item.pricing_product_image_url} size={28} />
                       <span className="dk-m" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {[item.pricing_product_name, item.suggested_price_huf != null && tm('itemPriceHuf', { amount: huf(item.suggested_price_huf) })].filter(Boolean).join(' · ')}
+                        {item.pricing_product_name}
                       </span>
                     </span>
                   )}
@@ -232,14 +231,6 @@ export function SectionPod({
               </button>
             );
           })}
-
-          {cost.total > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 18, padding: '10px 18px', borderTop: '1px solid #EDEBE5', fontSize: 13 }}>
-              <span>{tm('roomMaterialCostLabel')}: <b>{tm('itemPriceHuf', { amount: huf(cost.material) })}</b></span>
-              <span>{tm('roomLabourCostLabel')}: <b>{tm('itemPriceHuf', { amount: huf(cost.labour) })}</b></span>
-              <span>{tm('roomTotalCostLabel')}: <b>{tm('itemPriceHuf', { amount: huf(cost.total) })}</b></span>
-            </div>
-          )}
         </div>
       )}
     </div>

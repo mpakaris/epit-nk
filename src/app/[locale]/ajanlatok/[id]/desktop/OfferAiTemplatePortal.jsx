@@ -8,6 +8,8 @@ import AudioRecorder from '@/components/AudioRecorder';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { pickableTemplates } from '@/lib/templateAccess';
 
 async function errorOf(res, fallback) {
   const { error } = await res.json().catch(() => ({}));
@@ -20,7 +22,6 @@ const entryAmount = (e) => (e.quantity && e.unit_price ? Math.round(e.quantity *
 export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) {
   const t = useTranslations('mobilePods');
   const [text, setText] = useState('');
-  const [labourOnly, setLabourOnly] = useState(false);
   const [generated, setGenerated] = useState(null); // waiting for append or replace
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -43,6 +44,7 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
           unit_price: e.unit_price ?? null,
           amount_huf: entryAmount(e),
           notes: e.notes || null,
+          steps: e.steps,
           pricing_product_id: e.pricing_product_id ?? null,
           pricing_product_name: e.pricing_product_name ?? null,
           pricing_product_url: e.pricing_product_url ?? null,
@@ -73,7 +75,7 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
       const res = await apiFetch(`/api/quotes/${quoteId}/sections/${section.id}/generate-entries`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transcript: text.trim(), labourOnly }),
+        body: JSON.stringify({ transcript: text.trim() }),
       });
       if (!res.ok) { setError(await errorOf(res, t('voiceGenError'))); setBusy(false); return; }
       const { entries } = await res.json();
@@ -111,10 +113,6 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
             <button type="button" className="dk-btn dk-btn-l" disabled={busy} onClick={() => setMicTrigger(n => n + 1)}>
               <Mic size={16} aria-hidden="true" /> {t('roomDictate')}
             </button>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-              <input type="checkbox" checked={labourOnly} disabled={busy} onChange={e => setLabourOnly(e.target.checked)} />
-              {t('labourOnlyLabel')}
-            </label>
           </div>
           <AudioRecorder hideTriggerButton externalTrigger={micTrigger} onError={setError}
             onTranscript={spoken => setText(prev => (prev ? `${prev} ${spoken}` : spoken))} />
@@ -133,6 +131,7 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
 export function TemplateModal({ quoteId, section, existingCount, onDone, onClose }) {
   const t = useTranslations('mobilePods');
   const [data, setData] = useState(null);
+  const { allowed: canUseOwn } = useFeatureGate('templates_manual');
   const [tab, setTab] = useState('platform');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
@@ -167,7 +166,7 @@ export function TemplateModal({ quoteId, section, existingCount, onDone, onClose
   };
 
   const q = search.trim().toLowerCase();
-  const list = (data?.[tab] || []).filter(tpl => !q || `${tpl.name} ${tpl.trade || ''}`.toLowerCase().includes(q));
+  const list = (tab === 'user' ? pickableTemplates(data?.user, canUseOwn) : data?.[tab] || []).filter(tpl => !q || `${tpl.name} ${tpl.trade || ''}`.toLowerCase().includes(q));
 
   if (noDims) {
     return (

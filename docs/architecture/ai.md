@@ -33,6 +33,8 @@ Model names change often; the code is authoritative.
 ## Survey and quote generation
 
 1. The transcript is saved first (`voice_notes`), then the generator reads it from the database.
-2. `lib/generateWorkProgram.js` builds rooms/sections and items; surveys and quotes share it.
-3. Prices: material items are matched in `pricing_products` by `lib/surveyPricing.js` (keyword and embedding search, a small model picks the product, pack prices are converted per unit using `package_size_kg` / `package_size_l`). Failures give `null`, never a guess. Labour rates come from `labour_rates` with fallbacks.
-4. A quote created by AI may hold a placeholder section; importing a survey is a separate step.
+2. `lib/generateWorkProgram.js` builds rooms/sections and lines; surveys and quotes share it.
+3. Labour only, few lines. The rules are in `lib/labourPrompt.js` and are shared with the room and section generators; material lines are dropped on the server. The template generator follows the same rule.
+4. Context (`lib/aiContext.js`), in priority order: the user's own templates, the default templates, the user's uploaded quotes. Without own uploads, only extracted work lines and units of other users' quotes are used, never their text.
+5. Price per line (`lib/priceList.js`): the user's own template price for the same name and unit, else the `labour_rates` row the model picked by code (same unit), else empty. The model never supplies a price. The knowledge base and the material price database are not used here.
+6. A quote created by AI may hold a placeholder section; importing a survey is a separate step.

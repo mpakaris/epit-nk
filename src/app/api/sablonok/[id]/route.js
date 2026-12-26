@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 import { listLimitBlock } from '@/lib/listLimits';
+import { templateLimitBlock } from '@/lib/templateLimit';
 
 async function getAuth() {
   const supabase = await createClient();
@@ -18,7 +19,7 @@ export async function PATCH(request, { params }) {
   const admin = createAdminClient();
 
   const { data: profile } = await admin.from('profiles')
-    .select('display_name, is_subscription_premium, subscription_tier, trial_ends_at')
+    .select('role, display_name, is_subscription_premium, subscription_tier, trial_ends_at')
     .eq('id', user.id).single();
 
   // Basic+ required to edit any user template (Free tier is read-only)
@@ -27,7 +28,7 @@ export async function PATCH(request, { params }) {
     return Response.json({ error: editGate.error, upgrade_required: editGate.upgradeTarget }, { status: 403 });
 
   const { data: tmpl } = await admin.from('templates')
-    .select('id, owner_id, is_platform').eq('id', id).single();
+    .select('id, owner_id, is_platform, source').eq('id', id).single();
 
   if (!tmpl || tmpl.is_platform || tmpl.owner_id !== user.id)
     return Response.json({ error: 'Nem található vagy nincs jogosultságod.' }, { status: 404 });
@@ -47,12 +48,27 @@ export async function PATCH(request, { params }) {
   };
   if (source === 'manual') updateFields.source = 'manual';
 
+  // Approving an AI suggestion makes it an own template, so it counts
+  const approving = source === 'manual' && tmpl.source === 'ai_generated';
+  if (approving) {
+    const atLimit = await templateLimitBlock(admin, profile, user.id);
+    if (atLimit) return atLimit;
+  }
+
   const { error: updErr } = await admin.from('templates').update(updateFields).eq('id', id);
 
   if (updErr) {
     logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
       action: 'Template update failed', targetType: 'template', targetId: id, details: { error: updErr.message } });
     return Response.json({ error: updErr.message }, { status: 400 });
+  }
+
+  if (approving) {
+    const overLimit = await templateLimitBlock(admin, profile, user.id, { written: true });
+    if (overLimit) {
+      await admin.from('templates').update({ source: 'ai_generated' }).eq('id', id);
+      return overLimit;
+    }
   }
 
   // Replace all entries

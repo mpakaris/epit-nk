@@ -9,6 +9,8 @@ import { formatMoney } from '@/lib/constants';
 import Sheet from '@/components/mobile/Sheet';
 import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import { apiFetch } from '@/lib/apiFetch';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { pickableTemplates } from '@/lib/templateAccess';
 
 const TRADE_ORDER = [
   'burkoló','festő','gipszkartonos','kőműves',
@@ -172,6 +174,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   const [tab,       setTab]       = useState('platform');
   const [openTrade, setOpenTrade] = useState(null);
   const [data,      setData]      = useState({ platform: [], user: [] });
+  const { allowed: canUseOwn } = useFeatureGate('templates_manual');
   const [loading,   setLoading]   = useState(true);
   const [applying,     setApplying]     = useState(false);
   const [alertMsg,     setAlertMsg]     = useState(null);
@@ -186,7 +189,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   }, []);
 
   const grouped = useMemo(() => {
-    const list = tab === 'platform' ? data.platform : data.user;
+    const list = tab === 'platform' ? data.platform : pickableTemplates(data.user, canUseOwn);
     const groups = {};
     for (const tmpl of list) {
       const key = tmpl.trade_key || tmpl.trade || 'általános';
@@ -203,7 +206,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
     setApplying(true);
     try {
       if (applyFn) {
-        const allTemplates = [...data.platform, ...data.user];
+        const allTemplates = [...data.platform, ...pickableTemplates(data.user, canUseOwn)];
         const tmpl = allTemplates.find(t => t.id === templateId);
         await applyFn(tmpl?.template_entries || [], mode);
         onClose();

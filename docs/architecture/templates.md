@@ -1,6 +1,6 @@
 # Templates
 
-Reusable line-item sets (`templates`, `template_entries`), applied per section inside a survey or quote. Tier limits: [/PRICING.md](../../PRICING.md); gates `templates_duplicate`, `templates_own`, `templates_manual`, `templates_ai`, `upload_quotes`.
+Reusable line-item sets (`templates`, `template_entries`), applied per section inside a survey or quote. Tier limits: [/PRICING.md](../../PRICING.md); gates `templates_default`, `templates_duplicate`, `templates_own`, `templates_manual`, `templates_ai`, `upload_quotes`.
 
 ## Kinds
 

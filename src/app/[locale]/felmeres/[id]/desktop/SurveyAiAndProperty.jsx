@@ -6,7 +6,6 @@ import { Check, Loader2, Mic, Sparkles, X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
 import AudioRecorder from '@/components/AudioRecorder';
-import { huf } from '@/components/desktop/ProductPicker';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 
@@ -121,7 +120,6 @@ export function AiItemsModal({ surveyId, entry, hasItems, onClose }) {
   const t = useTranslations('mobilePods');
   const { updateSurveyEntry, generateSurveyEntryItems, fetchSurveyMedia } = useApp();
   const [text, setText] = useState('');
-  const [labourOnly, setLabourOnly] = useState(false);
   const [micTrigger, setMicTrigger] = useState(0);
   const [step, setStep] = useState('idle'); // idle | working
   const [error, setError] = useState('');
@@ -156,7 +154,7 @@ export function AiItemsModal({ surveyId, entry, hasItems, onClose }) {
 
     try {
       if (Object.keys(measures).length > 0) await updateSurveyEntry(surveyId, entry.id, measures);
-      await generateSurveyEntryItems(surveyId, entry.id, { deltaPrompt: description, labourOnly });
+      await generateSurveyEntryItems(surveyId, entry.id, { deltaPrompt: description });
       await fetchSurveyMedia(surveyId).catch(() => {});
       onClose();
     } catch (err) {
@@ -185,10 +183,6 @@ export function AiItemsModal({ surveyId, entry, hasItems, onClose }) {
             <button type="button" className="dk-btn dk-btn-l" onClick={() => setMicTrigger(n => n + 1)}>
               <Mic size={16} aria-hidden="true" /> {t('roomDictate')}
             </button>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-              <input type="checkbox" checked={labourOnly} onChange={e => setLabourOnly(e.target.checked)} />
-              {t('labourOnlyLabel')}
-            </label>
           </div>
           <AudioRecorder hideTriggerButton externalTrigger={micTrigger} onError={setError}
             onTranscript={spoken => setText(prev => (prev ? `${prev} ${spoken}` : spoken))} />
@@ -231,8 +225,7 @@ export function Suggestions({ items, canAct, onAccept, onReject, typeLabel }) {
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <b>{item.description}</b>
             <span className="dk-m">
-              {[typeLabel(item), item.quantity != null && `${item.quantity} ${item.unit || ''}`.trim(), item.pricing_product_name,
-                item.suggested_price_huf != null && t('itemPriceHuf', { amount: huf(item.suggested_price_huf) })].filter(Boolean).join(' · ')}
+              {[typeLabel(item), item.quantity != null && `${item.quantity} ${item.unit || ''}`.trim(), item.pricing_product_name].filter(Boolean).join(' · ')}
             </span>
           </span>
           {canAct && (
@@ -253,21 +246,13 @@ export function Suggestions({ items, canAct, onAccept, onReject, typeLabel }) {
   );
 }
 
-export function costTotals(items) {
-  const sum = (list) => Math.max(0, list.reduce((s, i) => s + Number(i.suggested_price_huf || 0), 0));
-  const labour = sum(items.filter(i => i.entry_type !== 'material'));
-  const material = sum(items.filter(i => i.entry_type === 'material'));
-  return { labour, material, total: labour + material };
-}
-
-/** Property data, cost estimate and dictated notes above the rooms. */
-export function SurveySummary({ survey, entries, items, onEditProperty }) {
+/** Property data and dictated notes above the rooms. */
+export function SurveySummary({ survey, entries, onEditProperty }) {
   const t = useTranslations('mobilePods');
   const ts = useTranslations('surveyDetail');
   const locale = useLocale();
   const [open, setOpen] = useState(null); // one transcript
 
-  const { labour, material, total } = costTotals(items);
   const chips = [
     survey.plot_size_m2 != null && ts('propertyPillPlot', { value: survey.plot_size_m2 }),
     survey.garden_size_m2 != null && ts('propertyPillGarden', { value: survey.garden_size_m2 }),
@@ -287,13 +272,6 @@ export function SurveySummary({ survey, entries, items, onEditProperty }) {
         <span className="dk-m">{chips.length ? chips.join(' · ') : ts('propertyNoData')}</span>
         {survey.property_notes && <span className="dk-m dk-clamp">{survey.property_notes}</span>}
       </button>
-
-      <div className="dk-card dk-summary">
-        <b>{t('costPodTitle')}</b>
-        <span className="dk-summary-row"><span>{t('costLabourLabel')}</span><b>{t('itemPriceHuf', { amount: huf(labour) })}</b></span>
-        <span className="dk-summary-row"><span>{t('costMaterialLabel')}</span><b>{t('itemPriceHuf', { amount: huf(material) })}</b></span>
-        <span className="dk-summary-row"><span>{t('roomTotalCostLabel')}</span><b>{t('itemPriceHuf', { amount: huf(total) })}</b></span>
-      </div>
 
       {notes.length > 0 && (
         <div className="dk-card dk-summary" style={{ maxHeight: 180, overflowY: 'auto' }}>

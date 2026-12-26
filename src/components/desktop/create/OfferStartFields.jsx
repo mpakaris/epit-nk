@@ -37,9 +37,8 @@ export function CopyOfferFields({ quotes, source, selected, onPickQuote, onToggl
 }
 
 /** Description the AI builds the offer from (desktop). */
-export function AiOfferFields({ text, onText, labourOnly, onLabourOnly, onError, busy }) {
+export function AiOfferFields({ text, onText, onError, busy }) {
   const t = useTranslations('quotes');
-  const tm = useTranslations('mobilePods');
   const [micTrigger, setMicTrigger] = useState(0);
   return (
     <div style={{ ...COLUMN, gap: 10 }}>
@@ -50,10 +49,6 @@ export function AiOfferFields({ text, onText, labourOnly, onLabourOnly, onError,
         <button type="button" className="dk-btn dk-btn-l" disabled={busy} onClick={() => setMicTrigger(n => n + 1)}>
           <Mic size={16} aria-hidden="true" /> {t('aiDescribeDictateBtn')}
         </button>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-          <input type="checkbox" checked={labourOnly} disabled={busy} onChange={e => onLabourOnly(e.target.checked)} />
-          {tm('labourOnlyLabel')}
-        </label>
       </div>
       <AudioRecorder hideTriggerButton externalTrigger={micTrigger} onError={onError} hasContent={text.length > 0}
         onTranscript={spoken => onText(prev => (prev ? `${prev}\n${spoken}` : spoken))} />

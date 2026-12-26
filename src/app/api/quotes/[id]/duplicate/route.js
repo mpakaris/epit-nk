@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
+import { stepsColumn } from '@/lib/itemSteps';
 
 export async function POST(request, { params }) {
   const { id: sourceId } = await params;
@@ -136,6 +137,7 @@ export async function POST(request, { params }) {
       unit_price:                 e.unit_price       != null ? Number(e.unit_price) : null,
       amount_huf:                 Number(e.amount_huf || 0),
       notes:                      e.notes            || '',
+      ...stepsColumn(e.steps),
       created_by_name:            e.created_by_name  || null,
       pricing_product_id:         e.pricing_product_id         || null,
       pricing_product_name:       e.pricing_product_name       || null,
@@ -164,13 +166,13 @@ export async function POST(request, { params }) {
 
       const sectionEntries = (allSourceEntries || []).filter(e => e.section_id === sec.id);
       if (sectionEntries.length)
-        await admin.from('quote_entries').insert(sectionEntries.map(e => mapEntry(e, newQuote.id, newSec.id)));
+        await admin.from('quote_entries').insert(sectionEntries.map(e => mapEntry(e, newQuote.id, newSec.id)), { defaultToNull: false });
     }
 
     // Entries with no section
     const unsectionedEntries = (allSourceEntries || []).filter(e => !e.section_id);
     if (unsectionedEntries.length)
-      await admin.from('quote_entries').insert(unsectionedEntries.map(e => mapEntry(e, newQuote.id, null)));
+      await admin.from('quote_entries').insert(unsectionedEntries.map(e => mapEntry(e, newQuote.id, null)), { defaultToNull: false });
   }
 
   logAudit({

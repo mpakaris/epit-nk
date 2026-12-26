@@ -4,6 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkItemLimit } from '@/lib/subscriptionLimits';
 import { rowBelongs, closedOfferResponse, isDocOwner } from '@/lib/docAccess';
+import { stepsColumn } from '@/lib/itemSteps';
 
 export async function POST(request, { params }) {
   const { id: quoteId } = await params;
@@ -58,6 +59,7 @@ export async function POST(request, { params }) {
     unit_price:       body.unit_price       != null ? Number(body.unit_price) : null,
     amount_huf:       Number(body.amount_huf),
     notes:            body.notes            || '',
+    ...stepsColumn(body.steps),
     section_id:            body.section_id            || null,
     created_by_name:       author?.display_name || null,
     pricing_product_id:         body.pricing_product_id         || null,

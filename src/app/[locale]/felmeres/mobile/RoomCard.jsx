@@ -3,6 +3,9 @@
 import AiWorking from '@/components/mobile/AiWorking';
 import DescribeWork from '@/components/mobile/DescribeWork';
 import SvgImage from '@/components/SvgImage';
+import { ItemExtras } from '@/components/mobile/ItemExtras';
+import { ItemPriceLine } from '@/components/mobile/ItemPriceLine';
+import { SectionActions } from '@/components/mobile/SectionActions';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import BottomSheet from '@/components/mobile/BottomSheet';
@@ -40,7 +43,7 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
   const { allowed: canUseAI } = useFeatureGate('ai_prompts');
-  const { allowed: canUseTemplates, upgradeTarget: templateUpgradeTarget } = useFeatureGate('templates_manual');
+  const { allowed: canUseTemplates, upgradeTarget: templateUpgradeTarget } = useFeatureGate('templates_default');
   const [templateUpgradeOpen, setTemplateUpgradeOpen] = useState(false);
   const { allowed: canUploadVideo, effectiveTier, inCollective } = useFeatureGate('video_upload');
   const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
@@ -56,14 +59,12 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
   const [pendingDeleteIds,  setPendingDeleteIds]  = useState(new Set());
   const [promptOpen,        setPromptOpen]        = useState(false);
   const [promptText,        setPromptText]        = useState('');
-  const [labourOnly,   setLabourOnly]   = useState(false);
 
   // Auto-close prompt sheet when generation finishes; reset product toggle for next request
   useEffect(() => {
     if (promptStatus === 'done') {
       setPromptOpen(false);
       setPromptText('');
-      setLabourOnly(false);
       onPromptDone?.();
     }
   }, [promptStatus]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -227,39 +228,23 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
 
           </div>
 
-          {/* Item count + action chips row */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
-                {tM('roomItemsBadge', { count: items.length })}
+          {/* Item count */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
+              {tM('roomItemsBadge', { count: items.length })}
+            </span>
+            {pendingCount > 0 && (
+              <span style={{ height: 20, padding: '0 7px', borderRadius: 10, background: '#FFF3CD', color: '#854D0E', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+                {tM('roomPendingBadge', { count: pendingCount })}
               </span>
-              {pendingCount > 0 && (
-                <span style={{ height: 20, padding: '0 7px', borderRadius: 10, background: '#FFF3CD', color: '#854D0E', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
-                  {tM('roomPendingBadge', { count: pendingCount })}
-                </span>
-              )}
-            </div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button
-                type="button"
-                onClick={() => canUseAI ? setPromptOpen(true) : setAiUpgradeOpen(true)}
-                style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
-              >
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zM4.5 11.5A7.5 7.5 0 0012 19a7.5 7.5 0 007.5-7.5M12 19v4M8 23h8"/></svg>
-                {tM('roomDictate')}
-              </button>
-              <button
-                type="button"
-                onClick={() => canUseTemplates ? onTemplate?.() : setTemplateUpgradeOpen(true)}
-                style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
-              >
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
-                {tM('roomUseTemplate')}
-              </button>
-              {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} color="#0A7F72" isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
-            </div>
+            )}
           </div>
+
+          <SectionActions accent={SURVEY_BG} onAdd={onAddItem}
+            onTemplate={() => canUseTemplates ? onTemplate?.() : setTemplateUpgradeOpen(true)}
+            onDictate={() => canUseAI ? setPromptOpen(true) : setAiUpgradeOpen(true)} />
+          {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} color="#0A7F72" isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
 
           {/* Dictation status */}
           {dictateStatus !== 'idle' && (
@@ -286,8 +271,6 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
           {/* Inline items list */}
           {items.length > 0 && (() => {
             const visibleItems  = items.filter(i => !pendingDeleteIds.has(i.id));
-            const materialTotal = visibleItems.filter(i => i.entry_type === 'material').reduce((s, i) => s + (i.suggested_price_huf || 0), 0);
-            const labourTotal   = visibleItems.filter(i => i.entry_type !== 'material').reduce((s, i) => s + (i.suggested_price_huf || 0), 0);
             const ICON_BG = { material:'#DBEAFE', labour:'#FEE2CC', equipment:'#E0F2FE', transport:'#F3E8FF', other:'#F1F5F9' };
             return (
               <>
@@ -296,8 +279,6 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
                     const bg = ITEM_TYPE_BG[item.entry_type] || ITEM_TYPE_BG.other;
                     const fg = ITEM_TYPE_FG[item.entry_type] || ITEM_TYPE_FG.other;
                     const iconBg = ICON_BG[item.entry_type] || '#F1F5F9';
-                    const hasPrice = item.suggested_price_huf != null;
-                    const hasUnitPrice = item.suggested_unit_price_huf != null && item.quantity != null;
                     return (
                       <SwipeToDismiss key={item.id} onDismiss={() => setConfirmDeleteItem(item)}>
                       <button
@@ -319,23 +300,13 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
                           </div>
                           <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
                             <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116', lineHeight: 1.3 }}>{item.description}</div>
+                            <ItemExtras note={item.notes} steps={item.steps} />
                           </div>
                           <div style={{ flexShrink: 0, paddingTop: 1, fontSize: 14, fontWeight: 700, color: fg, whiteSpace: 'nowrap' }}>
                             {item.quantity != null ? Number(item.quantity).toLocaleString('hu-HU') : ''}
                             {item.unit ? ` ${item.unit}` : ''}
                           </div>
                         </div>
-                        {/* Labour/equipment: simple price line */}
-                        {item.entry_type !== 'material' && hasPrice && (
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40 }}>
-                            <span style={{ fontSize: 11, fontWeight: 600, color: '#8A8F97' }}>
-                              {hasUnitPrice ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}` : ''}
-                            </span>
-                            <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', whiteSpace: 'nowrap' }}>
-                              {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
-                            </span>
-                          </div>
-                        )}
 
                         {/* Material: product sub-card */}
                         {item.entry_type === 'material' && item.pricing_product_name && (
@@ -348,67 +319,18 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
                             </div>
                             <div style={{ flex: 1, minWidth: 0 }}>
                               <div style={{ fontSize: 12, color: '#5A5F68', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.pricing_product_name}</div>
-                              {hasPrice && (
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
-                                  <span style={{ fontSize: 11, fontWeight: 700, color: fg }}>
-                                    {hasUnitPrice ? `${Number(item.quantity).toLocaleString('hu-HU')} ${item.unit} × ${Math.round(item.suggested_unit_price_huf).toLocaleString('hu-HU')} Ft/${item.unit}` : ''}
-                                  </span>
-                                  <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', flexShrink: 0 }}>
-                                    {tM('itemPriceHuf', { amount: Math.round(item.suggested_price_huf).toLocaleString('hu-HU') })}
-                                  </span>
-                                </div>
-                              )}
                             </div>
                           </div>
                         )}
+                        <ItemPriceLine item={item} />
                       </button>
                       </SwipeToDismiss>
                     );
                   })}
                 </div>
-                {(materialTotal > 0 || labourTotal > 0) && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '10px 12px', borderRadius: 12, background: '#F7F5EF' }}>
-                    {materialTotal > 0 && (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>{tM('roomMaterialCostLabel')}</span>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: '#0E1116' }}>
-                          {tM('itemPriceHuf', { amount: Math.round(materialTotal).toLocaleString('hu-HU') })}
-                        </span>
-                      </div>
-                    )}
-                    {labourTotal > 0 && (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>{tM('roomLabourCostLabel')}</span>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: '#0E1116' }}>
-                          {tM('itemPriceHuf', { amount: Math.round(labourTotal).toLocaleString('hu-HU') })}
-                        </span>
-                      </div>
-                    )}
-                    {materialTotal > 0 && labourTotal > 0 && (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, paddingTop: 6, borderTop: '1px solid #E5E2DB' }}>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116' }}>{tM('roomTotalCostLabel')}</span>
-                        <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>
-                          {tM('itemPriceHuf', { amount: Math.round(materialTotal + labourTotal).toLocaleString('hu-HU') })}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
               </>
             );
           })()}
-
-          {/* Add item button */}
-          {onAddItem && (
-            <button
-              type="button"
-              onClick={onAddItem}
-              style={{ width: '100%', height: 44, border: '1.5px dashed #C9C5BA', borderRadius: 14, background: 'transparent', color: '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              {tM('roomAddItem')}
-            </button>
-          )}
 
           {/* Per-section area summary */}
           {hasAreaData && (
@@ -459,7 +381,7 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
             <button
               type="button"
               disabled={!promptText.trim()}
-              onClick={() => { if (!promptText.trim()) return; onPromptSubmit(promptText.trim(), labourOnly); }}
+              onClick={() => { if (!promptText.trim()) return; onPromptSubmit(promptText.trim()); }}
               style={{ width: '100%', height: 60, border: 0, borderRadius: 30, background: promptText.trim() ? SURVEY_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: promptText.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
@@ -471,9 +393,7 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
             title={items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
             hint={items.length === 0 ? tM('roomDescribeWorkHint') : tM('roomAddMoreHint')}
             placeholder={items.length === 0 ? tM('roomDescribeWorkPlaceholder') : tM('roomAddMorePlaceholder')}
-            micLabel={tM('roomDictate')} text={promptText} onText={setPromptText} color={SURVEY_BG}
-            labourOnly={labourOnly} onToggleLabourOnly={() => setLabourOnly(p => !p)}
-            labels={{ labourOnly: tM('labourOnlyLabel'), labourAndMaterial: tM('labourAndMaterialLabel') }} />
+            micLabel={tM('roomDictate')} text={promptText} onText={setPromptText} color={SURVEY_BG} />
         </Sheet>
       )}
 

@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat } from '@/lib/aiService';
 import { logAudit } from '@/lib/audit';
+import { workOnly } from '@/lib/labourPrompt';
 import { checkGate } from '@/lib/checkGate';
 import { getEffectiveTier } from '@/lib/featureGates';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
@@ -245,7 +246,7 @@ async function generateFromUploads(admin, user, profile) {
 
     if (tmplErr) continue;
 
-    const validEntries = (tpl.entries || []).filter(e => e.name?.trim());
+    const validEntries = workOnly(tpl.entries).filter(e => e.name?.trim());
     if (validEntries.length < 4) continue; // skip thin templates
 
     const entries = validEntries.map((e, i) => ({

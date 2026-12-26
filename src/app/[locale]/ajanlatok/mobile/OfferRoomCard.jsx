@@ -8,6 +8,7 @@ import Sheet from '@/components/mobile/Sheet';
 import { EntryRow, SwipeToDismiss } from '@/app/[locale]/ajanlatok/mobile/OfferItemsMobile';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
+import { SectionActions } from '@/components/mobile/SectionActions';
 
 // ─── Chip ─────────────────────────────────────────────────────────────────────
 export function Chip({ label }) {
@@ -25,7 +26,7 @@ export function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry
   const photoInputRef = useRef(null);
   const [confirmDeleteEntry, setConfirmDeleteEntry] = useState(null);
   const { allowed: canUseAI } = useFeatureGate('ai_prompts');
-  const { allowed: canUseTemplates, upgradeTarget: templateUpgradeTarget } = useFeatureGate('templates_manual');
+  const { allowed: canUseTemplates, upgradeTarget: templateUpgradeTarget } = useFeatureGate('templates_default');
   const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
   const [templateUpgradeOpen, setTemplateUpgradeOpen] = useState(false);
 
@@ -153,25 +154,16 @@ export function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry
 
           {/* Entries inline list */}
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
-                {tM('roomItemsBadge', { count: entryCount })}
-              </span>
-              {!isLocked && (
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" onClick={() => canUseAI ? onDictate() : setAiUpgradeOpen(true)} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zM4.5 11.5A7.5 7.5 0 0012 19a7.5 7.5 0 007.5-7.5M12 19v4M8 23h8"/></svg>
-                    {tM('roomDictate')}
-                  </button>
-                  <button type="button" onClick={() => canUseTemplates ? onUseTemplate() : setTemplateUpgradeOpen(true)} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
-                    {tM('roomUseTemplate')}
-                  </button>
-                  {aiUpgradeOpen && <UpgradePrompt target="premium" color="#6D3FD1" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
-                  {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} color="#6D3FD1" isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
-                </div>
-              )}
-            </div>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 8 }}>
+              {tM('roomItemsBadge', { count: entryCount })}
+            </span>
+            {!isLocked && (
+              <SectionActions accent="var(--m-offer, #6D3FD1)" onAdd={canEdit ? onAddEntry : undefined}
+                onTemplate={() => canUseTemplates ? onUseTemplate() : setTemplateUpgradeOpen(true)}
+                onDictate={() => canUseAI ? onDictate() : setAiUpgradeOpen(true)} />
+            )}
+            {aiUpgradeOpen && <UpgradePrompt target="premium" color="#6D3FD1" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
+            {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} color="#6D3FD1" isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
             {entryCount === 0 ? (
               <div style={{ padding: '10px 0 6px', fontSize: 13, color: '#B0ADA6', fontWeight: 600 }}>
                 {/* empty — add button below is enough */}
@@ -188,13 +180,6 @@ export function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry
                     : <EntryRow key={entry.id} entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
                 ))}
               </div>
-            )}
-            {canEdit && !isLocked && (
-              <button type="button" onClick={onAddEntry}
-                style={{ width: '100%', height: 44, marginTop: 6, border: '1.5px dashed #C9C5BA', borderRadius: 14, background: 'transparent', color: '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                {tM('roomAddItem')}
-              </button>
             )}
           </div>
           {hasArea && (

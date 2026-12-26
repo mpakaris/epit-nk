@@ -31,7 +31,6 @@ export default function QuoteCreate() {
   const [source, setSource] = useState({ id: '', data: null });
   const [sectionIds, setSectionIds] = useState(new Set());
   const [aiText, setAiText] = useState('');
-  const [labourOnly, setLabourOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [limit, setLimit] = useState(null);
@@ -71,7 +70,7 @@ export default function QuoteCreate() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         description: aiText.trim(), title: title.trim(), client_id: clientId || null,
-        collective_id: doc.collectiveId, tax_percent: taxPercent(), labourOnly, job_id: params.get('job') || undefined,
+        collective_id: doc.collectiveId, tax_percent: taxPercent(), job_id: params.get('job') || undefined,
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -157,7 +156,7 @@ export default function QuoteCreate() {
           <CopyOfferFields quotes={quotes.filter(q => !q.deleted_at)} source={source} selected={sectionIds} onPickQuote={pickSource} onToggle={toggleSection} />
         )}
         {mode === 'ai' && (
-          <AiOfferFields text={aiText} onText={setAiText} labourOnly={labourOnly} onLabourOnly={setLabourOnly} onError={setError} busy={busy} />
+          <AiOfferFields text={aiText} onText={setAiText} onError={setError} busy={busy} />
         )}
       </CreateDialog>
       <UpgradeModal isOpen={!!limit} onClose={() => setLimit(null)} docType={limit} />

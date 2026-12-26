@@ -181,7 +181,6 @@ export default function OfferNewMobile() {
 
   // ── AI describe state ─────────────────────────────────────────────────────
   const [aiDescription, setAiDescription] = useState('');
-  const [aiLabourOnly,  setAiLabourOnly]  = useState(false);
   const [dictTrigger,   setDictTrigger]   = useState(0);
   const [aiStepIndex,   setAiStepIndex]   = useState(0);
 
@@ -276,7 +275,6 @@ export default function OfferNewMobile() {
           client_id:     clientId || null,
           collective_id: space !== 'personal' ? space : null,
           tax_percent:   currentUser?.default_tax_percent ?? 27,
-          labourOnly:    aiLabourOnly,
           job_id:        jobId,
         }),
       });
@@ -300,7 +298,7 @@ export default function OfferNewMobile() {
     } finally {
       setSaving(false);
     }
-  }, [title, aiDescription, aiLabourOnly, clientId, jobId, space, currentUser, t, router, p, cacheQuote]);
+  }, [title, aiDescription, clientId, jobId, space, currentUser, t, router, p, cacheQuote]);
 
   // ── Create handler ────────────────────────────────────────────────────────
   const handleCreate = async (picked) => {
@@ -353,7 +351,7 @@ export default function OfferNewMobile() {
             await createQuoteEntry({
               quoteId: newId, userId: currentUser.id,
               workDescription: e.work_description, amountHuf: e.amount_huf,
-              notes: e.notes || '', entryType: e.entry_type,
+              notes: e.notes || '', steps: e.steps, entryType: e.entry_type,
               quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price,
               sectionId: newSection.id,
             });
@@ -363,7 +361,7 @@ export default function OfferNewMobile() {
           await createQuoteEntry({
             quoteId: newId, userId: currentUser.id,
             workDescription: e.work_description, amountHuf: e.amount_huf,
-            notes: e.notes || '', entryType: e.entry_type,
+            notes: e.notes || '', steps: e.steps, entryType: e.entry_type,
             quantity: e.quantity, unit: e.unit, unitPrice: e.unit_price,
             sectionId: null,
           });
@@ -625,19 +623,6 @@ export default function OfferNewMobile() {
               </button>
             </div>
 
-            {/* Labour / Material toggle */}
-            <button
-              type="button"
-              onClick={() => setAiLabourOnly(v => !v)}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
-            >
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>
-                {aiLabourOnly ? tM('labourOnlyLabel') : tM('labourAndMaterialLabel')}
-              </span>
-              <div style={{ width: 48, height: 28, borderRadius: 14, background: aiLabourOnly ? '#fff' : 'rgba(255,255,255,0.25)', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
-                <div style={{ position: 'absolute', top: 4, left: aiLabourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: aiLabourOnly ? VIOLET.bg : '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
-              </div>
-            </button>
 
             <AudioRecorder
               hideTriggerButton
