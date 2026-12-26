@@ -125,18 +125,20 @@ export default function QuoteCreate() {
   return (
     <>
       <CreateDialog
-        type="quote" title={t('new')} onClose={doc.close} onSubmit={submit} busy={busy} error={error} gate={doc.gate}
+        type="quote" doc={doc} title={t('new')} onClose={doc.close} onSubmit={submit} busy={busy} error={error} gate={doc.gate}
         disabled={incomplete} submitLabel={t('createQuote')}
       >
-        <WorkspaceChips collectives={doc.collectives} value={doc.collectiveId} onChange={(id) => { doc.setCollectiveId(id); setSurveyId(''); }} />
+        <WorkspaceChips collectives={doc.card ? [] : doc.collectives} value={doc.collectiveId} onChange={(id) => { doc.setCollectiveId(id); setSurveyId(''); }} />
         {!isDemoMode && (
           <ModeTabs label={t('originTitle')} value={mode} options={tabs}
             onChange={key => (key === 'ai' && !canUseAI ? setAiUpgrade(true) : setMode(key))} />
         )}
-        <Field label={t('metaTitle')}>
-          <input className="dk-input" autoFocus required maxLength={LIMIT.name} value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaTitlePlaceholder')} />
-        </Field>
-        <ClientField collectiveId={doc.collectiveId} value={clientId} onChange={setClientId} />
+        {!doc.card?.name && (
+          <Field label={t('metaTitle')}>
+            <input className="dk-input" autoFocus required maxLength={LIMIT.name} value={title} onChange={e => setTitle(e.target.value)} placeholder={t('metaTitlePlaceholder')} />
+          </Field>
+        )}
+        {!doc.card?.clientId && <ClientField collectiveId={doc.collectiveId} value={clientId} onChange={setClientId} />}
         {mode === 'blank' && (
           <>
             <Field label={t('desktop.surveyTemplate')}>
@@ -145,7 +147,7 @@ export default function QuoteCreate() {
                 <SurveyOptions groups={groups} />
               </select>
             </Field>
-            {!isDemoMode && (
+            {!isDemoMode && !doc.card && (
               <label className="dk-cr-check">
                 <input type="checkbox" checked={includeInactive} onChange={e => setIncludeInactive(e.target.checked)} />
                 {t('surveysShowInactive')}

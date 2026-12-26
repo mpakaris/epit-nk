@@ -45,8 +45,13 @@ export function useCreateDoc() {
 
   const close = inPlace?.onClose ?? (() => (window.history.length > 1 ? router.back() : router.push(`${prefix}/dashboard`)));
 
+  // Opened from a project card's "+": the card already says which project, client and workspace
+  const card = params.get('from') === 'card'
+    ? { name: params.get('title') || '', clientId: params.get('client') || '' }
+    : null;
+
   return {
-    params, collectives, collectiveId, setCollectiveId, selected, isContributor, ownerCollectiveId,
+    card, params, collectives, collectiveId, setCollectiveId, selected, isContributor, ownerCollectiveId,
     gate, prefix, offerToCollective, open, close,
   };
 }

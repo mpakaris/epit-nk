@@ -88,20 +88,22 @@ export default function ProjectCreate() {
   return (
     <>
       <CreateDialog
-        type="project" title={t('newProject')} onClose={doc.close} onSubmit={submit} busy={busy} error={error} gate={doc.gate}
+        type="project" doc={doc} title={t('newProject')} onClose={doc.close} onSubmit={submit} busy={busy} error={error} gate={doc.gate}
         disabled={!name.trim()} submitLabel={t('createProject')}
       >
-        <WorkspaceChips collectives={doc.collectives} value={doc.collectiveId} onChange={doc.setCollectiveId} />
-        <Field label={t('nameLabel')}>
-          <input className="dk-input" autoFocus required maxLength={LIMIT.name} value={name} onChange={e => setName(e.target.value)} placeholder={t('namePlaceholder')} />
-        </Field>
+        <WorkspaceChips collectives={doc.card ? [] : doc.collectives} value={doc.collectiveId} onChange={doc.setCollectiveId} />
+        {!doc.card?.name && (
+          <Field label={t('nameLabel')}>
+            <input className="dk-input" autoFocus required maxLength={LIMIT.name} value={name} onChange={e => setName(e.target.value)} placeholder={t('namePlaceholder')} />
+          </Field>
+        )}
         <Field label={t('linkedQuote')}>
           <select className="dk-input" value={quoteId} onChange={e => pickQuote(e.target.value)} disabled={!freeQuotes.length}>
             <option value="">{t('noLinkedQuote')}</option>
             {freeQuotes.map(q => <option key={q.id} value={q.id}>{q.title}</option>)}
           </select>
         </Field>
-        <ClientField collectiveId={doc.collectiveId} value={clientId} onChange={setClientId} />
+        {!doc.card?.clientId && <ClientField collectiveId={doc.collectiveId} value={clientId} onChange={setClientId} />}
         <details className="dk-cr-more">
           <summary>{tq('details')}</summary>
           <div className="dk-cr">

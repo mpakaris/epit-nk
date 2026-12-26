@@ -29,3 +29,6 @@
 .dk-cr-more[open] summary::before { content: '−'; }
 .dk-cr .dk-cr-submit { flex: none; height: 52px; justify-content: center; font-size: 15px; }
 .dk-cr .dk-btn-l { background: #fff; justify-content: center; }
+.dk-cr-card { display: flex; flex-direction: column; gap: 2px; padding: 14px 18px; border-radius: 20px; background: var(--pod); color: var(--pod-fg); }
+.dk-cr-card b { font-size: 18px; overflow-wrap: anywhere; }
+.dk-cr-card span { font-size: 13px; font-weight: 600; opacity: 0.85; }

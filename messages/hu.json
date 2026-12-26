@@ -3367,6 +3367,7 @@
     "sectionProjects": "Projektek"
   },
   "mobilePods": {
+    "addStep": "{step} hozzáadása",
     "createAppointment": "Időpont",
     "pipeline": {
       "search": "Keresés…",

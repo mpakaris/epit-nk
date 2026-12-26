@@ -73,7 +73,7 @@ export default function SurveyCreate() {
   if (aiSurveyId) {
     const openIt = () => doc.open(`/felmeres/${aiSurveyId}`);
     return (
-      <CreateDialog type="survey" title={t('new')} onClose={openIt} onSubmit={() => {}} busy={aiBusy}>
+      <CreateDialog type="survey" doc={doc} title={t('new')} onClose={openIt} onSubmit={() => {}} busy={aiBusy}>
         <AiDescribeStep surveyId={aiSurveyId} onDone={openIt} onBusyChange={setAiBusy} />
       </CreateDialog>
     );
@@ -82,15 +82,15 @@ export default function SurveyCreate() {
   return (
     <>
       <CreateDialog
-        type="survey" title={t('new')} onClose={doc.close} onSubmit={submit} busy={busy} error={error} gate={doc.gate}
+        type="survey" doc={doc} title={t('new')} onClose={doc.close} onSubmit={submit} busy={busy} error={error} gate={doc.gate}
         disabled={mode === 'copy' ? !sourceId : !title.trim()}
         submitLabel={mode === 'copy' ? t('duplicateBtn') : t('createSurvey')}
       >
-        <WorkspaceChips collectives={doc.collectives} value={doc.collectiveId} onChange={doc.setCollectiveId} />
+        <WorkspaceChips collectives={doc.card ? [] : doc.collectives} value={doc.collectiveId} onChange={doc.setCollectiveId} />
         {!isDemoMode && (
           <ModeTabs
             label={t('createOptionTitle')} value={mode}
-            options={[['blank', t('createOptionBlank')], ['copy', t('createOptionDuplicate')], ['ai', t('createOptionAI')]]}
+            options={[['blank', t('createOptionBlank')], ...(doc.card ? [] : [['copy', t('createOptionDuplicate')]]), ['ai', t('createOptionAI')]]}
             onChange={key => (key === 'ai' && !canUseAI ? setAiUpgrade(true) : setMode(key))}
           />
         )}
@@ -103,10 +103,12 @@ export default function SurveyCreate() {
           </Field>
         ) : (
           <>
-            <Field label={t('titleLabel')}>
-              <input className="dk-input" autoFocus required maxLength={LIMIT.name} value={title} onChange={e => setTitle(e.target.value)} placeholder={t('titlePlaceholder')} />
-            </Field>
-            <ClientField collectiveId={doc.collectiveId} value={clientId} onChange={setClientId} />
+            {!doc.card?.name && (
+              <Field label={t('titleLabel')}>
+                <input className="dk-input" autoFocus required maxLength={LIMIT.name} value={title} onChange={e => setTitle(e.target.value)} placeholder={t('titlePlaceholder')} />
+              </Field>
+            )}
+            {!doc.card?.clientId && <ClientField collectiveId={doc.collectiveId} value={clientId} onChange={setClientId} />}
             <Field label={t('locationLabel')}>
               <input className="dk-input" maxLength={LIMIT.address} value={location} onChange={e => setLocation(e.target.value)} placeholder={t('locationPlaceholder')} />
             </Field>
