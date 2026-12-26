@@ -8,6 +8,9 @@
 
 import { isDocOwner } from '@/lib/docAccess';
 import { ownerOnlyClick, tellOwnerOnly } from '@/lib/ownerOnly';
+import AiWorking from '@/components/mobile/AiWorking';
+import DescribeWork from '@/components/mobile/DescribeWork';
+import { AiDisclaimerCard } from '@/components/mobile/AiDisclaimerCard';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
@@ -32,14 +35,13 @@ import Sheet from '@/components/mobile/Sheet';
 import { OfferItemSheet } from './OfferItemsMobile';
 import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import TemplatePicker from './TemplatePicker';
-import AudioRecorder from '@/components/AudioRecorder';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { CARD_SHADOW } from '@/lib/mobileShadow';
-import { InfoPod, SectionPod, SheetRowInline } from './DetailPods';
+import { InfoPod, SectionPod, SheetRowInline } from '@/components/mobile/DetailPods';
 import { SectionEditSheet } from './SectionEditSheet';
 import { OfferRoomCard } from './OfferRoomCard';
 
@@ -49,18 +51,6 @@ const STATUS_STYLE = {
   accepted: { bg: '#E7F4EC', fg: '#14532D' },
   rejected: { bg: '#FDECEC', fg: '#9B1C1C' },
 };
-
-function AiDisclaimerCard({ text }) {
-  return (
-    <div style={{ background: '#FFF3E0', border: '1.5px solid #F59E0B', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start', maxWidth: 320, width: '100%', boxSizing: 'border-box' }}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
-        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-      </svg>
-      <span style={{ fontSize: 13, fontWeight: 600, color: '#78350F', lineHeight: 1.5, textAlign: 'left' }}>{text}</span>
-    </div>
-  );
-}
 
 function InfoRow({ label, value }) {
   return (
@@ -133,7 +123,6 @@ function OfferDetailMobileInner({ quoteId }) {
   const [dictateStatus,       setDictateStatus]       = useState(null); // null | 'processing' | 'confirm'
   const [dictateEntries,      setDictateEntries]      = useState([]);
   const [dictatePromptText,   setDictatePromptText]   = useState('');
-  const [dictatePromptMicTrig,setDictatePromptMicTrig]= useState(0);
   const [dictateGenerating,   setDictateGenerating]   = useState(false);
   const [dictateLabourOnly,   setDictateLabourOnly]   = useState(false);
   const { allowed: canUseAI, upgradeTarget: aiUpgradeTarget } = useFeatureGate('ai_prompts');
@@ -1027,21 +1016,9 @@ function OfferDetailMobileInner({ quoteId }) {
       {/* AI generating overlay — covers input sheet while o3 thinks */}
       {dictateSection && dictateGenerating && (
         <Sheet ariaLabel={tM('itemsAiWorking')} height="88svh" zIndex={300}>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, padding: '0 24px' }}>
-            <div style={{ position: 'relative', width: 100, height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(109,63,209,0.15)', animation: 'ai-ring 1.6s ease-in-out infinite' }} />
-              <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--m-offer, #6D3FD1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
-              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
-                {tM('itemsAiWorking')}
-              </span>
-              <AiDisclaimerCard text={tM('aiDisclaimer')} />
-            </div>
-          </div>
-          <style>{`@keyframes ai-ring{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.35);opacity:.15}}`}</style>
+          <AiWorking title={tM('itemsAiWorking')} color="var(--m-offer, #6D3FD1)" halo="rgba(109,63,209,0.15)">
+            <AiDisclaimerCard text={tM('aiDisclaimer')} />
+          </AiWorking>
         </Sheet>
       )}
 
@@ -1066,48 +1043,10 @@ function OfferDetailMobileInner({ quoteId }) {
             </button>
           }
         >
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>
-            {tM('roomDescribeWork')}
-          </span>
-          <span style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>
-            {tM('itemsTextInputPlaceholder')}
-          </span>
-          <div style={{ position: 'relative' }}>
-            <textarea maxLength={LIMIT.prompt}
-              autoFocus
-              value={dictatePromptText}
-              onChange={e => setDictatePromptText(e.target.value)}
-              placeholder={tM('itemsTextInputPlaceholder')}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '16px 64px 16px 18px', borderRadius: 18, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: '#0E1116', lineHeight: 1.65, resize: 'none', outline: 'none', fontFamily: "'Plus Jakarta Sans', sans-serif", minHeight: 'calc(var(--vvh, 92svh) - 340px)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -12px rgba(14,17,22,0.4)' }}
-            />
-            <button
-              type="button"
-              onClick={() => setDictatePromptMicTrig(c => c + 1)}
-              aria-label={tM('itemsDictateBtn')}
-              style={{ position: 'absolute', right: 10, bottom: 10, width: 44, height: 44, border: 0, borderRadius: 22, background: 'var(--m-offer, #6D3FD1)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
-            </button>
-          </div>
-          <AudioRecorder
-            hideTriggerButton
-            externalTrigger={dictatePromptMicTrig}
-            onTranscript={text => setDictatePromptText(prev => prev ? prev + ' ' + text : text)}
-            onError={() => {}}
-            hint={dictateSection.sectionName}
-          />
-          <button
-            type="button"
-            onClick={() => setDictateLabourOnly(p => !p)}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
-          >
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>
-              {dictateLabourOnly ? tM('labourOnlyLabel') : tM('labourAndMaterialLabel')}
-            </span>
-            <div style={{ width: 48, height: 28, borderRadius: 14, background: dictateLabourOnly ? 'var(--m-offer, #6D3FD1)' : '#D1D5DB', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
-              <div style={{ position: 'absolute', top: 4, left: dictateLabourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
-            </div>
-          </button>
+          <DescribeWork title={tM('roomDescribeWork')} hint={tM('itemsTextInputPlaceholder')} placeholder={tM('itemsTextInputPlaceholder')} micLabel={tM('itemsDictateBtn')}
+            text={dictatePromptText} onText={setDictatePromptText} color="var(--m-offer, #6D3FD1)" recorderHint={dictateSection.sectionName}
+            labourOnly={dictateLabourOnly} onToggleLabourOnly={() => setDictateLabourOnly(p => !p)}
+            labels={{ labourOnly: tM('labourOnlyLabel'), labourAndMaterial: tM('labourAndMaterialLabel') }} />
         </Sheet>
       )}
 

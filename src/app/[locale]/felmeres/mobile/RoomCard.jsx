@@ -1,16 +1,16 @@
 'use client';
 
+import AiWorking from '@/components/mobile/AiWorking';
+import DescribeWork from '@/components/mobile/DescribeWork';
 import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import BottomSheet from '@/components/mobile/BottomSheet';
-import AudioRecorder from '@/components/AudioRecorder';
 import Sheet from '@/components/mobile/Sheet';
 import { SwipeToDismiss } from '@/app/[locale]/felmeres/mobile/ItemsMobile';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { PHOTOS_PER_SECTION } from '@/lib/featureGates';
-import { LIMIT } from '@/lib/textLimits';
 
 export const SURVEY_BG   = '#0A7F72';
 
@@ -56,7 +56,6 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
   const [pendingDeleteIds,  setPendingDeleteIds]  = useState(new Set());
   const [promptOpen,        setPromptOpen]        = useState(false);
   const [promptText,        setPromptText]        = useState('');
-  const [promptMicTrig,     setPromptMicTrig]     = useState(0);
   const [labourOnly,   setLabourOnly]   = useState(false);
 
   // Auto-close prompt sheet when generation finishes; reset product toggle for next request
@@ -468,49 +467,13 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
             </button>
           }
         >
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>
-            {items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
-          </span>
-          <span style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>
-            {items.length === 0 ? tM('roomDescribeWorkHint') : tM('roomAddMoreHint')}
-          </span>
-          <div style={{ position: 'relative' }}>
-            <textarea maxLength={LIMIT.prompt}
-              autoFocus
-              value={promptText}
-              onChange={e => setPromptText(e.target.value)}
-              placeholder={items.length === 0 ? tM('roomDescribeWorkPlaceholder') : tM('roomAddMorePlaceholder')}
-              style={{ width: '100%', boxSizing: 'border-box', padding: '16px 64px 16px 18px', borderRadius: 18, border: 0, background: '#fff', fontSize: 16, fontWeight: 500, color: '#0E1116', lineHeight: 1.65, resize: 'none', outline: 'none', fontFamily: "'Plus Jakarta Sans', sans-serif", minHeight: 'calc(var(--vvh, 92svh) - 340px)', boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 8px 16px -12px rgba(14,17,22,0.4)' }}
-            />
-            <button
-              type="button"
-              onClick={() => setPromptMicTrig(c => c + 1)}
-              aria-label={tM('roomDictate')}
-              style={{ position: 'absolute', right: 10, bottom: 10, width: 44, height: 44, border: 0, borderRadius: 22, background: SURVEY_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
-            </button>
-          </div>
-          <AudioRecorder
-            hideTriggerButton
-            externalTrigger={promptMicTrig}
-            onTranscript={text => setPromptText(prev => prev ? prev + ' ' + text : text)}
-            onError={() => {}}
-          />
-
-          {/* Product pricing toggle */}
-          <button
-            type="button"
-            onClick={() => setLabourOnly(p => !p)}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 0, background: 'transparent', padding: 0, cursor: 'pointer', textAlign: 'left' }}
-          >
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>
-              {labourOnly ? tM('labourOnlyLabel') : tM('labourAndMaterialLabel')}
-            </span>
-            <div style={{ width: 48, height: 28, borderRadius: 14, background: labourOnly ? SURVEY_BG : '#D1D5DB', flexShrink: 0, position: 'relative', transition: 'background 0.2s' }}>
-              <div style={{ position: 'absolute', top: 4, left: labourOnly ? 24 : 4, width: 20, height: 20, borderRadius: 10, background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
-            </div>
-          </button>
+          <DescribeWork
+            title={items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
+            hint={items.length === 0 ? tM('roomDescribeWorkHint') : tM('roomAddMoreHint')}
+            placeholder={items.length === 0 ? tM('roomDescribeWorkPlaceholder') : tM('roomAddMorePlaceholder')}
+            micLabel={tM('roomDictate')} text={promptText} onText={setPromptText} color={SURVEY_BG}
+            labourOnly={labourOnly} onToggleLabourOnly={() => setLabourOnly(p => !p)}
+            labels={{ labourOnly: tM('labourOnlyLabel'), labourAndMaterial: tM('labourAndMaterialLabel') }} />
         </Sheet>
       )}
 
@@ -526,24 +489,10 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
               </button>
             </div>
           ) : (
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, padding: '0 24px' }}>
-              <div style={{ position: 'relative', width: 100, height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: `${SURVEY_BG}22`, animation: 'ai-ring 1.6s ease-in-out infinite' }} />
-                <div style={{ width: 72, height: 72, borderRadius: '50%', background: SURVEY_BG, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
-                </div>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
-                <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
-                  {promptStatus === 'filling' ? tM('itemsListening') : tM('itemsAiWorking')}
-                </span>
-                <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5, maxWidth: 280 }}>
-                  {tM('roomGeneratingHint')}
-                </span>
-              </div>
-            </div>
+            <AiWorking title={promptStatus === 'filling' ? tM('itemsListening') : tM('itemsAiWorking')} color={SURVEY_BG} halo={`${SURVEY_BG}22`} gap={12}>
+              <span style={{ fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.5, maxWidth: 280 }}>{tM('roomGeneratingHint')}</span>
+            </AiWorking>
           )}
-          <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>
         </Sheet>
       )}
 

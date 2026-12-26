@@ -6,7 +6,7 @@ Snapshot: 2026-12-26, commit `fa36f4d` plus uncommitted desktop work. Nothing wa
 
 **Targets (decided by the owner, 2026-12-26):** SOLID code, maximum reuse, **no source file over 500 lines**. The rule is R20 in `CLAUDE.md`.
 
-## Status (2026-12-26, second pass, not committed yet)
+## Status (2026-12-26, third pass, not committed yet)
 
 ✅ done · 🟡 partly · ⬜ open. The findings below are the original snapshot; line numbers and sizes there are old.
 
@@ -15,13 +15,13 @@ Snapshot: 2026-12-26, commit `fa36f4d` plus uncommitted desktop work. Nothing wa
 | 3 Unreachable files | ✅ | only the JARVIS sheet (owner decides) |
 | 4.1 Dead mobile branches | ✅ | |
 | 4.2 Unused code | 🟡 | about 40 half-used variables (one half of a state pair, API routes) |
-| 5 Shared components | 🟡 | exact copies merged; the near-copies (primitives, patterns, tokens) are open |
-| 6 One item editor | ⬜ | (the quantity bug is fixed: `components/DecimalInput.jsx`) |
+| 5 Shared components | 🟡 | exact copies merged; AI busy screen, dictation sheet, detail pods and sheet rows are shared; other near-copies and tokens are open |
+| 6 One item editor | ✅ | shared parts in `components/mobile/itemForm/`, `hooks/useProductSearch.js`, `lib/productLink.js`; each sheet keeps its own footer and saved fields |
 | 7 Hooks and lib | 🟡 | most of 7.1, 7.3, 7.4 |
 | 8 Split plan | 🟡 | whole components moved to own files; the large single components are open |
 | 9 Rule violations | ⬜ | R2, R7, R8 |
 
-**Still over 500 lines** (translations exempt): `ProjectDetailMobile` 3,120 · `OfferDetailDesktop` 2,150 · `OfferDetailMobile` 1,929 · `ProjectDetailClient` 1,588 · `ElofizetesPageMobile` 1,511 · `SurveyDetailMobile` 1,348 · `ElofizetesDesktop` 1,348 · `TemplateFormSheet` 1,154 · `NewSurveyMobile` 1,075 · and about 18 files between 500 and 1,020. Each is one large component, so the next step is breaking up components (state into hooks, sections and sheets into files), checked on a phone.
+**Still over 500 lines** (translations exempt): 27 files. Largest: `ProjectDetailMobile` 3,101 · `OfferDetailDesktop` 2,137 · `OfferDetailMobile` 1,878 · `ProjectDetailClient` 1,596 · `ElofizetesPageMobile` 1,510 · `ElofizetesDesktop` 1,347 · `SurveyDetailMobile` 1,307 · `TemplateFormSheet` 1,153 · `NewSurveyMobile` 1,046 · `ClientsDesktop` 1,010. Each is one large component, so the next step is breaking up components (state into hooks, sections and sheets into files), checked on a phone.
 
 ## 1. Summary
 

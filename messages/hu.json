@@ -25,6 +25,8 @@
     "discard": "Törlés"
   },
   "common": {
+    "all": "Mind",
+    "swap": "Csere",
     "confirm": "Megerősítés",
     "delete": "Törlés",
     "cancel": "Mégse",

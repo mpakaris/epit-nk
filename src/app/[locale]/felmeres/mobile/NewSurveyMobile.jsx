@@ -1,5 +1,6 @@
 'use client';
 
+import AiWorking from '@/components/mobile/AiWorking';
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -883,17 +884,9 @@ export default function NewSurveyMobile() {
       {/* Pre-check generating overlay */}
       {pcGenerating && (
         <Sheet ariaLabel={tP('generatingQuestions')} height="88svh" zIndex={300}>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, padding: '0 24px' }}>
-            <div style={{ position: 'relative', width: 100, height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(2,132,199,0.15)', animation: 'ai-ring 1.6s ease-in-out infinite' }} />
-              <div style={{ width: 72, height: 72, borderRadius: '50%', background: '#0284C7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 4V2m0 2a7 7 0 010 14m0-14H9m6 14H9m6 0v2m-6-2v2m-6-9h2m14 0h2M5.6 6.4l1.4 1.4m9.6-1.4l-1.4 1.4M5.6 17.6l1.4-1.4m9.6 1.4l-1.4-1.4"/></svg>
-              </div>
-            </div>
-            <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 24, fontWeight: 700, color: 'var(--m-ink)', textAlign: 'center' }}>{tP('generatingQuestions')}</span>
+          <AiWorking title={tP('generatingQuestions')} color="#0284C7" halo="rgba(2,132,199,0.15)" icon="M15 4V2m0 2a7 7 0 010 14m0-14H9m6 14H9m6 0v2m-6-2v2m-6-9h2m14 0h2M5.6 6.4l1.4 1.4m9.6-1.4l-1.4 1.4M5.6 17.6l1.4-1.4m9.6 1.4l-1.4-1.4">
             <AiDisclaimerCard text={t('aiDisclaimer')} />
-          </div>
-          <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>
+          </AiWorking>
         </Sheet>
       )}
 
@@ -928,22 +921,9 @@ export default function NewSurveyMobile() {
       {/* AI generating overlay — non-dismissable */}
       {generating && (
         <Sheet ariaLabel={t('generating')} height="88svh" zIndex={300}>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, padding: '0 24px' }}>
-            {/* Pulsing mic ring */}
-            <div style={{ position: 'relative', width: 100, height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: `${headerBg}22`, animation: 'ai-ring 1.6s ease-in-out infinite' }} />
-              <div style={{ width: 72, height: 72, borderRadius: '50%', background: headerBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 4V2m0 2a7 7 0 010 14m0-14H9m6 14H9m6 0v2m-6-2v2m-6-9h2m14 0h2M5.6 6.4l1.4 1.4m9.6-1.4l-1.4 1.4M5.6 17.6l1.4-1.4m9.6 1.4l-1.4-1.4"/></svg>
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
-              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700, color: 'var(--m-ink)', lineHeight: 1.1 }}>
-                {t('generating')}
-              </span>
-              <AiDisclaimerCard text={t('aiDisclaimer')} />
-            </div>
-          </div>
-          <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>
+          <AiWorking title={t('generating')} color={headerBg} halo={`${headerBg}22`} icon="M15 4V2m0 2a7 7 0 010 14m0-14H9m6 14H9m6 0v2m-6-2v2m-6-9h2m14 0h2M5.6 6.4l1.4 1.4m9.6-1.4l-1.4 1.4M5.6 17.6l1.4-1.4m9.6 1.4l-1.4-1.4">
+            <AiDisclaimerCard text={t('aiDisclaimer')} />
+          </AiWorking>
         </Sheet>
       )}
 

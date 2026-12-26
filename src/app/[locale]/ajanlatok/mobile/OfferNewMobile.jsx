@@ -1,5 +1,6 @@
 'use client';
 
+import AiWorking from '@/components/mobile/AiWorking';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -153,12 +154,12 @@ export default function OfferNewMobile() {
 
   // ── Form state ────────────────────────────────────────────────────────────
   const [space,    setSpace]    = useState(initialWs);
-  const canSetClient = useClientRights(space, setClientId);
   const [origin,   setOrigin]   = useState(cardSurvey ? 'survey' : null); // 'blank' | 'survey' | 'duplicate'
   const [surveyId, setSurveyId] = useState(cardSurvey);
   const [sourceQuoteId, setSourceQuoteId] = useState(null);
   const [title,    setTitle]    = useState(() => searchParams.get('title') || '');
   const [clientId, setClientId] = useState(() => searchParams.get('client'));
+  const canSetClient = useClientRights(space, setClientId);
 
   // ── UI state ──────────────────────────────────────────────────────────────
   const [saving,       setSaving]       = useState(false);
@@ -656,21 +657,9 @@ export default function OfferNewMobile() {
         {/* AI generating overlay */}
         {saving && (
           <Sheet ariaLabel={t('aiGeneratingStep1')} height="88svh" zIndex={300}>
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, padding: '0 24px' }}>
-              <div style={{ position: 'relative', width: 100, height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: `${VIOLET.bg}22`, animation: 'ai-ring 1.6s ease-in-out infinite' }} />
-                <div style={{ width: 72, height: 72, borderRadius: '50%', background: VIOLET.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
-                </div>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
-                <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700, color: '#0E1116', lineHeight: 1.1 }}>
-                  {AI_STEPS[aiStepIndex]}
-                </span>
-                <AiDisclaimerCard text={tM('aiDisclaimer')} />
-              </div>
-            </div>
-            <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>
+            <AiWorking title={AI_STEPS[aiStepIndex]} color={VIOLET.bg} halo={`${VIOLET.bg}22`}>
+              <AiDisclaimerCard text={tM('aiDisclaimer')} />
+            </AiWorking>
           </Sheet>
         )}
       </div>

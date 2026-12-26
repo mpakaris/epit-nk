@@ -39,7 +39,7 @@ import { apiFetch } from '@/lib/apiFetch';
 import { CARD_SHADOW } from '@/lib/mobileShadow';
 import DecimalInput from '@/components/DecimalInput';
 import { CostChart } from './CostChart';
-import { SectionPod } from './SectionPod';
+import { SectionPod, SheetRowInline } from '@/components/mobile/DetailPods';
 import { PROJ_BG } from './projectDetailShared';
 
 const PROJ_DEEP = '#0B0F17';
@@ -89,31 +89,6 @@ function InfoRow({ label, value }) {
       <span style={{ color: '#5A5F68', fontWeight: 600 }}>{label}</span>
       <span style={{ fontWeight: 700, textAlign: 'right' }}>{value || '—'}</span>
     </span>
-  );
-}
-
-function SheetRowInline({ icon: iconKey, label, onClick, danger }) {
-  const ICONS = {
-    transfer: 'M7 17L17 7M9 7h8v8',
-    revoke: 'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3',
-    edit: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
-    trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
-    pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
-    play: 'M5 3l14 9-14 9z',
-    close: 'M6 6l12 12M18 6L6 18',
-    folder: 'M3 7h6l2 2h10v11H3z',
-    link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
-    check: 'M5 12l5 5 9-10',
-    target: 'M12 22a10 10 0 100-20 10 10 0 000 20zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',
-    hist: 'M4 12a8 8 0 108-8M4 4v5h5M12 8v4l3 2',
-  };
-  return (
-    <button onClick={onClick} style={{ width: '100%', minHeight: 60, boxSizing: 'border-box', padding: '10px 14px', border: 0, borderRadius: 22, background: '#fff', color: danger ? '#B71C1C' : 'var(--m-ink)', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, fontWeight: 700, boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 12px 22px -18px rgba(14,17,22,0.35)', cursor: 'pointer' }}>
-      <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 15, background: danger ? '#FDECEC' : '#F1F1F3', color: danger ? '#B71C1C' : '#1A1D23', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={ICONS[iconKey] || ''} /></svg>
-      </span>
-      {label}
-    </button>
   );
 }
 
@@ -1191,7 +1166,7 @@ function ProjectDetailMobileInner({ projectId }) {
         <div style={{ padding: '14px 16px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
           {/* ── Overview ── */}
-          <SectionPod
+          <SectionPod background={PROJ_BG}
             isOpen={openSectionPods.overview}
             onToggle={() => toggleSectionPod('overview')}
             title={t('sectionOverview')}
@@ -1319,7 +1294,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </SectionPod>
 
           {/* ── Sections ── */}
-          <SectionPod
+          <SectionPod background={PROJ_BG}
             isOpen={openSectionPods.sections}
             onToggle={() => toggleSectionPod('sections')}
             title={t('sectionSections')}
@@ -1402,7 +1377,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </SectionPod>
 
           {/* ── Expenses ── */}
-          <SectionPod
+          <SectionPod background={PROJ_BG}
             isOpen={openSectionPods.expenses}
             onToggle={() => toggleSectionPod('expenses')}
             title={t('sectionExpenses')}
@@ -1523,7 +1498,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </SectionPod>
 
           {/* ── Diary ── */}
-          <SectionPod
+          <SectionPod background={PROJ_BG}
             isOpen={openSectionPods.diary}
             onToggle={() => toggleSectionPod('diary')}
             title={t('sectionDiary')}
@@ -1590,7 +1565,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </SectionPod>
 
           {/* ── Payments ── */}
-          <SectionPod
+          <SectionPod background={PROJ_BG}
             isOpen={openSectionPods.payments}
             onToggle={() => toggleSectionPod('payments')}
             title={t('sectionPayments')}

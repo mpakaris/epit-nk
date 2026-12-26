@@ -1,10 +1,9 @@
 'use client';
 
-
+import { CARD_SHADOW } from '@/lib/mobileShadow';
 
 // ─── InfoPod ──────────────────────────────────────────────────────────────────
 export function InfoPod({ isOpen, onToggle, title, headerRight, action, children }) {
-  const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
   return (
     <div style={{ boxSizing: 'border-box', borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW, overflow: 'hidden' }}>
       <div style={{ width: '100%', minHeight: 64, boxSizing: 'border-box', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -34,9 +33,9 @@ export function InfoPod({ isOpen, onToggle, title, headerRight, action, children
 }
 
 // ─── SectionPod ───────────────────────────────────────────────────────────────
-export function SectionPod({ isOpen, onToggle, title, summary, children }) {
+export function SectionPod({ isOpen, onToggle, title, summary, background = 'rgba(255,255,255,0.09)', children }) {
   return (
-    <div style={{ borderRadius: 26, background: 'rgba(255,255,255,0.09)', overflow: 'hidden' }}>
+    <div style={{ borderRadius: 26, background, overflow: 'hidden' }}>
       <button
         type="button"
         onClick={onToggle}

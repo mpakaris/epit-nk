@@ -25,6 +25,8 @@
     "discard": "Löschen"
   },
   "common": {
+    "all": "Alle",
+    "swap": "Tauschen",
     "confirm": "Bestätigung",
     "delete": "Löschen",
     "cancel": "Abbrechen",

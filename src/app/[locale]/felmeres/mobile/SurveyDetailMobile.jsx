@@ -2,6 +2,7 @@
 
 import { isDocOwner } from '@/lib/docAccess';
 import { ownerOnlyClick, tellOwnerOnly } from '@/lib/ownerOnly';
+import { InfoPod, SectionPod } from '@/components/mobile/DetailPods';
 import { mergeDrawing, svgInner } from '@/lib/drawing';
 import SvgImage from '@/components/SvgImage';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -102,57 +103,6 @@ function ConfirmSheetButtons({ btn, bg, onConfirm, onClose }) {
 }
 
 // ── Property info sheet ───────────────────────────────────────────────────────
-
-function SectionPod({ isOpen, onToggle, title, children }) {
-  return (
-    <div style={{ borderRadius: 26, background: 'rgba(255,255,255,0.09)', overflow: 'hidden' }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        style={{ width: '100%', minHeight: 56, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
-      >
-        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', flex: 1 }}>{title}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-          <path d="M6 9l6 6 6-6"/>
-        </svg>
-      </button>
-      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
-        <div>
-          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {children}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function InfoPod({ isOpen, onToggle, title, headerRight, children }) {
-  return (
-    <div style={{ boxSizing: 'border-box', borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW, overflow: 'hidden' }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        style={{ width: '100%', minHeight: 64, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
-      >
-        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68', flex: 1 }}>{title}</span>
-        {headerRight && <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--m-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>{headerRight}</span>}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-          <path d="M6 9l6 6 6-6"/>
-        </svg>
-      </button>
-      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
-        <div>
-          <div style={{ padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {children}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function SurveyDetailMobileInner() {
   const { id }  = useParams();
@@ -700,7 +650,7 @@ function SurveyDetailMobileInner() {
                   isOpen={openPods.property}
                   onToggle={() => togglePod('property')}
                   title={t('propertyTitle')}
-                  headerRight={!hasPropData ? t('propertyNoData') : null}
+                  headerRight={<span style={{ fontSize: 14, fontWeight: 600, color: 'var(--m-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>{!hasPropData ? t('propertyNoData') : null}</span>}
                 >
                   {hasPropData ? (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
