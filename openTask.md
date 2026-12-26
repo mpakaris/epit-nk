@@ -424,4 +424,4 @@ To check on a phone and on desktop (tests do not cover this UI):
 The leaks are fixed in code (`docs/_audit/collective-permissions-2026-12-26.md`); deploy them.
 
 Open:
-- [ ] Phone screens show contributors the owner's controls (done 2026-12-26, commit after the mobile refactor is in). Then delete the test accounts and the collective "Claude Audit (teszt)".
+- [ ] Phone screens show contributors the owner's controls (committed 2026-12-26, 8980b07; the mobile refactor must be committed on top without undoing it). Then delete the test accounts and the collective "Claude Audit (teszt)".
