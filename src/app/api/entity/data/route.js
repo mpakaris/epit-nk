@@ -52,7 +52,6 @@ export async function GET(request) {
   } else {
     projectsQuery = projectsQuery.eq('collective_id', collectiveId);
   }
-  const projectsRes = await projectsQuery;
 
   // ── Quotes ────────────────────────────────────────────────────────────────
   let quotesQuery = admin.from('quotes').select('*').is('deleted_at', null).order('created_at', { ascending: false });
@@ -61,7 +60,6 @@ export async function GET(request) {
   } else {
     quotesQuery = quotesQuery.eq('collective_id', collectiveId);
   }
-  const quotesRes = await quotesQuery;
 
   // ── Surveys ───────────────────────────────────────────────────────────────
   let surveysQuery = admin.from('surveys').select('*').is('deleted_at', null)
@@ -72,28 +70,24 @@ export async function GET(request) {
   } else {
     surveysQuery = surveysQuery.eq('collective_id', collectiveId);
   }
-  const surveysRes = await surveysQuery;
-  let surveys = surveysRes.data || [];
 
   // ── Clients ───────────────────────────────────────────────────────────────
   // Clients are always personal — only the owner sees their own clients.
   // client_collective_shares tracks GDPR consent for sharing context but
   // does NOT make a client visible to other collective members.
-  const { data: personalClients } = await admin
+  const clientsQuery = admin
     .from('clients')
     .select('*, client_collective_shares(collective_id)')
     .eq('owner_id', userId)
     .is('deleted_at', null)
     .order('name');
 
-  const clientsData = personalClients || [];
-
   // ── Users ─────────────────────────────────────────────────────────────────
-  let usersData = [];
-  if (isPersonal) {
-    const { data: me } = await admin.from('profiles').select(PROFILE_COLS).eq('id', userId).single();
-    usersData = me ? [me] : [];
-  } else {
+  const loadUsers = async () => {
+    if (isPersonal) {
+      const { data: me } = await admin.from('profiles').select(PROFILE_COLS).eq('id', userId).single();
+      return me ? [me] : [];
+    }
     const { data: members } = await admin
       .from('collective_members')
       .select('user_id, role')
@@ -103,11 +97,17 @@ export async function GET(request) {
     const { data: memberProfiles } = memberIds.length > 0
       ? await admin.from('profiles').select(PROFILE_COLS).in('id', memberIds)
       : { data: [] };
-    usersData = (members || []).map(m => {
+    return (members || []).map(m => {
       const profile = (memberProfiles || []).find(p => p.id === m.user_id);
       return profile ? { ...profile, collective_role: m.role } : null;
     }).filter(Boolean);
-  }
+  };
+
+  const [projectsRes, quotesRes, surveysRes, clientsRes, usersData] = await Promise.all([
+    projectsQuery, quotesQuery, surveysQuery, clientsQuery, loadUsers(),
+  ]);
+  const clientsData = clientsRes.data || [];
+  let surveys = surveysRes.data || [];
 
   // A failed query must not look like an empty account (and must not trigger seeding).
   const failedQuery = [projectsRes, quotesRes, surveysRes].find(r => r.error);
@@ -135,7 +135,40 @@ export async function GET(request) {
   const projectIds = projects.map(p => p.id);
   const quoteIds   = quotes.map(q => q.id);
 
-  const [projectMembersRes, invoicesRes, labourRes, quoteEntriesRes, quoteSectionsRes, projectRoomsRes] = await Promise.all([
+  // ── Diary photo previews (first 4 photos per project for card strip) ──────
+  const loadPreviews = async () => {
+    const urls = {};
+    if (projectIds.length === 0) return urls;
+    const { data: diaryEntryRows } = await admin
+      .from('diary_entries')
+      .select('id, project_id')
+      .in('project_id', projectIds)
+      .is('deleted_at', null)
+      .order('entry_date', { ascending: false });
+    const diaryEntryIds = (diaryEntryRows || []).map(e => e.id);
+    if (diaryEntryIds.length === 0) return urls;
+    const entryProjectMap = Object.fromEntries((diaryEntryRows || []).map(e => [e.id, e.project_id]));
+    const { data: photoRows } = await admin
+      .from('diary_photos')
+      .select('entry_id, mime_type, thumbnail_url, drive_view_url')
+      .in('entry_id', diaryEntryIds)
+      .not('drive_view_url', 'is', null)
+      .order('created_at', { ascending: false });
+    for (const ph of (photoRows || [])) {
+      const pid = entryProjectMap[ph.entry_id];
+      if (!pid) continue;
+      if (!(ph.mime_type || '').startsWith('image/')) continue;
+      if (!urls[pid]) urls[pid] = [];
+      if (urls[pid].length < 4) urls[pid].push(ph.thumbnail_url || ph.drive_view_url);
+    }
+    return urls;
+  };
+
+  // ── Survey counts (layouts, photos, drawings, sections) + preview thumbnails
+  const surveyIds = surveys.map(s => s.id);
+
+  const [projectMembersRes, invoicesRes, labourRes, quoteEntriesRes, quoteSectionsRes, projectRoomsRes,
+    projectPreviewUrls, surveyMediaCountRes, surveyDrawingCountRes, surveyEntryCountRes] = await Promise.all([
     projectIds.length > 0
       ? admin.from('project_members').select('project_id, user_id').in('project_id', projectIds)
       : Promise.resolve({ data: [] }),
@@ -154,49 +187,7 @@ export async function GET(request) {
     projectIds.length > 0
       ? admin.from('project_rooms').select('*').in('project_id', projectIds).order('sort_order').order('created_at')
       : Promise.resolve({ data: [] }),
-  ]);
-
-  const projectMembers = projectMembersRes.data || [];
-
-  // ── Diary photo previews (first 4 photos per project for card strip) ──────
-  let projectPreviewUrls = {};
-  if (projectIds.length > 0) {
-    const { data: diaryEntryRows } = await admin
-      .from('diary_entries')
-      .select('id, project_id')
-      .in('project_id', projectIds)
-      .is('deleted_at', null)
-      .order('entry_date', { ascending: false });
-    const diaryEntryIds = (diaryEntryRows || []).map(e => e.id);
-    const entryProjectMap = Object.fromEntries((diaryEntryRows || []).map(e => [e.id, e.project_id]));
-    if (diaryEntryIds.length > 0) {
-      const { data: photoRows } = await admin
-        .from('diary_photos')
-        .select('entry_id, mime_type, thumbnail_url, drive_view_url')
-        .in('entry_id', diaryEntryIds)
-        .not('drive_view_url', 'is', null)
-        .order('created_at', { ascending: false });
-      for (const ph of (photoRows || [])) {
-        const pid = entryProjectMap[ph.entry_id];
-        if (!pid) continue;
-        if (!(ph.mime_type || '').startsWith('image/')) continue;
-        if (!projectPreviewUrls[pid]) projectPreviewUrls[pid] = [];
-        if (projectPreviewUrls[pid].length < 4) {
-          projectPreviewUrls[pid].push(ph.thumbnail_url || ph.drive_view_url);
-        }
-      }
-    }
-  }
-
-  const projectsWithMembers = projects.map(p => ({
-    ...p,
-    members:       projectMembers.filter(pm => pm.project_id === p.id).map(pm => pm.user_id),
-    _preview_urls: projectPreviewUrls[p.id] || [],
-  }));
-
-  // ── Survey counts (layouts, photos, drawings, sections) + preview thumbnails
-  const surveyIds = surveys.map(s => s.id);
-  const [surveyMediaCountRes, surveyDrawingCountRes, surveyEntryCountRes] = await Promise.all([
+    loadPreviews(),
     surveyIds.length > 0
       ? admin.from('survey_media').select('survey_id, media_type, entry_id, mime_type, thumbnail_url, drive_view_url').in('survey_id', surveyIds)
       : Promise.resolve({ data: [] }),
@@ -207,6 +198,14 @@ export async function GET(request) {
       ? admin.from('survey_entries').select('survey_id').in('survey_id', surveyIds)
       : Promise.resolve({ data: [] }),
   ]);
+
+  const projectMembers = projectMembersRes.data || [];
+
+  const projectsWithMembers = projects.map(p => ({
+    ...p,
+    members:       projectMembers.filter(pm => pm.project_id === p.id).map(pm => pm.user_id),
+    _preview_urls: projectPreviewUrls[p.id] || [],
+  }));
 
   const mediaCounts   = {};
   const mediaPreviews = {};

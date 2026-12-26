@@ -13,7 +13,7 @@ import { useCreateDoc } from './useCreateDoc';
 export default function ProjectCreate() {
   const t = useTranslations('projects');
   const tq = useTranslations('quotes');
-  const { quotes = [], projects = [], activeCollectiveId, currentUser, createProject, refreshSupabaseData, isDemoMode } = useApp();
+  const { quotes = [], projects = [], activeCollectiveId, currentUser, createProject, refreshSupabaseData } = useApp();
   const doc = useCreateDoc();
   const { params } = doc;
 
@@ -30,12 +30,12 @@ export default function ProjectCreate() {
   // In a collective the context holds only its offers; the user's own are fetched too
   const [personalQuotes, setPersonalQuotes] = useState([]);
   useEffect(() => {
-    if (!activeCollectiveId || isDemoMode) return;
+    if (!activeCollectiveId) return;
     apiFetch('/api/quotes')
       .then(r => (r.ok ? r.json() : null))
       .then(d => d?.quotes && setPersonalQuotes(d.quotes))
       .catch(() => {});
-  }, [activeCollectiveId, isDemoMode]);
+  }, [activeCollectiveId]);
 
   const all = [...quotes, ...personalQuotes.filter(p => !quotes.some(q => q.id === p.id))];
   // An offer gets one project: those that have one are not offered again
@@ -63,20 +63,11 @@ export default function ProjectCreate() {
       memberIds: currentUser?.id ? [currentUser.id] : [],
     };
     try {
-      let project;
-      if (isDemoMode) {
-        project = await createProject(fields);
-      } else {
-        const res = await apiFetch('/api/projects', { quiet: true,
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...fields, quoteId: quoteId || null }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw Object.assign(new Error(data.error || t('createError')), { code: data.code, docType: data.docType });
-        project = data.project;
-        await doc.offerToCollective('project', project.id);
-        await refreshSupabaseData();
-      }
+      // Puts the project into the open data at once, so the page can show it without a reload
+      const project = await createProject({ ...fields, quoteId: quoteId || null, quiet: true });
+      await doc.offerToCollective('project', project.id);
+      // The offer now points at the project: fetched in the background. A workspace switch reloads anyway.
+      if (doc.ownerCollectiveId === activeCollectiveId) refreshSupabaseData();
       doc.open(`/projektek/${project.id}`);
     } catch (err) {
       if (err.code === 'LIMIT_REACHED') setLimit(err.docType);

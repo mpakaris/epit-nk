@@ -1,42 +1,36 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import { toDay } from '@/lib/calendarEvents';
-import { apiFetch } from '@/lib/apiFetch';
+import useCachedJson from '@/hooks/useCachedJson';
 
 // This week: appointments of every workspace, and project and offer end dates of the open one
 export default function DashboardWeek({ reloadKey }) {
   const t = useTranslations('mobilePods');
   const locale = useLocale();
-  const { projects = [], quotes = [], clients = [], isDemoMode, impersonating } = useApp();
-  const [appointments, setAppointments] = useState([]);
+  const { projects = [], quotes = [], clients = [], impersonating } = useApp();
   const [adding, setAdding] = useState(false);
   const [today] = useState(() => toDay(new Date()));
   const [selected, setSelected] = useState(() => toDay(new Date()));
 
-  const load = useCallback(() => {
-    // The route answers for the signed-in user, so skip it while impersonating
-    if (isDemoMode || impersonating) return;
-    apiFetch('/api/appointments?all=1')
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => d && setAppointments(d.appointments || []))
-      .catch(() => {});
-  }, [isDemoMode, impersonating]);
-  useEffect(() => { load(); }, [load, reloadKey]);
+  // The route answers for the signed-in user, so skip it while impersonating
+  const { data, reload } = useCachedJson('/api/appointments?all=1', { enabled: !impersonating });
+  const appointments = data?.appointments || [];
+  // A new appointment was saved
+  useEffect(() => { if (reloadKey) reload(); }, [reloadKey, reload]);
 
-  const prefix = isDemoMode ? '/demo' : '';
   const clientName = (id) => clients.find(c => c.id === id)?.name || '';
   const events = [
     ...projects.filter(p => p.end_date || p.deadline).map(p => ({
-      day: toDay(p.end_date || p.deadline), title: p.name, meta: clientName(p.client_id), href: `${prefix}/projektek/${p.id}`,
+      day: toDay(p.end_date || p.deadline), title: p.name, meta: clientName(p.client_id), href: `/projektek/${p.id}`,
     })),
     ...quotes.filter(q => q.end_date && q.status !== 'rejected').map(q => ({
-      day: toDay(q.end_date), title: q.title, meta: clientName(q.client_id), href: `${prefix}/ajanlatok/${q.id}`,
+      day: toDay(q.end_date), title: q.title, meta: clientName(q.client_id), href: `/ajanlatok/${q.id}`,
     })),
     ...appointments.filter(a => a.date).map(a => ({
       day: toDay(a.date), title: a.title, meta: clientName(a.client_id), time: a.time?.slice(0, 5),
@@ -86,7 +80,7 @@ export default function DashboardWeek({ reloadKey }) {
           </Row>
         );
       })}
-      <NewAppointmentModal isOpen={adding} onClose={() => { setAdding(false); load(); }} />
+      <NewAppointmentModal isOpen={adding} onClose={() => { setAdding(false); reload(); }} />
     </section>
   );
 }

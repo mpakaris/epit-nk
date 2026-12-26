@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Bell, CheckCheck } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
+import useCachedJson from '@/hooks/useCachedJson';
 import { apiFetch } from '@/lib/apiFetch';
 
 function relativeTime(iso, locale) {
@@ -22,33 +23,29 @@ export default function NotificationsButton() {
   const t = useTranslations('notifications');
   const locale = useLocale();
   const router = useRouter();
-  const { isDemoMode } = useApp();
-  const [list, setList] = useState([]);
-  const [unread, setUnread] = useState(0);
+  const {  } = useApp();
   const [open, setOpen] = useState(false);
 
-  const load = useCallback(() => {
-    if (isDemoMode) return;
-    apiFetch('/api/notifications')
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (d) { setList(d.notifications ?? []); setUnread(d.unreadCount ?? 0); } })
-      .catch(() => {});
-  }, [isDemoMode]);
+  const { data, reload, mutate } = useCachedJson('/api/notifications');
+  const list = data?.notifications ?? [];
+  const unread = data?.unreadCount ?? 0;
 
   useEffect(() => {
-    load();
-    window.addEventListener('focus', load);
-    return () => window.removeEventListener('focus', load);
-  }, [load]);
+    window.addEventListener('focus', reload);
+    return () => window.removeEventListener('focus', reload);
+  }, [reload]);
 
   // Marks on screen first; a failed write is corrected by the next load
   const markRead = (body, ids) => {
     const now = new Date().toISOString();
     const hit = (n) => !n.read_at && (!ids || ids.includes(n.id));
-    setUnread(prev => (ids ? Math.max(0, prev - list.filter(hit).length) : 0));
-    setList(prev => prev.map(n => (hit(n) ? { ...n, read_at: now } : n)));
+    mutate(current => ({
+      ...current,
+      unreadCount: ids ? Math.max(0, current.unreadCount - current.notifications.filter(hit).length) : 0,
+      notifications: current.notifications.map(n => (hit(n) ? { ...n, read_at: now } : n)),
+    }));
     apiFetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .catch(() => load());
+      .catch(() => reload());
   };
 
   const tap = (n) => {
@@ -63,7 +60,7 @@ export default function NotificationsButton() {
         className="dk-btn dk-btn-g"
         style={{ width: 44, padding: 0, justifyContent: 'center', position: 'relative' }}
         aria-label={unread > 0 ? `${t('title')}: ${t('unread', { count: unread })}` : t('title')}
-        onClick={() => { setOpen(true); load(); }}
+        onClick={() => { setOpen(true); reload(); }}
       >
         <Bell size={20} aria-hidden="true" />
         {unread > 0 && <span className="dk-dot-badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}

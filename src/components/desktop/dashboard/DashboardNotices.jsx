@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, ArrowRightLeft, UsersRound } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { apiFetch } from '@/lib/apiFetch';
+import useCachedJson from '@/hooks/useCachedJson';
 
 function Notice({ icon: Icon, title, meta, label, onClick }) {
   return (
@@ -22,24 +22,13 @@ function Notice({ icon: Icon, title, meta, label, onClick }) {
 export default function DashboardNotices() {
   const t = useTranslations('dashboard');
   const router = useRouter();
-  const { currentUser, isDemoMode } = useApp();
-  const [invitations, setInvitations] = useState([]);
-  const [transfers, setTransfers] = useState([]);
+  const { currentUser } = useApp();
   const [now] = useState(() => Date.now());
 
-  useEffect(() => {
-    if (isDemoMode) return;
-    apiFetch('/api/collectives/my-invitations')
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => d && setInvitations(d.invitations || []))
-      .catch(() => {});
-    apiFetch('/api/transfer-requests')
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => d && setTransfers(d.requests || []))
-      .catch(() => {});
-  }, [isDemoMode]);
+  const invitations = useCachedJson('/api/collectives/my-invitations').data?.invitations || [];
+  const transfers = useCachedJson('/api/transfer-requests').data?.requests || [];
 
-  const go = (path) => () => router.push(`${isDemoMode ? '/demo' : ''}${path}`);
+  const go = (path) => () => router.push(`${''}${path}`);
   const grace = currentUser?.subscription_grace_until;
   const daysLeft = grace ? Math.ceil((new Date(grace) - now) / 86400000) : 0;
   if (daysLeft <= 0 && !invitations.length && !transfers.length) return null;
