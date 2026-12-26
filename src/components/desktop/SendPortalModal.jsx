@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Modal from '@/components/Modal';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // Email the client portal link. Mount it only while open, so the address starts fresh.
 export default function SendPortalModal({ client, onClose }) {
@@ -20,7 +21,7 @@ export default function SendPortalModal({ client, onClose }) {
     setSending(true);
     setError('');
     try {
-      const res = await fetch(`/api/clients/${client.id}/send-portal`, {
+      const res = await apiFetch(`/api/clients/${client.id}/send-portal`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim() }),

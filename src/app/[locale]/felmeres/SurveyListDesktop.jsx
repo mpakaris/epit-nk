@@ -20,6 +20,7 @@ import { LIMIT } from '@/lib/textLimits';
 import SortSelect, { sortList } from '@/components/desktop/SortSelect';
 import { useTransferRequests } from '@/hooks/useTransferRequests';
 import { AlertModal } from '@/components/Modal';
+import { apiFetch } from '@/lib/apiFetch';
 
 const STATUS_FILTERS = [
   { key: 'active', label: 'filterActive' },
@@ -134,8 +135,8 @@ export default function SurveyListDesktop() {
     setLoadedForId(null);
     let cancelled = false;
     Promise.all([
-      fetch(`/api/surveys/${selectedId}`),
-      fetch(`/api/surveys/${selectedId}/items`),
+      apiFetch(`/api/surveys/${selectedId}`),
+      apiFetch(`/api/surveys/${selectedId}/items`),
     ])
       .then(async ([surveyRes, itemsRes]) => {
         const d = await surveyRes.json();

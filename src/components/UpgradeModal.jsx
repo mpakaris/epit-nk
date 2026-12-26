@@ -1,4 +1,6 @@
 'use client';
+import { useEffect } from 'react';
+import { dialogOpened } from '@/lib/feedbackBus';
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -16,6 +18,7 @@ import { Sparkles, Lock } from 'lucide-react';
  *   docType  'survey' | 'quote' | 'project'  (used in create mode only)
  */
 export default function UpgradeModal({ isOpen, onClose, mode = 'create', docType }) {
+  useEffect(() => (isOpen ? dialogOpened() : undefined), [isOpen]);
   const t = useTranslations('upgrade');
   const { isDemoMode } = useApp();
   const href = `${isDemoMode ? '/demo' : ''}/elofizetes`;

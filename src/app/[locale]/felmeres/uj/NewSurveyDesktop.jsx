@@ -25,6 +25,7 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
 import AiDescribeStep from './AiDescribeStep';
+import { apiFetch } from '@/lib/apiFetch';
 
 function NewClientModal({ isOpen, onClose, onCreate }) {
   const t = useTranslations('surveys');
@@ -145,8 +146,8 @@ export default function NewSurveyPage() {
         return;
       }
       const [personalRes, ...colReses] = await Promise.all([
-        fetch('/api/surveys/for-offer-template'),
-        ...collectives.map(col => fetch(`/api/surveys/for-offer-template?collective_id=${col.id}`)),
+        apiFetch('/api/surveys/for-offer-template'),
+        ...collectives.map(col => apiFetch(`/api/surveys/for-offer-template?collective_id=${col.id}`)),
       ]);
       const personalData = personalRes.ok ? await personalRes.json() : { surveys: [] };
       const personalSurveys = (personalData.surveys || []).filter(s => !s.collective_id);
@@ -184,7 +185,7 @@ export default function NewSurveyPage() {
       const survey = await createSurvey({ title: title.trim(), notes: notes.trim(), date: date || null, location: location.trim(), clientId, collectiveId: isContributorCollective ? null : collectiveId,
         jobId: searchParams.get('job') || undefined, preCheckId: searchParams.get('precheck') || undefined });
       if (isContributorCollective) {
-        await fetch('/api/transfer-requests', {
+        await apiFetch('/api/transfer-requests', { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ document_type: 'survey', document_id: survey.id, collective_id: collectiveId }),
@@ -204,11 +205,12 @@ export default function NewSurveyPage() {
   const handleDuplicate = async () => {
     if (!sourceSurveyId) return;
     setIsSubmitting(true);
+    try {
     setError('');
     try {
       const sourceTitle = dupGroups.flatMap(g => g.surveys).find(s => s.id === sourceSurveyId)?.title || '';
       const title = sourceTitle ? `${sourceTitle}_${t('duplicateTitleSuffix')}` : undefined;
-      const res = await fetch(`/api/surveys/${sourceSurveyId}/duplicate`, {
+      const res = await apiFetch(`/api/surveys/${sourceSurveyId}/duplicate`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collective_id: isContributorCollective ? null : collectiveId, ...(title && { title }) }),
@@ -226,6 +228,9 @@ export default function NewSurveyPage() {
       router.push(`${navPrefix}/felmeres/${survey.id}`);
     } catch (err) {
       setError(err.message || t('saveError'));
+      setIsSubmitting(false);
+    }
+    } finally {
       setIsSubmitting(false);
     }
   };

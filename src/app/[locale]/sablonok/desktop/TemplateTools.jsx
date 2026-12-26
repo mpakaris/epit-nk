@@ -6,6 +6,7 @@ import { Loader2, Trash2, Upload, Wand2 } from 'lucide-react';
 import Modal from '@/components/Modal';
 import { SECTION_KEYS } from '@/lib/templateSections';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const MAX_UPLOADS = 20;
 const MIN_UPLOADS = 5;
@@ -28,7 +29,7 @@ export function AiTemplateModal({ workType, onResult, onClose }) {
   const [error, setError] = useState('');
 
   const call = async (phase, extra = {}) => {
-    const res = await fetch('/api/sablonok/ai-generate', {
+    const res = await apiFetch('/api/sablonok/ai-generate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ description, work_type: workType || undefined, phase, locale, hourly_rate: Math.max(1000, Number(hourlyRate) || 10000), ...extra }),
@@ -116,7 +117,7 @@ export function GalleryModal({ onGenerated, onClose }) {
   const input = useRef(null);
 
   useEffect(() => {
-    fetch('/api/uploaded-quotes')
+    apiFetch('/api/uploaded-quotes', { quiet: true })
       .then(async res => { if (!res.ok) throw new Error(await errorOf(res, t('offerUploadError'))); return res.json(); })
       .then(d => setUploads(d.uploads || []))
       .catch(e => { setUploads([]); setError(e.message); });
@@ -133,7 +134,7 @@ export function GalleryModal({ onGenerated, onClose }) {
     try {
       const form = new FormData();
       files.forEach(f => form.append('file', f));
-      const res = await fetch('/api/uploaded-quotes', { method: 'POST', body: form });
+      const res = await apiFetch('/api/uploaded-quotes', { quiet: true, method: 'POST', body: form });
       if (!res.ok) throw new Error(await errorOf(res, t('offerUploadError')));
       const { uploaded, errors } = await res.json();
       setUploads(prev => [...(uploaded || []), ...(prev || [])]);
@@ -146,7 +147,7 @@ export function GalleryModal({ onGenerated, onClose }) {
 
   const remove = async (id) => {
     setError('');
-    const res = await fetch(`/api/uploaded-quotes/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/uploaded-quotes/${id}`, { quiet: true, method: 'DELETE' });
     if (!res.ok) { setError(await errorOf(res, t('offerUploadError'))); return; }
     setUploads(prev => prev.filter(u => u.id !== id));
   };
@@ -154,7 +155,7 @@ export function GalleryModal({ onGenerated, onClose }) {
   const generate = async () => {
     setGenerating(true); setError('');
     try {
-      const res = await fetch('/api/uploaded-quotes/generate-templates', { method: 'POST' });
+      const res = await apiFetch('/api/uploaded-quotes/generate-templates', { quiet: true, method: 'POST' });
       if (!res.ok) throw new Error(await errorOf(res, t('offerUploadError')));
       await onGenerated();
       onClose();

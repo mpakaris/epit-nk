@@ -43,6 +43,7 @@ import {
 import { LIMIT } from '@/lib/textLimits';
 import ProductPicker, { ProductThumb } from '@/components/desktop/ProductPicker';
 import { AiEntriesModal, TemplateModal, PortalCard } from './OfferAiTemplatePortal';
+import { apiFetch } from '@/lib/apiFetch';
 
 const EMPTY_ENTRY_FORM = { entry_type: 'material', work_description: '', quantity: '', unit: 'db', unit_price: '', flat_amount: '', notes: '', user_id: '', pricing_product_id: null, pricing_product_name: null, pricing_product_image_url: null, pricing_product_url: null };
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
@@ -215,7 +216,7 @@ function OfferDetailDesktopInner() {
   useEffect(() => {
     if (!dataReady || ctxQuote || fallbackFetching || fallbackQuote !== null) return;
     setFallbackFetching(true);
-    fetch(`/api/quotes/${id}`)
+    apiFetch(`/api/quotes/${id}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d?.quote) {
@@ -243,7 +244,7 @@ function OfferDetailDesktopInner() {
 
   useEffect(() => {
     if (!ctxQuote || !id || isDemoMode) return;
-    fetch(`/api/quotes/${id}`)
+    apiFetch(`/api/quotes/${id}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d?.mediaItems) {
@@ -277,7 +278,7 @@ function OfferDetailDesktopInner() {
     const inCtx = surveys.find(s => s.id === quote.survey_id);
     if (inCtx) { setLinkedSurveyData(inCtx); return; }
     if (!isDemoMode) {
-      fetch(`/api/surveys/${quote.survey_id}`)
+      apiFetch(`/api/surveys/${quote.survey_id}`)
         .then(r => r.ok ? r.json() : null)
         .then(d => d?.survey && setLinkedSurveyData(d.survey))
         .catch(() => {});
@@ -286,7 +287,7 @@ function OfferDetailDesktopInner() {
 
   useEffect(() => {
     if (!dataReady || isDemoMode) return;
-    fetch('/api/auth/profile')
+    apiFetch('/api/auth/profile')
       .then(r => r.ok ? r.json() : {})
       .then(d => { if (d.profile?.terms_pdf_name) setTermsPdfName(d.profile.terms_pdf_name); })
       .catch(() => {});
@@ -294,7 +295,7 @@ function OfferDetailDesktopInner() {
 
   useEffect(() => {
     if (!dataReady || isDemoMode) return;
-    fetch('/api/transfer-requests?outgoing=true')
+    apiFetch('/api/transfer-requests?outgoing=true')
       .then(r => r.ok ? r.json() : { requests: [] })
       .then(d => setOutgoingTransfers(d.requests || []))
       .catch(() => {});
@@ -339,7 +340,7 @@ function OfferDetailDesktopInner() {
   // Auto-import survey sections when quote is linked to a survey but has no sections yet
   useEffect(() => {
     if (!quote?.survey_id || resolvedSections.length > 0 || isDemoMode) return;
-    fetch(`/api/quotes/${id}/import-survey`, {
+    apiFetch(`/api/quotes/${id}/import-survey`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{}',
@@ -348,7 +349,7 @@ function OfferDetailDesktopInner() {
       .then(d => {
         if (!d?.sections?.length) return;
         // Re-fetch with entries embedded so the detail view renders items
-        return fetch(`/api/quotes/${id}/sections`)
+        return apiFetch(`/api/quotes/${id}/sections`)
           .then(r => r.ok ? r.json() : null)
           .then(sd => {
             if (!sd) return;
@@ -438,7 +439,7 @@ function OfferDetailDesktopInner() {
   const openSendConfirm = async () => {
     setSendRecipient(client?.email || '');
     try {
-      const res  = await fetch('/api/auth/profile');
+      const res  = await apiFetch('/api/auth/profile');
       const data = await res.json();
       const pr   = data.profile || {};
       setTermsPdfName(pr.terms_pdf_name || null);
@@ -472,7 +473,7 @@ function OfferDetailDesktopInner() {
       timers.push(setTimeout(() => setSendProgress(pr => pr && !pr.done && !pr.error ? { ...pr, step: i } : pr), s.ms));
     });
     try {
-      const res = await fetch(`/api/quotes/${id}/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to_email: sendRecipient || undefined, selectedTerms: sendSelectedTerms }) });
+      const res = await apiFetch(`/api/quotes/${id}/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to_email: sendRecipient || undefined, selectedTerms: sendSelectedTerms }) });
       const data = await res.json();
       timers.forEach(clearTimeout);
       if (!res.ok) throw new Error(data.error || t('errorUnknown'));
@@ -722,7 +723,7 @@ function OfferDetailDesktopInner() {
   // After a change made directly through the API, or while showing fetched data
   const reloadEntries = async () => {
     if (fallbackEntries === null) { await refreshSupabaseData?.(); return; }
-    const res = await fetch(`/api/quotes/${id}/sections`);
+    const res = await apiFetch(`/api/quotes/${id}/sections`);
     if (!res.ok) return;
     const data = await res.json();
     setFallbackSections((data.sections || []).map(s => { const { entries: _, ...rest } = s; return rest; }));
@@ -793,7 +794,7 @@ function OfferDetailDesktopInner() {
     if (history !== null) return;
     setHistoryLoading(true);
     try {
-      const res = await fetch(`/api/quotes/${id}/history?limit=10&offset=0`);
+      const res = await apiFetch(`/api/quotes/${id}/history?limit=10&offset=0`);
       if (!res.ok) { setHistory([]); return; }
       const data = await res.json();
       setHistory(data.history || []);
@@ -806,7 +807,7 @@ function OfferDetailDesktopInner() {
     if (!history || historyLoadingMore) return;
     setHistoryLoadingMore(true);
     try {
-      const res = await fetch(`/api/quotes/${id}/history?limit=10&offset=${history.length}`);
+      const res = await apiFetch(`/api/quotes/${id}/history?limit=10&offset=${history.length}`);
       const data = await res.json();
       setHistory(prev => [...(prev || []), ...(data.history || [])]);
       setHistoryTotal(data.total || 0);
@@ -817,7 +818,7 @@ function OfferDetailDesktopInner() {
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     try {
-      const res = await fetch(`/api/quotes/${id}/pdf`);
+      const res = await apiFetch(`/api/quotes/${id}/pdf`, { timeout: 120_000 });
       if (!res.ok) throw new Error(t('pdfGenerateFailed'));
       const blob = await res.blob();
       const url  = URL.createObjectURL(blob);
@@ -1384,7 +1385,7 @@ function OfferDetailDesktopInner() {
                       setTermsLocal({ attachments: quote.terms_attachments || [], attachProfile: quote.attach_profile_terms !== false });
                       setShowTermsModal(true);
                       if (!termsPdfName) {
-                        fetch('/api/auth/profile').then(r => r.ok ? r.json() : {}).then(d => { if (d.profile?.terms_pdf_name) setTermsPdfName(d.profile.terms_pdf_name); }).catch(() => {});
+                        apiFetch('/api/auth/profile').then(r => r.ok ? r.json() : {}).then(d => { if (d.profile?.terms_pdf_name) setTermsPdfName(d.profile.terms_pdf_name); }).catch(() => {});
                       }
                     }}
                       style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8, cursor: 'pointer' }}>
@@ -1790,7 +1791,7 @@ function OfferDetailDesktopInner() {
                 <button type="button" onClick={async () => {
                     setTermsLocal(p => ({ ...p, attachments: p.attachments.filter(a => a.id !== att.id) }));
                     try {
-                      const res = await fetch(`/api/quotes/${id}/terms-pdf?fileId=${att.id}`, { method: 'DELETE' });
+                      const res = await apiFetch(`/api/quotes/${id}/terms-pdf?fileId=${att.id}`, { method: 'DELETE' });
                       if (!res.ok) throw new Error((await res.json()).error);
                       const d = await res.json();
                       cacheQuote(d.quote);
@@ -1812,7 +1813,7 @@ function OfferDetailDesktopInner() {
                   try {
                     const fd = new FormData();
                     fd.append('file', file);
-                    const res = await fetch(`/api/quotes/${id}/terms-pdf`, { method: 'POST', body: fd });
+                    const res = await apiFetch(`/api/quotes/${id}/terms-pdf`, { method: 'POST', body: fd });
                     if (!res.ok) throw new Error((await res.json()).error);
                     const d = await res.json();
                     setTermsLocal(p => ({ ...p, attachments: d.quote.terms_attachments || [] }));
@@ -2092,13 +2093,13 @@ function OfferDetailDesktopInner() {
           canAdd={canEdit && (isQuoteOwner || isKollektivOwner)}
           canDelete={!isDocLocked && (isQuoteOwner || isKollektivOwner)}
           onSave={async (svg) => {
-            const res = await fetch(`/api/quotes/${id}/drawings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg_data: svg }) });
+            const res = await apiFetch(`/api/quotes/${id}/drawings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg_data: svg }) });
             if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
             const { drawing } = await res.json();
             setQuoteDrawings(prev => [...prev, drawing]);
           }}
           onDelete={async (drawingId) => {
-            await fetch(`/api/quotes/${id}/drawings/${drawingId}`, { method: 'DELETE' });
+            await apiFetch(`/api/quotes/${id}/drawings/${drawingId}`, { method: 'DELETE' });
             setQuoteDrawings(prev => prev.filter(d => d.id !== drawingId));
           }}
         />
@@ -2133,13 +2134,13 @@ function OfferDetailDesktopInner() {
             canAdd={canEdit && (isQuoteOwner || isKollektivOwner)}
             canDelete={!isDocLocked && (isQuoteOwner || isKollektivOwner)}
             onSave={async (svg) => {
-              const res = await fetch(`/api/quotes/${id}/drawings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg_data: svg, section_id: sectionMediaCtx.sectionId }) });
+              const res = await apiFetch(`/api/quotes/${id}/drawings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg_data: svg, section_id: sectionMediaCtx.sectionId }) });
               if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
               const { drawing } = await res.json();
               setQuoteDrawings(prev => [...prev, drawing]);
             }}
             onDelete={async (drawingId) => {
-              await fetch(`/api/quotes/${id}/drawings/${drawingId}`, { method: 'DELETE' });
+              await apiFetch(`/api/quotes/${id}/drawings/${drawingId}`, { method: 'DELETE' });
               setQuoteDrawings(prev => prev.filter(d => d.id !== drawingId));
             }}
           />

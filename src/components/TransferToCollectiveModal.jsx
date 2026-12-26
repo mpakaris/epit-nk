@@ -6,6 +6,7 @@ import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import { useApp } from '@/context/AppContext';
 import useMobile from '@/hooks/useMobile';
+import { apiFetch } from '@/lib/apiFetch';
 
 const DOC_ROUTE = { project: '/projektek', quote: '/ajanlatok', survey: '/felmeres' };
 
@@ -246,7 +247,7 @@ export default function TransferToCollectiveModal({ isOpen, onClose, documentTyp
     setLoading(true);
     setError('');
     try {
-      const res = await fetch('/api/transfer-requests', {
+      const res = await apiFetch('/api/transfer-requests', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ document_type: documentType, document_id: documentId, collective_id: selected.collective_id }),

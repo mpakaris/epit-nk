@@ -24,6 +24,7 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
 import SortSelect, { sortList } from '@/components/desktop/SortSelect';
 import TransferToCollectiveModal from '@/components/TransferToCollectiveModal';
+import { apiFetch } from '@/lib/apiFetch';
 
 const isDoneProject = (p) => p.status === 'closed' || !!p.done_at || !!p.closed_at;
 const projectState = (p) => (p.status === 'expired' ? 'expired' : isDoneProject(p) ? 'closed' : p.status === 'paused' ? 'paused' : 'active');
@@ -182,7 +183,7 @@ export default function ProjectsListDesktop() {
     if (canSetClient && !projClientId) { setCreateError(t('clientRequired')); return; }
     setIsSubmitting(true);
     try {
-      const res = await fetch('/api/projects', {
+      const res = await apiFetch('/api/projects', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

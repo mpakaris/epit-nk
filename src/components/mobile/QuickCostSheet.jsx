@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const CAT_ICONS = {
   'material':  '📦',
@@ -96,9 +97,9 @@ export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }
     {
       const [ocrRes, aiRes] = await Promise.all([
         ocrResult.type === 'image'
-          ? fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: ocrResult.dataUrl }) }).then(r => r.json()).catch(() => null)
+          ? apiFetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: ocrResult.dataUrl }) }).then(r => r.json()).catch(() => null)
           : Promise.resolve(null),
-        fetch('/api/invoice-ai', {
+        apiFetch('/api/invoice-ai', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(ocrResult.type === 'image' ? { imageBase64: ocrResult.dataUrl } : { pdfText: ocrResult.text }),
         }).then(r => r.json()).catch(() => null),

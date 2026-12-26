@@ -19,6 +19,7 @@ import { LIMIT } from '@/lib/textLimits';
 import SortSelect, { sortList, BASE_SORTS } from '@/components/desktop/SortSelect';
 import { useTransferRequests } from '@/hooks/useTransferRequests';
 import { AlertModal } from '@/components/Modal';
+import { apiFetch } from '@/lib/apiFetch';
 
 const GRID = '2.2fr 1.4fr 1.1fr 110px 90px 90px 40px';
 
@@ -118,7 +119,7 @@ export default function OfferListDesktop() {
   const duplicate = async () => {
     setDuplicating(true);
     try {
-      const res = await fetch(`/api/quotes/${selectedQuote.id}/duplicate`, {
+      const res = await apiFetch(`/api/quotes/${selectedQuote.id}/duplicate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: `${selectedQuote.title} – ${t('duplicateSuffix')}`, copyClient: true, copySections: true }),
@@ -129,7 +130,7 @@ export default function OfferListDesktop() {
         else setNotice({ variant: 'error', message: data.error || t('errorUnknown') });
         return;
       }
-      const created = await fetch(`/api/quotes/${data.id}`);
+      const created = await apiFetch(`/api/quotes/${data.id}`);
       if (created.ok) {
         const { quote } = await created.json();
         if (quote) cacheQuote(quote);

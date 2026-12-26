@@ -7,6 +7,7 @@ import { useApp } from '@/context/AppContext';
 import { ArrowLeft, Search, Users, ChevronRight } from 'lucide-react';
 import PageSpinner from '@/components/PageSpinner';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function SuperadminPortalsPage() {
   const router = useRouter();
@@ -18,7 +19,7 @@ export default function SuperadminPortalsPage() {
   useEffect(() => {
     if (!dataReady) return;
     if (!isSuperAdmin) { router.replace('/dashboard'); return; }
-    fetch('/api/superadmin/data')
+    apiFetch('/api/superadmin/data')
       .then(r => r.json())
       .then(data => {
         const all = data.clients || [];

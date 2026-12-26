@@ -7,6 +7,7 @@ import {
   Search, X, RefreshCw,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const TEMPLATE_LABELS = {
   trial_expiry_7:       '7 days left',
@@ -54,7 +55,7 @@ export default function EmailLogsPage() {
       if (template) params.set('template', template);
       if (status)   params.set('status',   status);
       if (dSearch)  params.set('search',   dSearch);
-      const res  = await fetch(`/api/superadmin/email-logs?${params}`);
+      const res  = await apiFetch(`/api/superadmin/email-logs?${params}`);
       const data = await res.json();
       setLogs(data.logs || []);
       setTotal(data.total || 0);

@@ -20,6 +20,7 @@ import useMobile from '@/hooks/useMobile';
 import ProjectNewMobile from '../mobile/ProjectNewMobile';
 import UpgradeModal from '@/components/UpgradeModal';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function NewProjectPage() {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function NewProjectPage() {
   const [personalQuotes, setPersonalQuotes] = useState(null);
   useEffect(() => {
     if (!activeCollectiveId) return;
-    fetch('/api/quotes')
+    apiFetch('/api/quotes')
       .then(r => r.ok ? r.json() : null)
       .then(d => d?.quotes && setPersonalQuotes(d.quotes))
       .catch(() => {});
@@ -111,7 +112,7 @@ export default function NewProjectPage() {
     setError('');
     setIsSubmitting(true);
     try {
-      const res = await fetch('/api/projects', {
+      const res = await apiFetch('/api/projects', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -133,7 +134,7 @@ export default function NewProjectPage() {
         throw new Error(data.error || 'Hiba a projekt létrehozásakor');
       }
       if (isContributorCollective) {
-        await fetch('/api/transfer-requests', {
+        await apiFetch('/api/transfer-requests', { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ document_type: 'project', document_id: data.project.id, collective_id: collectiveId }),

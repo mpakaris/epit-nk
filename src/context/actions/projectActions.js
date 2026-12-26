@@ -1,4 +1,5 @@
 import { throwOnError } from '@/lib/ReadOnlyError';
+import { apiFetch } from '@/lib/apiFetch';
 
 export function makeProjectActions({
   projects, invoices, labourEntries, projectRooms,
@@ -7,7 +8,7 @@ export function makeProjectActions({
 }) {
   const createProject = async ({ name, description, memberIds = [], startDate, endDate, clientId, entityId: entityIdOverride, collectiveId, surveyId, jobId }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
-    const res = await fetch('/api/projects', {
+    const res = await apiFetch('/api/projects', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -34,7 +35,7 @@ export function makeProjectActions({
     const isOwner          = proj?.owner_id === uid || proj?.created_by === uid;
     const isKollektivOwner = collectives.some(c => c.collective_id === proj?.collective_id && (c.role === 'owner'));
     if (!isEffectiveSuperAdmin && !isOwner && !isKollektivOwner) throw new Error('Csak a projekt tulajdonosa módosíthat!');
-    const res = await fetch(`/api/projects/${projectId}`, {
+    const res = await apiFetch(`/api/projects/${projectId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -49,7 +50,7 @@ export function makeProjectActions({
     const proj = projects.find(p => p.id === projectId);
     const isOwner = proj?.owner_id === uid || proj?.created_by === uid;
     if (!isEffectiveSuperAdmin && !isOwner) throw new Error('Csak a projekt tulajdonosa módosíthat tagságot!');
-    const res = await fetch(`/api/projects/${projectId}/members`, {
+    const res = await apiFetch(`/api/projects/${projectId}/members`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ memberIds }),
@@ -73,7 +74,7 @@ export function makeProjectActions({
       ? collectives.some(c => c.collective_id === project.collective_id && (c.role === 'owner'))
       : collectives.some(c => c.role === 'owner');
     if (!isEffectiveSuperAdmin && !isCreator && !isKollektivOwner) throw new Error('Nincs jogosultsága törölni ezt a projektet!');
-    const res = await fetch(`/api/projects/${projectId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/projects/${projectId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a projekt törlésekor');
     setProjects(prev => prev.filter(p => p.id !== projectId));
@@ -88,7 +89,7 @@ export function makeProjectActions({
     const proj = projects.find(p => p.id === projectId);
     const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
     if (!isEffectiveSuperAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/projects/${projectId}/rooms`, {
+    const res = await apiFetch(`/api/projects/${projectId}/rooms`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, size_m2, work_types, description, quoted_amount_net, sort_order, source_section_id }),
@@ -103,7 +104,7 @@ export function makeProjectActions({
     const proj = projects.find(p => p.id === projectId);
     const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
     if (!isEffectiveSuperAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/projects/${projectId}/rooms/${roomId}`, {
+    const res = await apiFetch(`/api/projects/${projectId}/rooms/${roomId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -118,7 +119,7 @@ export function makeProjectActions({
     const proj = projects.find(p => p.id === projectId);
     const isCollectiveMember = proj?.collective_id && collectives?.some(c => c.collective_id === proj.collective_id);
     if (!isEffectiveSuperAdmin && proj?.owner_id !== uid && proj?.created_by !== uid && !isCollectiveMember) throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/projects/${projectId}/rooms/${roomId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/projects/${projectId}/rooms/${roomId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a helyiség törlésekor');
     setProjectRooms(prev => prev.filter(r => r.id !== roomId));
@@ -127,7 +128,7 @@ export function makeProjectActions({
   const syncRoomsFromQuote = async (projectId) => {
     const proj = projects.find(p => p.id === projectId);
     if (!isEffectiveSuperAdmin && proj?.owner_id !== uid && proj?.created_by !== uid) throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/projects/${projectId}/rooms/sync-from-quote`, { method: 'POST' });
+    const res = await apiFetch(`/api/projects/${projectId}/rooms/sync-from-quote`, { method: 'POST' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a szinkronizáláskor');
     if (data.rooms && data.rooms.length > 0) {

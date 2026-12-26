@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Check, X, ChevronDown, Loader2, Image } from 'lucide-react';
 import useMobile from '@/hooks/useMobile';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function ImagePickerModal({ tradeId, selectedImageId, onSelect, onClose, orientation }) {
   const t = useTranslations('website');
@@ -18,7 +19,7 @@ export default function ImagePickerModal({ tradeId, selectedImageId, onSelect, o
   const tradeRef = useRef(null);
 
   useEffect(() => {
-    fetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
+    apiFetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
   }, []);
 
   // Close trade dropdown on outside click
@@ -33,7 +34,7 @@ export default function ImagePickerModal({ tradeId, selectedImageId, onSelect, o
     const params = new URLSearchParams();
     if (activeTrade) params.set('trade_id', activeTrade);
     if (orientation) params.set('orientation', orientation);
-    fetch(`/api/image-library?${params.toString()}`)
+    apiFetch(`/api/image-library?${params.toString()}`)
       .then(r => r.json())
       .then(d => setImages(d.images || []))
       .catch(() => {})

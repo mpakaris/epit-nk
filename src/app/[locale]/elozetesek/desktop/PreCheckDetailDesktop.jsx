@@ -10,6 +10,7 @@ import { newDocumentPath } from '@/lib/cardSteps';
 import { preCheckUrl } from '@/lib/preCheckQuestions';
 import SendPreCheck from './SendPreCheck';
 import { STATUS_KEY } from './PreCheckListDesktop';
+import { apiFetch } from '@/lib/apiFetch';
 
 const CARD = { padding: 20, display: 'flex', flexDirection: 'column', gap: 12 };
 
@@ -28,7 +29,7 @@ export default function PreCheckDetailDesktop() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/pre-checks/${id}`)
+    apiFetch(`/api/pre-checks/${id}`, { quiet: true })
       .then(async res => {
         const body = await res.json().catch(() => ({}));
         if (cancelled) return;
@@ -43,7 +44,7 @@ export default function PreCheckDetailDesktop() {
   const decline = async () => {
     setError('');
     try {
-      const res = await fetch(`/api/pre-checks/${id}`, {
+      const res = await apiFetch(`/api/pre-checks/${id}`, { quiet: true,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'close' }),

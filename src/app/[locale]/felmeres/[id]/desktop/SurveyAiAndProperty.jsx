@@ -8,6 +8,7 @@ import Modal from '@/components/Modal';
 import AudioRecorder from '@/components/AudioRecorder';
 import { huf } from '@/components/desktop/ProductPicker';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const PROPERTY_FIELDS = [
   { key: 'plot_size_m2',       label: 'propertyPlotLabel',    number: true },
@@ -34,7 +35,7 @@ export function PropertyModal({ survey, canEdit, canUseAI, onUpgrade, onSave, on
 
   // Errors are thrown so the recorder shows them
   const dictated = async (transcript) => {
-    const res = await fetch(`/api/surveys/${survey.id}/fill-property`, {
+    const res = await apiFetch(`/api/surveys/${survey.id}/fill-property`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ transcript }),
@@ -137,7 +138,7 @@ export function AiItemsModal({ surveyId, entry, hasItems, onClose }) {
     let description = request;
     const measures = {};
     try {
-      const res = await fetch(`/api/surveys/${surveyId}/entries/${entry.id}/fill-entry`, {
+      const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entry.id}/fill-entry`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: request }),

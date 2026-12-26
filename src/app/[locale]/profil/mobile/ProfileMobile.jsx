@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/constants';
 import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const BG      = '#44413B';
 const DEEP    = '#121110';
@@ -203,7 +204,7 @@ export default function ProfileMobile() {
       setLoadingProfile(false);
       return;
     }
-    fetch('/api/auth/profile')
+    apiFetch('/api/auth/profile')
       .then(r => r.json())
       .then(({ profile, premiumSub, ownedCollectiveSubs }) => {
         if (!profile) return;
@@ -254,7 +255,7 @@ export default function ProfileMobile() {
     const productId      = params.get('product_id');
     const finish = (status) => { sessionStorage.setItem('creem_upgrade_result', JSON.stringify({ status, productId: productId ?? null })); window.location.replace('/profil'); };
     if (subscriptionId) {
-      fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId, customerId }) })
+      apiFetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId, customerId }) })
         .then(res => finish(res.ok ? 'success' : res.status === 503 ? 'pending' : 'error')).catch(() => finish('error'));
     } else { finish('error'); }
   }, []);
@@ -264,7 +265,7 @@ export default function ProfileMobile() {
   const handleSaveProfile = async () => {
     setSaving(true);
     try {
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           display_name:  displayName.trim()  || null,
@@ -293,7 +294,7 @@ export default function ProfileMobile() {
   const handleSaveDefaults = async () => {
     setSaving(true);
     try {
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           default_tax_percent:   defaultTaxPct !== '' ? Number(defaultTaxPct) : 27,
@@ -317,7 +318,7 @@ export default function ProfileMobile() {
     setPdfError(''); setUploadingPdf(true);
     try {
       const fd = new FormData(); fd.append('file', file);
-      const res  = await fetch('/api/auth/profile/terms-pdf', { method: 'POST', body: fd });
+      const res  = await apiFetch('/api/auth/profile/terms-pdf', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Hiba a feltöltéskor');
       setTermsPdfUrl(data.terms_pdf_url); setTermsPdfName(data.terms_pdf_name); setTermsPdfUploadedAt(data.terms_pdf_uploaded_at || null);
@@ -329,7 +330,7 @@ export default function ProfileMobile() {
   const handlePdfDelete = async () => {
     setUploadingPdf(true);
     try {
-      const res = await fetch('/api/auth/profile/terms-pdf', { method: 'DELETE' });
+      const res = await apiFetch('/api/auth/profile/terms-pdf', { quiet: true, method: 'DELETE' });
       if (!res.ok) throw new Error('Hiba a törléskor');
       setTermsPdfUrl(null); setTermsPdfName(null); setTermsPdfUploadedAt(null);
     } catch (err) { setPdfError(err.message); }
@@ -340,7 +341,7 @@ export default function ProfileMobile() {
     if (savingLocale || newLocale === locale) return;
     setSavingLocale(true);
     try {
-      const res = await fetch('/api/auth/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ locale: newLocale }) });
+      const res = await apiFetch('/api/auth/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ locale: newLocale }) });
       if (!res.ok) { flash(t('saveError')); return; }
       document.cookie = `NEXT_LOCALE=${newLocale};path=/;max-age=31536000;SameSite=Lax`;
       window.location.reload();
@@ -367,7 +368,7 @@ export default function ProfileMobile() {
     if (deleteWord.trim() !== 'TÖRLÉS') return;
     setDeleting(true);
     try {
-      const res  = await fetch('/api/auth/account', { method: 'DELETE' });
+      const res  = await apiFetch('/api/auth/account', { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setDeleteSheet(false); logout();
@@ -379,7 +380,7 @@ export default function ProfileMobile() {
     if (!premiumSubId) { setAlertSheet({ title: tc('error'), msg: t('subscriptionIdMissing') }); return; }
     setSubBusy(true);
     try {
-      const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
+      const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
       const data = await res.json();
       if (res.ok) {
         const endDate = data.subscription_period_end ?? null;
@@ -402,7 +403,7 @@ export default function ProfileMobile() {
     if (!premiumSubId) { setAlertSheet({ title: tc('error'), msg: t('subscriptionIdMissing') }); return; }
     setSubBusy(true);
     try {
-      const res = await fetch('/api/subscriptions/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
+      const res = await apiFetch('/api/subscriptions/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
       if (res.ok) {
         setPremiumIsScheduledCancel(false);
         setPremiumCancelAt(null);
@@ -421,7 +422,7 @@ export default function ProfileMobile() {
   const handleCancelCollective = async (collective) => {
     setSubBusy(true);
     try {
-      const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: collective.creem_subscription_id, collectiveId: collective.collective_id }) });
+      const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: collective.creem_subscription_id, collectiveId: collective.collective_id }) });
       const data = await res.json();
       setSubSheet(null);
       if (res.ok) {
@@ -438,7 +439,7 @@ export default function ProfileMobile() {
     if (!productId) return;
     setCheckoutBusy(true);
     try {
-      const res  = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, successUrl: '/checkout-popup-success?checkout_type=premium' }) });
+      const res  = await apiFetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, successUrl: '/checkout-popup-success?checkout_type=premium' }) });
       const data = await res.json();
       if (!data.checkoutUrl) { setAlertSheet({ title: tc('error'), msg: data.error || 'Hiba a fizetési folyamat indításakor.' }); setCheckoutBusy(false); return; }
 
@@ -447,7 +448,7 @@ export default function ProfileMobile() {
         window.removeEventListener('message', onMessage);
         setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done');
         try {
-          const r = await fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
+          const r = await apiFetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
           setUpgradeModal({ status: r.ok ? 'success' : r.status === 503 ? 'pending' : 'error', productId: payload.productId ?? productId });
           if (r.ok) { await refreshCurrentUser(); refreshSupabaseData(); }
         } catch { setUpgradeModal({ status: 'error', productId }); }

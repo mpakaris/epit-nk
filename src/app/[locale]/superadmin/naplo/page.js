@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, ClipboardList, RefreshCw, ChevronLeft, ChevronRight, User, Calendar, Users, Monitor, Smartphone } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ── Action label map ──────────────────────────────────────────────────────────
 const ACTION_LABELS = {
@@ -168,7 +169,7 @@ export default function AuditLogPage() {
       if (filterWA)     params.set('channel', 'whatsapp');
       if (filterDevice) params.set('device', filterDevice);
 
-      const res = await fetch(`/api/audit?${params}`);
+      const res = await apiFetch(`/api/audit?${params}`);
       if (res.ok) {
         const d = await res.json();
         setLogs(d.logs || []);

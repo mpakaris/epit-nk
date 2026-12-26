@@ -168,9 +168,13 @@ function CollectivePodCard({
     const name = nameValue.trim();
     if (!name || name === collective.name) { setEditingName(false); return; }
     setSavingName(true);
-    await onRename(collective.id, name);
-    setSavingName(false);
-    setEditingName(false);
+    try {
+      await onRename(collective.id, name);
+      setSavingName(false);
+      setEditingName(false);
+    } finally {
+      setSavingName(false);
+    }
   }
 
   const podBg = colors.bg;
@@ -590,44 +594,56 @@ export default function KollektivakDesktop() {
     e.preventDefault();
     if (!createName.trim()) return;
     setCreating(true);
-    setCreateError('');
-    const result = await actions.create(createName.trim());
-    setCreating(false);
-    if (!result.ok) {
-      if (result.data?.code === 'PREMIUM_REQUIRED') { router.push('/elofizetes'); return; }
-      if (result.data?.code === 'SUBSCRIPTION_CANCELLED') {
-        setCreateOpen(false);
-        setAlertModal({ variant: 'warning', title: t('cancelledGateTitle'), message: t('cancelledGateMsg') });
+    try {
+      setCreateError('');
+      const result = await actions.create(createName.trim());
+      setCreating(false);
+      if (!result.ok) {
+        if (result.data?.code === 'PREMIUM_REQUIRED') { router.push('/elofizetes'); return; }
+        if (result.data?.code === 'SUBSCRIPTION_CANCELLED') {
+          setCreateOpen(false);
+          setAlertModal({ variant: 'warning', title: t('cancelledGateTitle'), message: t('cancelledGateMsg') });
+          return;
+        }
+        setCreateError(result.data?.error || t('createError'));
         return;
       }
-      setCreateError(result.data?.error || t('createError'));
-      return;
+      setCreateOpen(false);
+      setCreateName('');
+      setAlertModal({ variant: 'success', title: t('createSuccess'), message: t('renameSuccessMsg') });
+    } finally {
+      setCreating(false);
     }
-    setCreateOpen(false);
-    setCreateName('');
-    setAlertModal({ variant: 'success', title: t('createSuccess'), message: t('renameSuccessMsg') });
   }
 
   async function handleInvite(e) {
     e.preventDefault();
     setInviting(true);
-    setInviteError('');
-    const result = await actions.invite(inviteCollective.id, inviteEmail.trim());
-    setInviting(false);
-    if (!result.ok) { setInviteError(result.data?.error || t('inviteErrorMsg')); return; }
-    setInviteCollective(null);
-    setInviteEmail('');
-    setAlertModal({ variant: 'success', title: t('inviteSuccessTitle'), message: t('inviteSentMsg', { email: inviteEmail.trim() }) });
+    try {
+      setInviteError('');
+      const result = await actions.invite(inviteCollective.id, inviteEmail.trim());
+      setInviting(false);
+      if (!result.ok) { setInviteError(result.data?.error || t('inviteErrorMsg')); return; }
+      setInviteCollective(null);
+      setInviteEmail('');
+      setAlertModal({ variant: 'success', title: t('inviteSuccessTitle'), message: t('inviteSentMsg', { email: inviteEmail.trim() }) });
+    } finally {
+      setInviting(false);
+    }
   }
 
   async function handleRespondInvitation(inv, action) {
     setRespondingInvId(inv.id);
-    setRespondingInvAction(action);
-    const result = await actions.respondInvitation(inv, action);
-    setRespondingInvId(null);
-    setRespondingInvAction(null);
-    if (!result.ok) { setAlertModal({ message: result.data?.error || t('errorGeneric') }); return; }
-    if (action === 'accept') setAlertModal({ variant: 'success', title: t('joinSuccess'), message: t('joinSuccessMsg', { name: inv.collective_name }) });
+    try {
+      setRespondingInvAction(action);
+      const result = await actions.respondInvitation(inv, action);
+      setRespondingInvId(null);
+      setRespondingInvAction(null);
+      if (!result.ok) { setAlertModal({ message: result.data?.error || t('errorGeneric') }); return; }
+      if (action === 'accept') setAlertModal({ variant: 'success', title: t('joinSuccess'), message: t('joinSuccessMsg', { name: inv.collective_name }) });
+    } finally {
+      setRespondingInvId(null);
+    }
   }
 
   function handleRemoveMember(collective, member) {
@@ -648,26 +664,38 @@ export default function KollektivakDesktop() {
 
   async function handleBlockMember(collective, member, action) {
     setBlockingId(member.user_id);
-    const result = await actions.manageMember(collective.id, member.user_id, action);
-    setBlockingId(null);
-    if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
-    setAlertModal({ variant: 'success', title: action === 'block' ? t('blockSuccess') : t('unblockSuccess'), message: action === 'block' ? t('blockSuccessMsg', { name: member.display_name }) : t('unblockSuccessMsg', { name: member.display_name }) });
+    try {
+      const result = await actions.manageMember(collective.id, member.user_id, action);
+      setBlockingId(null);
+      if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
+      setAlertModal({ variant: 'success', title: action === 'block' ? t('blockSuccess') : t('unblockSuccess'), message: action === 'block' ? t('blockSuccessMsg', { name: member.display_name }) : t('unblockSuccessMsg', { name: member.display_name }) });
+    } finally {
+      setBlockingId(null);
+    }
   }
 
   async function handleRetract(inv) {
     setRetractingId(inv.id);
-    const result = await actions.retract(inv.id);
-    setRetractingId(null);
-    if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
-    setAlertModal({ variant: 'success', title: t('retractSuccess'), message: t('retractSuccessMsg') });
+    try {
+      const result = await actions.retract(inv.id);
+      setRetractingId(null);
+      if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
+      setAlertModal({ variant: 'success', title: t('retractSuccess'), message: t('retractSuccessMsg') });
+    } finally {
+      setRetractingId(null);
+    }
   }
 
   async function handleReInvite(collectiveId, email) {
     setReInvitingId(email);
-    const result = await actions.reInvite(collectiveId, email);
-    setReInvitingId(null);
-    if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
-    setAlertModal({ variant: 'success', title: t('reInviteSuccess'), message: t('reInviteSentMsg', { email }) });
+    try {
+      const result = await actions.reInvite(collectiveId, email);
+      setReInvitingId(null);
+      if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
+      setAlertModal({ variant: 'success', title: t('reInviteSuccess'), message: t('reInviteSentMsg', { email }) });
+    } finally {
+      setReInvitingId(null);
+    }
   }
 
   async function handleRename(id, name) {
@@ -711,23 +739,31 @@ export default function KollektivakDesktop() {
   async function executeDelete() {
     if (!deleteModal) return;
     setDeleteConfirming(true);
-    const result = await actions.remove(deleteModal.id, deleteTransferChoice);
-    setDeleteConfirming(false);
-    if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
-    setDeleteModal(null);
-    setAlertModal({ variant: 'success', title: t('deleteSuccess'), message: t('deleteSuccessMsg', { name: deleteModal.name }) });
+    try {
+      const result = await actions.remove(deleteModal.id, deleteTransferChoice);
+      setDeleteConfirming(false);
+      if (!result.ok) { setAlertModal({ message: result.data?.error }); return; }
+      setDeleteModal(null);
+      setAlertModal({ variant: 'success', title: t('deleteSuccess'), message: t('deleteSuccessMsg', { name: deleteModal.name }) });
+    } finally {
+      setDeleteConfirming(false);
+    }
   }
 
   async function handleTransferResponse(req, action) {
     setRespondingTransferId(req.id);
-    const result = await actions.respondTransfer(req, action);
-    setRespondingTransferId(null);
-    const docRoute = { project: '/projektek', quote: '/ajanlatok', survey: '/felmeres' };
-    if (!result.ok) { setAlertModal({ message: result.data?.error || t('errorGeneric') }); return; }
-    if (action === 'accept') {
-      setAlertModal({ variant: 'success', title: t('transferAcceptedTitle'), message: t('transferAcceptedMsg', { name: req.document_title }), action: { href: `${docRoute[req.document_type] || ''}/${req.document_id}`, label: t('viewBtn') } });
-    } else {
-      setAlertModal({ variant: 'warning', title: t('transferRejectedTitle'), message: req.document_title });
+    try {
+      const result = await actions.respondTransfer(req, action);
+      setRespondingTransferId(null);
+      const docRoute = { project: '/projektek', quote: '/ajanlatok', survey: '/felmeres' };
+      if (!result.ok) { setAlertModal({ message: result.data?.error || t('errorGeneric') }); return; }
+      if (action === 'accept') {
+        setAlertModal({ variant: 'success', title: t('transferAcceptedTitle'), message: t('transferAcceptedMsg', { name: req.document_title }), action: { href: `${docRoute[req.document_type] || ''}/${req.document_id}`, label: t('viewBtn') } });
+      } else {
+        setAlertModal({ variant: 'warning', title: t('transferRejectedTitle'), message: req.document_title });
+      }
+    } finally {
+      setRespondingTransferId(null);
     }
   }
 

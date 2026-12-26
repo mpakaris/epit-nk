@@ -7,6 +7,7 @@ import {
   X, ChevronRight, Loader2, CheckCircle2,
   User, Users, DoorOpen, FileText,
 } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function InvoiceSnapModal({ file, onClose }) {
   const { projects, projectRooms, currentUser, effectiveCollectives, activeCollectiveId } = useApp();
@@ -64,7 +65,7 @@ export default function InvoiceSnapModal({ file, onClose }) {
     const fd = new FormData();
     fd.append('files', file);
     try {
-      const up = await fetch('/api/diary/upload', { method: 'POST', body: fd });
+      const up = await apiFetch('/api/diary/upload', { method: 'POST', body: fd });
       if (!up.ok) return;
       const { photos } = await up.json();
       const url = photos?.[0]?.url;
@@ -74,7 +75,7 @@ export default function InvoiceSnapModal({ file, onClose }) {
         if (file.type?.startsWith('image/') && !amount) {
           setOcrLoading(true);
           try {
-            const ocr = await fetch('/api/ocr', {
+            const ocr = await apiFetch('/api/ocr', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ imageUrl: url }),
@@ -123,13 +124,13 @@ export default function InvoiceSnapModal({ file, onClose }) {
       if (!imageUrl) {
         const fd = new FormData();
         fd.append('files', file);
-        const up = await fetch('/api/diary/upload', { method: 'POST', body: fd });
+        const up = await apiFetch('/api/diary/upload', { quiet: true, method: 'POST', body: fd });
         if (!up.ok) throw new Error('Feltöltési hiba');
         const { photos } = await up.json();
         imageUrl = photos?.[0]?.url;
       }
 
-      const res = await fetch('/api/invoices', {
+      const res = await apiFetch('/api/invoices', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

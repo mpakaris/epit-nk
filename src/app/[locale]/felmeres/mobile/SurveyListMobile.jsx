@@ -20,6 +20,7 @@ import Dock from '@/components/mobile/pods/Dock';
 import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const STATUS_COLORS = {
   active:    { bg: '#E7F4EC', fg: '#14532D' },
@@ -346,7 +347,7 @@ function SurveyListMobileInner() {
   const handleSendTransfer = useCallback(async (collectiveId) => {
     if (!actionSurvey?.survey) return;
     try {
-      const res = await fetch('/api/transfer-requests', {
+      const res = await apiFetch('/api/transfer-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ document_id: actionSurvey.survey.id, document_type: 'survey', target_collective_id: collectiveId }),

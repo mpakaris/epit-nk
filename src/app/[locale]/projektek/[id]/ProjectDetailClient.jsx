@@ -53,6 +53,7 @@ import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider } from '@/context/ReadOnlyUpgradeContext';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 
 function ProjectDetailClientInner({
@@ -161,7 +162,7 @@ function ProjectDetailClientInner({
   useEffect(() => {
     if (!project?.locked_reason) return;
     setLockedModalOpen(true);
-    fetch('/api/transfer-requests?outgoing=true')
+    apiFetch('/api/transfer-requests?outgoing=true')
       .then(r => r.ok ? r.json() : { requests: [] })
       .then(d => {
         const count = (d.requests || []).filter(t => t.document_id === project.id && (t.status === 'rejected' || t.status === 'transfer_expired')).length;
@@ -210,7 +211,7 @@ function ProjectDetailClientInner({
 
   // Pre-fetch invoice media for all invoices in this project
   React.useEffect(() => {
-    fetch(`/api/projects/${project.id}/invoice-media`)
+    apiFetch(`/api/projects/${project.id}/invoice-media`)
       .then(r => r.ok ? r.json() : { media: [] })
       .then(d => {
         const byInvoice = {};
@@ -239,7 +240,7 @@ function ProjectDetailClientInner({
   React.useEffect(() => {
     if (canManageProject && project && shareTokens.length === 0 && !shareLoading) {
       setShareLoading(true);
-      fetch(`/api/diary/share?project_id=${project.id}`)
+      apiFetch(`/api/diary/share?project_id=${project.id}`)
         .then(r => r.json())
         .then(d => { if (d.tokens) setShareTokens(d.tokens); })
         .catch(() => {})
@@ -369,7 +370,7 @@ function ProjectDetailClientInner({
     if (history !== null) return;
     setHistoryLoading(true);
     try {
-      const res = await fetch(`/api/projects/${project.id}/history?limit=15&offset=0`);
+      const res = await apiFetch(`/api/projects/${project.id}/history?limit=15&offset=0`);
       if (!res.ok) { setHistory([]); return; }
       const data = await res.json();
       setHistory(data.history || []);
@@ -382,7 +383,7 @@ function ProjectDetailClientInner({
     if (!history || historyLoadingMore) return;
     setHistoryLoadingMore(true);
     try {
-      const res = await fetch(`/api/projects/${project.id}/history?limit=15&offset=${history.length}`);
+      const res = await apiFetch(`/api/projects/${project.id}/history?limit=15&offset=${history.length}`);
       if (!res.ok) return;
       const data = await res.json();
       setHistory(prev => [...(prev || []), ...(data.history || [])]);
@@ -421,7 +422,7 @@ function ProjectDetailClientInner({
   };
 
   const handleSaveSplits = async (invoiceId, splits) => {
-    const res = await fetch('/api/invoice-splits', {
+    const res = await apiFetch('/api/invoice-splits', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ invoice_id: invoiceId, splits }),
@@ -438,7 +439,7 @@ function ProjectDetailClientInner({
     e.preventDefault();
     setTokenSaving(true);
     try {
-      const res = await fetch('/api/diary/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: project.id, label: newTokenLabel.trim() || null, expires_at: newTokenExpiry || null }) });
+      const res = await apiFetch('/api/diary/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: project.id, label: newTokenLabel.trim() || null, expires_at: newTokenExpiry || null }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || t('saveError'));
       setShareTokens(prev => [data.token, ...prev]);
@@ -456,7 +457,7 @@ function ProjectDetailClientInner({
       message: t('deleteShareLinkConfirm', { label: token.label || t('unnamedLink') }),
       onConfirm: async () => {
         try {
-          const res = await fetch(`/api/diary/share/${token.id}`, { method: 'DELETE' });
+          const res = await apiFetch(`/api/diary/share/${token.id}`, { method: 'DELETE' });
           if (!res.ok) { const d = await res.json(); throw new Error(d.error || 'Hiba'); }
           setShareTokens(prev => prev.filter(t => t.id !== token.id));
         } catch (err) { if (handleReadOnly(err)) return; setAlertModal({ message: err.message }); }
@@ -544,14 +545,14 @@ function ProjectDetailClientInner({
 
   const handleCreatePayment = async (fields, file) => {
     if (guardReadOnly()) return;
-    const res = await fetch('/api/payment-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: project.id, ...fields }) });
+    const res = await apiFetch('/api/payment-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ project_id: project.id, ...fields }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || t('saveError'));
     let item = { ...data.item, files: [] };
     if (file) {
       const fd = new FormData();
       fd.append('file', file);
-      const fileRes = await fetch(`/api/payment-plan/${item.id}/files`, { method: 'POST', body: fd });
+      const fileRes = await apiFetch(`/api/payment-plan/${item.id}/files`, { method: 'POST', body: fd });
       if (fileRes.ok) { const { file: uploaded } = await fileRes.json(); item = { ...item, files: [uploaded] }; }
     }
     setPaymentPlan(prev => [...prev, item]);
@@ -561,7 +562,7 @@ function ProjectDetailClientInner({
 
   const handleUpdatePayment = async (itemId, fields) => {
     if (guardReadOnly()) return;
-    const res = await fetch(`/api/payment-plan/${itemId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
+    const res = await apiFetch(`/api/payment-plan/${itemId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || t('saveError'));
     setPaymentPlan(prev => prev.map(i => i.id === itemId ? { ...data.item, files: i.files || [] } : i));
@@ -571,7 +572,7 @@ function ProjectDetailClientInner({
     setConfirmModal({
       message: t('deletePaymentConfirm', { name: item.label }),
       onConfirm: async () => {
-        const res = await fetch(`/api/payment-plan/${item.id}`, { method: 'DELETE' });
+        const res = await apiFetch(`/api/payment-plan/${item.id}`, { method: 'DELETE' });
         if (!res.ok) { const d = await res.json(); setAlertModal({ message: d.error }); return; }
         setPaymentPlan(prev => prev.filter(i => i.id !== item.id));
         setToast(t('paymentItemDeleted'));
@@ -1274,7 +1275,7 @@ function ProjectDetailClientInner({
                   if (file) {
                     const fd = new FormData();
                     fd.append('file', file);
-                    const res = await fetch(`/api/payment-plan/${editingPayment.id}/files`, { method: 'POST', body: fd });
+                    const res = await apiFetch(`/api/payment-plan/${editingPayment.id}/files`, { method: 'POST', body: fd });
                     if (res.ok) {
                       const { file: uploaded } = await res.json();
                       setPaymentPlan(prev => prev.map(i => i.id === editingPayment.id ? { ...i, files: [...(i.files || []), uploaded] } : i));
@@ -1285,7 +1286,7 @@ function ProjectDetailClientInner({
                 }
               }}
               onSend={async (toEmail) => {
-                const res = await fetch(`/api/payment-plan/${editingPayment.id}/send`, {
+                const res = await apiFetch(`/api/payment-plan/${editingPayment.id}/send`, {
                   method: 'POST', headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify(toEmail ? { to_email: toEmail } : {}),
                 });

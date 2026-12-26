@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
 import { ArrowLeft, DollarSign, Save, RefreshCw, Check, History, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 // Convert stored cost_usd (per single unit) to display unit
 function toDisplay(metric, costUsd) {
@@ -41,7 +42,7 @@ function HistoryModal({ rate, onClose }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/superadmin/ai-pricing?rateId=${rate.id}`)
+    apiFetch(`/api/superadmin/ai-pricing?rateId=${rate.id}`)
       .then(r => r.json())
       .then(d => setHistory(d.history || []))
       .finally(() => setLoading(false));
@@ -129,7 +130,7 @@ function RateRow({ rate, onSaved, onShowHistory }) {
     if (!isFinite(cost) || cost < 0) { setError('Invalid value'); return; }
     setSaving(true); setError('');
     try {
-      const res = await fetch('/api/superadmin/ai-pricing', {
+      const res = await apiFetch('/api/superadmin/ai-pricing', { quiet: true,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: rate.id, cost_usd: cost, notes: rate.notes }),
@@ -216,7 +217,7 @@ export default function AIPricingPage() {
 
   useEffect(() => {
     setLoading(true);
-    fetch('/api/superadmin/ai-pricing')
+    apiFetch('/api/superadmin/ai-pricing')
       .then(r => r.json())
       .then(d => setRates(d.rates || []))
       .finally(() => setLoading(false));

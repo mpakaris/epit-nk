@@ -53,6 +53,7 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import ProductPicker, { huf, ProductThumb } from '@/components/desktop/ProductPicker';
 import { AiItemsModal, PropertyModal, Suggestions, SurveySummary, costTotals } from './SurveyAiAndProperty';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 /** Item columns for a linked product; `null` unlinks. */
 function productFields(product, qty) {
@@ -733,7 +734,7 @@ function ApplyTemplateModal({ isOpen, onClose, surveyId, entryId }) {
     if (!isOpen) return;
     setLoading(true); setError(false); setPreview(null);
     setTab('platform'); setQuery(''); setAppliedCount(0);
-    fetch('/api/sablonok')
+    apiFetch('/api/sablonok', { quiet: true })
       .then(r => r.json())
       .then(data => { setPlatform(data.platform || []); setUserTmpls(data.user || []); })
       .catch(() => setError(true))
@@ -1193,7 +1194,7 @@ function SurveyDetailDesktopInner() {
     if (!dataReady) return;
     if (surveys.find(s => s.id === id)) return;
     setDirectFetching(true);
-    fetch(`/api/surveys/${id}`).then(r => r.ok ? r.json() : null)
+    apiFetch(`/api/surveys/${id}`).then(r => r.ok ? r.json() : null)
       .then(d => { if (d?.survey) { setDirectSurvey(d.survey); cacheSurvey(d.survey); } })
       .catch(() => {}).finally(() => setDirectFetching(false));
   }, [id, dataReady, surveys]);
@@ -1203,7 +1204,7 @@ function SurveyDetailDesktopInner() {
     if (s?.locked_reason) {
       setLockedModalOpen(true);
       if (!isDemoMode) {
-        fetch('/api/transfer-requests?outgoing=true').then(r => r.ok ? r.json() : { requests: [] })
+        apiFetch('/api/transfer-requests?outgoing=true').then(r => r.ok ? r.json() : { requests: [] })
           .then(d => { const count = (d.requests || []).filter(tr => tr.document_id === id && (tr.status === 'rejected' || tr.status === 'transfer_expired')).length; setTransferAttemptCount(count); })
           .catch(() => {});
       }

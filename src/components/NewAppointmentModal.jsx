@@ -12,6 +12,7 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { Ruler, FileText, FolderKanban, CalendarDays, Plus, Loader2 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 function todayStr() {
   return new Date().toISOString().split('T')[0];
@@ -70,27 +71,31 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
     if (!title.trim()) { setAlert(t('titleRequired')); return; }
     setSaving(true);
 
-    const res = await fetch('/api/appointments', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, date, time: time || null, client_id: clientId || null, link_type: linkType }),
-    });
+    try {
+      const res = await apiFetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, date, time: time || null, client_id: clientId || null, link_type: linkType }),
+      });
 
-    if (!res.ok) {
-      const { error } = await res.json().catch(() => ({}));
-      setAlert(error || t('genericError'));
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        setAlert(error || t('genericError'));
+        setSaving(false);
+        return;
+      }
+
+      const { linkedDoc, linkedType } = await res.json();
       setSaving(false);
-      return;
-    }
 
-    const { linkedDoc, linkedType } = await res.json();
-    setSaving(false);
-
-    if (linkedDoc && linkedType) {
-      const typeLabel = linkedType === 'felmeres' ? t('linkSurvey') : linkedType === 'ajanlat' ? t('linkQuote') : t('linkProject');
-      setSuccessMsg(t('docCreatedMsg', { typeLabel, docName: linkedDoc.title || linkedDoc.name }));
-    } else {
-      onClose();
+      if (linkedDoc && linkedType) {
+        const typeLabel = linkedType === 'felmeres' ? t('linkSurvey') : linkedType === 'ajanlat' ? t('linkQuote') : t('linkProject');
+        setSuccessMsg(t('docCreatedMsg', { typeLabel, docName: linkedDoc.title || linkedDoc.name }));
+      } else {
+        onClose();
+      }
+    } finally {
+      setSaving(false);
     }
   }
 

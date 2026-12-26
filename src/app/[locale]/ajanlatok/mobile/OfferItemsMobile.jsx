@@ -10,6 +10,7 @@ import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext'
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export const OFFER_BG   = '#6D3FD1';
 const OFFER_DEEP = '#1C1038';
@@ -196,7 +197,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
     if (!initial?.pricing_product_id || linkedProductImage) return;
     const q = initial.pricing_product_name || '';
     if (q.length < 2) return;
-    fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+    apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
       .then(r => r.ok ? r.json() : {})
       .then(d => {
         const match = (d.products || []).find(p => p.id === initial.pricing_product_id);
@@ -214,7 +215,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
     setShowProductPicker(true);
     if (q.length >= 2) {
       setProductSearching(true);
-      fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+      apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
         .then(r => r.json()).then(d => {
           const prods = d.products || [];
           setProductResults(prods);
@@ -474,7 +475,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
                   if (q.trim().length < 2) { setProductResults([]); setAvailableSources([]); setFilterSources([]); return; }
                   setProductSearching(true);
                   try {
-                    const res = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
+                    const res = await apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
                     const data = await res.json();
                     const prods = data.products || [];
                     setProductResults(prods);
@@ -607,7 +608,7 @@ function OfferItemsMobileInner() {
 
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/sections`);
+      const res = await apiFetch(`/api/quotes/${quoteId}/sections`);
       if (res.ok) {
         const data = await res.json();
         const sec  = (data.sections || []).find(s => s.id === sectionId);
@@ -646,7 +647,7 @@ function OfferItemsMobileInner() {
     setAnySheet(false);
     setPromptText('');
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/sections/${sectionId}/generate-entries`, {
+      const res = await apiFetch(`/api/quotes/${quoteId}/sections/${sectionId}/generate-entries`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: text.trim(), labourOnly: promptLabourOnly }),
@@ -658,7 +659,7 @@ function OfferItemsMobileInner() {
       const { entries: generated } = await res.json();
       if (generated?.length) {
         await Promise.allSettled(generated.map(e =>
-          fetch(`/api/quotes/${quoteId}/entries`, {
+          apiFetch(`/api/quotes/${quoteId}/entries`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -699,12 +700,12 @@ function OfferItemsMobileInner() {
     if (isReadOnly) { openUpgrade(); throw new Error('read_only'); }
     try {
       if (addSheet?.mode === 'edit') {
-        const res = await fetch(`/api/quotes/${quoteId}/entries/${addSheet.entry.id}`, {
+        const res = await apiFetch(`/api/quotes/${quoteId}/entries/${addSheet.entry.id}`, {
           method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields),
         });
         if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || t('errorUnknown')); }
       } else {
-        const res = await fetch(`/api/quotes/${quoteId}/entries`, {
+        const res = await apiFetch(`/api/quotes/${quoteId}/entries`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...fields, quote_id: quoteId, section_id: sectionId, user_id: currentUser?.id }),
         });
@@ -720,7 +721,7 @@ function OfferItemsMobileInner() {
 
   const handleDeleteEntry = async () => {
     if (!addSheet?.entry?.id) return;
-    const res = await fetch(`/api/quotes/${quoteId}/entries/${addSheet.entry.id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/quotes/${quoteId}/entries/${addSheet.entry.id}`, { method: 'DELETE' });
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
       setAlertMsg(d.error || t('errorUnknown'));

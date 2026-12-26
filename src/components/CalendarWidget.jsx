@@ -9,6 +9,7 @@ import { Calendar, FolderKanban, FileText, ArrowUpRight, Plus, Clock, ChevronLef
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import AppointmentDetailModal from '@/components/AppointmentDetailModal';
 import useMobile from '@/hooks/useMobile';
+import { apiFetch } from '@/lib/apiFetch';
 
 function toDay(d) {
   const r = new Date(d);
@@ -57,7 +58,7 @@ export default function CalendarWidget({ projects: propProjects, quotes: propQuo
   const isMobile = useMobile();
 
   function fetchAppointments() {
-    fetch('/api/appointments')
+    apiFetch('/api/appointments')
       .then(r => r.ok ? r.json() : { appointments: [] })
       .then(d => setAppointments(d.appointments || []))
       .catch(() => {});

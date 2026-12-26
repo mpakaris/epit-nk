@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import LoadingGate from '@/components/LoadingGate';
 import DesktopShell from '@/components/desktop/DesktopShell';
 import ViewportHeight from '@/components/mobile/ViewportHeight';
+import FeedbackProvider from '@/components/feedback/FeedbackProvider';
 
 // Landing page routes — no shell wrapper so position:fixed elements reach the viewport.
 // Safari clips position:fixed inside overflow:hidden ancestors (known bug),
@@ -11,6 +12,10 @@ import ViewportHeight from '@/components/mobile/ViewportHeight';
 const SHELL_SKIP = ['/', '/hu', '/de', '/en'];
 
 export default function AppShell({ children, isMobile }) {
+  return <FeedbackProvider><Shell isMobile={isMobile}>{children}</Shell></FeedbackProvider>;
+}
+
+function Shell({ children, isMobile }) {
   const pathname = usePathname();
 
   if (SHELL_SKIP.includes(pathname)) {

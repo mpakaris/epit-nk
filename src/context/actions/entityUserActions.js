@@ -1,3 +1,5 @@
+
+import { apiFetch } from '@/lib/apiFetch';
 export function makeEntityUserActions({
   isSuperAdmin, isEffectiveSuperAdmin, entities, projects, users,
   setEntities, setProjects, setQuotes, setInvoices, setUsers,
@@ -7,7 +9,7 @@ export function makeEntityUserActions({
 
   const createEntity = async ({ name }) => {
     if (!isSuperAdmin) throw new Error('Csak Superadmin hozhat létre entitást!');
-    const res = await fetch('/api/collectives', {
+    const res = await apiFetch('/api/collectives', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name }),
@@ -21,7 +23,7 @@ export function makeEntityUserActions({
 
   const updateEntity = async (entityId, fields) => {
     if (!isSuperAdmin) throw new Error('Csak Superadmin módosíthat entitást!');
-    const res = await fetch(`/api/superadmin/entity/${entityId}`, {
+    const res = await apiFetch(`/api/superadmin/entity/${entityId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -34,7 +36,7 @@ export function makeEntityUserActions({
 
   const deleteEntity = async (entityId) => {
     if (!isSuperAdmin) throw new Error('Csak Superadmin törölhet entitást!');
-    const res = await fetch('/api/superadmin/delete-entity', {
+    const res = await apiFetch('/api/superadmin/delete-entity', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ entityId }),
@@ -53,7 +55,7 @@ export function makeEntityUserActions({
   const createUser = async ({ displayName, email, password, role = 'user', entityId }) => {
     if (!isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága felhasználót létrehozni!');
     const resolvedEntityId = entityId || effectiveEntityId;
-    const res = await fetch('/api/superadmin/create-user', {
+    const res = await apiFetch('/api/superadmin/create-user', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ displayName, email, password, role, entityId: resolvedEntityId }),
@@ -68,7 +70,7 @@ export function makeEntityUserActions({
   const deleteUser = async (userId, currentUserId) => {
     if (!isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága!');
     if (userId === currentUserId) throw new Error('Saját fiókját nem törölheti!');
-    const res = await fetch('/api/superadmin/delete-user', {
+    const res = await apiFetch('/api/superadmin/delete-user', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId }),
@@ -82,7 +84,7 @@ export function makeEntityUserActions({
 
   const resetUserPassword = async (userId, temporaryPassword) => {
     if (!isEffectiveSuperAdmin) throw new Error('Nincs jogosultsága!');
-    const res = await fetch('/api/superadmin/reset-password', {
+    const res = await apiFetch('/api/superadmin/reset-password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, temporaryPassword }),

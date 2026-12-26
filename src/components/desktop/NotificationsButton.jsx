@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Bell, CheckCheck } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
+import { apiFetch } from '@/lib/apiFetch';
 
 function relativeTime(iso, locale) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -28,7 +29,7 @@ export default function NotificationsButton() {
 
   const load = useCallback(() => {
     if (isDemoMode) return;
-    fetch('/api/notifications')
+    apiFetch('/api/notifications')
       .then(r => (r.ok ? r.json() : null))
       .then(d => { if (d) { setList(d.notifications ?? []); setUnread(d.unreadCount ?? 0); } })
       .catch(() => {});
@@ -46,7 +47,7 @@ export default function NotificationsButton() {
     const hit = (n) => !n.read_at && (!ids || ids.includes(n.id));
     setUnread(prev => (ids ? Math.max(0, prev - list.filter(hit).length) : 0));
     setList(prev => prev.map(n => (hit(n) ? { ...n, read_at: now } : n)));
-    fetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    apiFetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .catch(() => load());
   };
 

@@ -14,6 +14,7 @@ import {
   ShieldCheck, Mail, ChevronRight, Globe, Lock,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 function getInitials(name) {
   return (name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -135,7 +136,7 @@ export default function ProfileDesktop() {
   useEffect(() => {
     const req = isDemoMode
       ? Promise.resolve({ profile: { display_name: 'Nemes Péter', first_name: 'Péter', last_name: 'Nemes', company_name: 'Nemes Renováló Kft.', street: 'Alkotás utca', street_number: '15', zip: '1124', city: 'Budapest', tax_number: '99887766-2-43', default_tax_percent: 27 }, premiumSub: null })
-      : fetch('/api/auth/profile').then(r => r.json());
+      : apiFetch('/api/auth/profile').then(r => r.json());
 
     req
       .then(({ profile, premiumSub }) => {
@@ -175,7 +176,7 @@ export default function ProfileDesktop() {
     e.preventDefault();
     setSaving(true); setSaveErr(''); setSaveOk(false);
     try {
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', { quiet: true,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -234,7 +235,7 @@ export default function ProfileDesktop() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res  = await fetch('/api/auth/profile/terms-pdf', { method: 'POST', body: fd });
+      const res  = await apiFetch('/api/auth/profile/terms-pdf', { quiet: true, method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Hiba a feltöltéskor');
       setTermsPdfUrl(data.terms_pdf_url);
@@ -247,7 +248,7 @@ export default function ProfileDesktop() {
   const handlePdfDelete = async () => {
     setPdfError(''); setUploadingPdf(true);
     try {
-      const res = await fetch('/api/auth/profile/terms-pdf', { method: 'DELETE' });
+      const res = await apiFetch('/api/auth/profile/terms-pdf', { quiet: true, method: 'DELETE' });
       if (!res.ok) throw new Error('Hiba a törléskor');
       setTermsPdfUrl(null); setTermsPdfName(null); setTermsPdfUploadedAt(null);
     } catch (err) { setPdfError(err.message); }
@@ -258,7 +259,7 @@ export default function ProfileDesktop() {
     if (savingLocale || newLocale === currentLocale) return;
     setSavingLocale(true);
     try {
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ locale: newLocale }),
@@ -278,7 +279,7 @@ export default function ProfileDesktop() {
   const handleDeleteAccount = async () => {
     setDeleting(true); setDeleteErr('');
     try {
-      const res  = await fetch('/api/auth/account', { method: 'DELETE' });
+      const res  = await apiFetch('/api/auth/account', { quiet: true, method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setDeleteOpen(false); setDeleteText('');

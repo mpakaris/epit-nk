@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { apiFetch } from '@/lib/apiFetch';
 
 const LINK_KEY = 'okosszaki_google_review_url';
 
@@ -28,7 +29,7 @@ export default function useAftersales(client) {
 
   useEffect(() => {
     if (unavailable || !client?.id) return;
-    fetch(`/api/aftersales?client_id=${client.id}`)
+    apiFetch(`/api/aftersales?client_id=${client.id}`)
       .then(r => (r.ok ? r.json() : null))
       .then(d => d && setReviews(d.reviews))
       .catch(() => {});
@@ -36,18 +37,22 @@ export default function useAftersales(client) {
 
   const send = async () => {
     setSending(true);
-    const res = await fetch('/api/aftersales', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...fields, clientId: client.id, percent: Number(fields.percent), days: Number(fields.days) }),
-    }).catch(() => null);
-    setSending(false);
-    if (!res?.ok) return fail((await res?.json().catch(() => null))?.error);
-    if (fields.kind === 'review') localStorage.setItem(LINK_KEY, fields.googleUrl.trim());
-    setAlert({ open: true, message: t('sent', { email: client.email }), type: 'success' });
+    try {
+      const res = await apiFetch('/api/aftersales', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...fields, clientId: client.id, percent: Number(fields.percent), days: Number(fields.days) }),
+      }).catch(() => null);
+      setSending(false);
+      if (!res?.ok) return fail((await res?.json().catch(() => null))?.error);
+      if (fields.kind === 'review') localStorage.setItem(LINK_KEY, fields.googleUrl.trim());
+      setAlert({ open: true, message: t('sent', { email: client.email }), type: 'success' });
+    } finally {
+      setSending(false);
+    }
   };
 
   const decide = async (review, status) => {
-    const res = await fetch(`/api/aftersales/reviews/${review.id}`, {
+    const res = await apiFetch(`/api/aftersales/reviews/${review.id}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }),
     }).catch(() => null);
     if (!res?.ok) return fail((await res?.json().catch(() => null))?.error);

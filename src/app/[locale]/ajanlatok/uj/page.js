@@ -28,6 +28,7 @@ import { LIMIT } from '@/lib/textLimits';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { CopyOfferFields, AiOfferFields } from './OfferStartFields';
+import { apiFetch } from '@/lib/apiFetch';
 
 const today  = () => new Date().toISOString().split('T')[0];
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
@@ -134,7 +135,7 @@ function NewQuotePageInner() {
     setSource({ id: quoteId, data: null });
     setSourceSections(new Set());
     if (!quoteId) return;
-    const res = await fetch(`/api/quotes/${quoteId}`);
+    const res = await apiFetch(`/api/quotes/${quoteId}`, { quiet: true });
     if (!res.ok) { setError(t('saveError')); return; }
     const data = await res.json();
     setSource(current => (current.id === quoteId ? { id: quoteId, data } : current));
@@ -170,7 +171,7 @@ function NewQuotePageInner() {
     setError('');
     setIsSubmitting(true);
     try {
-      const res = await fetch('/api/quotes/ai-generate', {
+      const res = await apiFetch('/api/quotes/ai-generate', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -187,7 +188,7 @@ function NewQuotePageInner() {
         return;
       }
       // So the detail page finds it at once
-      const created = await fetch(`/api/quotes/${data.quoteId}`);
+      const created = await apiFetch(`/api/quotes/${data.quoteId}`, { quiet: true });
       if (created.ok) {
         const { quote } = await created.json();
         if (quote) cacheQuote(quote);
@@ -239,7 +240,7 @@ function NewQuotePageInner() {
     const params = new URLSearchParams();
     if (collectiveId)    params.set('collective_id',    collectiveId);
     if (includeInactive) params.set('include_inactive', 'true');
-    fetch(`/api/surveys/for-offer-template?${params}`)
+    apiFetch(`/api/surveys/for-offer-template?${params}`)
       .then(r => r.ok ? r.json() : { surveys: [] })
       .then(d => setTemplateSurveys(d.surveys || []))
       .finally(() => setTemplateSurveysLoading(false));
@@ -288,7 +289,7 @@ function NewQuotePageInner() {
         jobId, preCheckId,
       });
       if (isContributorCollective) {
-        await fetch('/api/transfer-requests', {
+        await apiFetch('/api/transfer-requests', { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ document_type: 'quote', document_id: quote.id, collective_id: collectiveId }),
@@ -296,7 +297,7 @@ function NewQuotePageInner() {
       }
       if (mode === 'copy') await copySections(quote.id);
       if (mode === 'form' && surveyId) {
-        await fetch(`/api/quotes/${quote.id}/import-survey`, {
+        await apiFetch(`/api/quotes/${quote.id}/import-survey`, { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({}),

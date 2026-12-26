@@ -18,6 +18,7 @@ import AftersalesSheet from '@/components/mobile/AftersalesSheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const CLIENTS_BG = '#B8456B';
 const CLIENTS_DEEP = '#2A0F1A';
@@ -36,7 +37,7 @@ function SendPortalSheet({ client, portalUrl, onClose, t }) {
     if (!email.trim()) { setError(t('sendPortalEmailRequired')); return; }
     setSending(true); setError('');
     try {
-      const res = await fetch(`/api/clients/${client.id}/send-portal`, {
+      const res = await apiFetch(`/api/clients/${client.id}/send-portal`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim() }),

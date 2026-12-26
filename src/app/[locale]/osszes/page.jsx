@@ -10,6 +10,7 @@ import PageSpinner from '@/components/PageSpinner';
 import CompactRow from '@/components/mobile/CompactRow';
 import { useTranslations } from 'next-intl';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 function OsszesContent() {
   const t = useTranslations('osszes');
@@ -27,8 +28,8 @@ function OsszesContent() {
   useEffect(() => {
     if (!dataReady) return;
     Promise.all([
-      fetch('/api/workspace/combined', { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
-      fetch('/api/transfer-requests?outgoing=true').then(r => r.ok ? r.json() : { requests: [] }),
+      apiFetch('/api/workspace/combined', { cache: 'no-store' }).then(r => r.ok ? r.json() : null),
+      apiFetch('/api/transfer-requests?outgoing=true').then(r => r.ok ? r.json() : { requests: [] }),
     ]).then(([combined, transfers]) => {
       setCombined(combined);
       setOutgoingTransfers(transfers?.requests || []);

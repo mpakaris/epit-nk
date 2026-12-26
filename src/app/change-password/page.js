@@ -6,6 +6,7 @@ import { useApp } from '@/context/AppContext';
 import { KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useLandingLocale } from '@/hooks/useLandingLocale';
 import { CHANGE_PASSWORD_I18N } from '@/lib/landingI18n';
+import { apiFetch } from '@/lib/apiFetch';
 
 function ChangePasswordInner() {
   const { currentUser, changePassword } = useApp();
@@ -40,7 +41,7 @@ function ChangePasswordInner() {
     setLoading(true);
     try {
       if (isResetFlow) {
-        const res = await fetch('/api/auth/confirm-password-reset', {
+        const res = await apiFetch('/api/auth/confirm-password-reset', { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token: resetToken, password }),

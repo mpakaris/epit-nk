@@ -1,3 +1,5 @@
+
+import { apiFetch } from '@/lib/apiFetch';
 // Fire-and-forget analytics for the demo and landing page.
 // No PII — session_id is a random token per browser tab.
 
@@ -26,7 +28,7 @@ export function track(event, label = '', target = '', props = {}) {
   const session_id = getSessionId();
   if (!session_id) return;
   const path = window.location.pathname;
-  fetch('/api/demo/track', {
+  apiFetch('/api/demo/track', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ session_id, event, path, label, target, props }),

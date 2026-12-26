@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 function Avatar({ name }) {
   const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -121,7 +122,7 @@ function ClientThreads({ clientId, t, tc }) {
   const bottomRef = useRef(null);
 
   const load = () =>
-    fetch(`/api/threads?client_id=${clientId}`)
+    apiFetch(`/api/threads?client_id=${clientId}`)
       .then(r => r.ok ? r.json() : { threads: [] })
       .then(d => {
         const loaded = d.threads || [];
@@ -129,7 +130,7 @@ function ClientThreads({ clientId, t, tc }) {
         // Mark all unread as read
         loaded.forEach(th => {
           if (th.unread_count > 0) {
-            fetch(`/api/threads/${th.id}/read`, { method: 'PATCH' })
+            apiFetch(`/api/threads/${th.id}/read`, { method: 'PATCH' })
               .then(() => window.dispatchEvent(new CustomEvent('epitek:msg-read')))
               .catch(() => {});
           }
@@ -151,7 +152,7 @@ function ClientThreads({ clientId, t, tc }) {
     if (!msg || sending === threadId) return;
     setSending(threadId); setSendErr(prev => ({ ...prev, [threadId]: '' }));
     try {
-      const res = await fetch(`/api/threads/${threadId}/messages`, {
+      const res = await apiFetch(`/api/threads/${threadId}/messages`, { quiet: true,
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg }),
       });
@@ -171,7 +172,7 @@ function ClientThreads({ clientId, t, tc }) {
     if (!newMsg.trim() || creating) return;
     setCreating(true);
     try {
-      const res = await fetch('/api/threads', {
+      const res = await apiFetch('/api/threads', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ client_id: clientId, message: newMsg.trim() }),
       });

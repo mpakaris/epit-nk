@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { Clock, FolderKanban, FileText, ChevronRight } from 'lucide-react';
 import NewAppointmentModal from '@/components/NewAppointmentModal';
+import { apiFetch } from '@/lib/apiFetch';
 
 function toDay(d) {
   const r = new Date(d);
@@ -37,7 +38,7 @@ export default function DashboardWeekCalendar({ navPrefix }) {
   const [newApptOpen,  setNewApptOpen]  = useState(false);
 
   const fetchAppointments = useCallback(() => {
-    fetch('/api/appointments')
+    apiFetch('/api/appointments')
       .then(r => r.ok ? r.json() : { appointments: [] })
       .then(d => setAppointments(d.appointments || []))
       .catch(() => {});

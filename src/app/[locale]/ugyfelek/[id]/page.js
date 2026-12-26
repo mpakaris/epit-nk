@@ -30,6 +30,7 @@ import {
 import PageSpinner from '@/components/PageSpinner';
 import StatusBadge from '@/components/StatusBadge';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 function relativeTime(isoStr) {
   if (!isoStr) return '';
@@ -83,7 +84,7 @@ function ThreadCard({ thread, quotes, t, onMessageSent }) {
   // Mark thread as read on mount
   useEffect(() => {
     if (thread.unread_count > 0) {
-      fetch(`/api/threads/${thread.id}/read`, { method: 'PATCH' }).catch(() => {});
+      apiFetch(`/api/threads/${thread.id}/read`, { method: 'PATCH' }).catch(() => {});
     }
   }, [thread.id, thread.unread_count]);
 
@@ -91,7 +92,7 @@ function ThreadCard({ thread, quotes, t, onMessageSent }) {
     if (!reply.trim()) return;
     setSending(true); setError('');
     try {
-      const res = await fetch(`/api/threads/${thread.id}/messages`, {
+      const res = await apiFetch(`/api/threads/${thread.id}/messages`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: reply.trim() }),
@@ -168,7 +169,7 @@ function ClientMessages({ clientId, quotes, t }) {
   const [newMsgErr, setNewMsgErr]   = useState('');
 
   useEffect(() => {
-    fetch(`/api/threads?client_id=${clientId}`)
+    apiFetch(`/api/threads?client_id=${clientId}`)
       .then(r => r.ok ? r.json() : { threads: [] })
       .then(d => setThreads(d.threads || []))
       .catch(() => setThreads([]));
@@ -184,7 +185,7 @@ function ClientMessages({ clientId, quotes, t }) {
     if (!newMsg.trim()) return;
     setSendingNew(true); setNewMsgErr('');
     try {
-      const res = await fetch('/api/threads', {
+      const res = await apiFetch('/api/threads', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ client_id: clientId, message: newMsg.trim() }),

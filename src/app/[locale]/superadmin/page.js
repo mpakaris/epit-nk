@@ -14,6 +14,7 @@ import {
   Send, Bell, Info, AlertTriangle, Megaphone, ChevronDown, Database, Cpu, BrainCircuit,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ── Navigation cards definition ────────────────────────────────────────────
 const NAV_CARDS = [
@@ -119,7 +120,7 @@ export default function SuperAdminPage() {
   const [saStats,        setSaStats]        = useState({ collectives: 0, surveys: 0 });
 
   useEffect(() => {
-    fetch('/api/superadmin/total-recall')
+    apiFetch('/api/superadmin/total-recall')
       .then(r => r.json())
       .then(d => {
         setRecallUsers(d.users ?? []);
@@ -132,7 +133,7 @@ export default function SuperAdminPage() {
     setRecallDeleting(user.email);
     setRecallResult(null);
     try {
-      const res = await fetch('/api/superadmin/total-recall', {
+      const res = await apiFetch('/api/superadmin/total-recall', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: user.email }),
@@ -157,7 +158,7 @@ export default function SuperAdminPage() {
     setDeletionRunning(true);
     setDeletionResult(null);
     try {
-      const res = await fetch('/api/superadmin/execute-deletions', {
+      const res = await apiFetch('/api/superadmin/execute-deletions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(email ? { email } : {}),
@@ -176,7 +177,7 @@ export default function SuperAdminPage() {
     setSmtpPinging(true);
     setSmtpStatus(null);
     try {
-      const res = await fetch('/api/superadmin/email/ping', { method: 'POST' });
+      const res = await apiFetch('/api/superadmin/email/ping', { method: 'POST' });
       const data = await res.json();
       setSmtpStatus(data);
     } catch (err) {
@@ -190,7 +191,7 @@ export default function SuperAdminPage() {
     setWaSending(true);
     setWaResult(null);
     try {
-      const res = await fetch('/api/superadmin/wa-test', {
+      const res = await apiFetch('/api/superadmin/wa-test', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
       });
@@ -208,7 +209,7 @@ export default function SuperAdminPage() {
     setRepairLoading(true);
     setRepairResult(null);
     try {
-      const res = await fetch('/api/superadmin/repair-auth-user', {
+      const res = await apiFetch('/api/superadmin/repair-auth-user', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: repairEmail.trim() }),
@@ -227,7 +228,7 @@ export default function SuperAdminPage() {
     setMsgSending(true);
     setMsgResult(null);
     try {
-      const res = await fetch('/api/superadmin/send-message', {
+      const res = await apiFetch('/api/superadmin/send-message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ recipient_user_id: msgRecipient.id, message: msgBody.trim() }),
@@ -247,7 +248,7 @@ export default function SuperAdminPage() {
     setNotifSending(true);
     setNotifResult(null);
     try {
-      const res = await fetch('/api/superadmin/send-notification', {
+      const res = await apiFetch('/api/superadmin/send-notification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: notifRecipient.id, type: notifType, title: notifTitle.trim(), body: notifBody.trim() || undefined, link: notifLink.trim() || undefined }),

@@ -7,6 +7,7 @@ import {
   BarChart2, Users, MousePointerClick, TrendingUp,
   Globe, Navigation, Eye, RefreshCw, Calendar,
 } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 function StatCard({ icon: Icon, label, value, sub, color = 'var(--primary)' }) {
   return (
@@ -77,7 +78,7 @@ export default function DemoAnalyticsPage() {
   const load = async () => {
     setLoading(true); setError('');
     try {
-      const r = await fetch('/api/superadmin/demo-stats');
+      const r = await apiFetch('/api/superadmin/demo-stats', { quiet: true });
       if (!r.ok) throw new Error('Failed to load stats');
       setData(await r.json());
     } catch (e) { setError(e.message); }

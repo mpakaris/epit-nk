@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/constants';
 import { ChevronDown, ChevronUp, Share2, Loader2, ExternalLink } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
 import useMobile from '@/hooks/useMobile';
+import { apiFetch } from '@/lib/apiFetch';
 
 const CAT_LABEL_KEYS = { material: 'catMaterial', labour: 'catLabour', equipment: 'catTools', delivery: 'catDelivery', parking: 'catParking', other: 'catOther' };
 
@@ -102,7 +103,7 @@ export default function PortalShareSection({ project, invoices, labourEntries, d
   useEffect(() => {
     if (!open || mediaItems.length > 0 || mediaLoading) return;
     setMediaLoading(true);
-    fetch(`/api/media-items?document_type=project&document_id=${project.id}`)
+    apiFetch(`/api/media-items?document_type=project&document_id=${project.id}`)
       .then(r => r.ok ? r.json() : { mediaItems: [] })
       .then(d => setMediaItems(d.mediaItems || []))
       .catch(() => {})
@@ -126,7 +127,7 @@ export default function PortalShareSection({ project, invoices, labourEntries, d
     setErrorMsg('');
 
     try {
-      const res = await fetch(apiUrl, {
+      const res = await apiFetch(apiUrl, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [fieldName]: newVal }),

@@ -10,6 +10,7 @@ import DrawingsSection from '@/components/DrawingsSection';
 import InlineUpload from './InlineUpload';
 import MediaGrid from './MediaGrid';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const UTILITY_TYPES = [
   { type: 'electrical_box',  labelKey: 'propertyUtilElectrical', Icon: Zap },
@@ -68,7 +69,7 @@ export default function PropertyInfoSection({ survey, surveyId, canEdit, enqueue
     setAiStatus('filling');
     const overrides = {};
     try {
-      const res = await fetch(`/api/surveys/${surveyId}/fill-property`, {
+      const res = await apiFetch(`/api/surveys/${surveyId}/fill-property`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: text }),

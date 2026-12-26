@@ -15,6 +15,7 @@ import { makeSurveyActions }     from './actions/surveyActions';
 import { makeQuoteActions }      from './actions/quoteActions';
 import { makeDiaryActions }      from './actions/diaryActions';
 import { PUBLIC_PREFIXES, PUBLIC_EXACT } from '@/lib/publicRoutes';
+import { apiFetch } from '@/lib/apiFetch';
 
 export const AppContext = createContext(null);
 
@@ -34,6 +35,7 @@ export function AppProvider({ children }) {
 
   // ---- Data state -------------------------------------------------------------
   const [dataReady, setDataReady] = useState(false);
+  const [loadError, setLoadError] = useState(null); // 'profile' | 'data': startup could not load
   const [contextSwitching, setContextSwitching] = useState(false);
   const [entities, setEntities] = useState([]);
   const [users, setUsers] = useState([]);
@@ -97,7 +99,7 @@ export function AppProvider({ children }) {
 
   // ---- Route guard ------------------------------------------------------------
   useEffect(() => {
-    if (loading) return;
+    if (loading || loadError === 'profile') return;
     if (!currentUser) {
       const isPublic = PUBLIC_EXACT.includes(pathname) || PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix));
       if (!isPublic) router.replace('/login');
@@ -106,13 +108,13 @@ export function AppProvider({ children }) {
     if (currentUser.must_change_password && pathname !== '/change-password') {
       router.replace('/change-password');
     }
-  }, [loading, currentUser, pathname]);
+  }, [loading, loadError, currentUser, pathname]);
 
   // ---- Profile fetch ----------------------------------------------------------
   const fetchProfile = async () => {
     // Always use ?real=1 so the GET handler bypasses god_mode_user cookie and
     // returns the real SA profile (not the impersonated user's profile).
-    const res = await fetch('/api/auth/profile?real=1');
+    const res = await apiFetch('/api/auth/profile?real=1');
     if (res.status === 401) return null;
     if (!res.ok) throw new Error(`profile ${res.status}`);
     const { profile, collectives: c } = await res.json();
@@ -124,6 +126,9 @@ export function AppProvider({ children }) {
   const refreshSupabaseData = async (userOverride) => {
     const user = userOverride || currentUser;
     if (!user) return;
+    setLoadError(null);
+    // Only the first load blocks the app; a failed refresh keeps what is on screen.
+    const failed = () => setLoadError('data');
 
     try {
       if (user.role === 'superadmin') {
@@ -133,7 +138,7 @@ export function AppProvider({ children }) {
           ? document.cookie.match(/god_mode_user=([a-f0-9-]+)/)?.[1]
           : null;
 
-        const res = await fetch('/api/superadmin/data');
+        const res = await apiFetch('/api/superadmin/data', { quiet: true });
         if (res.ok) {
           const d = await res.json();
           setEntities(d.entities);
@@ -155,10 +160,10 @@ export function AppProvider({ children }) {
             }
             setDataReady(true);
           }
-        }
+        } else if (!isActivelyImpersonating) failed();
 
         if (godModeUser && isActivelyImpersonating) {
-          const entityRes = await fetch('/api/entity/data', { cache: 'no-store' });
+          const entityRes = await apiFetch('/api/entity/data', { quiet: true, cache: 'no-store' });
           if (entityRes.ok) {
             const d = await entityRes.json();
             setUsers(d.users || []);
@@ -172,12 +177,12 @@ export function AppProvider({ children }) {
             setSurveys(d.surveys || []);
             setProjectRooms(d.projectRooms || []);
             setDataReady(true);
-          }
+          } else failed();
         }
         return;
       }
 
-      const entityRes = await fetch('/api/entity/data', { cache: 'no-store' });
+      const entityRes = await apiFetch('/api/entity/data', { quiet: true, cache: 'no-store' });
       if (entityRes.ok) {
         const d = await entityRes.json();
         setUsers(d.users);
@@ -191,9 +196,10 @@ export function AppProvider({ children }) {
         setSurveys(d.surveys || []);
         setProjectRooms(d.projectRooms || []);
         setDataReady(true);
-      }
+      } else failed();
     } catch (err) {
       console.error('refreshSupabaseData error:', err);
+      failed();
     }
   };
 
@@ -254,6 +260,7 @@ export function AppProvider({ children }) {
         }
       } catch (err) {
         console.error('Init error:', err);
+        setLoadError('profile');
       }
       setLoading(false);
     }
@@ -281,7 +288,7 @@ export function AppProvider({ children }) {
         setImpersonating(data);
         if (data?.id) {
           setGodCookie('god_mode_user', data.id);
-          fetch(`/api/superadmin/user?id=${data.id}&include=collectives`)
+          apiFetch(`/api/superadmin/user?id=${data.id}&include=collectives`)
             .then(r => r.ok ? r.json() : { collectives: [] })
             .then(d => setImpersonatingCollectives(d.collectives || []))
             .catch(() => {});
@@ -302,10 +309,10 @@ export function AppProvider({ children }) {
   const auditLog = (action, extras = {}) => {
     const device = typeof window !== 'undefined' ? (window.innerWidth < 768 ? 'mobile' : 'desktop') : 'unknown';
     const details = { workspace_id: activeCollectiveId || null, device, ...(extras.details || {}) };
-    fetch('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extras, details }) }).catch(() => {});
+    apiFetch('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extras, details }) }).catch(() => {});
   };
   const auditPublic = (action, extras = {}) => {
-    fetch('/api/audit/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extras }) }).catch(() => {});
+    apiFetch('/api/audit/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extras }) }).catch(() => {});
   };
 
   // ---- Action factories -------------------------------------------------------
@@ -357,6 +364,7 @@ export function AppProvider({ children }) {
         activeCollectiveId,
         loading,
         dataReady,
+        loadError,
         contextSwitching,
         showWelcome,
         dismissWelcome: () => {

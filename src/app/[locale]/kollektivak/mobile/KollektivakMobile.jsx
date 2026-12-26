@@ -23,6 +23,7 @@ import {
   CheckCircle2, ChevronRight,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const CARD_SH = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,.70), 0 3px 6px -2px rgba(0,0,0,.30)';
 
@@ -425,8 +426,7 @@ export default function KollektivakMobile() {
     e.preventDefault();
     if (!createName.trim()) return;
     setCreating(true); setCreateError('');
-    const result = await actions.create(createName.trim());
-    setCreating(false);
+    const result = await actions.create(createName.trim()).finally(() => setCreating(false));
     if (!result.ok) {
       if (result.data?.code === 'PREMIUM_REQUIRED') { router.push('/elofizetes'); return; }
       if (result.data?.code === 'SUBSCRIPTION_CANCELLED') {
@@ -666,12 +666,12 @@ export default function KollektivakMobile() {
           onMarkRead={(id) => {
             setNotifList(prev => prev.map(n => n.id === id ? { ...n, read_at: n.read_at || new Date().toISOString() } : n));
             setNotifUnread(prev => Math.max(0, prev - 1));
-            fetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [id] }) }).catch(() => {});
+            apiFetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [id] }) }).catch(() => {});
           }}
           onMarkAllRead={() => {
             setNotifList(prev => prev.map(n => ({ ...n, read_at: n.read_at || new Date().toISOString() })));
             setNotifUnread(0);
-            fetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) }).catch(() => {});
+            apiFetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) }).catch(() => {});
           }}
           onClose={() => setSheet(null)}
         />

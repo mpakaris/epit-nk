@@ -6,6 +6,7 @@ import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
 import { ArrowLeft, Cpu, RefreshCw } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const PAGE_SIZE = 50;
 
@@ -450,7 +451,7 @@ export default function LLMUsagePage() {
     setHasMore(true);
     busyRef.current = false;
     try {
-      const res = await fetch(`/api/superadmin/llm-usage?${buildParams(0)}`);
+      const res = await apiFetch(`/api/superadmin/llm-usage?${buildParams(0)}`);
       if (res.ok) {
         const d = await res.json();
         const rows = d.rows || [];
@@ -473,7 +474,7 @@ export default function LLMUsagePage() {
     busyRef.current = true;
     setLoadingMore(true);
     try {
-      const res = await fetch(`/api/superadmin/llm-usage?${buildParams(offsetRef.current)}`);
+      const res = await apiFetch(`/api/superadmin/llm-usage?${buildParams(offsetRef.current)}`);
       if (res.ok) {
         const d = await res.json();
         const rows = d.rows || [];

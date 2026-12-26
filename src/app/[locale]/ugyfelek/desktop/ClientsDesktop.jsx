@@ -18,6 +18,7 @@ import {
   ExternalLink, Pencil, Trash2, Send, X,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const AVATAR_COLORS = [
   '#B8456B', '#0A7F72', '#263248', '#C2562B',
@@ -58,7 +59,7 @@ function MessagesTab({ clientId, quotes }) {
 
   useEffect(() => {
     if (!clientId) return;
-    fetch(`/api/threads?client_id=${clientId}`)
+    apiFetch(`/api/threads?client_id=${clientId}`)
       .then(r => r.ok ? r.json() : { threads: [] })
       .then(d => setThreads(d.threads || []))
       .catch(() => setThreads([]));
@@ -69,7 +70,7 @@ function MessagesTab({ clientId, quotes }) {
     if (!msg) return;
     setSending(threadId);
     try {
-      const res = await fetch(`/api/threads/${threadId}/messages`, {
+      const res = await apiFetch(`/api/threads/${threadId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: msg }),

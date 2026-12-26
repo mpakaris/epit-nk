@@ -9,6 +9,7 @@ import Sheet from '@/components/mobile/Sheet';
 import PreCheckSendSheet, { preCheckLink } from '@/components/mobile/PreCheckSendSheet';
 import { newDocumentPath } from '@/lib/cardSteps';
 import { ClipboardList, FileText, Eye, Send } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 const C       = '#0891B2'; // cyan — precheck module color
 const DEEP    = '#0D0F13';
@@ -71,7 +72,7 @@ export default function PreCheckDetailMobile() {
 
   useEffect(() => {
     if (!id) return;
-    fetch(`/api/pre-checks/${id}`)
+    apiFetch(`/api/pre-checks/${id}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) { setPreCheck(d.pre_check); setMedia(d.media || []); }
@@ -83,7 +84,7 @@ export default function PreCheckDetailMobile() {
   const handleDelete = useCallback(async () => {
     setDeclining(true);
     try {
-      const res = await fetch(`/api/pre-checks/${id}`, {
+      const res = await apiFetch(`/api/pre-checks/${id}`, { quiet: true,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'close' }),

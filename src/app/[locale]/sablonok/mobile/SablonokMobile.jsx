@@ -11,6 +11,7 @@ import UpgradeModal from '@/components/UpgradeModal';
 import Sheet from '@/components/mobile/Sheet';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -638,7 +639,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
                   setShowProductPicker(true);
                   if (q.length >= 2) {
                     setProductSearching(true);
-                    fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+                    apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
                       .then(r => r.json()).then(d => {
                     const prods = d.products || [];
                     setProductResults(prods);
@@ -671,7 +672,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
                 // auto-search with item name on open
                 if (q.length >= 2) {
                   setProductSearching(true);
-                  fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+                  apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
                     .then(r => r.json()).then(d => {
                     const prods = d.products || [];
                     setProductResults(prods);
@@ -712,7 +713,7 @@ function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNex
                 if (q.trim().length < 2) { setProductResults([]); setAvailableSources([]); setFilterSources([]); return; }
                 setProductSearching(true);
                 try {
-                  const res = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
+                  const res = await apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
                   const data = await res.json();
                   const prods = data.products || [];
                   setProductResults(prods);
@@ -1315,7 +1316,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       setAiPhase('analyzing');
       setAiError('');
       try {
-        const res = await fetch('/api/sablonok/ai-generate', {
+        const res = await apiFetch('/api/sablonok/ai-generate', { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ description: aiContext, work_type: trade || undefined, phase: 'analyze', locale, hourly_rate: aiHourlyRate }),
@@ -1339,7 +1340,7 @@ function TemplateFormSheet({ mode, template, platform = [], onSave, onDelete, on
       let msgTick = 0;
       const msgInterval = setInterval(() => { msgTick = (msgTick + 1) % 3; setAiLoadingMsg(msgTick); }, 3000);
       try {
-        const res = await fetch('/api/sablonok/ai-generate', {
+        const res = await apiFetch('/api/sablonok/ai-generate', { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ description: aiContext, work_type: trade || undefined, phase: 'generate', answers, locale, hourly_rate: aiHourlyRate }),
@@ -1973,7 +1974,7 @@ function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '', t }) {
     async function load() {
       setLoading(true);
       try {
-        const res = await fetch('/api/uploaded-quotes');
+        const res = await apiFetch('/api/uploaded-quotes');
         if (res.ok && alive) { const d = await res.json(); setUploads(d.uploads || []); }
       } finally { if (alive) setLoading(false); }
     }
@@ -1997,7 +1998,7 @@ function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '', t }) {
     try {
       const fd = new FormData();
       toUpload.forEach(f => fd.append('file', f));
-      const res = await fetch('/api/uploaded-quotes', { method: 'POST', body: fd });
+      const res = await apiFetch('/api/uploaded-quotes', { quiet: true, method: 'POST', body: fd });
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || t('offerUploadError')); }
       const { uploaded, errors } = await res.json();
       if (uploaded?.length) setUploads(prev => [...uploaded, ...prev]);
@@ -2009,7 +2010,7 @@ function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '', t }) {
   const handleDelete = async (id) => {
     setDeletingId(id);
     try {
-      const res = await fetch(`/api/uploaded-quotes/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/uploaded-quotes/${id}`, { method: 'DELETE' });
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error); }
       setUploads(prev => prev.filter(u => u.id !== id));
     } catch {}
@@ -2355,7 +2356,7 @@ function AiGeneratorSection({ t, onGenerated, canUseAI = true, used = false }) {
     setProgressState('working');
     setGalleryError('');
     try {
-      const res = await fetch('/api/uploaded-quotes/generate-templates', { method: 'POST' });
+      const res = await apiFetch('/api/uploaded-quotes/generate-templates', { quiet: true, method: 'POST' });
       if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || t('offerUploadError')); }
       const { templates } = await res.json();
       setProgressState('done');
@@ -2501,7 +2502,7 @@ export default function SablonokMobile() {
     if (id) {
       const body = { name, trade, section_names, entries };
       if (approve) body.source = 'manual';
-      const res = await fetch(`/api/sablonok/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await apiFetch(`/api/sablonok/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         if (d.limit_reached) { setUpgradeOpen(true); return; }
@@ -2509,7 +2510,7 @@ export default function SablonokMobile() {
       }
       await fetchTemplates();
     } else {
-      const res = await fetch('/api/sablonok', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, trade, section_names, entries }) });
+      const res = await apiFetch('/api/sablonok', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, trade, section_names, entries }) });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         if (d.limit_reached) { setUpgradeOpen(true); return; }
@@ -2520,7 +2521,7 @@ export default function SablonokMobile() {
   }
 
   async function handleDeleteTemplate(id) {
-    const res = await fetch(`/api/sablonok/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/sablonok/${id}`, { method: 'DELETE' });
     if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
     await fetchTemplates();
   }
@@ -2536,7 +2537,7 @@ export default function SablonokMobile() {
       suggested_price_huf: e.suggested_price_huf ?? null,
       section: e.section || 'fo_munka',
     }));
-    const res = await fetch('/api/sablonok', {
+    const res = await apiFetch('/api/sablonok', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -2569,7 +2570,7 @@ export default function SablonokMobile() {
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
     try {
-      const res  = await fetch('/api/sablonok');
+      const res  = await apiFetch('/api/sablonok');
       const data = await res.json();
       if (res.ok) {
         setPlatform(data.platform || []);

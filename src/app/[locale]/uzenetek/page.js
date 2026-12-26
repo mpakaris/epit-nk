@@ -9,6 +9,7 @@ import CollectiveChatSection from '@/components/CollectiveChatSection';
 import Modal from '@/components/Modal';
 import { useLocale } from 'next-intl';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 function relativeTime(isoStr, locale = 'hu') {
   if (!isoStr) return '';
@@ -62,12 +63,12 @@ function ThreadModal({ thread, onClose, onMessageSent, tcl, locale }) {
     setError('');
 
     if (thread.unread_count > 0) {
-      fetch(`/api/threads/${thread.id}/read`, { method: 'PATCH' })
+      apiFetch(`/api/threads/${thread.id}/read`, { method: 'PATCH' })
         .then(() => window.dispatchEvent(new CustomEvent('epitek:msg-read')))
         .catch(() => {});
     }
 
-    fetch(`/api/threads?thread_id=${thread.id}`)
+    apiFetch(`/api/threads?thread_id=${thread.id}`)
       .then(r => r.ok ? r.json() : { messages: [] })
       .then(d => setMessages(d.messages || []))
       .catch(() => setMessages([]));
@@ -84,7 +85,7 @@ function ThreadModal({ thread, onClose, onMessageSent, tcl, locale }) {
     setSending(true);
     setError('');
     try {
-      const res = await fetch(`/api/threads/${thread.id}/messages`, {
+      const res = await apiFetch(`/api/threads/${thread.id}/messages`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: reply.trim() }),
@@ -196,7 +197,7 @@ export default function UzenetekPage() {
 
   useEffect(() => {
     if (isDemoMode) return;
-    fetch('/api/threads?all=1')
+    apiFetch('/api/threads?all=1')
       .then(r => r.ok ? r.json() : { threads: [] })
       .then(d => setThreads(d.threads || []))
       .catch(() => {})
@@ -212,7 +213,7 @@ export default function UzenetekPage() {
   };
 
   const handleMessageSent = () => {
-    fetch('/api/threads?all=1')
+    apiFetch('/api/threads?all=1')
       .then(r => r.ok ? r.json() : { threads: [] })
       .then(d => setThreads(d.threads || []))
       .catch(() => {});
@@ -221,7 +222,7 @@ export default function UzenetekPage() {
   // Load team members once when compose modal opens
   useEffect(() => {
     if (!showCompose || isDemoMode) return;
-    fetch('/api/users/collective-members')
+    apiFetch('/api/users/collective-members')
       .then(r => r.ok ? r.json() : { members: [] })
       .then(d => setTeamMembers(d.members || []))
       .catch(() => {});
@@ -237,7 +238,7 @@ export default function UzenetekPage() {
         ? { type: 'direct',  recipient_user_id: id, message: composeMsg.trim() }
         : {                  client_id: id,         message: composeMsg.trim() };
 
-      const res = await fetch('/api/threads', {
+      const res = await apiFetch('/api/threads', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

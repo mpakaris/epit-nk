@@ -1,9 +1,10 @@
 // Browser side of multi-photo invoices: analysis and joining pages into one picture.
 import { prepareForOcr } from '@/lib/mediaGate';
+import { apiFetch } from '@/lib/apiFetch';
 
 const PAGE_WIDTH = 1200;
 
-const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const post = (url, body) => apiFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /** Form fields taken from one analysed invoice */
 export function invoiceFields(data) {

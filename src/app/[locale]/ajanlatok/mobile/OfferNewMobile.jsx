@@ -18,6 +18,7 @@ import Sheet from '@/components/mobile/Sheet';
 import QuickClientSheet from './QuickClientSheet';
 import CardContext from '@/components/mobile/CardContext';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const VIOLET = {
   bg: '#6D3FD1', fg: '#fff', deep: '#1C1038',
@@ -276,7 +277,7 @@ export default function OfferNewMobile() {
     if (!title.trim()) { setAlertModal({ open: true, message: t('titleRequired') }); return; }
     setSaving(true);
     try {
-      const res = await fetch('/api/quotes/ai-generate', {
+      const res = await apiFetch('/api/quotes/ai-generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -297,7 +298,7 @@ export default function OfferNewMobile() {
       }
       const { quoteId } = await res.json();
       // Inject into AppContext so the detail page finds it immediately
-      const quoteRes = await fetch(`/api/quotes/${quoteId}`);
+      const quoteRes = await apiFetch(`/api/quotes/${quoteId}`);
       if (quoteRes.ok) {
         const { quote } = await quoteRes.json();
         if (quote) cacheQuote(quote);
@@ -333,7 +334,7 @@ export default function OfferNewMobile() {
         const entryIds = surveyEntries.length > 0 && selectedSurveyEntries.size < surveyEntries.length
           ? [...selectedSurveyEntries]
           : undefined;
-        await fetch(`/api/quotes/${newId}/import-survey`, {
+        await apiFetch(`/api/quotes/${newId}/import-survey`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(entryIds ? { entry_ids: entryIds } : {}),
@@ -341,7 +342,7 @@ export default function OfferNewMobile() {
       }
 
       if (from === 'duplicate' && sourceQuoteId && newId && selectedSectionIds.size > 0) {
-        const srcData     = sourceQuoteData || (await fetch(`/api/quotes/${sourceQuoteId}`).then(r => r.ok ? r.json() : null));
+        const srcData     = sourceQuoteData || (await apiFetch(`/api/quotes/${sourceQuoteId}`).then(r => r.ok ? r.json() : null));
         const srcSections = srcData?.sections || [];
         const srcEntries  = srcData?.entries  || [];
         const sectionsToImport = sourceQuoteData && selectedSectionIds.size < srcSections.length
@@ -733,7 +734,7 @@ export default function OfferNewMobile() {
                     setSurveyEntries([]);
                     setSelectedSurveyEntries(new Set());
                     setSectionsLoading(true);
-                    fetch(`/api/surveys/${sv.id}`)
+                    apiFetch(`/api/surveys/${sv.id}`)
                       .then(r => r.json())
                       .then(d => {
                         const entries = (d.entries || []).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
@@ -831,7 +832,7 @@ export default function OfferNewMobile() {
                   setSourceQuoteData(null);
                   setSelectedSectionIds(new Set());
                   setSectionsLoading(true);
-                  fetch(`/api/quotes/${qt.id}`)
+                  apiFetch(`/api/quotes/${qt.id}`)
                     .then(r => r.json())
                     .then(d => {
                       setSourceQuoteData(d);

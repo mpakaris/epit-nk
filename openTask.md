@@ -36,6 +36,9 @@ Recommendation, not yet agreed: desktop parity is too large for 1-2 weeks, so la
   - **2026-12-26, committed, not tried:** client portal and calendar enforced (Basic and up, owner's decision); the website is free (owner's decision); photo limits now apply. Still to do: the walk-through per tier.
 - [ ] **L6. Scheduled jobs.** Header check fixed 2026-12-25 (`lib/cronAuth.js`). Before deploying, check pending transfers older than 7 days (the first run locks those documents); after deploying, verify both crons in the logs.
 
+- [ ] **L16. Error handling (owner: never break, always end gracefully).** App-wide concept built 2026-12-26 (`docs/design/feedback.md`): standard dialogs, request wrapper, crash pages, startup error screen. Not clicked through logged in. Still open: portal, pro, pre-check, invitation and rating pages; failed loads shown as empty lists; checkout shows "error" instead of "pending" when the connection drops after payment; silent collective cancel, missing checkout URL and portal link.
+- [ ] **L17. Desktop collective checkout does not notice activation by polling.** `ElofizetesDesktop.jsx` reads `profile.collectives`, but `/api/auth/profile` returns `collectives` next to `profile`. Only the other close signal works.
+- [ ] **L18. Demo calendar link is broken.** The demo sidebar links to `/demo/naptar`, which has no page and returns a server error.
 - [ ] **L15. Collective test (owner, later).** Assumed to work until then; fix what it turns up. Cover: create a collective, invite, accept and decline (with the emails), shared documents, invoice upload as contributor (migration 222), block, remove, leave, rename, delete, add-on checkout.
 
 ## Further checks (suggested, owner to confirm)

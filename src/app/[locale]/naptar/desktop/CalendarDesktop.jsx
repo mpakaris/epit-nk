@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, FolderKanban, FileText, Calendar, List, Cloc
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import { WorkspaceNotActivatedBanner, WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanners';
 import AppointmentDetailModal from '@/components/AppointmentDetailModal';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ─── Pure helpers ─────────────────────────────────────────────────────────────
 
@@ -284,7 +285,7 @@ export default function CalendarDesktop() {
   const [selectedApptId, setSelectedApptId] = useState(null);
 
   const fetchAppointments = useCallback(() => {
-    fetch('/api/appointments')
+    apiFetch('/api/appointments')
       .then(r => r.ok ? r.json() : { appointments: [] })
       .then(d => setAppointments(d.appointments || []))
       .catch(() => {});

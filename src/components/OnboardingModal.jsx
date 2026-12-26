@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Languages, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
+import { apiFetch } from '@/lib/apiFetch';
 
 const I18N = {
   hu: {
@@ -71,7 +72,7 @@ export default function OnboardingModal() {
     setSaving(true);
     setError('');
     try {
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', { quiet: true,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ locale, currency }),

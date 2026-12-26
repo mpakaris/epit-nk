@@ -1,4 +1,5 @@
 import { canMutateEntry } from '@/lib/permissions';
+import { apiFetch } from '@/lib/apiFetch';
 
 export function makeInvoiceActions({
   invoices, projects, setInvoices,
@@ -15,7 +16,7 @@ export function makeInvoiceActions({
 
   const createInvoice = async ({ projectId, valueHuf, category, description, imageUrl, storagePath, ocrSuggestedValue, roomId, aiLineItems, aiTotal, quantity, unit, unitPrice, invoiceNumber, kelteDatum, teljesitesDatum, fizetesiDatum, paymentType, invoiceTarget }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
-    const res = await fetch('/api/invoices', {
+    const res = await apiFetch('/api/invoices', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ projectId, valueHuf, category, description, imageUrl, storagePath, ocrSuggestedValue, roomId, aiLineItems, aiTotal, quantity, unit, unitPrice, invoiceNumber, kelteDatum, teljesitesDatum, fizetesiDatum, paymentType, invoiceTarget }),
@@ -33,7 +34,7 @@ export function makeInvoiceActions({
       if (!canMutateEntry({ doc: proj, entry: invoice, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
-    const res = await fetch(`/api/invoices/${invoiceId}`, {
+    const res = await apiFetch(`/api/invoices/${invoiceId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -51,7 +52,7 @@ export function makeInvoiceActions({
       if (!canMutateEntry({ doc: proj, entry: invoice, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
-    const res = await fetch(`/api/invoices/${invoiceId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/invoices/${invoiceId}`, { method: 'DELETE' });
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || 'Hiba a törléskor');
     const now = new Date().toISOString();

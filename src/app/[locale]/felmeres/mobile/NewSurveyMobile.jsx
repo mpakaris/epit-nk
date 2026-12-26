@@ -18,6 +18,7 @@ import CardContext from '@/components/mobile/CardContext';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 function AiDisclaimerCard({ text }) {
   return (
@@ -145,8 +146,8 @@ export default function NewSurveyMobile() {
       // Load personal + each collective in parallel
       const colList = (collectives || []);
       const [personalRes, ...colReses] = await Promise.all([
-        fetch('/api/surveys/for-offer-template'),
-        ...colList.map(col => fetch(`/api/surveys/for-offer-template?collective_id=${col.collective_id}`)),
+        apiFetch('/api/surveys/for-offer-template'),
+        ...colList.map(col => apiFetch(`/api/surveys/for-offer-template?collective_id=${col.collective_id}`)),
       ]);
 
       const personalData = personalRes.ok ? await personalRes.json() : { surveys: [] };
@@ -186,13 +187,17 @@ export default function NewSurveyMobile() {
 
 
     setSaving(true);
-    setError('');
     try {
-      const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId, preCheckId });
-      router.push(isDemoMode ? `/demo/felmeres/${survey.id}` : `/felmeres/${survey.id}`);
-    } catch (e) {
-      if (e.code === 'LIMIT_REACHED') { setUpgradeDocType(e.docType); setSaving(false); return; }
-      setError(e.message || tS('saveError'));
+      setError('');
+      try {
+        const survey = await createSurvey({ title: title.trim(), clientId: clientId || null, collectiveId, jobId, preCheckId });
+        router.push(isDemoMode ? `/demo/felmeres/${survey.id}` : `/felmeres/${survey.id}`);
+      } catch (e) {
+        if (e.code === 'LIMIT_REACHED') { setUpgradeDocType(e.docType); setSaving(false); return; }
+        setError(e.message || tS('saveError'));
+        setSaving(false);
+      }
+    } finally {
       setSaving(false);
     }
   }, [title, clientId, collectiveId, jobId, preCheckId, createSurvey, router, isDemoMode, tS]);
@@ -220,11 +225,12 @@ export default function NewSurveyMobile() {
 
 
     setSaving(true);
+    try {
     setError('');
     try {
       const sourceTitle = dupGroups.flatMap(g => g.surveys).find(s => s.id === sourceSurveyId)?.title || '';
       const dupTitle = sourceTitle ? `${sourceTitle}_${tS('duplicateTitleSuffix')}` : undefined;
-      const res = await fetch(`/api/surveys/${sourceSurveyId}/duplicate`, {
+      const res = await apiFetch(`/api/surveys/${sourceSurveyId}/duplicate`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collective_id: collectiveId, ...(dupTitle && { title: dupTitle }) }),
@@ -240,6 +246,9 @@ export default function NewSurveyMobile() {
       router.push(isDemoMode ? `/demo/felmeres/${survey.id}` : `/felmeres/${survey.id}`);
     } catch (e) {
       setError(e.message || tS('saveError'));
+      setSaving(false);
+    }
+    } finally {
       setSaving(false);
     }
   }, [sourceSurveyId, collectiveId, router, isDemoMode, tS, dupGroups]);
@@ -258,7 +267,7 @@ export default function NewSurveyMobile() {
       // updateSurvey also syncs the AppContext cache so the detail page sees voice_notes.
       const note = [{ id: crypto.randomUUID(), text: aiText.trim(), created_at: new Date().toISOString() }];
       await updateSurvey(aiSurveyId, { voice_notes: note });
-      const res = await fetch(`/api/surveys/${aiSurveyId}/generate-from-voice`, {
+      const res = await apiFetch(`/api/surveys/${aiSurveyId}/generate-from-voice`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ labourOnly }),
@@ -292,7 +301,7 @@ export default function NewSurveyMobile() {
     setPcGenerating(true);
     setPcGenError('');
     try {
-      const res = await fetch('/api/pre-checks/generate-questions', {
+      const res = await apiFetch('/api/pre-checks/generate-questions', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: pcTitle.trim(), text: pcDictateText.trim() }),
@@ -331,7 +340,7 @@ export default function NewSurveyMobile() {
     setSaving(true);
     setPcGenError('');
     try {
-      const res = await fetch('/api/pre-checks', {
+      const res = await apiFetch('/api/pre-checks', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -362,7 +371,7 @@ export default function NewSurveyMobile() {
     setPcEmailSending(true);
     setPcGenError('');
     try {
-      const res = await fetch('/api/pre-checks/send-email', {
+      const res = await apiFetch('/api/pre-checks/send-email', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: pcId, link: pcLink, email, clientId: clientId || undefined }),

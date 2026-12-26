@@ -11,6 +11,7 @@ import { AlertTriangle, ExternalLink, Ruler, FileText, FolderKanban, CalendarDay
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const TYPE_ICON  = { felmeres: Ruler, ajanlat: FileText, projekt: FolderKanban };
 const TYPE_COLOR = { felmeres: '#2563eb', ajanlat: '#7c3aed', projekt: '#059669' };
@@ -55,7 +56,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
   useEffect(() => {
     if (!isOpen || !apptId) return;
     setLoading(true);
-    fetch(`/api/appointments/${apptId}`)
+    apiFetch(`/api/appointments/${apptId}`)
       .then(r => r.ok ? r.json() : Promise.reject('Not found'))
       .then(({ appointment, linkedDocDeleted, linkedDocHref }) => {
         setAppt(appointment);
@@ -74,23 +75,27 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
     if (!canUseCalendar) { setCalendarGate(true); return; }
     if (!title.trim()) { setAlert(t('titleRequired')); return; }
     setSaving(true);
-    const res = await fetch(`/api/appointments/${apptId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: title.trim(), date, time: time || null, client_id: clientId || null }),
-    });
-    if (!res.ok) {
-      const { error } = await res.json().catch(() => ({}));
-      setAlert(error || t('saveError'));
-    } else {
-      onChanged?.();
-      onClose();
+    try {
+      const res = await apiFetch(`/api/appointments/${apptId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title.trim(), date, time: time || null, client_id: clientId || null }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        setAlert(error || t('saveError'));
+      } else {
+        onChanged?.();
+        onClose();
+      }
+      setSaving(false);
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   async function handleDelete() {
-    const res = await fetch(`/api/appointments/${apptId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/appointments/${apptId}`, { method: 'DELETE' });
     if (!res.ok) { setAlert(t('deleteError')); return; }
     onChanged?.();
     onClose();
@@ -100,6 +105,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
     if (!appt?.link_type) return;
     setRecreating(true);
 
+    try {
     const docEndpoint =
       appt.link_type === 'felmeres' ? '/api/surveys' :
       appt.link_type === 'ajanlat'  ? '/api/quotes'  :
@@ -109,7 +115,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
       ? { name: appt.title, collective_id: appt.collective_id || null, client_id: appt.client_id || null, startDate: appt.date }
       : { title: appt.title, collective_id: appt.collective_id || null, client_id: appt.client_id || null, date: appt.date };
 
-    const docRes = await fetch(docEndpoint, {
+    const docRes = await apiFetch(docEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -127,7 +133,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
       appt.link_type === 'felmeres' ? 'linked_survey_id' :
       appt.link_type === 'ajanlat'  ? 'linked_quote_id'  :
                                       'linked_project_id';
-    await fetch(`/api/appointments/${apptId}`, {
+    await apiFetch(`/api/appointments/${apptId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ [linkField]: newDocId }),
@@ -136,6 +142,9 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
     onChanged?.();
     onClose();
     router.push(`${navPrefix}/${TYPE_ROUTE[appt.link_type]}/${newDocId}`);
+    } finally {
+      setRecreating(false);
+    }
   }
 
   const Icon  = appt?.link_type ? TYPE_ICON[appt.link_type]  : CalendarDays;

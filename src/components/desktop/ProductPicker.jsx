@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Package, Search, X } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export const huf = (n) => Math.round(Number(n)).toLocaleString('hu-HU');
 
@@ -36,7 +37,7 @@ export default function ProductPicker({ linked, initialQuery, onPick, onClear })
     if (q.length < 2) { setResults([]); setSearching(false); return; }
     setSearching(true);
     try {
-      const res = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`);
+      const res = await apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`);
       const data = await res.json();
       if (latest.current === q) setResults(data.products || []);
     } catch {

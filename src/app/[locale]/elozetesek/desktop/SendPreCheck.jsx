@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link2, Loader2, Send } from 'lucide-react';
 import { preCheckUrl } from '@/lib/preCheckQuestions';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 /** Email the questionnaire link, or copy it for a text message (desktop). */
 export default function SendPreCheck({ preCheck }) {
@@ -20,7 +21,7 @@ export default function SendPreCheck({ preCheck }) {
     event.preventDefault();
     setBusy(true); setError(''); setSent(false);
     try {
-      const res = await fetch('/api/pre-checks/send-email', {
+      const res = await apiFetch('/api/pre-checks/send-email', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: preCheck.id, link: preCheckUrl(preCheck), email: email.trim() }),

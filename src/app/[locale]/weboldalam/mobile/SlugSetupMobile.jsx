@@ -7,6 +7,7 @@ import { useApp } from '@/context/AppContext';
 import { toSlug } from '@/lib/utils';
 import { buildSuggestions, splitDisplayName } from '../components/utils';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const HDR  = '#1A3A5C';
 const DEEP = '#121110';
@@ -76,7 +77,7 @@ export default function SlugSetupMobile({ displayName, onCreated }) {
   const isReady       = activeSlug.length >= 3 && checkResult?.available && confirmed;
 
   useEffect(() => {
-    fetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
+    apiFetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
   }, []);
 
   useEffect(() => {
@@ -92,7 +93,7 @@ export default function SlugSetupMobile({ displayName, onCreated }) {
     if (!slug || slug.length < 3) return;
     setChecking(true);
     checkTimer.current = setTimeout(async () => {
-      const r = await fetch(`/api/website/slug-check?slug=${encodeURIComponent(slug)}`);
+      const r = await apiFetch(`/api/website/slug-check?slug=${encodeURIComponent(slug)}`);
       const d = await r.json();
       setChecking(false);
       setCheckResult(d);
@@ -118,7 +119,7 @@ export default function SlugSetupMobile({ displayName, onCreated }) {
     setSaving(true);
     setError('');
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug: activeSlug, trade_id: tradeId || null, locale }),

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Sheet from '@/components/mobile/Sheet';
 import PreCheckClientSelect from '@/components/PreCheckClientSelect';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const card  = { background: 'var(--m-card)', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 };
 const btn   = { minHeight: 52, border: 0, borderRadius: 26, background: 'var(--m-ink)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' };
@@ -25,7 +26,7 @@ export default function PreCheckSendSheet({ preCheck, onClose }) {
   const send = async () => {
     setState('sending');
     setError('');
-    const res = await fetch('/api/pre-checks/send-email', {
+    const res = await apiFetch('/api/pre-checks/send-email', { quiet: true,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: preCheck.id, link: preCheckLink(preCheck), email: email.trim(), clientId: clientId || undefined }),

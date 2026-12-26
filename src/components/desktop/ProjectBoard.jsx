@@ -14,6 +14,7 @@ import { addableSteps, stepStatuses } from '@/lib/cardSteps';
 import { searchProjects, quoteTotals, quoteItems, isFiltering, EMPTY_FILTER } from '@/lib/projectSearch';
 import { formatMoney } from '@/lib/constants';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const PAGE = 5;
 
@@ -53,8 +54,8 @@ export default function ProjectBoard() {
   // so while impersonating they would show the superadmin's own data: skip them.
   const loadCardData = useCallback(() => {
     if (isDemoMode || impersonating) return;
-    fetch('/api/pre-checks?all=1').then(r => (r.ok ? r.json() : null)).then(d => d && setPreChecks(d.pre_checks || [])).catch(() => {});
-    fetch('/api/jobs').then(r => (r.ok ? r.json() : null)).then(d => d && setJobs(d.jobs || [])).catch(() => {});
+    apiFetch('/api/pre-checks?all=1').then(r => (r.ok ? r.json() : null)).then(d => d && setPreChecks(d.pre_checks || [])).catch(() => {});
+    apiFetch('/api/jobs').then(r => (r.ok ? r.json() : null)).then(d => d && setJobs(d.jobs || [])).catch(() => {});
   }, [isDemoMode, impersonating]);
 
   useEffect(() => { if (dataReady !== false) loadCardData(); }, [dataReady, loadCardData]);

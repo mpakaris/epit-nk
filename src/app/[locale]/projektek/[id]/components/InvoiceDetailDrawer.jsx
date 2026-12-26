@@ -9,6 +9,7 @@ import Lightbox from '@/components/Lightbox';
 import { formatDate, INVOICE_CATEGORIES } from '@/lib/constants';
 import { invoiceFileSrc } from '@/lib/invoiceFile';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const LABEL = {
   display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.07em',
@@ -138,7 +139,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
     try {
       const processed = file.type === 'application/pdf' ? file : await processMediaFile(file);
       const { imageUrl, storagePath } = await onUploadImage(processed);
-      const res = await fetch(`/api/invoices/${invoice.id}/media`, {
+      const res = await apiFetch(`/api/invoices/${invoice.id}/media`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image_url: imageUrl, storage_path: storagePath, sort_order: mediaItems.length }),
@@ -158,7 +159,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
   const handleDeleteMedia = async (item) => {
     if (item.id === 'legacy') return;
     try {
-      const res = await fetch(`/api/invoices/${invoice.id}/media/${item.id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/invoices/${invoice.id}/media/${item.id}`, { quiet: true, method: 'DELETE' });
       if (!res.ok) throw new Error(t('deleteError'));
       setMediaItems(prev => prev.filter(m => m.id !== item.id));
       onMediaDeleted?.(item.id);

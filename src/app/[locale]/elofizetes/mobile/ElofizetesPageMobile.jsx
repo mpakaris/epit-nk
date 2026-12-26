@@ -18,6 +18,7 @@ import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/component
 import { formatDate } from '@/lib/constants';
 import { MenuSheet } from '@/components/mobile/pods/Sheets';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const HEADER  = '#B45309';
 const DEEP    = '#120A00';
@@ -187,7 +188,7 @@ export default function ElofizetesPageMobile() {
     setActivatingCollective(true);
     localStorage.removeItem('creem_checkout_done');
     try {
-      const res  = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, collectiveId, successUrl: '/checkout-popup-success?checkout_type=collective_activate' }) });
+      const res  = await apiFetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, collectiveId, successUrl: '/checkout-popup-success?checkout_type=collective_activate' }) });
       const data = await res.json();
       if (!data.checkoutUrl) { setActivatingCollective(false); return; }
 
@@ -234,7 +235,7 @@ export default function ElofizetesPageMobile() {
       // NOTE: /api/auth/profile returns { profile, collectives } — collectives is top-level, NOT inside profile.
       collectiveWebhookPollRef.current = setInterval(async () => {
         try {
-          const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
+          const r = await apiFetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
           const { collectives: profileCollectives } = await r.json();
           const updated = (profileCollectives || []).find(c => c.collective_id === collectiveId);
@@ -254,7 +255,7 @@ export default function ElofizetesPageMobile() {
     setActivatingCollective(false);
     // Check if payment already went through before manual close
     try {
-      const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
+      const r = await apiFetch('/api/auth/profile?real=1', { cache: 'no-store' });
       if (r.ok) {
         const { collectives: profileCollectives } = await r.json();
         const updated = (profileCollectives || []).find(c => c.collective_id === activateSheet?.id);
@@ -283,7 +284,7 @@ export default function ElofizetesPageMobile() {
     if (!creem_subscription_id) return;
     setResumingCollectiveId(collectiveId);
     try {
-      const res  = await fetch('/api/subscriptions/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: creem_subscription_id, collectiveId }) });
+      const res  = await apiFetch('/api/subscriptions/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: creem_subscription_id, collectiveId }) });
       const data = await res.json();
       if (res.ok) {
         setCollectiveSubs(prev => prev.map(c => c.collective_id === collectiveId ? { ...c, subscription_status: 'active', subscription_period_end: null } : c));
@@ -305,7 +306,7 @@ export default function ElofizetesPageMobile() {
     setPortalConfirmOpen(false);
     setPortalLoading(true);
     try {
-      const res  = await fetch('/api/billing/portal');
+      const res  = await apiFetch('/api/billing/portal');
       const data = await res.json();
       if (data.portalUrl) window.open(data.portalUrl, '_blank', 'noopener,noreferrer');
     } catch {}
@@ -316,7 +317,7 @@ export default function ElofizetesPageMobile() {
     if (!tier) return;
     setChangingPlan(true); setChangePlanError('');
     try {
-      const res  = await fetch(`/api/collectives/${collectiveId}/change-plan`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier }) });
+      const res  = await apiFetch(`/api/collectives/${collectiveId}/change-plan`, { quiet: true, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier }) });
       const data = await res.json();
       if (res.status === 422 && data.error === 'too_many_members') { setChangePlanError(tk('changePlanDowngradeBlock', { n: data.current - data.allowed })); setChangingPlan(false); return; }
       if (!res.ok) { setChangePlanError(data.error || tk('errorGeneric')); setChangingPlan(false); return; }
@@ -333,7 +334,7 @@ export default function ElofizetesPageMobile() {
   useEffect(() => {
     if (!currentUser || isDemoMode) return;
 
-    fetch('/api/auth/profile')
+    apiFetch('/api/auth/profile')
       .then(r => r.json())
       .then(({ premiumSub, ownedCollectiveSubs }) => {
         setCollectiveSubs(ownedCollectiveSubs ?? []);
@@ -346,7 +347,7 @@ export default function ElofizetesPageMobile() {
 
         if (subId) {
           setSubDetailLoading(true);
-          fetch('/api/subscriptions/status', {
+          apiFetch('/api/subscriptions/status', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ subscriptionId: subId }),
@@ -372,7 +373,7 @@ export default function ElofizetesPageMobile() {
       });
 
     setSubHistoryLoading(true); // eslint-disable-line react-hooks/set-state-in-effect
-    fetch('/api/subscriptions/history')
+    apiFetch('/api/subscriptions/history')
       .then(r => r.ok ? r.json() : { events: [] })
       .then(d => setSubHistory(d.events ?? []))
       .catch(() => setSubHistory([]))
@@ -416,7 +417,7 @@ export default function ElofizetesPageMobile() {
       window.location.replace('/elofizetes');
     };
     if (subscriptionId) {
-      fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId, customerId }) })
+      apiFetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId, customerId }) })
         .then(res => finish(res.ok ? 'success' : res.status === 503 ? 'pending' : 'error'))
         .catch(() => finish('error'));
     } else { finish('error'); }
@@ -481,7 +482,7 @@ export default function ElofizetesPageMobile() {
     if (!premiumSubId) { setSubAlertMsg(tp('subscriptionIdMissing')); return; }
     setSubBusy(true);
     try {
-      const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
+      const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
       const data = await res.json();
       if (res.ok) {
         const endDate = data.subscription_period_end ?? null;
@@ -497,7 +498,7 @@ export default function ElofizetesPageMobile() {
     if (!premiumSubId) { setSubAlertMsg(tp('subscriptionIdMissing')); return; }
     setSubBusy(true);
     try {
-      const res = await fetch('/api/subscriptions/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
+      const res = await apiFetch('/api/subscriptions/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
       if (res.ok) {
         setPremiumIsScheduledCancel(false); setPremiumCancelAt(null);
         setSubSheet(null);
@@ -511,7 +512,7 @@ export default function ElofizetesPageMobile() {
   const handleCancelCollective = async (collective) => {
     setSubBusy(true);
     try {
-      const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: collective.creem_subscription_id, collectiveId: collective.collective_id }) });
+      const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: collective.creem_subscription_id, collectiveId: collective.collective_id }) });
       const data = await res.json();
       setSubSheet(null);
       if (res.ok) {
@@ -527,22 +528,26 @@ export default function ElofizetesPageMobile() {
     e.preventDefault();
     if (!createColName.trim()) return;
     setCreatingCol(true);
-    setCreateColError('');
-    const result = await createCollective(createColName.trim());
-    setCreatingCol(false);
-    if (!result.ok) {
-      setCreateColError(result.data?.error || tk('createError'));
-      return;
-    }
-    const newId = result.data?.collective?.id;
-    const newName = createColName.trim();
-    setCreateColOpen(false);
-    setCreateColName('');
-    refreshCollectives?.();
-    // Stay on /elofizetes and open the tier picker for the new collective directly
-    if (newId) {
-      setActivateSheet({ id: newId, name: newName });
-      setActivateTier(null);
+    try {
+      setCreateColError('');
+      const result = await createCollective(createColName.trim());
+      setCreatingCol(false);
+      if (!result.ok) {
+        setCreateColError(result.data?.error || tk('createError'));
+        return;
+      }
+      const newId = result.data?.collective?.id;
+      const newName = createColName.trim();
+      setCreateColOpen(false);
+      setCreateColName('');
+      refreshCollectives?.();
+      // Stay on /elofizetes and open the tier picker for the new collective directly
+      if (newId) {
+        setActivateSheet({ id: newId, name: newName });
+        setActivateTier(null);
+      }
+    } finally {
+      setCreatingCol(false);
     }
   }
 
@@ -552,7 +557,7 @@ export default function ElofizetesPageMobile() {
     setUpgrading(true);
     setCheckoutError('');
     try {
-      const res  = await fetch('/api/subscriptions/upgrade-personal', { method: 'POST' });
+      const res  = await apiFetch('/api/subscriptions/upgrade-personal', { quiet: true, method: 'POST' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) setCheckoutError(data.error || t('checkoutError'));
       else if (data.pending) setActivationBanner('pending');
@@ -572,7 +577,7 @@ export default function ElofizetesPageMobile() {
     setLoadingPlan(plan.key);
     setCheckoutError('');
     try {
-      const res  = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId: plan.productId, successUrl: '/checkout-popup-success?checkout_type=elofizetes_premium' }) });
+      const res  = await apiFetch('/api/checkout', { quiet: true, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId: plan.productId, successUrl: '/checkout-popup-success?checkout_type=elofizetes_premium' }) });
       const data = await res.json();
       if (!data.checkoutUrl) { setCheckoutError(data.error || t('checkoutError')); setLoadingPlan(null); return; }
 
@@ -605,7 +610,7 @@ export default function ElofizetesPageMobile() {
         }
 
         try {
-          const r = await fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
+          const r = await apiFetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
           if (r.ok) {
             activated = true;
             cleanupCheckout();
@@ -639,7 +644,7 @@ export default function ElofizetesPageMobile() {
 
       webhookPollRef.current = setInterval(async () => {
         try {
-          const r = await fetch('/api/auth/profile?real=1', { cache: 'no-store' });
+          const r = await apiFetch('/api/auth/profile?real=1', { cache: 'no-store' });
           if (!r.ok) return;
           const { profile } = await r.json();
           if (plan.key === 'basic' ? profile?.subscription_tier === 'basic' : profile?.is_subscription_premium) activate({ _fromWebhook: true });
@@ -657,7 +662,7 @@ export default function ElofizetesPageMobile() {
         const d = JSON.parse(stored);
         if (d?.checkoutType === 'elofizetes_premium' && d?.subscriptionId) {
           setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done');
-          fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: d.subscriptionId, customerId: d.customerId }) })
+          apiFetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: d.subscriptionId, customerId: d.customerId }) })
             .then(async r => { if (r.ok) { await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); } setActivationBanner(r.ok ? 'success' : r.status === 503 ? 'pending' : 'error'); })
             .catch(() => setActivationBanner('error'));
           setLoadingPlan(null); return;
@@ -1264,7 +1269,7 @@ export default function ElofizetesPageMobile() {
                 const c = cancelColSheet;
                 setCancelColBusy(true);
                 try {
-                  const res  = await fetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
+                  const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: c.creem_subscription_id, collectiveId: c.id }) });
                   const data = await res.json().catch(() => ({}));
                   if (res.ok) {
                     const end = data.subscription_period_end ?? null;

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { MessageSquare, CheckCheck, RotateCcw, Loader2 } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 const ACTION_META = {
   accepted: { label: 'Elfogadva',            color: '#15803d', bg: '#f0fdf4', border: '#bbf7d0', icon: '✅' },
@@ -14,7 +15,7 @@ export default function ClientComments({ quoteId }) {
   const [resolving, setResolving] = useState(null);
 
   useEffect(() => {
-    fetch(`/api/quotes/${quoteId}/client-comments`)
+    apiFetch(`/api/quotes/${quoteId}/client-comments`)
       .then(r => r.json())
       .then(d => setComments(d.comments || []))
       .catch(() => setComments([]));
@@ -23,7 +24,7 @@ export default function ClientComments({ quoteId }) {
   const toggleResolve = async (commentId) => {
     setResolving(commentId);
     try {
-      const res  = await fetch(`/api/quotes/${quoteId}/client-comments/${commentId}`, { method: 'PATCH' });
+      const res  = await apiFetch(`/api/quotes/${quoteId}/client-comments/${commentId}`, { method: 'PATCH' });
       const data = await res.json();
       if (res.ok) setComments(prev => prev.map(c => c.id === commentId ? data.comment : c));
     } finally {

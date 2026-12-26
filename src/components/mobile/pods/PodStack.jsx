@@ -9,6 +9,7 @@ import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { buildProjectGroups } from '@/lib/projectGroups';
 import { quoteTotals, quoteItems, isFiltering } from '@/lib/projectSearch';
 import PodProjects, { EMPTY_FILTER } from './PodProjects';
+import { apiFetch } from '@/lib/apiFetch';
 
 const STRIP_GAP = 8;    // gap between pods in the stack
 
@@ -26,7 +27,7 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
   const searching = !!query.trim();
   useEffect(() => {
     if (!searching || elsewhere || isDemoMode || workspaces.length < 2) return;
-    fetch('/api/workspace/combined')
+    apiFetch('/api/workspace/combined')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setElsewhere(data))
       .catch(() => {});

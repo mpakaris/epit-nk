@@ -14,6 +14,7 @@ import useMobile from '@/hooks/useMobile';
 import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const FONT         = `-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif`;
 const SLATE        = '#0f172a';
@@ -102,13 +103,13 @@ function MissingSheet({ profile, checklist, navPrefix, quoteId, onClose, onSaved
   const handleSave = async () => {
     setSaving(true); setError('');
     try {
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', { quiet: true,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
       if (!res.ok) { const d = await res.json().catch(() => ({})); setError(d.error || t('errorGeneral')); return; }
-      const fresh = await fetch('/api/auth/profile').then(r => r.json());
+      const fresh = await apiFetch('/api/auth/profile', { quiet: true }).then(r => r.json());
       setSaved(true);
       onSaved(fresh.profile || null);
       setTimeout(() => { setSaved(false); onClose(); }, 1000);
@@ -188,7 +189,7 @@ function ClientSheet({ quote, offerMissing, onClose, onSaved, t, isModal }) {
     setSaving(true); setError('');
     try {
       const payload = { ...form, client_id: form.client_id || null };
-      const res = await fetch(`/api/quotes/${quote.id}`, {
+      const res = await apiFetch(`/api/quotes/${quote.id}`, { quiet: true,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -304,13 +305,13 @@ function CombinedMissingModal({ profile, checklist, quote, clients, onClose, onS
     setSaving(true); setError('');
     try {
       if (profileItems.length > 0) {
-        const r = await fetch('/api/auth/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profileForm) });
+        const r = await apiFetch('/api/auth/profile', { quiet: true, method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profileForm) });
         if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d.error || t('errorGeneral')); return; }
-        const fresh = await fetch('/api/auth/profile').then(r => r.json());
+        const fresh = await apiFetch('/api/auth/profile', { quiet: true }).then(r => r.json());
         onSavedProfile(fresh.profile || null);
       }
       if (offerItems.length > 0) {
-        const r = await fetch(`/api/quotes/${quote.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...offerForm, client_id: offerForm.client_id || null }) });
+        const r = await apiFetch(`/api/quotes/${quote.id}`, { quiet: true, method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...offerForm, client_id: offerForm.client_id || null }) });
         if (!r.ok) { const d = await r.json().catch(() => ({})); setError(d.error || t('errorGeneral')); return; }
         const data = await r.json();
         onSavedQuote(data.quote || { ...quote, ...offerForm });
@@ -412,7 +413,7 @@ export default function OfferPrintPage() {
     if (isDemoMode) { alert(t('demoNoPdf')); return; }
     setDownloading(true);
     try {
-      const res = await fetch(`/api/quotes/${id}/pdf?accent=${encodeURIComponent(ACCENT)}`);
+      const res = await apiFetch(`/api/quotes/${id}/pdf?accent=${encodeURIComponent(ACCENT)}`, { timeout: 120_000 });
       if (!res.ok) throw new Error(t('pdfError'));
       const blob = await res.blob();
       const url  = URL.createObjectURL(blob);
@@ -449,12 +450,12 @@ export default function OfferPrintPage() {
 
   useEffect(() => {
     if (isDemoMode) return;
-    fetch('/api/auth/profile').then(r => r.json()).then(d => setProfile(d.profile || null));
+    apiFetch('/api/auth/profile').then(r => r.json()).then(d => setProfile(d.profile || null));
   }, [isDemoMode]);
 
   useEffect(() => {
     if (isDemoMode) return;
-    fetch(`/api/quotes/${id}/sections`)
+    apiFetch(`/api/quotes/${id}/sections`)
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (!data) return;

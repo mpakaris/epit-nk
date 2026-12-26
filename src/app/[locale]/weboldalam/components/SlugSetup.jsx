@@ -7,6 +7,7 @@ import { toSlug } from '@/lib/utils';
 import TradeSelect from './TradeSelect';
 import { buildSuggestions, splitDisplayName } from './utils';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function SlugSetup({ displayName, onCreated }) {
   const t = useTranslations('website');
@@ -30,7 +31,7 @@ export default function SlugSetup({ displayName, onCreated }) {
   const activeSlug = showCustom ? customSlug : selectedSlug;
 
   useEffect(() => {
-    fetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
+    apiFetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
   }, []);
 
   // Re-select first suggestion when name or trade changes
@@ -47,7 +48,7 @@ export default function SlugSetup({ displayName, onCreated }) {
     if (!slug || slug.length < 3) return;
     setChecking(true);
     checkTimer.current = setTimeout(async () => {
-      const r = await fetch(`/api/website/slug-check?slug=${encodeURIComponent(slug)}`);
+      const r = await apiFetch(`/api/website/slug-check?slug=${encodeURIComponent(slug)}`);
       const d = await r.json();
       setChecking(false);
       setCheckResult(d);
@@ -73,7 +74,7 @@ export default function SlugSetup({ displayName, onCreated }) {
     setSaving(true);
     setError('');
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug: activeSlug, trade_id: tradeId || null }),

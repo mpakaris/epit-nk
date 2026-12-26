@@ -1,6 +1,7 @@
 import { processMediaFiles } from '@/lib/mediaGate';
 import { canMutateEntry } from '@/lib/permissions';
 import { throwOnError } from '@/lib/ReadOnlyError';
+import { apiFetch } from '@/lib/apiFetch';
 
 export function makeSurveyActions({
   surveys, surveyEntriesBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey,
@@ -10,7 +11,7 @@ export function makeSurveyActions({
 }) {
   const createSurvey = async ({ title, notes, date, location, clientId, sharedWith = [], collectiveId: collectiveIdOverride, jobId, preCheckId }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
-    const res = await fetch('/api/surveys', {
+    const res = await apiFetch('/api/surveys', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title, notes, date: date || null, location, client_id: clientId || null, collective_id: collectiveIdOverride !== undefined ? collectiveIdOverride : (activeCollectiveId ?? null), shared_with: sharedWith, job_id: jobId, pre_check_id: preCheckId }),
@@ -34,7 +35,7 @@ export function makeSurveyActions({
     const isSurveyOwner    = survey?.owner_id === uid || survey?.created_by === uid;
     const isKollektivOwner = collectives.some(c => c.collective_id === survey?.collective_id && (c.role === 'owner'));
     if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) throw new Error('Csak a felmérés tulajdonosa módosíthat!');
-    const res = await fetch(`/api/surveys/${surveyId}`, {
+    const res = await apiFetch(`/api/surveys/${surveyId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -52,7 +53,7 @@ export function makeSurveyActions({
       ? collectives.some(c => c.collective_id === survey.collective_id && (c.role === 'owner'))
       : collectives.some(c => c.role === 'owner');
     if (!isEffectiveSuperAdmin && !isSurveyOwner && !isKollektivOwner) throw new Error('Csak a felmérés tulajdonosa törölhet!');
-    const res = await fetch(`/api/surveys/${surveyId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/surveys/${surveyId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a felmérés törlésekor');
     setSurveys(prev => prev.filter(s => s.id !== surveyId));
@@ -65,8 +66,8 @@ export function makeSurveyActions({
 
   const fetchSurveyMedia = async (surveyId) => {
     const [surveyRes, itemsRes] = await Promise.all([
-      fetch(`/api/surveys/${surveyId}`),
-      fetch(`/api/surveys/${surveyId}/items`),
+      apiFetch(`/api/surveys/${surveyId}`),
+      apiFetch(`/api/surveys/${surveyId}/items`),
     ]);
     const data = await surveyRes.json();
     if (!surveyRes.ok) throw new Error(data.error || 'Hiba a média betöltésekor');
@@ -97,7 +98,7 @@ export function makeSurveyActions({
     formData.append('survey_id', surveyId);
     if (entryId) formData.append('entry_id', entryId);
     formData.append('media_type', mediaType);
-    const res = await fetch('/api/surveys/upload', { method: 'POST', body: formData });
+    const res = await apiFetch('/api/surveys/upload', { method: 'POST', body: formData });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a feltöltés közben');
     if (entryId) {
@@ -129,7 +130,7 @@ export function makeSurveyActions({
     const isCollMember     = collectives.some(c => c.collective_id === survey?.collective_id);
     // Allow collective members through — API enforces per-file uploader check
     if (!isEffectiveSuperAdmin && !isOwner && !isShared && !isKollektivOwner && !isCollMember) throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/surveys/${surveyId}/media/${mediaId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/surveys/${surveyId}/media/${mediaId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a média törlésekor');
     if (entryId) {
@@ -155,7 +156,7 @@ export function makeSurveyActions({
   // ---- Survey entries ---------------------------------------------------------
 
   const createSurveyEntry = async (surveyId, { name, description, width_m, length_m, height_m, window_count, door_count, sort_order }) => {
-    const res = await fetch(`/api/surveys/${surveyId}/entries`, {
+    const res = await apiFetch(`/api/surveys/${surveyId}/entries`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, description, width_m, length_m, height_m, window_count, door_count, sort_order }),
@@ -174,7 +175,7 @@ export function makeSurveyActions({
     const entry = (surveyEntriesBySurvey[surveyId] || []).find(e => e.id === entryId);
     if (!canMutateEntry({ doc: survey, entry, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/surveys/${surveyId}/entries/${entryId}`, {
+    const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entryId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -195,7 +196,7 @@ export function makeSurveyActions({
     const entry = (surveyEntriesBySurvey[surveyId] || []).find(e => e.id === entryId);
     if (!canMutateEntry({ doc: survey, entry, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/surveys/${surveyId}/entries/${entryId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entryId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a törléskor');
     setSurveyEntriesBySurvey(prev => ({
@@ -216,7 +217,7 @@ export function makeSurveyActions({
   // ---- Survey entry items (tételek) ------------------------------------------
 
   const createSurveyItem = async (surveyId, itemData) => {
-    const res = await fetch(`/api/surveys/${surveyId}/items`, {
+    const res = await apiFetch(`/api/surveys/${surveyId}/items`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(itemData),
@@ -231,7 +232,7 @@ export function makeSurveyActions({
   };
 
   const updateSurveyItem = async (surveyId, itemId, fields) => {
-    const res = await fetch(`/api/surveys/${surveyId}/items/${itemId}`, {
+    const res = await apiFetch(`/api/surveys/${surveyId}/items/${itemId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -246,7 +247,7 @@ export function makeSurveyActions({
   };
 
   const deleteSurveyItem = async (surveyId, itemId) => {
-    const res = await fetch(`/api/surveys/${surveyId}/items/${itemId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/surveys/${surveyId}/items/${itemId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a tétel törlésekor');
     setSurveyItemsBySurvey(prev => ({
@@ -256,7 +257,7 @@ export function makeSurveyActions({
   };
 
   const generateSurveyEntryItems = async (surveyId, entryId, { deltaPrompt, includeProducts = false, labourOnly = false } = {}) => {
-    const res = await fetch(`/api/surveys/${surveyId}/entries/${entryId}/generate-items`, {
+    const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entryId}/generate-items`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...(deltaPrompt ? { deltaPrompt } : {}), includeProducts, labourOnly }),
@@ -276,7 +277,7 @@ export function makeSurveyActions({
   // ---- Survey drawings --------------------------------------------------------
 
   const createSurveyDrawing = async (surveyId, { svg_data, entry_id }) => {
-    const res = await fetch(`/api/surveys/${surveyId}/drawings`, {
+    const res = await apiFetch(`/api/surveys/${surveyId}/drawings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ svg_data, entry_id: entry_id || null }),
@@ -291,7 +292,7 @@ export function makeSurveyActions({
   };
 
   const deleteSurveyDrawing = async (surveyId, drawingId) => {
-    const res = await fetch(`/api/surveys/${surveyId}/drawings/${drawingId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/surveys/${surveyId}/drawings/${drawingId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a vázlat törlésekor');
     setSurveyDrawingsBySurvey(prev => ({

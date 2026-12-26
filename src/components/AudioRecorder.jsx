@@ -7,6 +7,7 @@ import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import useMobile from '@/hooks/useMobile';
 import { MAX_AUDIO_SECONDS } from '@/lib/audioLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const MAX_MS    = MAX_AUDIO_SECONDS * 1000;
 const WARN_AT_S = 10;      // warn when this many seconds remain
@@ -215,7 +216,7 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
         fd.append('audio', blob, `recording${ext}`);
 
         try {
-          const res = await fetch('/api/transcribe', { method: 'POST', body: fd });
+          const res = await apiFetch('/api/transcribe', { quiet: true, method: 'POST', body: fd });
           const json = await res.json();
           if (!res.ok) {
             const key = res.status === 429 ? 'errorRateLimit'

@@ -3918,5 +3918,26 @@
     "noPublish": "darf nicht veröffentlicht werden",
     "publish": "Auf der Website zeigen",
     "hide": "Von der Website nehmen"
+  },
+  "feedback": {
+    "offline": "Keine Internetverbindung. Bitte prüfen und erneut versuchen.",
+    "network": "Der Server ist nicht erreichbar. Bitte erneut versuchen.",
+    "timeout": "Der Server hat zu lange gebraucht. Bitte erneut versuchen.",
+    "offlineWrite": "Keine Internetverbindung. Die Änderung wurde vielleicht nicht gespeichert. Bitte vor einem neuen Versuch prüfen.",
+    "networkWrite": "Die Verbindung wurde unterbrochen. Die Änderung wurde vielleicht nicht gespeichert. Bitte vor einem neuen Versuch prüfen.",
+    "timeoutWrite": "Keine Antwort erhalten. Die Änderung wurde vielleicht nicht gespeichert. Bitte vor einem neuen Versuch prüfen.",
+    "server": "Auf dem Server ist ein Fehler aufgetreten. Bitte später erneut versuchen.",
+    "auth": "Die Sitzung ist abgelaufen. Bitte neu anmelden.",
+    "forbidden": "Dafür fehlt die Berechtigung.",
+    "notfound": "Der Eintrag wurde nicht gefunden.",
+    "toolarge": "Die Datei ist zu groß.",
+    "busy": "Zu viele Anfragen. Bitte kurz warten und erneut versuchen.",
+    "readonly": "Dieses Dokument ist schreibgeschützt.",
+    "frozen": "Dieses Kollektiv kann derzeit nicht geändert werden.",
+    "rejected": "Die Aktion ist fehlgeschlagen.",
+    "signIn": "Anmelden",
+    "loadFailed": "Die Daten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "signOut": "Abmelden"
   }
 }

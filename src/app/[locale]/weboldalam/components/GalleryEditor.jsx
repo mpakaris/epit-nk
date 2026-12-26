@@ -4,6 +4,7 @@ import { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, Upload, X, Video } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function GalleryEditor({ content, onChange }) {
   const t = useTranslations('website');
@@ -23,7 +24,7 @@ export default function GalleryEditor({ content, onChange }) {
       const fd = new FormData();
       fd.append('type', 'gallery');
       files.forEach(f => fd.append('files', f));
-      const r = await fetch('/api/website/upload', { method: 'POST', body: fd });
+      const r = await apiFetch('/api/website/upload', { quiet: true, method: 'POST', body: fd });
       const d = await r.json();
       if (!r.ok) { setUploadErr(d.error || t('uploadError')); return; }
       onChange({ ...content, items: [...items, ...d.files] });
@@ -59,7 +60,7 @@ export default function GalleryEditor({ content, onChange }) {
   const removeItem = async (idx) => {
     const item = items[idx];
     if (item.r2_key) {
-      await fetch('/api/website/upload', {
+      await apiFetch('/api/website/upload', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ r2_key: item.r2_key }),

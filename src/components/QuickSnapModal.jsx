@@ -6,6 +6,7 @@ import {
   X, ChevronRight, Loader2, CheckCircle2,
   Ruler, FileText, FolderKanban, User, Users,
 } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 // Steps: workspace → area → document → section → saving → done
 // Workspace step is skipped when the user has no collectives.
@@ -90,7 +91,7 @@ export default function QuickSnapModal({ file, onClose }) {
       setRoomsLoading(true);
       setStep('section');
       try {
-        const res  = await fetch(`/api/surveys/${d.id}`);
+        const res  = await apiFetch(`/api/surveys/${d.id}`, { quiet: true });
         const data = await res.json();
         setRooms(data.entries || []);
       } catch { setError('A szobák betöltése nem sikerült.'); }
@@ -116,19 +117,19 @@ export default function QuickSnapModal({ file, onClose }) {
         fd.append('files', file);
         fd.append('survey_id', doc.id);
         if (room?.id) fd.append('entry_id', room.id);
-        const res = await fetch('/api/surveys/upload', { method: 'POST', body: fd });
+        const res = await apiFetch('/api/surveys/upload', { quiet: true, method: 'POST', body: fd });
         if (!res.ok) throw new Error((await res.json()).error || 'Hiba');
       } else {
         const fd = new FormData();
         fd.append('files', file);
-        const up   = await fetch('/api/diary/upload', { method: 'POST', body: fd });
+        const up   = await apiFetch('/api/diary/upload', { quiet: true, method: 'POST', body: fd });
         if (!up.ok) throw new Error((await up.json()).error || 'Feltöltési hiba');
         const { photos } = await up.json();
         const photoId    = photos?.[0]?.id;
 
         if (area === 'projekt') {
           const today = new Date().toISOString().slice(0, 10);
-          const er = await fetch('/api/diary', {
+          const er = await apiFetch('/api/diary', { quiet: true,
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

@@ -25,6 +25,7 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import InvoiceCapture from '@/components/mobile/pods/InvoiceCapture';
 import { invoiceTargets } from '@/lib/invoiceProjects';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ─── Shared card shadow for white cards on dark body ──────────────────────────
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
@@ -355,7 +356,7 @@ function DashboardMobileInner({ currentUser }) {
     if (isDemoMode || askedForCollective.current) return;
     if ((collectives || []).some(c => c.is_inclusive && c.role === 'owner')) return;
     askedForCollective.current = true;
-    fetch('/api/collectives', { cache: 'no-store' })
+    apiFetch('/api/collectives', { cache: 'no-store' })
       .then(res => (res.ok ? refreshCollectives() : null))
       .catch(() => {});
   }, [isDemoMode, collectives, refreshCollectives]);
@@ -376,15 +377,15 @@ function DashboardMobileInner({ currentUser }) {
 
   useEffect(() => {
     if (isDemoMode) return;
-    fetch('/api/collectives/my-invitations')
+    apiFetch('/api/collectives/my-invitations')
       .then(r => r.ok ? r.json() : { invitations: [] })
       .then(d => setPendingInvitations(d.invitations || []))
       .catch(() => {});
-    fetch('/api/transfer-requests')
+    apiFetch('/api/transfer-requests')
       .then(r => r.ok ? r.json() : { requests: [] })
       .then(d => setPendingTransfers(d.requests || []))
       .catch(() => {});
-    fetch('/api/notifications')
+    apiFetch('/api/notifications')
       .then(r => r.ok ? r.json() : { unreadCount: 0, notifications: [] })
       .then(d => { setNotifUnread(d.unreadCount ?? 0); setNotifList(d.notifications ?? []); })
       .catch(() => {});
@@ -393,19 +394,19 @@ function DashboardMobileInner({ currentUser }) {
   const handleMarkNotifRead = (id) => {
     setNotifList(prev => prev.map(n => n.id === id ? { ...n, read_at: n.read_at || new Date().toISOString() } : n));
     setNotifUnread(prev => Math.max(0, prev - 1));
-    fetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [id] }) }).catch(() => {});
+    apiFetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [id] }) }).catch(() => {});
   };
 
   const handleMarkAllNotifsRead = () => {
     setNotifList(prev => prev.map(n => ({ ...n, read_at: n.read_at || new Date().toISOString() })));
     setNotifUnread(0);
-    fetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) }).catch(() => {});
+    apiFetch('/api/notifications', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) }).catch(() => {});
   };
 
   // Refresh notifications whenever the notifications sheet is opened
   useEffect(() => {
     if (sheet !== 'notifications' || isDemoMode) return;
-    fetch('/api/notifications')
+    apiFetch('/api/notifications')
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d) { setNotifUnread(d.unreadCount ?? 0); setNotifList(d.notifications ?? []); } })
       .catch(() => {});
@@ -462,7 +463,7 @@ function DashboardMobileInner({ currentUser }) {
   // user, so while impersonating they would show the superadmin's own data: skip them.
   const loadAppointments = useCallback(() => {
     if (isDemoMode || impersonating) return;
-    fetch('/api/appointments?all=1')
+    apiFetch('/api/appointments?all=1')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setAppointments(data.appointments || []))
       .catch(() => {});
@@ -470,11 +471,11 @@ function DashboardMobileInner({ currentUser }) {
 
   const loadCardData = useCallback(() => {
     if (isDemoMode || impersonating) return;
-    fetch('/api/pre-checks?all=1')
+    apiFetch('/api/pre-checks?all=1')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setPreChecks(data.pre_checks || []))
       .catch(() => {});
-    fetch('/api/jobs')
+    apiFetch('/api/jobs')
       .then(res => (res.ok ? res.json() : null))
       .then(data => data && setJobs(data.jobs || []))
       .catch(() => {});

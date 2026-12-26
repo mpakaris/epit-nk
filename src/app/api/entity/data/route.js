@@ -109,6 +109,13 @@ export async function GET(request) {
     }).filter(Boolean);
   }
 
+  // A failed query must not look like an empty account (and must not trigger seeding).
+  const failedQuery = [projectsRes, quotesRes, surveysRes].find(r => r.error);
+  if (failedQuery) {
+    console.error('entity/data:', failedQuery.error.message);
+    return Response.json({ error: 'load_failed' }, { status: 500 });
+  }
+
   let projects = projectsRes.data || [];
   let quotes   = quotesRes.data   || [];
 

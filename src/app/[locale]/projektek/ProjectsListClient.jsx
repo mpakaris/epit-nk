@@ -27,6 +27,7 @@ import useMobile from '@/hooks/useMobile';
 import { collectiveColor } from '@/lib/collectiveColor';
 import ProjectsListMobile from './mobile/ProjectsListMobile';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const PREVIEW_COUNT = 3;
 
@@ -210,7 +211,7 @@ export default function ProjectsListClient({
     if (canSetClient && !projClientId) { setError(t('clientRequired')); return; }
     setIsSubmitting(true);
     try {
-      const res = await fetch('/api/projects', {
+      const res = await apiFetch('/api/projects', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: projName, description: projDesc, memberIds, startDate: projStart || null, endDate: projEnd || null, clientId: projClientId || null, collectiveId: activeCreateEntityId, quoteId: projLinkedQuoteId || null }),

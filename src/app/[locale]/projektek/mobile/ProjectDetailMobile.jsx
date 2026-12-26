@@ -36,6 +36,7 @@ import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { invoiceFileSrc } from '@/lib/invoiceFile';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const PROJ_BG   = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -580,7 +581,7 @@ function ProjectDetailMobileInner({ projectId }) {
     const load = async () => {
       setLoadingPayment(true);
       try {
-        const res = await fetch(`/api/payment-plan?project_id=${projectId}`);
+        const res = await apiFetch(`/api/payment-plan?project_id=${projectId}`);
         const d = res.ok ? await res.json() : { items: [] };
         setPaymentPlan(d.items || []);
       } catch { /* ignore */ } finally { setLoadingPayment(false); }
@@ -599,7 +600,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const reloadRooms = useCallback(() => {
     if (!projectId) return;
-    fetch(`/api/projects/${projectId}/rooms`)
+    apiFetch(`/api/projects/${projectId}/rooms`)
       .then(r => r.ok ? r.json() : { rooms: [] })
       .then(d => setRooms(d.rooms || []))
       .catch(() => {});
@@ -637,20 +638,24 @@ function ProjectDetailMobileInner({ projectId }) {
       return;
     }
     setSavingStatus(true);
-    const res = await fetch(`/api/projects/${projectId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: newStatus, status_reason: statusReason.trim() }),
-    });
-    setSavingStatus(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/projects/${projectId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus, status_reason: statusReason.trim() }),
+      });
+      setSavingStatus(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      setMode(null);
+      setStatusReason('');
+    } finally {
+      setSavingStatus(false);
     }
-    setMode(null);
-    setStatusReason('');
   };
 
   const CAT_OPTIONS = [
@@ -693,9 +698,9 @@ function ProjectDetailMobileInner({ projectId }) {
       const [ocrData, aiData] = ocrResult
         ? await Promise.all([
             ocrResult.type === 'image'
-              ? fetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: ocrResult.dataUrl }) }).then(r => r.json()).catch(() => null)
+              ? apiFetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: ocrResult.dataUrl }) }).then(r => r.json()).catch(() => null)
               : Promise.resolve(null),
-            fetch('/api/invoice-ai', {
+            apiFetch('/api/invoice-ai', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(ocrResult.type === 'image' ? { imageBase64: ocrResult.dataUrl } : { pdfText: ocrResult.text }),
             }).then(r => r.json()).catch(() => null),
@@ -767,42 +772,46 @@ function ProjectDetailMobileInner({ projectId }) {
       setAlertModal({ open: true, message: tProj2('invoiceAmountHint') }); return;
     }
     setSavingInvoices(true);
-    const failed = [];
-    for (const item of invoiceItems) {
-      try {
-        let imageUrl = null, storagePath = null;
-        if (item.file) {
-          // A joined picture is already compressed, and shrinking it would blur it
-          const compressed = item.joined ? item.file : await processMediaFile(item.file);
-          ({ imageUrl, storagePath } = await uploadInvoiceImage(compressed));
-        }
-        const isManual = !item.file;
-        const computedValue = isManual && item.qty && item.unitPrice
-          ? Math.round(Number(item.qty) * Number(item.unitPrice))
-          : Math.round(Number(item.valueHuf));
-        await createInvoice({
-          projectId,
-          valueHuf: computedValue,
-          category: item.category,
-          description: item.description.trim(),
-          imageUrl: imageUrl || null, storagePath: storagePath || null,
-          roomId: item.roomId || null,
-          aiLineItems: item.aiLineItems?.length > 0 ? item.aiLineItems : null,
-          aiTotal: item.aiTotal || null,
-          ocrSuggestedValue: item.ocrValue,
-          ...(isManual ? { quantity: Number(item.qty) || null, unit: item.unit || null, unitPrice: parseFloat(item.unitPrice) || null } : {}),
-          invoiceNumber:    item.invoiceNumber?.trim() || null,
-          kelteDatum:       item.kelteDatum || null,
-          teljesitesDatum:  item.teljesitesDatum || null,
-          fizetesiDatum:    item.fizetesiDatum || null,
-          paymentType:      item.paymentType || null,
-          invoiceTarget:    invoiceSheetMode === 'client' ? 'client' : 'cost',
-        });
-      } catch { failed.push(item.file?.name || '?'); }
+    try {
+      const failed = [];
+      for (const item of invoiceItems) {
+        try {
+          let imageUrl = null, storagePath = null;
+          if (item.file) {
+            // A joined picture is already compressed, and shrinking it would blur it
+            const compressed = item.joined ? item.file : await processMediaFile(item.file);
+            ({ imageUrl, storagePath } = await uploadInvoiceImage(compressed));
+          }
+          const isManual = !item.file;
+          const computedValue = isManual && item.qty && item.unitPrice
+            ? Math.round(Number(item.qty) * Number(item.unitPrice))
+            : Math.round(Number(item.valueHuf));
+          await createInvoice({
+            projectId,
+            valueHuf: computedValue,
+            category: item.category,
+            description: item.description.trim(),
+            imageUrl: imageUrl || null, storagePath: storagePath || null,
+            roomId: item.roomId || null,
+            aiLineItems: item.aiLineItems?.length > 0 ? item.aiLineItems : null,
+            aiTotal: item.aiTotal || null,
+            ocrSuggestedValue: item.ocrValue,
+            ...(isManual ? { quantity: Number(item.qty) || null, unit: item.unit || null, unitPrice: parseFloat(item.unitPrice) || null } : {}),
+            invoiceNumber:    item.invoiceNumber?.trim() || null,
+            kelteDatum:       item.kelteDatum || null,
+            teljesitesDatum:  item.teljesitesDatum || null,
+            fizetesiDatum:    item.fizetesiDatum || null,
+            paymentType:      item.paymentType || null,
+            invoiceTarget:    invoiceSheetMode === 'client' ? 'client' : 'cost',
+          });
+        } catch { failed.push(item.file?.name || '?'); }
+      }
+      setSavingInvoices(false);
+      if (failed.length) { setAlertModal({ open: true, message: tProj2('ocrFailed') }); }
+      else closeInvoiceSheet();
+    } finally {
+      setSavingInvoices(false);
     }
-    setSavingInvoices(false);
-    if (failed.length) { setAlertModal({ open: true, message: tProj2('ocrFailed') }); }
-    else closeInvoiceSheet();
   };
 
   const openEditSheet = () => {
@@ -819,32 +828,36 @@ function ProjectDetailMobileInner({ projectId }) {
     if (guardReadOnly()) return;
     if (!editForm.name.trim()) return;
     setSavingEdit(true);
-    const res = await fetch(`/api/projects/${projectId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: editForm.name.trim(),
-        client_id: editForm.clientId || null,
-        start_date: editForm.startDate || null,
-        end_date: editForm.endDate || null,
-      }),
-    });
-    setSavingEdit(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/projects/${projectId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: editForm.name.trim(),
+          client_id: editForm.clientId || null,
+          start_date: editForm.startDate || null,
+          end_date: editForm.endDate || null,
+        }),
+      });
+      setSavingEdit(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      setMode(null);
+      await refreshSupabaseData();
+    } finally {
+      setSavingEdit(false);
     }
-    setMode(null);
-    await refreshSupabaseData();
   };
 
   const handleSaveCostTarget = async () => {
     if (guardReadOnly()) return;
     const val = parseFloat(costTargetInput.replace(/\s/g, '').replace(',', '.'));
     if (!val || val <= 0) return;
-    const res = await fetch(`/api/projects/${projectId}`, {
+    const res = await apiFetch(`/api/projects/${projectId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cost_target: Math.round(val) }),
@@ -861,7 +874,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const handleDeleteProject = async () => {
     setMode(null);
-    const res = await fetch(`/api/projects/${projectId}`, {
+    const res = await apiFetch(`/api/projects/${projectId}`, {
       method: 'DELETE',
     });
     if (!res.ok) {
@@ -874,7 +887,7 @@ function ProjectDetailMobileInner({ projectId }) {
   };
 
   const handleDeleteInvoice = async (invoiceId) => {
-    const res = await fetch(`/api/invoices/${invoiceId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/invoices/${invoiceId}`, { method: 'DELETE' });
     if (!res.ok) {
       const { absorbed, error } = await handleResponse(res);
       if (absorbed) return;
@@ -895,71 +908,87 @@ function ProjectDetailMobileInner({ projectId }) {
   const handleSaveInvDetail = async () => {
     if (!invDetailSheet) return;
     setSavingInvDetail(true);
-    const res = await fetch(`/api/invoices/${invDetailSheet.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ description: invDetailDesc.trim() || null, category: invDetailCat, value_huf: Math.round(Number(invDetailValueHuf)) || invDetailSheet.value_huf, room_id: invDetailRoomId || null }),
-    });
-    setSavingInvDetail(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/invoices/${invDetailSheet.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description: invDetailDesc.trim() || null, category: invDetailCat, value_huf: Math.round(Number(invDetailValueHuf)) || invDetailSheet.value_huf, room_id: invDetailRoomId || null }),
+      });
+      setSavingInvDetail(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      refreshSupabaseData?.();
+      setInvDetailSheet(null);
+    } finally {
+      setSavingInvDetail(false);
     }
-    refreshSupabaseData?.();
-    setInvDetailSheet(null);
   };
 
   const handleDeleteInvImage = async () => {
     if (!invDetailSheet || deletingInvImage) return;
     setDeletingInvImage(true);
-    const res = await fetch(`/api/invoices/${invDetailSheet.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image_url: null, storage_path: null }),
-    });
-    setDeletingInvImage(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/invoices/${invDetailSheet.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image_url: null, storage_path: null }),
+      });
+      setDeletingInvImage(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      setInvDetailSheet(prev => ({ ...prev, image_url: null, storage_path: null }));
+      refreshSupabaseData?.();
+    } finally {
+      setDeletingInvImage(false);
     }
-    setInvDetailSheet(prev => ({ ...prev, image_url: null, storage_path: null }));
-    refreshSupabaseData?.();
   };
 
   const handleApproveInvoice = async (invoiceId) => {
     setApprovingInvoiceId(invoiceId);
-    const res = await fetch(`/api/invoices/${invoiceId}/approve`, { method: 'POST' });
-    setApprovingInvoiceId(null);
-    if (!res.ok) {
-      const { error } = await res.json().catch(() => ({}));
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/invoices/${invoiceId}/approve`, { method: 'POST' });
+      setApprovingInvoiceId(null);
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      refreshSupabaseData?.();
+      setInvDetailSheet(null);
+    } finally {
+      setApprovingInvoiceId(null);
     }
-    refreshSupabaseData?.();
-    setInvDetailSheet(null);
   };
 
   const handleToggleInvStatus = async (inv) => {
     const nextStatus = inv.invoice_status === 'paid' ? 'unpaid' : 'paid';
     setTogglingInvStatusId(inv.id);
-    const res = await fetch(`/api/invoices/${inv.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ invoice_status: nextStatus }),
-    });
-    setTogglingInvStatusId(null);
-    if (!res.ok) return;
-    refreshSupabaseData?.();
-    setInvDetailSheet(prev => prev?.id === inv.id ? { ...prev, invoice_status: nextStatus } : prev);
+    try {
+      const res = await apiFetch(`/api/invoices/${inv.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ invoice_status: nextStatus }),
+      });
+      setTogglingInvStatusId(null);
+      if (!res.ok) return;
+      refreshSupabaseData?.();
+      setInvDetailSheet(prev => prev?.id === inv.id ? { ...prev, invoice_status: nextStatus } : prev);
+    } finally {
+      setTogglingInvStatusId(null);
+    }
   };
 
   const handleSendInvoice = async ({ invoiceId, preview = false }) => {
     if (!preview) setSendingInvoice(true);
-    const res = await fetch(`/api/invoices/${invoiceId}/send`, {
+    const res = await apiFetch(`/api/invoices/${invoiceId}/send`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -979,7 +1008,7 @@ function ProjectDetailMobileInner({ projectId }) {
       setPreviewHtml(html);
       return;
     }
-    setAlertModal({ open: true, message: t('sendSuccessMsg') });
+    setAlertModal({ open: true, message: t('sendSuccessMsg'), variant: 'success' });
     refreshSupabaseData?.();
     setSendInvoiceSheet(null);
     setSendCustomMsg('');
@@ -1000,30 +1029,34 @@ function ProjectDetailMobileInner({ projectId }) {
   const handleSaveDiaryDetail = async () => {
     if (!diaryDetailSheet || !diaryDetailTitle.trim()) return;
     setSavingDiaryDetail(true);
-    const res = await fetch(`/api/diary/${diaryDetailSheet.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: diaryDetailTitle.trim(),
-        body: diaryDetailBody.trim() || null,
-        work_type: diaryDetailWorkType.trim() || null,
-        internal_note: diaryDetailInternalNote.trim() || null,
-        is_public: diaryDetailIsPublic,
-      }),
-    });
-    setSavingDiaryDetail(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/diary/${diaryDetailSheet.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: diaryDetailTitle.trim(),
+          body: diaryDetailBody.trim() || null,
+          work_type: diaryDetailWorkType.trim() || null,
+          internal_note: diaryDetailInternalNote.trim() || null,
+          is_public: diaryDetailIsPublic,
+        }),
+      });
+      setSavingDiaryDetail(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      refreshSupabaseData?.();
+      setDiaryDetailSheet(null);
+    } finally {
+      setSavingDiaryDetail(false);
     }
-    refreshSupabaseData?.();
-    setDiaryDetailSheet(null);
   };
 
   const handleDeleteDiaryEntry = async (entryId) => {
-    const res = await fetch(`/api/diary/${entryId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/diary/${entryId}`, { method: 'DELETE' });
     if (!res.ok) {
       const { absorbed, error } = await handleResponse(res);
       if (absorbed) return;
@@ -1035,7 +1068,7 @@ function ProjectDetailMobileInner({ projectId }) {
   };
 
   const handleDeleteLabour = async (labourId) => {
-    const res = await fetch(`/api/labour-entries/${labourId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/labour-entries/${labourId}`, { method: 'DELETE' });
     if (!res.ok) {
       const { absorbed, error } = await handleResponse(res);
       if (absorbed) return;
@@ -1057,7 +1090,7 @@ function ProjectDetailMobileInner({ projectId }) {
     setSavingPayment(true);
     try {
       // 1. Create item
-      const createRes = await fetch('/api/payment-plan', {
+      const createRes = await apiFetch('/api/payment-plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1081,7 +1114,7 @@ function ProjectDetailMobileInner({ projectId }) {
       if (paymentFile) {
         const fd = new FormData();
         fd.append('file', paymentFile);
-        const uploadRes = await fetch(`/api/payment-plan/${item.id}/files`, { method: 'POST', body: fd });
+        const uploadRes = await apiFetch(`/api/payment-plan/${item.id}/files`, { method: 'POST', body: fd });
         if (uploadRes.ok) {
           const { file: uploaded } = await uploadRes.json();
           item = { ...item, files: [uploaded] };
@@ -1090,7 +1123,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
       // 3. Send to client if requested (and a file was successfully uploaded)
       if (andSend && item.files.length > 0) {
-        const sendRes = await fetch(`/api/payment-plan/${item.id}/send`, {
+        const sendRes = await apiFetch(`/api/payment-plan/${item.id}/send`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({}),
@@ -1115,44 +1148,52 @@ function ProjectDetailMobileInner({ projectId }) {
   const handleSendPaymentItem = async (itemId, toEmail) => {
     if (guardReadOnly()) return;
     setSendingItemId(itemId);
-    const res = await fetch(`/api/payment-plan/${itemId}/send`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(toEmail ? { to_email: toEmail } : {}),
-    });
-    setSendingItemId(null);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/payment-plan/${itemId}/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(toEmail ? { to_email: toEmail } : {}),
+      });
+      setSendingItemId(null);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      const { item } = await res.json();
+      setPaymentPlan(prev => prev.map(i => i.id === itemId ? { ...item } : i));
+    } finally {
+      setSendingItemId(null);
     }
-    const { item } = await res.json();
-    setPaymentPlan(prev => prev.map(i => i.id === itemId ? { ...item } : i));
   };
 
   const handleSaveNote = async () => {
     if (guardReadOnly()) return;
     if (!noteItem) return;
     setSavingNote(true);
-    const res = await fetch(`/api/payment-plan/${noteItem.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ note: noteText.trim() || null }),
-    });
-    setSavingNote(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/payment-plan/${noteItem.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: noteText.trim() || null }),
+      });
+      setSavingNote(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      setPaymentPlan(prev => prev.map(i => i.id === noteItem.id ? { ...i, note: noteText.trim() || null } : i));
+      setNoteItem(null);
+    } finally {
+      setSavingNote(false);
     }
-    setPaymentPlan(prev => prev.map(i => i.id === noteItem.id ? { ...i, note: noteText.trim() || null } : i));
-    setNoteItem(null);
   };
 
   const handleDeletePaymentItem = async (itemId) => {
-    const res = await fetch(`/api/payment-plan/${itemId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/payment-plan/${itemId}`, { method: 'DELETE' });
     if (!res.ok) {
       const { absorbed, error } = await handleResponse(res);
       if (absorbed) return;
@@ -1171,21 +1212,25 @@ function ProjectDetailMobileInner({ projectId }) {
   const handleSaveEditPayment = async () => {
     if (!editPaymentItem) return;
     setEditPaymentSaving(true);
-    const res = await fetch(`/api/payment-plan/${editPaymentItem.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: editPaymentStatus, note: editPaymentNote.trim() || null }),
-    });
-    setEditPaymentSaving(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch(`/api/payment-plan/${editPaymentItem.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: editPaymentStatus, note: editPaymentNote.trim() || null }),
+      });
+      setEditPaymentSaving(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      const { item } = await res.json();
+      setPaymentPlan(prev => prev.map(i => i.id === editPaymentItem.id ? { ...i, ...item, files: editPaymentItem.files } : i));
+      setEditPaymentItem(null);
+    } finally {
+      setEditPaymentSaving(false);
     }
-    const { item } = await res.json();
-    setPaymentPlan(prev => prev.map(i => i.id === editPaymentItem.id ? { ...i, ...item, files: editPaymentItem.files } : i));
-    setEditPaymentItem(null);
   };
 
   const handleAddDiary = async () => {
@@ -1224,35 +1269,39 @@ function ProjectDetailMobileInner({ projectId }) {
     if (guardReadOnly()) return;
     if (!labourForm.work_type || !(labourForm.quantity > 0) || !labourForm.unit_price) return;
     setSavingLabour(true);
-    const res = await fetch('/api/labour-entries', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        project_id:        projectId,
-        work_type:         labourForm.work_type,
-        date:              labourForm.date || new Date().toISOString().slice(0, 10),
-        end_date:          labourForm.end_date || null,
-        unit:              labourForm.unit,
-        quantity:          Number(labourForm.quantity),
-        unit_price:        Number(labourForm.unit_price),
-        notes:             labourForm.notes || null,
-        counts_as_expense: labourForm.counts_as_expense,
-      }),
-    });
-    setSavingLabour(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const res = await apiFetch('/api/labour-entries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          project_id:        projectId,
+          work_type:         labourForm.work_type,
+          date:              labourForm.date || new Date().toISOString().slice(0, 10),
+          end_date:          labourForm.end_date || null,
+          unit:              labourForm.unit,
+          quantity:          Number(labourForm.quantity),
+          unit_price:        Number(labourForm.unit_price),
+          notes:             labourForm.notes || null,
+          counts_as_expense: labourForm.counts_as_expense,
+        }),
+      });
+      setSavingLabour(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      setLabourSheet(false);
+      setLabourForm({ work_type: '', date: '', end_date: '', unit: 'h', quantity: 0, unit_price: '', notes: '', counts_as_expense: true });
+      refreshSupabaseData?.();
+    } finally {
+      setSavingLabour(false);
     }
-    setLabourSheet(false);
-    setLabourForm({ work_type: '', date: '', end_date: '', unit: 'h', quantity: 0, unit_price: '', notes: '', counts_as_expense: true });
-    refreshSupabaseData?.();
   };
 
   const handleMarkPaymentPaid = async (itemId) => {
-    const res = await fetch(`/api/payment-plan/${itemId}`, {
+    const res = await apiFetch(`/api/payment-plan/${itemId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: 'paid' }),
@@ -2417,7 +2466,7 @@ function ProjectDetailMobileInner({ projectId }) {
                     </button>
                     {canEdit && (
                       <button type="button" onClick={async () => {
-                        const res = await fetch(`/api/diary/photos/${photo.id}`, { method: 'DELETE' });
+                        const res = await apiFetch(`/api/diary/photos/${photo.id}`, { method: 'DELETE' });
                         if (res.ok) setDiaryDetailSheet(prev => ({ ...prev, photos: (prev.photos || []).filter(p => p.id !== photo.id) }));
                       }} style={{ position: 'absolute', top: 2, right: 2, width: 22, height: 22, border: 0, borderRadius: 11, background: 'rgba(0,0,0,0.55)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -2438,7 +2487,7 @@ function ProjectDetailMobileInner({ projectId }) {
                       setDetailPhotoUploading(true);
                       try {
                         const uploaded = await uploadDiaryPhotos(entry.project_id, files);
-                        await fetch(`/api/diary/${entry.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add_photo_ids: uploaded.map(p => p.id) }) });
+                        await apiFetch(`/api/diary/${entry.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add_photo_ids: uploaded.map(p => p.id) }) });
                         setDiaryDetailSheet(prev => ({ ...prev, photos: [...(prev.photos || []), ...uploaded] }));
                       } catch {} finally { setDetailPhotoUploading(false); }
                     }} />
@@ -2448,7 +2497,7 @@ function ProjectDetailMobileInner({ projectId }) {
                       setDetailPhotoUploading(true);
                       try {
                         const uploaded = await uploadDiaryPhotos(entry.project_id, files);
-                        await fetch(`/api/diary/${entry.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add_photo_ids: uploaded.map(p => p.id) }) });
+                        await apiFetch(`/api/diary/${entry.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ add_photo_ids: uploaded.map(p => p.id) }) });
                         setDiaryDetailSheet(prev => ({ ...prev, photos: [...(prev.photos || []), ...uploaded] }));
                       } catch {} finally { setDetailPhotoUploading(false); }
                     }} />
@@ -2551,7 +2600,7 @@ function ProjectDetailMobileInner({ projectId }) {
             setMode('hist');
             if (projHistory !== null) return;
             setHistLoading(true);
-            fetch(`/api/projects/${projectId}/history?limit=20&offset=0`)
+            apiFetch(`/api/projects/${projectId}/history?limit=20&offset=0`)
               .then(r => r.ok ? r.json() : { history: [] })
               .then(d => setProjHistory(d.history || []))
               .catch(() => setProjHistory([]))
@@ -3302,7 +3351,7 @@ function ProjectDetailMobileInner({ projectId }) {
         isOpen={alertModal.open}
         onClose={() => setAlertModal({ open: false, message: '' })}
         message={alertModal.message}
-        type="error"
+        variant={alertModal.variant}
       />
       <SectionModal
         isOpen={sectionModalOpen}

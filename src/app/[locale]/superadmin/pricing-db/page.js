@@ -8,6 +8,7 @@ import {
   CheckCircle2, XCircle, Loader2, Sparkles, FlaskConical, BookOpen,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const SOURCES = [
   { slug: 'epitoanyag', name: 'Építőanyag.hu' },
@@ -165,7 +166,7 @@ export default function PricingDbPage() {
   // and is only cleared after await, so useEffect calls are safe.
   const fetchRuns = useCallback(async () => {
     try {
-      const res = await fetch('/api/pricing/runs');
+      const res = await apiFetch('/api/pricing/runs');
       const data = await res.json();
       if (res.ok) setRuns(data.runs || []);
     } finally {
@@ -180,7 +181,7 @@ export default function PricingDbPage() {
       if (filterSource) params.set('source', filterSource);
       if (filterInStock) params.set('in_stock', 'true');
       if (searchQ.trim()) params.set('q', searchQ.trim());
-      const res = await fetch(`/api/pricing/products?${params}`);
+      const res = await apiFetch(`/api/pricing/products?${params}`);
       const data = await res.json();
       if (res.ok) {
         setProducts(data.products || []);
@@ -214,7 +215,7 @@ export default function PricingDbPage() {
     setScraping(true);
     setScrapeResult(null);
     try {
-      const res = await fetch('/api/pricing/scrape', {
+      const res = await apiFetch('/api/pricing/scrape', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ source: selectedSource, maxProducts, maxPages: 3, embed: true }),
@@ -236,7 +237,7 @@ export default function PricingDbPage() {
     setEnriching(true);
     setEnrichResult(null);
     try {
-      const res = await fetch('/api/pricing/enrich', {
+      const res = await apiFetch('/api/pricing/enrich', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ source: selectedSource, limit: 10 }),
@@ -257,7 +258,7 @@ export default function PricingDbPage() {
     setBomResult(null);
     setBomError(null);
     try {
-      const res = await fetch('/api/pricing/bom-poc', {
+      const res = await apiFetch('/api/pricing/bom-poc', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: bomQuery }),
@@ -662,7 +663,7 @@ function KnowledgeBasePanel() {
     setShowSources(false);
     setError(null);
     try {
-      const res = await fetch('/api/knowledge-base/search', {
+      const res = await apiFetch('/api/knowledge-base/search', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: query.trim(), doc_type: docType || null, source: source || null }),
@@ -788,7 +789,7 @@ function ProbePanel() {
     setProbeResult(null);
     setProbeError(null);
     try {
-      const res = await fetch('/api/pricing/probe', {
+      const res = await apiFetch('/api/pricing/probe', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: probeUrl }),

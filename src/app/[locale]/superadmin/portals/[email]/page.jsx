@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, ChevronDown, ChevronUp, ExternalLink, Building2 } from 'lucide-react';
 import PageSpinner from '@/components/PageSpinner';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ── constants ─────────────────────────────────────────────────────────────────
 
@@ -198,7 +199,7 @@ export default function SAPortalViewPage() {
   useEffect(() => {
     if (!dataReady) return;
     if (!isSuperAdmin) { router.replace('/dashboard'); return; }
-    fetch(`/api/portal/data?email=${encodeURIComponent(clientEmail)}`)
+    apiFetch(`/api/portal/data?email=${encodeURIComponent(clientEmail)}`, { quiet: true })
       .then(r => r.json())
       .then(data => {
         if (data.error) throw new Error(data.error);

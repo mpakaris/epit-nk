@@ -10,6 +10,7 @@ import {
   Users, Search, RefreshCw, Building2
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 function formatLastLogin(iso) {
   if (!iso) return '—';
@@ -39,7 +40,7 @@ export default function SuperadminSubscriptionsPage() {
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/superadmin/subscriptions');
+      const res = await apiFetch('/api/superadmin/subscriptions');
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setUsers(data.users);
@@ -58,7 +59,7 @@ export default function SuperadminSubscriptionsPage() {
     if (user.role === 'superadmin') return;
     setToggling(user.id);
     try {
-      const res = await fetch('/api/superadmin/subscriptions', {
+      const res = await apiFetch('/api/superadmin/subscriptions', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user.id, tier }),
@@ -87,7 +88,7 @@ export default function SuperadminSubscriptionsPage() {
   const handleCollectiveTierChange = async (collective, newTier) => {
     setUpdatingCollective(collective.id);
     try {
-      const res = await fetch('/api/superadmin/subscriptions', {
+      const res = await apiFetch('/api/superadmin/subscriptions', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collectiveId: collective.id, collective_tier: newTier }),
@@ -112,7 +113,7 @@ export default function SuperadminSubscriptionsPage() {
   const handleCollectiveStatusChange = async (collective, newStatus) => {
     setUpdatingCollective(collective.id);
     try {
-      const res = await fetch('/api/superadmin/subscriptions', {
+      const res = await apiFetch('/api/superadmin/subscriptions', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collectiveId: collective.id, status: newStatus }),

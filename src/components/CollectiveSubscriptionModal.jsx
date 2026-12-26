@@ -1,4 +1,6 @@
 'use client';
+import { useEffect } from 'react';
+import { dialogOpened } from '@/lib/feedbackBus';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -17,6 +19,7 @@ import { Lock } from 'lucide-react';
  *   isOwner  boolean — owner sees CTA to /elofizetes; contributors see info only
  */
 export default function CollectiveSubscriptionModal({ isOpen, onClose, isOwner }) {
+  useEffect(() => (isOpen ? dialogOpened() : undefined), [isOpen]);
   const t = useTranslations('collectiveModal');
   const { isDemoMode } = useApp();
   const isMobile = useMobile();

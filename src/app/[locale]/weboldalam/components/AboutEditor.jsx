@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Camera, Upload, Loader2, Trash2 } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function AboutEditor({ content, onChange, tradeId, isPremium }) {
   const t = useTranslations('website');
@@ -19,7 +20,7 @@ export default function AboutEditor({ content, onChange, tradeId, isPremium }) {
       const fd = new FormData();
       fd.append('type', 'about');
       fd.append('files', file);
-      const r = await fetch('/api/website/upload', { method: 'POST', body: fd });
+      const r = await apiFetch('/api/website/upload', { quiet: true, method: 'POST', body: fd });
       const d = await r.json();
       if (!r.ok) { setUploadErr(d.error || t('uploadError')); return; }
       onChange({ ...content, photo_r2_key: d.files[0].r2_key, photo_url: d.files[0].url });
@@ -33,7 +34,7 @@ export default function AboutEditor({ content, onChange, tradeId, isPremium }) {
 
   const removePhoto = async () => {
     if (content.photo_r2_key) {
-      await fetch('/api/website/upload', {
+      await apiFetch('/api/website/upload', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ r2_key: content.photo_r2_key }),

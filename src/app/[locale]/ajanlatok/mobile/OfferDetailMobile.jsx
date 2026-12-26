@@ -35,6 +35,7 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
@@ -185,7 +186,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const mediaFileRef = useRef(null);
 
   const refreshSections = useCallback(async () => {
-    const res = await fetch(`/api/quotes/${quoteId}/sections`).catch(() => null);
+    const res = await apiFetch(`/api/quotes/${quoteId}/sections`).catch(() => null);
     if (res?.ok) {
       const data = await res.json().catch(() => ({}));
       setSections(data.sections || []);
@@ -199,14 +200,14 @@ function OfferDetailMobileInner({ quoteId }) {
       setLoading(true);
       try {
         const [secRes, fullRes] = await Promise.all([
-          fetch(`/api/quotes/${quoteId}/sections`).then(r => r.ok ? r.json() : { sections: [] }),
-          fetch(`/api/quotes/${quoteId}`).then(r => r.ok ? r.json() : {}),
+          apiFetch(`/api/quotes/${quoteId}/sections`).then(r => r.ok ? r.json() : { sections: [] }),
+          apiFetch(`/api/quotes/${quoteId}`).then(r => r.ok ? r.json() : {}),
         ]);
         let resolvedSections = secRes.sections || [];
 
         // Auto-import survey sections on first open when none exist yet
         if (resolvedSections.length === 0 && fullRes.quote?.survey_id) {
-          const impRes = await fetch(`/api/quotes/${quoteId}/import-survey`, {
+          const impRes = await apiFetch(`/api/quotes/${quoteId}/import-survey`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: '{}',
@@ -269,7 +270,7 @@ function OfferDetailMobileInner({ quoteId }) {
   // Fetch profile T&C filename once
   useEffect(() => {
     if (termsPdfName !== null) return;
-    fetch('/api/auth/profile').then(r => r.ok ? r.json() : {}).then(d => {
+    apiFetch('/api/auth/profile').then(r => r.ok ? r.json() : {}).then(d => {
       setTermsPdfName(d.profile?.terms_pdf_name || '');
     }).catch(() => setTermsPdfName(''));
   }, []);
@@ -320,7 +321,7 @@ function OfferDetailMobileInner({ quoteId }) {
     const url   = entryId ? `/api/quotes/${quoteId}/entries/${entryId}` : `/api/quotes/${quoteId}/entries`;
     const method = entryId ? 'PATCH' : 'POST';
     const body   = entryId ? fields : { ...fields, section_id: sectionId };
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!res.ok) {
       const { absorbed, error } = await handleResponse(res);
       if (absorbed) return;
@@ -332,7 +333,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
   const handleEntryDelete = useCallback(async (entryId) => {
     if (guardReadOnly()) return;
-    const res = await fetch(`/api/quotes/${quoteId}/entries/${entryId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/quotes/${quoteId}/entries/${entryId}`, { method: 'DELETE' });
     if (!res.ok) {
       const { absorbed, error } = await handleResponse(res);
       if (absorbed) return;
@@ -348,17 +349,12 @@ function OfferDetailMobileInner({ quoteId }) {
     const toInsert = entriesToInsert ?? dictateEntries;
     setDictateStatus('processing');
     try {
-      if (mode === 'replace') {
-        const existing = sections.find(s => s.id === sectionId)?.entries || [];
-        await Promise.all(existing.map(e =>
-          fetch(`/api/quotes/${quoteId}/entries/${e.id}`, { method: 'DELETE' })
-        ));
-      }
-      await Promise.all(toInsert.map(e => {
+      // New items first: the old ones go only once all of these are saved.
+      const added = await Promise.all(toInsert.map(e => {
         const qty = e.quantity ?? 1;
         const up  = e.unit_price ?? null;
         const amount = up ? Math.round(qty * up) : (e.flat_amount ?? 0);
-        return fetch(`/api/quotes/${quoteId}/entries`, {
+        return apiFetch(`/api/quotes/${quoteId}/entries`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -377,6 +373,12 @@ function OfferDetailMobileInner({ quoteId }) {
           }),
         });
       }));
+      if (mode === 'replace' && added.every(res => res.ok)) {
+        const existing = sections.find(s => s.id === sectionId)?.entries || [];
+        await Promise.all(existing.map(e =>
+          apiFetch(`/api/quotes/${quoteId}/entries/${e.id}`, { method: 'DELETE' })
+        ));
+      }
       await refreshSections();
     } catch {
       setAlertModal({ open: true, message: t('errorUnknown') });
@@ -391,7 +393,7 @@ function OfferDetailMobileInner({ quoteId }) {
     if (!dictatePromptText.trim() || !dictateSection) return;
     setDictateGenerating(true);
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/sections/${dictateSection.sectionId}/generate-entries`, {
+      const res = await apiFetch(`/api/quotes/${quoteId}/sections/${dictateSection.sectionId}/generate-entries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: dictatePromptText.trim(), labourOnly: dictateLabourOnly }),
@@ -420,31 +422,35 @@ function OfferDetailMobileInner({ quoteId }) {
     if (!quote) return;
     if (quote.status === 'sent') { setMode('revert'); return; }
     setSaving(true);
-    const orNull = (v) => (v === '' || v == null) ? null : v;
-    const payload = {
-      title:            metaForm.title,
-      offer_number:     orNull(metaForm.offer_number),
-      location:         orNull(metaForm.location),
-      work_type:        orNull(metaForm.work_type),
-      start_date:       orNull(metaForm.planned_start),
-      end_date:         orNull(metaForm.planned_end),
-      valid_until:      orNull(metaForm.valid_until),
-      payment_method:   orNull(metaForm.payment_method),
-      deposit_percent:  metaForm.deposit_pct !== '' ? Number(metaForm.deposit_pct) : null,
-      warranty_months:  metaForm.warranty_months !== '' ? Number(metaForm.warranty_months) : null,
-      tax_percent:      metaForm.tax_percent ?? 27,
-      offer_terms_text: orNull(metaForm.other_terms),
-    };
-    const res = await fetch(`/api/quotes/${quoteId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    setSaving(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
+    try {
+      const orNull = (v) => (v === '' || v == null) ? null : v;
+      const payload = {
+        title:            metaForm.title,
+        offer_number:     orNull(metaForm.offer_number),
+        location:         orNull(metaForm.location),
+        work_type:        orNull(metaForm.work_type),
+        start_date:       orNull(metaForm.planned_start),
+        end_date:         orNull(metaForm.planned_end),
+        valid_until:      orNull(metaForm.valid_until),
+        payment_method:   orNull(metaForm.payment_method),
+        deposit_percent:  metaForm.deposit_pct !== '' ? Number(metaForm.deposit_pct) : null,
+        warranty_months:  metaForm.warranty_months !== '' ? Number(metaForm.warranty_months) : null,
+        tax_percent:      metaForm.tax_percent ?? 27,
+        offer_terms_text: orNull(metaForm.other_terms),
+      };
+      const res = await apiFetch(`/api/quotes/${quoteId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      setSaving(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('saveError') });
+        return;
+      }
+      setQuote(prev => ({ ...prev, ...payload }));
+      setMode(null);
+    } finally {
+      setSaving(false);
     }
-    setQuote(prev => ({ ...prev, ...payload }));
-    setMode(null);
   };
 
   const handleDelete = async () => {
@@ -460,7 +466,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
   const handleRevert = async () => {
     if (guardReadOnly()) return;
-    const res = await fetch(`/api/quotes/${quoteId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'draft' }) });
+    const res = await apiFetch(`/api/quotes/${quoteId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'draft' }) });
     if (!res.ok) {
       const { absorbed, error } = await handleResponse(res);
       if (absorbed) return;
@@ -473,7 +479,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
   const handleDuplicate = async () => {
     if (!canCreateDoc) { setMode(null); setCreateGateOpen(true); return; }
-    const res = await fetch(`/api/quotes/${quoteId}/duplicate`, {
+    const res = await apiFetch(`/api/quotes/${quoteId}/duplicate`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: dupTitle, copyClient: dupClient, copySections: dupSecs }),
     });
@@ -505,28 +511,32 @@ function OfferDetailMobileInner({ quoteId }) {
   const handleTermsUpload = async (file) => {
     if (!file) return;
     setTermsUploading(true);
-    const fd = new FormData();
-    fd.append('file', file);
-    const res = await fetch(`/api/quotes/${quoteId}/terms-pdf`, { method: 'POST', body: fd });
-    setTermsUploading(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('errorUnknown') });
-      return;
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await apiFetch(`/api/quotes/${quoteId}/terms-pdf`, { method: 'POST', body: fd });
+      setTermsUploading(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('errorUnknown') });
+        return;
+      }
+      const data = await res.json();
+      const newAtts = data.quote?.terms_attachments || [];
+      setTermsLocal({ attachments: newAtts });
+      setSendSelectedTerms(p => ({ ...p, fileIds: newAtts.map(a => a.id) }));
+      if (quoteTermsRef.current) quoteTermsRef.current.value = '';
+    } finally {
+      setTermsUploading(false);
     }
-    const data = await res.json();
-    const newAtts = data.quote?.terms_attachments || [];
-    setTermsLocal({ attachments: newAtts });
-    setSendSelectedTerms(p => ({ ...p, fileIds: newAtts.map(a => a.id) }));
-    if (quoteTermsRef.current) quoteTermsRef.current.value = '';
   };
 
   const handleTermsDelete = async (attId) => {
     setTermsLocal(p => ({ ...p, attachments: (p?.attachments || []).filter(a => a.id !== attId) }));
     setSendSelectedTerms(p => ({ ...p, fileIds: p.fileIds.filter(x => x !== attId) }));
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/terms-pdf?fileId=${attId}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/quotes/${quoteId}/terms-pdf?fileId=${attId}`, { method: 'DELETE' });
       if (!res.ok) {
         const { absorbed, error } = await handleResponse(res);
         if (absorbed) { setTermsLocal(p => ({ ...p, attachments: quote?.terms_attachments || [] })); setSendSelectedTerms(p => ({ ...p, fileIds: (quote?.terms_attachments || []).map(a => a.id) })); return; }
@@ -548,25 +558,29 @@ function OfferDetailMobileInner({ quoteId }) {
       return;
     }
     setSendLoading(true);
-    const res = await fetch(`/api/quotes/${quoteId}/send`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to_email: email, selectedTerms: sendSelectedTerms }),
-    });
-    setSendLoading(false);
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('errorUnknown') });
-      return;
+    try {
+      const res = await apiFetch(`/api/quotes/${quoteId}/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to_email: email, selectedTerms: sendSelectedTerms }),
+      });
+      setSendLoading(false);
+      if (!res.ok) {
+        const { absorbed, error } = await handleResponse(res);
+        if (absorbed) return;
+        setAlertModal({ open: true, message: error || t('errorUnknown') });
+        return;
+      }
+      setMode(null);
+      setQuote(q => ({ ...q, status: 'sent' }));
+    } finally {
+      setSendLoading(false);
     }
-    setMode(null);
-    setQuote(q => ({ ...q, status: 'sent' }));
   };
 
   const handleClientAttach = async (clientId) => {
     if (guardReadOnly()) return;
-    const res = await fetch(`/api/quotes/${quoteId}`, {
+    const res = await apiFetch(`/api/quotes/${quoteId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ client_id: clientId }),
@@ -596,7 +610,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
   const handleClientRemove = async () => {
     if (guardReadOnly()) return;
-    const res = await fetch(`/api/quotes/${quoteId}`, {
+    const res = await apiFetch(`/api/quotes/${quoteId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ client_id: null }),
@@ -969,7 +983,7 @@ function OfferDetailMobileInner({ quoteId }) {
                           processed.forEach(f => form.append('files', f));
                           form.append('owner_type', 'quote_section');
                           form.append('owner_id', sec.id);
-                          const res = await fetch(`/api/quotes/${quoteId}/media`, { method: 'POST', body: form });
+                          const res = await apiFetch(`/api/quotes/${quoteId}/media`, { method: 'POST', body: form });
                           if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
                           const { media } = await res.json();
                           setMediaItems(prev => [...prev, ...media]);
@@ -1233,7 +1247,7 @@ function OfferDetailMobileInner({ quoteId }) {
             setMode('hist');
             setHistLoading(true);
             try {
-              const r = await fetch(`/api/quotes/${quoteId}/history?limit=20`);
+              const r = await apiFetch(`/api/quotes/${quoteId}/history?limit=20`);
               const j = r.ok ? await r.json() : { history: [] };
               setHistory(j.history || []);
             } catch { /* non-critical */ } finally { setHistLoading(false); }
@@ -1758,7 +1772,7 @@ function OfferDetailMobileInner({ quoteId }) {
             processed.forEach(f => form.append('files', f));
             form.append('owner_type', ownType);
             form.append('owner_id',   ownId);
-            const res = await fetch(`/api/quotes/${quoteId}/media`, { method: 'POST', body: form });
+            const res = await apiFetch(`/api/quotes/${quoteId}/media`, { method: 'POST', body: form });
             if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
             const { media } = await res.json();
             setMediaItems(prev => [...prev, ...media]);
@@ -1769,7 +1783,7 @@ function OfferDetailMobileInner({ quoteId }) {
         const handleDelete = async (item) => {
           setMediaDeleting(item.id);
           try {
-            const res = await fetch(`/api/quotes/${quoteId}/media/${item.id}`, { method: 'DELETE' });
+            const res = await apiFetch(`/api/quotes/${quoteId}/media/${item.id}`, { method: 'DELETE' });
             if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
             setMediaItems(prev => prev.filter(m => m.id !== item.id));
             if (lightboxCtx) setLightboxCtx(null);
@@ -1804,13 +1818,13 @@ function OfferDetailMobileInner({ quoteId }) {
                     triggerCount={triggerNew}
                     onSave={async (svg) => {
                       if (guardReadOnly()) return;
-                      const res = await fetch(`/api/quotes/${quoteId}/drawings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg_data: svg, section_id: sectionId }) });
+                      const res = await apiFetch(`/api/quotes/${quoteId}/drawings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg_data: svg, section_id: sectionId }) });
                       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Hiba');
                       const { drawing } = await res.json();
                       setQuoteDrawings(prev => [...prev, drawing]);
                     }}
                     onDelete={async (drawingId) => {
-                      await fetch(`/api/quotes/${quoteId}/drawings/${drawingId}`, { method: 'DELETE' });
+                      await apiFetch(`/api/quotes/${quoteId}/drawings/${drawingId}`, { method: 'DELETE' });
                       setQuoteDrawings(prev => prev.filter(d => d.id !== drawingId));
                     }}
                   />
@@ -2012,6 +2026,7 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
   const handleSave = async () => {
     if (!name.trim()) { setErr(t('sectionNameRequired')); return; }
     setSaving(true);
+    try {
     setErr('');
     const payload = {
       name: name.trim(),
@@ -2025,7 +2040,7 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
       const url = isNew
         ? `/api/quotes/${quoteId}/sections`
         : `/api/quotes/${quoteId}/sections/${initial.id}`;
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: isNew ? 'POST' : 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -2039,6 +2054,9 @@ function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, o
       await onSave();
     } catch {
       setErr(t('sectionSaveError'));
+      setSaving(false);
+    }
+    } finally {
       setSaving(false);
     }
   };

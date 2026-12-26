@@ -6,6 +6,7 @@ import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, X } from 'lucide-
 import MediaThumb from '@/components/MediaThumb';
 import Modal from '@/components/Modal';
 import { processMediaFile } from '@/lib/mediaGate';
+import { apiFetch } from '@/lib/apiFetch';
 
 const ACCEPT_MEDIA = 'image/*,video/*';
 const ACCEPT_DOCS  = 'application/pdf,.pdf';
@@ -54,7 +55,7 @@ export default function QuoteMediaModal({ isOpen, onClose, quoteId, ownerType, o
       processed.forEach(f => form.append('files', f));
       form.append('owner_type', ownerType);
       form.append('owner_id',   ownerId);
-      const res = await fetch(`/api/quotes/${quoteId}/media`, { method: 'POST', body: form });
+      const res = await apiFetch(`/api/quotes/${quoteId}/media`, { quiet: true, method: 'POST', body: form });
       if (!res.ok) { const { error: e } = await res.json().catch(() => ({})); throw new Error(e || 'Hiba'); }
       const { media } = await res.json();
       onUploaded?.(media);
@@ -65,7 +66,7 @@ export default function QuoteMediaModal({ isOpen, onClose, quoteId, ownerType, o
   const handleDelete = async (item) => {
     setDeleting(item.id); setError('');
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/media/${item.id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/quotes/${quoteId}/media/${item.id}`, { quiet: true, method: 'DELETE' });
       if (!res.ok) { const { error: e } = await res.json().catch(() => ({})); throw new Error(e || 'Hiba'); }
       onDeleted?.(item.id);
       if (lightboxIdx !== null && images[lightboxIdx]?.id === item.id) setLightboxIdx(null);

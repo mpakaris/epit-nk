@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import FloatingNav from './mobile/FloatingNav';
 import NotificationBell from './NotificationBell';
+import { apiFetch } from '@/lib/apiFetch';
 
 // Build a reverse map of localized-first-segment → canonical-first-segment
 // so we can highlight the correct nav item regardless of the user's locale.
@@ -117,7 +118,7 @@ export default function Sidebar() {
   // Fetch unread leads count for the Weboldalam badge (non-superadmin only)
   useEffect(() => {
     if (isSuperAdmin || impersonating) return;
-    fetch('/api/website/leads/unread')
+    apiFetch('/api/website/leads/unread')
       .then(r => r.json())
       .then(d => setWebsiteUnread(d.count || 0))
       .catch(() => {});
@@ -126,7 +127,7 @@ export default function Sidebar() {
   // Fetch pending invitation count for the Kollektívák badge
   useEffect(() => {
     if (!currentUser || isSuperAdmin || impersonating || isDemoMode) return;
-    fetch('/api/collectives/my-invitations')
+    apiFetch('/api/collectives/my-invitations')
       .then(r => r.ok ? r.json() : { invitations: [] })
       .then(d => setInvitationCount((d.invitations || []).length))
       .catch(() => {});
@@ -135,7 +136,7 @@ export default function Sidebar() {
   // Fetch cross-workspace aggregate counts (personal + all collectives)
   useEffect(() => {
     if (!currentUser || (isSuperAdmin && !impersonating) || isDemoMode) return;
-    fetch('/api/counts')
+    apiFetch('/api/counts')
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d) setTotalCounts(d); })
       .catch(() => {});

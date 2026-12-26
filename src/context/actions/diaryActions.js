@@ -1,9 +1,10 @@
 import { processMediaFiles } from '@/lib/mediaGate';
 import { canMutateEntry } from '@/lib/permissions';
+import { apiFetch } from '@/lib/apiFetch';
 
 export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntriesByProject, uid, isEffectiveSuperAdmin, collectives, effectiveUser }) {
   const fetchDiaryEntries = async (projectId) => {
-    const res = await fetch(`/api/diary?project_id=${projectId}`);
+    const res = await apiFetch(`/api/diary?project_id=${projectId}`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Hiba a napló betöltésekor');
     setDiaryEntriesByProject(prev => ({ ...prev, [projectId]: data.entries }));
@@ -11,7 +12,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
   };
 
   const createDiaryEntry = async ({ projectId, title, body, entryDate, photoIds = [], workType, internalNote, clientNote, isPublic = false, roomId }) => {
-    const res = await fetch('/api/diary', {
+    const res = await apiFetch('/api/diary', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ project_id: projectId, title, body, entry_date: entryDate, photo_ids: photoIds, work_type: workType, internal_note: internalNote, client_note: clientNote, is_public: isPublic, room_id: roomId || null }),
@@ -33,7 +34,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
       if (!canMutateEntry({ doc: proj, entry: { ...entry, user_id: entry.created_by }, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
-    const res = await fetch(`/api/diary/${entryId}`, {
+    const res = await apiFetch(`/api/diary/${entryId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -51,7 +52,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
   };
 
   const deleteDiaryEntry = async (entryId, projectId) => {
-    const res = await fetch(`/api/diary/${entryId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/diary/${entryId}`, { method: 'DELETE' });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Hiba a törléskor');
     if (projectId) {
@@ -63,7 +64,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
   };
 
   const deleteDiaryPhoto = async (photoId, projectId) => {
-    const res = await fetch(`/api/diary/photos/${photoId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/diary/photos/${photoId}`, { method: 'DELETE' });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Hiba a fotó törlésekor');
     setDiaryEntriesByProject(prev => {
@@ -84,7 +85,7 @@ export function makeDiaryActions({ diaryEntriesByProject, projects, setDiaryEntr
     for (const file of processed) formData.append('files', file);
     formData.append('project_id', projectId);
     formData.append('is_private', String(isPrivate));
-    const res = await fetch('/api/diary/upload', { method: 'POST', body: formData });
+    const res = await apiFetch('/api/diary/upload', { method: 'POST', body: formData });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Hiba a fotók feltöltésekor');
     return data.photos;

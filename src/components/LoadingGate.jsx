@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import CrashScreen from '@/components/feedback/CrashScreen';
 import { useApp } from '@/context/AppContext';
 import { usePathname } from 'next/navigation';
 import WelcomeModal from '@/components/WelcomeModal';
@@ -12,13 +14,26 @@ const IcoMenu = (
 );
 
 export default function LoadingGate({ children }) {
-  const { loading, dataReady, showWelcome } = useApp();
+  const { loading, dataReady, loadError, showWelcome, logout } = useApp();
+  const t = useTranslations('feedback');
   const pathname = usePathname();
   const isPublic = PUBLIC_EXACT.includes(pathname) || PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix));
 
   // Block render until BOTH the auth check (loading) and the data fetch (dataReady) are done.
   // Without checking dataReady, there is a brief window where loading=false but dataReady=false
   // and per-page guards would flash "Betöltés..." before the gate fires.
+  if (!isPublic && !loading && loadError && !dataReady) {
+    // A reload repeats the whole startup, for the profile as well as for the data.
+    return (
+      <CrashScreen
+        title={t('loadFailed')}
+        action={t('retry')}
+        onAction={() => window.location.reload()}
+        link={{ href: '/', label: t('signOut'), onClick: (e) => { e.preventDefault(); logout(); } }}
+      />
+    );
+  }
+
   if (!isPublic && (loading || !dataReady)) {
     return (
       <div style={{

@@ -1,5 +1,6 @@
 import { canMutateEntry } from '@/lib/permissions';
 import { throwOnError } from '@/lib/ReadOnlyError';
+import { apiFetch } from '@/lib/apiFetch';
 
 export function makeQuoteActions({
   quotes, quoteEntries, quoteSections, users,
@@ -9,7 +10,7 @@ export function makeQuoteActions({
   const createQuote = async ({ title, location, workType, description, startDate, endDate, clientId, sharedWith = [], taxPercent = 27, collectiveId: collectiveIdOverride, surveyId, jobId, preCheckId }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
     const targetCollectiveId = collectiveIdOverride !== undefined ? collectiveIdOverride : (activeCollectiveId ?? null);
-    const res = await fetch('/api/quotes', {
+    const res = await apiFetch('/api/quotes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -44,7 +45,7 @@ export function makeQuoteActions({
   };
 
   const updateQuote = async (quoteId, fields) => {
-    const res = await fetch(`/api/quotes/${quoteId}`, {
+    const res = await apiFetch(`/api/quotes/${quoteId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -62,7 +63,7 @@ export function makeQuoteActions({
   const updateQuoteStatus = (quoteId, status) => updateQuote(quoteId, { status });
 
   const deleteQuote = async (quoteId) => {
-    const res = await fetch(`/api/quotes/${quoteId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/quotes/${quoteId}`, { method: 'DELETE' });
     const data = await res.json();
     // 404 means already deleted — still clean up local state
     if (!res.ok && res.status !== 404) throw new Error(data.error || 'Hiba az ajánlat törlésekor');
@@ -80,7 +81,7 @@ export function makeQuoteActions({
   // ---- Quote sections ---------------------------------------------------------
 
   const createQuoteSection = async (quoteId, { name, description, width_m, length_m, height_m, window_count, door_count, survey_entry_id, sort_order, start_date, end_date }) => {
-    const res = await fetch(`/api/quotes/${quoteId}/sections`, {
+    const res = await apiFetch(`/api/quotes/${quoteId}/sections`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, description, width_m, length_m, height_m, window_count, door_count, survey_entry_id, sort_order, start_date, end_date }),
@@ -96,7 +97,7 @@ export function makeQuoteActions({
     const section = quoteSections.find(s => s.id === sectionId);
     if (quote && !canMutateEntry({ doc: quote, entry: section, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/quotes/${quoteId}/sections/${sectionId}`, {
+    const res = await apiFetch(`/api/quotes/${quoteId}/sections/${sectionId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -112,7 +113,7 @@ export function makeQuoteActions({
     const section = quoteSections.find(s => s.id === sectionId);
     if (quote && !canMutateEntry({ doc: quote, entry: section, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/quotes/${quoteId}/sections/${sectionId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/quotes/${quoteId}/sections/${sectionId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a törléskor');
     setQuoteSections(prev => prev.filter(s => s.id !== sectionId));
@@ -158,7 +159,7 @@ export function makeQuoteActions({
       pricing_product_image_url: product?.pricing_product_image_url || null,
       pricing_product_url: product?.pricing_product_url || null,
     };
-    const res = await fetch(`/api/quotes/${quoteId}/entries`, {
+    const res = await apiFetch(`/api/quotes/${quoteId}/entries`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -175,7 +176,7 @@ export function makeQuoteActions({
     const quote = quotes.find(q => q.id === entry.quote_id);
     if (quote && !canMutateEntry({ doc: quote, entry, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/quotes/${entry.quote_id}/entries/${entryId}`, {
+    const res = await apiFetch(`/api/quotes/${entry.quote_id}/entries/${entryId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -192,14 +193,14 @@ export function makeQuoteActions({
     const quote = quotes.find(q => q.id === entry.quote_id);
     if (quote && !canMutateEntry({ doc: quote, entry, uid, isEffectiveSuperAdmin, collectives }))
       throw new Error('Nincs jogosultsága!');
-    const res = await fetch(`/api/quotes/${entry.quote_id}/entries/${entryId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/quotes/${entry.quote_id}/entries/${entryId}`, { method: 'DELETE' });
     const data = await res.json();
     throwOnError(res, data, 'Hiba a tétel törlésekor');
     setQuoteEntries(prev => prev.filter(e => e.id !== entryId));
   };
 
   const convertQuoteToProject = async (quoteId) => {
-    const res = await fetch(`/api/quotes/${quoteId}/accept`, { method: 'POST' });
+    const res = await apiFetch(`/api/quotes/${quoteId}/accept`, { method: 'POST' });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(body.error || 'Hiba történt. Kérjük, próbáld újra.');

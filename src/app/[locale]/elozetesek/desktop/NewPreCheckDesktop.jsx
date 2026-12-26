@@ -11,6 +11,7 @@ import AudioRecorder from '@/components/AudioRecorder';
 import { PC_FIXED_QUESTIONS } from '@/lib/preCheckQuestions';
 import { LIMIT } from '@/lib/textLimits';
 import SendPreCheck from './SendPreCheck';
+import { apiFetch } from '@/lib/apiFetch';
 
 const FIELD = { display: 'flex', flexDirection: 'column', gap: 6 };
 
@@ -40,7 +41,7 @@ export default function NewPreCheckDesktop() {
   const post = async (url, body) => {
     setBusy(true); setError('');
     try {
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await apiFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(data.error || tc('genericError')); return null; }
       return data;

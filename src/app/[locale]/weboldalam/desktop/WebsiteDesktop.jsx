@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
 import SlugCard from './SlugCard';
+import { apiFetch } from '@/lib/apiFetch';
 
 const DEMO_WB_LS_KEY = 'okosszaki_demo_website_builder';
 
@@ -201,7 +202,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
   }, []);
 
   useEffect(() => {
-    fetch(`/api/trades?locale=${locale}`).then(r => r.json()).then(d => setTrades(d.trades || []));
+    apiFetch(`/api/trades?locale=${locale}`).then(r => r.json()).then(d => setTrades(d.trades || []));
   }, [locale]);
 
   useEffect(() => {
@@ -223,7 +224,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
       return;
     }
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ theme: next }),
@@ -244,7 +245,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
     clearTimeout(saveTimers.current[updated.section_type]);
     saveTimers.current[updated.section_type] = setTimeout(async () => {
       try {
-        const r = await fetch('/api/website', {
+        const r = await apiFetch('/api/website', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sections: [updated] }),
@@ -265,12 +266,12 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
     setPublishing(true);
     setError('');
     try {
-      const sr = await fetch('/api/website', {
+      const sr = await apiFetch('/api/website', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sections }),
       });
       if (!sr.ok) { const d = await sr.json(); setError(d.error || t('saveError')); return; }
-      const pr = await fetch('/api/website', {
+      const pr = await apiFetch('/api/website', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'publish' }),
       });
@@ -288,7 +289,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
     setCustomTrade('');
     setTradeSaving(true); setTradeSaveOk(false);
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ trade_id: newTradeId || null, custom_trade: null }),
       });
@@ -307,7 +308,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
     if (!customTrade.trim()) return;
     setSettingsTradeId('');
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ trade_id: null, custom_trade: customTrade.trim() }),
       });

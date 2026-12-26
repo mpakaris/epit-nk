@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Loader2, Send } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 /** Approve, mark paid and email an expense to the client (desktop). The API checks every action again. */
 export default function InvoiceActions({ invoice, canApprove, canTogglePaid, canSend, clientEmail, onChanged }) {
@@ -22,7 +23,7 @@ export default function InvoiceActions({ invoice, canApprove, canTogglePaid, can
   const call = async (key, url, method, body) => {
     setBusy(key); setError(''); setDone('');
     try {
-      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+      const res = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(data.error || t('saveError')); return null; }
       return data;

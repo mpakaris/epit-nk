@@ -14,6 +14,7 @@ import AreaSummary, { WINDOW_M2, DOOR_M2, PILL_STYLE } from './AreaSummary';
 import SectionPhotoZone from './SectionPhotoZone';
 import { TYPE_ICONS, TYPE_COLORS, QUOTE_ENTRY_LABELS } from './constants';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function SectionCard({ section, surveyEntry, surveyId, quoteId, canEdit, isQuoteOwner, currentUserId, onDelete, onAddEntry, onEditEntry, onDeleteEntry, sectionEntries, quote, onEntriesGenerated, sectionMediaItems = [] }) {
   const { updateQuoteSection, activeCollectiveId, createQuoteEntry, deleteQuoteEntry, userCurrency } = useApp();
@@ -34,7 +35,7 @@ export default function SectionCard({ section, surveyEntry, surveyId, quoteId, c
     setAudioError('');
     setAudioGenerating(true);
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/sections/${section.id}/generate-entries`, {
+      const res = await apiFetch(`/api/quotes/${quoteId}/sections/${section.id}/generate-entries`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript }),

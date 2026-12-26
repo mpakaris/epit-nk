@@ -1,10 +1,11 @@
 import { planPrice } from '@/lib/prices';
+import { apiFetch } from '@/lib/apiFetch';
 export async function loadCollectivesData() {
   const [colRes, invRes, myInvRes, transferRes] = await Promise.all([
-    fetch('/api/collectives', { cache: 'no-store' }),
-    fetch('/api/collectives/invitations', { cache: 'no-store' }),
-    fetch('/api/collectives/my-invitations', { cache: 'no-store' }),
-    fetch('/api/transfer-requests', { cache: 'no-store' }),
+    apiFetch('/api/collectives', { cache: 'no-store' }),
+    apiFetch('/api/collectives/invitations', { cache: 'no-store' }),
+    apiFetch('/api/collectives/my-invitations', { cache: 'no-store' }),
+    apiFetch('/api/transfer-requests', { cache: 'no-store' }),
   ]);
   return {
     colData:      colRes.ok      ? await colRes.json()      : { collectives: [] },
@@ -15,7 +16,7 @@ export async function loadCollectivesData() {
 }
 
 export async function createCollective(name) {
-  const res = await fetch('/api/collectives', {
+  const res = await apiFetch('/api/collectives', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
@@ -25,7 +26,7 @@ export async function createCollective(name) {
 }
 
 export async function renameCollective(id, name) {
-  const res = await fetch(`/api/collectives/${id}`, {
+  const res = await apiFetch(`/api/collectives/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
@@ -34,7 +35,7 @@ export async function renameCollective(id, name) {
 }
 
 export async function deleteCollective(id, transferDocs = false) {
-  const res = await fetch(`/api/collectives/${id}`, {
+  const res = await apiFetch(`/api/collectives/${id}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ transfer_docs: transferDocs }),
@@ -43,7 +44,7 @@ export async function deleteCollective(id, transferDocs = false) {
 }
 
 export async function inviteMember(collectiveId, email) {
-  const res = await fetch(`/api/collectives/${collectiveId}/invite`, {
+  const res = await apiFetch(`/api/collectives/${collectiveId}/invite`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email }),
@@ -52,21 +53,21 @@ export async function inviteMember(collectiveId, email) {
 }
 
 export async function retractInvitation(invitationId) {
-  const res = await fetch(`/api/collectives/invitations/${invitationId}`, { method: 'DELETE' });
+  const res = await apiFetch(`/api/collectives/invitations/${invitationId}`, { method: 'DELETE' });
   return { ok: res.ok, data: await res.json() };
 }
 
 export async function respondToInvitation(token, action) {
-  const res = await fetch(`/api/invitations/${token}/${action}`, { method: 'POST' });
+  const res = await apiFetch(`/api/invitations/${token}/${action}`, { method: 'POST' });
   return { ok: res.ok, data: await res.json() };
 }
 
 export async function updateMember(collectiveId, userId, action) {
   if (action === 'remove') {
-    const res = await fetch(`/api/collectives/${collectiveId}/members/${userId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/collectives/${collectiveId}/members/${userId}`, { method: 'DELETE' });
     return { ok: res.ok, data: await res.json() };
   }
-  const res = await fetch(`/api/collectives/${collectiveId}/members/${userId}`, {
+  const res = await apiFetch(`/api/collectives/${collectiveId}/members/${userId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action }),
@@ -75,7 +76,7 @@ export async function updateMember(collectiveId, userId, action) {
 }
 
 export async function respondToTransfer(requestId, action) {
-  const res = await fetch(`/api/transfer-requests/${requestId}`, {
+  const res = await apiFetch(`/api/transfer-requests/${requestId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action }),

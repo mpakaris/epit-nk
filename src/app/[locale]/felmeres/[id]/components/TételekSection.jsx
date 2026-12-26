@@ -26,6 +26,7 @@ export const ITEM_TYPE_COLORS = {
 export const ITEM_TYPE_LABEL_KEYS = { material: 'itemsTypeAnyag', labour: 'itemsTypeMunkadij', equipment: 'itemsTypeEszkozberles', transport: 'itemsTypeSzallitas', other: 'itemsTypeEgyeb' };
 import { UNITS_BY_TYPE as ITEM_UNITS_BY_TYPE, ALL_UNIT_KEYS as ALL_UNITS, DEFAULT_UNIT_BY_TYPE, getUnitLabel } from '@/lib/surveyUnits';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ── Infer type for legacy items saved before entry_type was introduced ─────────
 
@@ -239,7 +240,7 @@ export default function TételekSection({ surveyId, entry, canAdd, canEditAll = 
     const extraFields = {};
 
     try {
-      const res = await fetch(`/api/surveys/${surveyId}/entries/${entry.id}/fill-entry`, {
+      const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entry.id}/fill-entry`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: text }),

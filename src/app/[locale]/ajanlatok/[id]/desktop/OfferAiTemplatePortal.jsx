@@ -7,6 +7,7 @@ import Modal from '@/components/Modal';
 import AudioRecorder from '@/components/AudioRecorder';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 async function errorOf(res, fallback) {
   const { error } = await res.json().catch(() => ({}));
@@ -29,7 +30,7 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
     setBusy(true); setError('');
     try {
       // New items first: a failure must not leave the section empty
-      const results = await Promise.all(entries.map(e => fetch(`/api/quotes/${quoteId}/entries`, {
+      const results = await Promise.all(entries.map(e => apiFetch(`/api/quotes/${quoteId}/entries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -56,7 +57,7 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
         return;
       }
       if (replace) {
-        await Promise.all(existing.map(e => fetch(`/api/quotes/${quoteId}/entries/${e.id}`, { method: 'DELETE' })));
+        await Promise.all(existing.map(e => apiFetch(`/api/quotes/${quoteId}/entries/${e.id}`, { method: 'DELETE' })));
       }
       await onDone();
       onClose();
@@ -69,7 +70,7 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
   const generate = async () => {
     setBusy(true); setError('');
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/sections/${section.id}/generate-entries`, {
+      const res = await apiFetch(`/api/quotes/${quoteId}/sections/${section.id}/generate-entries`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: text.trim(), labourOnly }),
@@ -140,7 +141,7 @@ export function TemplateModal({ quoteId, section, existingCount, onDone, onClose
   const [noDims, setNoDims] = useState(false);
 
   useEffect(() => {
-    fetch('/api/sablonok')
+    apiFetch('/api/sablonok', { quiet: true })
       .then(r => (r.ok ? r.json() : Promise.reject()))
       .then(d => setData({ platform: d.platform || [], user: d.user || [] }))
       .catch(() => { setData({ platform: [], user: [] }); setError(t('itemsTemplateLoadError')); });
@@ -149,7 +150,7 @@ export function TemplateModal({ quoteId, section, existingCount, onDone, onClose
   const apply = async (mode) => {
     setBusy(true); setError('');
     try {
-      const res = await fetch(`/api/quotes/${quoteId}/sections/${section.id}/apply-template`, {
+      const res = await apiFetch(`/api/quotes/${quoteId}/sections/${section.id}/apply-template`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ template_id: selected.id, mode }),

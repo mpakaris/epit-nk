@@ -12,6 +12,7 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import PageSpinner from '@/components/PageSpinner';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#06302C';
@@ -354,7 +355,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
     setShowProductPicker(true);
     if (q.length >= 2) {
       setProductSearching(true);
-      fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
+      apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q)}`)
         .then(r => r.json()).then(d => setProductResults(d.products || []))
         .catch(() => {}).finally(() => setProductSearching(false));
     }
@@ -610,7 +611,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
                   if (q.trim().length < 2) { setProductResults([]); return; }
                   setProductSearching(true);
                   try {
-                    const r = await fetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
+                    const r = await apiFetch(`/api/sablonok/product-search?q=${encodeURIComponent(q.trim())}`);
                     setProductResults((await r.json()).products || []);
                   } catch {}
                   setProductSearching(false);
@@ -704,7 +705,7 @@ export function TemplatePickerSheet({ onApply, onClose, tM, tc }) {
   const [appliedCount, setAppliedCount] = useState(0);
 
   useEffect(() => {
-    fetch('/api/sablonok')
+    apiFetch('/api/sablonok', { quiet: true })
       .then(r => r.json())
       .then(data => { setPlatform(data.platform || []); setUserTmpls(data.user || []); })
       .catch(() => setError(true))
@@ -1044,7 +1045,7 @@ function ItemsMobileInner() {
     let description = text;
     const extraFields = {};
     try {
-      const res = await fetch(`/api/surveys/${surveyId}/entries/${entryId}/fill-entry`, {
+      const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entryId}/fill-entry`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: text }),

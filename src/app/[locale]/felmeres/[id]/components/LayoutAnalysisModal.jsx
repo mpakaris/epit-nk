@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Sparkles, Loader2, Check, AlertCircle } from 'lucide-react';
 import Modal from '@/components/Modal';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function LayoutAnalysisModal({ surveyId, layout, existingEntries = [], onClose, onCreated, createSurveyEntry }) {
   const t = useTranslations('surveyDetail');
@@ -20,7 +21,7 @@ export default function LayoutAnalysisModal({ surveyId, layout, existingEntries 
     setStep('analyzing');
     setError('');
     try {
-      const res = await fetch(`/api/surveys/${surveyId}/analyze-layout`, {
+      const res = await apiFetch(`/api/surveys/${surveyId}/analyze-layout`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageUrl: layout.drive_view_url }),

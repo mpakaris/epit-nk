@@ -5,6 +5,7 @@ import { Send, Loader2, Users } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useTranslations } from 'next-intl';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // Reusable collective chat widget.
 // Props:
@@ -34,7 +35,7 @@ export default function CollectiveChatSection({ collectiveId, projectId, quoteId
 
   // Initial load
   useEffect(() => {
-    fetch(buildUrl())
+    apiFetch(buildUrl())
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (!data) return;
@@ -49,7 +50,7 @@ export default function CollectiveChatSection({ collectiveId, projectId, quoteId
   // Poll every 30s for new messages (US-MSG-020)
   useEffect(() => {
     pollRef.current = setInterval(() => {
-      fetch(buildUrl())
+      apiFetch(buildUrl())
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           if (!data) return;
@@ -77,7 +78,7 @@ export default function CollectiveChatSection({ collectiveId, projectId, quoteId
     try {
       let res, data;
       if (threadId) {
-        res = await fetch(`/api/threads/${threadId}/messages`, {
+        res = await apiFetch(`/api/threads/${threadId}/messages`, { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message: text }),
@@ -86,7 +87,7 @@ export default function CollectiveChatSection({ collectiveId, projectId, quoteId
         const payload = { type: 'collective', collective_id: collectiveId, message: text };
         if (projectId) payload.project_id = projectId;
         if (quoteId)   payload.quote_id   = quoteId;
-        res = await fetch('/api/threads', {
+        res = await apiFetch('/api/threads', { quiet: true,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),

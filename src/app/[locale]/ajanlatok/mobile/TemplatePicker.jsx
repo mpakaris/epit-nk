@@ -8,6 +8,7 @@ import { groupEntriesBySections, TEMPLATE_SECTIONS } from '@/lib/templateSection
 import { formatMoney } from '@/lib/constants';
 import Sheet from '@/components/mobile/Sheet';
 import { TYPE_META } from './OfferItemsMobile';
+import { apiFetch } from '@/lib/apiFetch';
 
 const TRADE_ORDER = [
   'burkoló','festő','gipszkartonos','kőműves',
@@ -178,7 +179,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
   const [noDimsWarning,setNoDimsWarning]= useState(false);
 
   useEffect(() => {
-    fetch('/api/sablonok')
+    apiFetch('/api/sablonok')
       .then(r => r.ok ? r.json() : { platform: [], user: [] })
       .then(d => setData({ platform: d.platform || [], user: d.user || [] }))
       .catch(() => {})
@@ -209,7 +210,7 @@ export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, 
         onClose();
         return;
       }
-      const res = await fetch(`/api/quotes/${quoteId}/sections/${sectionId}/apply-template`, {
+      const res = await apiFetch(`/api/quotes/${quoteId}/sections/${sectionId}/apply-template`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ template_id: templateId, mode }),

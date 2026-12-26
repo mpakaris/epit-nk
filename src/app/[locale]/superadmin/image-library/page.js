@@ -8,6 +8,7 @@ import {
   ArrowLeft, ShieldCheck, Upload, Trash2, Star, CheckCircle2,
   Loader2, Image as ImageIcon, X,
 } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function SuperadminImageLibraryPage() {
   const { isSuperAdmin, loading: appLoading } = useApp();
@@ -30,7 +31,7 @@ export default function SuperadminImageLibraryPage() {
     try {
       const params = new URLSearchParams();
       if (tradeFilter) params.set('trade_id', tradeFilter);
-      const res = await fetch(`/api/superadmin/image-library?${params}`);
+      const res = await apiFetch(`/api/superadmin/image-library?${params}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setImages(data.images);
@@ -44,8 +45,8 @@ export default function SuperadminImageLibraryPage() {
   useEffect(() => {
     if (!appLoading && isSuperAdmin) {
       fetchImages();
-      fetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
-      fetch('/api/superadmin/about-photo').then(r => r.json()).then(d => { if (d.url) setAboutPhotoUrl(d.url); });
+      apiFetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
+      apiFetch('/api/superadmin/about-photo').then(r => r.json()).then(d => { if (d.url) setAboutPhotoUrl(d.url); });
     }
   }, [appLoading, isSuperAdmin, fetchImages]);
 
@@ -56,7 +57,7 @@ export default function SuperadminImageLibraryPage() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await fetch('/api/superadmin/about-photo', { method: 'POST', body: fd });
+      const res = await apiFetch('/api/superadmin/about-photo', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setAboutPhotoUrl(data.url + '?t=' + Date.now());
@@ -79,7 +80,7 @@ export default function SuperadminImageLibraryPage() {
       files.forEach(f => fd.append('files', f));
       if (tradeFilter) fd.append('trade_id', tradeFilter);
       fd.append('orientation', 'horizontal');
-      const res = await fetch('/api/superadmin/image-library', { method: 'POST', body: fd });
+      const res = await apiFetch('/api/superadmin/image-library', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setImages(prev => [...data.images, ...prev]);
@@ -96,7 +97,7 @@ export default function SuperadminImageLibraryPage() {
   const handleSetHero = async (img) => {
     const next = !img.is_platform_hero;
     try {
-      const res = await fetch('/api/superadmin/image-library', {
+      const res = await apiFetch('/api/superadmin/image-library', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: img.id, is_platform_hero: next }),
@@ -117,7 +118,7 @@ export default function SuperadminImageLibraryPage() {
   const handleDelete = async (img) => {
     if (!confirm(`Biztosan törli ezt a képet?`)) return;
     try {
-      const res = await fetch('/api/superadmin/image-library', {
+      const res = await apiFetch('/api/superadmin/image-library', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: img.id }),

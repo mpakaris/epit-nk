@@ -11,6 +11,7 @@ import ImagePickerModal from '../components/ImagePickerModal';
 import QrModal from '../components/QrModal';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const HDR  = '#1A3A5C';
 const DEEP = '#121110';
@@ -245,7 +246,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   const flash = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(''), 2200); }, []);
 
   useEffect(() => {
-    fetch(`/api/trades?locale=${locale}`).then(r => r.json()).then(d => setTrades(d.trades || []));
+    apiFetch(`/api/trades?locale=${locale}`).then(r => r.json()).then(d => setTrades(d.trades || []));
   }, []);
 
   useEffect(() => {
@@ -265,7 +266,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
     if (!slug || slug.length < 3 || slug === website.slug) return;
     setSlugChecking(true);
     slugCheckTimer.current = setTimeout(async () => {
-      try { const r = await fetch(`/api/website/slug-check?slug=${encodeURIComponent(slug)}`); setSlugResult(await r.json()); }
+      try { const r = await apiFetch(`/api/website/slug-check?slug=${encodeURIComponent(slug)}`); setSlugResult(await r.json()); }
       finally { setSlugChecking(false); }
     }, 500);
   }, [website.slug]);
@@ -273,7 +274,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
   const updateTheme = async (next) => {
     setTheme(next);
     if (isDemoMode) { try { localStorage.setItem(DEMO_WB_LS_KEY, JSON.stringify({ sections, theme: next })); } catch {} return; }
-    try { const r = await fetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: next }) }); if (r.ok) flash(t('changesSaved')); } catch {}
+    try { const r = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: next }) }); if (r.ok) flash(t('changesSaved')); } catch {}
   };
 
   const updateSection = (updated) => {
@@ -285,7 +286,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
     if (isDemoMode) return;
     clearTimeout(saveTimers.current[updated.section_type]);
     saveTimers.current[updated.section_type] = setTimeout(async () => {
-      try { const r = await fetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sections: [updated] }) }); if (r.ok) flash(t('changesSaved')); } catch {}
+      try { const r = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sections: [updated] }) }); if (r.ok) flash(t('changesSaved')); } catch {}
     }, 700);
   };
 
@@ -294,9 +295,9 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
     setShowPublishWarning(false);
     setPublishing(true);
     try {
-      const sr = await fetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sections }) });
+      const sr = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sections }) });
       if (!sr.ok) return;
-      const pr = await fetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'publish' }) });
+      const pr = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'publish' }) });
       const d = await pr.json();
       if (pr.ok) { setWebsite(d.website); setSections(d.sections); flash(t('published')); setOpenSheet(null); }
     } finally { setPublishing(false); }
@@ -310,7 +311,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
     if (slugResult && !slugResult.available) { setSlugSaveErr(t('slugAlreadyTaken')); return; }
     setSlugSaving(true); setSlugSaveErr(''); setSlugSaveOk(false);
     try {
-      const r = await fetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_slug', slug: settingsSlug }) });
+      const r = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_slug', slug: settingsSlug }) });
       const d = await r.json();
       if (!r.ok) { setSlugSaveErr(d.error || t('savingError')); return; }
       setWebsite(d.website); setSlugSaveOk(true); setSlugResult(null);
@@ -325,7 +326,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
     setSettingsTradeId(newTradeId);
     setCustomTrade('');
     try {
-      const r = await fetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trade_id: newTradeId || null, custom_trade: null }) });
+      const r = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trade_id: newTradeId || null, custom_trade: null }) });
       const d = await r.json();
       if (r.ok) { setWebsite(d.website); flash(t('changesSaved')); }
     } catch {}
@@ -336,7 +337,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
     if (!customTrade.trim()) return;
     setSettingsTradeId('');
     try {
-      const r = await fetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trade_id: null, custom_trade: customTrade.trim() }) });
+      const r = await apiFetch('/api/website', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trade_id: null, custom_trade: customTrade.trim() }) });
       const d = await r.json();
       if (r.ok) { setWebsite(d.website); flash(t('changesSaved')); }
     } catch {}

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, BrainCircuit, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 function fmtDate(d) {
   if (!d) return '—';
@@ -56,7 +57,7 @@ export default function AiUsagePage() {
   const load = useCallback(async () => {
     setFetching(true);
     try {
-      const res  = await fetch(`/api/superadmin/ai-usage?month=${month}`);
+      const res  = await apiFetch(`/api/superadmin/ai-usage?month=${month}`);
       const data = await res.json();
       setRows(data.rows || []);
     } finally {

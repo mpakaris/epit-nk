@@ -21,6 +21,7 @@ import SectionCard from './components/SectionCard';
 import QrModal from './components/QrModal';
 import ImagePickerModal from './components/ImagePickerModal';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const DEMO_WB_LS_KEY = 'okosszaki_demo_website_builder';
 
@@ -59,7 +60,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
 
   // Load trades for settings tab
   useEffect(() => {
-    fetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
+    apiFetch('/api/trades').then(r => r.json()).then(d => setTrades(d.trades || []));
   }, []);
 
   // Slug uniqueness check (debounced)
@@ -70,7 +71,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
     setSlugChecking(true);
     slugCheckTimer.current = setTimeout(async () => {
       try {
-        const r = await fetch(`/api/website/slug-check?slug=${encodeURIComponent(slug)}`);
+        const r = await apiFetch(`/api/website/slug-check?slug=${encodeURIComponent(slug)}`);
         const d = await r.json();
         setSlugResult(d);
       } finally { setSlugChecking(false); }
@@ -97,7 +98,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
       return;
     }
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ theme: next }),
@@ -115,7 +116,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
     if (slugResult && !slugResult.available) { setSlugSaveErr(t('slugAlreadyTaken')); return; }
     setSlugSaving(true); setSlugSaveErr(''); setSlugSaveOk(false);
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'update_slug', slug: settingsSlug }),
@@ -135,7 +136,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
     setSettingsTradeId(newTradeId);
     setTradeSaving(true); setTradeSaveOk(false);
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ trade_id: newTradeId || null }),
@@ -177,7 +178,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
     clearTimeout(saveTimers.current[updated.section_type]);
     saveTimers.current[updated.section_type] = setTimeout(async () => {
       try {
-        const r = await fetch('/api/website', {
+        const r = await apiFetch('/api/website', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sections: [updated] }),
@@ -192,7 +193,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
     setSaving(true);
     setError('');
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sections }),
@@ -222,13 +223,13 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
     setPublishing(true);
     setError('');
     try {
-      const saveRes = await fetch('/api/website', {
+      const saveRes = await apiFetch('/api/website', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sections }),
       });
       if (!saveRes.ok) { const d = await saveRes.json(); setError(d.error || t('saveError')); return; }
-      const pubRes = await fetch('/api/website', {
+      const pubRes = await apiFetch('/api/website', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'publish' }),
@@ -249,7 +250,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
     if (isDemoMode) { showToast(t('demoPublishUnavailable')); return; }
     setPublishing(true);
     try {
-      const r = await fetch('/api/website', {
+      const r = await apiFetch('/api/website', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'unpublish' }),
@@ -687,7 +688,7 @@ export default function WeboldaPage() {
 
   useEffect(() => {
     if (!dataReady || !currentUser || (isSuperAdmin && !impersonating)) return;
-    fetch('/api/website')
+    apiFetch('/api/website')
       .then(r => r.json())
       .then(d => {
         setWebsite(d.website || null);

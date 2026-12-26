@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { AlertModal } from '@/components/Modal';
 import { ArrowLeft, ShieldCheck, RefreshCw, CheckCircle2, Edit3, X, Check } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 const KEY_ORDER = [
   'premium_monthly_huf',
@@ -27,7 +28,7 @@ export default function SuperadminPricingPage() {
   const fetchConfig = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/superadmin/pricing');
+      const res = await apiFetch('/api/superadmin/pricing');
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       const sorted = KEY_ORDER
@@ -52,7 +53,7 @@ export default function SuperadminPricingPage() {
     if (isNaN(val) || val < 0) { setAlertModal({ message: 'Érvényes számot adj meg.' }); return; }
     setSaving(editing.key);
     try {
-      const res = await fetch('/api/superadmin/pricing', {
+      const res = await apiFetch('/api/superadmin/pricing', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: editing.key, value: val }),

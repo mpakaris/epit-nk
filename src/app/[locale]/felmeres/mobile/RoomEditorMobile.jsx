@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const SURVEY_BG  = '#0A7F72';
 const SURVEY_INK = '#0A5C53';
@@ -173,7 +174,7 @@ export function RoomEditorSheet({ entry, surveyId, onClose, onCreate }) {
         await onCreate(fields);
         onClose();
       } else {
-        const res = await fetch(`/api/surveys/${surveyId}/entries/${entry.id}`, {
+        const res = await apiFetch(`/api/surveys/${surveyId}/entries/${entry.id}`, {
           method:  'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(fields),

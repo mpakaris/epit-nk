@@ -9,6 +9,7 @@ import {
   ArrowLeft, Globe, ShieldCheck, CheckCircle2, AlertCircle,
   Crown, Star, ExternalLink
 } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function SuperadminWebsitesPage() {
   const { isSuperAdmin, loading: appLoading } = useApp();
@@ -21,7 +22,7 @@ export default function SuperadminWebsitesPage() {
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/superadmin/websites');
+      const res = await apiFetch('/api/superadmin/websites');
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setUsers(data.users);
@@ -40,7 +41,7 @@ export default function SuperadminWebsitesPage() {
     setToggling(user.id);
     const next = !user.is_subscription_premium;
     try {
-      const res = await fetch('/api/superadmin/websites', {
+      const res = await apiFetch('/api/superadmin/websites', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user.id, is_subscription_premium: next }),

@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { DemoProvider } from '@/context/DemoContext';
+import FeedbackProvider from '@/components/feedback/FeedbackProvider';
 import DemoBanner from '@/components/demo/DemoBanner';
 import DesktopShell from '@/components/desktop/DesktopShell';
 
@@ -40,7 +41,7 @@ export default function DemoClientLayout({ locale, messages, isMobile, children 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <DemoProvider>
-        <DemoShell isMobile={isMobile}>{children}</DemoShell>
+        <FeedbackProvider><DemoShell isMobile={isMobile}>{children}</DemoShell></FeedbackProvider>
       </DemoProvider>
     </NextIntlClientProvider>
   );

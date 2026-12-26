@@ -1,4 +1,5 @@
 import { canMutateEntry } from '@/lib/permissions';
+import { apiFetch } from '@/lib/apiFetch';
 
 export function makeLabourActions({
   labourEntries, projects, setLabourEntries,
@@ -6,7 +7,7 @@ export function makeLabourActions({
 }) {
   const createLabourEntry = async ({ projectId, date, labourType, hours, hourlyRate, description, roomId, unit }) => {
     if (!effectiveUser) throw new Error('Bejelentkezés szükséges!');
-    const res = await fetch('/api/labour-entries', {
+    const res = await apiFetch('/api/labour-entries', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ projectId, date, labourType, hours, hourlyRate, description, roomId, unit }),
@@ -24,7 +25,7 @@ export function makeLabourActions({
       if (!canMutateEntry({ doc: proj, entry, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
-    const res = await fetch(`/api/labour-entries/${entryId}`, {
+    const res = await apiFetch(`/api/labour-entries/${entryId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -42,7 +43,7 @@ export function makeLabourActions({
       if (!canMutateEntry({ doc: proj, entry, uid, isEffectiveSuperAdmin, collectives }))
         throw new Error('Nincs jogosultsága!');
     }
-    const res = await fetch(`/api/labour-entries/${entryId}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/labour-entries/${entryId}`, { method: 'DELETE' });
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || 'Hiba a törléskor');
     setLabourEntries(prev => prev.filter(e => e.id !== entryId));

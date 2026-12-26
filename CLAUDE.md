@@ -112,14 +112,13 @@ Do not read `subscription_tier` directly for gating. Rules live in `FEATURE_GATE
 - API: `checkGate()`; creating a survey, quote or project (also duplicate, accept, appointment): `documentCreateBlock()`; AI routes: `aiPromptBlock()`.
 - UI: `useFeatureGate()`. Gate both layers.
 
-## R10 API errors on the client
-```js
-if (!res.ok) {
-  const { error } = await res.json().catch(() => ({}));
-  setAlert({ open: true, message: error || t('genericError') });
-  return;
-}
-```
+## R10 Errors, warnings, success
+One concept, described in `docs/design/feedback.md`. In short:
+- Call our API with `apiFetch` / `fetchJson`, never raw `fetch`. Failures then get a standard translated dialog unless the screen shows its own.
+- Inline form errors: pass `quiet: true`. Elsewhere use `useFeedback()` or `AlertModal`; `ConfirmModal` before destructive actions.
+- Check `res.ok`, reset busy state in `finally`, never show a raw `err.message` from the browser, and a failed load is not an empty list.
+
+---
 
 ## R11 Banner layout
 Icon + text + button: branch on `useMobile()` (desktop one row; mobile button on a second, right-aligned row). Never `flexWrap: 'wrap'`.
@@ -170,6 +169,14 @@ Before calling such a change done:
 3. Run `npx vitest run --config vitest.unit.config.mjs`.
 4. Search for other places with the same flaw (all writers of a field, mobile and desktop, POST and PATCH) and fix them too.
 5. A problem found but not fixed goes into `openTask.md` and into the reply. Update `security.md` when a finding opens or closes.
+
+## R20 File size, SOLID and reuse
+- **No source file over 500 lines.** Aim for under 350. (Translations, migrations and generated files are exempt.)
+- **Look before writing:** `src/components/` (incl. `Modal.jsx`, `mobile/`, `desktop/`), `src/hooks/`, `src/lib/`. Extend what exists. Never copy a component or helper into a second file.
+- **One job per file.** A screen only composes: sections and sheets get their own files and own their form state; data and handlers go into hooks; pure logic into `src/lib/`; API calls through `fetchJson` (`src/lib/api.js`; extend it if you need the status or error code).
+- **Share logic across mobile and desktop** (hooks, lib, API); keep UI separate (R1). A change to shared logic is checked on both.
+- Name files by what they do (not `Extras`, `Utils2`).
+- **Files already over the limit:** do not grow them. Put new code in a new file and extract the part you touch. Backlog: `docs/refactoring/mobile-code-map.md`.
 
 ---
 

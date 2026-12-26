@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { apiFetch } from '@/lib/apiFetch';
 
 /**
  * Manages outgoing transfer request state for list pages.
@@ -12,7 +13,7 @@ export function useTransferRequests({ dataReady, isDemoMode }) {
 
   useEffect(() => {
     if (!dataReady || isDemoMode) return;
-    fetch('/api/transfer-requests?outgoing=true')
+    apiFetch('/api/transfer-requests?outgoing=true')
       .then(r => r.ok ? r.json() : { requests: [] })
       .then(d => setOutgoingTransfers(d.requests || []))
       .catch(() => {});
@@ -22,7 +23,7 @@ export function useTransferRequests({ dataReady, isDemoMode }) {
     setOutgoingTransfers(prev => [...prev, request]);
 
   const retractTransfer = async (requestId) => {
-    const res = await fetch(`/api/transfer-requests/${requestId}`, {
+    const res = await apiFetch(`/api/transfer-requests/${requestId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'retract' }),

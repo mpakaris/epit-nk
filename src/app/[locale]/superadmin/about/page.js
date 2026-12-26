@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, ShieldCheck, Upload, Loader2, CheckCircle2, ExternalLink } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 export default function SuperadminAboutPhotoPage() {
   const { isSuperAdmin, loading: appLoading } = useApp();
@@ -14,7 +15,7 @@ export default function SuperadminAboutPhotoPage() {
 
   useEffect(() => {
     if (!appLoading && isSuperAdmin) {
-      fetch('/api/superadmin/about-photo')
+      apiFetch('/api/superadmin/about-photo')
         .then(r => r.json())
         .then(d => { if (d.url) setPhotoUrl(d.url); });
     }
@@ -28,7 +29,7 @@ export default function SuperadminAboutPhotoPage() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res  = await fetch('/api/superadmin/about-photo', { method: 'POST', body: fd });
+      const res  = await apiFetch('/api/superadmin/about-photo', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setPhotoUrl(data.url + '?t=' + Date.now());

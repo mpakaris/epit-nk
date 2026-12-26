@@ -9,6 +9,7 @@ import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import WorkspacePodStack from '@/components/desktop/WorkspacePodStack';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 export const STATUS_KEY = { pending: 'statusPending', submitted: 'statusSubmitted', closed: 'statusClosed' };
 
@@ -26,7 +27,7 @@ export default function PreCheckListDesktop() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/pre-checks?all=1')
+    apiFetch('/api/pre-checks?all=1', { quiet: true })
       .then(async res => {
         const data = await res.json();
         if (!res.ok) { if (!cancelled) { setRows([]); setError(data.error || tc('genericError')); } return; }

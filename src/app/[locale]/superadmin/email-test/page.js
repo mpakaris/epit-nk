@@ -9,6 +9,7 @@ import {
   Monitor, Smartphone, RefreshCw, X, ChevronRight,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // Groups for section headers in the sidebar list
 const GROUPS = ['Auth', 'Kollektíva', 'Dokumentum', 'Próbaidő'];
@@ -71,7 +72,7 @@ export default function EmailTestPage() {
     setPreviewLoading(true);
     setPreviewHtml('');
     try {
-      const res  = await fetch(`/api/superadmin/email/preview?type=${type}&locale=${loc}`);
+      const res  = await apiFetch(`/api/superadmin/email/preview?type=${type}&locale=${loc}`);
       const data = await res.json();
       if (res.ok) { setPreviewHtml(data.html); setPreviewSubj(data.subject); }
       else setPreviewHtml(`<p style="color:red;padding:20px;">Hiba: ${data.error}</p>`);
@@ -91,7 +92,7 @@ export default function EmailTestPage() {
     if (!selected) return;
     setSendStatus(prev => ({ ...prev, [selected.type]: { loading: true } }));
     try {
-      const res  = await fetch('/api/superadmin/email/test', {
+      const res  = await apiFetch('/api/superadmin/email/test', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ type: selected.type, to: to.trim(), locale }),

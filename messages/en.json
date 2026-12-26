@@ -3918,5 +3918,26 @@
     "noPublish": "may not be published",
     "publish": "Show on website",
     "hide": "Hide from website"
+  },
+  "feedback": {
+    "offline": "No internet connection. Check it and try again.",
+    "network": "The server could not be reached. Try again.",
+    "timeout": "The server took too long. Try again.",
+    "offlineWrite": "No internet connection. Your change may not be saved. Check before trying again.",
+    "networkWrite": "The connection dropped. Your change may not be saved. Check before trying again.",
+    "timeoutWrite": "No answer received. Your change may not be saved. Check before trying again.",
+    "server": "Something went wrong on the server. Try again later.",
+    "auth": "Your session has ended. Sign in again.",
+    "forbidden": "You do not have permission for this.",
+    "notfound": "That item was not found.",
+    "toolarge": "The file is too large.",
+    "busy": "Too many requests. Wait a moment and try again.",
+    "readonly": "This document is read-only.",
+    "frozen": "This collective cannot be changed at the moment.",
+    "rejected": "That did not work.",
+    "signIn": "Sign in",
+    "loadFailed": "Your data could not be loaded.",
+    "retry": "Try again",
+    "signOut": "Sign out"
   }
 }

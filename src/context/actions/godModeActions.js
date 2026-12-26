@@ -1,3 +1,5 @@
+
+import { apiFetch } from '@/lib/apiFetch';
 export function makeGodModeActions({
   isSuperAdmin, currentUser,
   setImpersonating, setImpersonatingCollectives, setCurrentUser, setDataReady, setContextSwitching,
@@ -6,7 +8,7 @@ export function makeGodModeActions({
   refreshSupabaseData, router, setGodCookie, clearGodCookie,
 }) {
   const _loadEntityData = async () => {
-    const res = await fetch('/api/entity/data', { cache: 'no-store' });
+    const res = await apiFetch('/api/entity/data', { cache: 'no-store' });
     if (!res.ok) return;
     const d = await res.json();
     setUsers(d.users || []);
@@ -24,7 +26,7 @@ export function makeGodModeActions({
   const startImpersonation = async (userId, entityIdOverride) => {
     if (!isSuperAdmin) throw new Error('Csak Superadmin veheti át mások nézetét!');
 
-    const res = await fetch(`/api/superadmin/user?id=${userId}&include=collectives`);
+    const res = await apiFetch(`/api/superadmin/user?id=${userId}&include=collectives`);
     if (!res.ok) throw new Error('Felhasználó nem található!');
     const { profile, collectives: fetchedCollectives } = await res.json();
 
@@ -64,20 +66,27 @@ export function makeGodModeActions({
   };
 
   const setActiveContext = async (collectiveId) => {
+    let previous = null;
     // Optimistic: flip the workspace colour immediately (before the API round-trip).
-    setCurrentUser(prev => prev ? { ...prev, active_collective_id: collectiveId } : prev);
+    setCurrentUser(prev => {
+      previous = prev?.active_collective_id ?? null;
+      return prev ? { ...prev, active_collective_id: collectiveId } : prev;
+    });
     // Signal a context switch so the main view can show a spinner WITHOUT
     // triggering LoadingGate's full-screen overlay (which watches dataReady).
     setContextSwitching(true);
 
     try {
-      const res = await fetch('/api/auth/context', {
+      const res = await apiFetch('/api/auth/context', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ collective_id: collectiveId }),
       });
-      if (!res.ok) throw new Error('Hiba a kontextus váltásakor');
+      // The server stayed where it was: so must the screen, or new documents land elsewhere.
+      if (!res.ok) throw new Error('context switch failed');
       await refreshSupabaseData();
+    } catch {
+      setCurrentUser(prev => prev ? { ...prev, active_collective_id: previous } : prev);
     } finally {
       setContextSwitching(false);
     }

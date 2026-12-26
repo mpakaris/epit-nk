@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toSlug } from '@/lib/utils';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // Change the public link of the website. The API stays the authority on availability.
 export default function SlugCard({ website, onSaved, isDemoMode, onDemo }) {
@@ -29,7 +30,7 @@ export default function SlugCard({ website, onSaved, isDemoMode, onDemo }) {
     setChecking(true);
     timer.current = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/website/slug-check?slug=${encodeURIComponent(clean)}`);
+        const res = await apiFetch(`/api/website/slug-check?slug=${encodeURIComponent(clean)}`);
         const data = await res.json();
         if (latest.current === clean) setAvailable(!!data.available);
       } catch {
@@ -49,7 +50,7 @@ export default function SlugCard({ website, onSaved, isDemoMode, onDemo }) {
     if (available === false) { setError(t('slugAlreadyTaken')); return; }
     setSaving(true); setError('');
     try {
-      const res = await fetch('/api/website', {
+      const res = await apiFetch('/api/website', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'update_slug', slug: value }),

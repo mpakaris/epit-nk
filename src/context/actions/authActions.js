@@ -1,5 +1,7 @@
+
+import { apiFetch } from '@/lib/apiFetch';
 const auditPublic = (action, extras = {}) => {
-  fetch('/api/audit/events', {
+  apiFetch('/api/audit/events', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, ...extras }),
@@ -7,7 +9,7 @@ const auditPublic = (action, extras = {}) => {
 };
 
 const auditLog = (action, extras = {}) => {
-  fetch('/api/audit', {
+  apiFetch('/api/audit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, ...extras }),
@@ -96,7 +98,7 @@ export function makeAuthActions({
   };
 
   const resetPasswordEmail = async (email) => {
-    const res = await fetch('/api/auth/request-password-reset', {
+    const res = await apiFetch('/api/auth/request-password-reset', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email }),
@@ -112,7 +114,7 @@ export function makeAuthActions({
     try { sessionStorage.removeItem('god_mode'); } catch {}
     clearGodCookie('god_mode_user');
     clearGodCookie('god_mode_entity');
-    await supabase.auth.signOut();
+    await supabase.auth.signOut().catch(() => {});
     setCurrentUser(null);
     setImpersonating(null);
     router.push('/');
@@ -125,7 +127,7 @@ export function makeAuthActions({
     });
     if (error) throw error;
 
-    const res = await fetch('/api/auth/profile', {
+    const res = await apiFetch('/api/auth/profile', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ must_change_password: false }),

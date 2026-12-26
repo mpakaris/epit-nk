@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { ArrowLeft, Hammer, Save, ToggleLeft, ToggleRight, Loader2 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const UNIT_LABEL = { 'm²': 'Ft/m²', 'h': 'Ft/h', 'db': 'Ft/db' };
 
@@ -17,10 +18,14 @@ function RateRow({ rate, onSave }) {
 
   const handleSave = async () => {
     setSaving(true);
-    await onSave(rate.id, { rate_huf: parseInt(rateHuf, 10), is_active: active });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1500);
+    try {
+      await onSave(rate.id, { rate_huf: parseInt(rateHuf, 10), is_active: active });
+      setSaving(false);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 1500);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -76,7 +81,7 @@ export default function LabourRatesPage() {
   const [filter,   setFilter]   = useState('');
 
   useEffect(() => {
-    fetch('/api/labour-rates')
+    apiFetch('/api/labour-rates', { quiet: true })
       .then(r => r.json())
       .then(d => setRates(d.rates || []))
       .catch(() => setError('Failed to load rates'))
@@ -84,7 +89,7 @@ export default function LabourRatesPage() {
   }, []);
 
   const handleSave = async (id, fields) => {
-    const res  = await fetch('/api/labour-rates', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...fields }) });
+    const res  = await apiFetch('/api/labour-rates', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...fields }) });
     const data = await res.json();
     if (res.ok) setRates(prev => prev.map(r => r.id === id ? { ...r, ...data.rate } : r));
   };

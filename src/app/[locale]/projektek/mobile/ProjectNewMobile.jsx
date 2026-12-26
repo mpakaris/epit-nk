@@ -24,6 +24,7 @@ import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import Sheet from '@/components/mobile/Sheet';
 import CardContext from '@/components/mobile/CardContext';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const PROJ_BG = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -50,7 +51,7 @@ export default function ProjectNewMobile() {
   const [personalQuotes, setPersonalQuotes] = useState(null);
   useEffect(() => {
     if (!activeCollectiveId) return;
-    fetch('/api/quotes')
+    apiFetch('/api/quotes')
       .then(r => r.ok ? r.json() : null)
       .then(d => d?.quotes && setPersonalQuotes(d.quotes))
       .catch(() => {});
@@ -138,7 +139,7 @@ export default function ProjectNewMobile() {
     setSaving(true);
     try {
       const effectiveCollectiveId = isContributor ? null : collectiveId;
-      const res = await fetch('/api/projects', {
+      const res = await apiFetch('/api/projects', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -160,7 +161,7 @@ export default function ProjectNewMobile() {
       const data = await res.json();
       const newId = data.project?.id || data.id;
       if (isContributor && collectiveId && newId) {
-        await fetch('/api/transfer-requests', {
+        await apiFetch('/api/transfer-requests', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ document_type: 'project', document_id: newId, collective_id: collectiveId }),

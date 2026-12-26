@@ -21,6 +21,7 @@ import {
   TrendingUp, UsersRound,
   ChevronRight, ArrowRightLeft,
 } from 'lucide-react';
+import { apiFetch } from '@/lib/apiFetch';
 
 /* ── Helpers ────────────────────────────────────────────────────────────────── */
 
@@ -236,11 +237,11 @@ export default function DashboardDesktop({
 
   useEffect(() => {
     if (isDemoMode) return;
-    fetch('/api/collectives/my-invitations')
+    apiFetch('/api/collectives/my-invitations')
       .then(r => r.ok ? r.json() : { invitations: [] })
       .then(d => setPendingInvitations(d.invitations || []))
       .catch(() => {});
-    fetch('/api/transfer-requests')
+    apiFetch('/api/transfer-requests')
       .then(r => r.ok ? r.json() : { requests: [] })
       .then(d => setPendingTransfers(d.requests || []))
       .catch(() => {});

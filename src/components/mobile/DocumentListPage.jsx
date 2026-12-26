@@ -31,6 +31,7 @@ import ExpandButton from '@/components/mobile/ExpandButton';
 import useMobile from '@/hooks/useMobile';
 import { collectiveColor } from '@/lib/collectiveColor';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const PREVIEW_COUNT = 3;
 
@@ -93,7 +94,7 @@ export default function DocumentListPage({
 
   const fetchCombined = () => {
     setFetching(true);
-    fetch('/api/workspace/combined', { cache: 'no-store' })
+    apiFetch('/api/workspace/combined', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : { personal: {}, shared: {}, collectives: [] })
       .then(d => { setCombined(d); setFetching(false); })
       .catch(() => setFetching(false));

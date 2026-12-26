@@ -21,6 +21,7 @@ import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/S
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import AppointmentDetailModal from '@/components/AppointmentDetailModal';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ─── Per-month color palette (12 entries, one per calendar month) ────────────
 const MONTH_PALETTE = [
@@ -364,7 +365,7 @@ export default function CalendarMobile() {
   const [selectedApptId,  setSelectedApptId]  = useState(null);
 
   const fetchAppointments = useCallback(() => {
-    fetch('/api/appointments')
+    apiFetch('/api/appointments')
       .then(r => r.ok ? r.json() : { appointments: [] })
       .then(d => setAppointments(d.appointments || []))
       .catch(() => {});

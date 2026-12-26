@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Lock, Trash2, FolderOpen, Eye, RotateCcw, Loader2 } from 'lucide-react';
 import Modal from '@/components/Modal';
 import { useApp } from '@/context/AppContext';
+import { apiFetch } from '@/lib/apiFetch';
 
 const REASON_COPY = {
   transfer_rejected: {
@@ -58,7 +59,7 @@ export default function LockedDocumentModal({
     setUnlockErr('');
     setUnlocking(true);
     try {
-      const res = await fetch(apiPath, {
+      const res = await apiFetch(apiPath, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ _action: 'unlock' }),

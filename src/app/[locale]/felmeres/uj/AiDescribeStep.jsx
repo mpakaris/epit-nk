@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Loader2, Mic, Wand2 } from 'lucide-react';
 import AudioRecorder from '@/components/AudioRecorder';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // Step after creating a survey "with AI": describe the job, the AI builds the items (desktop)
 export default function AiDescribeStep({ surveyId, onDone, onBusyChange }) {
@@ -22,12 +23,12 @@ export default function AiDescribeStep({ surveyId, onDone, onBusyChange }) {
     try {
       const note = [{ id: crypto.randomUUID(), text: text.trim(), created_at: new Date().toISOString() }];
       // generate-from-voice reads the note from the database, so it is saved first
-      const saved = await fetch(`/api/surveys/${surveyId}`, {
+      const saved = await apiFetch(`/api/surveys/${surveyId}`, { quiet: true,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ voice_notes: note }),
       });
-      const res = saved.ok && await fetch(`/api/surveys/${surveyId}/generate-from-voice`, {
+      const res = saved.ok && await apiFetch(`/api/surveys/${surveyId}/generate-from-voice`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ labourOnly }),

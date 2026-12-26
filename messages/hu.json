@@ -3918,5 +3918,26 @@
     "noPublish": "nem tehető közzé",
     "publish": "Megjelenítés a weboldalon",
     "hide": "Elrejtés a weboldalról"
+  },
+  "feedback": {
+    "offline": "Nincs internetkapcsolat. Ellenőrizd, majd próbáld újra.",
+    "network": "Nem sikerült elérni a szervert. Próbáld újra.",
+    "timeout": "A szerver túl lassan válaszolt. Próbáld újra.",
+    "offlineWrite": "Nincs internetkapcsolat, a módosítás lehet, hogy nem mentődött. Ellenőrizd, mielőtt újra próbálod.",
+    "networkWrite": "Megszakadt a kapcsolat, a módosítás lehet, hogy nem mentődött. Ellenőrizd, mielőtt újra próbálod.",
+    "timeoutWrite": "Nem kaptunk választ, a módosítás lehet, hogy nem mentődött. Ellenőrizd, mielőtt újra próbálod.",
+    "server": "Hiba történt a szerveren. Próbáld újra később.",
+    "auth": "A munkamenet lejárt. Jelentkezz be újra.",
+    "forbidden": "Ehhez nincs jogosultságod.",
+    "notfound": "A keresett elem nem található.",
+    "toolarge": "A fájl túl nagy.",
+    "busy": "Túl sok kérés. Várj egy kicsit, majd próbáld újra.",
+    "readonly": "Ez a dokumentum csak olvasható.",
+    "frozen": "Ez a kollektíva jelenleg nem módosítható.",
+    "rejected": "A művelet nem sikerült.",
+    "signIn": "Bejelentkezés",
+    "loadFailed": "Nem sikerült betölteni az adatokat.",
+    "retry": "Újra",
+    "signOut": "Kijelentkezés"
   }
 }

@@ -14,6 +14,7 @@ import { TEMPLATE_SECTIONS, groupEntriesBySections } from '@/lib/templateSection
 import { AiTemplateModal, GalleryModal } from './TemplateTools';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -624,7 +625,7 @@ export default function SablonokDesktop() {
   function refresh() { setRefreshKey(k => k + 1); }
 
   async function handleSaveTemplate(fields, id, approve = false) {
-    const res = await fetch(id ? `/api/sablonok/${id}` : '/api/sablonok', {
+    const res = await apiFetch(id ? `/api/sablonok/${id}` : '/api/sablonok', {
       method: id ? 'PATCH' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(approve ? { ...fields, source: 'manual' } : fields),
@@ -638,7 +639,7 @@ export default function SablonokDesktop() {
   }
 
   async function handleDeleteTemplate(id) {
-    const res = await fetch(`/api/sablonok/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/api/sablonok/${id}`, { method: 'DELETE' });
     if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
     refresh();
   }
@@ -655,7 +656,7 @@ export default function SablonokDesktop() {
       pricing_product_id: e.pricing_product_id ?? null,
       pricing_product_name: e.pricing_product_name ?? null,
     }));
-    const res = await fetch('/api/sablonok', {
+    const res = await apiFetch('/api/sablonok', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: `${template.name}_copy`, trade: template.trade_key || template.trade || 'általános', entries, source: 'duplicated' }),
@@ -672,7 +673,7 @@ export default function SablonokDesktop() {
     async function load() {
       setLoading(true);
       try {
-        const res  = await fetch('/api/sablonok');
+        const res  = await apiFetch('/api/sablonok');
         const data = await res.json();
         if (!cancelled && res.ok) {
           setPlatform(data.platform || []);

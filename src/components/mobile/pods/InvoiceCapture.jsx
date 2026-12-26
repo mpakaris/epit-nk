@@ -17,6 +17,7 @@ import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import InvoiceProjectPicker from '@/components/mobile/pods/InvoiceProjectPicker';
 import { invoiceTargets, byRecentUse } from '@/lib/invoiceProjects';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const CATEGORIES = [['material', 'catMaterial'], ['labour', 'catLabour'], ['equipment', 'catTools'], ['delivery', 'catDelivery'], ['parking', 'catParking'], ['other', 'catOther']];
 
@@ -72,7 +73,7 @@ export default function InvoiceCapture({ available, tier }) {
     let all = projects || [];
     if (!isDemoMode) {
       try {
-        const res = await fetch('/api/workspace/combined');
+        const res = await apiFetch('/api/workspace/combined');
         if (res.ok) {
           const data = await res.json();
           all = [...data.personal.projects, ...data.shared.projects];
@@ -102,41 +103,45 @@ export default function InvoiceCapture({ available, tier }) {
 
   const save = async () => {
     setSaving(true);
-    setError('');
-    let left = invoices;
     try {
-      for (const invoice of invoices) {
-        const picture = await stitchPages(invoice.files);
-        const { imageUrl, storagePath } = await uploadInvoiceImage(invoice.files.length > 1 ? picture : await processMediaFile(picture));
-        await createInvoice({
-          projectId: chosen,
-          valueHuf: Math.round(Number(invoice.valueHuf)),
-          category: invoice.category,
-          description: invoice.description.trim(),
-          imageUrl, storagePath,
-          aiLineItems: invoice.aiLineItems || null,
-          aiTotal: invoice.aiTotal || null,
-          ocrSuggestedValue: invoice.ocrValue,
-          invoiceNumber: invoice.invoiceNumber || null,
-          kelteDatum: invoice.kelteDatum || null,
-          teljesitesDatum: invoice.teljesitesDatum || null,
-          fizetesiDatum: invoice.fizetesiDatum || null,
-          paymentType: invoice.paymentType || null,
-          invoiceTarget: 'cost',
-        });
-        // A saved invoice leaves the list, so a retry cannot create it twice
-        markRecent(chosen);
-        total.current += Math.round(Number(invoice.valueHuf));
-        left = left.filter(i => i.id !== invoice.id);
-        setInvoices(left);
+      setError('');
+      let left = invoices;
+      try {
+        for (const invoice of invoices) {
+          const picture = await stitchPages(invoice.files);
+          const { imageUrl, storagePath } = await uploadInvoiceImage(invoice.files.length > 1 ? picture : await processMediaFile(picture));
+          await createInvoice({
+            projectId: chosen,
+            valueHuf: Math.round(Number(invoice.valueHuf)),
+            category: invoice.category,
+            description: invoice.description.trim(),
+            imageUrl, storagePath,
+            aiLineItems: invoice.aiLineItems || null,
+            aiTotal: invoice.aiTotal || null,
+            ocrSuggestedValue: invoice.ocrValue,
+            invoiceNumber: invoice.invoiceNumber || null,
+            kelteDatum: invoice.kelteDatum || null,
+            teljesitesDatum: invoice.teljesitesDatum || null,
+            fizetesiDatum: invoice.fizetesiDatum || null,
+            paymentType: invoice.paymentType || null,
+            invoiceTarget: 'cost',
+          });
+          // A saved invoice leaves the list, so a retry cannot create it twice
+          markRecent(chosen);
+          total.current += Math.round(Number(invoice.valueHuf));
+          left = left.filter(i => i.id !== invoice.id);
+          setInvoices(left);
+        }
+        const project = workspace.projects.find(p => p.id === chosen);
+        setSaved({ id: chosen, collectiveId: project.collective_id || null, project: project.name, workspace: workspace.name, color: workspace.color, total: total.current });
+        reset();
+      } catch (err) {
+        setError(err?.message || tp('ocrFailed'));
       }
-      const project = workspace.projects.find(p => p.id === chosen);
-      setSaved({ id: chosen, collectiveId: project.collective_id || null, project: project.name, workspace: workspace.name, color: workspace.color, total: total.current });
-      reset();
-    } catch (err) {
-      setError(err?.message || tp('ocrFailed'));
+      setSaving(false);
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   // The project page only knows the open workspace, so switch to the project's one first

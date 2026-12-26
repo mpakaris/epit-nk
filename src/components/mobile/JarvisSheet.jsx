@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Sheet from '@/components/mobile/Sheet';
 import { useApp } from '@/context/AppContext';
 import { MAX_AUDIO_SECONDS } from '@/lib/audioLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 // ─── Iron Man mask icon ───────────────────────────────────────────────────────
 function IronManIcon({ size = 32, color = '#FCD34D' }) {
@@ -163,13 +164,13 @@ export default function JarvisSheet({ onClose }) {
       // 1. Transcribe
       const form = new FormData();
       form.append('audio', blob, 'recording.' + (mimeType.includes('mp4') ? 'mp4' : 'webm'));
-      const tr = await fetch('/api/transcribe', { method: 'POST', body: form });
+      const tr = await apiFetch('/api/transcribe', { quiet: true, method: 'POST', body: form });
       if (!tr.ok) throw new Error((await tr.json().catch(() => ({}))).error || 'Átírás sikertelen');
       const { transcript: text } = await tr.json();
       setTranscript(text);
 
       // 2. Classify
-      const cl = await fetch('/api/jarvis/classify', {
+      const cl = await apiFetch('/api/jarvis/classify', { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

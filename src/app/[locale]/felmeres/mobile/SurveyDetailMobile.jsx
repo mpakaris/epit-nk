@@ -34,6 +34,7 @@ import { PHOTOS_PER_SECTION } from '@/lib/featureGates';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 import { newDocumentPath } from '@/lib/cardSteps';
 import { LIMIT } from '@/lib/textLimits';
+import { apiFetch } from '@/lib/apiFetch';
 
 const SURVEY_BG   = '#0A7F72';
 const SURVEY_DEEP = '#121110';
@@ -806,7 +807,7 @@ function PropInfoSheet({ survey, surveyId, canEdit, onSave, onClose }) {
     setAiStatus('filling');
     const overrides = {};
     try {
-      const res = await fetch(`/api/surveys/${surveyId}/fill-property`, {
+      const res = await apiFetch(`/api/surveys/${surveyId}/fill-property`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: text }),
@@ -1087,7 +1088,7 @@ function SurveyDetailMobileInner() {
     if (!dataReady) return;
     if (surveys.find(s => s.id === id)) return;
     setDirectFetching(true);
-    fetch(`/api/surveys/${id}`)
+    apiFetch(`/api/surveys/${id}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d?.survey) { setDirectSurvey(d.survey); cacheSurveyRef.current(d.survey); } })
       .catch(() => {})
@@ -1179,7 +1180,7 @@ function SurveyDetailMobileInner() {
       const body = { status: newStatus };
       if (newStatus === 'reopened') body.reopened_at = new Date().toISOString();
       if (newStatus === 'done')     body.done_at     = new Date().toISOString();
-      const res = await fetch(`/api/surveys/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await apiFetch(`/api/surveys/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { const { absorbed, error } = await handleResponse(res); if (!absorbed) setAlertMsg(error || t('statusSaveError')); }
       else await updateSurvey?.(id, body);
     } catch { setAlertMsg(t('statusSaveError')); }
@@ -1190,7 +1191,7 @@ function SurveyDetailMobileInner() {
     if (guardReadOnly()) return;
     const val = survey.archived_at ? null : new Date().toISOString();
     try {
-      const res = await fetch(`/api/surveys/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ archived_at: val }) });
+      const res = await apiFetch(`/api/surveys/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ archived_at: val }) });
       if (!res.ok) { const { absorbed, error } = await handleResponse(res); if (!absorbed) setAlertMsg(error || t('statusSaveError')); }
       else await updateSurvey?.(id, { archived_at: val });
     } catch { setAlertMsg(t('statusSaveError')); }
@@ -1236,7 +1237,7 @@ function SurveyDetailMobileInner() {
     let description = text;
     const extraFields = {};
     try {
-      const res = await fetch(`/api/surveys/${id}/entries/${entryId}/fill-entry`, {
+      const res = await apiFetch(`/api/surveys/${id}/entries/${entryId}/fill-entry`, { quiet: true,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ transcript: text }),
@@ -1302,13 +1303,11 @@ function SurveyDetailMobileInner() {
 
   const handleMetaSave = async (fields) => {
     if (guardReadOnly()) return;
-    await fetch(`/api/surveys/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
     await updateSurvey?.(id, fields);
   };
 
   const handlePropSave = async (fields) => {
     if (guardReadOnly()) return;
-    await fetch(`/api/surveys/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields) });
     await updateSurvey?.(id, fields);
   };
 

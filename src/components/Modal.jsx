@@ -3,40 +3,15 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { X, AlertTriangle, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import useMobile from '@/hooks/useMobile';
+import { AlertSheet, ConfirmSheet, FormSheet } from '@/components/mobile/DialogSheets';
+import { lockScroll } from '@/lib/scrollLock';
+import { dialogOpened, reportFailure } from '@/lib/feedbackBus';
 
-function ModalBase({ isOpen, onClose, children, style, persistent }) {
+function ModalBase({ isOpen, onClose, children, style, persistent, zIndex }) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  const savedScrollY = useRef(0);
-  const didLock = useRef(false);
-
-  useLayoutEffect(() => {
-    if (isOpen) {
-      savedScrollY.current = window.scrollY;
-      didLock.current = true;
-      document.body.style.overflow = 'hidden';
-      document.body.style.position = 'fixed';
-      document.body.style.width = '100%';
-      document.body.style.top = `-${savedScrollY.current}px`;
-    } else if (didLock.current) {
-      didLock.current = false;
-      document.body.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.width = '';
-      document.body.style.top = '';
-      window.scrollTo(0, savedScrollY.current);
-    }
-    return () => {
-      if (didLock.current) {
-        document.body.style.overflow = '';
-        document.body.style.position = '';
-        document.body.style.width = '';
-        document.body.style.top = '';
-        window.scrollTo(0, savedScrollY.current);
-        didLock.current = false;
-      }
-    };
-  }, [isOpen]);
+  useLayoutEffect(() => (isOpen ? lockScroll() : undefined), [isOpen]);
 
   // iOS: block touchmove on the overlay so the background can't scroll.
   // Must use passive:false to be able to call preventDefault.
@@ -50,7 +25,7 @@ function ModalBase({ isOpen, onClose, children, style, persistent }) {
   }, [isOpen]);
 
   useEffect(() => {
-    const handleKeyDown = (e) => { if (e.key === 'Escape' && isOpen) onCloseRef.current(); };
+    const handleKeyDown = (e) => { if (e.key === 'Escape' && isOpen) onCloseRef.current?.(); };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]); // onClose intentionally omitted — stable via ref
@@ -58,7 +33,7 @@ function ModalBase({ isOpen, onClose, children, style, persistent }) {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
+    <div className="modal-overlay" style={zIndex ? { zIndex } : undefined}>
       <div className="modal-dialog" style={style} onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
@@ -67,6 +42,17 @@ function ModalBase({ isOpen, onClose, children, style, persistent }) {
 }
 
 export default function Modal({ isOpen, onClose, title, children, maxWidth, maxHeight, persistent, headerRight, hideClose }) {
+  const isMobile = useMobile();
+
+  if (isMobile) {
+    if (!isOpen) return null;
+    return (
+      <FormSheet onClose={onClose} title={title} headerRight={headerRight} hideClose={hideClose} maxHeight={maxHeight}>
+        {children}
+      </FormSheet>
+    );
+  }
+
   const style = (maxWidth || maxHeight) ? { ...(maxWidth && { maxWidth }), ...(maxHeight && { maxHeight }) } : undefined;
   return (
     <ModalBase isOpen={isOpen} onClose={onClose} style={style} persistent={persistent}>
@@ -97,6 +83,7 @@ export function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confi
   const effectiveConfirmLabel = confirmLabel ?? t('delete');
   const effectiveCancelLabel = cancelLabel ?? t('cancel');
   const [loading, setLoading] = useState(false);
+  const isMobile = useMobile();
 
   useEffect(() => { if (!isOpen) setLoading(false); }, [isOpen]);
 
@@ -104,6 +91,8 @@ export function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confi
     setLoading(true);
     try {
       await onConfirm();
+    } catch (err) {
+      reportFailure(err);
     } finally {
       setLoading(false);
       onClose();
@@ -112,8 +101,20 @@ export function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confi
 
   const btnStyle = { background: 'var(--danger)', color: '#fff', minWidth: 80, ...confirmStyle };
 
+  if (isMobile) {
+    if (!isOpen) return null;
+    return (
+      <ConfirmSheet
+        onClose={onClose} onConfirm={handleConfirm} loading={loading}
+        title={effectiveTitle} message={message}
+        confirmLabel={effectiveConfirmLabel} cancelLabel={effectiveCancelLabel} confirmStyle={confirmStyle}
+        icon={AlertTriangle} iconColor="var(--danger-text)" iconBg="var(--danger-bg)"
+      />
+    );
+  }
+
   return (
-    <ModalBase isOpen={isOpen} onClose={loading ? undefined : onClose} style={{ maxWidth: '420px' }}>
+    <ModalBase isOpen={isOpen} onClose={loading ? undefined : onClose} style={{ maxWidth: '420px' }} zIndex={1100}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', marginBottom: '1.25rem' }}>
         <div style={{ flexShrink: 0, width: 40, height: 40, borderRadius: '50%', background: 'var(--danger-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <AlertTriangle size={20} color="var(--danger-text)" />
@@ -146,16 +147,22 @@ export function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confi
   );
 }
 
-export function AlertModal({ isOpen, onClose, title, message, variant = 'error', action }) {
+// `type` is what useAftersales and the pod project actions call the variant
+export function AlertModal({ isOpen, onClose, title, message, variant: variantProp, type, action }) {
+  const variant = variantProp || type || 'error';
   const t = useTranslations('common');
+  const isMobile = useMobile();
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  // While this is open, the standard failure dialog stays away.
+  useEffect(() => (isOpen && variant !== 'success' ? dialogOpened() : undefined), [isOpen, variant]);
+
   useEffect(() => {
-    if (!isOpen || action) return; // don't auto-dismiss if there's an action button
+    if (!isOpen || action || variant !== 'success') return; // errors and warnings stay until read
     const timer = setTimeout(() => onCloseRef.current(), 5000);
     return () => clearTimeout(timer);
-  }, [isOpen, action]);
+  }, [isOpen, action, variant]);
 
   const isSuccess = variant === 'success';
   const isWarning = variant === 'warning';
@@ -164,8 +171,18 @@ export function AlertModal({ isOpen, onClose, title, message, variant = 'error',
   const iconBg   = isSuccess ? 'var(--success-bg)'   : isWarning ? 'var(--warning-bg)'   : 'var(--danger-bg)';
   const defaultTitle = isSuccess ? t('success') : isWarning ? t('warning') : t('error');
 
+  if (isMobile) {
+    if (!isOpen) return null;
+    return (
+      <AlertSheet
+        onClose={onClose} title={title || defaultTitle} message={message} action={action}
+        icon={Icon} iconColor={iconColor} iconBg={iconBg}
+      />
+    );
+  }
+
   return (
-    <ModalBase isOpen={isOpen} onClose={onClose} style={{ maxWidth: '420px' }}>
+    <ModalBase isOpen={isOpen} onClose={onClose} style={{ maxWidth: '420px' }} zIndex={1200}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', marginBottom: '1.25rem' }}>
         <div style={{ flexShrink: 0, width: 40, height: 40, borderRadius: '50%', background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={20} color={iconColor} />

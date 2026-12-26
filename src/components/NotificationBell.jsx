@@ -5,6 +5,7 @@ import { Bell, X, Check, CheckCheck, ExternalLink, ArrowLeft } from 'lucide-reac
 import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import useMobile from '@/hooks/useMobile';
+import { apiFetch } from '@/lib/apiFetch';
 
 const TYPE_ICON = {
   // User-generated / system events
@@ -51,7 +52,7 @@ export default function NotificationBell({ collapsed = false, isDemoMode = false
   useEffect(() => {
     if (isDemoMode) return;
     const doFetch = () =>
-      fetch('/api/notifications')
+      apiFetch('/api/notifications')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           if (!data) return;
@@ -78,7 +79,7 @@ export default function NotificationBell({ collapsed = false, isDemoMode = false
     if (isDemoMode) return;
     setNotifications(prev => prev.map(n => ids.includes(n.id) ? { ...n, read_at: new Date().toISOString() } : n));
     setUnreadCount(prev => Math.max(0, prev - ids.filter(id => notifications.find(n => n.id === id && !n.read_at)).length));
-    await fetch('/api/notifications', {
+    await apiFetch('/api/notifications', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ids }),
@@ -89,7 +90,7 @@ export default function NotificationBell({ collapsed = false, isDemoMode = false
     if (isDemoMode) return;
     setNotifications(prev => prev.map(n => ({ ...n, read_at: n.read_at || new Date().toISOString() })));
     setUnreadCount(0);
-    await fetch('/api/notifications', {
+    await apiFetch('/api/notifications', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ all: true }),
@@ -113,7 +114,7 @@ export default function NotificationBell({ collapsed = false, isDemoMode = false
         onClick={() => {
           setOpen(v => !v);
           if (!open && !isDemoMode) {
-            fetch('/api/notifications')
+            apiFetch('/api/notifications')
               .then(r => r.ok ? r.json() : null)
               .then(data => { if (data) { setUnreadCount(data.unreadCount ?? 0); setNotifications(data.notifications ?? []); } })
               .catch(() => {});

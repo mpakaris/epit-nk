@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
+import { apiFetch } from '@/lib/apiFetch';
 
 /**
  * The client of the project a document belongs to, or null. When there is one,
@@ -14,7 +15,7 @@ export default function useJobClient(jobId) {
   useEffect(() => {
     if (isDemoMode || !jobId) return;
     let stale = false;
-    fetch('/api/jobs').then(r => (r.ok ? r.json() : null)).then(d => { if (d && !stale) setJobs(d.jobs || []); }).catch(() => {});
+    apiFetch('/api/jobs').then(r => (r.ok ? r.json() : null)).then(d => { if (d && !stale) setJobs(d.jobs || []); }).catch(() => {});
     return () => { stale = true; };
   }, [jobId, isDemoMode]);
 

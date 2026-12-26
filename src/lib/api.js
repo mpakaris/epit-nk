@@ -1,3 +1,5 @@
+import { apiFetch } from '@/lib/apiFetch';
+
 /**
  * fetchJson — thin wrapper around fetch with consistent error handling.
  *
@@ -14,9 +16,10 @@
 export async function fetchJson(url, options = {}) {
   const { body, headers = {}, ...rest } = options;
 
-  const isJsonBody = body !== null && body !== undefined && typeof body !== 'string';
+  // FormData and files go through untouched.
+  const isJsonBody = Array.isArray(body) || Object.getPrototypeOf(body ?? 0) === Object.prototype;
 
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     ...rest,
     headers: {
       ...(isJsonBody ? { 'Content-Type': 'application/json' } : {}),
