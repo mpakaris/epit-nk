@@ -10,11 +10,11 @@ import PreCheckSendSheet, { preCheckLink } from '@/components/mobile/PreCheckSen
 import { newDocumentPath } from '@/lib/cardSteps';
 import { ClipboardList, FileText, Eye, Send } from 'lucide-react';
 import { apiFetch } from '@/lib/apiFetch';
+import { CARD_SHADOW as CARD_SH } from '@/lib/mobileShadow';
 
 const C       = '#0891B2'; // cyan — precheck module color
 const DEEP    = '#0D0F13';
 const GLASS   = 'rgba(255,255,255,0.18)';
-const CARD_SH = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
 function statusChip(status) {
   if (status === 'submitted') return { key: 'statusSubmitted', bg: 'rgba(255,255,255,0.22)', fg: '#fff' };
@@ -147,8 +147,6 @@ export default function PreCheckDetailMobile() {
   const voiceText  = (preCheck.voice_notes || [])[0]?.text || '';
   const questions  = preCheck.questions  || [];
   const answers    = preCheck.answers    || [];
-  const images     = media.filter(m => m.mime_type?.startsWith('image/'));
-  const videos     = media.filter(m => m.mime_type?.startsWith('video/'));
 
   const getAnswer = (qId) => answers.find(a => a.question_id === qId);
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Plus, X, Lock, Eye, Loader2, Check, Trash2, Image as ImageIcon } from 'lucide-react';
+import { X, Lock, Eye, Loader2, Check, Trash2, Image as ImageIcon } from 'lucide-react';
 import Lightbox from '@/components/Lightbox';
 import MediaThumb from '@/components/MediaThumb';
 import { useTranslations } from 'next-intl';

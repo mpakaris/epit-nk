@@ -150,7 +150,6 @@ export async function DELETE(req, { params }) {
   const memberName     = memberProfileRes.data?.display_name ?? memberEmail ?? 'Ismeretlen tag';
   const collectiveName = collectiveRes.data?.name ?? '';
   const ownerName      = ownerProfileRes.data?.display_name ?? 'A tulajdonos';
-  const ownerEmail     = ownerProfileRes.data?.email;
 
   if (isSelf) {
     // Member left voluntarily — notify collective owner(s)

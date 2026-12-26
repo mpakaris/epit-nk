@@ -18,7 +18,6 @@ async function getCtx(surveyId) {
 
   const isSuperAdmin   = profile.role === 'superadmin';
   const isSurveyOwner  = survey.owner_id === user.id || survey.created_by === user.id;
-  const isShared       = (survey.shared_with || []).includes(user.id);
   let memberRole = null;
 
   if (!isSuperAdmin) {

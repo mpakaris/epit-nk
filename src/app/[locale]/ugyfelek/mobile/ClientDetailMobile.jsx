@@ -67,7 +67,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
   const isOnline = useOnline();
   const {
     clients = [], quotes = [], quoteEntries = [], projects = [], invoices = [], surveys = [],
-    collectives = [], isDemoMode, userCurrency, updateClient, deleteClient, currentUser,
+    isDemoMode, userCurrency, updateClient, deleteClient, currentUser,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';

@@ -7,7 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { useUploadQueue } from '@/hooks/useUploadQueue';
 import UploadProgressBadge from '@/components/mobile/UploadProgressBadge';
-import { ArrowLeft, Camera, Image as ImageIcon, Play, X, AlertCircle, Loader2, Check } from 'lucide-react';
+import { ArrowLeft, Camera, Image as ImageIcon, Play, AlertCircle, Loader2, Check } from 'lucide-react';
 import PageSpinner from '@/components/PageSpinner';
 
 export default function SurveyUploadPage() {

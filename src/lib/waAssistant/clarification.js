@@ -1,4 +1,4 @@
-import { loadConversation, saveConversation } from './conversation';
+import { saveConversation } from './conversation';
 
 export function formatClarificationMessage(question, options) {
   const list = options.map((o, i) => `${i + 1}. ${o.name}`).join('\n');

@@ -7,23 +7,6 @@ import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import Sheet from '@/components/mobile/Sheet';
 
-function SheetRow({ icon, label, suffix, href, onClick, danger }) {
-  const content = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-      {icon}
-      <span style={{ flex: 1 }}>{label}</span>
-      {suffix && <span style={{ fontSize: 14, fontWeight: 700, color: '#5A5F68' }}>{suffix}</span>}
-      {!suffix && href && (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      )}
-    </div>
-  );
-  const style = { minHeight: 56, border: 0, borderRadius: 20, background: '#FFFFFF', color: danger ? '#B71C1C' : 'var(--m-ink)', padding: '0 16px', display: 'flex', alignItems: 'center', fontSize: 16, fontWeight: 600, textAlign: 'left', width: '100%', cursor: 'pointer', textDecoration: 'none' };
-
-  if (href) return <Link href={href} style={style}>{content}</Link>;
-  return <button onClick={onClick} style={style}>{content}</button>;
-}
-
 export function CreateSheet({ activePod, onClose, onNavigate, onDiary, onAppointment, onClient, onTemplate }) {
   const t = useTranslations('mobilePods');
   const { bg, fg } = activePod?.colors || { bg: '#15181E', fg: '#FFFFFF' };

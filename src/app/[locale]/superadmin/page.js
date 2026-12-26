@@ -4,13 +4,13 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
-import { formatDate, formatHUF } from '@/lib/constants';
+import { formatHUF } from '@/lib/constants';
 import {
-  Building2, Plus, Users, FolderKanban, Eye, Trash2,
-  ShieldAlert, AlertCircle, CheckCircle2, Edit3, ArrowUpRight,
-  FileText, Receipt, Coins, Globe, CreditCard, Image, Mail, Loader2,
-  Skull, Search, X, Wrench, LayoutDashboard, ClipboardList,
-  BarChart3, Settings, BookOpen, Camera, MessageCircle,
+  Users, FolderKanban, Eye, Trash2,
+  ShieldAlert, AlertCircle, CheckCircle2, ArrowUpRight,
+  Coins, Globe, CreditCard, Image, Mail, Loader2,
+  Skull, Search, X, Wrench, ClipboardList,
+  Camera, MessageCircle,
   Send, Bell, Info, AlertTriangle, Megaphone, ChevronDown, Database, Cpu, BrainCircuit,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
@@ -37,20 +37,11 @@ const NAV_CARDS = [
 
 export default function SuperAdminPage() {
   const {
-    isSuperAdmin, loading, entities, users, projects, invoices, quotes,
-    createEntity, updateEntity, deleteEntity, startImpersonation, allMemberships
+    isSuperAdmin, loading, projects, invoices, quotes,
+    startImpersonation
   } = useApp();
 
-  const [showEntityModal, setShowEntityModal] = useState(false);
-  const [editingEntity, setEditingEntity]     = useState(null);
-  const [entityName, setEntityName]           = useState('');
-  const [formError, setFormError]             = useState('');
-  const [isSubmitting, setIsSubmitting]       = useState(false);
   const [successMsg, setSuccessMsg]           = useState('');
-
-  // Legacy entity picker
-  const [pickerEntity, setPickerEntity] = useState(null);
-  const [pickerAdmins, setPickerAdmins] = useState([]);
 
   const [confirmModal, setConfirmModal] = useState(null);
   const [alertModal, setAlertModal]     = useState(null);
@@ -111,7 +102,6 @@ export default function SuperAdminPage() {
 
   // ── Total Recall + aggregate stats ───────────────────────────────────────
   const [recallUsers,    setRecallUsers]    = useState([]);
-  const [recallLoading,  setRecallLoading]  = useState(false);
   const [recallSearch,   setRecallSearch]   = useState('');
   const [recallDeleting, setRecallDeleting] = useState(null);
   const [recallConfirm,  setRecallConfirm]  = useState(null);
@@ -273,60 +263,11 @@ export default function SuperAdminPage() {
     );
   }
 
-  // ── Computed stats ────────────────────────────────────────────────────────
-  const collectiveEntities = entities; // all entities are now collective type
   const totalUsers   = recallUsers.length;
   const basicCount   = recallUsers.filter(u => !u.is_subscription_premium && u.subscription_tier === 'basic').length;
   const trialCount   = recallUsers.filter(u => u.subscription_tier === 'trial').length;
   const premiumCount = recallUsers.filter(u => u.is_subscription_premium).length;
   const totalHUF     = invoices.reduce((s, i) => s + Number(i.value_huf || 0), 0);
-
-  // ── Legacy entity helpers ─────────────────────────────────────────────────
-  const openCreate = () => { setEntityName(''); setFormError(''); setEditingEntity(null); setShowEntityModal(true); };
-  const openEdit   = (entity) => { setEntityName(entity.name); setFormError(''); setEditingEntity(entity); setShowEntityModal(true); };
-
-  const handleEntitySubmit = async (e) => {
-    e.preventDefault();
-    setFormError('');
-    if (!entityName.trim()) { setFormError('Name is required!'); return; }
-    setIsSubmitting(true);
-    try {
-      if (editingEntity) {
-        await updateEntity(editingEntity.id, { name: entityName.trim() });
-        setSuccessMsg('Entity name updated.');
-      } else {
-        await createEntity({ name: entityName.trim() });
-        setSuccessMsg(`"${entityName.trim()}" created.`);
-      }
-      setShowEntityModal(false);
-    } catch (err) {
-      setFormError(err.message || 'Error saving');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleJump = (entity) => {
-    const members = allMemberships
-      .filter(m => m.entity_id === entity.id)
-      .map(m => ({ id: m.user_id, display_name: m.display_name, email: m.email, role: m.role }));
-    if (members.length === 0) { setAlertModal({ message: `"${entity.name}" has no members yet.` }); return; }
-    if (members.length === 1) { startImpersonation(members[0].id).catch(err => setAlertModal({ message: err.message })); return; }
-    setPickerEntity(entity);
-    setPickerAdmins(members);
-  };
-
-  const handleDelete = (entity) => {
-    const entityUsers    = allMemberships.filter(m => m.entity_id === entity.id).length;
-    const entityProjects = projects.filter(p => p.collective_id === entity.id).length;
-    setConfirmModal({
-      message: `Are you sure you want to delete "${entity.name}"?\n${entityUsers} users and ${entityProjects} projects will also be deleted. This cannot be undone!`,
-      onConfirm: async () => {
-        try { await deleteEntity(entity.id); setSuccessMsg(`"${entity.name}" deleted.`); }
-        catch (err) { setAlertModal({ message: err.message }); }
-      }
-    });
-  };
 
   const filteredNavCards = NAV_CARDS.filter(c => {
     if (!navSearch.trim()) return true;
@@ -817,7 +758,6 @@ export default function SuperAdminPage() {
           )}
         </div>
       </div>
-
 
       {/* ── Modals ── */}
 

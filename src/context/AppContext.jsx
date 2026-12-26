@@ -311,9 +311,6 @@ export function AppProvider({ children }) {
     const details = { workspace_id: activeCollectiveId || null, device, ...(extras.details || {}) };
     apiFetch('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extras, details }) }).catch(() => {});
   };
-  const auditPublic = (action, extras = {}) => {
-    apiFetch('/api/audit/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extras }) }).catch(() => {});
-  };
 
   // ---- Action factories -------------------------------------------------------
 

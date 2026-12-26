@@ -12,25 +12,13 @@ import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { formatDate } from '@/lib/constants';
 import QuickClientSheet from '@/app/[locale]/ajanlatok/mobile/QuickClientSheet';
 import AudioRecorder from '@/components/AudioRecorder';
-import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import CardContext from '@/components/mobile/CardContext';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
-
-function AiDisclaimerCard({ text }) {
-  return (
-    <div style={{ background: '#FFF3E0', border: '1.5px solid #F59E0B', borderRadius: 16, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'flex-start', width: '100%', boxSizing: 'border-box', maxWidth: 320 }}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}>
-        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-      </svg>
-      <span style={{ fontSize: 13, fontWeight: 600, color: '#78350F', lineHeight: 1.5, textAlign: 'left' }}>{text}</span>
-    </div>
-  );
-}
+import { AiDisclaimerCard } from '@/components/mobile/AiDisclaimerCard';
 
 const PC_FIXED_QUESTIONS = [
   {
@@ -55,7 +43,7 @@ export default function NewSurveyMobile() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
-    currentUser, collectives, clients, surveys,
+    collectives, clients, surveys,
     createSurvey, updateSurvey, createClient, isDemoMode,
   } = useApp();
 
@@ -82,9 +70,6 @@ export default function NewSurveyMobile() {
   // Pre-check state
   const [pcId, setPcId] = useState(null);
   const [pcTitle, setPcTitle] = useState('');
-  const [pcEmail, setPcEmail] = useState('');
-  const [pcPhone, setPcPhone] = useState('');
-  const [pcName, setPcName] = useState('');
   const [pcDictateText, setPcDictateText] = useState('');
   const [pcQuestions, setPcQuestions] = useState([]);
   const [pcCurrentQ, setPcCurrentQ] = useState(0);
@@ -94,7 +79,6 @@ export default function NewSurveyMobile() {
   const [pcTriggerCount, setPcTriggerCount] = useState(0);
   const [pcGenerating, setPcGenerating] = useState(false);
   const [pcGenError, setPcGenError] = useState('');
-  const [pcSending, setPcSending] = useState(false);
   const [pcLink, setPcLink] = useState('');
   const [pcLinkCopied, setPcLinkCopied] = useState(false);
   const [pcEmailSent, setPcEmailSent] = useState(false);
@@ -185,7 +169,6 @@ export default function NewSurveyMobile() {
   const handleSubmitBlank = useCallback(async () => {
     if (!title.trim()) { setError(tS('titleRequired')); return; }
 
-
     setSaving(true);
     try {
       setError('');
@@ -205,7 +188,6 @@ export default function NewSurveyMobile() {
   const handleSubmitAI = useCallback(async () => {
     if (!title.trim()) { setError(tS('titleRequired')); return; }
 
-
     setSaving(true);
     setError('');
     try {
@@ -222,7 +204,6 @@ export default function NewSurveyMobile() {
 
   const handleDuplicate = useCallback(async () => {
     if (!sourceSurveyId) return;
-
 
     setSaving(true);
     try {
@@ -393,14 +374,6 @@ export default function NewSurveyMobile() {
       await navigator.clipboard.writeText(pcLink);
       setPcLinkCopied(true);
       setTimeout(() => setPcLinkCopied(false), 2500);
-    } catch {}
-  }, [pcLink]);
-
-  const handlePcCopyLink = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(pcLink);
-      setPcLinkCopied(true);
-      setTimeout(() => setPcLinkCopied(false), 2000);
     } catch {}
   }, [pcLink]);
 
@@ -981,7 +954,6 @@ export default function NewSurveyMobile() {
           <style>{`@keyframes ai-ring { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.35);opacity:.15} }`}</style>
         </Sheet>
       )}
-
 
       {/* Sticky bottom bar */}
       <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 20, boxSizing: 'border-box', padding: `28px 16px calc(18px + env(safe-area-inset-bottom))`, background: `linear-gradient(to top, ${headerDeep} 65%, rgba(0,0,0,0))`, display: 'flex', gap: 10 }}>

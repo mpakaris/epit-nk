@@ -1,7 +1,5 @@
 'use client';
 
-import { Ruler } from 'lucide-react';
-
 export const WINDOW_M2 = 1.5;
 export const DOOR_M2   = 2.0;
 export const PILL_STYLE = { fontSize: '0.72rem', fontWeight: 700, padding: '0.15rem 0.5rem', borderRadius: 'var(--radius-pill)', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '0.2rem' };

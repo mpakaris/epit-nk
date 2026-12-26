@@ -3,7 +3,7 @@ import { resolveAccount, UNREGISTERED_REPLY } from '@/lib/waAssistant/resolveAcc
 import { toJid, jidToE164 } from '@/lib/waAssistant/jid';
 import { loadConversation, saveConversation, appendToContextWindow } from '@/lib/waAssistant/conversation';
 import { resolveWorkspace } from '@/lib/waAssistant/resolveWorkspace';
-import { resolveClarification, saveClarification } from '@/lib/waAssistant/clarification';
+import { resolveClarification } from '@/lib/waAssistant/clarification';
 import { revertLastAction } from '@/lib/waAssistant/actions/revert';
 import { buildAgentContext } from '@/lib/waAssistant/agentContext';
 import { TOOL_DEFS, buildToolExecutors } from '@/lib/waAssistant/agentTools';

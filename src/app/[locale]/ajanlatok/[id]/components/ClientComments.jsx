@@ -36,7 +36,6 @@ export default function ClientComments({ quoteId }) {
   if (comments.length === 0) return null;
 
   const open     = comments.filter(c => !c.resolved_at);
-  const resolved = comments.filter(c =>  c.resolved_at);
 
   return (
     <div className="card mb-4" style={{ padding: '1rem 1.25rem' }}>

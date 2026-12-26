@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Lock, Sparkles, AlertTriangle } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
 import UpgradeModal from '@/components/UpgradeModal';
 import CollectiveSubscriptionModal from '@/components/CollectiveSubscriptionModal';
 import { useApp } from '@/context/AppContext';

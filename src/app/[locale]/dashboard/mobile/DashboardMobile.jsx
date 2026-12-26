@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { formatMoney } from '@/lib/constants';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import useOnline from '@/hooks/useOnline';
 
@@ -14,7 +13,6 @@ import Dock from '@/components/mobile/pods/Dock';
 import WeekCalendar from '@/components/mobile/pods/WeekCalendar';
 import PodStack from '@/components/mobile/pods/PodStack';
 import { CreateSheet, NotifSheet, /* MessagesSheet, */ MenuSheet, DaySheet, ProjectPickerSheet } from '@/components/mobile/pods/Sheets';
-import { AlertModal } from '@/components/Modal';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
@@ -26,176 +24,9 @@ import NewAppointmentModal from '@/components/NewAppointmentModal';
 import InvoiceCapture from '@/components/mobile/pods/InvoiceCapture';
 import { invoiceTargets } from '@/lib/invoiceProjects';
 import { apiFetch } from '@/lib/apiFetch';
+import { CARD_SHADOW } from '@/lib/mobileShadow';
 
 // ─── Shared card shadow for white cards on dark body ──────────────────────────
-const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
-
-// ─── Compact "Folytasd" row card ──────────────────────────────────────────────
-function ContinueCard({ title, meta, type, badge, onClick }) {
-  const TYPE_COLOR = {
-    survey: 'var(--m-survey)',
-    quote:  'var(--m-offer)',
-    project:'var(--m-project)',
-  };
-  const accent = TYPE_COLOR[type] || 'var(--m-ink)';
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        padding: 0, border: 0, textAlign: 'left', cursor: 'pointer', width: '100%',
-        borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW,
-        display: 'flex', alignItems: 'stretch', overflow: 'hidden',
-      }}
-      aria-label={title}
-    >
-      <span style={{ flexShrink: 0, width: 8, background: accent }} />
-      <span style={{ flex: 1, minWidth: 0, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <b style={{ fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</b>
-          {meta && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink-2)' }}>{meta}</span>}
-        </span>
-        {badge && (
-          <span style={{
-            flexShrink: 0, padding: '0 8px', height: 22, borderRadius: 'var(--radius-pill)',
-            fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.03em',
-            display: 'inline-flex', alignItems: 'center',
-            background: 'var(--m-neutral-bg)', color: 'var(--m-neutral-text)',
-          }}>
-            {badge}
-          </span>
-        )}
-      </span>
-    </button>
-  );
-}
-
-// ─── Compact stat card ────────────────────────────────────────────────────────
-function StatMini({ label, value, sub }) {
-  return (
-    <div style={{
-      flex: 1, minWidth: 0,
-      padding: '10px 12px',
-      borderRadius: 18,
-      background: '#fff',
-      boxShadow: CARD_SHADOW,
-      display: 'flex', flexDirection: 'column', gap: 2,
-    }}>
-      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink-2)' }}>{label}</span>
-      <span style={{ fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontWeight: 700, fontSize: 20, letterSpacing: '-0.02em', color: 'var(--m-ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</span>
-      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--m-ink-2)' }}>{sub}</span>
-    </div>
-  );
-}
-
-// ─── Activity row ─────────────────────────────────────────────────────────────
-function ActivityRow({ icon: Icon, iconBg, iconColor, title, meta, amount, isLast }) {
-  return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: '1px solid var(--m-line)' }}>
-      <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 15, background: iconBg, color: iconColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {Icon}
-      </span>
-      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}>
-        <b style={{ fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</b>
-        {meta && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink-2)' }}>{meta}</span>}
-      </span>
-      {amount != null && (
-        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: 14, color: 'var(--m-ink)', flexShrink: 0 }}>{amount}</span>
-      )}
-    </span>
-  );
-}
-
-// ─── Section header row (title + "Összes →" button) ──────────────────────────
-function SectionHeader({ icon, title, onViewAll, tAll }) {
-  return (
-    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-heading, "Bricolage Grotesque", sans-serif)', fontSize: 20, fontWeight: 700, color: 'var(--m-ink)' }}>
-        {icon}
-        {title}
-      </span>
-      <button
-        onClick={onViewAll}
-        style={{ minHeight: 44, padding: '0 6px', border: 0, background: 'transparent', color: 'var(--m-ink)', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}
-      >
-        {tAll} →
-      </button>
-    </span>
-  );
-}
-
-// ─── Latest list row (compact white card) ────────────────────────────────────
-function LatestRow({ title, meta, accent, badge, badgeBg, badgeColor, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        padding: 0, border: 0, textAlign: 'left', cursor: 'pointer', width: '100%',
-        borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW,
-        display: 'flex', alignItems: 'stretch', overflow: 'hidden',
-      }}
-    >
-      <span style={{ flexShrink: 0, width: 8, background: accent }} />
-      <span style={{ flex: 1, minWidth: 0, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <b style={{ fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</b>
-          {meta && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink-2)' }}>{meta}</span>}
-        </span>
-        {badge && (
-          <span style={{ height: 26, padding: '0 10px', borderRadius: 13, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', background: badgeBg || 'var(--m-neutral-bg)', color: badgeColor || 'var(--m-neutral-text)', flexShrink: 0 }}>
-            {badge}
-          </span>
-        )}
-      </span>
-    </button>
-  );
-}
-
-// ─── Empty state: big coloured create tiles ────────────────────────────────────
-function EmptyCreateTile({ color, icon, title, desc, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        border: 0, borderRadius: 26, background: color, color: '#fff',
-        padding: 14, textAlign: 'left', display: 'flex', alignItems: 'center',
-        gap: 14, minHeight: 76, width: '100%', cursor: 'pointer',
-      }}
-    >
-      <span style={{ flexShrink: 0, width: 48, height: 48, borderRadius: 24, background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {icon}
-      </span>
-      <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <b style={{ fontSize: 18 }}>{title}</b>
-        <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.9 }}>{desc}</span>
-      </span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-  );
-}
-
-// ─── Empty "createFirst" row (white card, inviting to create) ─────────────────
-function CreateFirstRow({ iconBg, iconColor, icon, title, desc, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        width: '100%', minHeight: 64, boxSizing: 'border-box', padding: '10px 14px',
-        border: 0, borderRadius: 22, background: '#fff', color: 'var(--m-ink)',
-        textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12,
-        fontSize: 16, fontWeight: 700, cursor: 'pointer',
-        boxShadow: CARD_SHADOW,
-      }}
-    >
-      <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 15, background: iconBg, color: iconColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {icon}
-      </span>
-      <span style={{ flex: 1, display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}>
-        <b>{title}</b>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--m-ink-2)' }}>{desc}</span>
-      </span>
-    </button>
-  );
-}
 
 // ─── Invitation / transfer bottom sheet ───────────────────────────────────────
 function InvSheet({ invitations, onGoCollectives, onClose, t }) {
@@ -256,40 +87,6 @@ function TransferSheet({ transfers, onGoCollectives, onClose, t }) {
   );
 }
 
-// ─── Quote status badge config ────────────────────────────────────────────────
-const QUOTE_BADGE = {
-  draft:    { bg: 'var(--m-neutral-bg)', color: 'var(--m-neutral-text)' },
-  sent:     { bg: 'var(--m-warn-bg)',    color: 'var(--m-warn)' },
-  accepted: { bg: 'var(--m-ok-bg)',      color: 'var(--m-ok)' },
-  rejected: { bg: 'var(--m-danger-bg)', color: 'var(--m-danger)' },
-};
-
-// ─── SVG icons (inline, no dependency) ───────────────────────────────────────
-const IcoReceipt = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>
-);
-const IcoDiary = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg>
-);
-const IcoHammer = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 12l-8.5 8.5a2.12 2.12 0 01-3-3l8.5-8.5M17.5 7L20 9.5M9 7l5 5M2.5 11.5L7 7M14.5 2.5L19 7"/></svg>
-);
-const IcoRuler = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2"/></svg>
-);
-const IcoDoc = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 13h5M10 17h5"/></svg>
-);
-const IcoFolder = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v11H3z"/></svg>
-);
-const IcoPlus = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-);
-const IcoActivity = (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-);
-
 // ─── Main component ────────────────────────────────────────────────────────────
 // MESSAGING DISABLED — restore when messaging is re-introduced
 // function relativeTime(isoStr, locale = 'hu') { ... }
@@ -319,7 +116,6 @@ function DashboardMobileInner({ currentUser }) {
   const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
 
   const p = (path) => isDemoMode ? `/demo${path}` : path;
-  const fmt = (n) => formatMoney(n, userCurrency);
 
   const [preChecks, setPreChecks] = useState([]);
   const [jobs, setJobs] = useState([]); // renamed and closed project cards
@@ -336,7 +132,6 @@ function DashboardMobileInner({ currentUser }) {
 
   // Active pod = current active context. Personal = null.
   const activePodId = activeCollectiveId || 'personal';
-
 
   // Other screens (and the client portal) change statuses without updating AppContext,
   // so reload on opening the dashboard and when the app returns to the foreground.
@@ -632,7 +427,6 @@ function DashboardMobileInner({ currentUser }) {
   }, [guardedNavigate]);
 
   const online = useOnline();
-
 
   // ── Loading skeleton ────────────────────────────────────────────────────────
   if (loading || !dataReady) {

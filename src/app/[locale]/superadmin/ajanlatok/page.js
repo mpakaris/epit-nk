@@ -10,7 +10,7 @@ import StatusBadge from '@/components/StatusBadge';
 import { LIMIT } from '@/lib/textLimits';
 
 export default function SuperAdminQuotesPage() {
-  const { isSuperAdmin, loading, entities, quotes, quoteEntries, clients, deleteQuote } = useApp();
+  const { isSuperAdmin, loading, entities, quotes, quoteEntries, clients } = useApp();
   const [search, setSearch] = useState('');
   const [entityFilter, setEntityFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { useCollectives } from '@/hooks/useCollectives';
@@ -11,7 +11,7 @@ import {
   Check, Zap, Star, Building2, Clock,
   AlertCircle, CheckCircle2, X, Loader2, RefreshCw,
   CreditCard, AlertTriangle, ChevronDown, Lock, Rocket,
-  Users, ChevronRight,
+  Users, 
 } from 'lucide-react';
 import { TIER_DISPLAY, createCollective } from '@/lib/collectivesService';
 import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
@@ -151,7 +151,7 @@ export default function ElofizetesDesktop() {
   const tp = useTranslations('profile');
   const tc = useTranslations('common');
   const tk = useTranslations('collectives');
-  const { collectives: fullCollectives, refresh: refreshCollectives } = useCollectives();
+  const { refresh: refreshCollectives } = useCollectives();
 
   // ── Checkout state ─────────────────────────────────────────────────────────
   const [loadingPlan,       setLoadingPlan]       = useState(null);

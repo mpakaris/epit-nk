@@ -18,7 +18,7 @@
  * Image URL pattern:    /r/[id].webp?time=[ts]  or  /img/[shop]/[path]/[id].webp
  */
 
-import { pricingFetch, getMeta, parseHuf, decodeHtmlEntities, sleep } from '../base.js';
+import { pricingFetch, parseHuf, decodeHtmlEntities, sleep } from '../base.js';
 
 const BASE = 'https://www.aversepitoanyag.hu';
 
@@ -74,30 +74,6 @@ function extractLinksFromHtml(html) {
     else if (isSubcategoryUrl(url)) subcats.add(url);
   }
   return { subcats: [...subcats], products: [...products] };
-}
-
-/** Parse JSON-LD for a Product node */
-function extractJsonLd(html) {
-  const scriptRe = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-  let m;
-  while ((m = scriptRe.exec(html)) !== null) {
-    try {
-      let data = JSON.parse(m[1].trim());
-      if (Array.isArray(data)) data = data.find(d => d?.['@type'] === 'Product') ?? null;
-      if (!data || data['@type'] !== 'Product') continue;
-      const offer = Array.isArray(data.offers) ? data.offers[0] : (data.offers ?? {});
-      const image = Array.isArray(data.image) ? data.image[0] : data.image;
-      return {
-        name:         data.name || null,
-        description:  data.description || null,
-        sku:          data.sku || null,
-        image:        typeof image === 'string' ? image : (image?.url ?? null),
-        price:        offer.price != null ? String(offer.price) : null,
-        availability: offer.availability || null,
-      };
-    } catch {}
-  }
-  return null;
 }
 
 /** Extract product data from UNAS product listing page HTML */

@@ -17,6 +17,7 @@ import {
 import { LIMIT } from '@/lib/textLimits';
 import SlugCard from './SlugCard';
 import { apiFetch } from '@/lib/apiFetch';
+import { SECTION_COLORS, SECTION_FREE } from '@/lib/websiteSectionStyles';
 
 const DEMO_WB_LS_KEY = 'okosszaki_demo_website_builder';
 
@@ -42,20 +43,6 @@ function PanelKicker({ children }) {
     </div>
   );
 }
-
-const SECTION_COLORS = {
-  hero:           '#1A3A5C',
-  about:          '#065F46',
-  services:       '#7C3AED',
-  certifications: '#B45309',
-  gallery:        '#1D4ED8',
-  pricing:        '#14532D',
-  testimonials:   '#BE185D',
-  faq:            '#374151',
-  service_area:   '#0F766E',
-  contact:        '#1A3A5C',
-};
-const SECTION_FREE = new Set(['hero', 'about', 'services', 'contact']);
 
 function DkSectionCard({ section, isPremium, expanded, onToggleExpand, onChange, tradeId, navPrefix }) {
   const t    = useTranslations('website');
@@ -167,7 +154,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
 
   const [website,  setWebsite]  = useState(initialWebsite);
   const [sections, setSections] = useState(initialSections);
-  const { isDemoMode, activeCollectiveId } = useApp();
+  const { isDemoMode } = useApp();
   const navPrefix = isDemoMode ? '/demo' : '';
 
   const [showPublishWarning, setShowPublishWarning] = useState(false);

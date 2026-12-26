@@ -20,10 +20,6 @@ export async function buildAgentContext(account, conversation) {
     ? conversation.active_collective_id
     : account.collectiveId;
 
-  const scopeFilter = collectiveId
-    ? q => q.eq('collective_id', collectiveId)
-    : q => q.eq('owner_id', userId).is('collective_id', null);
-
   const [
     { data: collectives },
     { data: personalProjects },

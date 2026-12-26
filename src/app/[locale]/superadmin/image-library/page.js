@@ -6,7 +6,7 @@ import { useApp } from '@/context/AppContext';
 import { AlertModal } from '@/components/Modal';
 import {
   ArrowLeft, ShieldCheck, Upload, Trash2, Star, CheckCircle2,
-  Loader2, Image as ImageIcon, X,
+  Loader2, Image as ImageIcon, 
 } from 'lucide-react';
 import { apiFetch } from '@/lib/apiFetch';
 

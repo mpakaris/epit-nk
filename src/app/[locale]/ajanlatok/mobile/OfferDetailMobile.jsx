@@ -17,10 +17,9 @@ import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate } from '@/lib/constants';
 import useOnline from '@/hooks/useOnline';
 import { useScrollLock } from '@/hooks/useScrollLock';
-import { AlertModal, ConfirmModal } from '@/components/Modal';
-import UpgradeModal from '@/components/UpgradeModal';
+import { AlertModal } from '@/components/Modal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
-import { ReadOnlyUpgradeProvider, ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
+import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import QuickClientSheet from './QuickClientSheet';
 import HistorySheet from '@/components/mobile/pods/HistorySheet';
 import DrawingsSection from '@/components/DrawingsSection';
@@ -28,7 +27,8 @@ import { processMediaFile } from '@/lib/mediaGate';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
-import { EntryRow, OfferItemSheet, SwipeToDismiss, TYPE_META } from './OfferItemsMobile';
+import { OfferItemSheet } from './OfferItemsMobile';
+import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import TemplatePicker from './TemplatePicker';
 import AudioRecorder from '@/components/AudioRecorder';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
@@ -36,22 +36,16 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
-
-const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
+import { CARD_SHADOW } from '@/lib/mobileShadow';
+import { InfoPod, SectionPod, SheetRowInline } from './DetailPods';
+import { SectionEditSheet } from './SectionEditSheet';
+import { OfferRoomCard } from './OfferRoomCard';
 
 const STATUS_STYLE = {
   draft:    { bg: '#F0F0F2', fg: '#2B3038' },
   sent:     { bg: '#FFF1E0', fg: '#8A4200' },
   accepted: { bg: '#E7F4EC', fg: '#14532D' },
   rejected: { bg: '#FDECEC', fg: '#9B1C1C' },
-};
-
-const TYPE_COLORS = {
-  material:  { bg: '#E4ECFA', fg: '#2B4C9B', icon: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8' },
-  labour:    { bg: '#E2F3E8', fg: '#14532D', icon: 'M14 6l4 4M5 19l8-8M12 5l3-2 6 6-2 3z' },
-  equipment: { bg: '#FFF1E0', fg: '#8A4200', icon: 'M15 6a4 4 0 00-5 5L4 17l3 3 6-6a4 4 0 005-5l-3 3-2-2z' },
-  transport: { bg: '#EDE7FB', fg: '#4A2796', icon: 'M3 6h11v10H3zM14 9h4l3 3v4h-7zM7 18h.01M17 18h.01' },
-  other:     { bg: '#F1F1F3', fg: '#2B3038', icon: 'M5 12h.01M12 12h.01M19 12h.01' },
 };
 
 function AiDisclaimerCard({ text }) {
@@ -75,25 +69,6 @@ function InfoRow({ label, value }) {
   );
 }
 
-function EntryTile({ entry, userCurrency }) {
-  const tc = TYPE_COLORS[entry.entry_type] || TYPE_COLORS.other;
-  const isQty = entry.entry_type === 'material' || entry.entry_type === 'labour';
-  const amt = isQty ? (entry.quantity || 0) * (entry.unit_price || 0) : (entry.flat_amount || 0);
-  const calcStr = isQty ? `${entry.quantity} × ${formatMoney(entry.unit_price, userCurrency)}` : '—';
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 60, padding: '8px 10px', borderRadius: 18, background: '#F7F5EF' }}>
-      <span style={{ flexShrink: 0, width: 40, height: 40, borderRadius: 13, background: tc.bg, color: tc.fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={tc.icon}/></svg>
-      </span>
-      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.25 }}>
-        <b style={{ fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entry.work_description}</b>
-        <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{calcStr}</span>
-      </span>
-      <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 16 }}>{formatMoney(amt, userCurrency)}</span>
-    </div>
-  );
-}
-
 function OfferDetailMobileInner({ quoteId }) {
   const t  = useTranslations('quotes');
   const tM = useTranslations('mobilePods');
@@ -105,7 +80,7 @@ function OfferDetailMobileInner({ quoteId }) {
   const {
     quotes = [], clients = [], currentUser, isDemoMode, userCurrency,
     collectives: userMemberships = [], createClient, deleteQuote, deleteQuoteSection,
-    updateQuoteStatus, refreshSupabaseData, projects = [], dataReady, convertQuoteToProject,
+    updateQuoteStatus, projects = [], dataReady, convertQuoteToProject,
   } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -125,17 +100,15 @@ function OfferDetailMobileInner({ quoteId }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [alertModal, setAlertModal] = useState({ open: false, message: '' });
-  const { handleError: handleReadOnly, handleResponse, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
+  const { handleError: handleReadOnly, handleResponse, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const transfer = useDocumentTransfer({ documentType: 'quote', doc: quote, onUpgrade: openUpgrade });
   const [sendEmail, setSendEmail] = useState('');
   const [sendLoading, setSendLoading] = useState(false);
-  const [attachTerms,       setAttachTerms]       = useState(true);
   const [termsUploading,    setTermsUploading]    = useState(false);
   const [localTermsName,    setLocalTermsName]    = useState(null);
   const [termsPdfName,      setTermsPdfName]      = useState(null);  // profile-level T&C filename
   const [termsLocal,        setTermsLocal]        = useState(null);  // local copy for T&C pod
   const [sendSelectedTerms, setSendSelectedTerms] = useState({ profileTerms: true, fileIds: [] });
-  const termsFileRef  = useRef(null);
   const quoteTermsRef = useRef(null); // for quote-level T&C upload
   const scrollRef     = useRef(null);
   const [compactBar,  setCompactBar]  = useState(false);
@@ -304,17 +277,6 @@ function OfferDetailMobileInner({ quoteId }) {
   const vatPct = quote?.tax_percent ?? 27;
   const vatAmt = net * vatPct / 100;
   const gross = net + vatAmt;
-
-  // Area totals
-  const totalFloor = useMemo(() => (sections || []).reduce((s, sec) => {
-    const w = parseFloat(sec.width_m) || 0, l = parseFloat(sec.length_m) || 0;
-    return s + w * l;
-  }, 0), [sections]);
-  const totalWall = useMemo(() => (sections || []).reduce((s, sec) => {
-    const w = parseFloat(sec.width_m) || 0, l = parseFloat(sec.length_m) || 0, h = parseFloat(sec.height_m) || 0;
-    const wins = (sec.window_count || 0) * 1.4, doors = (sec.door_count || 0) * 1.9;
-    return s + 2 * (w + l) * h - wins - doors;
-  }, 0), [sections]);
 
   const handleEntrySave = useCallback(async (sectionId, entryId, fields) => {
     if (guardReadOnly()) return;
@@ -594,7 +556,6 @@ function OfferDetailMobileInner({ quoteId }) {
     setMode(null);
     setQuote(q => ({ ...q, client_id: clientId }));
   };
-
 
   const handleSectionDelete = async (sectionId) => {
     if (guardReadOnly()) return;
@@ -1440,7 +1401,6 @@ function OfferDetailMobileInner({ quoteId }) {
         </Sheet>
       )}
 
-
       {/* History */}
       {mode === 'hist' && (
         <HistorySheet
@@ -1931,458 +1891,6 @@ function OfferDetailMobileInner({ quoteId }) {
         type="error"
       />
     </div>
-  );
-}
-
-// ─── Chip ─────────────────────────────────────────────────────────────────────
-function Chip({ label }) {
-  return (
-    <span style={{ height: 26, padding: '0 10px', borderRadius: 13, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', background: '#F0F0F2', color: '#2B3038' }}>
-      {label}
-    </span>
-  );
-}
-
-// ─── InfoPod ──────────────────────────────────────────────────────────────────
-function InfoPod({ isOpen, onToggle, title, headerRight, action, children }) {
-  const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
-  return (
-    <div style={{ boxSizing: 'border-box', borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW, overflow: 'hidden' }}>
-      <div style={{ width: '100%', minHeight: 64, boxSizing: 'border-box', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={isOpen}
-          style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: 0 }}
-        >
-          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68', flexShrink: 0 }}>{title}</span>
-          <span style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-end' }}>{headerRight}</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-            <path d="M6 9l6 6 6-6"/>
-          </svg>
-        </button>
-        {action}
-      </div>
-      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
-        <div>
-          <div style={{ borderTop: '1px solid #EDEBE5', padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {children}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── SectionPod ───────────────────────────────────────────────────────────────
-function SectionPod({ isOpen, onToggle, title, summary, children }) {
-  return (
-    <div style={{ borderRadius: 26, background: 'rgba(255,255,255,0.09)', overflow: 'hidden' }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        style={{ width: '100%', minHeight: 56, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
-      >
-        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', flex: 1 }}>
-          {title}
-        </span>
-        {!isOpen && summary && (
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.55)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>
-            {summary}
-          </span>
-        )}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-          <path d="M6 9l6 6 6-6"/>
-        </svg>
-      </button>
-      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
-        <div>
-          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {children}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── SectionEditSheet ─────────────────────────────────────────────────────────
-function SectionEditSheet({ isNew, initial, quoteId, readOnly = false, onSave, onClose, t }) {
-  const [name,    setName]    = useState(() => initial?.name         || '');
-  const [widthM,  setWidthM]  = useState(() => initial?.width_m  != null ? String(initial.width_m)  : '');
-  const [lengthM, setLengthM] = useState(() => initial?.length_m != null ? String(initial.length_m) : '');
-  const [heightM, setHeightM] = useState(() => initial?.height_m != null ? String(initial.height_m) : '');
-  const [windows, setWindows] = useState(() => initial?.window_count != null ? String(initial.window_count) : '0');
-  const [doors,   setDoors]   = useState(() => initial?.door_count   != null ? String(initial.door_count)   : '0');
-  const [saving,  setSaving]  = useState(false);
-  const [err,     setErr]     = useState('');
-
-  const canSave = !saving && name.trim();
-
-  const FLD = { width: '100%', boxSizing: 'border-box', height: 52, border: 0, borderRadius: 18, background: '#fff', padding: '0 14px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', boxShadow: '0 1px 0 rgba(14,17,22,0.05),0 8px 16px -12px rgba(14,17,22,0.4)', outline: 0 };
-  const LBL = { fontSize: 13, fontWeight: 700, color: 'var(--m-ink)', display: 'block', marginBottom: 4 };
-
-  const handleSave = async () => {
-    if (!name.trim()) { setErr(t('sectionNameRequired')); return; }
-    setSaving(true);
-    try {
-    setErr('');
-    const payload = {
-      name: name.trim(),
-      width_m:      widthM  !== '' ? Number(widthM)  : null,
-      length_m:     lengthM !== '' ? Number(lengthM) : null,
-      height_m:     heightM !== '' ? Number(heightM) : null,
-      window_count: parseInt(windows) || 0,
-      door_count:   parseInt(doors)   || 0,
-    };
-    try {
-      const url = isNew
-        ? `/api/quotes/${quoteId}/sections`
-        : `/api/quotes/${quoteId}/sections/${initial.id}`;
-      const res = await apiFetch(url, {
-        method: isNew ? 'POST' : 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        setErr(d.error || t('sectionSaveError'));
-        setSaving(false);
-        return;
-      }
-      await onSave();
-    } catch {
-      setErr(t('sectionSaveError'));
-      setSaving(false);
-    }
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <Sheet
-      onClose={onClose}
-      ariaLabel={isNew ? t('sectionNewTitle') : t('offerEditSection')}
-      maxHeight="96svh"
-      footer={!readOnly ? (
-        <button onClick={handleSave} disabled={!canSave} style={{ display: 'block', width: '100%', height: 60, border: 0, borderRadius: 30, background: canSave ? 'var(--m-offer, #6D3FD1)' : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
-          {saving ? '…' : t('actionSave')}
-        </button>
-      ) : undefined}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>
-          {isNew ? t('sectionNewTitle') : t('offerEditSection')}
-        </span>
-        <button onClick={onClose} aria-label={t('close')} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-      {err && <span style={{ fontSize: 13, fontWeight: 700, color: '#B71C1C', padding: '0 2px' }}>{err}</span>}
-      <label style={{ display: 'flex', flexDirection: 'column' }}>
-        <span style={LBL}>{t('sectionNameLabel')}</span>
-        <input autoFocus type="text" value={name} onChange={readOnly ? undefined : e => setName(e.target.value)} readOnly={readOnly} placeholder={t('sectionNamePh')} style={{ ...FLD, opacity: readOnly ? 0.6 : 1 }} />
-      </label>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        <label style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={LBL}>{t('sectionWidthLabel')}</span>
-          <input type="number" inputMode="decimal" min="0" value={widthM} onChange={readOnly ? undefined : e => setWidthM(e.target.value)} readOnly={readOnly} placeholder="0" style={{ ...FLD, opacity: readOnly ? 0.6 : 1 }} />
-        </label>
-        <label style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={LBL}>{t('sectionLengthLabel')}</span>
-          <input type="number" inputMode="decimal" min="0" value={lengthM} onChange={readOnly ? undefined : e => setLengthM(e.target.value)} readOnly={readOnly} placeholder="0" style={{ ...FLD, opacity: readOnly ? 0.6 : 1 }} />
-        </label>
-        <label style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={LBL}>{t('sectionHeightLabel')}</span>
-          <input type="number" inputMode="decimal" min="0" value={heightM} onChange={readOnly ? undefined : e => setHeightM(e.target.value)} readOnly={readOnly} placeholder="0" style={{ ...FLD, opacity: readOnly ? 0.6 : 1 }} />
-        </label>
-        <div />
-        <label style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={LBL}>{t('sectionWindowsLabel')}</span>
-          <input type="number" inputMode="numeric" min="0" value={windows} onChange={readOnly ? undefined : e => setWindows(e.target.value)} readOnly={readOnly} placeholder="0" style={{ ...FLD, opacity: readOnly ? 0.6 : 1 }} />
-        </label>
-        <label style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={LBL}>{t('sectionDoorsLabel')}</span>
-          <input type="number" inputMode="numeric" min="0" value={doors} onChange={readOnly ? undefined : e => setDoors(e.target.value)} readOnly={readOnly} placeholder="0" style={{ ...FLD, opacity: readOnly ? 0.6 : 1 }} />
-        </label>
-      </div>
-    </Sheet>
-  );
-}
-
-// ─── OfferRoomCard ────────────────────────────────────────────────────────────
-function OfferRoomCard({ sec, index, isOpen, onToggle, onMore, onAddEntry, onEditEntry, onDeleteEntry, onUseTemplate, onDictate, onDims, canEdit, isLocked, userCurrency, tM,
-  sectionMedia = [], sectionDrawings = [], onMediaOpen, onSketchOpen, onAddSketch, onUploadMedia, onBeforeUpload }) {
-  const tSD = useTranslations('surveyDetail');
-  const photoInputRef = useRef(null);
-  const [confirmDeleteEntry, setConfirmDeleteEntry] = useState(null);
-  const { allowed: canUseAI } = useFeatureGate('ai_prompts');
-  const { allowed: canUseTemplates, upgradeTarget: templateUpgradeTarget } = useFeatureGate('templates_manual');
-  const [aiUpgradeOpen, setAiUpgradeOpen] = useState(false);
-  const [templateUpgradeOpen, setTemplateUpgradeOpen] = useState(false);
-
-  const entryCount = (sec.entries || []).length;
-  const secTotal   = (sec.entries || []).reduce((a, e) => a + Number(e.amount_huf || 0), 0);
-
-  const w = parseFloat(sec.width_m)  || 0;
-  const l = parseFloat(sec.length_m) || 0;
-  const h = parseFloat(sec.height_m) || 0;
-  const dimsLabel = w && l ? `${w}×${l} m${h ? ` · ${h} m` : ''}` : null;
-
-  const floor     = w && l ? w * l : 0;
-  const wallGross = (w && l && h) ? 2 * (w + l) * h : 0;
-  const wins      = (sec.window_count || 0) * 1.5;
-  const doors     = (sec.door_count   || 0) * 2.0;
-  const wallNet   = Math.max(0, wallGross - wins - doors);
-  const hasArea   = floor > 0 || wallGross > 0;
-
-  const f = (n) => String(Number(n).toFixed(1)).replace('.', ',');
-
-  const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
-
-  return (
-    <article style={{ borderRadius: 26, background: '#fff', overflow: 'hidden', boxShadow: CARD_SHADOW }}>
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={isOpen}
-          style={{ flex: 1, minWidth: 0, minHeight: 84, boxSizing: 'border-box', padding: '12px 8px 12px 16px', border: 0, background: 'transparent', color: 'var(--m-ink)', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
-        >
-          <span style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 17, background: 'var(--m-offer, #6D3FD1)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 700, fontFamily: "'Bricolage Grotesque', sans-serif" }}>
-            {index}
-          </span>
-          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <span style={{ fontSize: 16, fontWeight: 700, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', color: 'var(--m-ink)', lineHeight: 1.25 }}>{sec.name}</span>
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 14, fontWeight: 700, color: '#4A4F57', letterSpacing: '-0.01em' }}>
-              {formatMoney(secTotal, userCurrency)}
-            </span>
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={onMore}
-          aria-label="Szekció menü"
-          style={{ flexShrink: 0, width: 48, height: 48, marginRight: 8, border: 0, borderRadius: 24, background: 'transparent', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
-        </button>
-      </div>
-
-      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
-        <div>
-        <div style={{ padding: '0 14px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {(sec.window_count > 0 || sec.door_count > 0) && (
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {sec.window_count > 0 && <Chip label={tM('roomWinBadge', { count: sec.window_count })} />}
-              {sec.door_count   > 0 && <Chip label={tM('roomDoorBadge', { count: sec.door_count })} />}
-            </div>
-          )}
-          {/* Media row — Photos | Sketches (mirrors survey RoomCard) */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-
-            {/* Photos col */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#5A5F68' }}>
-                {tM('roomMediaPhotos')}{sectionMedia.length > 0 ? ` · ${sectionMedia.length}` : ''}
-              </span>
-              <button type="button" onClick={onMediaOpen}
-                style={{ height: 76, borderRadius: 14, border: 0, padding: 0, overflow: 'hidden', cursor: 'pointer', display: 'grid', gridTemplateColumns: sectionMedia.length > 1 ? '1fr 1fr' : '1fr', gap: 2, background: '#F0EDE6' }}>
-                {sectionMedia.length > 0 ? sectionMedia.slice(0, 2).map((item, i) => {
-                  const isVideo = item.mime_type?.startsWith('video/');
-                  const isLast  = i === 1 && sectionMedia.length > 2;
-                  return (
-                    <span key={item.id} style={{ position: 'relative', background: isVideo ? '#1A1D22' : `url(${item.thumbnail_url || item.cdn_url}) center/cover`, display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                      {isVideo && <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>}
-                      {isLast && <span style={{ position: 'absolute', inset: 0, background: 'rgba(14,17,22,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#fff' }}>+{sectionMedia.length - 1}</span>}
-                    </span>
-                  );
-                }) : (
-                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#B0ADA6' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3"/></svg>
-                  </span>
-                )}
-              </button>
-              {(canEdit || onBeforeUpload) && (
-                <button type="button" onClick={() => { if (onBeforeUpload?.()) return; photoInputRef.current?.click(); }}
-                  style={{ height: 34, border: '1.5px dashed #C9C5BA', borderRadius: 10, background: 'transparent', color: '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                  {tM('roomPhotoVideo')}
-                </button>
-              )}
-              <input ref={photoInputRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }}
-                onChange={e => { const raw = Array.from(e.target.files || []); e.target.value = ''; if (raw.length && onUploadMedia) onUploadMedia(raw); }} />
-            </div>
-
-            {/* Sketches col */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#5A5F68' }}>
-                {tM('roomMediaSketches')}{sectionDrawings.length > 0 ? ` · ${sectionDrawings.length}` : ''}
-              </span>
-              <button type="button" onClick={onSketchOpen}
-                style={{ height: 76, borderRadius: 14, border: 0, padding: 0, overflow: 'hidden', cursor: 'pointer', display: 'grid', gridTemplateColumns: sectionDrawings.length > 1 ? '1fr 1fr' : '1fr', gap: 2, background: '#F7F5EF' }}>
-                {sectionDrawings.length > 0 ? sectionDrawings.slice(0, 2).map((d, i) => {
-                  const isLast = i === 1 && sectionDrawings.length > 2;
-                  return (
-                    <span key={d.id} style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', overflow: 'hidden' }}>
-                      <span style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><SvgImage svg={d.svg_data} /></span>
-                      {isLast && <span style={{ position: 'absolute', inset: 0, background: 'rgba(14,17,22,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#fff' }}>+{sectionDrawings.length - 1}</span>}
-                    </span>
-                  );
-                }) : (
-                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#B0ADA6' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M12 19l7-7-3-3-7 7v3h3zM16 5l3 3"/></svg>
-                  </span>
-                )}
-              </button>
-              <button type="button" onClick={onAddSketch}
-                style={{ height: 34, border: '1.5px dashed #C9C5BA', borderRadius: 10, background: 'transparent', color: '#5A5F68', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                {tM('propAddSketch')}
-              </button>
-            </div>
-
-          </div>
-
-          {/* Entries inline list */}
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
-                {tM('roomItemsBadge', { count: entryCount })}
-              </span>
-              {!isLocked && (
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" onClick={() => canUseAI ? onDictate() : setAiUpgradeOpen(true)} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: '#E2F3E8', color: '#14532D', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zM4.5 11.5A7.5 7.5 0 0012 19a7.5 7.5 0 007.5-7.5M12 19v4M8 23h8"/></svg>
-                    {tM('roomDictate')}
-                  </button>
-                  <button type="button" onClick={() => canUseTemplates ? onUseTemplate() : setTemplateUpgradeOpen(true)} style={{ height: 28, padding: '0 10px', border: 0, borderRadius: 14, background: 'var(--m-offer-tint, #EDE7FB)', color: 'var(--m-offer-ink, #4A2796)', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M12 11v6M9 14h6"/></svg>
-                    {tM('roomUseTemplate')}
-                  </button>
-                  {aiUpgradeOpen && <UpgradePrompt target="premium" color="#6D3FD1" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
-                  {templateUpgradeOpen && <UpgradePrompt target={templateUpgradeTarget || 'basic'} color="#6D3FD1" isOpen={templateUpgradeOpen} onClose={() => setTemplateUpgradeOpen(false)} />}
-                </div>
-              )}
-            </div>
-            {entryCount === 0 ? (
-              <div style={{ padding: '10px 0 6px', fontSize: 13, color: '#B0ADA6', fontWeight: 600 }}>
-                {/* empty — add button below is enough */}
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {(sec.entries || []).map(entry => (
-                  canEdit && !isLocked
-                    ? (
-                      <SwipeToDismiss key={entry.id} onDismiss={() => setConfirmDeleteEntry(entry)}>
-                        <EntryRow entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
-                      </SwipeToDismiss>
-                    )
-                    : <EntryRow key={entry.id} entry={entry} onEdit={onEditEntry} userCurrency={userCurrency} />
-                ))}
-              </div>
-            )}
-            {canEdit && !isLocked && (
-              <button type="button" onClick={onAddEntry}
-                style={{ width: '100%', height: 44, marginTop: 6, border: '1.5px dashed #C9C5BA', borderRadius: 14, background: 'transparent', color: '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                {tM('roomAddItem')}
-              </button>
-            )}
-          </div>
-          {hasArea && (
-            <div style={{ padding: '10px 12px', borderRadius: 18, background: '#F7F6F2', display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 4 }}>{tSD('areaSummaryHeader')}</span>
-              {floor > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: '1px solid #ECEAE4', color: 'var(--m-ink)' }}>
-                  <span>{tSD('areaSummaryFloor')}</span><b>{f(floor)} m²</b>
-                </div>
-              )}
-              {wallGross > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: '1px solid #ECEAE4', color: 'var(--m-ink)' }}>
-                  <span>{tSD('areaSummaryWallGross')}</span><b>{f(wallGross)} m²</b>
-                </div>
-              )}
-              {(sec.window_count > 0 || sec.door_count > 0) && wallGross > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: '1px solid #ECEAE4', color: '#9B1C1C' }}>
-                  <span>{tSD('areaSummaryDeductions', { windowCount: sec.window_count || 0, doorCount: sec.door_count || 0 })}</span>
-                  <b>−{f(wins + doors)} m²</b>
-                </div>
-              )}
-              {wallNet > 0 && (sec.window_count > 0 || sec.door_count > 0) && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 600, padding: '4px 0', borderTop: '1px solid #ECEAE4', color: 'var(--m-ink)' }}>
-                  <span>{tSD('areaSummaryWallNet')}</span><b>{f(wallNet)} m²</b>
-                </div>
-              )}
-              <span style={{ fontSize: 11, fontWeight: 600, color: '#9B9690', marginTop: 2 }}>{tSD('areaSummaryFootnote')}</span>
-            </div>
-          )}
-        </div>
-        </div>
-      </div>
-
-      {/* Delete entry confirm sheet */}
-      {confirmDeleteEntry && (
-        <Sheet
-          onClose={() => setConfirmDeleteEntry(null)}
-          ariaLabel={tM('itemDeleteConfirmTitle')}
-          footer={
-            <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" onClick={() => setConfirmDeleteEntry(null)} aria-label={tM('itemDeleteConfirmCancel')}
-                style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-              <button type="button" onClick={() => { onDeleteEntry?.(confirmDeleteEntry.id); setConfirmDeleteEntry(null); }}
-                style={{ flex: 10, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer' }}>
-                {tM('itemDeleteConfirmBtn')}
-              </button>
-            </div>
-          }
-        >
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: 'var(--m-ink)', lineHeight: 1.2 }}>
-            {tM('itemDeleteConfirmTitle')}
-          </span>
-          <span style={{ fontSize: 15, color: '#4A4F57', lineHeight: 1.5 }}>
-            „{confirmDeleteEntry.work_description}"
-          </span>
-        </Sheet>
-      )}
-    </article>
-  );
-}
-
-function SheetRowInline({ icon: iconKey, label, onClick, danger, success }) {
-  const ICONS = {
-    transfer: 'M7 17L17 7M9 7h8v8',
-    revoke: 'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3',
-    pdf: 'M7 3h7l4 4v14H7zM14 3v5h4M10 13h5M10 17h5',
-    send: 'M4 12l16-8-6 16-3-6z',
-    check: 'M5 12l5 5 9-10',
-    x: 'M5 5l14 14M12 3a9 9 0 100 18 9 9 0 000-18z',
-    reset: 'M15 14l5-5-5-5M20 9H9a5 5 0 000 10h3',
-    copy: 'M9 9h11v11H9zM5 15V4h11',
-    hist: 'M4 12a8 8 0 108-8M4 4v5h5M12 8v4l3 2',
-    trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
-    folder: 'M3 7h6l2 2h10v11H3z',
-    edit: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',
-    swap: 'M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4',
-    list: 'M4 6h16M4 12h16M4 18h8',
-    dims: 'M3 7h18M6 7V4M18 7V4M3 17h18M6 17v3M18 17v3',
-    plus: 'M12 5v14M5 12h14',
-    mic:      'M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zM4.5 11.5A7.5 7.5 0 0012 19a7.5 7.5 0 007.5-7.5M12 19v4M8 23h8',
-    camera:   'M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2zM12 17a4 4 0 100-8 4 4 0 000 8',
-    penline:  'M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z',
-    filetext: 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',
-  };
-  return (
-    <button onClick={onClick} style={{ width: '100%', minHeight: 60, boxSizing: 'border-box', padding: '10px 14px', border: 0, borderRadius: 22, background: '#fff', color: danger ? '#B71C1C' : success ? '#14532D' : 'var(--m-ink)', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, fontWeight: 700, boxShadow: '0 1px 0 rgba(14,17,22,0.05), 0 12px 22px -18px rgba(14,17,22,0.35)', cursor: 'pointer' }}>
-      <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 15, background: danger ? '#FDECEC' : success ? '#D1FAE5' : '#F1F1F3', color: danger ? '#B71C1C' : success ? '#14532D' : '#1A1D23', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={ICONS[iconKey] || ''} /></svg>
-      </span>
-      {label}
-    </button>
   );
 }
 

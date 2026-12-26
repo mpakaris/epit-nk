@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from '@/navigation';
 import { useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { useCollectives } from '@/hooks/useCollectives';
 import { useTranslations, useLocale } from 'next-intl';
 import { PRICE_EUR, planPrice, withHuf, formatEur } from '@/lib/prices';
-import { Check, Zap, Star, Building2, Clock, AlertCircle, CheckCircle2, X, Loader2 } from 'lucide-react';
+import { Check, Zap, Star, Building2, Clock, AlertCircle, X, Loader2 } from 'lucide-react';
 import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
 import { paidPlan } from '@/lib/planButtons';
 import { createCollective } from '@/lib/collectivesService';
@@ -21,6 +21,7 @@ import { LIMIT } from '@/lib/textLimits';
 import { isCollectiveActive } from '@/lib/collectiveActivation';
 import { AlertModal } from '@/components/Modal';
 import { apiFetch } from '@/lib/apiFetch';
+import { CheckSvg } from '@/components/mobile/CheckSvg';
 
 const HEADER  = '#B45309';
 const DEEP    = '#120A00';
@@ -31,9 +32,7 @@ const ChevL = () => (
     <path d="M15 6l-6 6 6 6" />
   </svg>
 );
-const CheckSvg = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10"/></svg>;
 const SpinSvg  = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'epspin 1s linear infinite' }}><path d="M21 12a9 9 0 1 1-18 0"/></svg>;
-
 
 function SecLabel({ children }) {
   return <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8A8F98', paddingTop: 4 }}>{children}</span>;

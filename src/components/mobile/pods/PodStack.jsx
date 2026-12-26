@@ -4,10 +4,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { formatMoney } from '@/lib/constants';
 import { PERSONAL_COLOR, podColor } from '@/lib/podColor';
 import { buildProjectGroups } from '@/lib/projectGroups';
-import { quoteTotals, quoteItems, isFiltering } from '@/lib/projectSearch';
+import { quoteTotals, quoteItems } from '@/lib/projectSearch';
 import PodProjects, { EMPTY_FILTER } from './PodProjects';
 import { apiFetch } from '@/lib/apiFetch';
 
@@ -34,7 +33,6 @@ export default function PodStack({ workspaces, activeId, onActivate, onCreateIn,
   }, [searching, elsewhere, isDemoMode, workspaces.length]);
 
   const items = useMemo(() => quoteItems(quoteEntries, quoteSections), [quoteEntries, quoteSections]);
-
 
   const openDoc = (route, id) => router.push(p(`/${route}/${id}`));
 

@@ -124,7 +124,6 @@ export default function ProjectNewMobile() {
   }, [quotes, projects, personalQuotes, space, quoteSearch, quoteStatusFilter, t, selectedSpace]);
 
   const selectedQuote = [...(quotes || []), ...(personalQuotes || [])].find(q => q.id === quoteId);
-  const selectedClient = clients.find(c => c.id === clientId);
 
   const handleQuoteSelect = useCallback((q) => {
     setQuoteId(q.id);
@@ -175,7 +174,6 @@ export default function ProjectNewMobile() {
       setSaving(false);
     }
   };
-
 
   const inputStyle = { width: '100%', boxSizing: 'border-box', height: 56, border: 0, borderRadius: 20, background: '#fff', padding: '0 16px', fontSize: 17, fontWeight: 500, color: 'var(--m-ink)' };
 

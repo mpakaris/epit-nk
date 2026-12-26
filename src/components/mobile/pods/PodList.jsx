@@ -61,9 +61,6 @@ export default function PodList({
         const isActive = ws.id === activeId;
         const colors  = ws.isPersonal ? PERSONAL_COLOR : podColor(ws._colorSlot ?? ws.id);
         const { bg, deep, fg, soft, glass, glow } = colors;
-        const memberInitials = (ws.members || [])
-          .slice(0, 3)
-          .map(m => (m.display_name || m.email || '?').slice(0, 2).toUpperCase());
 
         return (
           <section

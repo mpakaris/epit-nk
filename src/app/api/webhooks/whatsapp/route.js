@@ -104,7 +104,7 @@ export async function POST(request) {
       return Response.json({ received: true, skipped: 'outbound_or_group' });
     }
 
-    const { waMessageId, phoneNumber, contentType, content, mediaUrl } = parsed;
+    const { waMessageId, phoneNumber, contentType, content } = parsed;
 
     if (!phoneNumber) {
       console.log('[wh] no phone — skipping');

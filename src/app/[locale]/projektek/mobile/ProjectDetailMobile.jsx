@@ -12,7 +12,6 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate, LABOUR_UNITS, UNIT_I18N, MAX_DIARY_PHOTOS } from '@/lib/constants';
 import { normalizeHU } from '@/lib/utils';
-import { calculateProjectFinancials } from '@/lib/calculations';
 import { processMediaFile, prepareForOcr } from '@/lib/mediaGate';
 import { MAX_INVOICE_PAGES } from '@/lib/invoiceGroups';
 import { analyzeInvoicePages, stitchPages } from '@/lib/invoicePages';
@@ -21,13 +20,11 @@ import AmountInput from '@/components/mobile/AmountInput';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import SectionModal from '@/app/[locale]/projektek/[id]/components/SectionModal';
-import UpgradeModal from '@/components/UpgradeModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
-import { ReadOnlyUpgradeProvider, ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
+import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import Lightbox from '@/components/Lightbox';
 import HistorySheet from '@/components/mobile/pods/HistorySheet';
-import BottomSheet from '@/components/mobile/BottomSheet';
-import { Paperclip, FileText, Send, Trash2, MoreHorizontal, MessageSquare } from 'lucide-react';
+import { Send, Trash2 } from 'lucide-react';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
@@ -37,10 +34,13 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import { invoiceFileSrc } from '@/lib/invoiceFile';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { CARD_SHADOW } from '@/lib/mobileShadow';
+import DecimalInput from '@/components/DecimalInput';
+import { CostChart } from './CostChart';
+import { SectionPod } from './SectionPod';
+import { PROJ_BG } from './projectDetailShared';
 
-const PROJ_BG   = '#263248';
 const PROJ_DEEP = '#0B0F17';
-const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
 
 function generateVideoThumbnail(blobUrl) {
   return new Promise((resolve) => {
@@ -115,14 +115,6 @@ function SheetRowInline({ icon: iconKey, label, onClick, danger }) {
   );
 }
 
-function CloseBtn({ onClick }) {
-  return (
-    <button onClick={onClick} aria-label="Bezárás" style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: 'rgba(255,255,255,0.18)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, cursor: 'pointer' }}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-  );
-}
-
 function CloseBtnDark({ onClick }) {
   return (
     <button onClick={onClick} aria-label="Bezárás" style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#EFEDE6', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, cursor: 'pointer' }}>
@@ -155,132 +147,6 @@ function InfoPod({ isOpen, onToggle, title, headerRight, action, children }) {
   );
 }
 
-function SectionPod({ isOpen, onToggle, title, summary, children }) {
-  return (
-    <div style={{ borderRadius: 26, background: PROJ_BG, overflow: 'hidden' }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        style={{ width: '100%', minHeight: 56, boxSizing: 'border-box', padding: '12px 16px', border: 0, background: 'transparent', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left' }}
-      >
-        <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', flex: 1 }}>
-          {title}
-        </span>
-        {!isOpen && summary && (
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.55)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 160 }}>
-            {summary}
-          </span>
-        )}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-          <path d="M6 9l6 6 6-6"/>
-        </svg>
-      </button>
-      <div className={`pod-anim${isOpen ? ' open' : ''}`}>
-        <div>
-          <div style={{ padding: '0 10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {children}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CostChart({ events, target, userCurrency, t }) {
-  const W = 300, H = 126;
-  const PAD = { top: 18, right: 8, bottom: 34, left: 8 };
-  const iW = W - PAD.left - PAD.right;
-  const iH = H - PAD.top - PAD.bottom;
-
-  if (events.length === 0) {
-    return <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', padding: '4px 0', display: 'block' }}>{t('costChartEmpty')}</span>;
-  }
-
-  const maxY = Math.max(...events.map(e => e.cumulative), target || 0) || 1;
-  const toX = (i) => PAD.left + (events.length < 2 ? iW / 2 : (i / (events.length - 1)) * iW);
-  const toY = (v) => PAD.top + iH - (v / maxY) * iH;
-
-  const linePts = events.map((e, i) => `${toX(i)},${toY(e.cumulative)}`).join(' ');
-  const fillD   = `M${toX(0)},${H - PAD.bottom} ${events.map((e, i) => `L${toX(i)},${toY(e.cumulative)}`).join(' ')} L${toX(events.length - 1)},${H - PAD.bottom} Z`;
-  const targetY = target ? toY(target) : null;
-  const last    = events[events.length - 1];
-  const pct     = target ? Math.round((last.cumulative / target) * 100) : null;
-  const over    = target && last.cumulative > target;
-
-  // Date labels: up to 4 evenly distributed, deduped by month
-  const fmtLabel = (dateStr) => {
-    const d = new Date(dateStr + 'T12:00:00');
-    return d.toLocaleDateString(undefined, { month: 'short', year: '2-digit' });
-  };
-  const allSpanYears = (() => {
-    const y0 = new Date(events[0].date + 'T12:00:00').getFullYear();
-    const y1 = new Date(last.date + 'T12:00:00').getFullYear();
-    return y0 !== y1;
-  })();
-  const labelCount = Math.min(4, events.length);
-  const rawIndices = labelCount <= 1
-    ? [0]
-    : Array.from({ length: labelCount }, (_, k) => Math.round(k * (events.length - 1) / (labelCount - 1)));
-  // Deduplicate by month string so we never print the same month twice
-  const seen = new Set();
-  const labelIndices = rawIndices.filter(i => {
-    const key = events[i].date.slice(0, 7);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-
-  const baseline = H - PAD.bottom;
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: H, overflow: 'visible' }}>
-        {/* Baseline rule */}
-        <line x1={PAD.left} y1={baseline} x2={W - PAD.right} y2={baseline}
-          stroke="#D5D2C8" strokeWidth="1" />
-        <path d={fillD} fill={over ? 'rgba(183,28,28,0.08)' : 'rgba(38,50,72,0.07)'} />
-        <polyline points={linePts} fill="none" stroke={over ? '#B71C1C' : PROJ_BG} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        {targetY != null && (
-          <line x1={PAD.left} y1={targetY} x2={W - PAD.right} y2={targetY}
-            stroke="#E06000" strokeWidth="1.5" strokeDasharray="5 3" />
-        )}
-        {events.map((e, i) => (
-          <circle key={i} cx={toX(i)} cy={toY(e.cumulative)} r={i === events.length - 1 ? 4 : 2.5}
-            fill={over ? '#B71C1C' : PROJ_BG} />
-        ))}
-        {/* Date labels */}
-        {labelIndices.map(i => (
-          <text
-            key={i}
-            x={toX(i)}
-            y={baseline + 14}
-            textAnchor={i === 0 ? 'start' : i === events.length - 1 ? 'end' : 'middle'}
-            fontSize="9.5"
-            fill="#8A8F97"
-            fontFamily="var(--font-main, system-ui)"
-            fontWeight="600"
-          >
-            {fmtLabel(events[i].date)}
-          </text>
-        ))}
-      </svg>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <div style={{ flex: 1, background: over ? '#FDECEC' : '#E3E7EE', borderRadius: 14, padding: '8px 12px' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: over ? '#9B1C1C' : '#5A5F68', display: 'block' }}>{t('costChartSpent')}</span>
-          <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 18, color: over ? '#B71C1C' : PROJ_BG }}>{formatMoney(last.cumulative, userCurrency)}</b>
-        </div>
-        {target && (
-          <div style={{ flex: 1, background: '#FFF1E0', borderRadius: 14, padding: '8px 12px' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#8A4200', display: 'block' }}>{t('costChartTarget')}</span>
-            <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 18, color: '#E06000' }}>{pct}%</b>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function ProjectDetailMobileInner({ projectId }) {
   const t = useTranslations('projectDetail');
   const tProj = useTranslations('projects');
@@ -292,11 +158,10 @@ function ProjectDetailMobileInner({ projectId }) {
   const {
     projects = [], invoices = [], labourEntries = [],
     clients = [], currentUser, isDemoMode, userCurrency,
-    collectives: userMemberships = [], deleteProject,
+    collectives: userMemberships = [], 
     diaryEntriesByProject = {}, fetchDiaryEntries,
-    deleteInvoice: ctxDeleteInvoice, deleteLabourEntry: ctxDeleteLabourEntry,
     quotes = [], quoteEntries = [], refreshSupabaseData,
-    createInvoice, uploadInvoiceImage, projectRooms = [],
+    createInvoice, uploadInvoiceImage, 
     createDiaryEntry, uploadDiaryPhotos,
     createProjectRoom, updateProjectRoom, deleteProjectRoom,
   } = useApp();
@@ -329,13 +194,12 @@ function ProjectDetailMobileInner({ projectId }) {
   const [savingEdit, setSavingEdit] = useState(false);
   const [costTargetInput, setCostTargetInput] = useState('');
   const [alertModal, setAlertModal] = useState({ open: false, message: '' });
-  const { handleError: handleReadOnly, handleResponse, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
+  const { handleError: handleReadOnly, handleResponse, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const [copiedLink, setCopiedLink] = useState(false);
   const { allowed: canPortal } = useFeatureGate('client_portal');
   const [portalGate, setPortalGate] = useState(false);
   const [statusReason, setStatusReason] = useState('');
   const [savingStatus, setSavingStatus] = useState(false);
-  const [labourSearch, setLabourSearch] = useState('');
   const [diarySearch, setDiarySearch] = useState('');
   const [diarySheet, setDiarySheet] = useState(false);
   useEffect(() => {
@@ -350,7 +214,6 @@ function ProjectDetailMobileInner({ projectId }) {
   const [paymentForm, setPaymentForm] = useState({ label: '', amount: '', due_date: '', note: '' });
   const [paymentFile, setPaymentFile] = useState(null);
   const [savingPayment, setSavingPayment] = useState(false);
-  const [contextMenuItem, setContextMenuItem] = useState(null);
   const [deleteConfirmItem, setDeleteConfirmItem] = useState(null);
   const [sendConfirmItem, setSendConfirmItem] = useState(null);
   const [editPaymentItem, setEditPaymentItem] = useState(null);
@@ -358,10 +221,6 @@ function ProjectDetailMobileInner({ projectId }) {
   const [editPaymentNote, setEditPaymentNote] = useState('');
   const [editPaymentSaving, setEditPaymentSaving] = useState(false);
   const [invoiceSendEmail, setInvoiceSendEmail] = useState('');
-  const [sendingItemId, setSendingItemId] = useState(null);
-  const [noteItem, setNoteItem] = useState(null);
-  const [noteText, setNoteText] = useState('');
-  const [savingNote, setSavingNote] = useState(false);
   const paymentFileRef = useRef(null);
   const [diaryForm, setDiaryForm] = useState({ title: '', date: '', workType: '', body: '', internalNote: '', isPublic: false });
   const [diaryFiles, setDiaryFiles] = useState([]);
@@ -377,7 +236,6 @@ function ProjectDetailMobileInner({ projectId }) {
   const [invUploaderFilter, setInvUploaderFilter] = useState(null);
   const [invShowCount, setInvShowCount] = useState(5);
   const [diaryShowCount, setDiaryShowCount] = useState(5);
-  const [expandedInvId, setExpandedInvId] = useState(null);
   const [invDetailSheet, setInvDetailSheet] = useState(null);
   const [invDetailDesc, setInvDetailDesc] = useState('');
   const [invDetailCat, setInvDetailCat] = useState('material');
@@ -385,8 +243,6 @@ function ProjectDetailMobileInner({ projectId }) {
   const [invDetailRoomId, setInvDetailRoomId] = useState('');
   const [savingInvDetail, setSavingInvDetail] = useState(false);
   const [deletingInvImage, setDeletingInvImage] = useState(false);
-  const [expandedLabourId, setExpandedLabourId] = useState(null);
-  const [expandedDiaryId, setExpandedDiaryId] = useState(null);
   const [locallyDeletedDiaryIds, setLocallyDeletedDiaryIds] = useState(new Set());
   const [diaryDetailSheet, setDiaryDetailSheet] = useState(null);
   const [diaryDetailTitle, setDiaryDetailTitle] = useState('');
@@ -404,7 +260,6 @@ function ProjectDetailMobileInner({ projectId }) {
   const [savingLabour, setSavingLabour] = useState(false);
   const [paymentPlan, setPaymentPlan] = useState([]);
   const [loadingPayment, setLoadingPayment] = useState(false);
-  const [shareLinks, setShareLinks] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [sectionModalOpen, setSectionModalOpen] = useState(false);
   const [editingSection, setEditingSection] = useState(null);
@@ -452,7 +307,6 @@ function ProjectDetailMobileInner({ projectId }) {
     if (isCollectiveFrozen) { openContactOwner(); } else { openUpgrade(); }
     return true;
   };
-  const canOwnerAct = (isOwner || isKollektivOwner) && !isReadOnly && !isCollectiveFrozen;
   const isMember = !!project?.collective_id && !(isOwner || isKollektivOwner);
   const isClosed = project?.status === 'closed' || project?.status === 'expired';
   const showOwnerActions = (isOwner || isKollektivOwner) && !isClosed;
@@ -486,14 +340,6 @@ function ProjectDetailMobileInner({ projectId }) {
     return [...seen.keys()];
   }, [projCostInvoices]);
   const projLabour = useMemo(() => (labourEntries || []).filter(le => le.project_id === projectId && !le.deleted_at), [labourEntries, projectId]);
-  const filteredLabour = useMemo(() => {
-    if (!labourSearch.trim()) return projLabour;
-    const q = normalizeHU(labourSearch);
-    return projLabour.filter(le =>
-      normalizeHU(le.labour_type).includes(q) ||
-      normalizeHU(le.description || le.notes).includes(q)
-    );
-  }, [projLabour, labourSearch]);
   const diaryEntries = useMemo(() => ((diaryEntriesByProject || {})[projectId] || []).filter(e => !locallyDeletedDiaryIds.has(e.id)), [diaryEntriesByProject, projectId, locallyDeletedDiaryIds]);
   const filteredDiary = useMemo(() => {
     setDiaryShowCount(5);
@@ -511,11 +357,6 @@ function ProjectDetailMobileInner({ projectId }) {
       normalizeHU(e.body).includes(q)
     );
   }, [diaryEntries, diarySearch]);
-
-  const financials = useMemo(() => {
-    if (!project) return { totalExpenses: 0, totalLabour: 0 };
-    return calculateProjectFinancials(project, projCostInvoices, projLabour);
-  }, [project, projCostInvoices, projLabour]);
 
   const sectionCosts = useMemo(() => {
     const byRoom = {};
@@ -588,7 +429,6 @@ function ProjectDetailMobileInner({ projectId }) {
     };
     load();
   }, [openSectionPods.payments, projectId]);
-
 
   // Load diary entries once per project (fetchDiaryEntries is not memoized — omit from deps)
   useEffect(() => {
@@ -1067,17 +907,6 @@ function ProjectDetailMobileInner({ projectId }) {
     refreshSupabaseData?.();
   };
 
-  const handleDeleteLabour = async (labourId) => {
-    const res = await apiFetch(`/api/labour-entries/${labourId}`, { method: 'DELETE' });
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('deleteError') });
-      return;
-    }
-    refreshSupabaseData?.();
-  };
-
   const closePaymentSheet = () => {
     setPaymentSheet(false);
     setPaymentForm({ label: '', amount: '', due_date: '', note: '' });
@@ -1144,54 +973,6 @@ function ProjectDetailMobileInner({ projectId }) {
     }
   };
 
-
-  const handleSendPaymentItem = async (itemId, toEmail) => {
-    if (guardReadOnly()) return;
-    setSendingItemId(itemId);
-    try {
-      const res = await apiFetch(`/api/payment-plan/${itemId}/send`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(toEmail ? { to_email: toEmail } : {}),
-      });
-      setSendingItemId(null);
-      if (!res.ok) {
-        const { absorbed, error } = await handleResponse(res);
-        if (absorbed) return;
-        setAlertModal({ open: true, message: error || t('saveError') });
-        return;
-      }
-      const { item } = await res.json();
-      setPaymentPlan(prev => prev.map(i => i.id === itemId ? { ...item } : i));
-    } finally {
-      setSendingItemId(null);
-    }
-  };
-
-  const handleSaveNote = async () => {
-    if (guardReadOnly()) return;
-    if (!noteItem) return;
-    setSavingNote(true);
-    try {
-      const res = await apiFetch(`/api/payment-plan/${noteItem.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ note: noteText.trim() || null }),
-      });
-      setSavingNote(false);
-      if (!res.ok) {
-        const { absorbed, error } = await handleResponse(res);
-        if (absorbed) return;
-        setAlertModal({ open: true, message: error || t('saveError') });
-        return;
-      }
-      setPaymentPlan(prev => prev.map(i => i.id === noteItem.id ? { ...i, note: noteText.trim() || null } : i));
-      setNoteItem(null);
-    } finally {
-      setSavingNote(false);
-    }
-  };
-
   const handleDeletePaymentItem = async (itemId) => {
     const res = await apiFetch(`/api/payment-plan/${itemId}`, { method: 'DELETE' });
     if (!res.ok) {
@@ -1201,12 +982,6 @@ function ProjectDetailMobileInner({ projectId }) {
       return;
     }
     setPaymentPlan(prev => prev.filter(i => i.id !== itemId));
-  };
-
-  const openEditPayment = (item) => {
-    setEditPaymentItem(item);
-    setEditPaymentStatus(item.status || 'pending');
-    setEditPaymentNote(item.note || '');
   };
 
   const handleSaveEditPayment = async () => {
@@ -1298,21 +1073,6 @@ function ProjectDetailMobileInner({ projectId }) {
     } finally {
       setSavingLabour(false);
     }
-  };
-
-  const handleMarkPaymentPaid = async (itemId) => {
-    const res = await apiFetch(`/api/payment-plan/${itemId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'paid' }),
-    });
-    if (!res.ok) {
-      const { absorbed, error } = await handleResponse(res);
-      if (absorbed) return;
-      setAlertModal({ open: true, message: error || t('saveError') });
-      return;
-    }
-    setPaymentPlan(prev => prev.map(i => i.id === itemId ? { ...i, status: 'paid', paid_at: new Date().toISOString() } : i));
   };
 
   if (!project) {
@@ -1707,8 +1467,6 @@ function ProjectDetailMobileInner({ projectId }) {
                     <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('noInvoices')}</span>
                   ) : <div className="scroll-x-hidden" style={{ display: 'flex', flexDirection: 'column' }}>{filteredInvoices.slice(0, invShowCount).map(inv => {
                     const cc = CAT_COLORS[inv.category] || CAT_COLORS.other;
-                    const isExpanded = expandedInvId === inv.id;
-                    const hasImage = !!inv.image_url;
                     const subtitle = [
                       CAT_LABEL[inv.category],
                       inv.date ? formatDate(inv.date) : null,
@@ -1788,7 +1546,6 @@ function ProjectDetailMobileInner({ projectId }) {
               {filteredDiary.length === 0
                 ? <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', display: 'block', textAlign: 'center', padding: '16px 0' }}>{tDiary('noEntries')}</span>
                 : filteredDiary.slice(0, diaryShowCount).map((entry, idx) => {
-              const photos = (entry.photos || []).filter(p => !p.is_private);
               const subtitle = [entry.work_type, entry.entry_date ? formatDate(entry.entry_date) : null].filter(Boolean).join(' · ');
               return (
                 <article key={entry.id}>
@@ -2160,8 +1917,7 @@ function ProjectDetailMobileInner({ projectId }) {
                                     style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: PROJ_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                                   </button>
-                                  <input type="text" inputMode="decimal" value={item.qty}
-                                    onChange={e => { const v = parseFloat(e.target.value.replace(/,/g, '.')); updateInvoiceItem(item.localId, { qty: isNaN(v) ? 0 : v }); }}
+                                  <DecimalInput value={item.qty} onValue={v => updateInvoiceItem(item.localId, { qty: v })}
                                     style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, width: 72, textAlign: 'center', border: 0, background: 'transparent', outline: 'none', color: '#0E1116', padding: '8px 0' }} />
                                   <button type="button" onClick={() => updateInvoiceItem(item.localId, { qty: Math.max(0, (Number(item.qty) || 0) - 1) })}
                                     style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
@@ -2991,7 +2747,6 @@ function ProjectDetailMobileInner({ projectId }) {
         </Sheet>
       )}
 
-
       {/* Diary add sheet */}
       {diarySheet && (() => {
         const canSaveDiary = !savingDiary && diaryForm.title.trim();
@@ -3039,7 +2794,6 @@ function ProjectDetailMobileInner({ projectId }) {
                 <input maxLength={LIMIT.name} type="text" value={diaryForm.workType} onChange={e => setDiaryForm(f => ({ ...f, workType: e.target.value }))} placeholder={tDiary('entryWorkTypePlaceholder')} style={inputStyle} />
               </label>
             </div>
-
 
             {/* Public body */}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -3198,13 +2952,8 @@ function ProjectDetailMobileInner({ projectId }) {
                     style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: PROJ_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                   </button>
-                  <input
-                    type="text" inputMode="decimal"
-                    value={labourForm.quantity || 0}
-                    onChange={e => { const v = parseFloat(e.target.value.replace(/,/g, '.')); setLabourForm(f => ({ ...f, quantity: isNaN(v) ? 0 : v })); }}
-                    onFocus={e => e.target.select()}
-                    style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, width: 72, textAlign: 'center', border: 0, background: 'transparent', outline: 'none', color: 'var(--m-ink)', padding: '10px 0' }}
-                  />
+                  <DecimalInput value={labourForm.quantity} onValue={v => setLabourForm(f => ({ ...f, quantity: v }))}
+                    style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, width: 72, textAlign: 'center', border: 0, background: 'transparent', outline: 'none', color: 'var(--m-ink)', padding: '10px 0' }} />
                   <button type="button" onClick={() => setLabourForm(f => ({ ...f, quantity: Math.max(0, Number(f.quantity) - 1) }))} aria-label="-1"
                     style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#F0EEE8', color: 'var(--m-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>

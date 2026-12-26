@@ -9,7 +9,7 @@ import { FolderKanban, ArrowLeft, Building2, Search, Users, Receipt, Coins } fro
 import { LIMIT } from '@/lib/textLimits';
 
 function SuperAdminProjectsContent() {
-  const { isSuperAdmin, loading, entities, projects, invoices, users } = useApp();
+  const { isSuperAdmin, loading, entities, projects, invoices } = useApp();
   const searchParams = useSearchParams();
   const [search, setSearch] = useState('');
   const [entityFilter, setEntityFilter] = useState(searchParams.get('entity') || '');

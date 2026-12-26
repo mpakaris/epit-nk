@@ -24,8 +24,6 @@ export function monthColor(monthIndex) {
   return MONTH_PALETTE[((monthIndex % 12) + 12) % 12];
 }
 
-export const CARD_SHADOW = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,0.70), 0 3px 6px -2px rgba(0,0,0,0.30)';
-
 // ─── Month grid (rendered inside the dark pod body) ──────────────────────────
 export function MonthGrid({ y, m, weekSlices, weeks, today, AppLink, setSelectedApptId }) {
   return (
@@ -199,3 +197,5 @@ export function MonthPod({ monthLabel, year, count, isActive, onActivate, colors
     </section>
   );
 }
+
+export { CARD_SHADOW } from '@/lib/mobileShadow';

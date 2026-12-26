@@ -24,11 +24,6 @@ export default function LandingHeader({ activePage = '' }) {
   // Clean up scroll lock if the component unmounts while open
   useEffect(() => () => { document.body.style.overflow = ''; }, []);
 
-  const handleNavClick = (e, href) => {
-    closeMenu();
-    // Let the browser follow the href naturally
-  };
-
   return (
     <>
       <style>{`

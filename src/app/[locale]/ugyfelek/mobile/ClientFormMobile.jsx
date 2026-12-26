@@ -15,14 +15,13 @@ import { AlertModal } from '@/components/Modal';
 import { LIMIT } from '@/lib/textLimits';
 import { CLIENTS_BG, CLIENTS_DEEP } from './clientStyles';
 
-
 export default function ClientFormMobile() {
   const t = useTranslations('clients');
   const tf = useTranslations('forms');
   const router = useRouter();
   const searchParams = useSearchParams();
   const isOnline = useOnline();
-  const { clients = [], collectives: userMemberships = [], createClient, updateClient, currentUser, isDemoMode } = useApp();
+  const { clients = [], collectives: userMemberships = [], createClient, updateClient, isDemoMode } = useApp();
 
   const navPrefix = isDemoMode ? '/demo' : '';
   const p = (path) => `${navPrefix}${path}`;

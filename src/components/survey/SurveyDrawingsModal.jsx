@@ -2,14 +2,13 @@
 
 import { mergeDrawing, svgInner } from '@/lib/drawing';
 import SvgImage from '@/components/SvgImage';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import Modal from '@/components/Modal';
 import DrawingPad from '@/components/DrawingPad';
 import useMobile from '@/hooks/useMobile';
 import { Plus, Loader2, X } from 'lucide-react';
-
 
 /**
  * Reusable drawings modal for both survey-level and section-level sketches.

@@ -14,6 +14,7 @@ import Modal from '@/components/Modal';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { LABEL } from '@/app/[locale]/projektek/[id]/components/fieldStyles';
 
 const CAT_ICONS = {
   'material':  '📦',
@@ -33,16 +34,11 @@ const CAT_I18N = {
   'other':     { labelKey: 'catOther',    descKey: 'catOtherDesc'    },
 };
 
-const LABEL = {
-  display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.07em',
-  textTransform: 'uppercase', color: '#5A5F68', marginBottom: 6,
-};
-
 export default function NewExpenseModal({ isOpen, onClose, projectId, rooms, onSuccess }) {
   const tQ = useTranslations('mobile.quickCost');
   const t  = useTranslations('projectDetail');
   const tP = useTranslations('projects');
-  const { createInvoice, uploadInvoiceImage, currentUser, isDemoMode } = useApp();
+  const { createInvoice, uploadInvoiceImage, isDemoMode } = useApp();
   const router = useRouter();
   const navPrefix = isDemoMode ? '/demo' : '';
   const { allowed: hasPremium } = useFeatureGate('ai_prompts');

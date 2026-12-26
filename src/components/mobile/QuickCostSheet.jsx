@@ -37,7 +37,7 @@ const S = {
 };
 
 export default function QuickCostSheet({ isOpen, onClose, projectId, onSuccess }) {
-  const { createInvoice, uploadInvoiceImage, projectRooms, currentUser, isDemoMode } = useApp();
+  const { createInvoice, uploadInvoiceImage, projectRooms, isDemoMode } = useApp();
   const router = useRouter();
   const navPrefix = isDemoMode ? '/demo' : '';
   const { allowed: hasPremium } = useFeatureGate('ai_prompts');

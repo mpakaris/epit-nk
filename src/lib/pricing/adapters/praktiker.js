@@ -20,7 +20,7 @@
  * Rate limit: none observed; 1s sleep between requests is sufficient
  */
 
-import { pricingFetch, sleep } from '../base.js';
+import { sleep } from '../base.js';
 
 const API = 'https://api.praktiker.hu/v1/category/items';
 const BASE_URL = 'https://www.praktiker.hu';

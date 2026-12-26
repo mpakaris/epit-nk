@@ -15,8 +15,6 @@ async function getCtx(surveyId) {
   if (!survey) return { err: 'Not found', status: 404 };
 
   if (profile.role !== 'superadmin') {
-    const isOwner  = survey.owner_id === user.id || survey.created_by === user.id;
-    const isShared = (survey.shared_with || []).includes(user.id);
     const access = await checkSurveyAccess(admin, survey, user.id, surveyId);
     if (!access.allowed) return { err: 'Forbidden', status: 403 };
   }

@@ -17,12 +17,10 @@ import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
 import LockedDocumentModal from '@/components/LockedDocumentModal';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanners';
-import UpgradeModal from '@/components/UpgradeModal';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeProvider } from '@/context/ReadOnlyUpgradeContext';
-import StatusBadge from '@/components/StatusBadge';
 import CollectiveBanner from '@/components/CollectiveBanner';
 import ClientSelect from '@/components/ClientSelect';
 import NewClientModal from '@/components/NewClientModal';
@@ -38,7 +36,7 @@ import {
   ArrowLeft, MapPin, Calendar, Coins, Plus, Trash2, User, Wrench, Printer,
   CheckCircle2, XCircle, Send, FolderKanban, AlertCircle,
   Edit3, Loader2, MoreHorizontal, MoreVertical, Ruler, Home,
-  X, Copy, ExternalLink, Check, ChevronDown, ChevronUp,
+  X, Copy, Check, ChevronDown, ChevronUp,
   MessageSquare, RotateCcw, Camera, FileText, PenLine, Wand2, LayoutTemplate,
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
@@ -61,14 +59,14 @@ function OfferDetailDesktopInner() {
   const { id } = useParams();
   const router = useRouter();
   const {
-    currentUser, isEffectiveSuperAdmin, loading, dataReady, activeCollectiveId, collectives,
+    currentUser, loading, dataReady, activeCollectiveId, collectives,
     quotes, quoteEntries, quoteSections, clients, users, projects, surveys,
     cacheQuote,
     updateQuote, updateQuoteStatus, deleteQuote, convertQuoteToProject,
     createQuote, createClient,
     createQuoteSection, updateQuoteSection, deleteQuoteSection,
     createQuoteEntry, updateQuoteEntry, deleteQuoteEntry,
-    fetchSurveyMedia, surveyEntriesBySurvey,
+    fetchSurveyMedia, 
     isDemoMode,
     userCurrency,
     contextSwitching, refreshSupabaseData,
@@ -157,8 +155,7 @@ function OfferDetailDesktopInner() {
   // ── UI state ──────────────────────────────────────────────────────────────
   const [confirmModal,       setConfirmModal]       = useState(null);
   const [alertModal,         setAlertModal]         = useState(null);
-  const { handleError: handleReadOnly, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
-  const [copied,             setCopied]             = useState(false);
+  const { handleError: handleReadOnly, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const [showClientModal,    setShowClientModal]    = useState(false);
   const [showTermsModal,     setShowTermsModal]     = useState(false);
   const [termsLocal,         setTermsLocal]         = useState(null); // local copy for instant modal updates
@@ -404,7 +401,6 @@ function OfferDetailDesktopInner() {
   const canModify     = !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isQuoteOwner || isKollektivOwner || (quote.shared_with || []).includes(currentUser?.id) || isCollMember);
   const isLocked      = quote.status === 'accepted' || quote.status === 'rejected';
   const canEdit       = canModify && !isLocked;
-  const isPendingOutgoingTransfer = outgoingTransfers.some(t => t.document_id === id && t.status === 'pending');
   const linkedProject = quote.project_id ? projects.find(pr => pr.id === quote.project_id) : null;
   const linkedSurvey  = linkedSurveyData;
   const sections      = resolvedSections.sort((a, b) => a.sort_order - b.sort_order || new Date(a.created_at) - new Date(b.created_at));
@@ -1367,7 +1363,6 @@ function OfferDetailDesktopInner() {
                     )}
                   </div>
                 )}
-
 
                 {quote.status !== 'draft' && client && !isDemoMode && (isQuoteOwner || isKollektivOwner) && (
                   <PortalCard client={client} allowed={canPortal} onLocked={() => setUpgradeTool('basic')} />

@@ -15,7 +15,7 @@ import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '
 import { AlertModal } from '@/components/Modal';
 import { LIMIT } from '@/lib/textLimits';
 import { CLIENTS_BG, CLIENTS_DEEP, CLIENTS_TINT, CLIENTS_INK, CARD_SHADOW } from './clientStyles';
-
+import { EField, FIELD_INPUT } from '@/app/[locale]/ugyfelek/mobile/clientFields';
 
 // Deterministic avatar colour per client id
 const AVATAR_COLORS = [
@@ -50,24 +50,6 @@ function Badge({ bg, fg, children }) {
     <span style={{ height: 24, padding: '0 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4, background: bg, color: fg, flexShrink: 0, whiteSpace: 'nowrap' }}>
       {children}
     </span>
-  );
-}
-
-const FIELD_INPUT = {
-  width: '100%', boxSizing: 'border-box', height: 48, borderRadius: 14,
-  border: 'none', background: '#fff', color: 'var(--m-ink)',
-  padding: '0 14px', fontSize: 15, fontFamily: 'inherit', outline: 'none',
-  boxShadow: 'inset 0 1px 0 #fff, 0 10px 24px -8px rgba(0,0,0,0.12), 0 2px 6px -1px rgba(0,0,0,0.07)',
-};
-
-function EField({ label, children, style }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 5, ...style }}>
-      <label style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#5A5F68' }}>
-        {label}
-      </label>
-      {children}
-    </div>
   );
 }
 
@@ -240,7 +222,7 @@ export default function ClientsListMobile() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isOnline = useOnline();
-  const { loading, dataReady, clients = [], quotes = [], projects = [], isDemoMode, collectives, activeCollectiveId, createClient } = useApp();
+  const { dataReady, clients = [], quotes = [], projects = [], isDemoMode, collectives, activeCollectiveId, createClient } = useApp();
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
 
   const navPrefix = isDemoMode ? '/demo' : '';
@@ -262,7 +244,6 @@ export default function ClientsListMobile() {
       (c.phone || '').includes(lq)
     );
   }, [clients, q]);
-
 
   if (!dataReady) {
     return (
@@ -351,7 +332,6 @@ export default function ClientsListMobile() {
           ))
         )}
       </div>
-
 
       {/* ── Client detail overlay ── */}
       {selectedClientId && (

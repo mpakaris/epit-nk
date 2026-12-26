@@ -1,6 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { saveClarification } from '../clarification';
-import { formatDate } from '@/lib/constants';
 
 export async function listSurveys({ waAccount, conversation, phoneNumber }) {
   if (!conversation.active_project_id) {

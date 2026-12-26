@@ -50,7 +50,6 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
   // Controlled mode: isOpen/onClose are provided by parent
   const controlled = isOpen !== undefined;
   const open    = controlled ? isOpen    : selfOpen;
-  const setOpen = controlled ? onClose   : setSelfOpen;
 
   const isBasic = target === 'basic';
   const accentColor = color || (isBasic ? '#1E40AF' : '#5B21B6');

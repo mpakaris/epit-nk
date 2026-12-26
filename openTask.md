@@ -391,3 +391,32 @@ Each needs an owner yes and its own story.
 - Mobile dashboard stat cards and latest activity (planned earlier, never built).
 - [unverified] Translate legal pages and Hungarian API error messages.
 - [unverified] Old notes: superadmin impersonation may overwrite the superadmin's `display_name`; superadmin language toggle may be missing from the new shells. Verify before filing as bugs.
+
+## Desktop speed (audit 2026-12-26)
+
+- [ ] Set the Vercel function region next to the Supabase database (no region is set now). Needs the database region from the Supabase dashboard.
+- [ ] Click through logged in: dashboard (bell, notices, week, counts), and creating a project from an offer. The changes were checked by tests and build only.
+- [ ] Document pages: move each popup into its own component (`OfferDetailDesktop`, `SurveyDetailDesktop`, `ProjectDetailClient`), so opening one does not redraw the page.
+- [ ] `AppContext` value is rebuilt on every render, so any change redraws every screen that reads it.
+
+## Found while refactoring (2026-12-26)
+
+Existing bugs, not fixed (found by lint `no-undef`):
+- [ ] `api/superadmin/delete-entity/route.js`: the error handler uses `caller` and `entityId` out of scope, so a failed delete throws again and is not logged.
+- [ ] `lib/waAssistant/logAiUsage.js`: calls `fetchRates`, which does not exist. ElevenLabs usage is probably not logged.
+- [ ] `ajanlatok/[id]/desktop/QuoteMediaModal.jsx`: deleting a file uses `images`, which is not defined.
+
+Desktop gaps (the code existed only in markup that never rendered, now removed):
+- [ ] The desktop project page has no history view.
+- [ ] The desktop project page cannot delete a project (only a locked one).
+
+To check on a phone and on desktop (tests do not cover this UI):
+- [ ] Quantity fields: type "2.5" on offer, survey, template, invoice item and labour.
+- [ ] Screens whose parts moved to new files: templates, offer items, survey items, survey and offer detail, client portal, public tradesperson page, landing page, print page.
+- [ ] Calendar: open an appointment (it crashed before).
+
+## Demo removal (2026-12-26)
+
+- [ ] Delete the dead `isDemoMode` / `/demo` branches left in about 90 files, once the dead-code cleanup is committed.
+- [ ] The `demo_events` database table is no longer written or read. Dropping it needs a migration and deletes its history.
+- [ ] The login form shows the raw English message "Invalid login credentials" (R8, R10).

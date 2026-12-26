@@ -2,7 +2,6 @@ import { createClient }         from '@/lib/supabase/server';
 import { createAdminClient }   from '@/lib/supabase/admin';
 import { globalRateLimit }     from '@/lib/rateLimitGlobal';
 import { logAudit }            from '@/lib/audit';
-import { AI_SECTION_PROMPT_HU } from '@/lib/templateSections';
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';

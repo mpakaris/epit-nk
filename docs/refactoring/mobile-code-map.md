@@ -6,22 +6,22 @@ Snapshot: 2026-12-26, commit `fa36f4d` plus uncommitted desktop work. Nothing wa
 
 **Targets (decided by the owner, 2026-12-26):** SOLID code, maximum reuse, **no source file over 500 lines**. The rule is R20 in `CLAUDE.md`.
 
-## Status (checked against the code 2026-12-26, everything done is committed)
+## Status (2026-12-26, second pass, not committed yet)
 
-✅ done · 🟡 partly · ⬜ open. Branch `docs/cleanup-and-pricing`, not pushed. The findings below are the original snapshot; line numbers and sizes there are old.
+✅ done · 🟡 partly · ⬜ open. The findings below are the original snapshot; line numbers and sizes there are old.
 
-| Section | State | Commits | What is left |
-|---|---|---|---|
-| 3 Unreachable files | ✅ | `8db45c9`, `7952cbd` | only the JARVIS sheet (section 2) |
-| 4.1 Dead mobile branches | 🟡 | `7cb6050`, `956ae02` | `ugyfelek/uj`, `ProjectDetailClient` |
-| 4.2 Unused code | ⬜ | | 153 unused variables in `app/**/mobile/` |
-| 5 Shared components | ⬜ | (dialogs only: `d328c62`) | primitives, patterns, tokens |
-| 6 One item editor | ⬜ | | including the survey quantity bug |
-| 7 Hooks and lib | 🟡 | `d328c62`, `8db45c9` | most of 7.1, 7.3, 7.4 |
-| 8 Split plan | 🟡 | `8db45c9`, `7952cbd` | 10 mobile screen files over 500 lines |
-| 9 Rule violations | ⬜ | | R2, R7, R8 |
+| Section | State | What is left |
+|---|---|---|
+| 3 Unreachable files | ✅ | only the JARVIS sheet (owner decides) |
+| 4.1 Dead mobile branches | ✅ | |
+| 4.2 Unused code | 🟡 | about 40 half-used variables (one half of a state pair, API routes) |
+| 5 Shared components | 🟡 | exact copies merged; the near-copies (primitives, patterns, tokens) are open |
+| 6 One item editor | ⬜ | (the quantity bug is fixed: `components/DecimalInput.jsx`) |
+| 7 Hooks and lib | 🟡 | most of 7.1, 7.3, 7.4 |
+| 8 Split plan | 🟡 | whole components moved to own files; the large single components are open |
+| 9 Rule violations | ⬜ | R2, R7, R8 |
 
-**Over 500 lines today:** 35 files in `src` (CSS included). Mobile: `ProjectDetailMobile` 3,370 · `SablonokMobile` 2,987 · `OfferDetailMobile` 2,420 · `SurveyDetailMobile` 2,186 · `ElofizetesPageMobile` 1,511 · `ItemsMobile` 1,453 · `NewSurveyMobile` 1,102 · `OfferItemsMobile` 1,023 · `ProfileMobile` 1,015 · `OfferNewMobile` 1,003 · `DashboardMobile` 945 · `WebsiteMobile` 744.
+**Still over 500 lines** (translations exempt): `ProjectDetailMobile` 3,120 · `OfferDetailDesktop` 2,150 · `OfferDetailMobile` 1,929 · `ProjectDetailClient` 1,588 · `ElofizetesPageMobile` 1,511 · `SurveyDetailMobile` 1,348 · `ElofizetesDesktop` 1,348 · `TemplateFormSheet` 1,154 · `NewSurveyMobile` 1,075 · and about 18 files between 500 and 1,020. Each is one large component, so the next step is breaking up components (state into hooks, sections and sheets into files), checked on a phone.
 
 ## 1. Summary
 
@@ -354,8 +354,8 @@ Money area: R19, advisor before editing.
 Small PRs, each checked on a phone. The safe unit tests do not cover this UI. Moving code and changing behaviour go in separate PRs.
 
 1. [x] Delete unreachable files (section 3), including the old lists (section 2). `8db45c9`, `7952cbd`
-2. [ ] Remove dead code (section 4). Turn on the unused-variable lint rule, and add a `max-lines: 500` rule as a warning.
-3. [ ] Fix the survey quantity bug (section 6). Small and independent.
+2. [x] Remove dead code (section 4). Turn on the unused-variable lint rule, and add a `max-lines: 500` rule as a warning.
+3. [x] Fix the survey quantity bug (section 6). Small and independent.
 4. [ ] Pure functions into `lib/` (7.1), with unit tests. Low risk, both trees benefit. *Started: calendar.*
 5. [x] One way to call the API (7.2). `d328c62` (domain modules not done)
 6. [ ] Tokens and primitives (5.3, 5.1). Migrate one screen first as the model.

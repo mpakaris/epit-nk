@@ -43,7 +43,7 @@ export async function addSurveyEntry({ waAccount, conversation, extracted, phone
 
   // Fallback if created_by columns don't exist yet
   if (error?.message?.includes('column') && error.message.includes('created_by')) {
-    const { data: e2, error: e2err } = await admin.from('survey_entries').insert(entryData).select('id').single();
+    const { error: e2err } = await admin.from('survey_entries').insert(entryData).select('id').single();
     if (e2err) {
       console.error('[wa addSurveyEntry] insert error:', e2err.message);
       return { reply: 'Sajnos nem sikerült rögzíteni a helyiséget. Kérlek próbáld újra.' };

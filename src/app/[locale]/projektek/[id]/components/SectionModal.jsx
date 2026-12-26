@@ -7,16 +7,7 @@ import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import useMobile from '@/hooks/useMobile';
 import { LIMIT } from '@/lib/textLimits';
-
-const LABEL = {
-  display: 'block',
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: '0.07em',
-  textTransform: 'uppercase',
-  color: '#5A5F68',
-  marginBottom: 6,
-};
+import { LABEL } from '@/app/[locale]/projektek/[id]/components/fieldStyles';
 
 export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, canEdit = true }) {
   const t = useTranslations('projectDetail');

@@ -14,7 +14,6 @@ async function isProjectOwnerOrAdmin(admin, userId, projectId) {
   const { data: project } = await admin.from('projects').select('owner_id, created_by, collective_id').eq('id', projectId).is('deleted_at', null).single();
   if (!project) return { allowed: false, project: null };
 
-  const isSuperAdmin = false; // handled separately
   const isOwner = project.owner_id === userId || project.created_by === userId;
   if (isOwner) return { allowed: true, project };
 

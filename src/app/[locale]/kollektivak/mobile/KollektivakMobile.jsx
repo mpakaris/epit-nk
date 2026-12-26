@@ -73,7 +73,6 @@ export default function KollektivakMobile() {
 
   const isPremium = isEffectivePremium(currentUser ?? {});
   const canCreateCollective = isPremium && !premiumSubScheduledCancel;
-  const hasPendingCollective = collectives.some(c => c.my_role === 'owner' && c.status === 'not_activated');
 
   // Build PodList workspace objects — inclusive collective always first within each group
   const sortedCollectives = [...collectives].sort((a, b) => (b.is_inclusive ? 1 : 0) - (a.is_inclusive ? 1 : 0));

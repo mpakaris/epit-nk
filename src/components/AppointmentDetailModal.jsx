@@ -31,12 +31,12 @@ const INPUT = {
 export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChanged }) {
   const router = useRouter();
   const { clients, isDemoMode, activeCollectiveId } = useApp();
-  const canSetClient = useClientRights(appointment ? appointment.collective_id : activeCollectiveId);
   const t = useTranslations('calendar');
   const TYPE_LABEL = { felmeres: t('linkSurvey'), ajanlat: t('linkQuote'), projekt: t('linkProject') };
   const navPrefix = isDemoMode ? '/demo' : '';
 
   const [appt,             setAppt]             = useState(null);
+  const canSetClient = useClientRights(appt ? appt.collective_id : activeCollectiveId);
   const [linkedDocDeleted, setLinkedDocDeleted]  = useState(false);
   const [linkedDocHref,    setLinkedDocHref]     = useState(null);
   const [loading,          setLoading]           = useState(true);

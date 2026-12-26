@@ -1,6 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { saveClarification } from '../clarification';
-import { saveConversation } from '../conversation';
 
 export async function listProjects({ waAccount, conversation, phoneNumber }) {
   const admin = createAdminClient();

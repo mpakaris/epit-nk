@@ -6,8 +6,8 @@ import { useApp } from '@/context/AppContext';
 import { AlertModal } from '@/components/Modal';
 import { formatDate } from '@/lib/constants';
 import {
-  ArrowLeft, ShieldCheck, CheckCircle2, Crown, Star,
-  Users, Search, RefreshCw, Building2
+  ArrowLeft, ShieldCheck, CheckCircle2, 
+  Users, Search, RefreshCw
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';

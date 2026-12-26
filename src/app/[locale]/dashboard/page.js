@@ -31,7 +31,6 @@ async function DashboardContent() {
   if (!profile) redirect('/login');
 
   const isSuperAdmin = profile.role === 'superadmin';
-  const isEffectiveSuperAdmin = profile.role === 'superadmin';
 
   const cookieStore = await cookies();
   let collectiveId = profile.active_collective_id || null;

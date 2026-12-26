@@ -10,11 +10,7 @@ import { formatDate, INVOICE_CATEGORIES } from '@/lib/constants';
 import { invoiceFileSrc } from '@/lib/invoiceFile';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
-
-const LABEL = {
-  display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.07em',
-  textTransform: 'uppercase', color: '#5A5F68', marginBottom: 6,
-};
+import { LABEL } from '@/app/[locale]/projektek/[id]/components/fieldStyles';
 
 const CAT_LABEL_KEYS = {
   material:  'catMaterial',

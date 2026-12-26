@@ -5,6 +5,7 @@ import { Loader2, Check, Trash2, Send, FileText, X, Image as ImageIcon } from 'l
 import { useTranslations } from 'next-intl';
 import Modal from '@/components/Modal';
 import { LIMIT } from '@/lib/textLimits';
+import { LABEL as DK_LABEL } from '@/app/[locale]/projektek/[id]/components/fieldStyles';
 
 export const STATUS_DISPLAY = {
   pending:   { labelKey: 'statusPending',  bg: '#fefce8', color: '#a16207' },
@@ -12,8 +13,6 @@ export const STATUS_DISPLAY = {
   paid:      { labelKey: 'statusPaid',     bg: '#f0fdf4', color: '#15803d' },
   cancelled: { labelKey: 'statusCanceled', bg: '#f8fafc', color: '#64748b' },
 };
-
-const DK_LABEL = { display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 6 };
 
 export default function PaymentPlanModal({
   isOpen, onClose,
@@ -100,8 +99,6 @@ export default function PaymentPlanModal({
 
   const canSave = label.trim() && Number(amount) > 0;
   const existingFiles = editItem?.files || [];
-  const hasFile = existingFiles.length > 0;
-  const statusInfo = STATUS_DISPLAY[editItem?.status] || STATUS_DISPLAY.pending;
 
   const handleCreate = async () => {
     if (!canSave) return;

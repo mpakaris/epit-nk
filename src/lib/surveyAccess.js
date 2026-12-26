@@ -1,4 +1,3 @@
-import { createAdminClient } from '@/lib/supabase/admin';
 
 /**
  * Collectives whose members reach a survey: its own, or for a personal survey (collective_id = NULL)

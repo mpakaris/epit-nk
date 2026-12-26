@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { Lock, Trash2, FolderOpen, Eye, RotateCcw, Loader2 } from 'lucide-react';
 import Modal from '@/components/Modal';
-import { useApp } from '@/context/AppContext';
 import { apiFetch } from '@/lib/apiFetch';
 
 const REASON_COPY = {
@@ -41,12 +40,10 @@ export default function LockedDocumentModal({
   onUnlocked,
   onKeepReadOnly,
 }) {
-  const { currentUser } = useApp();
   const [unlocking,  setUnlocking]  = useState(false);
   const [deleting,   setDeleting]   = useState(false);
   const [retrying,   setRetrying]   = useState(false);
   const [unlockErr,  setUnlockErr]  = useState('');
-  const [retryErr,   setRetryErr]   = useState('');
 
   const copy = REASON_COPY[lockedReason] || REASON_COPY.transfer_rejected;
   const canRetry = (lockedReason === 'transfer_rejected' || lockedReason === 'transfer_expired') && transferAttempts < 2;

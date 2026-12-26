@@ -3,7 +3,7 @@ import { fetchStoredFile } from '@/lib/storedFile';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
-import { wrapEmail, buildPortalCtaHtml, fillTemplate } from '@/lib/emailTemplates';
+import { wrapEmail, buildPortalCtaHtml } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkReadOnly } from '@/lib/readOnlyGuard';

@@ -6,10 +6,10 @@ import { Link as LocaleLink } from '@/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { podColor } from '@/lib/podColor';
-import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
+import { getEffectiveTier } from '@/lib/subscriptionLimits';
 import { AlertModal } from '@/components/Modal';
 import {
-  User, KeyRound, LogOut, CheckCircle2, AlertCircle, Loader2,
+  KeyRound, LogOut, CheckCircle2, AlertCircle, Loader2,
   FileText, Upload, Trash2, Check, Clock,
   ShieldCheck, Mail, ChevronRight, Globe, Lock,
 } from 'lucide-react';

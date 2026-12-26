@@ -6,11 +6,13 @@ import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
-import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
+import { getEffectiveTier } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
 import { LIMIT } from '@/lib/textLimits';
 import { AlertModal } from '@/components/Modal';
 import { apiFetch } from '@/lib/apiFetch';
+import { ChevL, ChevR } from '@/components/mobile/websiteIcons';
+import { CheckSvg } from '@/components/mobile/CheckSvg';
 
 const BG      = '#44413B';
 const DEEP    = '#121110';
@@ -22,9 +24,6 @@ function getInitials(name = '') {
 }
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
-const ChevL  = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6"/></svg>;
-const ChevR  = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6"/></svg>;
-const CheckSvg = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10"/></svg>;
 const SpinSvg  = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'mpspin 1s linear infinite' }}><path d="M21 12a9 9 0 1 1-18 0"/></svg>;
 const LockSvg  = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg>;
 
@@ -102,7 +101,6 @@ function Toast({ msg }) {
   );
 }
 
-
 // ── Main component ────────────────────────────────────────────────────────────
 export default function ProfileMobile() {
   const router = useRouter();
@@ -151,19 +149,11 @@ export default function ProfileMobile() {
   // ── Subscription state ────────────────────────────────────────────────────
   const [premiumSubId,             setPremiumSubId]             = useState(null);
   const [premiumSubStarted,        setPremiumSubStarted]        = useState(null);
-  const [premiumBillingCycles,     setPremiumBillingCycles]     = useState(null);
-  const [subDetailLoading,         setSubDetailLoading]         = useState(false);
-  const [subHistory,               setSubHistory]               = useState(null); // null = not loaded
-  const [subHistoryLoading,        setSubHistoryLoading]        = useState(false);
+
   const [collectiveSubs,           setCollectiveSubs]           = useState([]);
   const [premiumIsScheduledCancel, setPremiumIsScheduledCancel] = useState(false);
   const [premiumCancelAt,          setPremiumCancelAt]          = useState(null);
   const [premiumRenewalAt,         setPremiumRenewalAt]         = useState(null);
-  const [subSheet,                 setSubSheet]                 = useState(null);
-  const [subOkData,                setSubOkData]                = useState(null);
-  const [subBusy,                  setSubBusy]                  = useState(false);
-  const [checkoutBusy,             setCheckoutBusy]             = useState(false);
-  const [checkoutIframeUrl,        setCheckoutIframeUrl]        = useState(null);
   const [upgradeModal,             setUpgradeModal]             = useState(null);
   const [alertSheet,               setAlertSheet]               = useState(null);
 
@@ -375,92 +365,6 @@ export default function ProfileMobile() {
       setDeleteSheet(false); logout();
     } catch (err) { setAlertSheet({ title: tc('error'), msg: err.message || tc('genericError') }); }
     finally { setDeleting(false); }
-  };
-
-  const handleCancelPremium = async () => {
-    if (!premiumSubId) { setAlertSheet({ title: tc('error'), msg: t('subscriptionIdMissing') }); return; }
-    setSubBusy(true);
-    try {
-      const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
-      const data = await res.json();
-      if (res.ok) {
-        const endDate = data.subscription_period_end ?? null;
-        setPremiumIsScheduledCancel(true);
-        setPremiumCancelAt(endDate);
-        setPremiumRenewalAt(null);
-        setSubSheet(null);
-        setSubOkData({
-          title: t('premiumCanceledTitle'),
-          text:  endDate ? t('premiumActiveUntilDate', { date: formatDate(endDate) }) : t('premiumActiveUntilPeriod'),
-          notes: [t('premiumCanceledDataNote'), t('premiumCanceledResumeHint')],
-        });
-        setSubSheet('ok');
-      } else { setAlertSheet({ title: tc('error'), msg: data.error || t('cancelErrorMsg') }); }
-    } catch { setAlertSheet({ title: tc('error'), msg: t('cancelErrorMsg') }); }
-    finally { setSubBusy(false); }
-  };
-
-  const handleResumePremium = async () => {
-    if (!premiumSubId) { setAlertSheet({ title: tc('error'), msg: t('subscriptionIdMissing') }); return; }
-    setSubBusy(true);
-    try {
-      const res = await apiFetch('/api/subscriptions/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: premiumSubId }) });
-      if (res.ok) {
-        setPremiumIsScheduledCancel(false);
-        setPremiumCancelAt(null);
-        setSubSheet(null);
-        setSubOkData({
-          title: t('resumeSuccessTitle'),
-          text:  t('resumeSuccessText'),
-        });
-        setSubSheet('ok');
-        await refreshCurrentUser();
-      } else { const d = await res.json(); setAlertSheet({ title: tc('error'), msg: d.error || t('resumeErrorMsg') }); }
-    } catch { setAlertSheet({ title: tc('error'), msg: t('resumeErrorMsg') }); }
-    finally { setSubBusy(false); }
-  };
-
-  const handleCancelCollective = async (collective) => {
-    setSubBusy(true);
-    try {
-      const res  = await apiFetch('/api/subscriptions/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: collective.creem_subscription_id, collectiveId: collective.collective_id }) });
-      const data = await res.json();
-      setSubSheet(null);
-      if (res.ok) {
-        const end = data.subscription_period_end ?? null;
-        setCollectiveSubs(prev => prev.map(c => c.collective_id === collective.collective_id ? { ...c, subscription_status: 'scheduled_cancel', subscription_period_end: end } : c));
-        flash(t('cancelSuccessModalTitle'));
-      } else { setAlertSheet({ title: tc('error'), msg: data.error || t('cancelErrorMsg') }); }
-    } catch { setAlertSheet({ title: tc('error'), msg: t('cancelErrorMsg') }); }
-    finally { setSubBusy(false); }
-  };
-
-  const handleCheckout = async () => {
-    const productId = process.env.NEXT_PUBLIC_CREEM_PREMIUM_PRODUCT_ID;
-    if (!productId) return;
-    setCheckoutBusy(true);
-    try {
-      const res  = await apiFetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId, successUrl: '/checkout-popup-success?checkout_type=premium' }) });
-      const data = await res.json();
-      if (!data.checkoutUrl) { setAlertSheet({ title: tc('error'), msg: data.error || t('checkoutStartError') }); setCheckoutBusy(false); return; }
-
-      const handleSuccess = async (payload) => {
-        window.removeEventListener('storage', onStorage);
-        window.removeEventListener('message', onMessage);
-        setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done');
-        try {
-          const r = await apiFetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: payload.subscriptionId, customerId: payload.customerId }) });
-          setUpgradeModal({ status: r.ok ? 'success' : r.status === 503 ? 'pending' : 'error', productId: payload.productId ?? productId });
-          if (r.ok) { await refreshCurrentUser(); refreshSupabaseData(); }
-        } catch { setUpgradeModal({ status: 'error', productId }); }
-        setCheckoutBusy(false);
-      };
-      const onStorage = (e) => { if (e.key !== 'creem_checkout_done') return; let d; try { d = JSON.parse(e.newValue); } catch { return; } if (d?.checkoutType !== 'premium') return; handleSuccess(d); };
-      const onMessage = (e) => { if (e.origin !== window.location.origin) return; if (e.data?.type !== 'creem_checkout_success') return; if (e.data?.checkoutType !== 'premium') return; handleSuccess(e.data); };
-      window.addEventListener('storage', onStorage);
-      window.addEventListener('message', onMessage);
-      setCheckoutIframeUrl(data.checkoutUrl);
-    } catch { setAlertSheet({ title: tc('error'), msg: t('checkoutStartError') }); setCheckoutBusy(false); }
   };
 
   // ── Derived display values ────────────────────────────────────────────────
@@ -895,109 +799,8 @@ export default function ProfileMobile() {
         <FldInput value={deleteWord} onChange={e => setDeleteWord(e.target.value)} placeholder={t('deleteConfirmWord')} />
       </Sheet>
 
-      {/* ── Subscription confirm sub-sheets ───────────────────────────── */}
-      <Sheet
-        isOpen={subSheet === 'cancelPrem'}
-        onClose={() => setSubSheet(null)}
-        ariaLabel={t('premiumCancelTitle')}
-        zIndex={70}
-        footer={
-          <>
-            <button onClick={handleCancelPremium} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
-              {subBusy ? t('cancelingBtn') : t('cancelSubscriptionBtn')}
-            </button>
-            <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('keepSubscriptionBtn')}</button>
-          </>
-        }
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('premiumCancelTitle')}</span>
-          <button onClick={() => setSubSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-        </div>
-        {/* Show specific end date if we have it from the live status fetch */}
-        {premiumRenewalAt ? (
-          <div style={{ padding: '12px 14px', borderRadius: 14, background: '#FFF7ED', border: '1px solid #FED7AA' }}>
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#9A3412', display: 'block', marginBottom: 6 }}>
-              {t('premiumCancelContentDate', { date: formatDate(premiumRenewalAt) })}
-            </span>
-            <span style={{ fontSize: 14, fontWeight: 500, color: '#9A3412', lineHeight: 1.5 }}>
-              {t('premiumCanceledDataNote')}
-            </span>
-          </div>
-        ) : (
-          <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{t('premiumCancelContent')}</span>
-        )}
-        <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', lineHeight: 1.5 }}>{t('premiumCanceledResumeHint')}</span>
-      </Sheet>
-
-      <Sheet
-        isOpen={subSheet?.type === 'cancelCol'}
-        onClose={() => setSubSheet(null)}
-        ariaLabel={t('cancelCollectiveTitle')}
-        zIndex={70}
-        footer={subSheet?.type === 'cancelCol' ? (
-          <>
-            <button onClick={() => handleCancelCollective(subSheet.collective)} disabled={subBusy} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
-              {subBusy ? t('cancelingBtn') : t('cancelSubscriptionBtn')}
-            </button>
-            <button onClick={() => setSubSheet(null)} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('keepSubscriptionBtn')}</button>
-          </>
-        ) : undefined}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, lineHeight: 1.1, color: '#0E1116' }}>{t('cancelCollectiveTitle')}</span>
-          <button onClick={() => setSubSheet(null)} style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#EFEDE6', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-        </div>
-        {subSheet?.type === 'cancelCol' && (
-          <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, color: '#0E1116' }}>{t('cancelCollectiveConfirmText', { name: subSheet.collective.name })}</span>
-        )}
-      </Sheet>
-
-      <Sheet
-        isOpen={subSheet === 'ok'}
-        onClose={() => setSubSheet(null)}
-        zIndex={70}
-        footer={subOkData ? (
-          <button onClick={() => setSubSheet(null)} style={{ height: 60, border: 0, borderRadius: 30, background: BG, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('ok')}</button>
-        ) : undefined}
-      >
-        {subOkData && (
-          <>
-            <span style={{ alignSelf: 'center', width: 64, height: 64, borderRadius: 32, background: '#E7F4EC', color: '#14532D', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><CheckSvg /></span>
-            <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 24, fontWeight: 700, textAlign: 'center', color: '#0E1116' }}>{subOkData.title}</span>
-            <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.45, textAlign: 'center', color: '#0E1116' }}>{subOkData.text}</span>
-            {subOkData.notes?.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {subOkData.notes.map((note, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', borderRadius: 14, background: '#F5F4F0' }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14532D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}><path d="M5 12l5 5 9-10"/></svg>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: '#3A3F47', lineHeight: 1.45 }}>{note}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-      </Sheet>
-
       {/* ── Alert Sheet ────────────────────────────────────────────────── */}
       <AlertModal isOpen={!!alertSheet} onClose={() => setAlertSheet(null)} title={alertSheet?.title} message={alertSheet?.msg} />
-
-      {/* ── Checkout iframe ────────────────────────────────────────────── */}
-      {checkoutIframeUrl && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(3px)' }}>
-          <div style={{ position: 'absolute', inset: 0 }} onClick={() => { setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done'); setCheckoutBusy(false); }} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '92vh', borderRadius: '16px 16px 0 0', overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.6rem 1rem 0.5rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', flexShrink: 0 }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748b' }}>{t('securePayment')}</span>
-              <button onClick={() => { setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done'); setCheckoutBusy(false); }} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: '#64748b' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </button>
-            </div>
-            <iframe src={checkoutIframeUrl} style={{ flex: 1, border: 'none', width: '100%' }} aria-label={t('securePayment')} />
-          </div>
-        </div>
-      )}
 
       {/* ── Upgrade result modal ───────────────────────────────────────── */}
       {upgradeModal && (

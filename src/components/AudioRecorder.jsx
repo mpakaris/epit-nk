@@ -211,21 +211,6 @@ export default function AudioRecorder({ onTranscript, onError, disabled = false,
     }
   }, []);
 
-  const handlePointerDown = useCallback((e) => {
-    e.preventDefault();
-    if (state !== 'idle') return;
-    stopOnStart.current = false;
-    startRecording();
-  }, [state, startRecording]);
-
-  const handlePointerUp = useCallback(() => {
-    if (state === 'recording' || mediaRef.current?.state === 'recording') {
-      stopRecording();
-    } else if (state === 'idle') {
-      stopOnStart.current = true;
-    }
-  }, [state, stopRecording]);
-
   const handleDesktopClick = useCallback(() => {
     if (state === 'idle') startRecording();
     else if (state === 'recording') stopRecording();

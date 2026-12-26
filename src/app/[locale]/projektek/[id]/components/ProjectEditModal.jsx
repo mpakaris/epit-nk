@@ -10,19 +10,10 @@ import ProjectClientField from '@/components/ProjectClientField';
 import Modal from '@/components/Modal';
 import NewClientModal from '@/components/NewClientModal';
 import { LIMIT } from '@/lib/textLimits';
+import { LABEL } from '@/app/[locale]/projektek/[id]/components/fieldStyles';
 
 const nextDay  = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
 const todayStr = () => new Date().toISOString().split('T')[0];
-
-const LABEL = {
-  display: 'block',
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: '0.07em',
-  textTransform: 'uppercase',
-  color: '#5A5F68',
-  marginBottom: 6,
-};
 
 export default function ProjectEditModal({ isOpen, onClose, project, clients, onSave, onCreateClient }) {
   const t = useTranslations('projectDetail');

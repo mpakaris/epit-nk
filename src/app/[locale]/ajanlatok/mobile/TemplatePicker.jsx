@@ -7,7 +7,7 @@ import { useApp } from '@/context/AppContext';
 import { groupEntriesBySections, TEMPLATE_SECTIONS } from '@/lib/templateSections';
 import { formatMoney } from '@/lib/constants';
 import Sheet from '@/components/mobile/Sheet';
-import { TYPE_META } from './OfferItemsMobile';
+import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import { apiFetch } from '@/lib/apiFetch';
 
 const TRADE_ORDER = [
@@ -166,7 +166,7 @@ function TradePod({ tradeKey, label, templates, isOpen, onToggle, locale, initia
 export default function TemplatePicker({ quoteId, sectionId, initialEntryCount, onClose, onApplied, applyFn, hidePrices = false, accentColor }) {
   const tM = useTranslations('mobilePods');
   const locale = useLocale();
-  const { isDemoMode, userCurrency, currentUser } = useApp();
+  const { isDemoMode } = useApp();
   const router = useRouter();
   const navPrefix = isDemoMode ? '/demo' : '';
 
