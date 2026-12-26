@@ -1,0 +1,31 @@
+/* Desktop "new pre-check / survey / offer / project": one dialog over the blurred dashboard */
+/* The dashboard behind has its own logo */
+.dk-root:has(.dk-db) > .dk-home { display: none; }
+
+.dk-cr-title { display: flex; align-items: center; gap: 10px; }
+.dk-cr-title::before { content: ''; flex: none; width: 8px; height: 26px; border-radius: 4px; background: var(--step, #44413B); }
+.dk-cr-precheck { --step: #0891B2; }
+.dk-cr-survey { --step: #0A7F72; }
+.dk-cr-quote { --step: #6D3FD1; }
+.dk-cr-project { --step: #1F2A3C; }
+
+.dk-cr { display: flex; flex-direction: column; gap: 12px; }
+.dk-cr-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; color: #3A3F48; }
+.dk-cr .dk-input { width: 100%; background: #fff; }
+.dk-cr .dk-cr-text { height: 110px; padding: 12px 14px; resize: vertical; }
+.dk-cr-row { display: flex; gap: 8px; align-items: flex-start; }
+.dk-cr-row > .dk-cr-field { flex: 1; }
+.dk-cr .dk-cr-plus { flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; }
+.dk-cr-chips { display: flex; gap: 6px; overflow-x: auto; flex: none; }
+.dk-cr-chip, .dk-cr-tab { min-height: 44px; border: 0; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #0E1116; }
+.dk-cr-chip { flex: none; padding: 0 16px; border-radius: 22px; background: #fff; }
+.dk-cr-chip[aria-pressed="true"] { background: #0E1116; color: #fff; }
+.dk-cr-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: #E2DFD6; }
+.dk-cr-tab { flex: 1; border-radius: 22px; background: transparent; }
+.dk-cr-tab[aria-pressed="true"] { background: #fff; }
+.dk-cr-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.dk-cr-more summary { min-height: 44px; display: flex; align-items: center; font-size: 13px; font-weight: 700; cursor: pointer; }
+.dk-cr-more summary::before { content: '+'; margin-right: 8px; font-size: 18px; }
+.dk-cr-more[open] summary::before { content: '−'; }
+.dk-cr .dk-cr-submit { flex: none; height: 52px; justify-content: center; font-size: 15px; }
+.dk-cr .dk-btn-l { background: #fff; justify-content: center; }

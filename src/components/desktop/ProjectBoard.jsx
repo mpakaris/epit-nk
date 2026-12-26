@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Archive, PenLine, RotateCcw, User } from 'lucide-react';
@@ -8,6 +8,7 @@ import { useApp } from '@/context/AppContext';
 import Modal, { AlertModal } from '@/components/Modal';
 import AftersalesModal from '@/components/desktop/AftersalesModal';
 import ProjectClientModal from '@/components/desktop/ProjectClientModal';
+import { OpenCreate } from '@/components/desktop/create/createContext';
 import useProjectCardActions from '@/hooks/useProjectCardActions';
 import ProjectCard from '@/components/desktop/dashboard/ProjectCard';
 import { buildProjectGroups } from '@/lib/projectGroups';
@@ -40,6 +41,7 @@ export default function ProjectBoard({ cardData }) {
   const [renaming, setRenaming] = useState(null); // { group, title }
   const [menu, setMenu] = useState(null);         // group
 
+  const openCreate = useContext(OpenCreate);
   const col = collectives.find(c => c.collective_id === activeCollectiveId);
   const ws = col
     ? { id: col.collective_id, isPersonal: false, role: col.role, status: col.status, canCreate: col.role === 'owner' }
@@ -47,7 +49,7 @@ export default function ProjectBoard({ cardData }) {
   const inWs = (d) => (col ? d.collective_id === col.collective_id : !d.collective_id);
 
   const { canChange, canRename, canClose, canAssign, add, rename, setClosed, saving, alert, clearAlert, followUp, closeFollowUp, picking, assignClient, pickClient, closePicker } =
-    useProjectCardActions(ws, () => { reload(); refreshSupabaseData?.(); });
+    useProjectCardActions(ws, () => { reload(); refreshSupabaseData?.(); }, openCreate);
 
   const wsQuotes = quotes.filter(inWs);
   const groups = buildProjectGroups({

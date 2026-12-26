@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
@@ -12,6 +12,8 @@ import DashboardNotices from '@/components/desktop/dashboard/DashboardNotices';
 import DashboardWeek from '@/components/desktop/dashboard/DashboardWeek';
 import DashboardTiles from '@/components/desktop/dashboard/DashboardTiles';
 import NewMenu from '@/components/desktop/dashboard/NewMenu';
+import CreateForm, { TYPE_BY_PATH } from '@/components/desktop/create/CreateForm';
+import { OpenCreate } from '@/components/desktop/create/createContext';
 import useCardData from '@/hooks/useCardData';
 import useWorkspaceCounts from '@/hooks/useWorkspaceCounts';
 import '@/styles/dashboard-desktop.css';
@@ -25,11 +27,19 @@ export default function DashboardDesktop({ currentUser: initialUser }) {
   const counts = useWorkspaceCounts(cardData);
   const [appointmentsSaved, setAppointmentsSaved] = useState(0);
 
+  // New documents open over the dashboard, without a page change
+  const [creating, setCreating] = useState(null); // { type, params }
+  const openCreate = useCallback((path) => {
+    const [route, query] = path.split('?');
+    setCreating({ type: TYPE_BY_PATH[route], params: new URLSearchParams(query) });
+  }, []);
+
   const user = currentUser || initialUser;
   const prefix = isDemoMode ? '/demo' : '';
   const workspace = collectives.find(c => c.collective_id === activeCollectiveId);
 
   return (
+    <OpenCreate.Provider value={openCreate}>
     <div className="dk-db">
       <header className="dk-db-head">
         <Link href={`${prefix}/dashboard`} className="dk-db-logo" aria-label={tSidebar('nav.dashboard')}>O</Link>
@@ -59,6 +69,12 @@ export default function DashboardDesktop({ currentUser: initialUser }) {
           <DashboardTiles />
         </aside>
       </div>
+      {creating && (
+        <Suspense fallback={null}>
+          <CreateForm type={creating.type} params={creating.params} onClose={() => setCreating(null)} />
+        </Suspense>
+      )}
     </div>
+    </OpenCreate.Provider>
   );
 }

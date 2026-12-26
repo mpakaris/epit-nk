@@ -112,3 +112,8 @@ Fonts: Bricolage Grotesque (headings), Plus Jakarta Sans (body), loaded globally
 - Lazy-load panel data with a cancellable fetch; derive loading as `selectedId !== loadedForId` (avoids `set-state-in-effect` lint).
 - Detail pages: one surface, sections as pods, items first, actions in the header, delete only with a confirm.
 - Clients are always personal; the header kicker should say so.
+
+## New pre-check, survey, offer, project
+
+One dialog for all four (`components/desktop/create/`), over the blurred dashboard. From the dashboard it opens in place (`OpenCreate` context, no page change). Links from elsewhere use the `.../uj` routes, which render the dashboard with the dialog open. No open animation on desktop popups. A new field belongs in the type's form file; the shell, workspace chips and tabs stay shared.
+

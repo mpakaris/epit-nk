@@ -1,11 +1,10 @@
 'use client';
 
 import useMobile from '@/hooks/useMobile';
-import NewSurveyDesktop from './NewSurveyDesktop';
+import CreateRoute from '@/components/desktop/create/CreateRoute';
 import NewSurveyMobile from '../mobile/NewSurveyMobile';
 
 export default function NewSurveyPage() {
   const isMobile = useMobile();
-  if (isMobile) return <NewSurveyMobile />;
-  return <NewSurveyDesktop />;
+  return isMobile ? <NewSurveyMobile /> : <CreateRoute type="survey" />;
 }

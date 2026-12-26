@@ -47,8 +47,7 @@ export default function AiDescribeStep({ surveyId, onDone, onBusyChange }) {
   };
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '8px 16px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <h1 style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.025em', margin: 0 }}>{t('voiceNotesTitle')}</h1>
+    <div className="dk-cr">
       <span className="dk-m">{t('aiDescriptionHint')}</span>
       <textarea maxLength={LIMIT.prompt} className="dk-input" autoFocus value={text} disabled={busy} onChange={e => setText(e.target.value)}
         placeholder={t('aiDescriptionPlaceholder')} style={{ height: 180, padding: '12px 14px', resize: 'vertical' }} />

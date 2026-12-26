@@ -10,8 +10,9 @@ import { patchJob } from '@/lib/jobClient';
 /**
  * What a project card can do, shared by the mobile and desktop cards.
  * ws: { id, isPersonal, role, status, canCreate }
+ * openNew(path): optional, opens the new-document form in place instead of changing page
  */
-export default function useProjectCardActions(ws, onChanged) {
+export default function useProjectCardActions(ws, onChanged, openNew) {
   const t = useTranslations('mobilePods');
   const { impersonating, isDemoMode, updateJob } = useApp();
   const router = useRouter();
@@ -47,7 +48,8 @@ export default function useProjectCardActions(ws, onChanged) {
       quoteId: quote?.id,
       preCheckId: group.prechecks[0]?.id,
     });
-    router.push(`${isDemoMode ? '/demo' : ''}${path}`);
+    if (openNew) openNew(path);
+    else router.push(`${isDemoMode ? '/demo' : ''}${path}`);
   };
 
   const save = async (group, fields, failedKey) => {

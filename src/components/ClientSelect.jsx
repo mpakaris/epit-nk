@@ -2,13 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 
-export default function ClientSelect({ id, value, onChange, clients = [], style }) {
+export default function ClientSelect({ id, value, onChange, clients = [], style, className = 'form-control' }) {
   const t = useTranslations('clients');
   const collective = clients.filter(c => !c.is_personal_client);
   const personal   = clients.filter(c => c.is_personal_client && !c.display_only);
 
   return (
-    <select id={id} className="form-control" value={value} onChange={onChange} style={style}>
+    <select id={id} className={className} value={value} onChange={onChange} style={style}>
       <option value="">{t('selectPlaceholder')}</option>
       {collective.map(c => (
         <option key={c.id} value={c.id}>

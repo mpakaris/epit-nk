@@ -35,7 +35,7 @@ body:has(.dk-root) {
 
 /* Old-style pages inside dk-mn get a white scrollable area */
 .dk-mn > .container,
-.dk-mn > div:not(.dk-page) {
+.dk-mn > div:not(.dk-page):not(:where(.modal-overlay)) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -434,6 +434,9 @@ body:has(.dk-root) {
   background: #EFEDE6;
   border-color: rgba(0,0,0,0.08);
 }
+.dk-root .modal-overlay { background: rgba(14, 17, 22, 0.35); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.dk-root .modal-overlay, .dk-root .modal-dialog { animation: none; }
+.dk-root .modal-dialog { border-radius: 28px; }
 
 
 /* Notification bell, lists inside modals */
