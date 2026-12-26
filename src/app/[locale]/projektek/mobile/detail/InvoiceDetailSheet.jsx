@@ -9,6 +9,7 @@ import { invoiceFileSrc } from '@/lib/invoiceFile';
 import { LIMIT } from '@/lib/textLimits';
 import Lightbox from '@/components/Lightbox';
 import Sheet from '@/components/mobile/Sheet';
+import { ConfirmModal } from '@/components/Modal';
 import { PROJ_BG } from '../projectDetailShared';
 
 const CAT_LABEL_KEY = { material: 'catMaterial', labour: 'catLabour', equipment: 'catTools', delivery: 'catDelivery', parking: 'catParking', other: 'catOther' };
@@ -28,6 +29,7 @@ export default function InvoiceDetailSheet({ initialInvoice, onClose, project, r
   const [approvingInvoiceId, setApprovingInvoiceId] = useState(null);
   const [togglingInvStatusId, setTogglingInvStatusId] = useState(null);
   const [lightboxInv, setLightboxInv] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null); // 'invoice' | 'image'
   const canEdit = !isClosed && ((isOwner || isKollektivOwner) || inv.uploaded_by === currentUser?.id);
 
   const handleSaveInvDetail = async () => {
@@ -116,7 +118,7 @@ export default function InvoiceDetailSheet({ initialInvoice, onClose, project, r
   const actions = (ownPending || toApprove || editable) && (
     <>
       {ownPending && (
-        <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
+        <button onClick={() => setConfirmDelete('invoice')} aria-label={t('deleteInvoice')}
           style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', fontSize: 14, fontWeight: 700 }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
           {t('deleteInvoice')}
@@ -124,7 +126,7 @@ export default function InvoiceDetailSheet({ initialInvoice, onClose, project, r
       )}
       {toApprove && (
         <div onClickCapture={ownerOnly} style={{ display: 'flex', gap: 10 }}>
-          {!(isMember && inv.uploaded_by === currentUser?.id) && <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
+          {!(isMember && inv.uploaded_by === currentUser?.id) && <button onClick={() => setConfirmDelete('invoice')} aria-label={t('deleteInvoice')}
             style={{ flex: 2, height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
           </button>}
@@ -136,7 +138,7 @@ export default function InvoiceDetailSheet({ initialInvoice, onClose, project, r
       )}
       {editable && (
         <div onClickCapture={othersOnly(inv.uploaded_by)} style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
+          <button onClick={() => setConfirmDelete('invoice')} aria-label={t('deleteInvoice')}
             style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
           </button>
@@ -222,7 +224,7 @@ export default function InvoiceDetailSheet({ initialInvoice, onClose, project, r
                 <img src={invoiceFileSrc(inv.image_url, inv.id)} alt={inv.description || ''} onClick={() => setLightboxInv(inv)} style={{ width: '100%', maxHeight: 220, objectFit: 'cover', display: 'block', cursor: 'pointer' }} />
               )}
               {canEdit && (
-                <button onClick={handleDeleteInvImage} disabled={deletingInvImage} aria-label={t('invoiceDeleteImage')}
+                <button onClick={() => setConfirmDelete('image')} disabled={deletingInvImage} aria-label={t('invoiceDeleteImage')}
                   style={{ position: 'absolute', top: 10, right: 10, width: 40, height: 40, border: 0, borderRadius: 20, background: 'rgba(183,28,28,0.85)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', opacity: deletingInvImage ? 0.6 : 1 }}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
                 </button>
@@ -271,6 +273,17 @@ export default function InvoiceDetailSheet({ initialInvoice, onClose, project, r
           </div>
         )}
       </Sheet>
+
+      <ConfirmModal
+        isOpen={!!confirmDelete}
+        onClose={() => setConfirmDelete(null)}
+        onConfirm={confirmDelete === 'image' ? handleDeleteInvImage : async () => { await onDelete(inv.id); onClose(); }}
+        title={confirmDelete === 'image' ? t('invoiceDeleteImage') : t('deleteInvoice')}
+        message={<>
+          <b>{[inv.description, formatMoney(Number(inv.value_huf || 0), userCurrency)].filter(Boolean).join(' · ')}</b><br />
+          {confirmDelete === 'image' ? t('deleteAttachmentConfirm') : t('deleteInvoiceConfirm')}
+        </>}
+      />
 
       {lightboxInv && (
         <Lightbox

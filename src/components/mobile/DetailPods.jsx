@@ -5,13 +5,13 @@ import { CARD_SHADOW } from '@/lib/mobileShadow';
 // ─── InfoPod ──────────────────────────────────────────────────────────────────
 export function InfoPod({ isOpen, onToggle, title, headerRight, action, children }) {
   return (
-    <div style={{ boxSizing: 'border-box', borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW, overflow: 'hidden' }}>
-      <div style={{ width: '100%', minHeight: 64, boxSizing: 'border-box', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+    <div style={{ boxSizing: 'border-box', borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)' }}>
+      <div style={{ width: '100%', minHeight: 64, boxSizing: 'border-box', paddingRight: action ? 16 : 0, display: 'flex', alignItems: 'center' }}>
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={isOpen}
-          style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: 0 }}
+          style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', minHeight: 64, boxSizing: 'border-box', padding: action ? '12px 10px 12px 16px' : '12px 16px' }}
         >
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68', flexShrink: 0 }}>{title}</span>
           <span style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-end' }}>{headerRight}</span>
@@ -76,6 +76,10 @@ export function SheetRowInline({ icon: iconKey, label, onClick, danger, success 
     reset: 'M15 14l5-5-5-5M20 9H9a5 5 0 000 10h3',
     copy: 'M9 9h11v11H9zM5 15V4h11',
     hist: 'M4 12a8 8 0 108-8M4 4v5h5M12 8v4l3 2',
+    target: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',
+    pause: 'M8 5v14M16 5v14',
+    play: 'M7 4l12 8-12 8z',
+    close: 'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3',
     trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
     folder: 'M3 7h6l2 2h10v11H3z',
     edit: 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',

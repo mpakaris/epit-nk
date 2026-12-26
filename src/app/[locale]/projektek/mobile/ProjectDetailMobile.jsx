@@ -31,12 +31,13 @@ import { apiFetch } from '@/lib/apiFetch';
 import { CARD_SHADOW } from '@/lib/mobileShadow';
 import { CostChart } from './CostChart';
 import AddInvoiceSheet from './detail/AddInvoiceSheet';
+import CostList from './detail/CostList';
 import DiaryAddSheet from './detail/DiaryAddSheet';
 import DiaryDetailSheet from './detail/DiaryDetailSheet';
 import InvoiceDetailSheet from './detail/InvoiceDetailSheet';
 import InvoiceSendSheet from './detail/InvoiceSendSheet';
 import { CloseBtnDark, INPUT_STYLE } from './detail/sheetParts';
-import { SectionPod, SheetRowInline } from '@/components/mobile/DetailPods';
+import { InfoPod, SectionPod, SheetRowInline } from '@/components/mobile/DetailPods';
 import { PROJ_BG, CAT_COLORS } from './projectDetailShared';
 
 const PROJ_DEEP = '#0B0F17';
@@ -58,30 +59,6 @@ function InfoRow({ label, value }) {
       <span style={{ color: '#5A5F68', fontWeight: 600 }}>{label}</span>
       <span style={{ fontWeight: 700, textAlign: 'right' }}>{value || '—'}</span>
     </span>
-  );
-}
-
-function InfoPod({ isOpen, onToggle, title, headerRight, action, children }) {
-  return (
-    <div style={{ boxSizing: 'border-box', borderRadius: 26, background: '#fff', boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink, #0E1116)' }}>
-      <div style={{ width: '100%', minHeight: 64, boxSizing: 'border-box', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-        <button type="button" onClick={onToggle} aria-expanded={isOpen}
-          style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', padding: 0 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68', flexShrink: 0 }}>{title}</span>
-          <span style={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-end' }}>{headerRight}</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5F68" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"
-            style={{ flexShrink: 0, transition: 'transform .2s', transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-            <path d="M6 9l6 6 6-6"/>
-          </svg>
-        </button>
-        {action}
-      </div>
-      {isOpen && (
-        <div style={{ borderTop: '1px solid #EDEBE5', padding: '12px 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {children}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -143,15 +120,10 @@ function ProjectDetailMobileInner({ projectId }) {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [invSearch, setInvSearch] = useState('');
-  const [invCatFilter, setInvCatFilter] = useState(null);
-  const [invUploaderFilter, setInvUploaderFilter] = useState(null);
-  const [invShowCount, setInvShowCount] = useState(5);
   const [diaryShowCount, setDiaryShowCount] = useState(5);
   const [invDetail, setInvDetail] = useState(null);
   const [locallyDeletedDiaryIds, setLocallyDeletedDiaryIds] = useState(new Set());
   const [diaryDetail, setDiaryDetail] = useState(null);
-  const [paymentPlan, setPaymentPlan] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [sectionModalOpen, setSectionModalOpen] = useState(false);
   const [editingSection, setEditingSection] = useState(null);
@@ -198,32 +170,13 @@ function ProjectDetailMobileInner({ projectId }) {
   const projInvoices       = useMemo(() => (invoices || []).filter(inv => inv.project_id === projectId && !inv.deleted_at), [invoices, projectId]);
   const projCostInvoices   = useMemo(() => projInvoices.filter(inv => inv.invoice_target !== 'client'), [projInvoices]);
   const projClientInvoices = useMemo(() => projInvoices.filter(inv => inv.invoice_target === 'client'), [projInvoices]);
-  const filteredInvoices = useMemo(() => {
-    setInvShowCount(5);
-    let list = projCostInvoices;
-    if (invCatFilter) list = list.filter(inv => inv.category === invCatFilter);
-    if (invUploaderFilter) list = list.filter(inv => inv.uploader_name === invUploaderFilter);
-    if (invSearch.trim()) {
-      const q = normalizeHU(invSearch);
-      list = list.filter(inv =>
-        normalizeHU(inv.description).includes(q) ||
-        normalizeHU(inv.uploader_name).includes(q)
-      );
-    }
-    return list;
-  }, [projCostInvoices, invCatFilter, invUploaderFilter, invSearch]);
   const filteredClientInvoices = useMemo(() => {
     let list = projClientInvoices;
     if (isMember) list = list.filter(inv => inv.uploaded_by === currentUser?.id);
     return list;
   }, [projClientInvoices, isMember, currentUser]);
-  const usedInvCats = ['material', 'labour', 'equipment', 'delivery', 'parking', 'other'];
-  const invUploaders = useMemo(() => {
-    const seen = new Map();
-    projCostInvoices.forEach(inv => { if (inv.uploader_name && !seen.has(inv.uploader_name)) seen.set(inv.uploader_name, true); });
-    return [...seen.keys()];
-  }, [projCostInvoices]);
   const projLabour = useMemo(() => (labourEntries || []).filter(le => le.project_id === projectId && !le.deleted_at), [labourEntries, projectId]);
+  const costLabour = useMemo(() => projLabour.filter(le => le.counts_as_expense !== false), [projLabour]);
   const diaryEntries = useMemo(() => ((diaryEntriesByProject || {})[projectId] || []).filter(e => !locallyDeletedDiaryIds.has(e.id)), [diaryEntriesByProject, projectId, locallyDeletedDiaryIds]);
   const filteredDiary = useMemo(() => {
     setDiaryShowCount(5);
@@ -271,11 +224,11 @@ function ProjectDetailMobileInner({ projectId }) {
     return byRoom;
   }, [projCostInvoices, projLabour]);
 
-  const totalSpent = (projCostInvoices.reduce((s, inv) => s + Number(inv.value_huf || 0), 0)) + (projLabour.filter(le => le.counts_as_expense !== false).reduce((s, le) => s + Number(le.value_huf || 0), 0));
-  // Split invoices: labour-category goes to the Labour card (user's earnings),
+  const totalSpent = (projCostInvoices.reduce((s, inv) => s + Number(inv.value_huf || 0), 0)) + (costLabour.reduce((s, le) => s + Number(le.value_huf || 0), 0));
+  // Labour invoices and labour entries go to the Labour card (user's earnings),
   // everything else (material, equipment, etc.) goes to the Costs card.
   const totalInvoiceCosts  = projCostInvoices.filter(inv => inv.category !== 'labour').reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
-  const totalInvoiceLabour = projCostInvoices.filter(inv => inv.category === 'labour').reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
+  const totalLabour        = totalSpent - totalInvoiceCosts;
   const linkedQuote = useMemo(() => {
     const qId = project?.quote_id || project?.linked_quote_id;
     if (!qId) return null;
@@ -292,26 +245,13 @@ function ProjectDetailMobileInner({ projectId }) {
   const chartEvents = useMemo(() => {
     const all = [
       ...projCostInvoices.map(inv => ({ date: inv.date || inv.created_at?.slice(0, 10), value: Number(inv.value_huf || 0) })),
-      ...projLabour.map(le => ({ date: le.date || le.created_at?.slice(0, 10), value: Number(le.value_huf || 0) })),
+      ...costLabour.map(le => ({ date: le.date || le.created_at?.slice(0, 10), value: Number(le.value_huf || 0) })),
     ].filter(e => e.date && e.value > 0).sort((a, b) => a.date.localeCompare(b.date));
     let cum = 0;
     return all.map(e => ({ date: e.date, cumulative: cum += e.value }));
-  }, [projCostInvoices, projLabour]);
+  }, [projCostInvoices, costLabour]);
 
   const chartTarget = linkedOfferSubtotal != null ? linkedOfferSubtotal : (project?.cost_target || null);
-
-  // Load payment plan when pod is opened
-  useEffect(() => {
-    if (!openSectionPods.payments || !projectId) return;
-    const load = async () => {
-      try {
-        const res = await apiFetch(`/api/payment-plan?project_id=${projectId}`);
-        const d = res.ok ? await res.json() : { items: [] };
-        setPaymentPlan(d.items || []);
-      } catch { /* ignore */ }
-    };
-    load();
-  }, [openSectionPods.payments, projectId]);
 
   // Load diary entries once per project (fetchDiaryEntries is not memoized — omit from deps)
   useEffect(() => {
@@ -545,7 +485,7 @@ function ProjectDetailMobileInner({ projectId }) {
               },
               {
                 label: t('totalLabour'),
-                val:   formatMoney(totalInvoiceLabour, userCurrency),
+                val:   formatMoney(totalLabour, userCurrency),
               },
               {
                 label: linkedOfferSubtotal != null ? t('linkedOfferSubtotal') : t('costTargetLabel'),
@@ -813,110 +753,8 @@ function ProjectDetailMobileInner({ projectId }) {
             summary={totalSpent > 0 ? formatMoney(totalSpent, userCurrency) : null}
           >
 
-          {/* Invoices */}
-          <div style={{ background: '#fff', borderRadius: 20, boxShadow: CARD_SHADOW, overflow: 'hidden', color: 'var(--m-ink)', padding: projCostInvoices.length === 0 ? '0 16px' : '8px 16px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {projCostInvoices.length === 0 ? (
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#5A5F68', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('noInvoices')}</span>
-            ) : (() => {
-              const CAT_LABEL = {
-                material: tProj('catMaterial'), labour: tProj('catLabour'), equipment: tProj('catTools'),
-                delivery: tProj('catDelivery'), parking: tProj('catParking'), other: tProj('catOther'),
-              };
-              const isCollective = !!project?.collective_id;
-              return (
-                <>
-                  {/* Search */}
-                  <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#8A8F97', display: 'flex', pointerEvents: 'none' }} aria-hidden="true">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 11a7 7 0 1014 0 7 7 0 10-14 0M20 20l-4-4"/></svg>
-                    </span>
-                    <input maxLength={LIMIT.search}
-                      type="search"
-                      value={invSearch}
-                      onChange={e => setInvSearch(e.target.value)}
-                      placeholder={tProj('invoiceSearch')}
-                      style={{ width: '100%', boxSizing: 'border-box', height: 44, border: 'none', borderRadius: 22, background: '#fff', paddingLeft: 36, paddingRight: 12, fontSize: 14, fontWeight: 500, color: 'var(--m-ink)', outline: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}
-                    />
-                  </div>
-
-                  {/* Category filter chips */}
-                  <div className="scroll-x-hidden" style={{ display: 'flex', gap: 6, paddingBottom: 2 }}>
-                      {[null, ...usedInvCats].map(cat => {
-                        const on = invCatFilter === cat;
-                        const cc = cat ? CAT_COLORS[cat] || CAT_COLORS.other : null;
-                        return (
-                          <button key={cat ?? 'all'} type="button" onClick={() => setInvCatFilter(cat)}
-                            style={{ flexShrink: 0, height: 32, padding: '0 12px', border: 'none', borderRadius: 16, background: on ? (cc?.fg || PROJ_BG) : '#fff', color: on ? '#fff' : '#4A4F57', fontSize: 12, fontWeight: 700, cursor: 'pointer', boxShadow: on ? 'none' : '0 2px 8px rgba(0,0,0,0.08)' }}>
-                            {cat ? CAT_LABEL[cat] : tProj('filterAll')}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                  {/* Uploader filter chips — collective only, when >1 person */}
-                  {isCollective && invUploaders.length > 1 && (
-                    <div className="scroll-x-hidden" style={{ display: 'flex', gap: 6, paddingBottom: 2 }}>
-                      {[null, ...invUploaders].map(name => {
-                        const on = invUploaderFilter === name;
-                        return (
-                          <button key={name ?? 'all'} type="button" onClick={() => setInvUploaderFilter(name)}
-                            style={{ flexShrink: 0, height: 32, padding: '0 12px', border: 'none', borderRadius: 16, background: on ? PROJ_BG : '#fff', color: on ? '#fff' : '#4A4F57', fontSize: 12, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, boxShadow: on ? 'none' : '0 2px 8px rgba(0,0,0,0.08)' }}>
-                            {!name && (
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M8 8a4 4 0 108 0 4 4 0 10-8 0M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-                            )}
-                            {name ?? tProj('filterAll')}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {/* Invoice list — 5 newest, then "show more" */}
-                  {filteredInvoices.length === 0 ? (
-                    <span style={{ fontSize: 13, fontWeight: 600, color: '#8A8F97', display: 'block', textAlign: 'center', padding: '16px 0' }}>{t('noInvoices')}</span>
-                  ) : <div className="scroll-x-hidden" style={{ display: 'flex', flexDirection: 'column' }}>{filteredInvoices.slice(0, invShowCount).map(inv => {
-                    const cc = CAT_COLORS[inv.category] || CAT_COLORS.other;
-                    const subtitle = [
-                      CAT_LABEL[inv.category],
-                      inv.date ? formatDate(inv.date) : null,
-                      isCollective && inv.uploader_name ? inv.uploader_name : null,
-                    ].filter(Boolean).join(' · ');
-                    return (
-                      <article key={inv.id}>
-                        <button
-                          type="button"
-                          onClick={() => setInvDetail(inv)}
-                          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px 8px', border: 0, background: 'transparent', textAlign: 'left', cursor: 'pointer', borderRadius: 12 }}
-                        >
-                          <span style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 12, background: cc.bg, color: cc.fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4"/></svg>
-                          </span>
-                          <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', lineHeight: 1.3 }}>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                              <b style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--m-ink)' }}>{inv.description || '—'}</b>
-                              {(isOwner || isKollektivOwner) && inv.is_approved === false && (
-                                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#FEF3C7', color: '#92400E', borderRadius: 6, padding: '1px 6px' }}>{t('pendingApprovalBadge')}</span>
-                              )}
-                              {inv.sent_to_client_at && (
-                                <span style={{ flexShrink: 0, fontSize: 10, fontWeight: 700, background: '#D1FAE5', color: '#065F46', borderRadius: 6, padding: '1px 6px' }}>{t('invoiceAlreadySent')}</span>
-                              )}
-                            </span>
-                            <span style={{ fontSize: 11, fontWeight: 500, color: '#9A9690', marginTop: 1 }}>{subtitle}</span>
-                          </span>
-                          <b style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontWeight: 700, letterSpacing: '-0.02em', fontSize: 13, flexShrink: 0, color: 'var(--m-ink)', marginLeft: 16 }}>{formatMoney(Number(inv.value_huf || 0), userCurrency)}</b>
-                        </button>
-                      </article>
-                    );
-                  })}</div>}
-                  {filteredInvoices.length > invShowCount && (
-                    <button onClick={() => setInvShowCount(n => n + 10)} style={{ width: '100%', height: 40, border: 0, borderRadius: 20, background: 'rgba(38,50,72,0.07)', color: PROJ_BG, fontSize: 13, fontWeight: 700, cursor: 'pointer', marginTop: 4 }}>
-                      {t('showMoreInvoices', { count: filteredInvoices.length - invShowCount })}
-                    </button>
-                  )}
-                </>
-              );
-            })()}
-          </div>
+          <CostList invoices={projCostInvoices} labour={costLabour} isCollective={!!project.collective_id}
+            showPending={isOwner || isKollektivOwner} userCurrency={userCurrency} onOpen={setInvDetail} />
 
           {!isClosed && (
             <button onClick={() => { if (guardReadOnly()) return; setInvoiceSheet('project'); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
@@ -998,7 +836,7 @@ function ProjectDetailMobileInner({ projectId }) {
             isOpen={openSectionPods.payments}
             onToggle={() => toggleSectionPod('payments')}
             title={t('sectionPayments')}
-            summary={paymentPlan.length > 0 ? String(paymentPlan.length) : null}
+            summary={filteredClientInvoices.length > 0 ? String(filteredClientInvoices.length) : null}
           >
 
           {/* Client invoices list */}
@@ -1179,7 +1017,7 @@ function ProjectDetailMobileInner({ projectId }) {
             </span>
             {hasCosts && (
               <div style={{ padding: '10px 14px', borderRadius: 16, background: '#FFF1E0', color: '#6B3300', fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>
-                „{sec.name}" · {costCount} {costCount === 1 ? 'tétel' : 'tétel'}
+                {sec.name}
               </div>
             )}
           </Sheet>
@@ -1451,7 +1289,7 @@ function ProjectDetailMobileInner({ projectId }) {
         room={editingSection}
         onSave={handleSaveSection}
         canEdit={!isClosed && !isCollectiveFrozen && !isReadOnly}
-        onDelete={editingSection && (showOwnerActions || editingSection?.created_by === currentUser?.id) ? () => { if (othersOnly(editingSection.created_by)) return tellOwnerOnly(); setSectionModalOpen(false); handleDeleteSection(editingSection); } : undefined}
+        onDelete={editingSection && (showOwnerActions || editingSection?.created_by === currentUser?.id) ? () => { if (othersOnly(editingSection.created_by)) return tellOwnerOnly(); setSectionModalOpen(false); setConfirmDeleteSection(editingSection); } : undefined}
       />
     </div>
   );
