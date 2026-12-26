@@ -425,3 +425,10 @@ The leaks are fixed in code (`docs/_audit/collective-permissions-2026-12-26.md`)
 
 Open:
 - [ ] Phone screens show contributors the owner's controls (committed 2026-12-26, 8980b07; the mobile refactor must be committed on top without undoing it). Then delete the test accounts and the collective "Claude Audit (teszt)".
+
+## Dead or unreachable UI found while splitting (2026-12-26)
+
+- [ ] The phone project screen no longer has a payment plan (replaced by client invoices in `9e8d7b1`), desktop still does. Decide: bring it back on phones or drop it on desktop. The unreachable phone sheets are removed.
+- [ ] Phones have no "add work hours" button since `19e4ee4`; the unreachable form is removed. Confirm this is wanted.
+- [ ] These can never open (their state is only ever set to closed). Check each: lost feature or dead code?
+  `DashboardMobile` `aiUpgradeOpen` · `SurveyDetailMobile` `appSheet` · `WebsiteMobile` `showQr` · `ElofizetesPageMobile` `subOkData` and `ElofizetesDesktop` `cancelSuccessModal` (success messages after subscribing/cancelling may never show) · `SurveyDetailDesktop` `openItemMenuId` · `ProjectDetailClient` `successMsg` · `superadmin/page` `successMsg`, `confirmModal` · `superadmin/ajanlatok` `confirmModal`, `alertModal` · `KnowledgeBasePanel` `source` · `LockedDocumentModal` `retrying`
