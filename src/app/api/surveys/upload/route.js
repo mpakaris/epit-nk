@@ -6,6 +6,7 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { getMediaLimits } from '@/lib/subscriptionLimits';
+import { fileType, uploadBlock } from '@/lib/mediaUpload';
 
 const MAX_FILES = 10;
 
@@ -53,39 +54,26 @@ export async function POST(request) {
   }
   const limits = await getMediaLimits(admin, profile, !!survey.collective_id, ownerProfile ?? (survey.collective_id ? profile : null));
 
-  const validFiles    = files.filter(f => f instanceof File);
-  const incomingImages = validFiles.filter(f => (f.type || '').startsWith('image/')).length;
-  const incomingVideos = validFiles.filter(f => (f.type || '').startsWith('video/')).length;
-
-  if (incomingVideos > 0 && limits.maxVideos === 0)
-    return Response.json({ error: 'Videó feltöltés csak Prémium csomagban elérhető.' }, { status: 403 });
-
-  if (entryId && incomingImages > 0 && limits.maxPhotos !== Infinity) {
-    const { count: existingPhotos } = await admin.from('survey_media')
-      .select('id', { count: 'exact', head: true }).eq('entry_id', entryId).like('mime_type', 'image/%');
-    if ((existingPhotos ?? 0) + incomingImages > limits.maxPhotos)
-      return Response.json({ error: `Szekciónként maximum ${limits.maxPhotos} fotó tölthető fel. Váltj Prémiumra a korlátlan feltöltéshez.` }, { status: 403 });
+  // A section from another survey would reset the counts
+  if (entryId) {
+    const { data: entry } = await admin.from('survey_entries').select('id').eq('id', entryId).eq('survey_id', surveyId).maybeSingle();
+    if (!entry) return Response.json({ error: 'A szakasz nem található.' }, { status: 404 });
   }
-
-  if (entryId && incomingVideos > 0 && limits.maxVideos !== Infinity) {
-    const { count: existingVideos } = await admin.from('survey_media')
-      .select('id', { count: 'exact', head: true }).eq('entry_id', entryId).like('mime_type', 'video/%');
-    if ((existingVideos ?? 0) + incomingVideos > limits.maxVideos)
-      return Response.json({ error: `Szekciónként maximum ${limits.maxVideos} videó tölthető fel.` }, { status: 403 });
-  }
+  const { data: stored, error: countErr } = await admin.from('survey_media').select('entry_id, mime_type').eq('survey_id', surveyId);
+  if (countErr) return Response.json({ error: 'A feltöltés most nem ellenőrizhető. Próbáld újra.' }, { status: 500 });
+  const blocked = uploadBlock({
+    limits,
+    files: files.filter(f => f instanceof File),
+    existing: (stored || []).map(m => m.mime_type),
+    section: (stored || []).filter(m => entryId && m.entry_id === entryId).map(m => m.mime_type),
+    hasSection: !!entryId,
+  });
+  if (blocked) return Response.json({ error: blocked.error }, { status: blocked.status });
 
   const results = [];
   for (const file of files) {
     if (!(file instanceof File)) continue;
-    const isVideo = (file.type || '').startsWith('video/');
-    const mimeType  = file.type || 'application/octet-stream';
-    const isVideoF  = mimeType.startsWith('video/');
-    const isImageF  = mimeType.startsWith('image/');
-    if (isVideoF || isImageF) {
-      const maxMB = isVideoF ? limits.maxVideoSizeMB : limits.maxPhotoSizeMB;
-      if (maxMB !== Infinity && file.size > maxMB * 1024 * 1024)
-        return Response.json({ error: `"${file.name}" túl nagy (max ${maxMB} MB)` }, { status: 400 });
-    }
+    const mimeType = fileType(file).mime;
 
     let buffer = Buffer.from(await file.arrayBuffer());
     let uploadMime = mimeType;

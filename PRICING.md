@@ -32,17 +32,18 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 | AI template generation from uploads (`templates_ai`) | No | Once | No limit |
 | AI dictation, generation and OCR (`ai_prompts`) | No | No | 20 calls per month |
 | Video upload (`video_upload`) | No | No | Yes |
-| Website images, more services (`website_premium`) | No | No | Yes |
+| Website: introduction, 3 services, request form | Yes | Yes | Yes |
+| Website images, more services, phone buttons (`website_premium`) | No | No | Yes |
+| Create and edit appointments (`calendar`) | No; can view and delete | Yes | Yes |
+| Send or copy a client portal link (`client_portal`) | No; links already sent keep working | Yes | Yes |
 | Collectives (`collective_access`) | No | No | Yes |
 | Emails to a client after the work (`aftersales`; tier proposed, owner to confirm) | No | Yes | Yes |
 
-### Gate keys that are not (fully) enforced
+### Notes on gate keys
 
-| Key | Table says | Reality |
-|---|---|---|
-| `website` | Basic+ | UI only (`weboldalam/page.js`); `/api/website` does not check it |
-| `client_portal`, `calendar` | Basic+ | No caller. Clients, portal and calendar are open to Free |
-| `pricing_db`, `knowledge_db` | Premium | No caller. Both are used inside AI features, which are Premium |
+- The website is free on every tier (owner, 2026-12-26); only its extras are Premium, decided from the owner's plan.
+- Quote, invoice and payment emails contain portal links on every tier.
+- `pricing_db` and `knowledge_db` have no caller of their own: both are used only inside AI features, which are Premium.
 
 ### Template generation on Basic
 
@@ -62,6 +63,7 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 | Videos per document | 0 | 0 | 5, max 10 MB each |
 | Photo input size | - | 20 MB | 20 MB |
 
+- Enforced on the server by `lib/mediaUpload.js`. Free cannot upload photos, sample documents included.
 - Section limits do not apply inside collectives.
 - Media limits in a collective follow the **owner's** tier (`getMediaLimits`).
 - Values come from `pricing_config`; code defaults are the numbers above.
@@ -194,5 +196,4 @@ Set `subscription_tier='free'`, `is_subscription_premium=false`, and null `creem
 7. May Premium run template generation more than once? Today: yes.
 8. A user who drops from Premium to Basic keeps active paid collectives, although Basic has no collectives. Intended?
 9. `subscription.canceled` ends the plan immediately. Confirm Creem sends it at period end for scheduled cancellations.
-10. Should the unenforced gates (`client_portal`, `calendar`, `website` in the API) be enforced or removed?
-11. The cron routes expect an `x-cron-secret` header, but Vercel Cron sends `Authorization: Bearer`. Verify that trial reminders and transfer expiry actually run.
+10. The cron routes expect an `x-cron-secret` header, but Vercel Cron sends `Authorization: Bearer`. Verify that trial reminders and transfer expiry actually run.

@@ -6,6 +6,7 @@ import { logAudit } from '@/lib/audit';
 import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
 import { TRADE_KEYWORDS } from '@/lib/generateWorkProgram';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const MODEL = 'gpt-6.2-sol';
 
@@ -125,11 +126,11 @@ Vedd fel minden anyagot, amit külön kell megvásárolni: csemperagasztó, fug�
 
 ÁR NEM A TE FELADATOD — soha ne adj meg árat. Az alkalmazás a saját adatbázisából veszi az árakat.`;
 
-  const userPrompt = `JSON választ várunk. Szekció: "${section.name}"${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
-${section.description ? `Leírás: "${section.description}"` : ''}
+  const userPrompt = `JSON választ várunk. Szekció: ${userText(section.name, 300)}${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
+${section.description ? `Leírás: ${userText(section.description)}` : ''}
 
 A vállalkozó ezt mondta / írta:
-"${transcript.trim()}"
+${userText(transcript.trim())}
 
 ${kbContext ? `MŰSZAKI TUDÁSBÁZIS (gyártói műszaki lapok — anyagmennyiség, eljárás):\n${kbContext}\n` : ''}
 
@@ -183,6 +184,8 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
     });
     aiData = JSON.parse(content);
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }

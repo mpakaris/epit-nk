@@ -8,6 +8,8 @@ import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import { useTranslations } from 'next-intl';
 import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
 import { AlertTriangle, ExternalLink, Ruler, FileText, FolderKanban, CalendarDays, Loader2 } from 'lucide-react';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 const TYPE_ICON  = { felmeres: Ruler, ajanlat: FileText, projekt: FolderKanban };
 const TYPE_COLOR = { felmeres: '#2563eb', ajanlat: '#7c3aed', projekt: '#059669' };
@@ -43,6 +45,8 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
   const [clientId, setClientId] = useState('');
 
   const [saving,     setSaving]     = useState(false);
+  const { allowed: canUseCalendar } = useFeatureGate('calendar');
+  const [calendarGate, setCalendarGate] = useState(false);
   const [recreating, setRecreating] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [alert,      setAlert]      = useState(null);
@@ -66,6 +70,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
   }, [isOpen, apptId]);
 
   async function handleSave() {
+    if (!canUseCalendar) { setCalendarGate(true); return; }
     if (!title.trim()) { setAlert(t('titleRequired')); return; }
     setSaving(true);
     const res = await fetch(`/api/appointments/${apptId}`, {
@@ -138,6 +143,7 @@ export default function AppointmentDetailModal({ apptId, isOpen, onClose, onChan
 
   return (
     <>
+      {calendarGate && <UpgradePrompt target="basic" isOpen onClose={() => setCalendarGate(false)} />}
       <Modal isOpen={isOpen} onClose={onClose} title={t('editAppointment')}>
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem' }}>

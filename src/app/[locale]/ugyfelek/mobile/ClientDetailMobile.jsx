@@ -15,6 +15,8 @@ import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import AftersalesSheet from '@/components/mobile/AftersalesSheet';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 const CLIENTS_BG = '#B8456B';
 const CLIENTS_DEEP = '#2A0F1A';
@@ -275,6 +277,8 @@ export default function ClientDetailMobile({ clientId, onClose }) {
   const [showPortalEmail, setShowPortalEmail] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const { allowed: canPortal } = useFeatureGate('client_portal');
+  const [portalGate, setPortalGate] = useState(false);
   const [alertModal, setAlertModal] = useState(null);
 
   const client = clients.find(c => c.id === clientId);
@@ -310,6 +314,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
     : null;
 
   const copyPortalLink = () => {
+    if (!canPortal) { setPortalGate(true); return; }
     if (!portalUrl) return;
     navigator.clipboard.writeText(portalUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
   };
@@ -519,7 +524,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M9 9h11v11H9zM5 15V4h11" /></svg>
                   {copied ? t('copiedBtn') : t('copyPortalLink')}
                 </button>
-                <button onClick={() => setShowPortalEmail(true)} style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: '#fff', color: CLIENTS_INK, fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <button onClick={() => canPortal ? setShowPortalEmail(true) : setPortalGate(true)} style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: '#fff', color: CLIENTS_INK, fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M3 6h18v12H3zM3 7l9 7 9-7" /></svg>
                   {t('sendPortalEmail')}
                 </button>
@@ -602,6 +607,8 @@ export default function ClientDetailMobile({ clientId, onClose }) {
           t={t}
         />
       )}
+
+      <UpgradePrompt target="basic" isOpen={portalGate} onClose={() => setPortalGate(false)} />
 
       <AlertModal isOpen={!!alertModal} onClose={() => setAlertModal(null)} message={alertModal?.message} />
     </div>

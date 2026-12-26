@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, deleteFromR2, r2PublicUrl, toWebp } from '@/lib/r2';
 import { resolveEffectiveUserId } from '@/lib/godMode';
+import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 
 const MAX_SIZE_ABOUT        = 5  * 1024 * 1024;  // 5 MB
@@ -41,6 +42,12 @@ export async function POST(request) {
     .eq('user_id', effectiveUserId)
     .maybeSingle();
   if (!website) return Response.json({ error: 'Weboldal nem található' }, { status: 404 });
+
+  // Website images and videos are a Premium extra; deleting stays open
+  const { data: tierProfile } = await admin.from('profiles')
+    .select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single();
+  const gate = checkGate(tierProfile, 'website_premium');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   let formData;
   try { formData = await request.formData(); }

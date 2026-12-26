@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { elevenLabsTranscribe } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { MAX_AUDIO_BYTES, MAX_AUDIO_SECONDS } from '@/lib/audioLimits';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -14,6 +15,8 @@ export async function POST(request) {
   const body = await request.formData();
   const audioFile = body.get('audio');
   if (!audioFile) return Response.json({ error: 'No audio file' }, { status: 400 });
+
+  if (audioFile.size > MAX_AUDIO_BYTES) return Response.json({ error: `A felvétel túl hosszú (max ${MAX_AUDIO_SECONDS} másodperc)` }, { status: 400 });
 
   const aiBlocked = await aiPromptBlock(user.id, { count: false });
   if (aiBlocked) return aiBlocked;
@@ -28,6 +31,7 @@ export async function POST(request) {
     return Response.json({ transcript });
   } catch (err) {
     const status = err.message.includes('Rate limited') ? 429
+      : err.message.includes('Recording too long')     ? 400
       : err.message.includes('No speech detected')     ? 422
       : 502;
     return Response.json({ error: err.message }, { status });

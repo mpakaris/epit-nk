@@ -31,6 +31,7 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
   const canSetClient = useClientRights(activeCollectiveId);
   const t = useTranslations('calendar');
   const { allowed: canCreate, upgradeTarget } = useFeatureGate('document_create');
+  const { allowed: canUseCalendar } = useFeatureGate('calendar');
   const canCreateRef = useRef(canCreate);
   canCreateRef.current = canCreate;
 
@@ -91,6 +92,8 @@ export default function NewAppointmentModal({ isOpen, onClose, defaultDate }) {
       onClose();
     }
   }
+
+  if (!canUseCalendar) return <UpgradePrompt target="basic" isOpen={isOpen} onClose={onClose} />;
 
   if (successMsg) {
     return (

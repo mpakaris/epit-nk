@@ -8,6 +8,7 @@ import { generateWorkProgram } from '@/lib/generateWorkProgram';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { jobLink } from '@/lib/jobs';
+import { promptBlockedResponse } from '@/lib/promptGuard';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -79,6 +80,8 @@ export async function POST(request) {
       entityId: null, // quote is created after the LLM call completes
     });
   } catch (err) {
+    const blocked = promptBlockedResponse(err);
+    if (blocked) return blocked;
     logAudit({ entityId: collective_id || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'quote.ai_generate_failed', targetType: 'quote', details: { error: err.message } });
     return Response.json({ error: 'Az AI generálás sikertelen. Kérjük, próbáld újra.' }, { status: 500 });
   }

@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { checkGate } from '@/lib/checkGate';
+import { freeWebsiteView } from '@/lib/websiteTier';
 
-const FREE_TYPES = ['hero', 'about', 'services', 'contact'];
 
 // Adds the reviews the owner published. They live in their own table, so editing the website cannot erase them.
 async function withReviews(admin, website, sections) {
@@ -58,16 +59,11 @@ export async function GET(request, { params }) {
     }
   }
 
-  // Fetch is_premium separately — gracefully falls back to false if column missing
-  let isPremium = false;
-  try {
-    const { data } = await admin
-      .from('user_websites')
-      .select('is_premium')
-      .eq('id', website.id)
-      .single();
-    isPremium = data?.is_premium ?? false;
-  } catch { /* migration 041 not yet applied */ }
+  // Premium follows the owner's plan, not a stored flag
+  const { data: owner } = await admin.from('profiles')
+    .select('display_name, role, is_subscription_premium, subscription_tier, trial_ends_at')
+    .eq('id', website.user_id).maybeSingle();
+  const isPremium = checkGate(owner, 'website_premium').allowed;
 
   let sectionsQuery = admin
     .from('website_sections')
@@ -76,23 +72,17 @@ export async function GET(request, { params }) {
     .eq('enabled', true)
     .order('order_index');
 
-  // On the live public page, strip premium-only sections for non-premium websites
-  if (!isPreview && !isPremium) {
-    sectionsQuery = sectionsQuery.in('section_type', FREE_TYPES);
-  }
+  const sectionsRes = await sectionsQuery;
 
-  const [sectionsRes, profileRes] = await Promise.all([
-    sectionsQuery,
-    admin.from('profiles').select('display_name').eq('id', website.user_id).single(),
-  ]);
-
-  // Reviews are part of the testimonials section, which only premium sites show
-  const sections = isPreview || isPremium
-    ? await withReviews(admin, website, sectionsRes.data || [])
-    : sectionsRes.data || [];
+  // Reviews are part of the testimonials section, which only premium sites show.
+  // The owner's preview shows everything.
+  let theme = website.theme;
+  let sections = sectionsRes.data || [];
+  if (isPreview || isPremium) sections = await withReviews(admin, website, sections);
+  else ({ theme, sections } = freeWebsiteView(theme, sections));
 
   return Response.json({
-    website: { ...website, is_premium: isPremium, owner_name: profileRes.data?.display_name },
+    website: { ...website, theme, is_premium: isPremium, owner_name: owner?.display_name },
     sections,
   });
 }

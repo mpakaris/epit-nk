@@ -10,6 +10,7 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { resolve } from 'path';
 import sharp from 'sharp';
+import { GUARD_RULE } from './promptGuard';
 
 GlobalWorkerOptions.workerSrc = resolve(
   process.cwd(),
@@ -66,7 +67,7 @@ async function ocrImage(buffer, mimeType) {
     body: JSON.stringify({
       model:      OCR_MODEL,
       max_tokens: 4000,
-      messages:   [{
+      messages:   [{ role: 'system', content: GUARD_RULE }, {
         role:    'user',
         content: [
           { type: 'text',      text: OCR_PROMPT },
@@ -92,6 +93,7 @@ async function ocrScannedPdf(buffer) {
     body: JSON.stringify({
       model:             PDF_OCR_MODEL,
       max_output_tokens: 4000,
+      instructions:      GUARD_RULE,
       input: [{
         role:    'user',
         content: [

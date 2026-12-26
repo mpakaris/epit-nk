@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const MODEL = 'gpt-4o-mini';
 
@@ -30,7 +31,8 @@ Szabályok:
 - Magyarul maradj
 - Ha egyetlen rövid mondat vagy gondolat, hagyd úgy — ne fújd fel
 
-Átirat: "${transcript}"
+Átirat:
+${userText(transcript)}
 
 Válasz: csak a formázott szöveg, semmi más.`;
 
@@ -43,6 +45,8 @@ Válasz: csak a formázott szöveg, semmi más.`;
     });
     return Response.json({ formatted: content.trim() });
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }
 }

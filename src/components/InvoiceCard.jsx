@@ -4,6 +4,7 @@ import React from 'react';
 import { formatMoney, formatDate, INVOICE_CATEGORY_COLORS } from '@/lib/constants';
 import { useApp } from '@/context/AppContext';
 import { User, Calendar, Home, Sparkles, PencilLine, Paperclip, HardHat } from 'lucide-react';
+import { invoiceFileSrc } from '@/lib/invoiceFile';
 
 export default function InvoiceCard({ invoice, room, media = [], onClick }) {
   const { userCurrency } = useApp();
@@ -80,7 +81,7 @@ export default function InvoiceCard({ invoice, room, media = [], onClick }) {
           return (
             <div style={{ display: 'flex', gap: '0.3rem', marginTop: '0.5rem', alignItems: 'center' }}>
               {all.slice(0, 3).map((m, i) => (
-                <img key={i} src={m.image_url} alt="" style={{ width: 32, height: 32, objectFit: 'cover', borderRadius: 4, border: `1px solid ${c.border}`, flexShrink: 0 }} />
+                <img key={i} src={invoiceFileSrc(m.image_url, invoice.id, { mediaId: m.id })} loading="lazy" alt="" style={{ width: 32, height: 32, objectFit: 'cover', borderRadius: 4, border: `1px solid ${c.border}`, flexShrink: 0 }} />
               ))}
               {all.length > 3 && (
                 <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', marginLeft: 2 }}>+{all.length - 3}</span>

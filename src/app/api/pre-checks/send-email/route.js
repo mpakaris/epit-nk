@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
 import { sendEmail } from '@/lib/email';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 
 export async function POST(request) {
@@ -15,6 +16,9 @@ export async function POST(request) {
   if (!allowed) return Response.json({ error: 'Túl sok kérés.' }, { status: 429 });
 
   const admin = createAdminClient();
+  const { data: tierProfile } = await admin.from('profiles').select('role, subscription_tier, is_subscription_premium, trial_ends_at').eq('id', user.id).single();
+  const gate = checkGate(tierProfile, 'pre_check');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
   const body = await request.json().catch(() => ({}));
   const { id, email: emailOverride, clientId } = body;
   if (!id) return Response.json({ error: 'Hiányzó adatok.' }, { status: 400 });

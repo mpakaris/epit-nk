@@ -5,6 +5,7 @@ import { logAudit }            from '@/lib/audit';
 import { AI_SECTION_PROMPT_HU } from '@/lib/templateSections';
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const SECTION_KEYS = ['bontas','terulet_elokezes','aljzat_elokezes','fo_munka','takaritas','befejezas'];
 
@@ -147,9 +148,9 @@ suggested_price_huf: realistic HU market price, or null if unsure
 - Wet room (bathroom, kitchen, terrace): waterproofing REQUIRED in aljzat_elokezes
 - Empty sections are allowed (empty array)
 
-Work type: ${workType ?? 'general'}
-Description: ${description}
-Clarifications: ${answersText}
+Work type: ${userText(workType ?? 'general', 100)}
+Description: ${userText(description)}
+Clarifications: ${userText(answersText)}
 
 Return ONLY valid JSON:
 {
@@ -212,8 +213,8 @@ STRICTLY FORBIDDEN:
 
 ENTRY FIELDS: name, entry_type ("labour"|"material"|"other"), unit, qty_rate, suggested_price_huf (null if unsure)
 
-Work type: ${workType ?? 'general'}
-Description: ${description}
+Work type: ${userText(workType ?? 'general', 100)}
+Description: ${userText(description)}
 
 LEVEL-1 STRUCTURE (do not change section assignment of existing entries):
 ${JSON.stringify(l1Sections, null, 2)}
@@ -311,6 +312,16 @@ Válaszolj KIZÁRÓLAG JSON-ban:
 // ── Route handler ─────────────────────────────────────────────────────────────
 
 export async function POST(request) {
+  try {
+    return await handlePost(request);
+  } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
+    throw e;
+  }
+}
+
+async function handlePost(request) {
   // Reset per-request token counter
   gpt._tokens = { in: 0, out: 0 };
 
@@ -321,7 +332,7 @@ export async function POST(request) {
   const { allowed } = await globalRateLimit(`ai-template:${user.id}`, { limit: 20, windowSec: 3600 });
   if (!allowed) return Response.json({ error: 'Túl sok kérés. Próbáld egy óra múlva.' }, { status: 429 });
 
-  if (!OPENAI_KEY()) return Response.json({ error: 'AI nincs konfigurálva.' }, { status: 500 });
+  if (!process.env.OPEN_AI_OCR_KEY) return Response.json({ error: 'AI nincs konfigurálva.' }, { status: 500 });
 
   const body = await request.json().catch(() => ({}));
   const { description, work_type, phase = 'analyze', answers = {}, locale = 'hu', hourly_rate = 10000 } = body;
@@ -366,8 +377,8 @@ GOOD question examples:
 BAD question examples (do NOT use):
   "Is the existing subfloor in good condition or does it need repairs? Yes/No" ← compound, confusing
 
-Work type: ${work_type ?? 'general'}
-Description: ${description}
+Work type: ${userText(work_type ?? 'general', 100)}
+Description: ${userText(description)}
 Knowledge base context: ${kbContext || '(none)'}
 
 Return ONLY JSON (no other text):

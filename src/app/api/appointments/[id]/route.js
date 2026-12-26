@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
+import { checkGate } from '@/lib/checkGate';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { logAudit } from '@/lib/audit';
 
 async function getCallerAndAppointment(id) {
@@ -16,6 +18,19 @@ async function getCallerAndAppointment(id) {
   if (!isOwner) return { err: 'Forbidden', status: 403 };
 
   return { user, admin, appt };
+}
+
+const LINKS = { linked_survey_id: 'surveys', linked_quote_id: 'quotes', linked_project_id: 'projects' };
+
+// A linked document must live in the appointment's own workspace
+async function linksInWorkspace(admin, update, appt) {
+  for (const [field, table] of Object.entries(LINKS)) {
+    if (!update[field]) continue;
+    const { data: doc } = await admin.from(table).select('owner_id, collective_id').eq('id', update[field]).is('deleted_at', null).maybeSingle();
+    if (!doc || (doc.collective_id || null) !== (appt.collective_id || null)) return false;
+    if (!appt.collective_id && doc.owner_id !== appt.owner_id) return false;
+  }
+  return true;
 }
 
 export async function GET(request, { params }) {
@@ -51,12 +66,19 @@ export async function PATCH(request, { params }) {
   const ctx = await getCallerAndAppointment(id);
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
+  const { data: me } = await ctx.admin.from('profiles').select('role, subscription_tier, is_subscription_premium, trial_ends_at').eq('id', ctx.user.id).single();
+  const gate = checkGate(me, 'calendar');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
+  const statusBlocked = await checkCollectiveStatus(ctx.admin, ctx.appt.collective_id);
+  if (statusBlocked) return statusBlocked;
+
   const body = await request.json();
   const allowed = ['title', 'date', 'time', 'client_id', 'linked_survey_id', 'linked_quote_id', 'linked_project_id', 'link_type'];
   const update = {};
   for (const k of allowed) if (k in body) update[k] = body[k];
 
-  const { data: me } = await ctx.admin.from('profiles').select('role').eq('id', ctx.user.id).single();
+  if (!(await linksInWorkspace(ctx.admin, update, ctx.appt)))
+    return Response.json({ error: 'A kapcsolt dokumentum nem található.' }, { status: 404 });
   const badClient = await clientBlock(ctx.admin, { clientId: update.client_id, userId: ctx.user.id, currentClientId: ctx.appt.client_id, collectiveId: ctx.appt.collective_id, role: me?.role });
   if (badClient) return badClient;
 

@@ -33,6 +33,8 @@ import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatus
 import Sheet from '@/components/mobile/Sheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
+import UpgradePrompt from '@/components/UpgradePrompt';
+import { invoiceFileSrc } from '@/lib/invoiceFile';
 
 const PROJ_BG   = '#263248';
 const PROJ_DEEP = '#0B0F17';
@@ -327,6 +329,8 @@ function ProjectDetailMobileInner({ projectId }) {
   const [alertModal, setAlertModal] = useState({ open: false, message: '' });
   const { handleError: handleReadOnly, handleResponse, guardReadOnly: _guard, openUpgrade, openContactOwner } = useReadOnlyUpgrade();
   const [copiedLink, setCopiedLink] = useState(false);
+  const { allowed: canPortal } = useFeatureGate('client_portal');
+  const [portalGate, setPortalGate] = useState(false);
   const [statusReason, setStatusReason] = useState('');
   const [savingStatus, setSavingStatus] = useState(false);
   const [labourSearch, setLabourSearch] = useState('');
@@ -618,6 +622,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
   const handleCopyPortalLink = async () => {
     if (!client?.id) return;
+    if (!canPortal) { setPortalGate(true); return; }
     const url = portalLink(window.location.origin, client.email);
     await navigator.clipboard.writeText(url).catch(() => {});
     setCopiedLink(true);
@@ -2272,7 +2277,7 @@ function ProjectDetailMobileInner({ projectId }) {
               return (
                 <div style={{ position: 'relative', borderRadius: 20, overflow: 'hidden' }}>
                   {isPdf ? (
-                    <button type="button" onClick={() => window.open(inv.image_url, '_blank')}
+                    <button type="button" onClick={() => window.open(invoiceFileSrc(inv.image_url, inv.id), '_blank')}
                       style={{ width: '100%', boxSizing: 'border-box', height: 88, border: 0, borderRadius: 20, background: '#F7F5EF', display: 'flex', alignItems: 'center', gap: 14, padding: '0 16px', cursor: 'pointer', textAlign: 'left' }}>
                       <span style={{ flexShrink: 0, width: 48, height: 48, borderRadius: 14, background: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
@@ -2283,7 +2288,7 @@ function ProjectDetailMobileInner({ projectId }) {
                       </span>
                     </button>
                   ) : (
-                    <img src={inv.image_url} alt={inv.description || ''} onClick={() => setLightboxInv(inv)} style={{ width: '100%', maxHeight: 220, objectFit: 'cover', display: 'block', cursor: 'pointer' }} />
+                    <img src={invoiceFileSrc(inv.image_url, inv.id)} alt={inv.description || ''} onClick={() => setLightboxInv(inv)} style={{ width: '100%', maxHeight: 220, objectFit: 'cover', display: 'block', cursor: 'pointer' }} />
                   )}
                   {canEdit && (
                     <button onClick={handleDeleteInvImage} disabled={deletingInvImage} aria-label={t('invoiceDeleteImage')}
@@ -3261,7 +3266,7 @@ function ProjectDetailMobileInner({ projectId }) {
 
       {lightboxInv && (
         <Lightbox
-          media={[{ url: lightboxInv.image_url, alt: lightboxInv.description || '' }]}
+          media={[{ url: invoiceFileSrc(lightboxInv.image_url, lightboxInv.id), alt: lightboxInv.description || '' }]}
           startIndex={0}
           onClose={() => setLightboxInv(null)}
         />
@@ -3291,6 +3296,7 @@ function ProjectDetailMobileInner({ projectId }) {
         />
       )}
 
+      <UpgradePrompt target="basic" isOpen={portalGate} onClose={() => setPortalGate(false)} />
       <AlertModal
         isOpen={alertModal.open}
         onClose={() => setAlertModal({ open: false, message: '' })}

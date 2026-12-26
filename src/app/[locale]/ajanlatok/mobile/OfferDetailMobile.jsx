@@ -118,6 +118,8 @@ function OfferDetailMobileInner({ quoteId }) {
   const [openSections, setOpenSections] = useState({});
   const [mode, setMode] = useState(null); // 'menu'|'meta'|'dup'|'hist'|'delete'|'revert'|'locked'|'send'|'accept'|'reject'
   const [copiedLink, setCopiedLink] = useState(false);
+  const { allowed: canPortal } = useFeatureGate('client_portal');
+  const [portalGate, setPortalGate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [alertModal, setAlertModal] = useState({ open: false, message: '' });
@@ -486,6 +488,7 @@ function OfferDetailMobileInner({ quoteId }) {
   };
 
   const handleCopyLink = async () => {
+    if (!canPortal) { setPortalGate(true); return; }
     const url = portalLink(window.location.origin, client?.email);
     await navigator.clipboard.writeText(url).catch(() => {});
     setCopiedLink(true);
@@ -1720,6 +1723,7 @@ function OfferDetailMobileInner({ quoteId }) {
         );
       })()}
 
+      <UpgradePrompt target="basic" isOpen={portalGate} onClose={() => setPortalGate(false)} />
       <UpgradePrompt target={createUpgradeTarget || 'premium'} color="#6D3FD1" isOpen={createGateOpen} onClose={() => setCreateGateOpen(false)} />
       {aiUpgradeOpen && <UpgradePrompt target={aiUpgradeTarget || 'premium'} color="#6D3FD1" isOpen={aiUpgradeOpen} onClose={() => setAiUpgradeOpen(false)} />}
 

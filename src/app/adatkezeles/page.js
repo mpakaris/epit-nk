@@ -65,12 +65,12 @@ export default function AdatkezelesPage() {
       <p style={S.p}>A kollektíva tulajdonosa az összes, a kollektív munkaterületen kezelt adat vonatkozásában adatkezelőként felel — beleértve a tagok által bevitt ügyféladatokat is.</p>
 
       <h3 style={S.h3}>2.3 Sütik (cookie-k)</h3>
-      <p style={S.p}>Az OkosSzaki kizárólag <strong>szigorúan szükséges sütiket</strong> alkalmaz, amelyek a szolgáltatás működéséhez elengedhetetlenek. Ezekhez az ePrivacy-irányelv alapján nem szükséges hozzájárulás.</p>
+      <p style={S.p}>A szolgáltatás működéséhez <strong>szigorúan szükséges sütiket</strong> mindig alkalmazunk. Ezekhez az ePrivacy-irányelv alapján nem szükséges hozzájárulás.</p>
       <ul style={S.ul}>
         <li style={S.li}><strong>Munkamenet-süti (session token):</strong> a bejelentkezett felhasználó azonosításához; a Supabase hitelesítési rendszer állítja be. Lejárati idő: a munkamenet végéig vagy max. 7 nap.</li>
-        <li style={S.li}><strong>Sütitájékoztató-értesítő:</strong> a cookie-értesítő sáv elrejtéséhez szükséges állapot – localStorage-ban tárolódik, nem sütiként.</li>
+        <li style={S.li}><strong>Sütiválasztás:</strong> a cookie-sávban adott válasz – localStorage-ban tárolódik, nem sütiként.</li>
       </ul>
-      <p style={S.p}>Harmadik feles nyomkövető, hirdetési vagy analitikai sütiket nem alkalmazunk.</p>
+      <p style={S.p}><strong>Analitikai sütik – kizárólag hozzájárulással</strong> (GDPR 6. cikk (1) a)): látogatottsági és használati statisztikához a Google Tag Managert és a Microsoft Clarityt használjuk. A Clarity a munkamenetet (kattintások, görgetés, képernyőtartalom maszkolással) rögzíti. Amíg nem fogadod el, ezek nem töltődnek be. A hozzájárulás a kezdőoldal láblécében a „Süti beállítások” gombbal bármikor visszavonható.</p>
 
       <h3 style={S.h3}>2.4 Technikai adatok</h3>
       <ul style={S.ul}>
@@ -123,6 +123,8 @@ export default function AdatkezelesPage() {
             ['Supabase Inc.', 'Adatbázis, autentikáció', 'EU (Frankfurt, eu-central-1)', 'DPA + SCC'],
             ['Cloudflare, Inc.', 'Fájltárhely (R2)', 'EU régió', 'DPA + SCC'],
             ['Google Cloud (opcionális)', 'OCR – számlafelismerés', 'USA', 'SCC – csak felhasználói aktiválás esetén'],
+            ['Google Ireland Ltd.', 'Google Tag Manager – látogatottsági statisztika', 'EU / USA', 'SCC – csak hozzájárulással'],
+            ['Microsoft Ireland Ltd.', 'Microsoft Clarity – használati statisztika, munkamenet-rögzítés', 'EU / USA', 'SCC – csak hozzájárulással'],
           ].map(([a, b, c, d]) => (
             <tr key={a}>
               <td style={S.td}><strong>{a}</strong></td>
@@ -135,7 +137,7 @@ export default function AdatkezelesPage() {
       </table>
 
       <div style={S.box}>
-        Az EU-n kívüli adatfeldolgozókkal (Vercel, Google Cloud) csak Standard Szerződéses Záradékok (SCC) alapján kerül sor adattovábbításra, amely az EDPB iránymutatásainak megfelelő kiegészítő intézkedéseket tartalmaz.
+        Az EU-n kívüli adatfeldolgozókkal (Vercel, Google, Microsoft) csak Standard Szerződéses Záradékok (SCC) alapján kerül sor adattovábbításra, amely az EDPB iránymutatásainak megfelelő kiegészítő intézkedéseket tartalmaz.
       </div>
 
       {/* 5 */}

@@ -4,6 +4,7 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat } from '@/lib/aiService';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { MAX_INVOICE_PAGES, normalizeInvoiceGroups } from '@/lib/invoiceGroups';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 // Never trust external API responses
 function clean(parsed) {
@@ -105,7 +106,7 @@ Hungarian invoice terms for reference:
       console.log('[invoice-ai] PDF text path — chars:', pdfText.length);
       messages = [
         { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: `Extract all line items and the grand total from this invoice text:\n\n${pdfText}` },
+        { role: 'user', content: `Extract all line items and the grand total from this invoice text:\n\n${userText(pdfText, 60000)}` },
       ];
     } else {
       const mimeType = imageBase64.startsWith('data:') ? imageBase64.split(';')[0].split(':')[1] : 'image/jpeg';
@@ -130,6 +131,8 @@ Hungarian invoice terms for reference:
       });
       parsed = JSON.parse(content);
     } catch (err) {
+      const blocked = promptBlockedResponse(err);
+      if (blocked) return blocked;
       console.error('[invoice-ai] OpenAI call failed:', err?.message || err);
       if (multi) return NextResponse.json({ error: null });
       return NextResponse.json({ vendor: '', currency: 'HUF', lineItems: [], grandTotal: 0 });

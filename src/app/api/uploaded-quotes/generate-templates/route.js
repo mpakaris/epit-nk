@@ -5,6 +5,7 @@ import { openaiChat } from '@/lib/aiService';
 import { logAudit } from '@/lib/audit';
 import { checkGate } from '@/lib/checkGate';
 import { getEffectiveTier } from '@/lib/featureGates';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const MAX_CONTENT_CHARS = 6000; // per quote — keep total prompt manageable
 
@@ -194,13 +195,15 @@ async function generateFromUploads(admin, user, profile) {
       reasoningEffort: 'high',
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: `Az alábbi ${quotes.length} ajánlatom alapján generálj sablonokat. Válaszolj kizárólag valid json formátumban, semmi más szöveg:\n\n${quotesText}` },
+        { role: 'user', content: `Az alábbi ${quotes.length} ajánlatom alapján generálj sablonokat. Válaszolj kizárólag valid json formátumban, semmi más szöveg:\n\n${userText(quotesText, 200000)}` },
       ],
       userId: user.id,
       callType: 'generate_templates_from_quotes',
       entityType: 'template',
     }));
   } catch (err) {
+    const blocked = promptBlockedResponse(err);
+    if (blocked) return { response: blocked, saved: 0 };
     console.error('[generate-templates] openaiChat error:', err.message);
     logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
       action: 'generate_templates.failed', targetType: 'template', details: { error: err.message } });

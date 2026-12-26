@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { invoiceFileRef } from '@/lib/invoiceFile';
 
 async function resolveCtx(user, invoiceId) {
   const admin = createAdminClient();
@@ -63,11 +64,13 @@ export async function POST(request, { params }) {
   const readOnly = await checkReadOnly(ctx.admin, 'projects', ctx.project.id, ctx.isSuperAdmin ? 'superadmin' : null);
   if (readOnly) return readOnly;
 
-  const { image_url, storage_path, sort_order = 0 } = await request.json();
+  const { image_url, sort_order = 0 } = await request.json();
   if (!image_url) return Response.json({ error: 'image_url kötelező' }, { status: 400 });
+  const file = invoiceFileRef(image_url, { userId: user.id, isSuperAdmin: ctx.isSuperAdmin });
+  if (!file) return Response.json({ error: 'Ez a fájl nem csatolható.' }, { status: 403 });
 
   const { data: media, error: err } = await ctx.admin.from('invoice_media')
-    .insert({ invoice_id: id, image_url, storage_path, sort_order }).select().single();
+    .insert({ invoice_id: id, ...file, sort_order }).select().single();
   if (err) return Response.json({ error: err.message }, { status: 400 });
   logAudit({ entityId: ctx.project.collective_id || user.id, userId: user.id, action: 'Invoice media added', targetType: 'invoice_media', targetId: id, details: { invoice_id: id } });
   return Response.json({ media });

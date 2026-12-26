@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { openaiChat } from '@/lib/aiService';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const SYSTEM_PROMPT = `Te JARVIS vagy, egy magyar kivitelezőket segítő AI asszisztens.
 A felhasználó hangparancsát osztályozd az alábbi szándékok valamelyikébe.
@@ -44,7 +45,13 @@ export async function POST(request) {
   const body = await request.json().catch(() => null);
   if (!body?.transcript) return Response.json({ error: 'Missing transcript' }, { status: 400 });
 
-  const { transcript, surveys = [], quotes = [], projects = [] } = body;
+  const { transcript } = body;
+  // Document names go into the prompt: cap how many and how long
+  const docs = (list, key) => (Array.isArray(list) ? list : []).slice(0, 100)
+    .map(d => ({ id: String(d?.id ?? '').slice(0, 60), [key]: String(d?.[key] ?? '').replace(/\s+/g, ' ').slice(0, 120) }));
+  const surveys  = docs(body.surveys, 'title');
+  const quotes   = docs(body.quotes, 'title');
+  const projects = docs(body.projects, 'name');
 
   const aiBlocked = await aiPromptBlock(user.id);
   if (aiBlocked) return aiBlocked;
@@ -56,8 +63,8 @@ export async function POST(request) {
   ].filter(Boolean).join('\n\n');
 
   const userMessage = docContext
-    ? `Felhasználó dokumentumai:\n${docContext}\n\nHangparancs: "${transcript}"`
-    : `Hangparancs: "${transcript}"`;
+    ? `Felhasználó dokumentumai:\n${docContext}\n\nHangparancs:\n${userText(transcript, 1000)}`
+    : `Hangparancs:\n${userText(transcript, 1000)}`;
 
   try {
     const { content } = await openaiChat({
@@ -74,8 +81,13 @@ export async function POST(request) {
     });
 
     const result = JSON.parse(content);
+    // The app navigates on this answer: only an id it sent may come back
+    const ids = new Set([...surveys, ...quotes, ...projects].map(d => d.id));
+    if (!ids.has(result.matched_id)) result.matched_id = null;
     return Response.json(result);
   } catch (err) {
+    const blocked = promptBlockedResponse(err);
+    if (blocked) return blocked;
     console.error('[jarvis/classify]', err);
     return Response.json({ error: 'Classification failed' }, { status: 502 });
   }

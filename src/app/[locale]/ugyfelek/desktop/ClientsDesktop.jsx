@@ -10,6 +10,8 @@ import { AlertModal } from '@/components/Modal';
 import AftersalesModal from '@/components/desktop/AftersalesModal';
 import { WorkspaceNotActivatedBanner, WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanners';
 import StatusBadge from '@/components/StatusBadge';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
+import UpgradePrompt from '@/components/UpgradePrompt';
 import {
   Plus, Search, Phone, Mail, MapPin, Globe, Copy, Check,
   ExternalLink, Pencil, Trash2, Send, X,
@@ -170,6 +172,8 @@ export default function ClientsDesktop() {
   const [alertModal, setAlertModal] = useState(null);
   const [confirmModal, setConfirmModal] = useState(null);
   const [copied, setCopied] = useState(false);
+  const { allowed: canPortal } = useFeatureGate('client_portal');
+  const [portalGate, setPortalGate] = useState(false);
 
   // Edit modal state
   const [editName, setEditName] = useState('');
@@ -223,6 +227,7 @@ export default function ClientsDesktop() {
   };
 
   const copyPortalUrl = (client) => {
+    if (!canPortal) { setPortalGate(true); return; }
     const url = getPortalUrl(client);
     if (!url) return;
     navigator.clipboard.writeText(url).then(() => {
@@ -985,6 +990,7 @@ export default function ClientsDesktop() {
 
       {aftersalesClient && <AftersalesModal client={aftersalesClient} onClose={() => setAftersalesClient(null)} />}
 
+      <UpgradePrompt target="basic" isOpen={portalGate} onClose={() => setPortalGate(false)} />
       <AlertModal
         isOpen={!!alertModal}
         onClose={() => setAlertModal(null)}

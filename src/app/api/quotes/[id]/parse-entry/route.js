@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const MODEL = 'gpt-4o';
 
@@ -68,7 +69,8 @@ export async function POST(request, { params }) {
 
   const userPrompt = `Elemezd az alábbi hangfelvétel-átiratot és azonosítsd EGYETLEN árajánlat-tételt.${sectionContext}
 
-Átirat: "${transcript}"
+Átirat:
+${userText(transcript)}
 
 entry_type szabályok:
 - "material" = anyag, alapanyag (csempe, festék, gipszkarton…) → quantity × unit_price
@@ -101,6 +103,8 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban, egyetlen objektum:
     });
     aiData = JSON.parse(content);
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }

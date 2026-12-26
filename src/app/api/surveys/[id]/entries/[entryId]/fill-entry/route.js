@@ -4,6 +4,7 @@ import { openaiChat } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const MODEL = 'gpt-5.2';
 
@@ -49,9 +50,10 @@ export async function POST(request, { params }) {
     entry.door_count   > 0 ? `${entry.door_count} ajtó`   : null,
   ].filter(Boolean).join(', ');
 
-  const userPrompt = `Helyiség: "${entry.name}"${currentDims ? ` (jelenlegi adatok: ${currentDims})` : ''}
+  const userPrompt = `Helyiség: ${userText(entry.name, 300)}${currentDims ? ` (jelenlegi adatok: ${currentDims})` : ''}
 
-Hangfelvétel átirata: "${transcript}"
+Hangfelvétel átirata:
+${userText(transcript)}
 
 Azonosítsd ki a HELYISÉG méreti adatait és írj tömör leírást a munkákról.
 
@@ -85,6 +87,8 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
     });
     aiData = JSON.parse(content);
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }

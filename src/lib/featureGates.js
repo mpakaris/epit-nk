@@ -27,7 +27,6 @@ export const FEATURE_GATES = {
   client_portal:          { minTier: 'basic' },
   // Premium extras of the public website (images, no publish warning)
   website_premium:        { minTier: 'premium' },
-  website:                { minTier: 'basic' },
   calendar:               { minTier: 'basic' },
   // Emails to a client after the work: review request, next project, bonus offer
   aftersales:             { minTier: 'basic' },

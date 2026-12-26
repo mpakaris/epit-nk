@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
-import { documentCreateBlock } from '@/lib/checkGate';
+import { checkGate, documentCreateBlock } from '@/lib/checkGate';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { logAudit } from '@/lib/audit';
 
 // ?all=1: every workspace of the signed-in user (dashboard week strip).
@@ -48,6 +49,9 @@ export async function POST(request) {
     .eq('id', user.id).single();
   if (!profile) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
+  const gate = checkGate(profile, 'calendar');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
+
   const body = await request.json();
   const { title, date, time, client_id, link_type, collective_id: bodyCollectiveId } = body;
 
@@ -65,6 +69,9 @@ export async function POST(request) {
     if (!mem || (mem.role !== 'owner'))
       return Response.json({ error: 'Csak a kollektíva tulajdonosa hozhat létre időpontot.' }, { status: 403 });
   }
+
+  const statusBlocked = await checkCollectiveStatus(admin, collectiveId);
+  if (statusBlocked) return statusBlocked;
 
   const badClient = await clientBlock(admin, { clientId: client_id, userId: user.id, collectiveId, role: profile.role });
   if (badClient) return badClient;

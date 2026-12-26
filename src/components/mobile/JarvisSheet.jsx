@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Sheet from '@/components/mobile/Sheet';
 import { useApp } from '@/context/AppContext';
+import { MAX_AUDIO_SECONDS } from '@/lib/audioLimits';
 
 // ─── Iron Man mask icon ───────────────────────────────────────────────────────
 function IronManIcon({ size = 32, color = '#FCD34D' }) {
@@ -144,6 +145,11 @@ export default function JarvisSheet({ onClose }) {
     streamRef.current?.getTracks().forEach(t => t.stop());
     setPhase('processing');
   };
+
+  // Stop on its own at the limit
+  useEffect(() => {
+    if (phase === 'recording' && elapsed >= MAX_AUDIO_SECONDS) stopRecording();
+  }, [phase, elapsed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAudioReady = async (mimeType) => {
     const blob = new Blob(chunksRef.current, { type: mimeType });

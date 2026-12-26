@@ -6,6 +6,7 @@
  */
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
 import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
+import { userText } from './promptGuard';
 
 const MODEL = 'gpt-6.2-sol';
 
@@ -284,7 +285,8 @@ FELÜLET SZÁMÍTÁS — mindig így számold:
 
   const userPrompt = `Elemzd ezt a leírást és készíts belőle munkaprogramot JSON formátumban.
 
-Leírás: "${combinedText}"
+Leírás:
+${userText(combinedText)}
 
 Minden azonosított helyiségre/munkaterületre:
 - Állapítsd meg a nevét (ha nem egyértelmű: "Általános")

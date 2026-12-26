@@ -11,9 +11,9 @@ import { uploadToR2, r2PublicUrl, diaryMediaKey } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { getMediaLimits } from '@/lib/subscriptionLimits';
+import { fileType, uploadBlock } from '@/lib/mediaUpload';
 
-const MAX_FILES     = 10;
-const MAX_DOC_BYTES = 20 * 1024 * 1024;  // PDFs / floor plans
+const MAX_FILES = 10;
 
 async function getCallerAndQuote(quoteId, user, admin) {
   const { data: quote } = await admin
@@ -72,40 +72,35 @@ export async function POST(request, { params }) {
   }
   const limits = await getMediaLimits(admin, profile, !!ctx.quote.collective_id, ownerProfile ?? (ctx.quote.collective_id ? profile : null));
 
-  const validFiles     = files.filter(f => f instanceof File);
-  const incomingImages = validFiles.filter(f => (f.type || '').startsWith('image/')).length;
-  const incomingVideos = validFiles.filter(f => (f.type || '').startsWith('video/')).length;
-
-  if (incomingVideos > 0 && limits.maxVideos === 0)
-    return Response.json({ error: 'Videó feltöltés csak Prémium csomagban elérhető.' }, { status: 403 });
-
-  if (ownerType === 'quote_section' && incomingImages > 0 && limits.maxPhotos !== Infinity) {
-    const { count: existingPhotos } = await admin.from('media_items')
-      .select('id', { count: 'exact', head: true })
-      .eq('owner_type', 'quote_section').eq('owner_id', ownerId).like('mime_type', 'image/%');
-    if ((existingPhotos ?? 0) + incomingImages > limits.maxPhotos)
-      return Response.json({ error: `Szekciónként maximum ${limits.maxPhotos} fotó tölthető fel. Váltj Prémiumra a korlátlan feltöltéshez.` }, { status: 403 });
+  // The target must be this quote or one of its sections, otherwise the counts mean nothing
+  if (ownerType === 'quote') {
+    if (ownerId !== quoteId) return Response.json({ error: 'Not found' }, { status: 404 });
+  } else if (ownerType === 'quote_section') {
+    const { data: target } = await admin.from('quote_sections').select('id').eq('id', ownerId).eq('quote_id', quoteId).maybeSingle();
+    if (!target) return Response.json({ error: 'A szakasz nem található.' }, { status: 404 });
+  } else {
+    return Response.json({ error: 'Érvénytelen célpont' }, { status: 400 });
   }
 
-  if (ownerType === 'quote_section' && incomingVideos > 0 && limits.maxVideos !== Infinity) {
-    const { count: existingVideos } = await admin.from('media_items')
-      .select('id', { count: 'exact', head: true })
-      .eq('owner_type', 'quote_section').eq('owner_id', ownerId).like('mime_type', 'video/%');
-    if ((existingVideos ?? 0) + incomingVideos > limits.maxVideos)
-      return Response.json({ error: `Szekciónként maximum ${limits.maxVideos} videó tölthető fel.` }, { status: 403 });
-  }
+  const { data: stored, error: countErr } = await admin.from('media_items')
+    .select('owner_id, mime_type').eq('document_type', 'quote').eq('document_id', quoteId);
+  if (countErr) return Response.json({ error: 'A feltöltés most nem ellenőrizhető. Próbáld újra.' }, { status: 500 });
+  const blocked = uploadBlock({
+    limits,
+    files: files.filter(f => f instanceof File),
+    existing: (stored || []).map(m => m.mime_type),
+    section: (stored || []).filter(m => m.owner_id === ownerId).map(m => m.mime_type),
+    hasSection: ownerType === 'quote_section',
+  });
+  if (blocked) return Response.json({ error: blocked.error }, { status: blocked.status });
 
   const entityId = ctx.quote.collective_id || user.id;
   const results  = [];
 
   for (const file of files) {
     if (!(file instanceof File)) continue;
-    const mimeType  = file.type || 'application/octet-stream';
-    const isVideo   = mimeType.startsWith('video/');
-    const isDoc     = mimeType === 'application/pdf' || mimeType.startsWith('application/');
-    const isImage   = mimeType.startsWith('image/');
-    const limit     = isDoc ? MAX_DOC_BYTES : isVideo ? limits.maxVideoSizeMB * 1024 * 1024 : isImage ? limits.maxPhotoSizeMB * 1024 * 1024 : MAX_DOC_BYTES;
-    if (file.size > limit) return Response.json({ error: `"${file.name}" túl nagy` }, { status: 400 });
+    const { mime: mimeType, kind } = fileType(file);
+    const isImage  = kind === 'image';
 
     let buffer = Buffer.from(await file.arrayBuffer());
     let uploadMime = mimeType;

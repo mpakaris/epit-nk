@@ -1,0 +1,23 @@
+-- Migration 223: invoice files could be opened by anyone who had the link.
+-- Makes the bucket private. The app serves the files through /api/invoices/[id]/file,
+-- which checks access and hands out a 5 minute signed link.
+--
+-- ORDER: deploy that code first, try an image, a PDF, a download and an invoice email,
+-- then run this.
+--
+-- BEFORE RUNNING, check old rows. Each row listed points at a file in another user's folder;
+-- the new route trusts the row, so look at them first (superadmin uploads made while
+-- impersonating are legitimate):
+--
+--   SELECT 'invoice' AS kind, id, uploaded_by, image_url FROM public.invoices
+--    WHERE image_url LIKE '%/object/public/invoices/%'
+--      AND split_part(split_part(image_url, '/object/public/invoices/', 2), '/', 1) <> uploaded_by::text
+--   UNION ALL
+--   SELECT 'media', m.id, i.uploaded_by, m.image_url FROM public.invoice_media m
+--     JOIN public.invoices i ON i.id = m.invoice_id
+--    WHERE m.image_url LIKE '%/object/public/invoices/%'
+--      AND split_part(split_part(m.image_url, '/object/public/invoices/', 2), '/', 1) <> i.uploaded_by::text;
+--
+-- TO UNDO: UPDATE storage.buckets SET public = true WHERE id = 'invoices';
+
+UPDATE storage.buckets SET public = false WHERE id = 'invoices';

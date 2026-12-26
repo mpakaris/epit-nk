@@ -12,7 +12,7 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 ## High
 
 - Platform `admin` can still delete files across tenants in `api/payment-plan/[id]/files/[fileId]`, `api/diary/photos/[id]` and `api/surveys/[id]/drawings/[drawingId]`.
-- The `invoices` storage bucket is public (confirmed live 2026-12-26) and any signed-in user can list, read and upload. `222` limits this to own folders (applied 2026-12-26, reported by the owner, not verified); the public URLs remain.
+- The `invoices` storage bucket is public (confirmed live 2026-12-26) and any signed-in user can list, read and upload. `222` limits this to own folders (applied 2026-12-26, reported by the owner, not verified). The app now serves the files through an access check; the public URLs remain until `223` is applied. Invoices sent by WhatsApp are in R2 and stay public by link.
 - Server downloads of stored URLs (email attachments) are limited to our own storage (fixed 2026-12-26, `lib/storedFile.js`).
 
 5. **Stored XSS through drawings** (fixed 2026-12-26). The API still stores any string, so drawings must only be shown through `<SvgImage>`.
@@ -33,12 +33,13 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 ## Low
 
 16. Audit log IP is recorded only when the caller passes `request`, which almost none do.
-17. Upload limits are per file; total request size relies on the platform.
+17. Upload limits are per file; total request size relies on the platform. Text length limits exist once `224` is applied.
+19. Prompt injection: `lib/promptGuard.js` (2026-12-26) lowers the risk but cannot remove it. Images are not screened, and screening fails open.
 18. `superadmin/data` returns all data without pagination.
 
 ## Fixed since the 2026-10-24 audit
 
-Diary share token rate limit; invitation registration refuses existing emails; password reset no longer returns the password; god mode UUID is validated on the server; `Secure` flag on god cookies over HTTPS; RLS deny policies and revoked grants (134-138, 141).
+Website route accepted any profile column, including owner and premium flag (2026-12-26, not deployed); photo limits were never applied (2026-12-26); plan gates for client portal and calendar (2026-12-26). Diary share token rate limit; invitation registration refuses existing emails; password reset no longer returns the password; god mode UUID is validated on the server; `Secure` flag on god cookies over HTTPS; RLS deny policies and revoked grants (134-138, 141).
 
 ## Rules
 

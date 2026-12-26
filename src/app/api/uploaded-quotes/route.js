@@ -8,6 +8,7 @@ import { uploadToR2 } from '@/lib/r2';
 import { extractDocumentText } from '@/lib/documentExtract';
 import { TRADE_KEYWORDS } from '@/lib/generateWorkProgram';
 import { logAudit } from '@/lib/audit';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const MAX_BYTES      = 10 * 1024 * 1024; // 10 MB
 const MAX_EMBED_CHARS = 8000;
@@ -94,7 +95,7 @@ async function extractStructuredItems(rawText, userId, sessionId) {
       responseFormat: { type: 'json_object' },
       messages: [
         { role: 'system', content: STRUCTURE_SYSTEM },
-        { role: 'user',   content: `Elemezd ezt az ajánlatot és add vissza json formátumban:\n\n${rawText.slice(0, 10000)}` },
+        { role: 'user',   content: `Elemezd ezt az ajánlatot és add vissza json formátumban:\n\n${userText(rawText, 10000)}` },
       ],
       userId,
       sessionId,
@@ -199,6 +200,8 @@ export async function POST(request) {
       await uploadToR2(r2Key, buffer, resolvedMime);
       r2Stored = true;
     } catch (err) {
+      const blocked = promptBlockedResponse(err);
+      if (blocked) return blocked;
       console.error('[uploaded-quotes] R2 upload failed:', err.message);
       // Non-fatal — continue without R2 backup
     }

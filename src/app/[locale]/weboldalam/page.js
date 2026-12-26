@@ -15,18 +15,15 @@ import PageSpinner from '@/components/PageSpinner';
 import { COLOR_SCHEMES, TYPOGRAPHY } from '@/lib/websiteThemes';
 import { toSlug } from '@/lib/utils';
 import useMobile from '@/hooks/useMobile';
-import { useFeatureGate } from '@/hooks/useFeatureGate';
-import UpgradePrompt from '@/components/UpgradePrompt';
 
 import SlugSetup from './components/SlugSetup';
-import PillToggle from './components/PillToggle';
 import SectionCard from './components/SectionCard';
 import QrModal from './components/QrModal';
 import ImagePickerModal from './components/ImagePickerModal';
 
 const DEMO_WB_LS_KEY = 'okosszaki_demo_website_builder';
 
-export function BuilderEditor({ website: initialWebsite, sections: initialSections, userEmail }) {
+export function BuilderEditor({ website: initialWebsite, sections: initialSections }) {
   const t = useTranslations('website');
   const tc = useTranslations('common');
   const [website, setWebsite] = useState(initialWebsite);
@@ -108,22 +105,7 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
     } catch { /* silent */ }
   };
 
-  const isTestUser = userEmail === 'testo@testo.com';
-  const [testPremium, setTestPremium] = useState(website.is_premium || false);
-  const isPremium = isTestUser ? testPremium : (website.is_premium || false);
-
-  const toggleTestPremium = async () => {
-    const next = !testPremium;
-    setTestPremium(next);
-    setWebsite(w => ({ ...w, is_premium: next }));
-    try {
-      await fetch('/api/website', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ is_premium: next }),
-      });
-    } catch { /* silent — migration may not be applied yet */ }
-  };
+  const isPremium = website.is_premium || false;
 
   const handleSaveSlug = async () => {
     if (isDemoMode) { showToast(t('demoUnavailable')); return; }
@@ -390,12 +372,6 @@ export function BuilderEditor({ website: initialWebsite, sections: initialSectio
       {/* ---- Sections tab ---- */}
       {activeTab === 'sections' && (
         <>
-          {isTestUser && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fdf2f8', border: '1px solid #f0abfc', borderRadius: 'var(--radius-md)', padding: '0.5rem 0.85rem', marginBottom: '0.75rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#86198f' }}>🧪 TEST: {isPremium ? 'Prémium' : 'Ingyenes'}</span>
-              <PillToggle on={testPremium} onChange={toggleTestPremium} />
-            </div>
-          )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
             {sections.map(section => (
               <SectionCard
@@ -705,7 +681,6 @@ export default function WeboldaPage() {
   const t = useTranslations('website');
   const { currentUser, isSuperAdmin, impersonating, activeCollectiveId, dataReady } = useApp();
   const isMobile = useMobile();
-  const { allowed: canUseWebsite } = useFeatureGate('website');
   const [website,  setWebsite]  = useState(undefined); // undefined = loading
   const [sections, setSections] = useState([]);
 
@@ -721,33 +696,6 @@ export default function WeboldaPage() {
   }, [dataReady, currentUser, isSuperAdmin]);
 
   if (!dataReady || website === undefined) return <PageSpinner />;
-
-  // Gate: Free users cannot access the website builder at all (Basic+ required)
-  if (!isSuperAdmin && !canUseWebsite) {
-    if (!isMobile) {
-      return (
-        <div className="dk-page dk-mod-weboldalam">
-          <header className="dk-mh">
-            <span className="dk-gl" aria-hidden="true" />
-            <div style={{ flex: 1 }}>
-              <span className="dk-kick">{t('websiteLabel')}</span>
-              <h1 className="dk-h1">{t('pageHeading')}</h1>
-            </div>
-          </header>
-          <div className="dk-body" style={{ alignItems: 'center', justifyContent: 'center' }}>
-            <div className="dk-card" style={{ padding: '40px 32px', maxWidth: 480 }}>
-              <UpgradePrompt target="basic" variant="banner" />
-            </div>
-          </div>
-        </div>
-      );
-    }
-    return (
-      <div style={{ padding: 24 }}>
-        <UpgradePrompt target="basic" variant="banner" />
-      </div>
-    );
-  }
 
   if (isSuperAdmin && !impersonating) {
     if (!isMobile) {
@@ -816,7 +764,6 @@ export default function WeboldaPage() {
       <WebsiteMobile
         website={website}
         sections={sections}
-        userEmail={currentUser?.email}
       />
     );
   }
@@ -825,7 +772,6 @@ export default function WeboldaPage() {
     <WebsiteDesktop
       website={website}
       sections={sections}
-      userEmail={currentUser?.email}
     />
   );
 }

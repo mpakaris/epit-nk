@@ -3,6 +3,7 @@ import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkGate } from '@/lib/checkGate';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 // Stateless: generates questions from title + text without creating a DB entry.
 export async function POST(request) {
@@ -102,10 +103,11 @@ Válasz típusok:
 - "number"      — szám (m², db, fm, stb.)
 - "text"        — szabad szöveges (csak a 8. kérdéshez)`;
 
-  const userPrompt = `Munka típusa: "${title.trim()}"
+  const userPrompt = `Munka típusa:
+${userText(title.trim(), 200)}
 
 A szakember ezt írta/diktálta a munkáról:
-"${text.trim()}"
+${userText(text.trim())}
 
 Gondold végig stratégiailag: milyen más szakmaterületek érintettek szinte biztosan ennél a munkánál?
 Generálj pontosan 8 kérdést a fenti struktúra szerint. Igazítsd minden kérdést és opciót a konkrét munkafajtához.
@@ -140,6 +142,8 @@ Visszaadandó JSON (semmi más):
     });
     aiData = JSON.parse(content);
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }

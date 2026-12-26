@@ -17,6 +17,9 @@
  */
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { guardMessages, fencedText, detectInjection, leaksInstructions, PromptBlockedError, SCREEN_PROMPT } from './promptGuard';
+import { logAudit } from './audit';
+import { MAX_AUDIO_SECONDS } from './audioLimits';
 
 const OPENAI_KEY  = process.env.OPEN_AI_OCR_KEY;
 const ELEVEN_KEY  = process.env.ELEVEN_LABS_SPEECH_TO_TEXT_API_KEY;
@@ -138,6 +141,11 @@ export async function openaiChat({
   entityId        = null,
 }) {
   if (!OPENAI_KEY) throw new Error('OpenAI not configured');
+  const typed = fencedText(messages);
+  if (typed) await screenUserText(typed, { userId, callType });
+  const original = messages;
+  const canary = crypto.randomUUID().slice(0, 8);
+  messages = guardMessages(messages, canary);
 
   const isLegacy = model.startsWith('gpt-4') || model.startsWith('o1') || model.startsWith('o3') || model.startsWith('o4');
   const isNewGen = !isLegacy; // gpt-5.x, gpt-6.x → Responses API
@@ -211,7 +219,33 @@ export async function openaiChat({
     rateSnapshot: snapshot,
   });
 
+  if (leaksInstructions(content, original, canary)) await refusePrompt('instructions in answer', { userId, callType, typed });
+
   return { content, usage: raw.usage || {}, raw };
+}
+
+async function refusePrompt(reason, { userId, callType, typed }) {
+  await logAudit({ entityId: userId, userId, action: 'ai.prompt_blocked', targetType: 'ai', targetId: callType, details: { reason, excerpt: String(typed || '').slice(0, 300) } });
+  throw new PromptBlockedError(reason);
+}
+
+// Known phrases first (free), then a small model for paraphrases and off-topic requests
+async function screenUserText(typed, { userId, callType }) {
+  const hit = detectInjection(typed);
+  if (hit) await refusePrompt(hit, { userId, callType, typed });
+
+  let attack = false;
+  try {
+    const { content } = await openaiChat({
+      messages: [{ role: 'system', content: SCREEN_PROMPT }, { role: 'user', content: typed.slice(0, 12000) }],
+      model: 'gpt-4o-mini', temperature: 0, maxTokens: 20, userId, callType: 'prompt_screen',
+    });
+    attack = JSON.parse(content).attack === true;
+  } catch (err) {
+    // The other layers still apply, so an outage here does not stop all AI features
+    console.error('[promptGuard] screening failed:', err.message);
+  }
+  if (attack) await refusePrompt('screening model', { userId, callType, typed });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -340,7 +374,9 @@ export async function elevenLabsTranscribe({
 
   const data         = await res.json();
   const transcript   = (data.text || '').trim();
-  const audioSeconds = data.audio_duration_seconds ?? (audioBuffer.byteLength / 16000);
+  // The reported length; the end of the last word if ElevenLabs leaves it out
+  const duration     = data.audio_duration_secs ?? data.words?.at(-1)?.end;
+  const audioSeconds = duration ?? (audioBuffer.byteLength / 16000);
 
   if (!transcript) throw new Error('No speech detected');
 
@@ -354,6 +390,9 @@ export async function elevenLabsTranscribe({
     rateSnapshot:  elSnap,
     costUsdMicro: elCost,
   });
+
+  // A low-bitrate file can be long and small. Only a measured length counts here, not the estimate.
+  if (duration > MAX_AUDIO_SECONDS + 5) throw new Error('Recording too long');
 
   return { transcript, audioSeconds };
 }

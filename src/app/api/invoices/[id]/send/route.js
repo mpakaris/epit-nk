@@ -7,6 +7,7 @@ import { wrapEmail, buildPortalCtaHtml, fillTemplate } from '@/lib/emailTemplate
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { invoiceBucketPath } from '@/lib/invoiceFile';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -147,7 +148,11 @@ export async function POST(request, { params }) {
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 8000);
-      const fileRes = await fetchStoredFile(invoice.image_url, { signal: ctrl.signal });
+      const path = invoiceBucketPath(invoice.image_url);
+      const fileRes = path
+        ? await admin.storage.from('invoices').download(path, undefined, { signal: ctrl.signal })
+            .then(({ data }) => ({ ok: !!data, arrayBuffer: () => data.arrayBuffer() }))
+        : await fetchStoredFile(invoice.image_url, { signal: ctrl.signal });
       clearTimeout(timer);
       if (fileRes.ok) {
         const buffer = Buffer.from(await fileRes.arrayBuffer());

@@ -28,9 +28,12 @@ Recommendation, not yet agreed: desktop parity is too large for 1-2 weeks, so la
 
 - [ ] **L1. Supabase security check (live database).** RLS and policies on every table, grants for `anon`/`authenticated`, functions callable by clients, storage buckets and their policies, auth settings (email confirmation, redirect URLs, password rules), service key only on the server. Compare live state with `supabase/migrations/`. Overlaps S8, S9. Checked 2026-12-25: `anon`/`authenticated` have no table grants; 15 tables still have no RLS (appointments, catalogue_items, client_collective_shares, demo_events, password_reset_tokens, quote_client_comments, subbie_project_assignments, survey_entry_items, transfer_requests, and the `wa_` tables).
 - [ ] **L2. AI prompt security.** Users must not be able to reprogram the AI. Check every route that puts user text, uploaded files, transcripts, client Pre-Check answers or WhatsApp messages into a model call: instructions kept separate from user data, output validated against a schema, no AI output that triggers actions or writes without checks, no other user's data in the context. Test with injection attempts, including text hidden in uploaded PDFs.
+  - **Built 2026-12-26, committed, not tried with a real model.** `lib/promptGuard.js`, applied in `openaiChat`: fenced and cleaned user text, known phrases refused, a screening call, guard rule and reminder, leak check, audit log `ai.prompt_blocked`. To try: normal dictation in HU/DE/EN is not refused; an injection is; a PDF with hidden text. Limits: images and scans cannot be screened before the model reads them; the screening call lets text through if it fails; it reads the first 12,000 characters; WhatsApp is not covered (not in use).
 - [ ] **L3. Input length limits.** No user can store or send unlimited text. Every text field, textarea and prompt field gets a limit in the UI (`maxLength`), in the API (400 when exceeded) and in the database (`CHECK` constraint; check existing rows first). Also cap request body size, array lengths (rooms, items) and audio/file size. Today: 11 `maxLength` uses, no length constraints in migrations.
+  - **Built 2026-12-26, committed.** Run `224_text_length_limits.sql` (a trigger on new and changed values; tried on a local Postgres, not on Supabase). Dictation stops at 90 seconds (server refuses files over 3 MB); try it on a phone, including Jarvis. The platform caps request bodies (confirm on Vercel). Not done: `maxLength` in the UI, array lengths. An over-long value shows the database message.
 - [ ] **L4. Checkout process.** In Creem test mode, mobile and desktop: buy Basic, buy Premium, buy a collective, upgrade, downgrade, cancel, resume, failed payment, expiry. Check tier and collective status after each. Then one real purchase with live keys. Includes D6, S3, S4.
 - [ ] **L5. Pricing gates, UI and API.** For every gate in `src/lib/featureGates.js` and each of Free, Basic, expired trial, Premium: the UI blocks with an upgrade prompt and the API returns 403 when called directly. Known gaps: `website`, `client_portal` and `calendar` are not enforced in the API.
+  - **2026-12-26, committed, not tried:** client portal and calendar enforced (Basic and up, owner's decision); the website is free (owner's decision); photo limits now apply. Still to do: the walk-through per tier.
 - [ ] **L6. Scheduled jobs.** Header check fixed 2026-12-25 (`lib/cronAuth.js`). Before deploying, check pending transfers older than 7 days (the first run locks those documents); after deploying, verify both crons in the logs.
 
 - [ ] **L15. Collective test (owner, later).** Assumed to work until then; fix what it turns up. Cover: create a collective, invite, accept and decline (with the emails), shared documents, invoice upload as contributor (migration 222), block, remove, leave, rename, delete, add-on checkout.
@@ -116,6 +119,8 @@ Pricing questions C1-C6: see Part C in `design/desktop/PARITY_GAPS.md`.
 **S8. Cross-tenant deletes by a privileged account.** `api/payment-plan/[id]/files/[fileId]`, `api/diary/photos/[id]`, `api/surveys/[id]/drawings/[drawingId]`: require ownership or collective role (R3). **Done 2026-12-25, not tried:** each route checks project or document ownership; the open payment-plan list is closed too.
 
 **S9. Public storage bucket.** `invoices` (migration 005): verify live, make private, keep the client upload in `context/actions/invoiceActions.js` working.
+- **Built 2026-12-26, committed, not tried:** files are served by `/api/invoices/[id]/file` with an access check. Deploy, try image, PDF, download and invoice email, then run `223` (read its check query first).
+- Open: invoices sent by WhatsApp are stored in R2 and stay public by link.
 
 **S2. Default password.** As a user I want resets to use a random password, so that nobody can guess it. Verified.
 - The server default is gone; `context/actions/entityUserActions.js` and the user creation forms still prefill a fixed password. Generate one per reset or user; show it once.
@@ -177,9 +182,9 @@ Files: `A/elofizetes/**`, `src/lib/landingI18n.js`, `messages/*`, `A/superadmin/
 
 **P7. Prices (owner to confirm).** `src/lib/prices.js` holds the EUR prices from the Creem test products; check them against the live products. Later: fetch the daily ECB rate for the HUF guide (cached, fixed rate as fallback).
 
-**P6. Checkout closes after 90 seconds**, also while the user is still paying (both screens). A retry could pay twice.
+**P6. Checkout closes after 90 seconds**, also while the user is still paying (both screens). A retry could pay twice. **Fixed 2026-12-26, committed, not tried against Creem.**
 
-**P2. Old limits in copy.** As a visitor I want correct plan descriptions. PG A11. Verified.
+**P2. Old limits in copy.** As a visitor I want correct plan descriptions. PG A11. Verified. **Fixed 2026-12-26, committed.**
 - `landingI18n.js` `freeItems` (HU/DE/EN) says 1 project, 5 quotes, 5 surveys.
 - `subscription.basicFeature3`, `sablonok.pod1EmptyFreeSub`, `sablonok.addTmplUpgradeBody` still say 5 templates.
 - `subscription.premiumFeature4` (1+1) and `collectives.inclusiveLockedText` (3) disagree (C3).
@@ -256,7 +261,7 @@ Built; design and stories are archived in `docs/archive/project-pipeline.md`.
 
 Concept, decisions and feedback: `docs/product/landing-page.md`.
 
-- [ ] **G1. Correct the current page (before launch).** Beyond P2: add Basic; make the cookie text match Google Tag Manager use, with consent if it is on; replace the old title and description in `src/app/layout.js`; remove the empty heading above the steps (all languages).
+- [x] **G1. Correct the current page (before launch).** (2026-12-26, committed; have the changed privacy text reviewed) Beyond P2: add Basic; make the cookie text match Google Tag Manager use, with consent if it is on; replace the old title and description in `src/app/layout.js`; remove the empty heading above the steps (all languages).
 - [ ] **G2. Next prototype.** Phone frame with bottom bar and swipe hint, plan errors fixed, new headline (owner decides). File: `design/landing/index.html`.
 - [ ] **G3. Hungarian copy** read by a native speaker, then DE and EN.
 - [ ] **G4. Build it** in `src/app/page.js`. Advertise the pipeline only after it has been tried (E6).

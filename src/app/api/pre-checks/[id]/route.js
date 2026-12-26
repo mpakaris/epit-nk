@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { deleteFromR2 } from '@/lib/r2';
+import { checkGate } from '@/lib/checkGate';
 
 async function resolvePreCheck(admin, id, userId) {
   const { data } = await admin
@@ -42,7 +43,7 @@ export async function PATCH(request, { params }) {
   const admin = createAdminClient();
   const { data: profile } = await admin
     .from('profiles')
-    .select('id, display_name')
+    .select('id, display_name, role, subscription_tier, is_subscription_premium, trial_ends_at')
     .eq('id', user.id)
     .single();
 
@@ -83,6 +84,9 @@ export async function PATCH(request, { params }) {
   }
 
   // ── Field updates (questions, voice_notes, contact, title) ───────────────
+  // Closing above stays open on every tier
+  const gate = checkGate(profile, 'pre_check');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
   const patch = {};
   if (title !== undefined)         patch.title         = title?.trim() || preCheck.title;
   if (contact_email !== undefined) patch.contact_email = contact_email?.trim() || null;

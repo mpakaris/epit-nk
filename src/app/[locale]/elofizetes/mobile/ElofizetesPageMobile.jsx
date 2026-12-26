@@ -115,7 +115,7 @@ export default function ElofizetesPageMobile() {
   const [openPlan,          setOpenPlan]          = useState('my_subscription'); // My Subscription open by default
   const checkoutPollRef  = useRef(null);
   const webhookPollRef   = useRef(null);
-  const checkoutTimeout  = useRef(null);
+  const checkoutCleanup  = useRef(null); // stops polling and listeners of the open checkout
 
   // ── Subscription management state (single source of truth) ───────────────
   const [premiumSubId,             setPremiumSubId]             = useState(null);
@@ -148,7 +148,10 @@ export default function ElofizetesPageMobile() {
   const [activatingCollective,   setActivatingCollective]   = useState(false);
   const collectiveCheckoutPollRef = useRef(null);
   const collectiveWebhookPollRef  = useRef(null);
-  const collectiveCheckoutTimeout = useRef(null);
+  const collectiveCleanup         = useRef(null);
+
+  // There is no checkout timeout (the user may still be paying), so leaving the page must stop the polling
+  useEffect(() => () => { checkoutCleanup.current?.(); collectiveCleanup.current?.(); }, []);
   const [changePlanSheet,        setChangePlanSheet]        = useState(null); // { id, name, tier }
   const [changePlanTier,         setChangePlanTier]         = useState(null);
   const [changingPlan,           setChangingPlan]           = useState(false);
@@ -192,13 +195,14 @@ export default function ElofizetesPageMobile() {
       const colCleanup = () => {
         clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
         clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
-        clearTimeout(collectiveCheckoutTimeout.current);  collectiveCheckoutTimeout.current = null;
         window.removeEventListener('storage', onColStorage);
         window.removeEventListener('message', onColMessage);
         localStorage.removeItem('creem_checkout_done');
         setCheckoutIframeUrl(null);
         setActivatingCollective(false);
       };
+
+      collectiveCleanup.current = colCleanup;
 
       const onColSuccess = async () => {
         if (colActivated) return;
@@ -237,21 +241,14 @@ export default function ElofizetesPageMobile() {
         } catch {}
       }, 1500);
 
-      // Safety net: after 90s close the modal and show pending banner
-      collectiveCheckoutTimeout.current = setTimeout(() => {
-        if (colActivated) return;
-        colCleanup();
-        setActivationBanner('pending');
-      }, 90000);
-
       setCheckoutIframeUrl(data.checkoutUrl);
     } catch { setActivatingCollective(false); }
   }
 
   async function closeCollectiveCheckoutMobile() {
+    collectiveCleanup.current?.();
     clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
     clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
-    clearTimeout(collectiveCheckoutTimeout.current);  collectiveCheckoutTimeout.current = null;
     setCheckoutIframeUrl(null);
     setActivatingCollective(false);
     // Check if payment already went through before manual close
@@ -398,7 +395,6 @@ export default function ElofizetesPageMobile() {
       window.history.replaceState({}, '', '/elofizetes');
       clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
       clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
-      clearTimeout(collectiveCheckoutTimeout.current);  collectiveCheckoutTimeout.current = null;
       localStorage.removeItem('creem_checkout_done');
       setCheckoutIframeUrl(null);
       setActivatingCollective(false);
@@ -568,6 +564,7 @@ export default function ElofizetesPageMobile() {
   }
 
   async function handleCheckout(plan) {
+    if (loadingPlan) return; // a checkout is already open or waiting for confirmation
     if (plan.createCollective) { setCreateColOpen(true); return; }
     if (plan.key === 'premium' && paid === 'basic') { setUpgradeOpen(true); return; }
     if (!plan.productId) { if (plan.href) router.push(plan.href); else setCheckoutError(t('checkoutError')); return; }
@@ -583,13 +580,14 @@ export default function ElofizetesPageMobile() {
       const cleanupCheckout = () => {
         clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
         clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
-        clearTimeout(checkoutTimeout.current);   checkoutTimeout.current = null;
         window.removeEventListener('storage', onStorage);
         window.removeEventListener('message', onMessage);
         localStorage.removeItem('creem_checkout_done');
         setCheckoutIframeUrl(null);
         setLoadingPlan(null);
       };
+
+      checkoutCleanup.current = cleanupCheckout;
 
       const activate = async (payload) => {
         if (activated) return;
@@ -612,8 +610,11 @@ export default function ElofizetesPageMobile() {
             cleanupCheckout();
             await refreshCurrentUser(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
             setActivationBanner('success');
-          } else if (r.status === 401 || r.status === 503) {
-            // 503: not verifiable yet — the webhook grants it
+          } else if (r.status === 503) {
+            // Paid but not verifiable yet: the webhook grants it, so keep polling
+            setCheckoutIframeUrl(null);
+            setActivationBanner('pending');
+          } else if (r.status === 401) {
             // Session expired — webhook poll will catch the premium grant, keep running
             console.warn('[checkout] activate 401: session expired, webhook poll will recover');
           } else {
@@ -644,20 +645,12 @@ export default function ElofizetesPageMobile() {
         } catch {}
       }, 3000);
 
-      // Safety net: after 90s close the modal and show "activating shortly" message
-      checkoutTimeout.current = setTimeout(() => {
-        if (activated) return;
-        cleanupCheckout();
-        setActivationBanner('pending');
-      }, 90000);
     } catch { setCheckoutError(t('checkoutError')); setLoadingPlan(null); }
   }
 
   async function closeCheckoutIframe() {
-    clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
-    clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
-    clearTimeout(checkoutTimeout.current);   checkoutTimeout.current = null;
     const stored = localStorage.getItem('creem_checkout_done');
+    checkoutCleanup.current?.();
     if (stored) {
       try {
         const d = JSON.parse(stored);

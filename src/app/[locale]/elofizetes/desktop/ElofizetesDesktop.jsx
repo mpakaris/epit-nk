@@ -159,7 +159,7 @@ export default function ElofizetesDesktop() {
   const [checkoutIframeUrl, setCheckoutIframeUrl] = useState(null);
   const checkoutPollRef  = useRef(null);
   const webhookPollRef   = useRef(null);
-  const checkoutTimeout  = useRef(null);
+  const checkoutCleanup  = useRef(null); // stops polling and listeners of the open checkout
 
   // ── Subscription state ─────────────────────────────────────────────────────
   const [premiumSubId,             setPremiumSubId]             = useState(null);
@@ -183,6 +183,10 @@ export default function ElofizetesDesktop() {
   const [collectiveCheckoutId,   setCollectiveCheckoutId]   = useState(null); // which collective we're activating
   const collectiveCheckoutPollRef = useRef(null);
   const collectiveWebhookPollRef  = useRef(null);
+  const collectiveCleanup         = useRef(null);
+
+  // There is no checkout timeout (the user may still be paying), so leaving the page must stop the polling
+  useEffect(() => () => { checkoutCleanup.current?.(); collectiveCleanup.current?.(); }, []);
   const [changePlanModal,        setChangePlanModal]        = useState(null); // { id, name, tier } of collective
   const [changePlanTier,         setChangePlanTier]         = useState(null);
   const [changingPlan,           setChangingPlan]           = useState(false);
@@ -465,6 +469,12 @@ export default function ElofizetesDesktop() {
       }, 400);
       window.addEventListener('storage', onColStorage);
       window.addEventListener('message', onColMessage);
+      collectiveCleanup.current = () => {
+        clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
+        clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
+        window.removeEventListener('storage', onColStorage);
+        window.removeEventListener('message', onColMessage);
+      };
       setCollectiveCheckoutId(collectiveId);
       setCollectiveCheckoutUrl(data.checkoutUrl);
       setActivateModal(null); // close tier picker so the Creem iframe is accessible
@@ -484,6 +494,7 @@ export default function ElofizetesDesktop() {
   }
 
   async function closeCollectiveCheckout() {
+    collectiveCleanup.current?.();
     clearInterval(collectiveCheckoutPollRef.current); collectiveCheckoutPollRef.current = null;
     clearInterval(collectiveWebhookPollRef.current);  collectiveWebhookPollRef.current  = null;
     setCollectiveCheckoutUrl(null);
@@ -573,6 +584,7 @@ export default function ElofizetesDesktop() {
   }
 
   async function handleCheckout(plan) {
+    if (loadingPlan) return; // a checkout is already open or waiting for confirmation
     if (plan.createCollective) { setCreateColOpen(true); return; }
     if (plan.key === 'premium' && paid === 'basic') { setUpgradeOpen(true); return; }
     if (!plan.productId) { if (plan.href) router.push(plan.href); else setCheckoutError(t('checkoutError')); return; }
@@ -588,13 +600,14 @@ export default function ElofizetesDesktop() {
       const cleanupCheckout = () => {
         clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
         clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
-        clearTimeout(checkoutTimeout.current);   checkoutTimeout.current = null;
         window.removeEventListener('storage', onStorage);
         window.removeEventListener('message', onMessage);
         localStorage.removeItem('creem_checkout_done');
         setCheckoutIframeUrl(null);
         setLoadingPlan(null);
       };
+
+      checkoutCleanup.current = cleanupCheckout;
 
       const activate = async (payload) => {
         if (activated) return;
@@ -616,8 +629,11 @@ export default function ElofizetesDesktop() {
             cleanupCheckout();
             await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
             setActivationBanner('success');
-          } else if (r.status === 401 || r.status === 503) {
-            // 503: not verifiable yet — the webhook grants it
+          } else if (r.status === 503) {
+            // Paid but not verifiable yet: the webhook grants it, so keep polling
+            setCheckoutIframeUrl(null);
+            setActivationBanner('pending');
+          } else if (r.status === 401) {
             console.warn('[checkout] activate 401: session expired, webhook poll will recover');
           } else {
             activated = true;
@@ -646,19 +662,12 @@ export default function ElofizetesDesktop() {
         } catch {}
       }, 3000);
 
-      checkoutTimeout.current = setTimeout(() => {
-        if (activated) return;
-        cleanupCheckout();
-        setActivationBanner('pending');
-      }, 90000);
     } catch { setCheckoutError(t('checkoutError')); setLoadingPlan(null); }
   }
 
   async function closeCheckoutIframe() {
-    clearInterval(checkoutPollRef.current);  checkoutPollRef.current = null;
-    clearInterval(webhookPollRef.current);   webhookPollRef.current  = null;
-    clearTimeout(checkoutTimeout.current);   checkoutTimeout.current = null;
     const stored = localStorage.getItem('creem_checkout_done');
+    checkoutCleanup.current?.();
     if (stored) {
       try {
         const d = JSON.parse(stored);

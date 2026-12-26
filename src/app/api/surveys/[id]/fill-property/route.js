@@ -4,6 +4,7 @@ import { openaiChat } from '@/lib/aiService';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const MODEL = 'gpt-4o';
 
@@ -42,7 +43,8 @@ export async function POST(request, { params }) {
   const userPrompt = `Az alábbi hangfelvétel-átirat egy ingatlan általános adatait tartalmazza.
 Azonosítsd ki az adatokat és töltsd ki a struktúrált mezőket.
 
-Átirat: "${transcript}"
+Átirat:
+${userText(transcript)}
 
 Fűtési típus lehetséges értékei: "radiátor", "padlófűtés", "hőszivattyú", "gázkazán", "olajkazán", "elektromos", "egyéb"
 Ha több fűtési típus van, vesszővel elválasztva add meg (pl. "gázkazán, padlófűtés").
@@ -68,6 +70,8 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (ismeretlen érték = null):
     });
     aiData = JSON.parse(content);
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }

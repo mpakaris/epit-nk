@@ -4,6 +4,7 @@ import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { checkGate } from '@/lib/checkGate';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -15,10 +16,13 @@ export async function POST(request, { params }) {
   const admin = createAdminClient();
   const { data: profile } = await admin
     .from('profiles')
-    .select('role, display_name, locale')
+    .select('role, subscription_tier, is_subscription_premium, trial_ends_at, display_name, locale')
     .eq('id', user.id)
     .single();
   if (!profile) return Response.json({ error: 'Forbidden' }, { status: 403 });
+
+  const gate = checkGate(profile, 'client_portal');
+  if (!gate.allowed) return Response.json({ error: gate.error, upgrade_required: gate.upgradeTarget }, { status: 403 });
 
   // Rate limit: 10 portal emails per user per hour
   const { allowed } = await globalRateLimit(`send-portal:${user.id}`, { limit: 10, windowSec: 3600 });

@@ -49,6 +49,9 @@ export async function POST(request, { params }) {
   if (file.size > MAX_SIZE_BYTES) return Response.json({ error: 'A fájl túl nagy (max 20 MB)' }, { status: 400 });
 
   const mimeType = file.type || 'application/octet-stream';
+  // A file the browser would run as a page is never stored
+  if (/html|svg|xml|javascript/i.test(mimeType) || /\.(html?|xhtml|svg|xml|m?js)$/i.test(file.name || ''))
+    return Response.json({ error: 'Ez a fájltípus nem tölthető fel' }, { status: 400 });
   const key = paymentFileKey(user.id, file.name);
   const buffer = Buffer.from(await file.arrayBuffer());
 

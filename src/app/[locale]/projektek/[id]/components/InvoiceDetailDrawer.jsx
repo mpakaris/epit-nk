@@ -7,6 +7,7 @@ import { processMediaFile } from '@/lib/mediaGate';
 import Modal from '@/components/Modal';
 import Lightbox from '@/components/Lightbox';
 import { formatDate, INVOICE_CATEGORIES } from '@/lib/constants';
+import { invoiceFileSrc } from '@/lib/invoiceFile';
 
 const LABEL = {
   display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.07em',
@@ -386,7 +387,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
               return (
                 <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderRadius: 14, background: '#F4F5F8', border: '1px solid #EDEBE5' }}>
                   {isPdf ? (
-                    <a href={item.image_url} download target="_blank" rel="noopener noreferrer"
+                    <a href={invoiceFileSrc(item.image_url, invoice.id, { mediaId: item.id, download: true })} download target="_blank" rel="noopener noreferrer"
                       style={{ width: 56, height: 56, borderRadius: 10, background: '#fff', border: '1px solid #EDEBE5', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, textDecoration: 'none', flexShrink: 0 }}>
                       <FileText size={22} color="#263248" strokeWidth={1.5} />
                       <span style={{ fontSize: 8, fontWeight: 800, color: '#263248', letterSpacing: '0.05em' }}>PDF</span>
@@ -394,7 +395,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
                   ) : (
                     <div style={{ width: 56, height: 56, borderRadius: 10, overflow: 'hidden', cursor: 'zoom-in', flexShrink: 0 }}
                       onClick={() => { setLightboxIndex(idx); setLightboxOpen(true); }}>
-                      <img src={item.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={invoiceFileSrc(item.image_url, invoice.id, { mediaId: item.id })} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     </div>
                   )}
                   <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>
@@ -459,7 +460,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
         if (!imageOnlyItems.length) return null;
         return (
           <Lightbox
-            media={imageOnlyItems.map(m => ({ url: m.image_url, alt: invoice.description || t('receiptAlt') }))}
+            media={imageOnlyItems.map(m => ({ url: invoiceFileSrc(m.image_url, invoice.id, { mediaId: m.id }), alt: invoice.description || t('receiptAlt') }))}
             startIndex={Math.min(lightboxIndex, imageOnlyItems.length - 1)}
             onClose={() => setLightboxOpen(false)}
           />

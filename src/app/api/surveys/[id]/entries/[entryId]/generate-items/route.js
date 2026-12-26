@@ -5,6 +5,7 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { fetchMaterialPrices, fetchLabourRates, fetchKBContext } from '@/lib/surveyPricing';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 const MODEL = 'gpt-6.2-sol';
 
@@ -328,8 +329,9 @@ MUNKADÍJ EGYSÉG:
     ? `Jelenlegi tételek (id-vel — ezekre hivatkozhatsz a diff-ben):\n${existingItems.map(i => `- id:"${i.id}" | ${i.entry_type} | ${i.quantity} ${i.unit} | "${i.description}"`).join('\n')}`
     : 'Még nincsenek tételek ebben a helyiségben.';
 
-  const userPrompt = `Helyiség: ${entry.name}${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
-Feladat leírása: "${entry.description || '(nincs leírás — a helyiség nevéből következtess)'}"
+  const userPrompt = `Helyiség: ${userText(entry.name, 300)}${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
+Feladat leírása:
+${userText(entry.description || '(nincs leírás — a helyiség nevéből következtess)')}
 ${deltaPrompt ? `\nA VÁLLALKOZÓ MOST EZT KÉRI: "${deltaPrompt}"` : ''}
 
 ${existingForPrompt}
@@ -489,6 +491,8 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban (semmi más szöveg):
     });
     aiData = JSON.parse(content);
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba (JSON)' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }

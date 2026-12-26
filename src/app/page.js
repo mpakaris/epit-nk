@@ -1,6 +1,7 @@
 'use client';
 
 import { PRICE_EUR, formatEur, approxHuf } from '@/lib/prices';
+import { analyticsConfigured, openConsentBanner } from '@/lib/consent';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
@@ -294,7 +295,7 @@ const CSS = `
   .lp-pricing-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%,300px),1fr));
-    gap: 20px; max-width: 680px; margin: 0 auto;
+    gap: 20px; max-width: 1040px; margin: 0 auto;
   }
   .lp-price-card {
     background: #fff; border-radius: 24px; padding: 32px;
@@ -402,6 +403,8 @@ export default function HomePage() {
   const { currentUser, loading } = useApp();
   const [locale, setLocale] = useLandingLocale();
   const T = LANDING_I18N[locale] || LANDING_I18N.hu;
+
+  useEffect(() => { document.title = T.metaTitle; }, [T]);
 
   const [show, setShow]               = useState(false);
   const [authOpen, setAuthOpen]       = useState(false);
@@ -560,11 +563,6 @@ export default function HomePage() {
         {/* ── STEPS ── */}
         <section id="features" className="lp-sec" style={{ paddingTop: 0 }}>
           <div className="lp-wrap">
-            <div className="lp-sec-head" style={{ marginBottom: 72 }}>
-              <h2 className="lp-h2" style={{ marginBottom: 14, maxWidth: 640, margin: '0 auto 14px' }}>{T.steps.headline}</h2>
-              <p className="lp-lead" style={{ maxWidth: 480, margin: '0 auto' }}>{T.steps.subtitle}</p>
-            </div>
-
             <div className="lp-alt">
               {T.steps.items.map((item, i) => (
                 <div key={i} className={`lp-alt-row${i % 2 === 1 ? ' lp-alt-flip' : ''}`}>
@@ -621,6 +619,26 @@ export default function HomePage() {
                   </ul>
                 </div>
                 <button onClick={openRegister} className="lp-btn lp-btn-outline lp-btn-sm" style={{ width: '100%' }}>{T.pricing.freeBtn}</button>
+              </div>
+
+              {/* Basic */}
+              <div className="lp-price-card">
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <h3 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontWeight: 800, fontSize: '1.05rem', color: '#0c0e12', margin: 0, letterSpacing: '-0.02em' }}>{T.pricing.basicName}</h3>
+                    <span style={{ fontSize: 11, fontWeight: 700, background: '#f1f3f6', color: '#5f6671', padding: '3px 10px', borderRadius: 999 }}>{T.pricing.basicTag}</span>
+                  </div>
+                  <p style={{ fontSize: 13, color: '#5f6671', margin: '0 0 20px' }}>{T.pricing.basicDesc}</p>
+                  <div style={{ fontSize: '2.1rem', fontWeight: 800, color: '#0c0e12', letterSpacing: '-0.04em', fontFamily: "'Bricolage Grotesque',sans-serif", marginBottom: 20 }}>
+                    {formatEur(PRICE_EUR.basic, locale)} <span style={{ fontSize: 14, fontWeight: 500, color: '#7a818c' }}>{T.pricing.perMonth} · {approxHuf(PRICE_EUR.basic)}</span>
+                  </div>
+                  <ul className="lp-price-items">
+                    {T.pricing.basicItems.map(f => (
+                      <li key={f} className="lp-price-item"><Check size={14} color="#0A7F72" style={{ flexShrink: 0, marginTop: 1 }} />{f}</li>
+                    ))}
+                  </ul>
+                </div>
+                <button onClick={openRegister} className="lp-btn lp-btn-outline lp-btn-sm" style={{ width: '100%' }}>{T.pricing.basicBtn}</button>
               </div>
 
               {/* Premium */}
@@ -699,6 +717,9 @@ export default function HomePage() {
             <a href="/impressum"   target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#5f6671', textDecoration: 'none' }}>{T.footer.imprint}</a>
             <a href="/adatkezeles" target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#5f6671', textDecoration: 'none' }}>{T.footer.privacy}</a>
             <a href="/aszf"        target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#5f6671', textDecoration: 'none' }}>{T.footer.terms}</a>
+            {analyticsConfigured() && (
+              <button type="button" onClick={openConsentBanner} style={{ fontSize: 13, color: '#5f6671', background: 'none', border: 0, padding: 0, minHeight: 44, cursor: 'pointer', fontFamily: 'inherit' }}>{T.cookie.settings}</button>
+            )}
             <span style={{ fontSize: 13, color: '#3d3d3f' }}>© {new Date().getFullYear()} MPPM Consulting Kft.</span>
           </div>
         </footer>

@@ -6,8 +6,9 @@ import { useTranslations } from 'next-intl';
 import Modal from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import useMobile from '@/hooks/useMobile';
+import { MAX_AUDIO_SECONDS } from '@/lib/audioLimits';
 
-const MAX_MS    = 180_000; // 3 minutes
+const MAX_MS    = MAX_AUDIO_SECONDS * 1000;
 const WARN_AT_S = 10;      // warn when this many seconds remain
 
 export default function AudioRecorder({ onTranscript, onError, disabled = false, size = 'md', externalTrigger = 0, hideTriggerButton = false, hint, hasContent = false, instructions, example }) {

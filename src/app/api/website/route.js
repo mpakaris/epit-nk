@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { resolveEffectiveUserId } from '@/lib/godMode';
 import { logAudit } from '@/lib/audit';
 import { checkGate } from '@/lib/checkGate';
+import { editableWebsiteFields } from '@/lib/websiteTier';
 
 const SECTION_ORDER = [
   'hero', 'about', 'services', 'certifications', 'gallery',
@@ -33,7 +34,7 @@ export async function GET(request) {
   const effectiveUserId = await resolveEffectiveUserId(request, user, admin);
   const [websiteRes, profileRes] = await Promise.all([
     admin.from('user_websites').select('*, trade:trades(id, name_hu, slug_prefix)').eq('user_id', effectiveUserId).maybeSingle(),
-    admin.from('profiles').select('is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
+    admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
   ]);
 
   if (!websiteRes.data) return Response.json({ website: null, sections: [] });
@@ -67,7 +68,8 @@ export async function POST(request) {
 
   if (existing) {
     // Update flow
-    const { action, sections, slug, ...websiteFields } = body;
+    const { action, sections, slug } = body;
+    const websiteFields = editableWebsiteFields(body);
 
     const { data: profile } = await admin.from('profiles').select('display_name').eq('id', effectiveUserId).single();
     const userName = profile?.display_name || user.email;
@@ -121,7 +123,7 @@ export async function POST(request) {
 
     const [websiteRefresh, profileRefresh, sectionsRefresh] = await Promise.all([
       admin.from('user_websites').select('*, trade:trades(id, name_hu, slug_prefix)').eq('id', existing.id).single(),
-      admin.from('profiles').select('is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
+      admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
       admin.from('website_sections').select('*').eq('website_id', existing.id).order('order_index'),
     ]);
     const isPremiumPost = checkGate(profileRefresh.data, 'website_premium').allowed;
@@ -148,7 +150,7 @@ export async function POST(request) {
   await admin.from('website_sections').insert(buildDefaultSections(website.id));
   const [sectionsCreate, profileCreate] = await Promise.all([
     admin.from('website_sections').select('*').eq('website_id', website.id).order('order_index'),
-    admin.from('profiles').select('is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
+    admin.from('profiles').select('role, is_subscription_premium, subscription_tier, trial_ends_at').eq('id', effectiveUserId).single(),
   ]);
   const isPremiumCreate = checkGate(profileCreate.data, 'website_premium').allowed;
   return Response.json({ website: { ...website, is_premium: isPremiumCreate }, sections: sectionsCreate.data || [] }, { status: 201 });

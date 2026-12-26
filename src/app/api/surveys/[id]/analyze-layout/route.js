@@ -4,8 +4,19 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat } from '@/lib/aiService';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { promptBlockedResponse } from '@/lib/promptGuard';
 
 export async function POST(request, { params }) {
+  try {
+    return await handlePost(request, { params });
+  } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
+    throw e;
+  }
+}
+
+async function handlePost(request, { params }) {
   const { id: surveyId } = await params;
 
   const supabase = await createClient();

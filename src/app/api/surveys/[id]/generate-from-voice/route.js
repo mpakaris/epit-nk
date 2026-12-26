@@ -5,6 +5,7 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { generateWorkProgram } from '@/lib/generateWorkProgram';
 import { aiPromptBlock } from '@/lib/aiGate';
+import { promptBlockedResponse } from '@/lib/promptGuard';
 
 export async function POST(request, { params }) {
   const { id: surveyId } = await params;
@@ -58,6 +59,8 @@ export async function POST(request, { params }) {
       callType: 'generate_from_voice',
     });
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }

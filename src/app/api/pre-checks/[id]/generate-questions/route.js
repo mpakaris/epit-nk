@@ -4,6 +4,7 @@ import { openaiChat } from '@/lib/aiService';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkGate } from '@/lib/checkGate';
+import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -86,10 +87,11 @@ Válasz típusok:
 - "number" — szám (m², db, stb.)
 - "text" — rövid szöveges (csak az utolsó "van-e más" kérdéshez)`;
 
-  const userPrompt = `Munka típusa: "${preCheck.title}"
+  const userPrompt = `Munka típusa:
+${userText(preCheck.title, 200)}
 
 A szakember ezt diktálta a telefonhívás után (kontextus a munka jellegéhez):
-${transcripts}
+${userText(transcripts)}
 
 Generálj 5–7 kérdést a fenti struktúra szerint. Igazítsd a kérdéseket és a válaszlehetőségeket a konkrét munkafajtához.
 
@@ -124,6 +126,8 @@ Visszaadandó JSON (semmi más):
     });
     aiData = JSON.parse(content);
   } catch (e) {
+    const blocked = promptBlockedResponse(e);
+    if (blocked) return blocked;
     if (e instanceof SyntaxError) return Response.json({ error: 'AI válasz feldolgozási hiba' }, { status: 502 });
     return Response.json({ error: `AI hiba: ${e.message}` }, { status: 502 });
   }

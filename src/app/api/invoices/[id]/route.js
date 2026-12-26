@@ -2,12 +2,13 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { invoiceFileRef } from '@/lib/invoiceFile';
 
 async function resolveAccess(user, invoiceId) {
   const admin = createAdminClient();
   const [{ data: profile }, { data: invoice }] = await Promise.all([
     admin.from('profiles').select('role, display_name').eq('id', user.id).single(),
-    admin.from('invoices').select('id, project_id, uploaded_by, value_huf, category').eq('id', invoiceId).is('deleted_at', null).single(),
+    admin.from('invoices').select('id, project_id, uploaded_by, value_huf, category, image_url').eq('id', invoiceId).is('deleted_at', null).single(),
   ]);
   if (!profile || !invoice) return null;
 
@@ -54,9 +55,16 @@ export async function PATCH(request, { params }) {
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 
   const fields = await request.json();
-  const allowed = ['value_huf', 'category', 'description', 'room_id', 'ai_line_items', 'ai_total', 'image_url', 'storage_path', 'portal_visible', 'quantity', 'unit', 'unit_price', 'invoice_number', 'keltes_datum', 'teljesites_datum', 'fizetesi_datum', 'payment_type', 'invoice_status'];
+  const allowed = ['value_huf', 'category', 'description', 'room_id', 'ai_line_items', 'ai_total', 'portal_visible', 'quantity', 'unit', 'unit_price', 'invoice_number', 'keltes_datum', 'teljesites_datum', 'fizetesi_datum', 'payment_type', 'invoice_status'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
+
+  // The storage path follows from the file, and only a changed file is checked
+  if ('image_url' in fields && fields.image_url !== ctx.invoice.image_url) {
+    const file = invoiceFileRef(fields.image_url, { userId: user.id, isSuperAdmin: profile.role === 'superadmin' });
+    if (!file) return Response.json({ error: 'Ez a fájl nem csatolható.' }, { status: 403 });
+    Object.assign(update, file);
+  }
 
   const { data, error } = await admin.from('invoices').update(update).eq('id', id).select().single();
   if (error) {

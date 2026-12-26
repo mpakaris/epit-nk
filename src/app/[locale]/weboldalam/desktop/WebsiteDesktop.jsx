@@ -157,7 +157,7 @@ function DkSectionCard({ section, isPremium, expanded, onToggleExpand, onChange,
   );
 }
 
-export default function WebsiteDesktop({ website: initialWebsite, sections: initialSections, userEmail }) {
+export default function WebsiteDesktop({ website: initialWebsite, sections: initialSections }) {
   const t      = useTranslations('website');
   const tc     = useTranslations('common');
   const locale = useLocale();
@@ -185,9 +185,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
   const [bannerPickerOpen,  setBannerPickerOpen]  = useState(false);
   const [bannerPickerIndex, setBannerPickerIndex] = useState(0);
 
-  const isTestUser = userEmail === 'testo@testo.com';
-  const [testPremium, setTestPremium] = useState(website.is_premium || false);
-  const isPremium = isTestUser ? testPremium : (website.is_premium || false);
+  const isPremium = website.is_premium || false;
 
   const saveTimers = useRef({});
   const [toast, setToast] = useState(null);

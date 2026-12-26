@@ -7,6 +7,7 @@ import { createNotification } from '@/lib/notificationService';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
+import { invoiceFileRef } from '@/lib/invoiceFile';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -19,7 +20,7 @@ export async function POST(request) {
 
   const {
     projectId, valueHuf, category, description,
-    imageUrl, storagePath, ocrSuggestedValue,
+    imageUrl, ocrSuggestedValue,
     roomId, aiLineItems, aiTotal,
     quantity, unit, unitPrice,
     invoiceNumber, kelteDatum, teljesitesDatum, fizetesiDatum, paymentType,
@@ -72,6 +73,9 @@ export async function POST(request) {
   }
   const autoApproved = uploaderIsOwner || kollektivOwner;
 
+  const file = invoiceFileRef(imageUrl, { userId: user.id, isSuperAdmin });
+  if (!file) return Response.json({ error: 'Ez a fájl nem csatolható.' }, { status: 403 });
+
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const VALID_PAYMENT_TYPES = new Set(['eloleg', 'vegszamla', 'reszlet', 'other']);
 
@@ -83,8 +87,8 @@ export async function POST(request) {
     ocr_suggested_value: ocrSuggestedValue ? Math.round(Number(ocrSuggestedValue)) : null,
     category:            category || 'other',
     description:         description || '',
-    image_url:           imageUrl || '',
-    storage_path:        storagePath || '',
+    image_url:           file.image_url,
+    storage_path:        file.storage_path,
     room_id:             roomId || null,
     ai_line_items:       aiLineItems?.length > 0 ? aiLineItems : null,
     ai_total:            aiTotal ? Number(aiTotal) : null,
