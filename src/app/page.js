@@ -1,5 +1,6 @@
 'use client';
 
+import { PRICE_EUR, formatEur, approxHuf } from '@/lib/prices';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
@@ -631,7 +632,7 @@ export default function HomePage() {
                   </div>
                   <p style={{ fontSize: 13, color: '#5f6671', margin: '0 0 20px' }}>{T.pricing.premiumDesc}</p>
                   <div style={{ fontSize: '2.1rem', fontWeight: 800, color: '#0c0e12', letterSpacing: '-0.04em', fontFamily: "'Bricolage Grotesque',sans-serif", marginBottom: 20 }}>
-                    {T.pricing.premiumPrice} <span style={{ fontSize: 14, fontWeight: 500, color: '#7a818c' }}>{T.pricing.perMonth}</span>
+                    {formatEur(PRICE_EUR.premium, locale)} <span style={{ fontSize: 14, fontWeight: 500, color: '#7a818c' }}>{T.pricing.perMonth} · {approxHuf(PRICE_EUR.premium)}</span>
                   </div>
                   <ul className="lp-price-items">
                     {T.pricing.premiumItems.map(f => (

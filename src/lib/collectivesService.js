@@ -1,3 +1,4 @@
+import { planPrice } from '@/lib/prices';
 export async function loadCollectivesData() {
   const [colRes, invRes, myInvRes, transferRes] = await Promise.all([
     fetch('/api/collectives', { cache: 'no-store' }),
@@ -85,13 +86,13 @@ export async function respondToTransfer(requestId, action) {
 export const TIER_DISPLAY = {
   // new short codes (from migration 159)
   xs: { seats: 1,    price: null },
-  s:  { seats: 3,    price: '4.500 Ft' },
-  m:  { seats: 6,    price: '9.000 Ft' },
-  l:  { seats: 9,    price: '13.500 Ft' },
+  s:  { seats: 3,    price: planPrice('s') },
+  m:  { seats: 6,    price: planPrice('m') },
+  l:  { seats: 9,    price: planPrice('l') },
   xl: { seats: null, price: null },
   // legacy codes — kept for backward compat during rollout
-  small:      { seats: 3,    price: '4.500 Ft' },
-  medium:     { seats: 6,    price: '9.000 Ft' },
-  large:      { seats: 9,    price: '13.500 Ft' },
+  small:      { seats: 3,    price: planPrice('s') },
+  medium:     { seats: 6,    price: planPrice('m') },
+  large:      { seats: 9,    price: planPrice('l') },
   enterprise: { seats: null, price: null },
 };

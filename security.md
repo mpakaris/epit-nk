@@ -12,7 +12,7 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 ## High
 
 - Platform `admin` can still delete files across tenants in `api/payment-plan/[id]/files/[fileId]`, `api/diary/photos/[id]` and `api/surveys/[id]/drawings/[drawingId]`.
-- The `invoices` storage bucket is public (confirmed live 2026-12-26) and any signed-in user can list, read and upload. `222` limits this to own folders; the public URLs remain.
+- The `invoices` storage bucket is public (confirmed live 2026-12-26) and any signed-in user can list, read and upload. `222` limits this to own folders (applied 2026-12-26, reported by the owner, not verified); the public URLs remain.
 - Server downloads of stored URLs (email attachments) are limited to our own storage (fixed 2026-12-26, `lib/storedFile.js`).
 
 5. **Stored XSS through drawings** (fixed 2026-12-26). The API still stores any string, so drawings must only be shown through `<SvgImage>`.

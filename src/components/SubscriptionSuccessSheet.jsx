@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import Sheet from '@/components/mobile/Sheet';
 
-export default function SubscriptionSuccessSheet({ isOpen, onClose }) {
+export default function SubscriptionSuccessSheet({ isOpen, onClose, tier }) {
   const t = useTranslations('subscription');
   const firedRef = useRef(false);
 
@@ -86,7 +86,7 @@ export default function SubscriptionSuccessSheet({ isOpen, onClose }) {
             {t('successSheetTitle')}
           </span>
           <span style={{ fontSize: 16, fontWeight: 700, color: '#6D3FD1' }}>
-            {t('successSheetSubtitle')}
+            {t(tier === 'basic' ? 'successSheetSubtitleBasic' : 'successSheetSubtitle')}
           </span>
         </div>
 
@@ -95,7 +95,7 @@ export default function SubscriptionSuccessSheet({ isOpen, onClose }) {
           fontSize: 15, fontWeight: 500, color: '#5A5F68',
           lineHeight: 1.6, margin: 0, maxWidth: 320,
         }}>
-          {t('successSheetBody')}
+          {t(tier === 'basic' ? 'successSheetBodyBasic' : 'successSheetBody')}
         </p>
 
       </div>

@@ -4,7 +4,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { useCollectives } from '@/hooks/useCollectives';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
+import { PRICE_EUR, planPrice, withHuf } from '@/lib/prices';
 import Link from 'next/link';
 import {
   Check, Zap, Star, Building2, Clock,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { TIER_DISPLAY, createCollective } from '@/lib/collectivesService';
 import { isEffectivePremium, getEffectiveTier } from '@/lib/subscriptionLimits';
+import { paidPlan } from '@/lib/planButtons';
 import { formatDate } from '@/lib/constants';
 import Modal, { AlertModal } from '@/components/Modal';
 import PageSpinner from '@/components/PageSpinner';
@@ -142,6 +144,7 @@ export default function ElofizetesDesktop() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t  = useTranslations('subscription');
+  const locale = useLocale();
   const tp = useTranslations('profile');
   const tc = useTranslations('common');
   const tk = useTranslations('collectives');
@@ -149,6 +152,8 @@ export default function ElofizetesDesktop() {
 
   // ── Checkout state ─────────────────────────────────────────────────────────
   const [loadingPlan,       setLoadingPlan]       = useState(null);
+  const [upgradeOpen,       setUpgradeOpen]       = useState(false);
+  const [upgrading,         setUpgrading]         = useState(false);
   const [checkoutError,     setCheckoutError]     = useState('');
   const [activationBanner,  setActivationBanner]  = useState(null);
   const [checkoutIframeUrl, setCheckoutIframeUrl] = useState(null);
@@ -287,25 +292,35 @@ export default function ElofizetesDesktop() {
   const isPremium      = currentUser?.is_subscription_premium ?? false;
   const isOnTrial      = !isPremium && currentUser?.subscription_tier === 'trial' && currentUser?.trial_ends_at && new Date(currentUser.trial_ends_at) > new Date();
   const effectivePremium = isEffectivePremium(currentUser ?? {});
+  const paid           = paidPlan(currentUser);
   const daysLeft       = isOnTrial ? Math.max(0, Math.ceil((new Date(currentUser.trial_ends_at) - new Date()) / 86400000)) : 0;
 
   const PLANS = [
     {
-      key: 'basic',
-      name: t('basic'),
-      price: t('free'),
-      priceNote: t('forever'),
+      key: 'free',
+      name: t('free'),
+      price: '0 Ft',
+      priceNote: t('freePriceNote'),
       icon: Zap,
       color: '#6B7280',
-      note: isOnTrial ? t('trialCardNote') : undefined,
-      features: isOnTrial
-        ? [t('trialFeature1'), t('trialFeature2'), { text: t('trialFeature3'), highlight: true }, t('trialFeature4'), t('trialFeature5')]
-        : [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],
+      features: [t('freeFeatures')],
+    },
+    {
+      key: 'basic',
+      name: t('basic'),
+      price: planPrice('basic', locale),
+      priceNote: t('perMonthVat'),
+      icon: Zap,
+      color: '#1D4ED8',
+      productId: process.env.NEXT_PUBLIC_CREEM_BASIC_PRODUCT_ID,
+      note: isOnTrial && !paid ? t('trialBasicNote') : undefined,
+      features: [t('basicFeature1'), t('basicFeature2'), t('basicFeature3'), t('basicFeature4')],
+      cta: paid === 'premium' ? null : t('basicCta'),
     },
     {
       key: 'premium',
       name: t('premium'),
-      price: t('premiumPrice'),
+      price: planPrice('premium', locale),
       priceNote: t('perMonthVat'),
       icon: Star,
       color: HEADER_COLOR,
@@ -321,7 +336,7 @@ export default function ElofizetesDesktop() {
       priceNote: t('perPackage'),
       icon: Building2,
       color: '#2563eb',
-      features: [t('collectiveFeature1'), t('collectiveFeature2'), t('collectiveFeature3'), t('collectiveFeature4'), t('collectiveFeature5')],
+      features: [t('collectiveFeature1', { price: planPrice('s', locale) }), t('collectiveFeature2', { price: planPrice('m', locale) }), t('collectiveFeature3', { price: planPrice('l', locale) }), t('collectiveFeature4'), t('collectiveFeature5')],
       note: t('collectiveNote'),
       cta: t('startCollective'),
       createCollective: true,
@@ -540,9 +555,27 @@ export default function ElofizetesDesktop() {
     router.push('/kollektivak');
   }
 
+  // Changes the running Basic subscription instead of starting a second one
+  async function handleUpgrade() {
+    setUpgrading(true);
+    setCheckoutError('');
+    try {
+      const res  = await fetch('/api/subscriptions/upgrade-personal', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setCheckoutError(data.error || t('checkoutError'));
+      else if (data.pending) setActivationBanner('pending');
+      else {
+        await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
+        setActivationBanner('success');
+      }
+    } catch { setCheckoutError(t('checkoutError')); }
+    finally { setUpgrading(false); setUpgradeOpen(false); }
+  }
+
   async function handleCheckout(plan) {
     if (plan.createCollective) { setCreateColOpen(true); return; }
-    if (!plan.productId) { if (plan.href) router.push(plan.href); return; }
+    if (plan.key === 'premium' && paid === 'basic') { setUpgradeOpen(true); return; }
+    if (!plan.productId) { if (plan.href) router.push(plan.href); else setCheckoutError(t('checkoutError')); return; }
     setLoadingPlan(plan.key);
     setCheckoutError('');
     try {
@@ -581,8 +614,8 @@ export default function ElofizetesDesktop() {
           if (r.ok) {
             activated = true;
             cleanupCheckout();
-            setActivationBanner('success');
             await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1);
+            setActivationBanner('success');
           } else if (r.status === 401 || r.status === 503) {
             // 503: not verifiable yet — the webhook grants it
             console.warn('[checkout] activate 401: session expired, webhook poll will recover');
@@ -632,7 +665,7 @@ export default function ElofizetesDesktop() {
         if (d?.checkoutType === 'elofizetes_premium' && d?.subscriptionId) {
           setCheckoutIframeUrl(null); localStorage.removeItem('creem_checkout_done');
           fetch('/api/checkout/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscriptionId: d.subscriptionId, customerId: d.customerId }) })
-            .then(async r => { setActivationBanner(r.ok ? 'success' : r.status === 503 ? 'pending' : 'error'); if (r.ok) { await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); } })
+            .then(async r => { if (r.ok) { await refreshCurrentUser?.(); refreshSupabaseData?.(); setSubReloadKey(k => k + 1); } setActivationBanner(r.ok ? 'success' : r.status === 503 ? 'pending' : 'error'); })
             .catch(() => setActivationBanner('error'));
           setLoadingPlan(null); return;
         }
@@ -660,7 +693,7 @@ export default function ElofizetesDesktop() {
               ? <><Star size={13} color="#FDE047" fill="#FDE047" /> {t('premium')}</>
               : isOnTrial
                 ? <><Clock size={13} /> {t('trialActive')} · {daysLeft}n</>
-                : <><Zap size={13} /> {t('basic')}</>}
+                : <><Zap size={13} /> {paid === 'basic' ? t('basic') : t('free')}</>}
           </span>
         </div>
       </header>
@@ -701,7 +734,7 @@ export default function ElofizetesDesktop() {
 
         {/* Section 1: Active Subscriptions */}
         {/* Basic subscribers manage and cancel their plan in the Creem portal */}
-        {getEffectiveTier(currentUser) === 'basic' && (
+        {paid === 'basic' && (
           <button type="button" className="dk-btn dk-btn-w" onClick={handleOpenPortal} disabled={portalLoading} style={{ alignSelf: 'flex-start' }}>
             {portalLoading ? tp('portalOpening') : tp('managePayment')}
           </button>
@@ -845,16 +878,14 @@ export default function ElofizetesDesktop() {
 
         {/* Section 2: General tiers */}
         <SectionHeader>{t('sectionTiers')}</SectionHeader>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
           {PLANS.filter(p => p.key !== 'collective').map(plan => {
-            const isCurrent    = (plan.key === 'basic' && (!effectivePremium || isOnTrial)) || (plan.key === 'premium' && isPremium);
-            const currentLabel = (isCurrent && plan.key === 'basic' && isOnTrial) ? t('trialBadge', { days: daysLeft }) : undefined;
+            const isCurrent = plan.key === 'free' ? getEffectiveTier(currentUser) === 'free' : plan.key === paid;
             return (
               <PlanCard
                 key={plan.key}
                 plan={plan}
                 isCurrent={isCurrent}
-                currentLabel={currentLabel}
                 isLoading={loadingPlan === plan.key}
                 onAction={() => !isCurrent && handleCheckout(plan)}
                 lockedBanner={null}
@@ -876,9 +907,11 @@ export default function ElofizetesDesktop() {
           <div style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 16, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
             <Lock size={16} color="rgba(255,255,255,0.5)" style={{ flexShrink: 0 }} />
             <span style={{ flex: 1, fontSize: 14, color: 'rgba(255,255,255,0.65)' }}>{t('collectiveLockedBanner')}</span>
-            <Link href="/elofizetes" onClick={() => handleCheckout(PLANS.find(p => p.key === 'premium'))} style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 18, background: '#fff', color: '#0E1116', fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', flexShrink: 0, cursor: 'pointer' }}>
+            {paid !== 'premium' && (
+              <Link href="/elofizetes" onClick={() => handleCheckout(PLANS.find(p => p.key === 'premium'))} style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 18, background: '#fff', color: '#0E1116', fontSize: 13, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', flexShrink: 0, cursor: 'pointer' }}>
               <Zap size={13} /> {t('upgradeButton')}
             </Link>
+            )}
           </div>
         )}
         {/* Show collective cards when premium OR when user owns a (possibly frozen) inclusive collective */}
@@ -976,9 +1009,9 @@ export default function ElofizetesDesktop() {
       <Modal isOpen={!!activateModal} onClose={() => !activatingCollective && setActivateModal(null)} title={tk('activateTitle')}>
         {activateModal && (() => {
           const TIERS = [
-            { code: 's', label: tk('tierS'), price: '4.500 Ft', seats: 3, total: '12.490 Ft' },
-            { code: 'm', label: tk('tierM'), price: '9.000 Ft', seats: 6, total: '16.990 Ft' },
-            { code: 'l', label: tk('tierL'), price: '13.500 Ft', seats: 9, total: '21.490 Ft' },
+            { code: 's', label: tk('tierS'), price: planPrice('s', locale), seats: 3, total: withHuf(PRICE_EUR.premium + PRICE_EUR.s, locale) },
+            { code: 'm', label: tk('tierM'), price: planPrice('m', locale), seats: 6, total: withHuf(PRICE_EUR.premium + PRICE_EUR.m, locale) },
+            { code: 'l', label: tk('tierL'), price: planPrice('l', locale), seats: 9, total: withHuf(PRICE_EUR.premium + PRICE_EUR.l, locale) },
             { code: 'xl', label: tk('tierXl'), price: null, seats: null, total: null },
           ];
           return (
@@ -1032,9 +1065,9 @@ export default function ElofizetesDesktop() {
       <Modal isOpen={!!changePlanModal} onClose={() => !changingPlan && setChangePlanModal(null)} title={tk('changePlanTitle')}>
         {changePlanModal && (() => {
           const TIERS = [
-            { code: 's', label: tk('tierS'), price: '4.500 Ft', seats: 3 },
-            { code: 'm', label: tk('tierM'), price: '9.000 Ft', seats: 6 },
-            { code: 'l', label: tk('tierL'), price: '13.500 Ft', seats: 9 },
+            { code: 's', label: tk('tierS'), price: planPrice('s', locale), seats: 3 },
+            { code: 'm', label: tk('tierM'), price: planPrice('m', locale), seats: 6 },
+            { code: 'l', label: tk('tierL'), price: planPrice('l', locale), seats: 9 },
           ];
           return (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -1273,9 +1306,18 @@ export default function ElofizetesDesktop() {
         message={alertModal?.message}
       />
 
+      <Modal isOpen={upgradeOpen} onClose={() => !upgrading && setUpgradeOpen(false)} title={t('upgradeConfirmTitle')} maxWidth="440px">
+        <p style={{ margin: '0 0 16px', fontSize: 15, lineHeight: 1.6 }}>{t('upgradeConfirmBody', { price: planPrice('premium', locale) })}</p>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button type="button" className="dk-btn dk-btn-w" onClick={() => setUpgradeOpen(false)} disabled={upgrading}>{tc('cancel')}</button>
+          <button type="button" className="dk-btn" onClick={handleUpgrade} disabled={upgrading}>{upgrading ? <Loader2 size={16} className="animate-spin" /> : t('upgradeConfirmButton')}</button>
+        </div>
+      </Modal>
+
       <SubscriptionSuccessSheet
         isOpen={activationBanner === 'success'}
         onClose={() => setActivationBanner(null)}
+        tier={paid}
       />
       <SubscriptionCanceledSheet
         isOpen={!!canceledSheet}

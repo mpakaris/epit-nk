@@ -33,6 +33,8 @@ Recommendation, not yet agreed: desktop parity is too large for 1-2 weeks, so la
 - [ ] **L5. Pricing gates, UI and API.** For every gate in `src/lib/featureGates.js` and each of Free, Basic, expired trial, Premium: the UI blocks with an upgrade prompt and the API returns 403 when called directly. Known gaps: `website`, `client_portal` and `calendar` are not enforced in the API.
 - [ ] **L6. Scheduled jobs.** Header check fixed 2026-12-25 (`lib/cronAuth.js`). Before deploying, check pending transfers older than 7 days (the first run locks those documents); after deploying, verify both crons in the logs.
 
+- [ ] **L15. Collective test (owner, later).** Assumed to work until then; fix what it turns up. Cover: create a collective, invite, accept and decline (with the emails), shared documents, invoice upload as contributor (migration 222), block, remove, leave, rename, delete, add-on checkout.
+
 ## Further checks (suggested, owner to confirm)
 
 - [ ] **L7. Backups and restore.** Automatic backups on; restore tested once.
@@ -155,7 +157,7 @@ Pricing questions C1-C6: see Part C in `design/desktop/PARITY_GAPS.md`.
 
 **S14. Stored XSS through drawings (P1, suggested launch blocker).** `svg_data` is stored unsanitised (survey and quote drawing routes) and rendered with `dangerouslySetInnerHTML`. Found by reading. **Fixed 2026-12-26, committed 2026-12-26, not tried:** drawings render as images (`components/SvgImage.jsx`). Open and re-save one drawing on a phone and desktop.
 
-**S15. Database RLS and invoice bucket (P1).** Written 2026-12-26, **not applied.** Run `supabase/checks/security_audit.sql`, apply `221_rls_all_tables.sql`, then `222_invoices_bucket_own_folder.sql`. Then try signup, login, a survey and a quote, and image and PDF uploads as a user, a contributor and an impersonating superadmin. Today any signed-in user can list and download every invoice file.
+**S15. Database RLS and invoice bucket (P1).** **`221` and `222` applied 2026-12-26** (reported by the owner; not verified). Still to try: signup, login, a survey and a quote, and image and PDF uploads as a user, a contributor and an impersonating superadmin.
 - Still open afterwards (S9): the bucket is public, so anyone with a file's URL can open it; this needs signed URLs. `uploadInvoiceImage` shows a raw storage error for a rejected size or type.
 
 **S13. Pre-checks survive account deletion.** `src/lib/softDeleteUser.js` does not touch `pre_checks`, which hold contact names, emails and phones. Verified. Include `pre_check_media`. Relates to L10. **Done 2026-12-25 for personal pre-checks, committed 2026-12-26, not tried;** collective ones stay with the collective.
@@ -168,6 +170,14 @@ Files: `A/elofizetes/**`, `src/lib/landingI18n.js`, `messages/*`, `A/superadmin/
 **P1. Desktop subscription page shows the old plans.** As a desktop user I want to buy Basic, so that I can create documents. Verified.
 - `A/elofizetes/desktop/ElofizetesDesktop.jsx` (~line 290) shows Basic as free with no checkout. Mobile (`ElofizetesPageMobile.jsx` ~line 437) sells it with `NEXT_PUBLIC_CREEM_BASIC_PRODUCT_ID`.
 - Accept: desktop offers Free, Basic and Premium like mobile; Basic checkout works; prices come from one place (C5).
+
+- **Done 2026-12-26, not committed or tried:** desktop sells Basic. Neither screen offers a second personal plan to a paying user (collective subscriptions are unaffected).
+
+**P5. Basic to Premium (P1).** **Built 2026-12-26, not committed or tried against Creem:** `api/subscriptions/upgrade-personal` changes the running subscription; `/api/checkout` refuses a second personal plan. To try in test mode: upgrade, failed card, a Basic set to cancel. Check for users with two live personal subscriptions (the test account has several). Test products are priced in EUR while the pages show forints: confirm the live products.
+
+**P7. Prices (owner to confirm).** `src/lib/prices.js` holds the EUR prices from the Creem test products; check them against the live products. Later: fetch the daily ECB rate for the HUF guide (cached, fixed rate as fallback).
+
+**P6. Checkout closes after 90 seconds**, also while the user is still paying (both screens). A retry could pay twice.
 
 **P2. Old limits in copy.** As a visitor I want correct plan descriptions. PG A11. Verified.
 - `landingI18n.js` `freeItems` (HU/DE/EN) says 1 project, 5 quotes, 5 surveys.

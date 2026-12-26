@@ -122,7 +122,9 @@ Document creation in a collective checks the **caller's** tier. Invitees need no
 
 Basic, Premium and collective S/M/L. Env vars: `NEXT_PUBLIC_CREEM_{BASIC,PREMIUM,COLLECTIVE_SMALL,COLLECTIVE_MEDIUM,COLLECTIVE_LARGE}_PRODUCT_ID`, `CREEM_API_KEY` (a `creem_test_` prefix selects the test API), `CREEM_WEBHOOK_SECRET`. There is no per-seat product in code.
 
-**Basic can only be bought on mobile.** The desktop `/elofizetes` page still shows "Basic" as the free plan and offers only Premium and collectives.
+**Currency.** Creem has no HUF, so plans are charged in EUR. The amounts live in `src/lib/prices.js` with an approximate HUF figure at a fixed rate; change it together with the Creem products. The HUF amounts in the tables below are the earlier targets and do not all match the test products (owner to confirm the EUR prices).
+
+**One personal plan at a time.** `/api/checkout` answers 409 while a Basic or Premium subscription runs. Basic to Premium goes through `POST /api/subscriptions/upgrade-personal`, which changes the running subscription (pro-rated, charged at once). Collective subscriptions come on top of Premium. Both `/elofizetes` screens sell Basic.
 
 ### Checkout and activation
 
