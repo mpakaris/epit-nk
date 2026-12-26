@@ -1,6 +1,8 @@
 // Usage: node --env-file=.env.local scripts/backup_db.mjs
 import { createClient } from '@supabase/supabase-js';
-import { writeFileSync } from 'fs';
+import { writeFileSync, mkdirSync } from 'fs';
+import { homedir } from 'os';
+import { join } from 'path';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -33,5 +35,8 @@ for (const table of TABLES) {
 }
 
 const filename = `backup_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
-writeFileSync(`/Users/niko/Desktop/CODING/Epitek/${filename}`, JSON.stringify(backup, null, 2));
-console.log(`\nBackup saved to ${filename}`);
+// Outside the repository on purpose: a backup holds client records.
+const dir = join(homedir(), 'epitek-db-backups');
+mkdirSync(dir, { recursive: true, mode: 0o700 });
+writeFileSync(join(dir, filename), JSON.stringify(backup, null, 2), { mode: 0o600 });
+console.log(`\nBackup saved to ${join(dir, filename)}`);

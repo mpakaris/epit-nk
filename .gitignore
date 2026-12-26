@@ -46,3 +46,6 @@ next-env.d.ts
 # Knowledge base source files (data lives in Supabase)
 /knowledgebasis/
 docs/*.pdf
+
+# database backups: never commit
+backup_*.json
