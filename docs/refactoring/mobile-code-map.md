@@ -21,7 +21,7 @@ Snapshot: 2026-12-26, commit `fa36f4d` plus uncommitted desktop work. Nothing wa
 | 8 Split plan | 🟡 | whole components moved to own files; the large single components are open |
 | 9 Rule violations | ⬜ | R2, R7, R8 |
 
-**Still over 500 lines** (translations exempt): 27 files. Largest: `OfferDetailDesktop` 2,137 · `ProjectDetailMobile` 1,885 (diary and invoice sheets now in `projektek/mobile/detail/`; next: the add-invoice sheet and the pods) · `OfferDetailMobile` 1,878 · `ProjectDetailClient` 1,596 · `ElofizetesPageMobile` 1,510 · `ElofizetesDesktop` 1,347 · `SurveyDetailMobile` 1,307 · `TemplateFormSheet` 1,153 · `NewSurveyMobile` 1,046 · `ClientsDesktop` 1,010. Each is one large component, so the next step is breaking up components (state into hooks, sections and sheets into files), checked on a phone.
+**Still over 500 lines** (translations exempt): 27 files. Largest: `OfferDetailDesktop` 2,137 · `ProjectDetailMobile` 1,462 (diary and invoice sheets now in `projektek/mobile/detail/`; next: the pods) · `OfferDetailMobile` 1,878 · `ProjectDetailClient` 1,596 · `ElofizetesPageMobile` 1,510 · `ElofizetesDesktop` 1,347 · `SurveyDetailMobile` 1,307 · `TemplateFormSheet` 1,153 · `NewSurveyMobile` 1,046 · `ClientsDesktop` 1,010. Each is one large component, so the next step is breaking up components (state into hooks, sections and sheets into files), checked on a phone.
 
 ## 1. Summary
 

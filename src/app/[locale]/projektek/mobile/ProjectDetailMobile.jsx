@@ -14,17 +14,11 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate } from '@/lib/constants';
 import { normalizeHU } from '@/lib/utils';
-import { processMediaFile, prepareForOcr } from '@/lib/mediaGate';
-import { MAX_INVOICE_PAGES } from '@/lib/invoiceGroups';
-import { analyzeInvoicePages, stitchPages } from '@/lib/invoicePages';
-import InvoicePagesTray from '@/components/mobile/InvoicePagesTray';
-import AmountInput from '@/components/mobile/AmountInput';
 import useOnline from '@/hooks/useOnline';
 import { AlertModal } from '@/components/Modal';
 import SectionModal from '@/app/[locale]/projektek/[id]/components/SectionModal';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
-import Lightbox from '@/components/Lightbox';
 import HistorySheet from '@/components/mobile/pods/HistorySheet';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
@@ -35,15 +29,15 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { CARD_SHADOW } from '@/lib/mobileShadow';
-import DecimalInput from '@/components/DecimalInput';
 import { CostChart } from './CostChart';
+import AddInvoiceSheet from './detail/AddInvoiceSheet';
 import DiaryAddSheet from './detail/DiaryAddSheet';
 import DiaryDetailSheet from './detail/DiaryDetailSheet';
 import InvoiceDetailSheet from './detail/InvoiceDetailSheet';
 import InvoiceSendSheet from './detail/InvoiceSendSheet';
 import { CloseBtnDark, INPUT_STYLE } from './detail/sheetParts';
 import { SectionPod, SheetRowInline } from '@/components/mobile/DetailPods';
-import { PROJ_BG } from './projectDetailShared';
+import { PROJ_BG, CAT_COLORS } from './projectDetailShared';
 
 const PROJ_DEEP = '#0B0F17';
 
@@ -57,15 +51,6 @@ function projectStatusStyle(status, t) {
   };
   return map[s] || map.active;
 }
-
-const CAT_COLORS = {
-  material:  { bg: '#E4ECFA', fg: '#2B4C9B' },
-  labour:    { bg: '#E2F3E8', fg: '#14532D' },
-  equipment: { bg: '#FFF1E0', fg: '#8A4200' },
-  delivery:  { bg: '#EDE7FB', fg: '#4A2796' },
-  parking:   { bg: '#E0F2FE', fg: '#0369A1' },
-  other:     { bg: '#F1F1F3', fg: '#2B3038' },
-};
 
 function InfoRow({ label, value }) {
   return (
@@ -114,15 +99,12 @@ function ProjectDetailMobileInner({ projectId }) {
     collectives: userMemberships = [], 
     diaryEntriesByProject = {}, fetchDiaryEntries,
     quotes = [], quoteEntries = [], refreshSupabaseData,
-    createInvoice, uploadInvoiceImage, 
     createProjectRoom, updateProjectRoom, deleteProjectRoom,
   } = useApp();
 
   const p = useCallback((path) => `${path}`, []);
 
   const scrollRef    = useRef(null);
-  const cameraRef    = useRef(null);
-  const galleryRef   = useRef(null);
   const [compactBar, setCompactBar] = useState(false);
 
   useEffect(() => {
@@ -169,27 +151,20 @@ function ProjectDetailMobileInner({ projectId }) {
   const [invDetail, setInvDetail] = useState(null);
   const [locallyDeletedDiaryIds, setLocallyDeletedDiaryIds] = useState(new Set());
   const [diaryDetail, setDiaryDetail] = useState(null);
-  const [lightboxPreview, setLightboxPreview] = useState(null); // blob URL for add-invoice sheet
   const [paymentPlan, setPaymentPlan] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [sectionModalOpen, setSectionModalOpen] = useState(false);
   const [editingSection, setEditingSection] = useState(null);
   const [confirmDeleteSection, setConfirmDeleteSection] = useState(null);
-  const [invoiceSheet, setInvoiceSheet] = useState(false);
+  const [invoiceSheet, setInvoiceSheet] = useState(null); // open add-invoice sheet: 'project' | 'client'
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('sheet') === 'invoice') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setInvoiceSheet(true);
+      setInvoiceSheet('project');
       router.replace(`/projektek/${projectId}`, { scroll: false });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [invoiceItems, setInvoiceItems] = useState([]);
-  const [invoicePages, setInvoicePages] = useState([]);   // photos waiting for analysis
-  const [pagesBusy, setPagesBusy] = useState(false);
-  const [pagesSeparate, setPagesSeparate] = useState(false);
-  const [savingInvoices, setSavingInvoices] = useState(false);
-  const [invoiceSheetMode, setInvoiceSheetMode] = useState('project'); // 'project' | 'client'
   const [sendInvoice, setSendInvoice] = useState(null); // invoice to send to the client
 
   const project = useMemo(() => (projects || []).find(pr => pr.id === projectId), [projects, projectId]);
@@ -414,153 +389,6 @@ function ProjectDetailMobileInner({ projectId }) {
     { id: 'parking',   label: tProj2('catParking'),   bg: '#E0F2FE', fg: '#0369A1' },
     { id: 'other',     label: tProj2('catOther'),     bg: '#F1F1F3', fg: '#2B3038' },
   ];
-
-  const newInvoiceItem = (overrides = {}) => ({
-    localId: `${Date.now()}_${Math.random().toString(36).slice(2)}`,
-    file: null, previewUrl: null, status: 'ready',
-    valueHuf: '', category: 'material', description: '',
-    roomId: '', foreignCurrency: false, ocrValue: null,
-    aiLineItems: null, aiTotal: null, aiCurrency: 'HUF', descriptionSuggestion: '',
-    // line-item fields (manual entry only)
-    qty: 1, unit: 'db', unitPrice: '',
-    // invoice metadata
-    invoiceNumber: '', kelteDatum: '', teljesitesDatum: '', fizetesiDatum: '', paymentType: '',
-    ...overrides,
-  });
-
-  const updateInvoiceItem = (localId, changes) =>
-    setInvoiceItems(prev => prev.map(i => i.localId === localId ? { ...i, ...changes } : i));
-
-  const removeInvoiceItem = (localId) => {
-    setInvoiceItems(prev => {
-      const item = prev.find(i => i.localId === localId);
-      if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
-      return prev.filter(i => i.localId !== localId);
-    });
-  };
-
-  const processInvoiceItem = async (localId, file) => {
-    updateInvoiceItem(localId, { status: 'processing' });
-    try {
-      const ocrResult = hasPremium ? await prepareForOcr(file) : null;
-      const [ocrData, aiData] = ocrResult
-        ? await Promise.all([
-            ocrResult.type === 'image'
-              ? apiFetch('/api/ocr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageUrl: ocrResult.dataUrl }) }).then(r => r.json()).catch(() => null)
-              : Promise.resolve(null),
-            apiFetch('/api/invoice-ai', {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(ocrResult.type === 'image' ? { imageBase64: ocrResult.dataUrl } : { pdfText: ocrResult.text }),
-            }).then(r => r.json()).catch(() => null),
-          ])
-        : [null, null];
-      const update = { status: 'ready' };
-      if (aiData?.lineItems?.length > 0) {
-        const currency = aiData.currency || 'HUF';
-        update.aiLineItems = aiData.lineItems; update.aiTotal = aiData.grandTotal || 0;
-        update.aiCurrency = currency; update.foreignCurrency = currency !== 'HUF';
-        if (aiData.grandTotal > 0 && currency === 'HUF') update.valueHuf = Math.round(aiData.grandTotal).toString();
-        const names = aiData.lineItems.map(i => i.name).filter(Boolean);
-        if (names.length) update.descriptionSuggestion = update.description = names.slice(0, 3).join(', ');
-      }
-      if (!update.valueHuf && ocrData?.suggestedValue > 0) {
-        update.valueHuf = ocrData.suggestedValue.toString(); update.ocrValue = ocrData.suggestedValue;
-      }
-      // Populate invoice metadata from OCR
-      if (aiData?.invoiceNumber) update.invoiceNumber = aiData.invoiceNumber;
-      if (aiData?.kelteDatum)      update.kelteDatum      = aiData.kelteDatum;
-      if (aiData?.teljesitesDatum) update.teljesitesDatum = aiData.teljesitesDatum;
-      if (aiData?.fizetesiDatum)   update.fizetesiDatum   = aiData.fizetesiDatum;
-      if (aiData?.paymentType)     update.paymentType     = aiData.paymentType;
-      updateInvoiceItem(localId, update);
-    } catch { updateInvoiceItem(localId, { status: 'error' }); }
-  };
-
-  const handleInvoiceFiles = async (files) => {
-    // Photos are collected first, so that a long invoice can be shot in several parts. PDFs go straight on.
-    const photos = Array.from(files).filter(f => f.type.startsWith('image/'));
-    if (photos.length) setInvoicePages(prev => [...prev, ...photos].slice(0, MAX_INVOICE_PAGES));
-    const newItems = Array.from(files).filter(f => !f.type.startsWith('image/')).map(f => newInvoiceItem({ file: f, previewUrl: URL.createObjectURL(f), status: 'pending' }));
-    setInvoiceItems(prev => [...prev, ...newItems]);
-    for (const item of newItems) await processInvoiceItem(item.localId, item.file);
-  };
-
-  const analyzePages = async () => {
-    setPagesBusy(true);
-    try {
-      const { groups, error } = await analyzeInvoicePages(invoicePages, hasPremium ? 'auto' : pagesSeparate ? 'each' : 'one', hasPremium);
-      const items = await Promise.all(groups.map(async (g) => {
-        const file = await stitchPages(g.files);
-        return newInvoiceItem({ file, previewUrl: URL.createObjectURL(file), joined: g.files.length > 1, ...g.fields });
-      }));
-      setInvoiceItems(prev => [...prev, ...items]);
-      setInvoicePages([]);
-      if (error) setAlertModal({ open: true, message: error });
-    } catch {
-      setAlertModal({ open: true, message: tProj2('ocrFailed') });
-    }
-    setPagesBusy(false);
-  };
-
-  const closeInvoiceSheet = () => {
-    setInvoiceSheet(false); setInvoiceItems([]); setInvoicePages([]); setPagesSeparate(false); setInvoiceSheetMode('project');
-  };
-
-  const handleInvoiceSubmit = async () => {
-    if (guardReadOnly()) return;
-    if (!invoiceItems.length) return;
-    if (invoiceItems.some(i => i.status === 'processing' || i.status === 'pending')) {
-      setAlertModal({ open: true, message: tProj2('processingOcr') }); return;
-    }
-    if (invoiceItems.find(i => {
-      const isManual = !i.file;
-      if (isManual) return !(Number(i.qty) > 0 && Number(i.unitPrice) > 0);
-      return !(Number(i.valueHuf) > 0);
-    })) {
-      setAlertModal({ open: true, message: tProj2('invoiceAmountHint') }); return;
-    }
-    setSavingInvoices(true);
-    try {
-      const failed = [];
-      for (const item of invoiceItems) {
-        try {
-          let imageUrl = null, storagePath = null;
-          if (item.file) {
-            // A joined picture is already compressed, and shrinking it would blur it
-            const compressed = item.joined ? item.file : await processMediaFile(item.file);
-            ({ imageUrl, storagePath } = await uploadInvoiceImage(compressed));
-          }
-          const isManual = !item.file;
-          const computedValue = isManual && item.qty && item.unitPrice
-            ? Math.round(Number(item.qty) * Number(item.unitPrice))
-            : Math.round(Number(item.valueHuf));
-          await createInvoice({
-            projectId,
-            valueHuf: computedValue,
-            category: item.category,
-            description: item.description.trim(),
-            imageUrl: imageUrl || null, storagePath: storagePath || null,
-            roomId: item.roomId || null,
-            aiLineItems: item.aiLineItems?.length > 0 ? item.aiLineItems : null,
-            aiTotal: item.aiTotal || null,
-            ocrSuggestedValue: item.ocrValue,
-            ...(isManual ? { quantity: Number(item.qty) || null, unit: item.unit || null, unitPrice: parseFloat(item.unitPrice) || null } : {}),
-            invoiceNumber:    item.invoiceNumber?.trim() || null,
-            kelteDatum:       item.kelteDatum || null,
-            teljesitesDatum:  item.teljesitesDatum || null,
-            fizetesiDatum:    item.fizetesiDatum || null,
-            paymentType:      item.paymentType || null,
-            invoiceTarget:    invoiceSheetMode === 'client' ? 'client' : 'cost',
-          });
-        } catch { failed.push(item.file?.name || '?'); }
-      }
-      setSavingInvoices(false);
-      if (failed.length) { setAlertModal({ open: true, message: tProj2('ocrFailed') }); }
-      else closeInvoiceSheet();
-    } finally {
-      setSavingInvoices(false);
-    }
-  };
 
   const openEditSheet = () => {
     setEditForm({
@@ -1091,7 +919,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </div>
 
           {!isClosed && (
-            <button onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheetMode("project"); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <button onClick={() => { if (guardReadOnly()) return; setInvoiceSheet('project'); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               {t('addInvoice')}
             </button>
@@ -1209,7 +1037,7 @@ function ProjectDetailMobileInner({ projectId }) {
           </div>
 
           {!isClosed && (
-            <button onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheetMode("client"); setInvoiceSheet(true); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <button onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; setInvoiceSheet('client'); }} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, background: '#C2C9D6', color: PROJ_BG, fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               {t('addInvoice')}
             </button>
@@ -1222,7 +1050,7 @@ function ProjectDetailMobileInner({ projectId }) {
       {/* Add Invoice FAB */}
       {!isClosed && (
         <button
-          onClick={() => { if (guardReadOnly()) return; setInvoiceItems([]); setInvoiceSheetMode("project"); setInvoiceSheet(true); }}
+          onClick={() => { if (guardReadOnly()) return; setInvoiceSheet('project'); }}
           aria-label={t('addInvoice')}
           style={{
             position: 'fixed', zIndex: 25,
@@ -1245,10 +1073,6 @@ function ProjectDetailMobileInner({ projectId }) {
           {t('addInvoice')}
         </button>
       )}
-
-      {/* Hidden file inputs for invoice sheet */}
-      <input ref={cameraRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={e => { const files = Array.from(e.target.files); e.target.value = ''; if (files.length) handleInvoiceFiles(files); }} />
-      <input ref={galleryRef} type="file" accept="image/*,application/pdf" multiple style={{ display: 'none' }} onChange={e => { const files = Array.from(e.target.files); e.target.value = ''; if (files.length) handleInvoiceFiles(files); }} />
 
       {/* Room items sheet */}
       {openSectionSheet && (() => {
@@ -1362,249 +1186,10 @@ function ProjectDetailMobileInner({ projectId }) {
         );
       })()}
 
-      {/* Invoice sheet */}
       {invoiceSheet && (
-        <Sheet onClose={closeInvoiceSheet} ariaLabel={t('addInvoice')} maxHeight="94svh">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('addInvoice')}</span>
-              <CloseBtnDark onClick={closeInvoiceSheet} />
-            </div>
-
-            {/* OCR info card */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', borderRadius: 12, background: hasPremium ? 'rgba(16,185,129,0.08)' : 'rgba(100,116,139,0.08)', border: `1px solid ${hasPremium ? 'rgba(16,185,129,0.25)' : 'rgba(100,116,139,0.2)'}` }}>
-              <span style={{ flexShrink: 0, marginTop: 2, color: hasPremium ? '#059669' : '#64748b' }}>
-                {hasPremium
-                  ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                }
-              </span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: hasPremium ? '#059669' : '#334155', marginBottom: 2 }}>
-                  {hasPremium ? tProj2('ocrPremiumTitle') : tProj2('ocrBasicTitle')}
-                </div>
-                <div style={{ fontSize: 12, color: hasPremium ? '#064e3b' : '#64748b', lineHeight: 1.5 }}>
-                  {hasPremium ? tProj2('ocrPremiumSub') : tProj2('ocrBasicSub')}
-                </div>
-                {!hasPremium && (
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-                    <button onClick={() => router.push(p('/elofizetes'))} style={{ height: 32, padding: '0 14px', border: 'none', borderRadius: 16, background: PROJ_BG, color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-                      {tProj2('ocrUpgradeBtn')} →
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Upload buttons — hidden once items exist */}
-            {invoicePages.length > 0 && (pagesBusy
-              ? <div role="status" style={{ padding: '24px 0', textAlign: 'center', fontSize: 15, fontWeight: 700 }}>{tProj2('processingOcr')}</div>
-              : <InvoicePagesTray
-                  files={invoicePages}
-                  onAdd={handleInvoiceFiles}
-                  onRemove={(i) => setInvoicePages(prev => prev.filter((_, n) => n !== i))}
-                  onAnalyze={analyzePages}
-                  useAi={hasPremium}
-                  separate={pagesSeparate}
-                  onSeparate={setPagesSeparate}
-                />
-            )}
-            {invoiceItems.length === 0 && invoicePages.length === 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {invoiceSheetMode === 'project' && (
-                  <button onClick={() => cameraRef.current?.click()} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2zM12 17a4 4 0 100-8 4 4 0 000 8z"/></svg>
-                    {tProj2('uploadCamera')}
-                  </button>
-                )}
-                <button onClick={() => galleryRef.current?.click()} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: invoiceSheetMode === 'client' ? PROJ_BG : '#E3E7EE', color: invoiceSheetMode === 'client' ? '#fff' : PROJ_BG, fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 15h6M9 12h6"/></svg>
-                  {tProj2('uploadFile')}
-                </button>
-                {invoiceSheetMode === 'project' && (
-                  <button onClick={() => setInvoiceItems(prev => [...prev, newInvoiceItem()])} style={{ width: '100%', height: 56, border: 0, borderRadius: 24, background: 'rgba(38,50,72,0.08)', color: 'var(--m-ink)', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                    {tProj2('manualEntry')}
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Invoice items */}
-            {invoiceItems.map((item, idx) => (
-              <div key={item.localId} style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: idx > 0 ? 16 : 0, borderTop: idx > 0 ? '1px solid #E5E3DC' : 'none' }}>
-
-                {item.status === 'processing' || item.status === 'pending' ? (
-                  <div style={{ height: 52, display: 'flex', alignItems: 'center', gap: 10, color: '#5A5F68' }}>
-                    <div style={{ width: 20, height: 20, border: `2.5px solid ${PROJ_BG}`, borderTopColor: 'transparent', borderRadius: 10, animation: 'spin 0.8s linear infinite', flexShrink: 0 }} />
-                    <span style={{ fontSize: 14, fontWeight: 600 }}>{tProj2('processingOcr')}</span>
-                  </div>
-                ) : (
-                  <>
-                    {/* Image + remove row */}
-                    {item.previewUrl && (
-                      <div style={{ position: 'relative' }}>
-                        {item.file?.type === 'application/pdf' ? (
-                          <button type="button" onClick={() => window.open(item.previewUrl, '_blank')}
-                            style={{ width: '100%', height: 72, border: 'none', borderRadius: 14, background: '#FEE2E2', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', cursor: 'pointer', textAlign: 'left' }}>
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
-                            <span style={{ fontSize: 13, fontWeight: 700, color: '#B91C1C' }}>{item.file?.name || 'document.pdf'}</span>
-                          </button>
-                        ) : (
-                          <button type="button" onClick={() => setLightboxPreview(item.previewUrl)}
-                            style={{ width: '100%', height: 100, border: 'none', borderRadius: 14, overflow: 'hidden', background: '#F0EEE8', cursor: 'zoom-in', padding: 0 }}>
-                            <img src={item.previewUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                          </button>
-                        )}
-                        <button onClick={() => removeInvoiceItem(item.localId)} style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, border: 0, borderRadius: 15, background: 'rgba(0,0,0,0.45)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                        </button>
-                      </div>
-                    )}
-
-                    {item.foreignCurrency && (
-                      <div style={{ padding: '8px 12px', borderRadius: 10, background: '#FFF1E0', color: '#8A4200', fontSize: 13, fontWeight: 600 }}>⚠ {tProj2('invoiceForeignCurrencyWarning')}</div>
-                    )}
-
-                    {(() => {
-                      const isManual = !item.file;
-                      const FLD = { height: 52, border: 0, borderRadius: 16, background: '#fff', padding: '0 14px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' };
-                      const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'csomag', 'm³', 'nap', 'h'];
-                      const computedTotal = isManual ? Math.round((Number(item.qty) || 0) * (parseFloat(item.unitPrice) || 0)) : null;
-                      return (
-                        <>
-                          {/* Category chips — colour-coded per type */}
-                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                            {CAT_OPTIONS.map(c => {
-                              const on  = item.category === c.id;
-                              const cc  = CAT_COLORS[c.id] || CAT_COLORS.other;
-                              return (
-                                <button key={c.id} onClick={() => updateInvoiceItem(item.localId, { category: c.id })} aria-pressed={on}
-                                  style={{ height: 36, padding: '0 14px', border: 'none', borderRadius: 18, fontSize: 13, fontWeight: 700, background: on ? cc.fg : '#fff', color: on ? '#fff' : '#5A5F68', cursor: 'pointer', boxShadow: on ? 'none' : '0 1px 3px rgba(0,0,0,0.08)' }}>
-                                  {c.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          {/* Description */}
-                          <input maxLength={LIMIT.line} type="text" placeholder={item.descriptionSuggestion || tProj2('invoiceDescription')} value={item.description} onChange={e => updateInvoiceItem(item.localId, { description: e.target.value })}
-                            style={FLD} />
-
-                          {isManual ? (
-                            <>
-                              {/* Qty stepper + unit chips */}
-                              <div style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: 10, alignItems: 'start' }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                                  <button type="button" onClick={() => updateInvoiceItem(item.localId, { qty: (Number(item.qty) || 0) + 1 })}
-                                    style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: PROJ_BG, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                                  </button>
-                                  <DecimalInput value={item.qty} onValue={v => updateInvoiceItem(item.localId, { qty: v })}
-                                    style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, width: 72, textAlign: 'center', border: 0, background: 'transparent', outline: 'none', color: '#0E1116', padding: '8px 0' }} />
-                                  <button type="button" onClick={() => updateInvoiceItem(item.localId, { qty: Math.max(0, (Number(item.qty) || 0) - 1) })}
-                                    style={{ width: 44, height: 44, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
-                                  </button>
-                                </div>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                                  {ALL_UNITS.map(u => (
-                                    <button key={u} type="button" onClick={() => updateInvoiceItem(item.localId, { unit: u })}
-                                      style={{ height: 40, padding: '0 14px', border: 'none', borderRadius: 20, background: item.unit === u ? PROJ_BG : '#fff', color: item.unit === u ? '#fff' : '#5A5F68', fontSize: 13, fontWeight: 700, cursor: 'pointer', boxShadow: item.unit === u ? 'none' : '0 1px 3px rgba(0,0,0,0.08)' }}>
-                                      {u}
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* Unit price + auto-calculated total */}
-                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                  <span style={{ fontSize: 12, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('unitPrice')}</span>
-                                  <div style={{ position: 'relative' }}>
-                                    <input type="number" inputMode="numeric" min="0" placeholder="0" value={item.unitPrice} onChange={e => updateInvoiceItem(item.localId, { unitPrice: e.target.value })}
-                                      style={{ ...FLD, paddingRight: 42 }} />
-                                    <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: '#8A8F97', pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
-                                  </div>
-                                </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                  <span style={{ fontSize: 12, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tProj2('totalAmount')}</span>
-                                  <div style={{ position: 'relative', height: 52, borderRadius: 16, background: computedTotal > 0 ? '#E3E7EE' : '#F7F5EF', display: 'flex', alignItems: 'center', paddingLeft: 14, paddingRight: 42, boxSizing: 'border-box' }}>
-                                    <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: computedTotal > 0 ? PROJ_BG : '#B0ADA6', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                      {computedTotal > 0 ? computedTotal.toLocaleString('hu-HU') : '0'}
-                                    </span>
-                                    <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontSize: 11, fontWeight: 700, color: computedTotal > 0 ? PROJ_BG : '#B0ADA6', pointerEvents: 'none' }}>{userCurrency || 'HUF'}</span>
-                                  </div>
-                                </div>
-                              </div>
-                            </>
-                          ) : (
-                            /* Photo item — simple total amount field */
-                            <AmountInput value={item.valueHuf} onChange={valueHuf => updateInvoiceItem(item.localId, { valueHuf })} currency={userCurrency} style={{ ...FLD, fontSize: 28, fontWeight: 700 }} />
-                          )}
-
-                          {/* Section */}
-                          {rooms.length > 0 && (
-                            <select value={item.roomId} onChange={e => updateInvoiceItem(item.localId, { roomId: e.target.value })}
-                              style={{ ...FLD, color: item.roomId ? 'var(--m-ink)' : '#8A8F97', cursor: 'pointer', appearance: 'none', WebkitAppearance: 'none' }}>
-                              <option value="">{t('sectionGeneral')}</option>
-                              {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                            </select>
-                          )}
-
-                          {/* Invoice metadata */}
-                          <div style={{ borderTop: '1px solid #E5E3DC', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            <input maxLength={LIMIT.code} type="text" placeholder={t('invoiceNumberPh')} value={item.invoiceNumber} onChange={e => updateInvoiceItem(item.localId, { invoiceNumber: e.target.value })}
-                              style={{ ...FLD, fontSize: 14 }} />
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('kelteDatumField')}</span>
-                                <input type="date" value={item.kelteDatum} onChange={e => updateInvoiceItem(item.localId, { kelteDatum: e.target.value })} style={{ ...FLD, fontSize: 14, color: item.kelteDatum ? 'var(--m-ink)' : '#8A8F97' }} />
-                              </div>
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('fizetesiDatumField')}</span>
-                                <input type="date" value={item.fizetesiDatum} onChange={e => updateInvoiceItem(item.localId, { fizetesiDatum: e.target.value })} style={{ ...FLD, fontSize: 14, color: item.fizetesiDatum ? 'var(--m-ink)' : '#8A8F97' }} />
-                              </div>
-                            </div>
-                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                              {[
-                                { id: 'eloleg', label: t('paymentTypeEloleg') },
-                                { id: 'vegszamla', label: t('paymentTypeVegszamla') },
-                                { id: 'reszlet', label: t('paymentTypeReszlet') },
-                                { id: 'other', label: t('paymentTypeOther') },
-                              ].map(pt => {
-                                const on = item.paymentType === pt.id;
-                                return (
-                                  <button key={pt.id} type="button" onClick={() => updateInvoiceItem(item.localId, { paymentType: on ? '' : pt.id })}
-                                    style={{ height: 34, padding: '0 12px', border: 'none', borderRadius: 17, fontSize: 12, fontWeight: 700, background: on ? PROJ_BG : '#fff', color: on ? '#fff' : '#5A5F68', cursor: 'pointer', boxShadow: on ? 'none' : '0 1px 3px rgba(0,0,0,0.08)' }}>
-                                    {pt.label}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </>
-                      );
-                    })()}
-                  </>
-                )}
-              </div>
-            ))}
-
-            {/* Save */}
-            {invoiceItems.length > 0 && invoicePages.length === 0 && (() => {
-              const canSave = !savingInvoices
-                && invoiceItems.every(i => {
-                  if (i.status === 'processing' || i.status === 'pending') return false;
-                  if (!i.file) return Number(i.qty) > 0 && Number(i.unitPrice) > 0;
-                  return Number(i.valueHuf) > 0;
-                });
-              return (
-                <button onClick={handleInvoiceSubmit} disabled={!canSave}
-                  style={{ height: 60, border: 0, borderRadius: 30, background: canSave ? PROJ_BG : '#B9B5AA', color: '#fff', fontSize: 17, fontWeight: 700, cursor: canSave ? 'pointer' : 'default' }}>
-                  {savingInvoices ? '…' : tProj2('saveAll')}
-                </button>
-              );
-            })()}
-        </Sheet>
+        <AddInvoiceSheet mode={invoiceSheet} onClose={() => setInvoiceSheet(null)} projectId={projectId} rooms={rooms}
+          catOptions={CAT_OPTIONS} hasPremium={hasPremium} guardReadOnly={guardReadOnly}
+          onError={message => setAlertModal({ open: true, message })} />
       )}
 
       {/* Invoice detail sheet */}
@@ -1850,14 +1435,6 @@ function ProjectDetailMobileInner({ projectId }) {
             details.reason      && { label: t('historyReason'),           value: details.reason },
             details.error       && { label: 'Error',                      value: details.error },
           ].filter(Boolean)}
-        />
-      )}
-
-      {lightboxPreview && (
-        <Lightbox
-          media={[{ url: lightboxPreview, alt: '' }]}
-          startIndex={0}
-          onClose={() => setLightboxPreview(null)}
         />
       )}
 

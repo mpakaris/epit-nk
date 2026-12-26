@@ -110,9 +110,54 @@ export default function InvoiceDetailSheet({ initialInvoice, onClose, project, r
     }
   };
 
+  const ownPending = isMember && inv.is_approved === false && inv.uploaded_by === currentUser?.id;
+  const toApprove = seesOwner && inv.is_approved === false;
+  const editable = (canEdit || (isMember && !isClosed)) && inv.is_approved !== false; // no actions while approval is pending
+  const actions = (ownPending || toApprove || editable) && (
+    <>
+      {ownPending && (
+        <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
+          style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', fontSize: 14, fontWeight: 700 }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+          {t('deleteInvoice')}
+        </button>
+      )}
+      {toApprove && (
+        <div onClickCapture={ownerOnly} style={{ display: 'flex', gap: 10 }}>
+          {!(isMember && inv.uploaded_by === currentUser?.id) && <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
+            style={{ flex: 2, height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+          </button>}
+          <button onClick={() => handleApproveInvoice(inv.id)} disabled={approvingInvoiceId === inv.id}
+            style={{ flex: 10, height: 52, border: 0, borderRadius: 26, background: approvingInvoiceId === inv.id ? '#B9B5AA' : '#059669', color: '#fff', fontSize: 15, fontWeight: 700, cursor: approvingInvoiceId === inv.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            {approvingInvoiceId === inv.id ? '…' : t('approveInvoiceBtn')}
+          </button>
+        </div>
+      )}
+      {editable && (
+        <div onClickCapture={othersOnly(inv.uploaded_by)} style={{ display: 'flex', gap: 8 }}>
+          <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
+            style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
+          </button>
+          <button onClick={handleSaveInvDetail} disabled={savingInvDetail}
+            style={{ flex: 8, height: 56, border: 0, borderRadius: 28, background: savingInvDetail ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: savingInvDetail ? 'default' : 'pointer' }}>
+            {savingInvDetail ? '…' : t('costTargetSave')}
+          </button>
+          {seesOwner && !isClosed && (
+            <button onClickCapture={ownerOnly} onClick={() => { onSend(inv); onClose(); }}
+              style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: inv.sent_to_client_at ? '#E3E7EE' : '#263248', color: inv.sent_to_client_at ? PROJ_BG : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+
   return (
     <>
-      <Sheet onClose={() => onClose()} ariaLabel={t('invoiceDetailTitle')} maxHeight="94svh" title={t('invoiceDetailTitle')}>
+      <Sheet onClose={() => onClose()} ariaLabel={t('invoiceDetailTitle')} maxHeight="94svh" title={t('invoiceDetailTitle')} footer={actions}>
         {/* Header card: title + amount */}
         <div style={{ background: '#F7F5EF', borderRadius: 18, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -220,51 +265,9 @@ export default function InvoiceDetailSheet({ initialInvoice, onClose, project, r
           </div>
         )}
 
-        {/* Member hint + delete for own pending invoice */}
-        {isMember && inv.is_approved === false && inv.uploaded_by === currentUser?.id && (
-          <>
-            <div style={{ padding: '10px 14px', borderRadius: 12, background: '#FEF3C7', color: '#92400E', fontSize: 13, fontWeight: 600 }}>
-              {t('memberInvoiceHint')}
-            </div>
-            <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
-              style={{ width: '100%', height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', fontSize: 14, fontWeight: 700 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-              {t('deleteInvoice')}
-            </button>
-          </>
-        )}
-
-        {/* Owner: approve + delete for unapproved member invoices */}
-        {seesOwner && inv.is_approved === false && (
-          <div onClickCapture={ownerOnly} style={{ display: 'flex', gap: 10 }}>
-            {!(isMember && inv.uploaded_by === currentUser?.id) && <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
-              style={{ flex: 2, height: 52, border: 0, borderRadius: 26, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-            </button>}
-            <button onClick={() => handleApproveInvoice(inv.id)} disabled={approvingInvoiceId === inv.id}
-              style={{ flex: 10, height: 52, border: 0, borderRadius: 26, background: approvingInvoiceId === inv.id ? '#B9B5AA' : '#059669', color: '#fff', fontSize: 15, fontWeight: 700, cursor: approvingInvoiceId === inv.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              {approvingInvoiceId === inv.id ? '…' : t('approveInvoiceBtn')}
-            </button>
-          </div>
-        )}
-
-        {/* Bottom actions — hidden when pending approval */}
-        {(canEdit || (isMember && !isClosed)) && inv.is_approved !== false && (
-          <div onClickCapture={othersOnly(inv.uploaded_by)} style={{ display: 'flex', gap: 8, marginTop: 30 }}>
-            <button onClick={() => { onClose(); onDelete(inv.id); }} aria-label={t('deleteInvoice')}
-              style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
-            </button>
-            <button onClick={handleSaveInvDetail} disabled={savingInvDetail}
-              style={{ flex: 8, height: 56, border: 0, borderRadius: 28, background: savingInvDetail ? '#B9B5AA' : PROJ_BG, color: '#fff', fontSize: 15, fontWeight: 700, cursor: savingInvDetail ? 'default' : 'pointer' }}>
-              {savingInvDetail ? '…' : t('costTargetSave')}
-            </button>
-            {seesOwner && !isClosed && (
-              <button onClickCapture={ownerOnly} onClick={() => { onSend(inv); onClose(); }}
-                style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: inv.sent_to_client_at ? '#E3E7EE' : '#263248', color: inv.sent_to_client_at ? PROJ_BG : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-              </button>
-            )}
+        {ownPending && (
+          <div style={{ padding: '10px 14px', borderRadius: 12, background: '#FEF3C7', color: '#92400E', fontSize: 13, fontWeight: 600 }}>
+            {t('memberInvoiceHint')}
           </div>
         )}
       </Sheet>
