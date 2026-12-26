@@ -6,20 +6,20 @@ import Sheet from '@/components/mobile/Sheet';
 import { formatMoney } from '@/lib/constants';
 import { addableSteps, stepStatuses } from '@/lib/cardSteps';
 
-// Colours of the status under each step: background, text
-const STATUS_LOOK = {
-  waiting:  ['var(--m-neutral-bg)', 'var(--m-neutral-text)'],
-  answered: ['var(--m-precheck-tint)', 'var(--m-precheck-ink)'],
-  open:     ['var(--m-survey-tint)', 'var(--m-survey-ink)'],
-  done:     ['var(--m-ok-bg)', 'var(--m-ok)'],
-  inactive: ['var(--m-neutral-bg)', 'var(--m-neutral-text)'],
-  draft:    ['var(--m-warn-bg)', 'var(--m-warn)'],
-  sent:     ['var(--m-offer-tint)', 'var(--m-offer-ink)'],
-  accepted: ['var(--m-ok-bg)', 'var(--m-ok)'],
-  rejected: ['var(--m-danger-bg)', 'var(--m-danger)'],
-  active:   ['var(--m-ok-bg)', 'var(--m-ok)'],
-  paused:   ['var(--m-warn-bg)', 'var(--m-warn)'],
-  closed:   ['var(--m-neutral-bg)', 'var(--m-neutral-text)'],
+// Text colour of the status under each step
+const STATUS_COLOR = {
+  waiting:  'var(--m-neutral-text)',
+  answered: 'var(--m-precheck-ink)',
+  open:     'var(--m-survey-ink)',
+  done:     'var(--m-ok)',
+  inactive: 'var(--m-neutral-text)',
+  draft:    'var(--m-warn)',
+  sent:     'var(--m-offer-ink)',
+  accepted: 'var(--m-ok)',
+  rejected: 'var(--m-danger)',
+  active:   'var(--m-ok)',
+  paused:   'var(--m-warn)',
+  closed:   'var(--m-neutral-text)',
 };
 
 // Follow-up has no documents yet: its "+" only says that it is coming.
@@ -28,7 +28,7 @@ const STEPS = [
   { id: 'survey',   list: 'surveys',  route: 'felmeres',  color: 'var(--m-survey)' },
   { id: 'quote',    list: 'quotes',   route: 'ajanlatok', color: 'var(--m-offer)' },
   { id: 'project',  list: 'projects', route: 'projektek', color: 'var(--m-project)' },
-  { id: 'followUp' },
+  { id: 'followUp' }, // no document type, so no colour of its own
 ];
 
 const stepOf = (group, doc) => STEPS.find(s => s.list && group[s.list].includes(doc));
@@ -75,33 +75,34 @@ export default function ProjectCard({ group, address, docs, found, totals, userC
           const present = docs.length > 0;
           const canAdd = !present && !!onAdd && addable.includes(step.id);
           const label = t(`pipeline.step.${step.id}`);
-          // Filled: the document exists. White and raised with "+": it can be created. Flat: nothing to do.
-          const look = present ? { background: step.color, color: '#fff' }
-            : canAdd ? { background: 'var(--m-card)', color: 'var(--m-ink)', boxShadow: '0 2px 10px rgba(0,0,0,0.16)' }
-            : { background: 'var(--m-line)', color: 'var(--m-ink-2)' };
+          // Type colour with a check or "+": exists or can be created. Grey: nothing to do.
+          const look = (present || canAdd) && step.color
+            ? { background: step.color, color: 'var(--m-card)' }
+            : { background: 'var(--m-line)', color: canAdd ? 'var(--m-ink)' : 'var(--m-ink-2)' };
           const status = statuses[step.id];
           return (
-            <div key={step.id} style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <div key={step.id} style={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 5 }}>
             <button
               type="button"
               disabled={!present && !canAdd}
               onClick={() => (present ? tapStep(step, docs) : onAdd(step.id))}
               aria-label={`${label}: ${present ? docs.length : canAdd ? t('pipeline.add.chip') : t('pipeline.missing')}`}
-              style={{ ...look, width: '100%', minHeight: 52, border: 0, borderRadius: 14, padding: '0 1px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: present || canAdd ? 'pointer' : 'default' }}
+              style={{ width: '100%', border: 0, background: 'transparent', color: 'inherit', padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, cursor: present || canAdd ? 'pointer' : 'default' }}
             >
-              <span style={{ height: 16, display: 'flex', alignItems: 'center' }}>
+              <span style={{ maxWidth: '100%', fontSize: 10.5, letterSpacing: '-0.03em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: present || canAdd ? 700 : 500, color: present || canAdd ? 'var(--m-ink)' : 'var(--m-ink-2)' }}>
+                {label}{docs.length > 1 ? ` ×${docs.length}` : ''}
+              </span>
+              <span aria-hidden="true" style={{ width: 45, height: 4, borderRadius: 2, background: step.color || 'var(--m-grab)' }} />
+              <span style={{ ...look, width: 48, height: 48, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {(present || canAdd) && (
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d={present ? 'M5 12l5 5 9-10' : 'M12 5v14M5 12h14'} />
                   </svg>
                 )}
               </span>
-              <span style={{ maxWidth: '100%', fontSize: 9.5, letterSpacing: '-0.03em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: present || canAdd ? 700 : 500 }}>
-                {label}{docs.length > 1 ? ` ×${docs.length}` : ''}
-              </span>
             </button>
             {status && (
-              <span style={{ borderRadius: 8, padding: '3px 0', background: STATUS_LOOK[status]?.[0], color: STATUS_LOOK[status]?.[1], fontSize: 9.5, fontWeight: 700, letterSpacing: '-0.03em', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <span style={{ color: STATUS_COLOR[status], fontSize: 10, fontWeight: 700, letterSpacing: '-0.03em', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {t(`pipeline.stepStatus.${status}`)}
               </span>
             )}
