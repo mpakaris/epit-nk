@@ -1,18 +1,38 @@
 // Guards for the security rules in CLAUDE.md (R19). Reads source files only: no database.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 const files = (dir, ext) => readdirSync(dir, { recursive: true })
   .filter(f => ext.test(f))
   .map(f => join(dir, f));
 const source = files('src', /\.(js|jsx)$/);
 const offenders = (list, test) => list.filter(f => test(readFileSync(f, 'utf8'), f));
+// The landing page is fixed markup with our own text, inserted as HTML. The second test keeps data out of it.
+const STATIC_MARKUP = join('src', 'components', 'landing') + sep;
 
 describe('security rules', () => {
-  it('inserts no raw HTML (only the root layout may)', () => {
+  it('inserts no raw HTML (only the root layout and the static landing page may)', () => {
     expect(offenders(source, (s, f) =>
-      f !== join('src', 'app', 'layout.js') && /dangerouslySetInnerHTML\s*=|\.innerHTML\s*=/.test(s))).toEqual([]);
+      f !== join('src', 'app', 'layout.js') && !f.startsWith(STATIC_MARKUP) && /dangerouslySetInnerHTML\s*=|\.(inner|outer)HTML\s*\+?=|insertAdjacentHTML|document\.write\(/.test(s))).toEqual([]);
+  });
+
+  it('lets no data into the static landing page', () => {
+    const reads = /\bfetch\(|apiFetch|fetchJson|useApp|supabase|useSearchParams|useParams|location\.(search|hash|href)|document\.cookie|localStorage|sessionStorage|postMessage/;
+    expect(offenders(source.filter(f => f.startsWith(STATIC_MARKUP)), s => reads.test(s))).toEqual([]);
+  });
+
+  it('imports nothing that could carry data into the static landing page', () => {
+    const allowed = ['react', '@/lib/consent', '@/lib/landingI18n', '@/lib/landing/localize', '@/lib/prices'];
+    const imports = f => [...readFileSync(f, 'utf8').matchAll(/^import (?:[^'\n]*? from )?'([^']+)';/gm)].map(m => m[1]);
+    const foreign = (list, ok) => list.flatMap(f => imports(f).filter(i => !ok(i)).map(i => `${f}: ${i}`));
+    const local = i => i.startsWith('.');
+    expect(foreign(source.filter(f => f.startsWith(STATIC_MARKUP)), i => local(i) || allowed.includes(i))).toEqual([]);
+    expect(foreign(source.filter(f => f.startsWith(join('src', 'lib', 'landing') + sep)), local)).toEqual([]);
+    // the only values that come in from outside
+    const read = f => readFileSync(join(STATIC_MARKUP, f), 'utf8');
+    expect(read('LandingRedesign.jsx')).toContain('function LandingRedesign({ locale, onLocale, onAuth })');
+    expect(read(join('markup', 'index.js'))).toContain('function landingHtml({ locale, cookieLabel })');
   });
 
   it('has no password written into the code', () => {

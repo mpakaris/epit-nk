@@ -105,6 +105,7 @@ No hardcoded hex or radius in JSX `style`. Use CSS variables or the `.dk-*` clas
 ## R8 Translations (zero tolerance)
 Every visible string is translated, Hungarian included. The only exception: `/superadmin` and the "view as user" bar are English only (messages sent to users are still localized).
 - `[locale]` pages: `useTranslations('ns')`. Outside `[locale]`: `LANDING_I18N`/`AUTH_I18N` in `src/lib/landingI18n.js`.
+- Landing page (`src/components/landing`): text is written in English in its markup and animations, with HU/DE in `src/lib/landing/hu.js` and `de.js`, keyed by that English. Change all three together; translate idiomatically, never word for word.
 - Add the key to `messages/hu.json`, `de.json` and `en.json` together, then run the safe tests.
 - The Edit tool can introduce curly quotes that JSON rejects; fix them byte-level.
 

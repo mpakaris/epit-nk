@@ -1,0 +1,8 @@
+/* The app paints html/body sand and clips them with overflow hidden: the landing page is denim
+   and needs `clip`, or the header and the story stop following the scroll. */
+html:has(.okl),
+html:has(.okl) body { background: #2B4C9F; overflow-x: clip; }
+.okl { overflow-x: clip; }
+.okl footer button[data-cookies] { min-height: 44px; cursor: pointer; }
+/* "Utókövetés" is the longest step name on the small project cards */
+.okl[lang="hu"] .pc li span { font-size: 9px; letter-spacing: -0.04em; }
