@@ -1,3 +1,4 @@
+import { isEmail } from '@/lib/isEmail';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -35,6 +36,9 @@ export async function PATCH(request, { params }) {
   const allowed = ['name', 'address', 'phone', 'email', 'notes', 'discount_percent', 'company_name', 'tax_number'];
   const update = {};
   for (const k of allowed) if (k in rest) update[k] = rest[k];
+
+  if ('name' in update && !String(update.name ?? '').trim()) return Response.json({ error: 'A név megadása kötelező!' }, { status: 400 });
+  if (update.email && !isEmail(update.email)) return Response.json({ error: 'Érvénytelen e-mail cím.' }, { status: 400 });
 
   if (Object.keys(update).length > 0) {
     const { error } = await ctx.admin.from('clients').update(update).eq('id', id);

@@ -50,6 +50,8 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] Decide: Basic has no cancel button in the app; the only way is the Creem portal behind "Fizetési adatok kezelése".
 - [x] The included team showed a "cancel subscription" button (it has no subscription of its own). Not deployed.
 - [ ] Desktop shows the phone bottom sheet after a purchase (`SubscriptionSuccessSheet`), and "Aktív előfizetések" is headed twice.
+- [x] Clients could be saved with an invalid email (phone) or an empty name (edit); the API refuses both now. Not deployed.
+- [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).
 - [ ] Starter documents are Hungarian in every language.
 
 ## Superadmin rebuild (2026-12-26)

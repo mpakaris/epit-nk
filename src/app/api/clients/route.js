@@ -1,3 +1,4 @@
+import { isEmail } from '@/lib/isEmail';
 import { likeEscape } from '@/lib/likeEscape';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -26,6 +27,7 @@ export async function POST(request) {
   if (!gdprConsent) return Response.json({ error: 'GDPR hozzájárulás kötelező!' }, { status: 400 });
   if (!name?.trim())  return Response.json({ error: 'A név megadása kötelező!' }, { status: 400 });
   if (!email?.trim()) return Response.json({ error: 'Az e-mail megadása kötelező!' }, { status: 400 });
+  if (!isEmail(email)) return Response.json({ error: 'Érvénytelen e-mail cím.' }, { status: 400 });
   if (collectiveShares.length > 0 && !sharesGdprConfirmed) {
     return Response.json({ error: 'Kollektíva megosztáshoz GDPR megerősítés szükséges!' }, { status: 400 });
   }
