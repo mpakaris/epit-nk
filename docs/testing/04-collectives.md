@@ -1,0 +1,46 @@
+# Level 2: collectives
+
+Owner `info+premium@`, co-workers `info+worker1@` and `info+worker2@`. The included collective has room for one co-worker, so the second needs the S add-on. Run on phone and desktop unless noted.
+
+## Membership
+
+| ID | Case | Expected | How |
+|---|---|---|---|
+| COL-01 | Buy S add-on: success and failure | Active only after payment; one unpaid at a time | A |
+| COL-02 | Invite; accept, decline | Mails arrive on both sides; no membership without accepting | A |
+| COL-03 | Invite over the seat limit, twice, yourself | Refused with a message | A |
+| COL-04 | Invite an address with no account | Can register from the link | A |
+| COL-05 | Block, unblock, remove, leave | Access follows at once; mails arrive | A |
+| COL-06 | Rename, delete (move documents or delete them) | Result as chosen; members mailed | A |
+| COL-07 | Change size up and down | Charge and seats correct | A |
+| COL-08 | Free and Basic account as co-worker | Open question 1 | A |
+
+## Roles
+
+| ID | Case | Expected | How |
+|---|---|---|---|
+| ROL-01 | Contributor sees all collective documents | Read access | A |
+| ROL-02 | Contributor creates, edits, deletes, changes status of a document | Refused: screen message and 403 | A |
+| ROL-03 | Contributor adds, edits, deletes own entry, diary, photo | Allowed | A |
+| ROL-04 | Contributor touches the other co-worker's entry | Refused | A |
+| ROL-05 | Owner edits everything | Allowed | A |
+| ROL-06 | Contributor invoice with approval | Owner approves (phone) | A |
+| ROL-07 | Removed or blocked member calls the API | Refused | A |
+| ROL-08 | Contributor opens billing, members, client details of others | Refused or hidden | A |
+| ROL-09 | Outsider account uses collective IDs | Refused | A |
+
+## Working together
+
+| ID | Case | Expected | How |
+|---|---|---|---|
+| TEAM-01 | Switch workspace | Only that workspace's data | A |
+| TEAM-02 | Create each document type in the collective | Stays in the collective | A |
+| TEAM-03 | Two users edit the same document | No silent loss | A |
+| TEAM-04 | Request transfer; accept, reject, revoke | Ownership follows; mails and banners | A |
+| TEAM-05 | Transfer of starter or read-only document | Refused | A |
+| TEAM-06 | Transfer older than 7 days | **Left out** (cron job) | S |
+| TEAM-07 | Client shared read-only with the collective | Visible only after GDPR confirmation | A |
+| TEAM-08 | Collective chat | Arrives for members only | A |
+| TEAM-09 | Owner loses Premium | Collective frozen, read-only for all; unfreezes correctly | S |
+| TEAM-10 | Photo limits | Follow the owner's plan | A |
+| TEAM-11 | Co-worker's AI calls | Own plan and quota | A |

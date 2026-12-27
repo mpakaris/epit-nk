@@ -1,0 +1,21 @@
+// AUTH-01: sign up a test account through the landing page. Usage: node tests/e2e/signup.mjs <role> [phone]
+import { open, alias, BASE, PASSWORD, SHOTS } from './lib.mjs';
+const role = process.argv[2], phone = process.argv[3] === 'phone';
+const email = alias(role);
+const { browser, page, problems } = await open({ phone });
+await page.goto(BASE, { waitUntil: 'networkidle', timeout: 90000 });
+await page.getByText('Try it free for 14 days').filter({ visible: true }).first().click();
+const name = `E2E ${role}`;
+await page.locator('input.auth-input[type=email]:visible').waitFor({ timeout: 30000 });
+await page.locator('input.auth-input[type=text]:visible').fill(name);
+await page.locator('input.auth-input[type=email]:visible').fill(email);
+const pw = page.locator('input.auth-input[type=password]:visible');
+await pw.nth(0).fill(PASSWORD);
+await pw.nth(1).fill(PASSWORD);
+for (const box of await page.locator('input[type=checkbox]:visible').all()) await box.check();
+await page.screenshot({ path: `${SHOTS}/signup-${role}-form.png` });
+await page.locator('button[type=submit]:visible').click();
+await page.waitForTimeout(9000);
+await page.screenshot({ path: `${SHOTS}/signup-${role}-after.png` });
+console.log({ url: page.url(), text: (await page.locator('body').innerText()).slice(0, 600), problems });
+await browser.close();

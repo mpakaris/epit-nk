@@ -28,6 +28,26 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] After one release, remove `/checkout-popup-success`, `/api/checkout/activate` and the `?upgraded=1` handlers on both `/elofizetes` screens.
 
 
+## End-to-end run (2026-12-27, `docs/testing/results/2026-12-27.md`)
+
+- [x] Signup mail: own SMTP sender set 2026-12-27 (arrives from noreply@okosszaki.hu).
+- [x] **P0. The signup trigger failed on every signup.** Fixed: migration 230, applied to the live database 2026-12-27 and checked with a fresh signup.
+- [ ] Do not use superadmin `repair-auth-user` until fixed: the trigger would give an existing profile a second included collective.
+- [ ] Trigger (follow-up migration, ask advisor): set `collectives.owner_id`, skip if the user already owns an included collective, backfill.
+- [ ] Trigger-made collectives have no example documents and are always named "... Csapata".
+- [ ] `invitations/[token]/register` does not check its write errors.
+- [ ] Profile fallback: read `display_name` and consent, respect `trial_emails`.
+- [x] P0. Password reset returned 503 (old Brevo check). Now Resend, translated, sent only to the stored address, no operator copy. Not deployed yet.
+- [x] Email lookups with `ilike` treated `_`/`%` as wildcards (reset, portal, invitations, client duplicate check); escaped with `lib/likeEscape.js`.
+- [ ] Password reset: confirm route has no rate limit, its token use is not atomic, and its errors are Hungarian only.
+- [ ] After launch (Hungarian users only at launch): the language chosen at signup is lost; the profile keeps `hu` and overrides the `NEXT_LOCALE` cookie.
+- [x] Desktop Enquiries page: the upgrade dialog was squeezed into the header. Not deployed.
+- [x] Login and signup errors are translated (`lib/authErrors.js`); the confirm screen no longer mentions an invitation and tells existing users to log in. Not deployed.
+- [x] Signup confirmation mail: Hungarian template set in the Supabase dashboard (checked 2026-12-28).
+- [x] Phone create buttons showed the "read-only document" text instead of the upgrade prompt (`mobile/CreateGate.jsx`). Not deployed.
+- [x] Desktop hid the invite button on a suspended team; it now stays and prompts. Not deployed.
+- [ ] Starter documents are Hungarian in every language.
+
 ## Superadmin rebuild (2026-12-26)
 
 Owner decisions: view-only; English only; every screen works on mobile; show mockups before building screens.

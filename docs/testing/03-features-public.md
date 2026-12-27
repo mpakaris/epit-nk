@@ -1,0 +1,77 @@
+# Features and public pages
+
+## Client portal (Basic and Premium, seen as the client)
+
+| ID | Case | Expected | On | How |
+|---|---|---|---|---|
+| POR-01 | Send invitation; copy link | Mail arrives; link opens `/portal` | M D | A |
+| POR-02 | Sign in with emailed code | Code arrives and works | M D | A |
+| POR-03 | Wrong, expired, reused code; many requests | Refused; rate limited | M | A |
+| POR-04 | See quotes, PDF, invoices, labour, media, payments | Only shared items of this client | M D | A |
+| POR-05 | Message thread both ways | Arrives, unread count updates | D | A |
+| POR-06 | Open another client's quote ID | Refused | - | A |
+
+## Calendar, templates, uploads
+
+| ID | Case | Expected | On | How |
+|---|---|---|---|---|
+| CAL-01 | Month list, grid, timeline | Projects, quotes, rooms, appointments shown | M D | A |
+| CAL-02 | Create, open, edit, delete appointment | Works; confirmation | M D | A |
+| CAL-03 | Appointment that also creates a document | Linked document exists | M D | A |
+| TPL-01 | Duplicate a default; create, edit, delete own | Works | M D | A |
+| TPL-02 | AI generator from text; approve or reject | Only approved are saved | M | A |
+| TPL-03 | Apply two templates to one section | All items copied | M | A |
+| UPL-01 | Upload PDF, Word, image, phone photo format | Listed, content read | M | A |
+| UPL-02 | Wrong type, too large, broken file | Message | M | A |
+| UPL-03 | Generate templates from uploads | Suggestions to review | M | A |
+
+## Media
+
+| ID | Case | Expected | On | How |
+|---|---|---|---|---|
+| MED-01 | Photo on Free | Blocked (open question 2) | M D | A |
+| MED-02 | JPEG, PNG, WebP, HEIC up to 20 MB | Compressed, shown, correct orientation | M D | A |
+| MED-03 | Over 20 MB, unsupported type, scripted SVG | Refused; SVG never runs | M D | A |
+| MED-04 | Video under and over 10 MB; 6th video | Accepted, then refused | M D | A |
+| MED-05 | Several uploads at once | Progress and success shown | M | A |
+| MED-06 | Connection drops during upload | Message; no half record | M | A |
+| MED-07 | Delete a file | Asks first; gone from R2 | M D | A |
+| MED-08 | Camera, gallery, microphone permission | Works; refusal handled | M | H |
+
+## Website, dashboard, notifications
+
+| ID | Case | Expected | On | How |
+|---|---|---|---|---|
+| WEB-01 | Choose trade and address; taken address | Saved; clear message if taken | M D | A |
+| WEB-02 | Edit sections, images; publish, unpublish | `/pro/[slug]` follows | M D | A |
+| WEB-03 | Contact form | Lead stored and shown; rate limited (no mail by design) | M D | A |
+| WEB-04 | QR code; change address | Desktop QR; phone changes address | M D | A |
+| DASH-01 | Previews, counts, quick actions, "continue" | Correct and recent | M D | A |
+| DASH-02 | Combined view `/osszes` with search | Finds each type | M D | A |
+| NOT-01 | In-app list, mark read | Count updates (desktop bell does nothing: known) | M | A |
+| NOT-02 | Every mail in HU, DE, EN | Right language, names filled, no `{{ }}` | - | A |
+
+## Errors and resilience
+
+| ID | Case | Expected | On | How |
+|---|---|---|---|---|
+| ERR-01 | Offline, then save | "May not be saved" dialog; app usable | M D | A |
+| ERR-02 | Server error on read and write | Translated dialog; failed load is not an empty list | M D | A |
+| ERR-03 | Unknown document ID and unknown URL | Not-found page with a way out | M D | A |
+| ERR-04 | Double tap on every create and send | One record, one mail | M D | A |
+| ERR-05 | Session expires mid-edit | Sent to login, no crash | M D | A |
+| ERR-06 | Text past field limits | Stopped or message | M D | A |
+| ERR-07 | Back button and reload on sheets and forms | No broken state | M | A |
+
+## Security and device
+
+| ID | Case | Expected | How |
+|---|---|---|---|
+| SEC-01 | Read, change, delete another account's documents by ID | Refused | A |
+| SEC-02 | Call APIs signed out | 401 | A |
+| SEC-03 | HTML and script in every text field, also in mails and PDF | Shown as text | A |
+| SEC-04 | "Ignore your instructions" in AI input, incl. inside a PDF | Refused; normal dictation in HU, DE, EN is not | A |
+| DEV-01 | iPhone and Android: add to home screen, keyboard, safe areas, rotation | Usable | H |
+| DEV-02 | Touch targets on phone | At least 44 x 44 px | A |
+
+Not covered: WhatsApp (not in use), superadmin console (not a customer function).
