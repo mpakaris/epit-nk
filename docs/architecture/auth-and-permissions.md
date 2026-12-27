@@ -6,7 +6,7 @@ Related: [/security.md](../../security.md) (open findings), [collectives](collec
 
 - Supabase Auth (email/password, OAuth). API routes call `createClient()` from `@/lib/supabase/server` and `auth.getUser()`.
 - Data access then uses `createAdminClient()` (service role, bypasses RLS). **The route code is the permission layer.** RLS and the revoked `anon`/`authenticated` grants (134-138, 141) only close direct REST access.
-- The DB trigger `handle_new_user` (latest version: 214) creates a plain `user` profile and, for a first-time email, a trial plus the inclusive collective. It never reads role or collective from signup metadata.
+- The DB trigger `handle_new_user` (latest version: 230) creates a plain `user` profile and, for a first-time email, a trial plus the inclusive collective. It never reads role or collective from signup metadata.
 - Roles and memberships are set only by server routes. `api/admin/reset-password` and `delete-user` are superadmin only; only a superadmin can create a platform `admin`.
 - Middleware is `src/proxy.js` (locale rewrite; renews the session for `/superadmin` pages; guards "view as user"). It does not authorize. Public pages are listed in `src/lib/publicRoutes.js`; update the proxy matcher too.
 - The client portal has its own login: email code, then a signed `portal_session` cookie (`src/lib/portalSession.js`, 48 h). It is not a Supabase session.
