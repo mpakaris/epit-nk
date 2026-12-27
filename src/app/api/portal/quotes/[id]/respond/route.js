@@ -1,3 +1,4 @@
+import { likeEscape } from '@/lib/likeEscape';
 import { escapeHtml } from '@/lib/escapeHtml';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -37,7 +38,7 @@ export async function POST(request, { params }) {
     .from('clients')
     .select('id, name')
     .eq('id', quote.client_id)
-    .ilike('email', session.email)
+    .ilike('email', likeEscape(session.email))
     .is('deleted_at', null).single();
 
   if (!client) return Response.json({ error: 'Forbidden' }, { status: 403 });

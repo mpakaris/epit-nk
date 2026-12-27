@@ -1,3 +1,4 @@
+import { likeEscape } from '@/lib/likeEscape';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -35,7 +36,7 @@ export async function POST(request) {
       .from('clients')
       .select('id, name')
       .eq('owner_id', user.id)
-      .ilike('email', email.trim())
+      .ilike('email', likeEscape(email.trim()))
       .is('deleted_at', null)
       .maybeSingle();
     if (existing) {

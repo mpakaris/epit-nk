@@ -1,3 +1,4 @@
+import { likeEscape } from '@/lib/likeEscape';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { r2PublicUrl } from '@/lib/r2';
@@ -26,7 +27,7 @@ export async function GET(request) {
         .from('clients')
         .select('id')
         .eq('owner_id', user.id)
-        .ilike('email', asEmail)
+        .ilike('email', likeEscape(asEmail))
         .is('deleted_at', null)
         .maybeSingle();
       if (!ownedClient) return Response.json({ error: 'Forbidden' }, { status: 403 });
@@ -43,7 +44,7 @@ export async function GET(request) {
   const { data: clientRecords } = await admin
     .from('clients')
     .select('id, owner_id, name')
-    .ilike('email', email)
+    .ilike('email', likeEscape(email))
     .is('deleted_at', null);
 
   if (!clientRecords?.length) return Response.json({ contractors: [], email });

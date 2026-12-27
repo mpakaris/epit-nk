@@ -1,3 +1,4 @@
+import { likeEscape } from '@/lib/likeEscape';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -23,7 +24,7 @@ export async function GET(request) {
   const { data: invitations } = await admin
     .from('collective_invitations')
     .select('id, token, collective_id, created_at, collectives(name), profiles!collective_invitations_invited_by_fkey(display_name)')
-    .ilike('email', profile.email)
+    .ilike('email', likeEscape(profile.email))
     .eq('status', 'pending')
     .order('created_at', { ascending: false });
 

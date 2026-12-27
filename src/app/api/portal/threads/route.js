@@ -1,3 +1,4 @@
+import { likeEscape } from '@/lib/likeEscape';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getPortalSession } from '@/lib/portalSession';
 
@@ -12,7 +13,7 @@ export async function GET() {
 
   // Find all client records with this email
   const { data: clientRecords } = await admin.from('clients')
-    .select('id').ilike('email', email).is('deleted_at', null);
+    .select('id').ilike('email', likeEscape(email)).is('deleted_at', null);
 
   if (!clientRecords?.length) return Response.json({ threads: [] });
 

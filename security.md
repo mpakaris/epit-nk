@@ -38,6 +38,7 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 
 ## Fixed since the 2026-10-24 audit
 
+- 2026-12-28, open until deployed: password reset mailed the link to the typed address after an unescaped `ilike`, so a look-alike address could receive another account's link (live only where the old Brevo settings let the route send). The link was also copied to the operator mailbox. Portal and invitation lookups by email had the same wildcard flaw.
 - 2026-12-26, open until deployed: superadmin delete, erase and sign-in repair looked accounts up by email (delete and repair with `ilike`, so `_` matched any character); a delete without an email ran every pending deletion; account deletion and erase left Creem subscriptions running; a plan change reported "canceled" without checking Creem; erase reported success when table deletes failed.
 - 2026-12-26, open until deployed: `POST /api/billing` opened a billing portal for any customer ID sent by any signed-in user (route deleted; nothing called it). `api/billing/portal` now matches only the confirmed sign-in address and refuses a customer tied to another account (`lib/billingCustomer.js`). Depends on "Confirm email" being on in Supabase.
 - 2026-12-26, open until deployed: any signed-in user could edit or delete any offer line by id and take over diary photos; collective contributors could change approved expenses, client visibility and other people's entries. `docs/_audit/collective-permissions-2026-12-26.md`; remaining items in `openTask.md`.

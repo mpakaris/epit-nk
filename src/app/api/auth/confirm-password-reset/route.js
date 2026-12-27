@@ -5,7 +5,7 @@ import { logAudit } from '@/lib/audit';
 export async function POST(request) {
   const { token, password } = await request.json().catch(() => ({}));
 
-  if (!token || !password) {
+  if (typeof token !== 'string' || typeof password !== 'string' || !token || !password) {
     return Response.json({ error: 'Token and password are required' }, { status: 400 });
   }
   if (password.length < 8) {
@@ -41,6 +41,9 @@ export async function POST(request) {
     logAudit({ userId: record.user_id, action: 'Password reset failed', details: { reason: updateErr.message } });
     return Response.json({ error: 'Hiba a jelszó frissítésekor. Próbáld újra.' }, { status: 500 });
   }
+
+  // A password chosen by the user ends any forced change
+  await admin.from('profiles').update({ must_change_password: false }).eq('id', record.user_id);
 
   // Mark token as used
   await admin
