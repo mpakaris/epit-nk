@@ -616,10 +616,10 @@ export default function ElofizetesPageMobile() {
               )}
 
               {/* Collective subs */}
-              {collectiveSubs.length > 0 && (
+              {collectiveSubs.some(c => !c.is_inclusive) && (
                 <>
                   <SecLabel>{tp('activeSubs')}</SecLabel>
-                  {collectiveSubs.map(c => {
+                  {collectiveSubs.filter(c => !c.is_inclusive).map(c => {
                     const tierLabel = c.collective_tier === 's' ? tp('collectiveSmall') : c.collective_tier === 'm' ? tp('collectiveMedium') : c.collective_tier === 'l' ? tp('collectiveLarge') : null;
                     const isCancelling = c.subscription_status === 'scheduled_cancel';
                     return (

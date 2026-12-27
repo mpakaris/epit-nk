@@ -46,6 +46,10 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [x] Signup confirmation mail: Hungarian template set in the Supabase dashboard (checked 2026-12-28).
 - [x] Phone create buttons showed the "read-only document" text instead of the upgrade prompt (`mobile/CreateGate.jsx`). Not deployed.
 - [x] Desktop hid the invite button on a suspended team; it now stays and prompts. Not deployed.
+- [ ] **Before launch:** check the Creem webhook addresses (test and live). The test one did not call the dev server, so renewals, failed payments and portal cancellations are untested.
+- [ ] Decide: Basic has no cancel button in the app; the only way is the Creem portal behind "Fizetési adatok kezelése".
+- [x] The included team showed a "cancel subscription" button (it has no subscription of its own). Not deployed.
+- [ ] Desktop shows the phone bottom sheet after a purchase (`SubscriptionSuccessSheet`), and "Aktív előfizetések" is headed twice.
 - [ ] Starter documents are Hungarian in every language.
 
 ## Superadmin rebuild (2026-12-26)

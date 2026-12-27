@@ -651,11 +651,11 @@ export default function ElofizetesDesktop() {
             </div>
 
             {/* Collective addon subs */}
-            {collectiveSubs.length > 0 && (
+            {collectiveSubs.some(c => !c.is_inclusive) && (
               <>
                 <SecLabel onCard>{tp('activeSubs')}</SecLabel>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
-                  {collectiveSubs.map(c => {
+                  {collectiveSubs.filter(c => !c.is_inclusive).map(c => {
                     const isScheduled = c.subscription_status === 'scheduled_cancel';
                     const periodEnd   = c.subscription_period_end ? formatDate(c.subscription_period_end) : null;
                     return (

@@ -22,8 +22,9 @@ export async function open({ phone = false, locale = 'en' } = {}) {
   const context = await browser.newContext({
     ...(phone ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } }),
     defaultBrowserType: undefined,
-    extraHTTPHeaders: { 'ngrok-skip-browser-warning': '1' },
   });
+  // Only for our own host: on third-party requests the header breaks CORS (it stopped the card fields)
+  await context.route(`${BASE}/**`, route => route.continue({ headers: { ...route.request().headers(), 'ngrok-skip-browser-warning': '1' } }));
   await context.addCookies([{ name: 'NEXT_LOCALE', value: locale, url: BASE }]);
   const page = await context.newPage();
   const problems = [];
