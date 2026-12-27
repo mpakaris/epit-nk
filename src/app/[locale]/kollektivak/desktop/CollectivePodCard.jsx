@@ -7,6 +7,7 @@ import { podColor } from '@/lib/podColor';
 import { TIER_DISPLAY } from '@/lib/collectivesService';
 import Link from 'next/link';
 import { LIMIT } from '@/lib/textLimits';
+import UpgradePrompt from '@/components/UpgradePrompt';
 
 export const CARD_SH = 'inset 0 1px 0 #fff, 0 16px 26px -14px rgba(0,0,0,.70), 0 3px 6px -2px rgba(0,0,0,.30)';
 
@@ -118,6 +119,7 @@ export function CollectivePodCard({
   onDelete, onTransferResponse,
   reInvitingId, retractingId, blockingId, respondingTransferId,
 }) {
+  const [inviteGateOpen, setInviteGateOpen] = useState(false);
   const colors = podColor(collective.color_slot ?? collective.id);
   const [expanded,    setExpanded]    = useState(initialExpanded);
   const [menuOpen,    setMenuOpen]    = useState(false);
@@ -252,9 +254,10 @@ export function CollectivePodCard({
               </button>
             </>
           )}
-          {/* Active: Invite + menu */}
-          {isOwner && !isNotActivated && subStatus === 'active' && !isFrozen && (
-            <button type="button" className="dk-btn dk-btn-g" onClick={() => onInvite(collective)} style={{ height: 40, fontSize: 14 }}>
+          {/* Invite stays clickable; a suspended team answers with the upgrade prompt */}
+          <UpgradePrompt target="premium" isOpen={inviteGateOpen} onClose={() => setInviteGateOpen(false)} />
+          {isOwner && !isNotActivated && (
+            <button type="button" className="dk-btn dk-btn-g" onClick={() => (subStatus === 'active' && !isFrozen ? onInvite(collective) : setInviteGateOpen(true))} style={{ height: 40, fontSize: 14 }}>
               <Mail size={15} /> {t('menuInvite')}
             </button>
           )}

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useMobile from '@/hooks/useMobile';
@@ -105,7 +106,8 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
     >
       <div style={{ paddingTop: 25 }}>{sharedBody}</div>
     </Sheet>
-  ) : (
+  ) : open ? createPortal(
+    // Outside the header: a trigger inside a header would otherwise trap the overlay
     <Modal isOpen={open} onClose={handleClose} title={tierLabel} maxWidth={420}>
       <div style={{ padding: '8px 0 16px' }}>
         {sharedBody}
@@ -118,8 +120,9 @@ export default function UpgradePrompt({ target = 'premium', variant = 'inline', 
           </button>
         </div>
       </div>
-    </Modal>
-  );
+    </Modal>,
+    document.querySelector('.dk-root') || document.body,
+  ) : null;
 
   // Controlled mode: only render the overlay, no trigger
   if (controlled) return overlay;

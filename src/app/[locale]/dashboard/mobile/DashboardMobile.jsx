@@ -18,6 +18,7 @@ import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
+import CreateGate from '@/components/mobile/CreateGate';
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import InvoiceCapture from '@/components/mobile/pods/InvoiceCapture';
 import { invoiceTargets } from '@/lib/invoiceProjects';
@@ -103,7 +104,8 @@ function DashboardMobileInner({ currentUser }) {
     currentUser: appUser,
     logout,
   } = useApp();
-  const { openUpgrade, openContactOwner } = useReadOnlyUpgrade();
+  const { openContactOwner } = useReadOnlyUpgrade();
+  const [gatedPath, setGatedPath] = useState(null);
   const activeColl = (collectives || []).find(c => c.collective_id === activeCollectiveId);
   const premium    = isEffectivePremium(appUser || {});
   const isFrozen   = activeColl?.status === 'frozen';
@@ -353,9 +355,9 @@ function DashboardMobileInner({ currentUser }) {
     if (isFrozen) { openContactOwner(); return; }
     // Pre-check stays Premium; documents and clients follow the create gate.
     const needsUpgrade = rawPath.includes('mode=precheck') ? !premium : !canCreate;
-    if (needsUpgrade) { openUpgrade(); return; }
+    if (needsUpgrade) { setGatedPath(rawPath); return; }
     router.push(rawPath);
-  }, [activeCollectiveId, activeColl, isFrozen, premium, canCreate, openContactOwner, openUpgrade, router, tPods]);
+  }, [activeCollectiveId, activeColl, isFrozen, premium, canCreate, openContactOwner, router, tPods]);
 
   // Active projects eligible for invoice/diary creation.
   // Basic users: restricted to the seed project (the free starter project).
@@ -673,6 +675,7 @@ function DashboardMobileInner({ currentUser }) {
       <Sheet isOpen={!!alertModal} onClose={() => setAlertModal(null)} title={alertModal?.title || ''}>
         <p style={{ fontSize: 15, color: '#5A5F68', lineHeight: 1.6, margin: 0 }}>{alertModal?.message}</p>
       </Sheet>
+      <CreateGate path={gatedPath} onClose={() => setGatedPath(null)} />
     </div>
   );
 }
