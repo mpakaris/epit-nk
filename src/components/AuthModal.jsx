@@ -8,6 +8,7 @@ import useMobile from '@/hooks/useMobile';
 import { useLandingLocale } from '@/hooks/useLandingLocale';
 import { AUTH_I18N } from '@/lib/landingI18n';
 import { LIMIT } from '@/lib/textLimits';
+import { authErrorText } from '@/lib/authErrors';
 
 const GoogleIcon = () => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -61,7 +62,7 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
       const data = await login(lEmail, lPassword, { noRedirect: !!onSuccess });
       if (onSuccess) onSuccess(data);
     } catch (err) {
-      setError(err.message || T.errBadCreds);
+      setError(authErrorText(err, T, T.errLogin));
       setSubmitting(false);
     }
   };
@@ -81,7 +82,7 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
       if (!data.session) { switchView('confirm'); setSubmitting(false); return; }
       if (onSuccess) onSuccess(data);
     } catch (err) {
-      setError(err.message || T.errRegister);
+      setError(authErrorText(err, T, T.errRegister));
       setSubmitting(false);
     }
   };
@@ -97,7 +98,7 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
   const handleGoogle = async () => {
     setError('');
     try { await loginWithOAuth('google'); }
-    catch (err) { setError(err.message || T.errGoogle); }
+    catch (err) { setError(authErrorText(err, T, T.errGoogle)); }
   };
 
   const LABEL_STYLE = {
