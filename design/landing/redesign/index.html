@@ -231,6 +231,7 @@ a{color:inherit}
 /* story */
 .story{overflow-x:clip;background:var(--chalk);padding-top:84px}
 .story .intro .btn{margin-top:24px}
+@media (max-width:767px){.story .intro .btn{margin-top:14px;margin-bottom:28px}}
 .story .intro h2{max-width:13em}.story .intro h3{margin-top:18px;color:var(--denim)}
 .story .intro p{margin-top:16px;color:var(--ink2);font-size:18px;max-width:26em}
 .track{position:relative;height:500vh;height:500svh;margin-top:8px}
@@ -890,8 +891,9 @@ dialog h2{font-size:28px}dialog p{margin:10px 0 20px;color:var(--ink2)}dialog .b
   .cap.cur:not(:last-of-type)::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 23.5px,color-mix(in srgb,var(--col) 78%,#000) 24px)}
 }
 /* the open block starts right of the plumb line, so the plumb stays on the light background */
-.cap.cur{margin-left:32px;padding-left:14px}
-@media (min-width:768px){.cap.cur{margin-left:28px;padding-left:16px}}
+.cap.cur{margin-left:32px;padding-left:14px;padding-right:14px}
+.cap>.fit>div{margin-inline:auto}
+@media (min-width:768px){.cap.cur{margin-left:28px;padding-left:16px;padding-right:10px}}
 /* the pointer and its ripple on the story phone */
 .sfg,.sfg-rip{display:none}.scr.flow>.sfg,.scr.flow>.sfg-rip{display:block}
 .sfg-rip{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:22px;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(14,17,22,.45),inset 0 0 0 1.5px rgba(14,17,22,.45);opacity:0;z-index:8;pointer-events:none}
