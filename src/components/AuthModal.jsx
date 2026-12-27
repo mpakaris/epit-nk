@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Mail, Lock, AlertCircle, X, User, ArrowLeft, Check } from 'lucide-react';
+import { useScrollLock } from '@/hooks/useScrollLock';
 import { useLandingLocale } from '@/hooks/useLandingLocale';
 import { AUTH_I18N } from '@/lib/landingI18n';
 import { LIMIT } from '@/lib/textLimits';
@@ -31,6 +32,7 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
   const T = AUTH_I18N[locale] || AUTH_I18N.hu;
 
   const [view, setView] = useState(initialView);
+  useScrollLock(true); // only mounted while open
 
   const [lEmail, setLEmail]       = useState(initialEmail);
   const [lPassword, setLPassword] = useState('');
@@ -104,7 +106,7 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
   };
 
   const CTA_STYLE = (active) => ({
-    width: '100%', height: 60,
+    width: '100%', height: 'var(--auth-cta, 56px)',
     background: active ? '#0E1116' : '#EFEDE6',
     color: active ? '#fff' : 'rgba(14,17,22,0.3)',
     fontWeight: 800, fontSize: 16,
@@ -129,13 +131,25 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
           box-shadow: 0 -2px 24px rgba(0,0,0,0.18);
           padding: 0 20px calc(28px + env(safe-area-inset-bottom));
           animation: auth-slide-up 0.32s cubic-bezier(0.32,1.1,0.6,1);
-          max-height: 92svh; overflow-y: auto;
+          max-height: 92svh; overflow-y: auto; overscroll-behavior: contain;
           font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
         }
         .auth-handle {
           width: 36px; height: 4px; border-radius: 2px;
-          background: rgba(14,17,22,0.14); margin: 12px auto 20px;
+          background: rgba(14,17,22,0.14); margin: 0 auto 16px;
         }
+        /* the title and the close button stay while a long form scrolls under them */
+        .auth-head {
+          position: sticky; top: 0; z-index: 2; background: #F5F5F5;
+          margin: 0 -20px; padding: 12px 20px 16px;
+        }
+        .auth-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .auth-round {
+          width: 44px; height: 44px; border: none; border-radius: 50%; flex-shrink: 0;
+          background: rgba(14,17,22,0.08); cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .auth-input::placeholder { font-size: 13.5px; }
         .auth-input {
           width: 100%; height: 50px;
           padding: 0 16px 0 44px;
@@ -195,11 +209,16 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
           .auth-overlay { align-items: center; }
           .auth-sheet {
             border-radius: 24px; max-width: 440px;
-            padding: 0 24px 28px;
+            padding: 0 28px 28px;
             animation: auth-fade-scale 0.22s ease;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 24px 56px rgba(0,0,0,0.3);
           }
           .auth-handle { display: none; }
+          .auth-head { margin: 0 -28px; padding: 24px 28px 18px; }
+          .auth-sheet { --auth-cta: 50px; }
+          .auth-input, .auth-input-bare { height: 46px; }
+          .auth-social { height: 48px; }
+          .auth-divider { margin: 14px 0; }
         }
         @keyframes auth-slide-up { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         @keyframes auth-fade-scale { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
@@ -210,32 +229,38 @@ export default function AuthModal({ onClose, initialView = 'login', onSuccess, i
 
       <div className="auth-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
         <div className="auth-sheet">
-          <div className="auth-handle" />
+          <div className="auth-head">
+            <div className="auth-handle" />
 
-          {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {view !== 'login' && view !== 'confirm' && (
-                <button
-                  onClick={() => switchView('login')}
-                  style={{ background: 'rgba(14,17,22,0.08)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
-                >
-                  <ArrowLeft size={16} color="#0E1116" />
-                </button>
-              )}
-              <div>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0E1116', letterSpacing: '-0.03em', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif" }}>
-                  {T.titles[view]}
-                </h2>
-                <p style={{ fontSize: 13, color: 'rgba(14,17,22,0.4)', margin: '2px 0 0', fontWeight: 500 }}>{T.subtitle}</p>
+            {/* Header */}
+            <div className="auth-head-row">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {view !== 'login' && view !== 'confirm' && (
+                  <button
+                    type="button"
+                    className="auth-round"
+                    aria-label={T.backToLogin}
+                    onClick={() => switchView('login')}
+                  >
+                    <ArrowLeft size={16} color="#0E1116" />
+                  </button>
+                )}
+                <div>
+                  <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0E1116', letterSpacing: '-0.03em', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+                    {T.titles[view]}
+                  </h2>
+                  <p style={{ fontSize: 13, color: 'rgba(14,17,22,0.4)', margin: '2px 0 0', fontWeight: 500 }}>{T.subtitle}</p>
+                </div>
               </div>
+              <button
+                type="button"
+                className="auth-round"
+                aria-label={T.close}
+                onClick={onClose}
+              >
+                <X size={16} color="#0E1116" />
+              </button>
             </div>
-            <button
-              onClick={onClose}
-              style={{ background: 'rgba(14,17,22,0.08)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}
-            >
-              <X size={16} color="#0E1116" />
-            </button>
           </div>
 
           {/* Error */}

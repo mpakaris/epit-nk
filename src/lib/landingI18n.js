@@ -40,6 +40,7 @@ export const LANDING_I18N = {
 
 export const AUTH_I18N = {
   hu: {
+    close: 'Bezárás',
     titles:       { login: 'Bejelentkezés', register: 'Regisztráció', forgot: 'Elfelejtett jelszó', confirm: 'E-mail megerősítés' },
     subtitle:     'OkosSzaki fiók',
     google:       'Folytatás Google-lel',
@@ -85,6 +86,7 @@ export const AUTH_I18N = {
     pwd2Ph:       '••••••••',
   },
   de: {
+    close: 'Schließen',
     titles:       { login: 'Anmelden', register: 'Registrieren', forgot: 'Passwort vergessen', confirm: 'E-Mail bestätigen' },
     subtitle:     'OkosSzaki-Konto',
     google:       'Mit Google fortfahren',
@@ -130,6 +132,7 @@ export const AUTH_I18N = {
     pwd2Ph:       '••••••••',
   },
   en: {
+    close: 'Close',
     titles:       { login: 'Log in', register: 'Register', forgot: 'Forgot password', confirm: 'Email confirmation' },
     subtitle:     'OkosSzaki account',
     google:       'Continue with Google',

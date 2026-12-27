@@ -6,3 +6,17 @@ html:has(.okl) body { background: #2B4C9F; overflow-x: clip; }
 .okl footer button[data-cookies] { min-height: 44px; cursor: pointer; }
 /* "Utókövetés" is the longest step name on the small project cards */
 .okl[lang="hu"] .pc li span { font-size: 9px; letter-spacing: -0.04em; }
+
+/* once the page moves, the desktop header floats, rounded like the app's pods */
+@media (min-width: 768px) {
+  .okl .topbar { transition: top .25s var(--ease), left .25s var(--ease), right .25s var(--ease), border-radius .25s var(--ease), box-shadow .25s; }
+  .okl .topbar.afloat {
+    top: calc(12px + env(safe-area-inset-top));
+    left: max(12px, calc(50% - 590px));
+    right: max(12px, calc(50% - 590px));
+    padding-top: 0;
+    border-radius: 28px;
+    box-shadow: 0 0 0 1px rgba(14, 17, 22, .08), 0 14px 30px -14px rgba(4, 9, 26, .5);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .okl .topbar { transition: none; } }

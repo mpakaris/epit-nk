@@ -1,0 +1,113 @@
+<!doctype html><html lang="hu"><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@600;800&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#2B4C9F;font:600 40px/1.35 'Plus Jakarta Sans',sans-serif;color:#0E1116}
+div,svg.a{position:absolute}
+#night{inset:0;background:#0F1A3D;opacity:0}
+#cap{left:60px;width:960px;top:210px;height:330px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 22px;font:800 82px/1.18 'Bricolage Grotesque',sans-serif;color:#fff;text-align:center;letter-spacing:-.02em}
+#cap span{opacity:.3}#cap span.on{opacity:1}#cap span.now{color:#FFD9A8}
+.card{background:#fff;border-radius:36px;box-shadow:0 24px 60px #0006;opacity:0}
+#msg{left:90px;top:600px;width:900px;font-size:48px;padding:34px 40px;border-bottom-left-radius:6px}
+#msg small{display:block;color:#6D3FD1;font-weight:800;font-size:32px}
+#paper{left:560px;top:580px;width:440px;white-space:nowrap;padding:34px 40px;background:#FFF6CC;border-radius:8px;font:600 46px/1.6 'Bradley Hand','Noteworthy',cursive}
+#q{left:560px;top:600px;text-align:center;width:200px;font:800 260px/1 'Bricolage Grotesque';color:#fff;opacity:0}
+#clock{left:340px;top:610px;width:400px;padding:30px;text-align:center;font:800 130px/1.1 'Bricolage Grotesque';font-variant-numeric:tabular-nums}
+#quote{left:130px;top:560px;width:820px;padding:36px 44px}
+#quote h3{font:800 46px 'Bricolage Grotesque';margin-bottom:10px}
+#quote p{display:flex;justify-content:space-between;border-top:3px solid #D9DEE8;padding:12px 0;opacity:0;font-size:42px}
+#sent{right:-20px;top:-30px;background:#2F5BFF;color:#fff;border-radius:60px;padding:18px 44px;font-weight:800;opacity:0;white-space:nowrap}
+#man{left:132px;top:900px;width:816px;overflow:visible}
+#end{inset:0;background:#13234F;opacity:0;color:#fff;text-align:center}
+#end div{left:0;width:1080px}
+</style>
+<div id="night"></div>
+<div id="cap"></div>
+<svg class="a" id="man" viewBox="0 0 120 180">
+<g id="body"><path d="M4 196v-50q0-24 26-30l18-5h24l18 5q26 6 26 30v50z" fill="#F6F7FA"/><path d="M30 118l12-4v32h36v-32l12 4v80H30z" fill="#3458B3"/><path d="M42 146h36v5H42z" fill="#1E3778"/></g>
+<g id="head"><path d="M46 92h28v22q-14 14-28 0z" fill="#D99F77"/><circle cx="28" cy="66" r="8" fill="#E3AE87"/><circle cx="92" cy="66" r="8" fill="#E3AE87"/><path d="M29 44h62v28q0 32-31 32T29 72z" fill="#EDBC96"/><path d="M29 48V38Q31 8 60 8t31 30v10z" fill="#B8352A"/><path d="M24 44h72q4 0 4 4t-4 4H24q-4 0-4-4t4-4z" fill="#8F261D"/>
+<g id="brows" fill="none" stroke="#5B3A25" stroke-width="2.6" stroke-linecap="round"><path id="bl" d="M41 57q6-3 12 0"/><path id="br" d="M67 57q6-3 12 0"/></g>
+<g id="eyes"><ellipse id="el" cx="47" cy="65" rx="3.6" ry="3.6" fill="#23262D"/><ellipse id="er" cx="73" cy="65" rx="3.6" ry="3.6" fill="#23262D"/></g>
+<path d="M60 66v10h-5" fill="none" stroke="#C98B62" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="open"><ellipse id="cav" cx="60" cy="92" rx="8" ry="5" fill="#6B1F18"/><path id="teeth" fill="#fff"/><ellipse id="tongue" cx="60" cy="95" rx="4" ry="2" fill="#C9584B"/></g>
+<path id="smile" d="M51 91q9 7 18 0" fill="none" stroke="#6B1F18" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M43 84q8-8 17-3 9-5 17 3-9 3-17 1-8 2-17-1z" fill="#5B3A25"/></g>
+<g id="arm" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M98 140L118 150 116 112" stroke="#E3E8F3" stroke-width="17"/><g id="hand"><path d="M116 112V103" stroke="#EDBC96" stroke-width="12"/><circle cx="116" cy="97" r="9" fill="#EDBC96"/><path id="finger" d="M116 92V76" stroke="#EDBC96" stroke-width="7"/></g></g>
+</svg>
+<div class="card" id="msg"><small>Viber · Ügyfél</small>Mikorra lesz kész az árajánlat? 🙂</div>
+<div class="card" id="paper">fürdő 2,4 × 3,1<br>csempe 25 m²<br>lefolyó ?</div>
+<div id="q">?</div>
+<div class="card" id="clock">22:00</div>
+<div class="card" id="quote"><h3>Árajánlat · Fürdőszoba</h3><p><span>Régi csempe bontása</span><b>25 m²</b></p><p><span>Új csempe rakása</span><b>25 m²</b></p><p><span>Lefolyó áthelyezése</span><b>1 db</b></p><div id="sent">✓ Elküldve</div></div>
+<div id="end">
+<div style="top:520px"><svg width="300" height="300" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0E1116"/><g fill="none" stroke="#fff" stroke-width="6.5"><path d="M44.75 13.57A9.5 9.5 0 0 1 51 22.5V41.5"/><path d="M19.25 50.43A9.5 9.5 0 0 1 13 41.5V22.5"/></g><path d="M44.75 13.57A9.5 9.5 0 0 0 41.5 13H22.5A9.5 9.5 0 0 0 22.5 32H41.5A9.5 9.5 0 0 1 41.5 51H22.5A9.5 9.5 0 0 1 19.25 50.43" fill="none" stroke="#2F5BFF" stroke-width="6.5" stroke-linecap="round"/></svg></div>
+<div style="top:880px;font:800 150px/1 'Bricolage Grotesque';letter-spacing:-.04em">OkosSzaki</div>
+<div id="try" style="top:1110px;font:800 76px 'Bricolage Grotesque';color:#FFD9A8">Próbáld ki!</div>
+<div style="top:1260px;font-size:52px">okosszaki.hu</div>
+</div>
+<script>
+const $=s=>document.querySelector(s),cl=v=>Math.max(0,Math.min(1,v)),ease=v=>1-Math.pow(1-cl(v),3);
+// caption lines: [start, end, text]; word times come from the recording
+const LINES=[[0,1.65,'Szia! Szaki vagyok!'],[1.78,2.6,'Ismerős?'],[2.74,4.1,'Az ügyfél Viberen ír,'],[4.24,5.85,'a méretek egy cetlin vannak,'],[5.98,8.5,'a cetli meg… na, az hol van?'],[8.64,11.7,'És este tízkor még mindig az árajánlatot körmölöd.'],[11.94,13.6,'Én inkább elmondom, mi a meló,'],[13.68,15.4,'és az OkosSzaki összerakja.'],[15.58,17.65,'Átnézem, elküldöm, kész.'],[17.78,19.6,'A cetlit meg keresse más.']];
+let words=[],env=[],line=-1;
+window.init=(w,e)=>{words=w;env=e};
+function caption(t){
+  const i=LINES.findIndex((l,n)=>t>=l[0]-.1&&t<(LINES[n+1]?LINES[n+1][0]-.1:l[1]));
+  if(i!==line){line=i;$('#cap').innerHTML=i<0?'':LINES[i][2].split(' ').map(x=>`<span>${x}</span>`).join('')}
+  if(i<0)return;
+  const starts=words.filter(w=>w[1]>=LINES[i][0]-.05&&w[1]<LINES[i][1]).map(w=>w[1]),s=[...$('#cap').children];
+  s.forEach((e,n)=>{const k=Math.min(starts.length-1,Math.floor(n*starts.length/s.length)),a=starts[k];
+    e.className=t>=a-.04?(t<(starts[k+1]??LINES[i][1])-.04?'on now':'on'):''});
+}
+// pop a prop in between a and b
+function pop(sel,t,a,b,rot=0,dx=0,dy=0){
+  const e=$(sel),i=ease((t-a)/.3),o=cl((t-b)/.2);
+  e.style.opacity=cl((t-a)/.15)*(1-o);
+  e.style.transform=`translate(${dx}px,${dy+(1-i)*90}px) rotate(${rot}deg) scale(${.8+.2*i-.1*o})`;
+}
+window.render=(t,f)=>{
+  caption(t);
+  // mouth follows the loudness of the recording
+  const m=env[f]||0,open=m>.07;
+  $('#open').style.display=open?'':'none';$('#smile').style.display=open?'none':'';
+  const h=1.5+m*7,w=8.6-m*1.6;
+  $('#cav').setAttribute('rx',w);$('#cav').setAttribute('ry',h);$('#cav').setAttribute('cy',89+h*.75);
+  const top=89-h*.25;$('#teeth').setAttribute('d',m>.3?`M${60-w*.7} ${top+1.4}q${w*.7} -1.6 ${w*1.4} 0v2.2q-${w*.7} 1 -${w*1.4} 0z`:'');
+  $('#tongue').setAttribute('cy',89+h*1.35);$('#tongue').setAttribute('ry',m>.35?h*.28:0);
+  // head, breathing, eyes
+  const search=t>6.9&&t<8.4,night=ease((t-8.55)/.5)*(1-ease((t-11.7)/.4)),wink=t>18.9&&t<19.5;
+  const tilt=Math.sin(t*1.7)*1.6+(search?Math.sin((t-6.9)*5)*5:0)+(night>.5?4:0)+(wink?-5:0);
+  $('#head').setAttribute('transform',`translate(0 ${(Math.sin(t*2.6)*.5-m*1.4+night*3).toFixed(2)}) rotate(${tilt.toFixed(2)} 60 100)`);
+  $('#body').setAttribute('transform',`translate(0 ${(Math.sin(t*2.6+.6)*.6).toFixed(2)})`);
+  const blink=(t%3.3)>3.16||(t>7.0&&t<7.1),lid=blink?.5:night>.5?2.2:3.6;
+  $('#el').setAttribute('ry',lid);$('#er').setAttribute('ry',wink?.5:lid);
+  const look=search?Math.sin((t-6.9)*7)*3:0;
+  $('#el').setAttribute('cx',47+look);$('#er').setAttribute('cx',73+look);
+  const up=(t>1.7&&t<2.6)||search?-3.5:0;
+  $('#brows').setAttribute('transform',`translate(0 ${up})`);
+  $('#bl').setAttribute('d',night>.5?'M41 58q6-1 12-4':'M41 57q6-3 12 0');
+  $('#br').setAttribute('d',night>.5?'M67 54q6 3 12 4':'M67 57q6-3 12 0');
+  // arm: waves hello, points up for the idea
+  const wave=ease((t-.05)/.3)*(1-ease((t-1.5)/.3)),idea=ease((t-11.9)/.25)*(1-ease((t-13.5)/.3)),g=Math.max(wave,idea);
+  $('#arm').setAttribute('transform',`translate(0 ${((1-g)*100).toFixed(1)})`);$('#arm').style.display=g>.01?'':'none';
+  $('#hand').setAttribute('transform',`rotate(${wave>0?Math.sin(t*13)*18:0} 116 112)`);
+  $('#finger').style.display=idea>0?'':'none';
+  // props
+  pop('#msg',t,2.8,5.9,-2);
+  const fly=ease((t-6.5)/.6);
+  pop('#paper',t,4.3,7.0,4+fly*200,fly*560,-fly*260);
+  pop('#q',t,7.15,8.4,Math.sin(t*9)*8);
+  $('#night').style.opacity=night*.92;
+  pop('#clock',t,8.8,11.6);
+  $('#clock').textContent=(t<9.1?'21:59':'22:00');
+  pop('#quote',t,13.2,17.65);
+  document.querySelectorAll('#quote p').forEach((p,i)=>p.style.opacity=cl((t-13.75-i*.45)/.2));
+  const s=ease((t-16.4)/.3);$('#sent').style.opacity=cl((t-16.4)/.1);$('#sent').style.transform=`scale(${1.5-.5*s}) rotate(5deg)`;
+  // the scrap comes back once and gets flicked away
+  if(t>17.7){const a=ease((t-17.8)/.3),away=cl((t-18.7)/.5),e=$('#paper');e.style.opacity=cl((t-17.8)/.15)*(1-away);
+    e.style.transform=`translate(${-260+away*away*700}px,${(1-a)*80-away*200}px) rotate(${-5+away*260}deg)`}
+  // end card
+  $('#end').style.opacity=cl((t-19.6)/.3);
+  $('#try').style.transform=`scale(${t>20.8?1+.12*Math.sin(cl((t-20.8)/.5)*Math.PI):1})`;
+};
+</script></html>

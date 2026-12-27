@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tradesperson page redesign</title>
+<meta name="claude:search" content="Clickable redesign preview of a one-page website for a tradesperson. Switch between sample trades and accent colours, see work photos, prices, reviews, questions and a contact form, on phone or desktop.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#2f5bff;--ink:#101318;--mut:#5d636e;--line:#e6e7ea;--bg:#fff;--soft:#f4f5f7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:88px}
+h1,h2,.big{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.025em;line-height:1.08}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--ink);color:#fff;font-size:13px}
+.tools button{border:1px solid #444a55;background:none;color:#fff;border-radius:99px;padding:8px 14px;min-height:36px;font:600 13px inherit;cursor:pointer}
+.tools button.on{background:#fff;color:var(--ink)}
+.tools .dot{width:30px;height:30px;min-height:30px;padding:0;border:2px solid #444a55}
+.tools .dot.on{border-color:#fff}
+.wrap{max-width:1060px;margin:auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;height:60px;font-weight:700}
+header span{color:var(--mut);font-weight:500;font-size:14px}
+.photo{border-radius:20px;background:linear-gradient(150deg,color-mix(in srgb,var(--a) 55%,#20242c),#20242c);color:#ffffffb0;display:flex;align-items:flex-end;padding:14px;font-size:12px;font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.hero .photo{height:240px;order:-1}
+h1{font-size:clamp(34px,8vw,58px);margin:4px 0 12px}
+.kick{color:var(--a);font-weight:700}
+.lead{color:var(--mut);font-size:17px;max-width:34em}
+.btns{display:flex;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;font-weight:700;text-decoration:none;border:1.5px solid var(--line);color:var(--ink);background:#fff;cursor:pointer;font-family:inherit;font-size:16px}
+.btn.p{background:var(--a);border-color:var(--a);color:#fff}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin:28px 0 0;border-block:1px solid var(--line)}
+.facts div{padding:16px 8px;text-align:center;font-size:13px;color:var(--mut)}
+.facts div+div{border-left:1px solid var(--line)}
+.facts b{display:block;font:700 24px 'Bricolage Grotesque',sans-serif;color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 56px}
+.cols>*,.hero>*{min-width:0}
+section{padding-top:52px;scroll-margin-top:12px}
+h2{font-size:28px;margin-bottom:18px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid var(--line)}
+.row b{display:block}
+.row small{color:var(--mut);font-size:14px}
+.row .price{white-space:nowrap;font-weight:700;text-align:right}
+.ba{position:relative;height:280px;border-radius:20px;overflow:hidden;user-select:none}
+.ba>div{position:absolute;inset:0;border-radius:0}
+.ba .before{background:linear-gradient(150deg,#9b978e,#6f6b63);clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.ba .after{justify-content:flex-end}
+.ba i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:#fff}
+.ba i:after{content:'‹ ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink);font:700 18px/40px sans-serif;text-align:center;white-space:nowrap;font-style:normal}
+.ba input{position:absolute;inset:0;width:100%;opacity:0;cursor:ew-resize}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:10px;padding-bottom:4px}
+.strip>*{flex:0 0 140px;height:104px;scroll-snap-align:start}
+.rev>*{flex:0 0 85%;max-width:320px;height:auto;background:var(--soft);border-radius:18px;padding:18px}
+.rev small{display:block;margin-top:10px;color:var(--mut);font-weight:600}
+.stars{color:var(--a);letter-spacing:2px}
+details{border-top:1px solid var(--line)}
+summary{padding:16px 0;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary:after{content:'+';color:var(--a);font-size:22px;line-height:1}
+details[open] summary:after{content:'−'}
+details p{color:var(--mut);padding-bottom:16px}
+.card{background:var(--soft);border-radius:22px;padding:22px}
+.card input,.card textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:14px;font:inherit;margin-bottom:10px;background:#fff}
+.card .btn{width:100%}
+footer{margin-top:56px;padding:24px 0;border-top:1px solid var(--line);color:var(--mut);font-size:13px;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 16px;background:#fffffff2;border-top:1px solid var(--line)}
+.bar .btn{flex:1}
+@media(min-width:800px){
+  body{padding-bottom:0}.bar{display:none}
+  .hero{grid-template-columns:1.15fr 1fr;align-items:center;gap:48px}
+  .hero .photo{order:0;height:400px}
+  .cols{grid-template-columns:minmax(0,1fr) 340px}
+  aside{position:sticky;top:20px;align-self:start}
+  .ba{height:360px}
+}
+</style>
+</head>
+<body>
+<div class="tools">
+  <span>Preview only:</span>
+  <span id="trades"></span>
+  <span id="colours"></span>
+</div>
+<div class="wrap">
+  <header><b id="name"></b><span id="area"></span></header>
+  <div class="hero">
+    <div>
+      <p class="kick" id="trade"></p>
+      <h1 id="head"></h1>
+      <p class="lead" id="lead"></p>
+      <div class="btns"><a class="btn p" href="#contact">Ask for a quote</a><a class="btn" href="tel:+36301234567">Call</a></div>
+    </div>
+    <div class="photo">Your main photo</div>
+  </div>
+  <div class="facts" id="facts"></div>
+  <div class="cols">
+    <main>
+      <section>
+        <h2>Recent work</h2>
+        <div class="ba" id="ba"><div class="photo after">After</div><div class="photo before">Before</div><i></i><input type="range" min="0" max="100" value="50" aria-label="Compare before and after" oninput="ba.style.setProperty('--x',this.value+'%')"></div>
+        <div class="strip"><div class="photo">Photo</div><div class="photo">Photo</div><div class="photo">Photo</div><div class="photo">Photo</div><div class="photo">Photo</div></div>
+      </section>
+      <section><h2>What I do, and from how much</h2><div id="services"></div><p style="color:var(--mut);font-size:13px">Guide prices. You get an exact quote after a free visit.</p></section>
+      <section><h2>What clients say</h2><div class="strip rev" id="reviews"></div></section>
+      <section><h2>Good to know</h2>
+        <details><summary>Is the first visit free?</summary><p>Yes. I look at the job and send a written quote within a few days.</p></details>
+        <details><summary>Do you give a guarantee?</summary><p>Yes, on all my work. The terms are written into the quote.</p></details>
+        <details><summary>Where are you based?</summary><p id="where"></p></details>
+      </section>
+    </main>
+    <aside>
+      <section id="contact">
+        <form class="card" onsubmit="event.preventDefault();this.querySelector('button').textContent='Preview: nothing was sent'">
+          <h2>Tell me about the job</h2>
+          <input id="f1" placeholder="Your name" aria-label="Your name">
+          <input id="f2" placeholder="Phone or email" aria-label="Phone or email">
+          <textarea id="f3" rows="3" placeholder="What needs doing?" aria-label="What needs doing?"></textarea>
+          <button class="btn p">Send</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+  <footer>Made with okosszaki<span style="color:#2f5bff">.</span></footer>
+</div>
+<div class="bar"><a class="btn" href="tel:+36301234567">Call</a><a class="btn p" href="#contact">Ask for a quote</a></div>
+<script>
+const T={
+ Painter:{name:'Péter Nemes',trade:'Painter and decorator',area:'Budapest',head:'Clean walls, on the agreed day.',lead:'Painting and plastering for flats and houses. I cover everything, and I clean up afterwards.',
+  s:[['Interior painting','Two coats, masking included','1 800 Ft/m²'],['Plastering and painting','Smooth, ready-to-live-in walls','3 200 Ft/m²'],['Façade painting','Scaffolding arranged','On request']]},
+ Electrician:{name:'Anna Kovács',trade:'Electrician',area:'Győr',head:'Safe wiring, explained simply.',lead:'Faults, new circuits and full rewiring. You get the paperwork your insurer asks for.',
+  s:[['Call-out and fault finding','First hour','15 000 Ft'],['New socket or switch','Per point, material extra','8 500 Ft'],['Fuse board replacement','With inspection report','On request']]},
+ Gardener:{name:'Gábor Tóth',trade:'Garden care',area:'Lake Balaton',head:'A garden you can use, not just mow.',lead:'Regular upkeep, hedges and new lawns, for homes and holiday houses.',
+  s:[['Lawn mowing','Cuttings taken away','60 Ft/m²'],['Hedge trimming','Up to 2 m high','1 200 Ft/m'],['New lawn','Soil work and seeding','On request']]}
+};
+const R=[['Arrived when promised and the price matched the quote.','Éva, homeowner'],['Sent photos every evening. I never had to chase.','Márk, landlord'],['Tidy, friendly and quick to answer.','Zsófi, homeowner']];
+const $=id=>document.getElementById(id);
+function show(k){const d=T[k];
+ for(const i of ['name','trade','head','lead'])$(i).textContent=d[i];
+ $('area').textContent=d.area;$('where').textContent='I work in and around '+d.area+', up to 40 km.';
+ $('facts').innerHTML='<div><b>15</b>years</div><div><b>4.9 ★</b>32 reviews</div><div><b>1 day</b>to reply</div>';
+ $('services').innerHTML=d.s.map(x=>`<div class="row"><span><b>${x[0]}</b><small>${x[1]}</small></span><span class="price">${x[2]}</span></div>`).join('');
+ [...$('trades').children].forEach(b=>b.className=b.textContent===k?'on':'');}
+for(const k in T){const b=document.createElement('button');b.textContent=k;b.onclick=()=>show(k);$('trades').append(b,' ')}
+for(const c of ['#2f5bff','#c2410c','#0f766e','#101318']){const b=document.createElement('button');b.className='dot';b.style.background=c;b.setAttribute('aria-label','Accent '+c);
+ b.onclick=()=>{document.documentElement.style.setProperty('--a',c);[...$('colours').children].forEach(x=>x.classList.toggle('on',x===b))};$('colours').append(b,' ')}
+$('colours').firstChild.classList.add('on');
+$('reviews').innerHTML=R.map(r=>`<div><div class="stars">★★★★★</div><p>${r[0]}</p><small>${r[1]}</small></div>`).join('');
+show('Painter');
+</script>
+</body>
+</html>

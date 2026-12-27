@@ -385,6 +385,9 @@
 :where(.okl) .offers .wx-it.open{background:#1C1038;border-top-color:transparent}
 :where(.okl) .offers .wx-chip{background:#E4DAFA;color:#2E1766}
 @media (max-width:767px){:where(.okl) #qpods .qp{margin:0 0 22px}}
+/* each tab here holds its own phone: a closing one must lose its height at once, or the page is
+   scrolled every frame to keep the tapped tab in place and jumps on phones */
+@media (max-width:767px){:where(.okl) #qpods .wx-it:not(.open) .wx-x{transition:none}}
 @media (min-width:768px){
   :where(.okl) .offers .wx-it.open::before{background:radial-gradient(circle at 0 0,transparent 23.5px,#1C1038 24px)}
   :where(.okl) .offers .wx-it.open::after{background:radial-gradient(circle at 0 100%,transparent 23.5px,#1C1038 24px)}
