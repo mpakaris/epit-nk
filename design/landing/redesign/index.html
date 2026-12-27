@@ -35,6 +35,7 @@ a{color:inherit}
 .btn:active{transform:scale(.97)}
 .btn.w{background:#fff;color:var(--denim-deep)}
 .btn.k{background:var(--ink);color:#fff}
+.btn.b{background:var(--denim);color:#fff}
 
 .cloth{position:relative;color:#fff;background-color:var(--denim);
   background-image:repeating-linear-gradient(118deg,rgba(255,255,255,.055) 0 1px,transparent 1px 3px),repeating-linear-gradient(28deg,rgba(8,18,56,.10) 0 1px,transparent 1px 4px)}
@@ -229,6 +230,7 @@ a{color:inherit}
 
 /* story */
 .story{overflow-x:clip;background:var(--chalk);padding-top:84px}
+.story .intro .btn{margin-top:24px}
 .story .intro h2{max-width:13em}.story .intro h3{margin-top:18px;color:var(--denim)}
 .story .intro p{margin-top:16px;color:var(--ink2);font-size:18px;max-width:26em}
 .track{position:relative;height:500vh;height:500svh;margin-top:8px}
@@ -535,8 +537,8 @@ dialog h2{font-size:28px}dialog p{margin:10px 0 20px;color:var(--ink2)}dialog .b
   .cap h3{font-size:clamp(25px,2.5vw,33px);color:#59606F;transition:color .3s}
   .cap .k{margin:0 0 2px;color:#59606F}
   .cap .x{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
-  .cap .x p{overflow:hidden;margin:0;font-size:18px;max-width:27em}
-  .cap.cur .x{grid-template-rows:1fr}.cap.cur .x p{padding-top:9px}
+  .cap .x>*{overflow:hidden;margin:0;font-size:18px;max-width:27em}
+  .cap.cur .x{grid-template-rows:1fr}.cap.cur .x>*{padding-top:9px}
   .cap.cur h3{color:var(--ink)}.cap.cur .k{color:var(--denim)}
   .fit{flex:none;width:auto}
   .pre{padding:120px 0}.pre .wrap{grid-template-columns:1.25fr .75fr;gap:64px;align-items:center}.pre p{font-size:19px}.pre li{font-size:18px}
@@ -623,8 +625,9 @@ dialog h2{font-size:28px}dialog p{margin:10px 0 20px;color:var(--ink2)}dialog .b
 .cap{--col:#0891B2;--tint:#DDF3F8;--tink:#0B5A70}
 .cap:nth-of-type(2){--col:#0A7F72;--tint:#D9F2EE;--tink:#0A5C53}
 .cap:nth-of-type(3){--col:#6D3FD1;--tint:#EDE7FB;--tink:#4A2796}
-.cap:nth-of-type(4){--col:#C2410C;--tint:#FCE7DA;--tink:#8A2F09}
+.cap:nth-of-type(4){--col:#1D4ED8;--tint:#DEE8FD;--tink:#1E3A8A}
 .cap:nth-of-type(5){--col:#1F2A3C;--tint:#DFE3EC;--tink:#1F2A3C}
+.cap:nth-of-type(6){--col:#BE185D;--tint:#FCE4EF;--tink:#8F1247}
 
 /* Pre-Check: the real screens, on your phone and on the client's */
 .scr.flow>.strip,.scr.flow>.steps,.scr.flow>.view{display:none}
@@ -840,6 +843,61 @@ dialog h2{font-size:28px}dialog p{margin:10px 0 20px;color:var(--ink2)}dialog .b
 .pf .pj-play{position:absolute;left:50%;top:50%;translate:-50% -50%;width:56px;height:56px;border-radius:28px;background:rgba(14,17,22,.75);display:grid;place-items:center;font-size:20px;transition:opacity .3s}.pf .pj-film.open .pj-play{opacity:0}
 .pf .pj-line{margin:0 14px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}.pf .pj-line u{display:block;height:100%;width:0;border-radius:2px;background:#fff}.pf .pj-line u.open{animation:pj-line 4.6s linear both}@keyframes pj-line{to{width:100%}}
 .pf .pj-time{margin:0 14px;font-weight:700}
+
+.cap .fu-list{margin:10px 0 0;padding-left:20px;list-style:disc;color:var(--ink2);font-size:17px;line-height:1.45}.cap .fu-list li{margin-top:6px}.cap .fu-list li::marker{color:var(--col)}
+/* follow-up screens */
+.scr.flow:has(.pf:not([hidden]) .s.fu.on){background:#3B0A20}
+.pf .s.fu{background:#3B0A20}.pf .fu .hd,.pf .fu .btn2{background:#BE185D}.pf .fu .sv-sheet .btn2{margin-top:auto}.pf .fu .bd .note{color:#0E1116}
+.pf .fu-ask{display:flex;align-items:center;gap:10px;font-weight:700;background:#FCE4EF;border-radius:13px;padding:10px}.pf .fu-ask i{font-style:normal;width:22px;text-align:center}
+.pf .fu-ask span{margin-left:auto}.pf .fu-ask u{display:block;width:36px;height:20px;border-radius:10px;background:#B0ADA6;position:relative}.pf .fu-ask u::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#fff}.pf .fu-ask u.on{background:#BE185D}.pf .fu-ask u.on::after{left:18px}
+.pf .fu .bd .note{margin-top:auto}.pf .fu .bd .note+.btn2{margin-top:0}
+.pf .fu-mail{font-size:14px;line-height:1.5}
+.pf .fu-stars{font-size:38px;letter-spacing:4px;text-align:center;color:#D6D3CB}.pf .fu-stars u{text-decoration:none;color:#F59E0B}
+.pf .fu-small{font-size:20px;text-align:left}
+.pf .fu-pre,.pf .fu-text{white-space:pre-line}.pf .fu-text{min-height:150px}
+.pf .fu-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.pf .fu-cal b{font-size:10px;color:#8A8E96}
+.pf .fu-cal i{font-style:normal;font-weight:700;font-size:12px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}.pf .fu-cal i.on{background:#BE185D;color:#fff}
+.pf .fu-ev{border-left:4px solid #BE185D}
+.pf .fu-rev{display:flex;flex-direction:column;align-items:center;gap:6px}.pf .fu-rev>b{font:800 20px var(--disp)}
+.pf .fu-word{font:700 30px/1 var(--disp);display:flex}.pf .fu-word i{font-style:normal}.pf .fu-g{width:92px;height:92px;margin:6px 0}
+.pf .fu-pick{position:absolute;inset:0;z-index:3;display:grid;align-content:center;padding:0 12px;background:rgba(6,10,16,.55);visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s}.pf .fu-pick.open{visibility:visible;opacity:1}
+.pf .fu-pk{background:#fff;color:#0E1116;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 40px -12px rgba(0,0,0,.45)}
+.pf .fu-pkh{display:flex;justify-content:space-between;align-items:center;font:700 16px var(--disp)}.pf .fu-pkh i{width:32px;height:32px;border-radius:16px;background:#FCE4EF;color:#8F1247;display:grid;place-items:center;font-style:normal;transition:transform .15s}
+.pf .fu-pk .btn2{margin:0;min-height:40px}
+
+/* the open step and its phone share one colour, so they read as one */
+.plumb{z-index:2}
+.cap.cur{background:color-mix(in srgb,var(--col) 78%,#000);border-radius:22px;border-top-color:transparent}.cap.cur+.cap{border-top-color:transparent}
+@media (min-width:768px){
+  .stage{gap:0;height:auto;min-height:0;align-items:stretch}
+  .caps{align-self:flex-start;flex:0 1 60%;max-width:60%;min-width:0}
+  .stage>.fit{align-items:flex-start;padding:24px 0;min-width:316px}.stage>.fit>div{position:sticky;top:max(88px,calc((100svh - 562px) / 2))}
+  .cap.cur{border-radius:22px 0 0 22px}
+  .fit{flex:1;align-self:stretch;align-items:center;margin-bottom:0;border-radius:0 32px 32px 0;background:color-mix(in srgb,var(--on,#0891B2) 78%,#000);transition:background .3s}
+}
+/* white on the dark step colour; a light edge keeps the string and the phone frame visible */
+.cap.cur h3,.cap.cur .x p,.cap.cur .x li{color:#fff}.cap.cur .x li::marker{color:#fff}
+.cap.cur .k{background:#fff;color:var(--tink)}
+.fit .ph{box-shadow:0 0 0 2px rgba(255,255,255,.55),0 26px 50px -20px rgba(0,0,0,.6)}
+
+/* round every corner of the joined shape, the inside ones too */
+@media (min-width:768px){
+  .fit{border-radius:32px}
+  .stage:has(.cap.cur:first-of-type)>.fit{border-top-left-radius:0}
+  .stage:has(.cap.cur:last-of-type)>.fit{border-bottom-left-radius:0}
+  .cap.cur:not(:first-of-type)::before,.cap.cur:not(:last-of-type)::after{content:"";position:absolute;right:0;width:24px;height:24px;pointer-events:none}
+  .cap.cur:not(:first-of-type)::before{bottom:100%;background:radial-gradient(circle at 0 0,transparent 23.5px,color-mix(in srgb,var(--col) 78%,#000) 24px)}
+  .cap.cur:not(:last-of-type)::after{top:100%;background:radial-gradient(circle at 0 100%,transparent 23.5px,color-mix(in srgb,var(--col) 78%,#000) 24px)}
+}
+/* the open block starts right of the plumb line, so the plumb stays on the light background */
+.cap.cur{margin-left:32px;padding-left:14px}
+@media (min-width:768px){.cap.cur{margin-left:28px;padding-left:16px}}
+/* the pointer and its ripple on the story phone */
+.sfg,.sfg-rip{display:none}.scr.flow>.sfg,.scr.flow>.sfg-rip{display:block}
+.sfg-rip{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:22px;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(14,17,22,.45),inset 0 0 0 1.5px rgba(14,17,22,.45);opacity:0;z-index:8;pointer-events:none}
+/* one ripple for every click on the page */
+.rip{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:22px;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(14,17,22,.45),inset 0 0 0 1.5px rgba(14,17,22,.45);opacity:0;z-index:8;pointer-events:none}
+.qs .fg.qdot{transition:transform .55s var(--ease),opacity .2s}.qrip.go{animation:qrip .45s ease-out}@keyframes qrip{from{opacity:1;scale:1}to{opacity:0;scale:2.7}}
 </style>
 </head>
 <body>
@@ -1099,7 +1157,7 @@ dialog h2{font-size:28px}dialog p{margin:10px 0 20px;color:var(--ink2)}dialog .b
         <div class="pc"><b>Kovács bathroom</b><small>Mrs Kovács</small><ul><li class="got"><span>Enquiry</span><u style="background:#0891B2"></u><i style="background:#0891B2"><svg><use href="#tick"/></svg></i></li><li class="got"><span>Survey</span><u style="background:#0A7F72"></u><i style="background:#0A7F72"><svg><use href="#tick"/></svg></i></li><li class="got"><span>Quote</span><u style="background:#6D3FD1"></u><i style="background:#6D3FD1"><svg><use href="#tick"/></svg></i></li><li class="got"><span>Project</span><u style="background:#1F2A3C"></u><i style="background:#1F2A3C"><svg><use href="#plus"/></svg></i></li><li class="off"><span>Follow-up</span><u style="background:#CFCBC0"></u><i style="background:#EDEBE5"></i></li></ul></div><div class="pc"><b>Bakos terrace</b><small>Péter Bakos</small><ul><li class="got"><span>Enquiry</span><u style="background:#0891B2"></u><i style="background:#0891B2"><svg><use href="#tick"/></svg></i></li><li class="got"><span>Survey</span><u style="background:#0A7F72"></u><i style="background:#0A7F72"><svg><use href="#tick"/></svg></i></li><li class="got"><span>Quote</span><u style="background:#6D3FD1"></u><i style="background:#6D3FD1"><svg><use href="#plus"/></svg></i></li><li class="off"><span>Project</span><u style="background:#CFCBC0"></u><i style="background:#EDEBE5"></i></li><li class="off"><span>Follow-up</span><u style="background:#CFCBC0"></u><i style="background:#EDEBE5"></i></li></ul></div></div><div class="pd co"><div class="ps"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20q0-6 6-6t6 6M16 5q3 1 2 5M18 14q3 1 3 6"/></svg></i><span><b>Our crew</b><small>Collective, 3 people</small></span></div><div class="pc"><b>Tóth kitchen</b><small>Anna Tóth</small><ul><li class="got"><span>Enquiry</span><u style="background:#0891B2"></u><i style="background:#0891B2"><svg><use href="#plus"/></svg></i></li><li class="off"><span>Survey</span><u style="background:#CFCBC0"></u><i style="background:#EDEBE5"></i></li><li class="off"><span>Quote</span><u style="background:#CFCBC0"></u><i style="background:#EDEBE5"></i></li><li class="off"><span>Project</span><u style="background:#CFCBC0"></u><i style="background:#EDEBE5"></i></li><li class="off"><span>Follow-up</span><u style="background:#CFCBC0"></u><i style="background:#EDEBE5"></i></li></ul></div></div></div><svg class="jug" viewBox="0 0 160 130" aria-hidden="true"><path d="M42 130q0-34 24-38h28q24 4 24 38z" fill="#F6F7FA"/><path d="M62 98h36l5 32H57z" fill="#3458B3"/><path d="M52 104Q22 112 20 78M108 104q30 8 32-26" fill="none" stroke="#F6F7FA" stroke-width="14" stroke-linecap="round"/><circle cx="20" cy="72" r="9" fill="#EEBB93"/><circle cx="140" cy="72" r="9" fill="#EEBB93"/><circle cx="80" cy="66" r="24" fill="#EEBB93"/><path d="M55 58q0-25 25-25t25 25z" fill="#B8352A"/><path d="M52 57h56v7H52z" fill="#8F261D"/><circle cx="71" cy="69" r="3" fill="#1A2130"/><circle cx="89" cy="69" r="3" fill="#1A2130"/><path d="M67 79q7-5 13 0q6-5 13 0q-6 6-13 2q-7 4-13-2z" fill="#5B3A26"/><ellipse class="m-o" cx="80" cy="86" rx="4" ry="3" fill="#7F231A"/><g class="m-ang"><path d="M62 60l15 6M98 60l-15 6" stroke="#5B3A26" stroke-width="3" stroke-linecap="round"/><path d="M72 89q8-7 16 0" fill="none" stroke="#7F231A" stroke-width="3" stroke-linecap="round"/></g><path class="m-gl" d="M72 83q8 11 16 0z" fill="#7F231A"/><g class="m-ph"><rect x="128" y="36" width="28" height="48" rx="6" fill="#0A0C11" stroke="#ECEFF5" stroke-width="2"/><rect x="132" y="42" width="20" height="34" rx="2" fill="#EEF1F7"/><circle cx="138" cy="80" r="7" fill="#EEBB93"/></g></svg><i class="chip" style="--c:#0891B2"><svg viewBox="0 0 44 44"><path d="M7 44q1-12 15-12t15 12z" fill="#B8352A"/><circle cx="22" cy="21" r="10.5" fill="#EEBB93"/><path d="M9 26Q7 6 22 6t13 20l-5 2V17q-9 1-15-4l-1 15z" fill="#6B3A22"/><circle cx="18" cy="21" r="1.6" fill="#1A2130"/><circle cx="26" cy="21" r="1.6" fill="#1A2130"/><path d="M18.5 26q3.500 3 7 0" fill="none" stroke="#7F231A" stroke-width="1.600" stroke-linecap="round"/></svg></i><i class="chip" style="--c:#6D3FD1"><svg viewBox="0 0 44 44"><path d="M7 44q1-12 15-12t15 12z" fill="#F6F7FA"/><circle cx="22" cy="21" r="10.5" fill="#E3A87C"/><path d="M12 19q-1-13 10-13t10 13q-3-6-10-6t-10 6z" fill="#2A2320"/><circle cx="18" cy="21" r="1.6" fill="#1A2130"/><circle cx="26" cy="21" r="1.6" fill="#1A2130"/><path d="M18.5 26q3.500 3 7 0" fill="none" stroke="#7F231A" stroke-width="1.600" stroke-linecap="round"/><path d="M13 24q2 10 9 10t9-10q-4 3-9 3t-9-3z" fill="#5B3A26"/></svg></i><i class="chip" style="--c:#0A7F72"><svg viewBox="0 0 44 44"><path d="M7 44q1-12 15-12t15 12z" fill="#1F2A3C"/><circle cx="22" cy="21" r="10.5" fill="#F3C9A5"/><path d="M8 34Q5 6 22 6t14 28h-6V18q-10 0-15-5l-1 21z" fill="#C98A2E"/><circle cx="18" cy="21" r="1.6" fill="#1A2130"/><circle cx="26" cy="21" r="1.6" fill="#1A2130"/><path d="M18.5 26q3.500 3 7 0" fill="none" stroke="#7F231A" stroke-width="1.600" stroke-linecap="round"/></svg></i><i class="chip" style="--c:#1F2A3C"><svg viewBox="0 0 44 44"><path d="M7 44q1-12 15-12t15 12z" fill="#0891B2"/><circle cx="22" cy="21" r="10.5" fill="#C98E66"/><circle cx="22" cy="7" r="5" fill="#1A1A1A"/><path d="M11 22q-1-14 11-14t11 14q-4-9-11-9t-11 9z" fill="#1A1A1A"/><circle cx="18" cy="21" r="1.6" fill="#1A2130"/><circle cx="26" cy="21" r="1.6" fill="#1A2130"/><path d="M18.5 26q3.500 3 7 0" fill="none" stroke="#7F231A" stroke-width="1.600" stroke-linecap="round"/></svg></i><i class="chip" style="--c:#0891B2"><svg viewBox="0 0 44 44"><path d="M7 44q1-12 15-12t15 12z" fill="#2B4C9F"/><circle cx="22" cy="21" r="10.5" fill="#F0C3A0"/><path d="M12 21q0-4 2-6M32 21q0-4-2-6" stroke="#9AA0AA" stroke-width="3" fill="none"/><circle cx="18" cy="21" r="1.6" fill="#1A2130"/><circle cx="26" cy="21" r="1.6" fill="#1A2130"/><path d="M18.5 26q3.500 3 7 0" fill="none" stroke="#7F231A" stroke-width="1.600" stroke-linecap="round"/><g fill="none" stroke="#1A2130" stroke-width="1.3"><circle cx="18" cy="21" r="3.6"/><circle cx="26" cy="21" r="3.6"/><path d="M21.6 21h.8"/></g></svg></i><i class="chip" style="--c:#0A7F72"><svg viewBox="0 0 44 44"><path d="M7 44q1-12 15-12t15 12z" fill="#D97706"/><circle cx="22" cy="21" r="10.5" fill="#A66E4C"/><path d="M12 19q-1-13 10-13t10 13q-3-6-10-6t-10 6z" fill="#1A1A1A"/><circle cx="18" cy="21" r="1.6" fill="#1A2130"/><circle cx="26" cy="21" r="1.6" fill="#1A2130"/><path d="M18.5 26q3.500 3 7 0" fill="none" stroke="#7F231A" stroke-width="1.600" stroke-linecap="round"/></svg></i><i class="chip" style="--c:#6D3FD1"><svg viewBox="0 0 44 44"><path d="M7 44q1-12 15-12t15 12z" fill="#F6F7FA"/><circle cx="22" cy="21" r="10.5" fill="#EEBB93"/><circle cx="22" cy="7" r="5" fill="#A63D24"/><path d="M11 22q-1-14 11-14t11 14q-4-9-11-9t-11 9z" fill="#A63D24"/><circle cx="18" cy="21" r="1.6" fill="#1A2130"/><circle cx="26" cy="21" r="1.6" fill="#1A2130"/><path d="M18.5 26q3.500 3 7 0" fill="none" stroke="#7F231A" stroke-width="1.600" stroke-linecap="round"/><g fill="none" stroke="#1A2130" stroke-width="1.3"><circle cx="18" cy="21" r="3.6"/><circle cx="26" cy="21" r="3.6"/><path d="M21.6 21h.8"/></g></svg></i><i class="chip" style="--c:#1F2A3C"><svg viewBox="0 0 44 44"><path d="M7 44q1-12 15-12t15 12z" fill="#6D3FD1"/><circle cx="22" cy="21" r="10.5" fill="#F3C9A5"/><path d="M12 19q-1-13 10-13t10 13q-3-6-10-6t-10 6z" fill="#4A2E1E"/><circle cx="18" cy="21" r="1.6" fill="#1A2130"/><circle cx="26" cy="21" r="1.6" fill="#1A2130"/><path d="M18.5 26q3.500 3 7 0" fill="none" stroke="#7F231A" stroke-width="1.600" stroke-linecap="round"/></svg></i><s class="sheet" style="--x:-4px;--y:370px;--r:-12deg;--d:0.00s"></s><s class="sheet" style="--x:34px;--y:382px;--r:8deg;--d:0.49s"></s><s class="sheet" style="--x:72px;--y:368px;--r:-5deg;--d:0.98s"></s><s class="sheet" style="--x:112px;--y:384px;--r:11deg;--d:0.35s"></s><s class="sheet" style="--x:150px;--y:378px;--r:-3deg;--d:0.84s"></s><s class="sheet" style="--x:188px;--y:386px;--r:-10deg;--d:0.21s"></s><s class="sheet" style="--x:226px;--y:370px;--r:7deg;--d:0.70s"></s><s class="sheet" style="--x:264px;--y:382px;--r:-8deg;--d:0.07s"></s><s class="sheet" style="--x:302px;--y:368px;--r:13deg;--d:0.56s"></s><s class="sheet" style="--x:12px;--y:340px;--r:14deg;--d:1.05s"></s><s class="sheet" style="--x:58px;--y:350px;--r:-15deg;--d:0.42s"></s><s class="sheet" style="--x:256px;--y:348px;--r:10deg;--d:0.91s"></s><s class="sheet" style="--x:292px;--y:336px;--r:-6deg;--d:0.28s"></s><s class="sheet" style="--x:96px;--y:392px;--r:4deg;--d:0.77s"></s><s class="sheet" style="--x:206px;--y:396px;--r:-13deg;--d:0.14s"></s><s class="sheet" style="--x:160px;--y:270px;--r:-14deg;--d:0.63s"></s></div></div></section>
 
 <section class="story" id="story">
-  <div class="wrap intro"><h2>Every step aligned.</h2><h3>This is how a job goes with OkosSzaki.</h3></div>
+  <div class="wrap intro"><h2>Every step aligned.</h2><h3>This is how a job goes with OkosSzaki.</h3><button class="btn b" data-demo>Start first job for free</button></div>
   <div class="track" id="track">
     <div class="stage" id="stage">
       <div class="caps">
@@ -1109,6 +1167,7 @@ dialog h2{font-size:28px}dialog p{margin:10px 0 20px;color:var(--ink2)}dialog .b
         <article class="cap"><b class="k">Offer</b><h3>Finish the quote by the time you reach your car.</h3><div class="x"><p>Your survey and your templates are the basis. Adjust where necessary and send the quote.</p></div><button class="hit" aria-label="Show this step: Finish the quote by the time you reach your car."></button></article>
         <article class="cap"><b class="k">Accept</b><h3>The client receives the offer in their portal.</h3><div class="x"><p>They see the details and can accept with one click. You get a notification and can plan the work.</p></div><button class="hit" aria-label="Show this step: The client receives the offer in their portal."></button></article>
         <article class="cap"><b class="k">Project</b><h3>Every record in one place.</h3><div class="x"><p>Track your expenses, upload your material invoices and have them read automatically, and keep the overview at any time.<br><br>As a bonus: keep your client updated. Share information in the client portal and write daily log entries, so they can follow the progress.</p></div><button class="hit" aria-label="Show this step: Every record in one place."></button></article>
+        <article class="cap"><b class="k">Follow-up</b><h3>Keep your clients coming back.</h3><div class="x"><div><ul class="fu-list"><li>Stay in touch after the job is done</li><li>Ask for ratings and referrals</li><li>Find out what they are planning next</li></ul></div></div><button class="hit" aria-label="Show this step: Keep your clients coming back."></button></article>
       </div>
       <div class="fit"><div>
         <div class="ph" id="ph"><div class="scr">
@@ -1262,6 +1321,7 @@ const taps=[[-.25,$('#hgo')],[.8,$('#hnew')],[4.1,mic],[6.7,blk],[7.9,$('#hsend'
 const spot=e=>{let x=e.offsetWidth/2,y=e.offsetHeight/2;while(e&&e!==hs){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return[x,y]};
 const rows=[[5.2,111125],[5.4,301625],[5.6,57150],[6.85,54864]]; // [appears at, amount with 27% VAT]
 const LAND=10.8,URL='www.okosszaki.hu',url=$('#hurl'),caret=$('.url u'),keys=$$('.kb [data-k]');
+const hrip=document.createElement('div');hrip.className='rip';fg.before(hrip);
 const hero=T=>{
   const t=T-O;
   const on=(c,v)=>hs.classList.toggle(c,v);
@@ -1298,9 +1358,10 @@ const hero=T=>{
   env.style.opacity=out?clamp((t-8.55)/.12)*(1-clamp((t-9.2)/.12)):t<LAND?clamp((t-9.7)/.1):0;
   env.style.transform=`translate(${ex.toFixed(1)}px,${ey.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
   // finger
-  let o=0;
+  let o=0;hrip.style.opacity=0;
   for(const a of taps){
     const [at,el]=a,d=t-at;el.classList.toggle('tap',d>=0&&d<.12);
+    if(d>=0&&d<.45){const [x,y]=a[2]||spot(el),r=d/.45;hrip.style.opacity=1-r;hrip.style.transform=`translate(${x}px,${y}px) scale(${1+r*1.7})`}
     if(d>-.75&&d<.4){
       if(d<0||!a[2])a[2]=spot(el);
       const [x,y]=a[2],k=clamp((d+.75)/.6),e=1-Math.pow(1-k,3);
@@ -1353,8 +1414,8 @@ acc($('#qpods'),'.pk','.hd');
 acc($('#plans'),'.pl','.ph1',()=>!desk.matches);
 
 /* story */
-const track=$('#track'),stage=$('#stage'),caps=$$('.cap'),scs=$$('.sc'),steps=$$('#steps button'),N=5,stepOf=[0,1,2,2,3],capOf=[0,1,2,4];
-const clocks=['7:40','16:10','17:05','20:15','11:30'];
+const track=$('#track'),stage=$('#stage'),caps=$$('.cap'),scs=$$('.sc'),steps=$$('#steps button'),N=6,stepOf=[0,1,2,2,3],capOf=[0,1,2,4];
+const clocks=['7:40','16:10','17:05','20:15','11:30','10:05'];
 const say=$('#say'),full=say.dataset.say;
 let idx=-1;
 const setState=(i,p)=>{
@@ -1365,7 +1426,7 @@ const setState=(i,p)=>{
         steps.forEach((b,k)=>{const s=stepOf[i];b.classList.toggle('on',k<=s);b.classList.toggle('now',k===s);b.setAttribute('aria-current',k===s?'step':'false')});
     put($('#clock'),clocks[i]);
   }
-  $$('[data-at]',scs[i]).forEach(e=>e.classList.toggle('on',p>=+e.dataset.at));
+  (scs[i]?$$('[data-at]',scs[i]):[]).forEach(e=>e.classList.toggle('on',p>=+e.dataset.at));
   if(i===1)put(say,full.slice(0,Math.round(full.length*clamp((p-.04)/.42))));
   if(i===2)put($('#total'),ft(524764*(1-Math.pow(1-clamp((p-.08)/.42),2))));
   $('#big').classList.toggle('fin',i>3||i===3&&p>=.4);
@@ -1446,9 +1507,17 @@ const players=phones.map(p=>{
     if(type){const full=type.dataset.type;type.textContent='';
       for(let c=1;c<=full.length;c++)later(()=>type.textContent=full.slice(0,c),.3+c*(dur-1.2)/full.length)}
     if(tap){later(()=>{tap.classList.add('tapping');if('sel' in tap.dataset)tap.classList.add('picked')},dur-.45);later(()=>tap.classList.remove('tapping'),dur-.2)}
+    $$('.qdot,.qrip',p).forEach(e=>e.remove());
+    if(tap){const dot=document.createElement('div'),rip=document.createElement('div');dot.className='fg qdot';rip.className='rip qrip';
+      let to;
+      later(()=>{const a=s.getBoundingClientRect(),b=tap.getBoundingClientRect(),k=a.width/s.offsetWidth||1;to=[(b.left+b.width/2-a.left)/k,(b.top+b.height/2-a.top)/k];
+        dot.style.transform=`translate(${to[0]+46}px,${to[1]+70}px)`;s.append(rip,dot);dot.getBoundingClientRect();
+        dot.style.opacity=1;dot.style.transform=`translate(${to[0]}px,${to[1]}px)`},Math.max(0,dur-1.15));
+      later(()=>{dot.style.transform=`translate(${to[0]}px,${to[1]}px) scale(.76)`;rip.style.translate=`${to[0]}px ${to[1]}px`;rip.classList.add('go')},dur-.45);
+      later(()=>dot.style.opacity=0,dur-.2)}
     later(()=>show((i+1)%scr.length),dur);
   };
-  const stop=()=>{tm.forEach(clearTimeout);tm=[]};
+  const stop=()=>{tm.forEach(clearTimeout);tm=[];$$('.qdot,.qrip',p).forEach(e=>e.remove())};
   return {start:()=>{if(!tm.length)show(0)},stop,still:()=>{stop();scr.forEach((s,k)=>s.classList.toggle('on',k===scr.length-1))},
     at:i=>{stop();show(i);stop();const t=$('[data-type]',scr[i]);if(t)t.textContent=t.dataset.type}};
 });
@@ -1465,7 +1534,8 @@ else{const pods=$$('#qpods .pk');let seen=false,cur=-1;
 {const box=$('.caps'),pl=$('.plumb'),cs=$$('.cap');let last=-1;
 const hang=()=>{const i=Math.max(0,cs.findIndex(c=>c.classList.contains('cur')));
   // the tip of the bob ends where the text of the open step ends
-  const c=cs[i],p=$('p',c);
+  const c=cs[i],p=$('.x>*',c);
+  $('#stage').style.setProperty('--on',getComputedStyle(c).getPropertyValue('--col'));
   pl.style.setProperty('--y',c.offsetTop+p.offsetTop+p.offsetHeight-38+'px');
   if(i!==last){last=i;pl.classList.remove('swing');void pl.offsetWidth;pl.classList.add('swing')}};
 const mo=new MutationObserver(hang),ro=new ResizeObserver(hang);
@@ -1493,7 +1563,7 @@ movies[0]=[
  [2.4,0,home('',start.outerHTML+cards[1].outerHTML),'home'],
  [4.6,0,say,'hs say'],
  [2.4,0,own(4,'Review questions',`<span class="mut">The client will see these.</span><div class="w" data-in=".2"><b>1. Which floor, and is there a lift?</b></div><div class="w" data-in=".5"><b>2. How old are the water pipes?</b></div><div class="w" data-in=".8"><b>3. Is there a window in the bathroom?</b></div><div class="btn2" data-tap="1.9">Continue</div>`)],
- [3,0,own(5,'Send link',`<div class="w"><span class="l">Send by email</span><div class="f" data-type="kovacs.anna@gmail.com" data-at0=".3" data-dur="1"></div><div class="btn2" data-tap="1.6">Send</div></div><div class="w"><span class="l">SMS / Viber / WhatsApp</span><div class="btn2">Copy link</div></div><div class="note" data-in="2"><i>✓</i><span>Email sent!</span></div>`)],
+ [3,0,own(5,'Send link',`<div class="note" data-in="2"><i>✓</i><span>Email sent!</span></div><div class="w"><span class="l">Send by email</span><div class="f" data-type="kovacs.anna@gmail.com" data-at0=".3" data-dur="1"></div><div class="btn2" data-tap="1.6">Send</div></div><div class="w"><span class="l">SMS / Viber / WhatsApp</span><div class="btn2">Copy link</div></div>`)],
  [1.2,1,'','turn'],
  [2.4,1,cli(`<div class="mid"><b style="font:700 21px var(--disp)">A few short questions about the job</b><span class="mut">About 2–3 minutes. You can add photos.</span></div><div class="btn2" data-tap="1.8">Let’s start</div>`)],
  [2.8,1,cli(`<b style="font:700 19px/1.3 var(--disp)">Is there a window in the bathroom?</b><div class="opt" data-pick="1">Yes</div><div class="opt">No</div><div class="opt">I don’t know</div><div class="btn2" data-tap="2.2">Next</div>`,'3 / 4')],
@@ -1552,7 +1622,7 @@ const ofPrice=(a,b,name,from,to)=>svSheet(a,b,`<b>${name}</b><span class="l">Uni
 movies[2]=[
  [2.8,0,svPage('0:.5,1.4:1',done+done2+svCard(0,3,T3,svItem(0,'Lay wall tiles','18 m²')+svItem(0,'Lay floor tiles','8 m²'))).replace(/<div class="sv-new"[^>]*>\+ New section<\/div>/,'<div class="of-make" data-tap="2.1">Create offer</div>'),'sur'],
  [9.6,0,`${ofHead}<div class="sv-view"><div class="sv-list" data-scroll="0:0,4.4:0,5.2:1,8:1,8.8:0">${ofCards}</div></div>${ofTotal('<span data-swap="3.5|585 470~7.3|574 040">581 660</span>')}<div class="btn2 of-send" data-tap="9.2">Send offer</div>${ofPrice(1.8,3.5,'Fit the shower tray','45 000','48 000')}${ofPrice(5.6,7.3,'Lay wall tiles','9 500','9 000')}`,'ofr'],
- [3.8,0,`${ofHead}<div class="bd">${ofTotal('574 040')}<div class="w"><span class="l">Send by email</span><div class="f" data-type="kovacs.anna@gmail.com" data-at0=".3" data-dur=".8"></div><div class="btn2" data-tap="1.6">Send</div></div><div class="note" data-in="2"><i>✓</i><span>Offer sent<small>Mrs Kovács can accept it on her phone</small></span></div></div>`,'ofr']];
+ [3.8,0,`${ofHead}<div class="bd">${ofTotal('574 040')}<div class="note" data-in="2"><i>✓</i><span>Offer sent<small>Mrs Kovács can accept it on her phone</small></span></div><div class="w"><span class="l">Send by email</span><div class="f" data-type="kovacs.anna@gmail.com" data-at0=".3" data-dur=".8"></div><div class="btn2" data-tap="1.6">Send</div></div></div>`,'ofr']];
 /* Accept: she logs in with email and code, reads the offer, accepts; he is told */
 const pLogo=`<div class="acx-logo">okosszaki<span>.</span></div>`;
 const pNote=(at,tap,icon,title,sub)=>`<div class="note" data-in="${at}"${tap?` data-tap="${tap}"`:''}><i>${icon}</i><span>${title}<small>${sub}</small></span></div>`;
@@ -1617,6 +1687,29 @@ movies[4]=[
  [1.2,1,'','turn'],
  [3,1,pNote(.4,2.1,'✉','New diary entry: Kovács bathroom','Shower wall is tiled'),'acx'],
  [13,1,`<div class="acx-bar"><b class="acx-brand">okosszaki<span>.</span></b><em>Log out</em></div><div class="pj-portal"><small>‹ Back to projects</small><b>Kovács bathroom</b><div class="pj-tabs"><i>Quote</i><i class="on">Diary</i></div></div><div class="pj-client">${pjEntry(0).replace('<svg','<svg data-tap="2.6"')}</div>${pjGal}`,'acx dash2']];
+/* Follow-up: one email with three asks, her reply, and the call goes in his calendar */
+const fuCard=accCard.cloneNode(true),fuLi=$$('li',fuCard),fuPlus=$('i',fuLi[4]);
+fuLi[3].classList.remove('off');$('u',fuLi[3]).style.background=$('i',fuLi[3]).style.background='#263248';$('i',fuLi[3]).innerHTML=doneMark;
+fuLi[4].classList.remove('off');$('u',fuLi[4]).style.background=fuPlus.style.background='#BE185D';fuPlus.innerHTML='<svg><use href="#plus"/></svg>';fuPlus.dataset.tap='1.6';
+const fuHead=(small,title)=>`<div class="hd"><div class="top"><i>‹</i><i>⋯</i></div><small>${small}</small><b>${title}</b></div>`;
+const fuAsk=(icon,text,at)=>`<div class="fu-ask" data-tap="${at}"><i>${icon}</i>${text}<span data-swap="${at+.15}|<u class=on></u>"><u></u></span></div>`;
+const fuMail='Would you give us a 5-star rating on Google?\n\nAre you planning any further projects in the near future?\n\nIs there someone you know you could refer us to?';
+const fuReply='I gave you 5 stars on Google.\n\nWe are planning to remodel our kitchen this year.\n\nDo you mind calling me back in a couple of months?';
+const fuDays='<i></i>'.repeat(0)+Array.from({length:31},(_,n)=>n?`<i>${n+1}</i>`:'<i class="on">1</i>').join('');
+movies[5]=[
+ [2.4,0,home('',fuCard.outerHTML+cards[1].outerHTML),'home'],
+ [5.6,0,`${fuHead('Follow-up','After the work')}<div class="bd"><div class="w"><span class="l">One email to Mrs Kovács</span>${fuAsk('★','A rating on Google',.8)}${fuAsk('🔨','Your next project',1.6)}${fuAsk('🤝','Someone you know',2.4)}</div><div class="note" data-in="4"><i>✓</i><span>Email sent</span></div><div class="btn2" data-tap="3.6">Send email</div></div>`,'fu'],
+ [1.2,1,'','turn'],
+ [3,1,pNote(.4,2.1,'✉','Thank you for your trust','A short question after the work'),'acx'],
+ // her side: stars first, then the reply
+ [11.6,1,`${pLogo}<div class="w cp-card fu-mail" data-add="0"><b class="acx-t">Dear Mrs Kovács,</b><span class="fu-pre">${fuMail}</span><div class="btn2" data-tap="3.2">★ Rate us on Google</div></div>`
+   +`<div class="sv-over" data-win="3.5,5.8"><div class="sv-sheet"><div class="fu-rev"><b>Review us on</b><span class="fu-word"><i style="color:#4285F4">G</i><i style="color:#EA4335">o</i><i style="color:#FBBC05">o</i><i style="color:#4285F4">g</i><i style="color:#34A853">l</i><i style="color:#EA4335">e</i></span><svg class="fu-g" viewBox="0 0 48 48" fill="none" stroke-width="9"><path d="M37 11.5A18 18 0 0 0 8.4 15" stroke="#EA4335"/><path d="M8.4 15a18 18 0 0 0 0 18" stroke="#FBBC05"/><path d="M8.4 33A18 18 0 0 0 36 37" stroke="#34A853"/><path d="M36 37a18 18 0 0 0 6-13H25" stroke="#4285F4"/></svg></div><div class="fu-stars" data-swap="4.2|<u>★★★★★</u>">★★★★★</div><div class="btn2" data-tap="5.2">Post</div></div></div>`
+   +`<div class="sv-over" data-win="6.2,11"><div class="sv-sheet"><b>Reply</b><div class="f fu-text" data-type="${fuReply}" data-at0="6.6" data-dur="3.2"></div><div class="btn2" data-tap="10.4">Send</div></div></div>`,'acx'],
+ [1.2,0,'','turn'],
+ [2.8,0,home(pNote(.4,1.9,'✉','Mrs Kovács replied','“We are planning to remodel our kitchen…”'),fuCard.outerHTML+cards[1].outerHTML),'home'],
+ [10.4,0,`${fuHead('Follow-up','Mrs Kovács')}<div class="bd"><div class="w"><span class="fu-stars fu-small"><u>★★★★★</u></span><span class="fu-pre">${fuReply}</span></div><div class="btn2" data-tap="2.6">Add to calendar</div></div>`
+   +svSheet(2.9,10.4,`<b>New appointment</b><span class="l">Title</span><div class="f" data-type="Call Mrs Kovács about the kitchen" data-at0="3.3" data-dur="1.5"></div><span class="l">Date</span><div class="f fu-date" data-tap="4.9"><span data-swap="8.3|1 March 2027">Choose a date</span></div><div class="btn2" data-tap="9.5">Save</div>`)+`<div class="fu-pick" data-win="5.1,8.3"><div class="fu-pk"><div class="fu-pkh"><i>‹</i><b data-swap="5.8|January 2027~6.3|February 2027~6.8|March 2027">December 2026</b><i data-tap="5.6">›</i></div><div class="fu-cal" data-swap="5.8|<b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><i></i><i></i><i></i><i></i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i><i>31</i>~6.3|<b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i>~6.8|<b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i><i>31</i>~7.4|<b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><i class=on>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i><i>31</i>"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><i></i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i><i>31</i></div><div class="btn2" data-tap="7.9">OK</div></div></div>`,'fu'],
+ [5,0,`${fuHead('Calendar','March 2027')}<div class="bd"><div class="w"><div class="fu-cal"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b>${fuDays}</div></div><div class="w fu-ev" data-in=".6"><span class="l">Mon, 1 March</span><span>Call Mrs Kovács about the kitchen</span></div></div>`,'fu']];
 const face=(bg,body)=>`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="30" fill="${bg}"/>${body}</svg>`;
 const faces=[face('#DDF3F8','<path d="M12 60q0-15 18-15t18 15z" fill="#3458B3"/><path d="M16 22h28v14q0 14-14 14T16 36z" fill="#EDBC96"/><path d="M16 24v-4q1-13 14-13t14 13v4z" fill="#B8352A"/><path d="M14 22h32q2 0 2 2t-2 2H14q-2 0-2-2t2-2z" fill="#8F261D"/><circle cx="24" cy="32" r="1.8" fill="#23262D"/><circle cx="36" cy="32" r="1.8" fill="#23262D"/><path d="M22 41q4-4 8-1.5q4-2.5 8 1.5q-4 2-8 0q-4 2-8 0z" fill="#5B3A25"/>'),
  face('#FDE68A','<path d="M12 36q-3-29 18-29t18 29q1 9-5 11H17q-6-2-5-11z" fill="#5B3A25"/><path d="M12 60q0-14 18-14t18 14z" fill="#0A7F72"/><path d="M18 26q9-1 16-9q3 7 8 9v8q0 13-12 13T18 34z" fill="#EDBC96"/><circle cx="24" cy="31" r="1.8" fill="#23262D"/><circle cx="36" cy="31" r="1.8" fill="#23262D"/><path d="M25 39q5 4 10 0" fill="none" stroke="#B4534B" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="37" r="1.8" fill="#F2C14E"/><circle cx="43" cy="37" r="1.8" fill="#F2C14E"/>')];
@@ -1630,6 +1723,21 @@ const ph=$('.ph'),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
 // a: how far the phone is turned, in degrees
 const turn=a=>{ph.style.transform=a?`scale(${+getComputedStyle(ph).getPropertyValue('--s')||1}) translate(163px,342px) perspective(1100px) rotateY(${a}deg) translate(-163px,-342px)`:''};
 let t0=0,raf=0,seen=false;
+// the pointer from the hero: slides to whatever is pressed next, presses, leaves a ripple
+const dot=document.createElement('div'),rip=document.createElement('div');dot.className='fg sfg';rip.className='sfg-rip';scr.append(rip,dot);
+const LEAD=.7,TAIL=.45;
+const spot=el=>{const a=scr.getBoundingClientRect(),b=el.getBoundingClientRect(),k=a.width/scr.offsetWidth||1;return b.width?[(b.left+b.width/2-a.left)/k,(b.top+b.height/2-a.top)/k]:null};
+const point=(e,t)=>{dot.style.opacity=rip.style.opacity=0;if(RM)return;
+ const all=$$('[data-tap],[data-pick],[data-del]',e).map(el=>({el,at:+(el.dataset.tap??el.dataset.pick??el.dataset.del-.15)})).sort((a,b)=>a.at-b.at);
+ const i=all.findIndex(x=>t<x.at+TAIL);if(i<0)return;
+ const {el,at}=all[i],d=t-at,prev=all[i-1],near=prev&&at-prev.at<1.6;
+ if(d<-LEAD&&!near)return;
+ const to=spot(el);if(!to)return;
+ // from the last press if it was just now, otherwise in from the lower right
+ const from=(near&&spot(prev.el))||[to[0]+46,to[1]+70],k=clamp((d+LEAD)/(LEAD-.15)),m=1-Math.pow(1-k,3);
+ dot.style.opacity=near?1:clamp((d+LEAD)/.2);if(d>.2)dot.style.opacity=1-clamp((d-.2)/(TAIL-.2));
+ dot.style.transform=`translate(${from[0]+(to[0]-from[0])*m}px,${from[1]+(to[1]-from[1])*m}px) scale(${d>-.06&&d<.14?.76:1})`;
+ if(d>=0){const r=clamp(d/TAIL);rip.style.opacity=1-r;rip.style.transform=`translate(${to[0]}px,${to[1]}px) scale(${1+r*1.7})`}};
 const draw=t=>{let k=0;while(k<scenes.length-1&&t>=scenes[k][0])t-=scenes[k++][0];
  if(scenes[k][3]==='turn'){const half=t<.6;turn(half?90*ease(t/.6):-90*(1-ease((t-.6)/.6)));k+=half?-1:1;t=half?99:0}else turn(0);
  ph.classList.toggle('hers',!!scenes[k][1]);
@@ -1650,10 +1758,10 @@ const draw=t=>{let k=0;while(k<scenes.length-1&&t>=scenes[k][0])t-=scenes[k++][0
  $$('[data-tap]',e).forEach(x=>x.classList.toggle('tap',t>=+x.dataset.tap&&t<+x.dataset.tap+.25));
  $$('[data-pick]',e).forEach(x=>x.classList.toggle('sel',t>=+x.dataset.pick));
  $$('[data-rec]',e).forEach(x=>{const [a,b]=x.dataset.rec.split(',');x.classList.toggle('rec',t>a&&t<b)});
- $$('[data-type]',e).forEach(x=>put(x,x.dataset.type.slice(0,Math.round(x.dataset.type.length*clamp((t-x.dataset.at0)/x.dataset.dur)))))};
-const speed=[1,1.4,1,1.15,1.15];
+ $$('[data-type]',e).forEach(x=>put(x,x.dataset.type.slice(0,Math.round(x.dataset.type.length*clamp((t-x.dataset.at0)/x.dataset.dur)))));point(e,t)};
+const speed=[1,1.4,1,1.15,1.15,1.15];
 const tick=now=>{draw(((now-t0)/1000*(speed[cur]||1))%total);raf=requestAnimationFrame(tick)};
-const stop=()=>{cancelAnimationFrame(raf);raf=0;turn(0);ph.classList.remove('hers')};
+const stop=()=>{cancelAnimationFrame(raf);raf=0;turn(0);ph.classList.remove('hers');dot.style.opacity=rip.style.opacity=0};
 const sync=()=>{const i=$$('.cap').findIndex(c=>c.classList.contains('cur')),m=reels[i];
  if(i!==cur){cur=i;stop();for(const k in reels)reels[k].el.hidden=+k!==i;if(m)({scenes,els,total}=m)}
  scr.classList.toggle('flow',!!m);if(!m)return;
