@@ -72,7 +72,7 @@ export async function resolveDiaryShare(tokenValue, request) {
 
   return {
     data: {
-      project: { id: project.id, name: project.name, description: project.description },
+      project: { name: project.name, description: project.description },
       entries: entriesWithPhotos,
       token_label: tokenRow.label,
     },

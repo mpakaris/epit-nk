@@ -51,4 +51,13 @@ describe('security rules', () => {
     });
     expect(missing).toEqual([]);
   });
+
+  // A server page reading with full rights must know who is asking: /naplo/<id> once showed client details to anyone.
+  it('lets no page read with the admin client before checking the session', () => {
+    const pages = source.filter(f => /(^|[\\/])(page|layout)\.jsx?$/.test(f) && f.startsWith(join('src', 'app') + sep));
+    expect(offenders(pages, s => {
+      const read = s.indexOf('createAdminClient(');
+      return read >= 0 && !s.slice(0, read).includes('auth.getUser(');
+    })).toEqual([]);
+  });
 });

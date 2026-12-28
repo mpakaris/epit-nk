@@ -103,7 +103,6 @@ Fonts: Bricolage Grotesque (headings), Plus Jakarta Sans (body), loaded globally
 - **Workspace switch.** Use `contextSwitching`, never `dataReady`: `LoadingGate` covers the whole app when `dataReady` is false.
 - **Header height** stays under 100 px: kicker, title, actions. No subtitle row.
 - **Table cards** need `overflow: hidden` inline on the `.dk-card`, or row highlights bleed past the radius. `.dk-card` does not set it, because dropdowns need overflow.
-- **Full-screen diary.** `naplo/layout.js` hides the sidebar with its `SidebarKiller`.
 
 ## List and detail conventions
 

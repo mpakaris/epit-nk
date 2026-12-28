@@ -65,6 +65,10 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] Vercel has no `NEXT_PUBLIC_APP_URL` for Production, so several mail links would be broken: add `https://www.okosszaki.hu` and redeploy `main` once the team is unpaused, then check the portal login and Creem webhook.
 - [ ] Small things seen on screen (2026-12-28): the phone's send sheet lacks the "incomplete business details" warning the desktop one shows; a typed "9,5" turns into "9.5" inside the phone's quantity box; the desktop survey's media/drawing row sits between the table header and the items.
 - [ ] **Owner to decide:** lines of a sent quote. Desktop add/edit requires going back to draft ("Nem, maradjon" silently drops the edit); the phone saves the change and stays "sent", so the client sees it without a resend; deleting a line asks nothing on either.
+- [ ] **Owner to decide:** a `/p/[token]` share link shows private diary entries (`is_public = false`) too; the portal shows public ones only.
+- [ ] `projektek/[id]/page.js` does not filter `deleted_at` and trusts `active_collective_id` without checking active membership (use `lib/projectAccess.js`).
+- [ ] `api/audit/events` accepts unsigned writes with any `entityId` and has no rate limit.
+- [ ] Check the hosting logs for past `/naplo/` requests (the pages were open); decide on GDPR follow-up.
 - [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).
 - [ ] Starter documents are Hungarian in every language.
 

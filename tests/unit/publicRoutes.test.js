@@ -10,4 +10,5 @@ it.each(['/precheck/abc', '/p/abc', '/pro/abc', '/portal', '/invitations/abc'])(
 it('keeps the app private', () => {
   expect(isPublic('/dashboard')).toBe(false);
   expect(isPublic('/projektek')).toBe(false);
+  expect(isPublic('/naplo/00000000-0000-0000-0000-000000000000')).toBe(false);
 });

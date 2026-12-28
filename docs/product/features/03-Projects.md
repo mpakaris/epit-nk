@@ -29,4 +29,4 @@ Creating needs Basic or higher. See [PRICING.md](../../../PRICING.md).
 
 ## Routes
 
-`/projektek`, `/projektek/uj`, `/projektek/[id]`, `/projektek/[id]/szerkesztes`, `/projektek/[id]/naplo/[entryId]`, `/naplo/[id]`, `/p/[token]`
+`/projektek`, `/projektek/uj`, `/projektek/[id]`, `/projektek/[id]/szerkesztes`, `/projektek/[id]/naplo/[entryId]`, `/p/[token]`
