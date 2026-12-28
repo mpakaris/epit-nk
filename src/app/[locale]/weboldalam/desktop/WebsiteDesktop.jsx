@@ -341,7 +341,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
             {isPublished ? t('statusLive') : t('statusNotPublished')}
           </span>
         }>
-          {(openId) => openId !== null ? (
+          {(workspace) => workspace?.id ? (
 
           /* Collective workspace: coming soon */
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, padding: '48px 24px', textAlign: 'center' }}>
