@@ -31,7 +31,8 @@ export async function POST(request, { params }) {
   const tooMany = listLimitBlock(body);
   if (tooMany) return tooMany;
 
-  if (!Array.isArray(answers))
+  // Checked before saving: a bad entry would otherwise break the owner's mail after the pre-check is closed
+  if (!Array.isArray(answers) || answers.some(a => !a || typeof a !== 'object') || (client_note != null && typeof client_note !== 'string'))
     return Response.json({ error: 'Érvénytelen válaszok.' }, { status: 400 });
 
   const { error: updateErr } = await admin
@@ -44,7 +45,10 @@ export async function POST(request, { params }) {
     })
     .eq('id', preCheck.id);
 
-  if (updateErr) return Response.json({ error: updateErr.message }, { status: 500 });
+  if (updateErr) {
+    const tooLong = updateErr.code === '23514';
+    return Response.json({ error: tooLong ? updateErr.message : 'A beküldés nem sikerült. Kérjük, próbáld újra.' }, { status: tooLong ? 400 : 500 });
+  }
 
   // ── Notify owner via in-app notification ─────────────────────────────────
   await admin.from('notifications').insert({
