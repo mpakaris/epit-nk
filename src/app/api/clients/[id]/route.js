@@ -2,7 +2,6 @@ import { isEmail } from '@/lib/isEmail';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
-import { listLimitBlock } from '@/lib/listLimits';
 
 async function getCallerAndClient(id) {
   const supabase = await createClient();
@@ -29,13 +28,9 @@ export async function PATCH(request, { params }) {
   if (ctx.err) return Response.json({ error: ctx.err }, { status: ctx.status });
 
   const body = await request.json();
-  const { collectiveShares, sharesGdprConfirmed, ...rest } = body;
-  const tooMany = listLimitBlock(body);
-  if (tooMany) return tooMany;
-
   const allowed = ['name', 'address', 'phone', 'email', 'notes', 'discount_percent', 'company_name', 'tax_number'];
   const update = {};
-  for (const k of allowed) if (k in rest) update[k] = rest[k];
+  for (const k of allowed) if (k in body) update[k] = body[k];
 
   if ('name' in update && !String(update.name ?? '').trim()) return Response.json({ error: 'A név megadása kötelező!' }, { status: 400 });
   if (update.email && !isEmail(update.email)) return Response.json({ error: 'Érvénytelen e-mail cím.' }, { status: 400 });
@@ -45,26 +40,9 @@ export async function PATCH(request, { params }) {
     if (error) return Response.json({ error: error.message }, { status: 400 });
   }
 
-  if (Array.isArray(collectiveShares)) {
-    if (collectiveShares.length > 0 && !sharesGdprConfirmed) {
-      return Response.json({ error: 'Kollektíva megosztáshoz GDPR megerősítés szükséges!' }, { status: 400 });
-    }
-    await ctx.admin.from('client_collective_shares').delete().eq('client_id', id);
-    if (collectiveShares.length > 0) {
-      await ctx.admin.from('client_collective_shares').insert(
-        collectiveShares.map(cid => ({
-          client_id:         id,
-          collective_id:     cid,
-          shared_by:         ctx.user.id,
-          gdpr_confirmed_at: new Date().toISOString(),
-        }))
-      );
-    }
-  }
-
-  const { data: clientWithShares, error: fetchErr } = await ctx.admin
+  const { data: saved, error: fetchErr } = await ctx.admin
     .from('clients')
-    .select('*, client_collective_shares(collective_id)')
+    .select('*')
     .eq('id', id)
     .single();
   if (fetchErr) return Response.json({ error: fetchErr.message }, { status: 400 });
@@ -76,10 +54,10 @@ export async function PATCH(request, { params }) {
     action:   'Ügyfél módosítva',
     targetType: 'client',
     targetId:   id,
-    targetName: clientWithShares.name,
+    targetName: saved.name,
   });
 
-  return Response.json({ client: clientWithShares });
+  return Response.json({ client: saved });
 }
 
 export async function DELETE(request, { params }) {

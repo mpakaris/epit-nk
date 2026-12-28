@@ -163,7 +163,6 @@ function ClientCard({ client, quotes, projects, t, onTap }) {
     const qIds = new Set(clientQuotes.filter(q => q.project_id).map(q => q.project_id));
     return projects.filter(p => p.client_id === client.id || qIds.has(p.id));
   }, [projects, clientQuotes, client.id]);
-  const shareCount = client.client_collective_shares?.length || 0;
   const [avBg, avFg] = avatarColor(client.id);
 
   return (
@@ -202,9 +201,6 @@ function ClientCard({ client, quotes, projects, t, onTap }) {
             )}
             {client.discount_percent > 0 && (
               <Badge bg={CLIENTS_TINT} fg={CLIENTS_INK}>{client.discount_percent}%</Badge>
-            )}
-            {shareCount > 0 && (
-              <Badge bg="#EDE7FB" fg="#4A2796">{t('collectivesCount', { count: shareCount })}</Badge>
             )}
           </span>
         </span>

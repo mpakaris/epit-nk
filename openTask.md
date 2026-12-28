@@ -5,7 +5,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 `A/` = `src/app/[locale]/`. Tick a box when done. Pricing rules: `PRICING.md`.
 
 ## Found in the team tests (2026-12-28)
-- [ ] **Sharing a client with a team does nothing** (owner to decide). The client form asks for GDPR consent to share, but `api/entity/data` shows clients to their owner only. Either drop the option or build it. `api/clients` also saves whatever team ID it is sent.
+- [ ] Client sharing was removed (clients are never shared, GDPR). The empty-in-use table `client_collective_shares` can be dropped with a migration.
 - [ ] Document transfer requests send no email: the team owner only sees them in the app.
 
 ## Before launch (audit 2026-12-26)

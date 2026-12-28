@@ -142,8 +142,6 @@ export default function ClientDetailMobile({ clientId, onClose }) {
     { id: 'p', label: `${t('detailTabProjects')} (${clientProjects.length})` },
   ];
 
-  const shareCount = client.client_collective_shares?.length || 0;
-
   return (
     <div className="pod-screen-dark m-screen-2 m-scroll" style={{ background: CLIENTS_DEEP }}>
 
@@ -219,7 +217,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
           {!client.phone && !client.email && !client.address && (
             <div style={{ padding: '10px 0', fontSize: 14, color: '#5A5F68' }}>{t('detailNoContact')}</div>
           )}
-          {(client.gdpr_consented_at || client.discount_percent > 0 || shareCount > 0) && (
+          {(client.gdpr_consented_at || client.discount_percent > 0) && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '6px 0 8px' }}>
               {client.gdpr_consented_at && (
                 <span style={{ height: 24, padding: '0 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: '#E7F4EC', color: '#14532D', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -230,12 +228,6 @@ export default function ClientDetailMobile({ clientId, onClose }) {
               {client.discount_percent > 0 && (
                 <span style={{ height: 24, padding: '0 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: CLIENTS_TINT, color: CLIENTS_INK, display: 'inline-flex', alignItems: 'center' }}>
                   {client.discount_percent}% {t('discountAbbr')}
-                </span>
-              )}
-              {shareCount > 0 && (
-                <span style={{ height: 24, padding: '0 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: '#EDE7FB', color: '#4A2796', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M9 8a3 3 0 106 0 3 3 0 10-6 0M3 20c0-3 2.7-5 6-5M21 20c0-3-2.7-5-6-5M7 20c0-2.2 2.2-4 5-4s5 1.8 5 4" /></svg>
-                  {t('collectivesCount', { count: shareCount })}
                 </span>
               )}
             </div>

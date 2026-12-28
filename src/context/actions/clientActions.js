@@ -1,11 +1,11 @@
 
 import { apiFetch } from '@/lib/apiFetch';
 export function makeClientActions({ clients, setClients, uid, isEffectiveSuperAdmin }) {
-  const createClient = async ({ name, address, phone, email, notes, discountPercent = 0, companyName, taxNumber, gdprConsent, collectiveShares = [], sharesGdprConfirmed = false }) => {
+  const createClient = async ({ name, address, phone, email, notes, discountPercent = 0, companyName, taxNumber, gdprConsent }) => {
     const res = await apiFetch('/api/clients', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, address, phone, email, notes, discountPercent, companyName, taxNumber, gdprConsent, collectiveShares, sharesGdprConfirmed }),
+      body: JSON.stringify({ name, address, phone, email, notes, discountPercent, companyName, taxNumber, gdprConsent }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Hiba az ügyfél létrehozásakor');

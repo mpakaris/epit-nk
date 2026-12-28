@@ -61,12 +61,10 @@ export async function GET(request) {
   }
 
   // ── Clients ───────────────────────────────────────────────────────────────
-  // Clients are always personal — only the owner sees their own clients.
-  // client_collective_shares tracks GDPR consent for sharing context but
-  // does NOT make a client visible to other collective members.
+  // Clients are always personal and never shared: only the owner sees them (GDPR).
   const clientsQuery = admin
     .from('clients')
-    .select('*, client_collective_shares(collective_id)')
+    .select('*')
     .eq('owner_id', userId)
     .is('deleted_at', null)
     .order('name');

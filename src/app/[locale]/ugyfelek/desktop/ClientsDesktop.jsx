@@ -163,8 +163,6 @@ export default function ClientsDesktop() {
         companyName: formIsCompany ? formCompany.trim() || null : null,
         taxNumber: formIsCompany ? formTax.trim() || null : null,
         gdprConsent: formGdpr,
-        collectiveShares: [],
-        sharesGdprConfirmed: true,
       });
       setShowCreate(false);
     } catch (err) {
@@ -347,11 +345,6 @@ export default function ClientsDesktop() {
                         {selectedClient.discount_percent > 0 && (
                           <span className="dk-badge" style={{ background: '#F8E4EC', color: '#8A2B4C' }}>
                             {selectedClient.discount_percent}% {t('discountAbbr')}
-                          </span>
-                        )}
-                        {(selectedClient.client_collective_shares?.length || 0) > 0 && (
-                          <span className="dk-badge">
-                            {t('sharedWithCount', { count: selectedClient.client_collective_shares.length })}
                           </span>
                         )}
                       </span>

@@ -6,7 +6,6 @@ export const LIST_LIMITS = {
   voice_notes: 50,
   answers: 100,
   splits: 100,
-  collectiveShares: 50,
   memberIds: 100,
   photo_ids: 100,
   add_photo_ids: 100,
