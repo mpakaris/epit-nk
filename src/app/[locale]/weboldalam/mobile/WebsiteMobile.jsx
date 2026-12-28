@@ -427,11 +427,11 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
           <span style={{ flex: 1, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', opacity: 0.9 }}>
             okosszaki.hu/pro/{website.slug}
           </span>
-          <button onClick={copyUrl} style={{ background: 'none', border: 0, color: '#fff', cursor: 'pointer', padding: 4, display: 'flex', flexShrink: 0, opacity: copied ? 1 : 0.75 }}>
+          <button onClick={copyUrl} style={{ background: 'none', border: 0, color: '#fff', cursor: 'pointer', width: 44, height: 44, margin: '-8px -6px', alignItems: 'center', justifyContent: 'center', display: 'flex', flexShrink: 0, opacity: copied ? 1 : 0.75 }}>
             {copied ? <CheckSvg /> : <CopySvg />}
           </button>
           {isPublished && (
-            <a href={publicUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', display: 'flex', flexShrink: 0, opacity: 0.75 }}><ExtSvg /></a>
+            <a href={publicUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', width: 44, height: 44, margin: '-8px -6px', alignItems: 'center', justifyContent: 'center', display: 'flex', flexShrink: 0, opacity: 0.75 }}><ExtSvg /></a>
           )}
         </div>
       </header>

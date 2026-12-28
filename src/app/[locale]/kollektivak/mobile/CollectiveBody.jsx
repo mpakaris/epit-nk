@@ -62,16 +62,16 @@ export function CollectiveBody({ collective, transfers, colors, currentUser, t, 
         </div>
         {isOwner && !isThisOwner && (
           <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-            <button type="button" onClick={() => onBlockMember(collective, member, isBlocked ? 'unblock' : 'block')} disabled={busy} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: isBlocked ? '#E7F4EC' : '#F1F1F3', color: isBlocked ? '#14532D' : '#5A5F68', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <button type="button" onClick={() => onBlockMember(collective, member, isBlocked ? 'unblock' : 'block')} disabled={busy} style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: isBlocked ? '#E7F4EC' : '#F1F1F3', color: isBlocked ? '#14532D' : '#5A5F68', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {busy ? <Loader2 size={14} className="animate-spin" /> : isBlocked ? <CheckCircle2 size={14} /> : <Ban size={14} />}
             </button>
-            <button type="button" onClick={() => onRemoveMember(collective, member)} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: '#B71C1C', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <button type="button" onClick={() => onRemoveMember(collective, member)} style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <UserMinus size={14} />
             </button>
           </div>
         )}
         {!isOwner && isSelf && (
-          <button type="button" onClick={() => onRemoveMember(collective, member)} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: '#B71C1C', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <button type="button" onClick={() => onRemoveMember(collective, member)} style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <UserMinus size={14} />
           </button>
         )}
@@ -164,10 +164,10 @@ export function CollectiveBody({ collective, transfers, colors, currentUser, t, 
                 <div style={{ fontSize: 12, color: '#8A4200' }}>{formatDate(inv.created_at)}</div>
               </div>
               <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                <button type="button" disabled={reInvitingId === inv.id} onClick={() => onReInvite(collective.id, inv.email)} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: '#F1F1F3', color: '#5A5F68', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <button type="button" disabled={reInvitingId === inv.id} onClick={() => onReInvite(collective.id, inv.email)} style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#5A5F68', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {reInvitingId === inv.id ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
                 </button>
-                <button type="button" disabled={retractingId === inv.id} onClick={() => onRetract(inv)} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: '#B71C1C', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <button type="button" disabled={retractingId === inv.id} onClick={() => onRetract(inv)} style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {retractingId === inv.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                 </button>
               </div>
@@ -189,7 +189,7 @@ export function CollectiveBody({ collective, transfers, colors, currentUser, t, 
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{inv.email}</div>
                 <div style={{ fontSize: 12, color: '#B71C1C' }}>{formatDate(inv.created_at)}</div>
               </div>
-              <button type="button" disabled={reInvitingId === inv.id} onClick={() => onReInvite(collective.id, inv.email)} style={{ width: 36, height: 36, border: 0, borderRadius: 18, background: '#F1F1F3', color: '#5A5F68', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <button type="button" disabled={reInvitingId === inv.id} onClick={() => onReInvite(collective.id, inv.email)} style={{ width: 44, height: 44, flexShrink: 0, border: 0, borderRadius: 22, background: '#F1F1F3', color: '#5A5F68', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {reInvitingId === inv.id ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
               </button>
             </div>
