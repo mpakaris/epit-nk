@@ -18,8 +18,8 @@ export async function DELETE(req, { params }) {
     .eq('id', id)
     .single();
 
-  if (invErr || !inv) return Response.json({ error: 'Invitation not found' }, { status: 404 });
-  if (inv.status !== 'pending') return Response.json({ error: 'Only pending invitations can be retracted' }, { status: 409 });
+  if (invErr || !inv) return Response.json({ error: 'A meghívó nem található.' }, { status: 404 });
+  if (inv.status !== 'pending') return Response.json({ error: 'Csak függőben lévő meghívó vonható vissza.' }, { status: 409 });
 
   // Caller must be owner or admin of the collective
   const { data: membership } = await admin
@@ -39,7 +39,7 @@ export async function DELETE(req, { params }) {
     .update({ status: 'retracted' })
     .eq('id', id);
 
-  if (updateErr) return Response.json({ error: updateErr.message }, { status: 500 });
+  if (updateErr) return Response.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
 
   const { data: invFull } = await admin
     .from('collective_invitations')

@@ -34,7 +34,7 @@ export async function PATCH(req, { params }) {
 
   const { action } = await req.json(); // 'block' | 'unblock'
   if (!['block', 'unblock'].includes(action)) {
-    return Response.json({ error: 'Invalid action' }, { status: 400 });
+    return Response.json({ error: 'Érvénytelen művelet.' }, { status: 400 });
   }
 
   const newStatus = action === 'block' ? 'blocked' : 'active';
@@ -45,7 +45,7 @@ export async function PATCH(req, { params }) {
     .eq('collective_id', id)
     .eq('user_id', memberId);
 
-  if (updateErr) return Response.json({ error: updateErr.message }, { status: 500 });
+  if (updateErr) return Response.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
 
   // If blocking: immediately revoke their active context for this collective
   if (action === 'block') {
@@ -145,7 +145,7 @@ export async function DELETE(req, { params }) {
     .eq('collective_id', id)
     .eq('user_id', memberId);
 
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return Response.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
   await unshareMember(admin, id, memberId);
 
   const memberEmail    = memberProfileRes.data?.email;

@@ -11,7 +11,7 @@ export async function GET(req, { params }) {
     .eq('token', token)
     .single();
 
-  if (error || !inv) return Response.json({ error: 'Invitation not found' }, { status: 404 });
+  if (error || !inv) return Response.json({ error: 'A meghívó nem található.' }, { status: 404 });
 
   return Response.json({
     invitation: {

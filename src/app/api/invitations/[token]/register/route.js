@@ -22,13 +22,13 @@ export async function POST(req, { params }) {
     .eq('token', token)
     .single();
 
-  if (invErr || !inv) return Response.json({ error: 'Invitation not found' }, { status: 404 });
+  if (invErr || !inv) return Response.json({ error: 'A meghívó nem található.' }, { status: 404 });
   if (inv.status === 'retracted') return Response.json({ error: 'RETRACTED' }, { status: 410 });
-  if (inv.status !== 'pending')   return Response.json({ error: `Invitation already ${inv.status}` }, { status: 409 });
+  if (inv.status !== 'pending')   return Response.json({ error: 'Ez a meghívó már nem érvényes: korábban elfogadták vagy elutasították.' }, { status: 409 });
 
   const { name, password } = await req.json();
-  if (!name?.trim())    return Response.json({ error: 'Name is required' }, { status: 400 });
-  if (!password || password.length < 8) return Response.json({ error: 'Password must be at least 8 characters' }, { status: 400 });
+  if (!name?.trim())    return Response.json({ error: 'Add meg a neved.' }, { status: 400 });
+  if (!password || password.length < 8) return Response.json({ error: 'A jelszó legalább 8 karakter legyen.' }, { status: 400 });
 
   // Check if account already exists
   const { data: existing } = await admin

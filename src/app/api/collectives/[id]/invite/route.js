@@ -128,7 +128,7 @@ export async function POST(req, { params }) {
     .select()
     .single();
 
-  if (insertErr) return Response.json({ error: insertErr.message }, { status: 500 });
+  if (insertErr) return Response.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
 
   // Build email
   const isNewUser  = !existingUser;

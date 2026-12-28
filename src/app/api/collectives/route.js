@@ -326,7 +326,7 @@ export async function POST(req) {
     .select()
     .single();
 
-  if (createErr) return Response.json({ error: createErr.message }, { status: 500 });
+  if (createErr) return Response.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
 
   await admin.from('collective_members').insert({
     collective_id: collective.id,

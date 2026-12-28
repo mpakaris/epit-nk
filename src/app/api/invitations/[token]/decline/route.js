@@ -14,8 +14,8 @@ export async function POST(req, { params }) {
     .eq('token', token)
     .single();
 
-  if (invErr || !inv) return Response.json({ error: 'Invitation not found' }, { status: 404 });
-  if (inv.status !== 'pending') return Response.json({ error: `Invitation already ${inv.status}` }, { status: 409 });
+  if (invErr || !inv) return Response.json({ error: 'A meghívó nem található.' }, { status: 404 });
+  if (inv.status !== 'pending') return Response.json({ error: 'Ez a meghívó már nem érvényes: korábban elfogadták vagy elutasították.' }, { status: 409 });
 
   await admin.from('collective_invitations')
     .update({ status: 'declined', responded_at: new Date().toISOString() })

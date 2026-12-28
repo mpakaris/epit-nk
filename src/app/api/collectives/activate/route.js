@@ -59,7 +59,7 @@ export async function POST(request) {
 
   if (createErr) {
     console.error('[collectives/activate] DB insert failed:', createErr.message);
-    return NextResponse.json({ error: createErr.message }, { status: 500 });
+    return NextResponse.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
   }
 
   // Add creator as owner

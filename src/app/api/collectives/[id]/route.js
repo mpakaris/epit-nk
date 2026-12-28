@@ -35,7 +35,7 @@ export async function PATCH(req, { params }) {
   const oldName = oldCollective?.name ?? '';
 
   const { data, error } = await admin.from('collectives').update({ name: name.trim() }).eq('id', id).select().single();
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (error) return Response.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
 
   const { data: callerProfile } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
   logAudit({
@@ -124,13 +124,13 @@ export async function DELETE(req, { params }) {
     if (leftErr) console.error('[collectives delete] member status update failed:', leftErr.message);
     // Soft-delete the collective itself
     const { error } = await admin.from('collectives').update({ status: 'deleted', deleted_at: now }).eq('id', id);
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return Response.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
   } else {
     // not_activated: hard delete (no documents, no subscription)
     const { error: leftErr } = await admin.from('collective_members').update({ status: 'left' }).eq('collective_id', id).eq('status', 'active');
     if (leftErr) console.error('[collectives delete] member status update failed:', leftErr.message);
     const { error } = await admin.from('collectives').delete().eq('id', id);
-    if (error) return Response.json({ error: error.message }, { status: 500 });
+    if (error) return Response.json({ error: 'Valami hiba történt. Próbáld újra.' }, { status: 500 });
   }
 
   logAudit({
