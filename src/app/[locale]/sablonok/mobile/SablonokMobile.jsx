@@ -213,7 +213,7 @@ export default function SablonokMobile() {
 
       {/* Compact sticky bar */}
       <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 28, background: HEADER_BG, padding: '10px 16px', paddingTop: 'max(10px, env(safe-area-inset-top))', display: 'flex', alignItems: 'center', gap: 10, borderRadius: '0 0 22px 22px', boxShadow: '0 4px 20px rgba(0,0,0,0.3)', transform: compactBar ? 'translateY(0)' : 'translateY(-110%)', transition: 'transform 0.22s cubic-bezier(0.4,0,0.2,1)', pointerEvents: compactBar ? 'auto' : 'none' }}>
-        <button aria-label={t('backBtn')} onClick={() => router.back()} style={{ ...BTN, width: 40, height: 40, borderRadius: 20 }}>
+        <button aria-label={t('backBtn')} onClick={() => router.back()} style={{ ...BTN, width: 44, height: 44, borderRadius: 22 }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
         <span style={{ flex: 1, fontSize: 16, fontWeight: 700, color: '#fff' }}>{t('title')}</span>
@@ -227,7 +227,7 @@ export default function SablonokMobile() {
           { key: 'user',     label: t('tabMine')     },
         ].map(({ key, label }) => (
           <button key={key} onClick={() => { setTab(key); setQuery(''); }}
-            style={{ height: 32, padding: '0 14px', borderRadius: 16, border: 0, cursor: 'pointer', fontSize: 12, fontWeight: 700, background: tab === key ? '#fff' : 'rgba(255,255,255,0.14)', color: tab === key ? '#0E1116' : 'rgba(255,255,255,0.7)' }}>
+            style={{ height: 44, padding: '0 14px', borderRadius: 22, border: 0, cursor: 'pointer', fontSize: 12, fontWeight: 700, background: tab === key ? '#fff' : 'rgba(255,255,255,0.14)', color: tab === key ? '#0E1116' : 'rgba(255,255,255,0.7)' }}>
             {label}
           </button>
         ))}

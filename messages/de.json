@@ -1962,6 +1962,7 @@
     "passwordNeedsNumber": "Das Passwort braucht mindestens eine Ziffer.",
     "passwordNeedsSpecial": "Das Passwort muss mindestens 1 Sonderzeichen enthalten!",
     "passwordSameAsOld": "Das neue Passwort muss sich vom alten unterscheiden.",
+    "termsPdfDeleteConfirm": "Die hochgeladene PDF wirklich löschen?",
     "passwordMismatch": "Die Passwörter stimmen nicht überein.",
     "passwordChangeError": "Das Passwort konnte nicht geändert werden.",
     "basicSubscriptionTitle": "Basic-Abo",

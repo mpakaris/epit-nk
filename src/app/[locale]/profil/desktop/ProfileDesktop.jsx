@@ -8,7 +8,7 @@ import { passwordProblem, passwordChangeFailure } from '@/lib/passwordRules';
 import { useApp } from '@/context/AppContext';
 import { podColor } from '@/lib/podColor';
 import { getEffectiveTier } from '@/lib/subscriptionLimits';
-import { AlertModal } from '@/components/Modal';
+import { AlertModal, ConfirmModal } from '@/components/Modal';
 import {
   KeyRound, LogOut, CheckCircle2, AlertCircle, Loader2,
   FileText, Upload, Trash2, Check, Clock,
@@ -240,6 +240,7 @@ export default function ProfileDesktop() {
     finally { setUploadingPdf(false); e.target.value = ''; }
   };
 
+  const [askPdfDelete, setAskPdfDelete] = useState(false);
   const handlePdfDelete = async () => {
     setPdfError(''); setUploadingPdf(true);
     try {
@@ -594,7 +595,7 @@ export default function ProfileDesktop() {
                       type="button"
                       className="dk-btn"
                       style={{ background: '#FDECEC', color: '#B71C1C', width: 44, padding: 0, justifyContent: 'center' }}
-                      onClick={handlePdfDelete}
+                      onClick={() => setAskPdfDelete(true)}
                       disabled={uploadingPdf}
                       aria-label={tc('delete')}
                     >
@@ -808,6 +809,7 @@ export default function ProfileDesktop() {
           </div>
         </div>
       </div>
+      <ConfirmModal isOpen={askPdfDelete} onClose={() => setAskPdfDelete(false)} onConfirm={handlePdfDelete} message={t('termsPdfDeleteConfirm')} />
     </div>
   );
 }

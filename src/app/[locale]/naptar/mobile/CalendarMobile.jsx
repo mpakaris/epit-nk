@@ -128,7 +128,7 @@ export default function CalendarMobile() {
               const on = view === key;
               return (
                 <button key={key} onClick={() => setView(key)}
-                  style={{ flex: 1, height: 40, border: 0, borderRadius: 20, fontSize: 14, fontWeight: 700, cursor: 'pointer', background: on ? '#fff' : 'transparent', color: on ? 'var(--m-ink)' : 'var(--m-ink-2)', boxShadow: on ? '0 1px 4px rgba(0,0,0,0.12)' : 'none' }}>
+                  style={{ flex: 1, height: 44, border: 0, borderRadius: 22, fontSize: 14, fontWeight: 700, cursor: 'pointer', background: on ? '#fff' : 'transparent', color: on ? 'var(--m-ink)' : 'var(--m-ink-2)', boxShadow: on ? '0 1px 4px rgba(0,0,0,0.12)' : 'none' }}>
                   {label}
                 </button>
               );
