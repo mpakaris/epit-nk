@@ -1,3 +1,4 @@
+import { amountError } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -58,6 +59,8 @@ export async function PATCH(request, { params }) {
   const allowed = ['work_description', 'quantity', 'unit', 'unit_price', 'amount_huf', 'notes', 'entry_type', 'section_id', 'pricing_product_id', 'pricing_product_name', 'pricing_product_image_url', 'pricing_product_url'];
   const update = {};
   for (const k of allowed) if (k in fields) update[k] = fields[k];
+  const badAmount = 'amount_huf' in update ? amountError(update.amount_huf) : null;
+  if (badAmount) return Response.json({ error: badAmount }, { status: 400 });
   if ('steps' in fields) update.steps = cleanSteps(fields.steps);
 
   if (!await rowBelongs(ctx.admin, 'quote_sections', update.section_id, 'quote_id', quoteId))

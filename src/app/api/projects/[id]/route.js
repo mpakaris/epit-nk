@@ -1,3 +1,4 @@
+import { documentFieldError } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
@@ -155,6 +156,9 @@ export async function PATCH(request, { params }) {
   for (const k of allowed) if (k in fields) update[k] = fields[k];
   const badClient = await clientBlock(ctx.admin, { clientId: update.client_id, userId: ctx.user.id, jobId: ctx.project.job_id, currentClientId: ctx.project.client_id, collectiveId: ctx.project.collective_id, role: ctx.profile.role });
   if (badClient) return badClient;
+  const invalid = documentFieldError(update);
+  if (invalid) return Response.json({ error: invalid }, { status: 400 });
+
   update.updated_at      = new Date().toISOString();
   update.updated_by_name = ctx.profile.display_name || ctx.user.email;
 

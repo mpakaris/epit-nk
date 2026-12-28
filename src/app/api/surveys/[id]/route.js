@@ -1,3 +1,4 @@
+import { documentFieldError } from '@/lib/documentInput';
 import { cleanSharedWith } from '@/lib/sharedWith';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -110,6 +111,9 @@ export async function PATCH(request, { params }) {
 
   const update = {};
   for (const k of ALL_FIELDS) if (k in fields) update[k] = fields[k];
+
+  const invalid = documentFieldError(update);
+  if (invalid) return Response.json({ error: invalid }, { status: 400 });
 
   if (Object.keys(update).length === 0) return Response.json({ survey: ctx.survey });
 

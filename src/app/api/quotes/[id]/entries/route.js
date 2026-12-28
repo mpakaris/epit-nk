@@ -1,3 +1,4 @@
+import { amountError } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -37,6 +38,9 @@ export async function POST(request, { params }) {
   if (closed) return closed;
 
   const body = await request.json();
+
+  const badAmount = amountError(body.amount_huf);
+  if (badAmount) return Response.json({ error: badAmount }, { status: 400 });
 
   if (!await rowBelongs(admin, 'quote_sections', body.section_id, 'quote_id', quoteId))
     return Response.json({ error: 'Not found' }, { status: 404 });

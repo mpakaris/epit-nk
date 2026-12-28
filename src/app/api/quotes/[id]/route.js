@@ -1,3 +1,4 @@
+import { documentFieldError } from '@/lib/documentInput';
 import { cleanSharedWith } from '@/lib/sharedWith';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -130,6 +131,9 @@ export async function PATCH(request, { params }) {
     if (sharing.blocked) return sharing.blocked;
     update.shared_with = sharing.ids;
   }
+
+  const invalid = documentFieldError(update);
+  if (invalid) return Response.json({ error: invalid }, { status: 400 });
 
   const { data, error } = await ctx.admin.from('quotes').update(update).eq('id', id).select().single();
   if (error) return Response.json({ error: error.message }, { status: 400 });
