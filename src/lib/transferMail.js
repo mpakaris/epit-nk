@@ -9,21 +9,21 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
 const TEXT = {
   hu: {
-    requested: ['Áthelyezési kérelem vár rád', '{from} a(z) „{doc}” projektet szeretné átadni a(z) {team} csapatnak. Fogadd el vagy utasítsd el a csapat oldalán. 7 nap után a kérelem lejár.'],
+    requested: ['Áthelyezési kérelem vár rád', '{from} a(z) „{doc}” projektet szeretné átadni a(z) {team} csapatnak. Fogadd el vagy utasítsd el a csapat oldalán. 7 nap után a kérelem lejár. Az ügyfél adatai nem kerülnek át: elfogadás után vedd fel újra az ügyfelet.'],
     accepted: ['Elfogadták az áthelyezési kérelmedet', 'A(z) „{doc}” teljes projektje mostantól a(z) {team} csapaté.'],
     rejected: ['Elutasították az áthelyezési kérelmedet', 'A(z) „{doc}” projekt nem került át a(z) {team} csapathoz. Nálad marad, változatlanul.'],
     expired: ['Lejárt az áthelyezési kérelmed', 'A(z) „{doc}” projektre 7 napig nem érkezett válasz. Nálad marad, változatlanul.'],
     button: 'Megnyitás',
   },
   de: {
-    requested: ['Eine Übergabe-Anfrage wartet auf dich', '{from} möchte das Projekt „{doc}“ an das Team {team} übergeben. Nimm die Anfrage auf der Teamseite an oder lehne sie ab. Nach 7 Tagen verfällt sie.'],
+    requested: ['Eine Übergabe-Anfrage wartet auf dich', '{from} möchte das Projekt „{doc}“ an das Team {team} übergeben. Nimm die Anfrage auf der Teamseite an oder lehne sie ab. Nach 7 Tagen verfällt sie. Kundendaten werden nicht übertragen: Lege den Kunden nach der Annahme neu an.'],
     accepted: ['Deine Übergabe-Anfrage wurde angenommen', 'Das ganze Projekt „{doc}“ gehört jetzt dem Team {team}.'],
     rejected: ['Deine Übergabe-Anfrage wurde abgelehnt', '„{doc}“ wurde nicht an das Team {team} übergeben. Es bleibt unverändert bei dir.'],
     expired: ['Deine Übergabe-Anfrage ist verfallen', 'Auf „{doc}“ kam 7 Tage lang keine Antwort. Es bleibt unverändert bei dir.'],
     button: 'Öffnen',
   },
   en: {
-    requested: ['A transfer request is waiting for you', '{from} would like to hand the project "{doc}" to the team {team}. Accept or reject it on the team page. It expires after 7 days.'],
+    requested: ['A transfer request is waiting for you', '{from} would like to hand the project "{doc}" to the team {team}. Accept or reject it on the team page. It expires after 7 days. Client details do not come with it: add the client again after accepting.'],
     accepted: ['Your transfer request was accepted', 'The whole project "{doc}" now belongs to the team {team}.'],
     rejected: ['Your transfer request was rejected', '"{doc}" was not moved to the team {team}. It stays with you, unchanged.'],
     expired: ['Your transfer request expired', 'Nobody answered about "{doc}" for 7 days. It stays with you, unchanged.'],

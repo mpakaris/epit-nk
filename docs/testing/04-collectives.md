@@ -46,4 +46,4 @@ Owner `info+premium@`, co-workers `info+worker1@` and `info+worker2@`. The inclu
 | TEAM-11 | Co-worker's AI calls | Own plan and quota | A |
 | TEAM-12 | Co-worker leaves, is removed or deletes their account | Their lines and photos in the team's documents stay; only their personal workspace goes with the account. The owner gets the "left" mail | A |
 | TEAM-13 | Transfer request: mails, and a rejection | Team owner gets a mail; sender gets one on accept, reject, expiry; a rejected document stays editable | A |
-| TEAM-14 | Move a project to the team (owner, and a co-worker request) | Pre-check, survey, offer and project land on one card; nothing moves back | A |
+| TEAM-14 | Move a project to the team (owner, and a co-worker request) | Pre-check, survey, offer and project land on one card; nothing moves back; a co-worker's client, contact details and mailed addresses stay behind, your own stay | A |

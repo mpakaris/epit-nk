@@ -64,8 +64,8 @@ export async function GET(request) {
     .select('id, display_name, company_name, email, terms_pdf_url, terms_pdf_name')
     .in('id', ownerIds);
 
-  // A contractor previewing sees only what is theirs: a document handed to a team keeps their
-  // client, but is no longer theirs to look at. The client's own session sees everything.
+  // A contractor previewing sees only what is theirs, never a document that now belongs to
+  // somebody else. The client's own session sees everything.
   const own = query => (contractorPreviewOwnerId ? query.eq('owner_id', contractorPreviewOwnerId) : query);
 
   // Portal-visible quotes for these clients (CP-12: filter by portal_visible instead of status!=draft)

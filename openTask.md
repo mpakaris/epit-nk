@@ -5,7 +5,8 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 `A/` = `src/app/[locale]/`. Tick a box when done. Pricing rules: `PRICING.md`.
 
 ## Found in the team tests (2026-12-28)
-- [ ] GDPR/product decision: when a co-worker's project is accepted into a team, its client stays the co-worker's record. The team sees name and email, and the co-worker can still edit or delete it. Option: copy the client to the team owner on accept.
+- [ ] GDPR decision: a project accepted from a co-worker leaves the client behind, but its uploaded client invoices (`payment_item_files`, sent `invoices.image_url`) go along and normally carry the buyer's name and address.
+- [ ] GDPR decision: the work address (`surveys.location`, `quotes.location`) goes along too; it is often the client's home.
 - [ ] Moved pre-checks are visible to the team owner only (every `/api/pre-checks` route filters on `owner_id`); their PATCH, question and mail routes do not refuse a frozen team.
 - [ ] Transfer attempt limits are per document, not per project card; two requests sent at the same instant can both be stored.
 - [ ] Database audit at the end (one big update): drop unused tables, clean up unnecessary migrations.

@@ -3782,7 +3782,7 @@
     "roleOwner": "Owner · direct transfer",
     "roleContributor": "Contributor · approval required",
     "confirmOwnerMsg": "The whole project moves to the {collectiveName} collective: the {docType} \"{title}\" and every pre-check, survey, offer and project that belongs to it. All members will see it.",
-    "confirmContributorMsg": "If the owner of the {collectiveName} collective approves the request, they will own the whole project (the {docType} \"{title}\" and everything that belongs to it).",
+    "confirmContributorMsg": "If the owner of the {collectiveName} collective approves the request, they will own the whole project (the {docType} \"{title}\" and everything that belongs to it). Client details do not go along: the new owner adds the client again and confirms the GDPR consent.",
     "irreversible": "This cannot be undone.",
     "pendingLocked": "While the request is pending, the document cannot be deleted.",
     "back": "Back",
