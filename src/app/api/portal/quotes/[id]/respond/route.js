@@ -1,3 +1,5 @@
+import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { getClientIp } from '@/lib/rateLimit';
 import { likeEscape } from '@/lib/likeEscape';
 import { escapeHtml } from '@/lib/escapeHtml';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -12,11 +14,15 @@ import { findOrCreateClientThread, insertMessage } from '@/lib/messageService';
 export async function POST(request, { params }) {
   const { id } = await params;
 
+  const { allowed } = await globalRateLimit(`portal-answer:${getClientIp(request)}`, { limit: 20, windowSec: 3600 });
+  if (!allowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
+
   const session = await getPortalSession();
   if (!session) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
   const body = await request.json().catch(() => ({}));
-  const { action, comment = '' } = body;
+  const { action } = body;
+  const comment = String(body.comment ?? '').slice(0, 2000);
   // action: 'accepted' | 'rejected' | 'question'
   if (!['accepted', 'rejected', 'question'].includes(action)) {
     return Response.json({ error: 'Invalid action' }, { status: 400 });

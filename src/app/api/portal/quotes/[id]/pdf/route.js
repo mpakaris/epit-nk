@@ -1,3 +1,5 @@
+import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { getClientIp } from '@/lib/rateLimit';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { generateOfferPdf } from '@/lib/generateOfferPdf';
@@ -11,6 +13,9 @@ export async function GET(request, { params }) {
 
   let clientEmail = null;
   let isSuperAdmin = false;
+
+  const { allowed } = await globalRateLimit(`portal-pdf:${getClientIp(request)}`, { limit: 30, windowSec: 3600 });
+  if (!allowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
 
   const session = await getPortalSession();
   if (session) {
