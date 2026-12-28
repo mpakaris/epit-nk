@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
-import { fillTemplate, wrapEmail, EMAIL_TEMPLATES, fillHtml } from '@/lib/emailTemplates';
+import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkGate } from '@/lib/checkGate';
@@ -54,7 +54,7 @@ export async function POST(req, { params }) {
   // Check if email belongs to an existing user
   const { data: existingUser } = await admin
     .from('profiles')
-    .select('id, display_name')
+    .select('id, display_name, locale')
     .eq('email', normalizedEmail)
     .single();
 
@@ -135,9 +135,6 @@ export async function POST(req, { params }) {
   const acceptUrl  = `${APP_URL}/invitations/${invitation.token}`;
   const declineUrl = `${APP_URL}/invitations/${invitation.token}?decline=1`;
 
-  const tpl     = EMAIL_TEMPLATES.collective_invitation;
-  const subject = fillTemplate(tpl.subject, { inviter_name: inviterName, collective_name: collectiveName });
-
   const ctaLabel  = isNewUser ? 'Fiók létrehozása és csatlakozás' : 'Bejelentkezés és csatlakozás';
   const noteBlock = isNewUser
     ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:#64748b;line-height:1.6;">
@@ -148,7 +145,10 @@ export async function POST(req, { params }) {
         OkosSzaki fiókod van — egyszerűen jelentkezz be a meghívó elfogadásához.
        </div>`;
 
-  let bodyHtml = fillHtml(tpl.bodyHtml, {
+  // In the reader's language if they have an account, otherwise the inviter's
+  const { data: inviter } = existingUser?.locale ? { data: null } : await admin.from('profiles').select('locale').eq('id', user.id).maybeSingle();
+  const locale = existingUser?.locale || inviter?.locale || 'hu';
+  const { subject, bodyHtml } = getEmailContent('collective_invitation', locale, {
     inviter_name:    inviterName,
     collective_name: collectiveName,
     note_block:      noteBlock,
@@ -158,7 +158,7 @@ export async function POST(req, { params }) {
   });
 
   try {
-    await sendEmail({ to: normalizedEmail, subject, html: wrapEmail(bodyHtml, subject) });
+    await sendEmail({ to: normalizedEmail, subject, html: wrapEmail(bodyHtml, subject, locale) });
   } catch (emailErr) {
     // Don't fail the invite if email fails — invitation is already created
     console.error('Invitation email failed:', emailErr.message);
