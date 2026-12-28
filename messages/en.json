@@ -3898,7 +3898,7 @@
     "contactOrSeparator": "or",
     "contactNotice": "Not saved as a client — only when you create a survey or offer.",
     "dictateTitle": "Describe the job",
-    "dictateInstructions": "Dictate what the inquiry is about. The AI will generate 5–8 questions for the client.",
+    "dictateInstructions": "Dictate what the inquiry is about. The AI will generate questions for the client.",
     "dictateExample": "e.g. Bathroom renovation, about 8 sqm, tile replacement and plumbing...",
     "generateBtn": "Generate questions",
     "generatingQuestions": "Generating questions…",

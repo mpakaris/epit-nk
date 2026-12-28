@@ -3898,7 +3898,7 @@
     "contactOrSeparator": "vagy",
     "contactNotice": "Nem kerül mentésre ügyfélként — csak akkor, ha felmérést vagy ajánlatot készítesz.",
     "dictateTitle": "Mondd el, miről van szó",
-    "dictateInstructions": "Diktáld röviden a munkát, amire érdeklődtek. Az AI 5–8 kérdést generál, amit az ügyfél meg fog kapni.",
+    "dictateInstructions": "Diktáld röviden a munkát, amire érdeklődtek. Az AI kérdéseket generál, ezeket kapja meg az ügyfél.",
     "dictateExample": "Pl. Fürdőszoba felújítás, kb. 8 négyzetméter, csempecsere és szaniter csere, nem tudom pontosan mi van ott most...",
     "generateBtn": "Kérdések generálása",
     "generatingQuestions": "Kérdések generálása…",

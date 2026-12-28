@@ -380,7 +380,7 @@ export default function NewSurveyMobile() {
       id: col.collective_id,
       isPersonal: false,
       name: col.name,
-      desc: `${t('collective')} · ${(col.members || []).length} tag`,
+      desc: t('collective'),
       icon: 'collective',
       colors: podColor(col.color_slot ?? col.collective_id),
     })),
@@ -424,7 +424,7 @@ export default function NewSurveyMobile() {
           </div>
           <CardContext />
           <span style={{ position: 'relative', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: headerSoft }}>
-            {tS('new')}
+            {mode === 'precheck' ? tP('createOptionLabel') : tS('new')}
           </span>
           <h1 style={{ position: 'relative', margin: 0, fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
             {stepHeading}

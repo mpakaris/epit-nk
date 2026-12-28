@@ -14,7 +14,7 @@ Plans as in the gate table; unless listed otherwise, run on Basic and Premium.
 | PRE-06 | Client sends empty or oversized input | Message, nothing lost | M | A |
 | PRE-07 | Altered or closed link | Friendly refusal | M | A |
 | PRE-08 | Start survey and quote from answers | Client and description prefilled | M | A |
-| PRE-09 | Open Pre-Check on desktop | "Coming soon" page, no error | D | A |
+| PRE-09 | Open and create a Pre-Check on desktop | List, form and answers work | D | A |
 
 ## Surveys
 

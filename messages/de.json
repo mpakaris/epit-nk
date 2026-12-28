@@ -3898,7 +3898,7 @@
     "contactOrSeparator": "oder",
     "contactNotice": "Wird nicht als Kunde gespeichert — nur wenn Sie eine Aufnahme oder ein Angebot erstellen.",
     "dictateTitle": "Beschreiben Sie die Arbeit",
-    "dictateInstructions": "Diktieren Sie kurz, worum es bei der Anfrage geht. Die KI generiert 5–8 Fragen für den Kunden.",
+    "dictateInstructions": "Diktieren Sie kurz, worum es bei der Anfrage geht. Die KI generiert Fragen für den Kunden.",
     "dictateExample": "z.B. Badezimmersanierung, ca. 8 Quadratmeter, Fliesentausch und Sanitär...",
     "generateBtn": "Fragen generieren",
     "generatingQuestions": "Fragen werden generiert…",
