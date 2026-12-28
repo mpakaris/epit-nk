@@ -552,4 +552,12 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 - [ ] Website enquiries have no retention period; website images stay in storage after an account is deleted.
 - [ ] A deleted account cannot register again: the sign-in is only banned, so sign-up shows "link sent" and sends nothing (AUTH-05). Owner to decide how to reopen it.
 - [ ] Uploads (MED-10): only while on Vercel, requests over 4.5 MB are refused (owner is moving off; recheck on the new host, incl. its proxy's size limit).
-- [ ] Videos are stored as filmed: re-code to 720p before storing, so long clips fit and R2 stays small (owner is considering).
+
+## Video re-coding (after the move off Vercel; new host not chosen yet)
+
+Videos are stored as filmed, so the 10 MB limit fits only a few seconds of phone video. A minute is roughly 60 to 130 MB as filmed in 1080p, about 12 MB at 720p.
+
+- [ ] Recommended: re-code on the server. Upload straight to R2 (needs a CORS rule), a background worker makes a 720p copy with ffmpeg, the original is deleted once the copy plays. Accept up to about 200 MB.
+- [ ] The host must run ffmpeg and a background worker; check its proxy's request size limit too.
+- [ ] Decide whether to re-code the videos already stored.
+- Not recommended: re-coding in the phone's browser (support differs, slow on older phones, fails if the screen locks).
