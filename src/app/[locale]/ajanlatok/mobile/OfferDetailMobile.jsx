@@ -645,7 +645,7 @@ function OfferDetailMobileInner({ quoteId }) {
             {loading ? <span style={{ background: 'rgba(255,255,255,0.15)', borderRadius: 8, display: 'block', height: 32, width: 220, animation: 'pulse 1.4s infinite' }} /> : quote?.title}
           </h1>
           <span style={{ position: 'relative', fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.92)' }}>
-            {client?.name}{quote?.location ? ` · ${quote.location}` : ''}
+            {[client?.name, quote?.location].filter(Boolean).join(' · ')}
           </span>
           <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ display: 'flex', flexDirection: 'column' }}>
