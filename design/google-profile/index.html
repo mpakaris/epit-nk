@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype: Google profile service</title>
+<style>
+  :root{--canvas:#EDEBE5;--card:#fff;--ink:#0E1116;--ink2:#5A5F68;--line:#E4E1D8;--accent:#6D3FD1;--tint:#EDE7FB;--ok:#14532D;--okbg:#E7F4EC;--warn:#8A4200;--warnbg:#FFF1E0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px}
+  .note{max-width:1180px;margin:0 auto 14px;color:var(--ink2)}
+  .wrap{max-width:1180px;margin:0 auto;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:0 0 8px}
+  .phone{width:370px;max-width:100%;background:#F5F5F5;border:8px solid var(--ink);border-radius:38px;padding:16px;min-height:640px}
+  .console{flex:1;min-width:320px;background:var(--card);border-radius:14px;padding:18px}
+  .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px}
+  .console .card{border:1px solid var(--line);border-radius:12px}
+  button{font:inherit;font-weight:600;min-height:44px;border-radius:30px;border:0;padding:0 18px;background:var(--ink);color:#fff;cursor:pointer}
+  button.alt{background:#EFEDE6;color:var(--ink)}
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px;background:var(--tint);color:var(--accent)}
+  .pill.ok{background:var(--okbg);color:var(--ok)} .pill.warn{background:var(--warnbg);color:var(--warn)}
+  .muted{color:var(--ink2);font-size:13px}
+  .score{font-size:40px;font-weight:800;line-height:1}
+  table{width:100%;border-collapse:collapse}
+  td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);font-size:14px}
+</style>
+</head>
+<body>
+<p class="note"><b>Prototype.</b> Sample data only; nothing talks to Google. Try it: connect on the phone, send a fix for approval in the console, approve it on the phone, then publish it in the console.</p>
+<div class="wrap">
+  <section>
+    <h2>Contractor, on the phone (Hungarian)</h2>
+    <div class="phone" id="phone"></div>
+  </section>
+  <section class="console" lang="en">
+    <h2>Superadmin console (English)</h2>
+    <div id="console"></div>
+  </section>
+</div>
+<script>
+const FIXES = [
+  {id:'hours', hu:'Nyitvatartás', en:'Opening hours', now:'Nincs megadva', next:'H–P 8:00–17:00', state:'draft'},
+  {id:'services', hu:'Szolgáltatások', en:'Services', now:'2 szolgáltatás', next:'+ Bojlercsere, Csőtörés javítás, Gipszkartonozás', state:'draft'},
+  {id:'desc', hu:'Bemutatkozás', en:'Description', now:'Üres', next:'Víz- és fűtésszerelés, gipszkartonozás Balatonlelle környékén.', state:'draft'},
+];
+let connected = false;
+const LABEL = {draft:['Draft',''], waiting:['Waiting for client','warn'], approved:['Approved','ok'], rejected:['Client said no','warn'], live:['Published','ok']};
+
+function score(){ return 55 + FIXES.filter(f=>f.state==='live').length * 12; }
+
+function phone(){
+  if(!connected) return `
+    <div class="card"><b>Google-profilod</b>
+      <p class="muted">Megnézzük, mi hiányzik. Jelszót nem kérünk: a Google-fiókoddal te engedélyezed, és bármikor visszavonhatod.</p>
+      <div class="row"><button data-do="connect">Google-profil összekapcsolása</button></div>
+    </div>`;
+  const waiting = FIXES.filter(f=>f.state==='waiting');
+  const live = FIXES.filter(f=>f.state==='live');
+  return `
+    <div class="card"><span class="muted">Minta Víz-Fűtés · Balatonlelle</span>
+      <div class="score">${score()}<span class="muted"> / 100</span></div>
+      <span class="muted">A profilod kitöltöttsége (saját mérőszámunk, nem a Google-é)</span></div>
+    ${waiting.length ? waiting.map(f=>`
+      <div class="card"><span class="pill">Jóváhagyásra vár</span><br><b>${f.hu}</b>
+        <div class="muted">Most: ${f.now}</div><div>Új: ${f.next}</div>
+        <div class="row"><button data-do="yes" data-id="${f.id}">Jóváhagyom</button><button class="alt" data-do="no" data-id="${f.id}">Nem</button></div>
+      </div>`).join('') : '<div class="card muted">Most nincs jóváhagyásra váró módosítás.</div>'}
+    ${live.length ? `<div class="card"><b>Kikerült a Google-re</b>${live.map(f=>`<div><span class="pill ok">Élő</span> ${f.hu}</div>`).join('')}</div>` : ''}
+    <div class="card"><b>Értékelések</b><div class="muted">4,8 · 9 értékelés</div>
+      <div class="row"><button class="alt" data-do="review">Értékelést kérek egy ügyféltől</button></div><div id="msg" class="muted"></div></div>
+    <div class="row"><button class="alt" data-do="revoke">Hozzáférés visszavonása</button></div>`;
+}
+
+function consoleView(){
+  return `
+    <table><tr><th>Client</th><th>Access</th><th>Waiting</th><th>Plan</th></tr>
+      <tr><td><b>Minta Víz-Fűtés</b></td><td>${connected?'<span class="pill ok">Connected</span>':'<span class="pill warn">Not connected</span>'}</td>
+        <td>${FIXES.filter(f=>f.state==='waiting').length}</td><td>Google fix, €200</td></tr>
+      <tr><td>Példa Burkolás</td><td><span class="pill warn">Not connected</span></td><td>0</td><td>Lead</td></tr></table>
+    ${!connected ? '<p class="muted">The client has to connect their profile first. Nothing can be read or changed without it.</p>' :
+      '<h2 style="margin-top:18px">Minta Víz-Fűtés: fixes</h2>' + FIXES.map(f=>`
+      <div class="card"><span class="pill ${LABEL[f.state][1]}">${LABEL[f.state][0]}</span> <b>${f.en}</b>
+        <div class="muted">Now: ${f.now}</div><div>Proposed: ${f.next}</div>
+        ${f.state==='draft'||f.state==='rejected' ? `<div class="row"><button data-do="send" data-id="${f.id}">Send for approval</button></div>`:''}
+        ${f.state==='approved' ? `<div class="row"><button data-do="publish" data-id="${f.id}">Publish to Google</button></div>`:''}
+      </div>`).join('')}`;
+}
+
+function render(){ document.getElementById('phone').innerHTML = phone(); document.getElementById('console').innerHTML = consoleView(); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-do]'); if(!b) return;
+  const act = b.dataset.do, fix = FIXES.find(f=>f.id===b.dataset.id);
+  if(act==='review'){ document.getElementById('msg').textContent = 'Üzenet kész: „Köszönöm a megbízást! Írnál egy őszinte értékelést? [link]”'; return; }
+  if(act==='connect') connected = true;
+  if(act==='revoke'){ connected = false; FIXES.forEach(f=>{ if(f.state!=='live') f.state='draft'; }); }
+  if(act==='send') fix.state='waiting';
+  if(act==='yes') fix.state='approved';
+  if(act==='no') fix.state='rejected';
+  if(act==='publish' && connected && fix.state==='approved') fix.state='live';
+  render();
+});
+render();
+</script>
+</body>
+</html>

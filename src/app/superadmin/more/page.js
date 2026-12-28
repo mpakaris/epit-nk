@@ -4,6 +4,7 @@ import { Page, Section, Row } from '@/components/superadmin/ui';
 import { signOut } from '@/components/superadmin/ConsoleNav';
 
 const GROUPS = [
+  ['Growth', [['Business profile', 'Check a contractor on Google Maps', 'business-profile']]],
   ['Logs', [['Activity', 'Every action, by user', 'activity'], ['Emails', 'Sent and failed', 'emails']]],
   ['System', [['Health and jobs', 'Email, WhatsApp, pending deletions', 'health'], ['Email test', 'Preview and send every template', 'email-test']]],
   ['Public pages', [['Websites', 'Tradesperson pages', 'websites'], ['Client portals', 'What a client sees', 'portals'], ['Images', 'Image library', 'image-library'], ['About photo', 'Portrait on the About page', 'about']]],
