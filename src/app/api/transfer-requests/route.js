@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { notifyTransfer } from '@/lib/transferMail';
+import { moveCard, cardHasPendingTransfer } from '@/lib/moveCard';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { checkGate } from '@/lib/checkGate';
 
 const TABLE_MAP  = { project: 'projects', quote: 'quotes', survey: 'surveys' };
@@ -24,7 +26,7 @@ export async function POST(request) {
   const titleField = TITLE_FIELD[document_type];
   const { data: doc } = await admin
     .from(TABLE_MAP[document_type])
-    .select(`id, owner_id, collective_id, created_by, is_seed, is_read_only, ${titleField}`)
+    .select(`id, owner_id, collective_id, job_id, is_seed, is_read_only, ${titleField}`)
     .eq('id', document_id)
     .is('deleted_at', null)
     .maybeSingle();
@@ -55,15 +57,15 @@ export async function POST(request) {
   if (!membership)
     return Response.json({ error: 'Nem vagy tagja ennek a kollektívának.' }, { status: 403 });
 
+  const frozen = await checkCollectiveStatus(admin, collective_id);
+  if (frozen) return frozen;
+
   const docTitle = doc[titleField] || 'Névtelen dokumentum';
 
   if (membership.role === 'owner') {
-    // Direct move — owner_id stays (it's their doc), just set collective_id
-    const { error } = await admin
-      .from(TABLE_MAP[document_type])
-      .update({ collective_id })
-      .eq('id', document_id);
-    if (error) return Response.json({ error: 'Hiba az áthelyezéskor.' }, { status: 500 });
+    // Direct move — it stays theirs, the whole card goes into the team
+    const refused = await moveCard(admin, { table: TABLE_MAP[document_type], documentId: document_id, from: user.id, to: user.id, collectiveId: collective_id });
+    if (refused) return refused;
 
     const { data: prof } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
     logAudit({
@@ -81,16 +83,8 @@ export async function POST(request) {
   }
 
   // Contributor — check for existing pending request
-  const { data: existing } = await admin
-    .from('transfer_requests')
-    .select('id')
-    .eq('document_type', document_type)
-    .eq('document_id', document_id)
-    .eq('status', 'pending')
-    .maybeSingle();
-
-  if (existing)
-    return Response.json({ error: 'Már van folyamatban lévő áthelyezési kérelem ehhez a dokumentumhoz.' }, { status: 400 });
+  if (await cardHasPendingTransfer(admin, doc.job_id, document_id))
+    return Response.json({ error: 'Már van folyamatban lévő áthelyezési kérelem ehhez a projekthez.' }, { status: 400 });
 
   // Attempt cap: max 2 rejections/expirations per document
   const { data: pastAttempts } = await admin

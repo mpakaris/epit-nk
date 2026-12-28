@@ -2,6 +2,9 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { notifyTransfer } from '@/lib/transferMail';
+import { moveCard, requestGone } from '@/lib/moveCard';
+import { isActiveMember } from '@/lib/docAccess';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 const TABLE_MAP = { project: 'projects', quote: 'quotes', survey: 'surveys' };
 
@@ -31,11 +34,12 @@ export async function PATCH(request, { params }) {
   if (action === 'retract') {
     if (req.from_user_id !== user.id)
       return Response.json({ error: 'Csak a kérelmező vonhatja vissza a kérelmet.' }, { status: 403 });
-    const { error } = await admin
+    const { data: changed, error } = await admin
       .from('transfer_requests')
       .update({ status: 'retracted', resolved_at: new Date().toISOString(), resolved_by: user.id })
-      .eq('id', id);
+      .eq('id', id).eq('status', 'pending').select('id');
     if (error) return Response.json({ error: 'Hiba a visszavonáskor.' }, { status: 500 });
+    if (!changed?.length) return requestGone();
 
     const { data: prof } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
     logAudit({
@@ -79,24 +83,27 @@ export async function PATCH(request, { params }) {
     if (doc.owner_id !== req.from_user_id || doc.collective_id)
       return Response.json({ error: 'A dokumentum már nem helyezhető át.' }, { status: 409 });
 
-    // Move document: owner_id → collective owner (user.id), set collective_id, clear any lock
-    const { error: docErr } = await admin
-      .from(table)
-      .update({ owner_id: user.id, collective_id: req.collective_id, locked_reason: null, locked_at: null })
-      .eq('id', req.document_id)
-      .is('collective_id', null);
+    const frozen = await checkCollectiveStatus(admin, req.collective_id);
+    if (frozen) return frozen;
 
-    if (docErr) return Response.json({ error: 'Hiba a dokumentum áthelyezésekor.' }, { status: 500 });
+    // Somebody who has since been removed no longer hands anything over
+    if (!await isActiveMember(admin, req.collective_id, req.from_user_id))
+      return Response.json({ error: 'A kérelmező már nem tagja a kollektívának.' }, { status: 409 });
+
+    // The team owner takes over the whole card; the request is answered in the same transaction
+    const refused = await moveCard(admin, { table, documentId: req.document_id, from: req.from_user_id, to: user.id, collectiveId: req.collective_id, requestId: id });
+    if (refused) return refused;
   }
   // A rejection leaves the document as it is: it stays the sender's, fully usable
 
-  // Update request status
-  const { error: reqErr } = await admin
-    .from('transfer_requests')
-    .update({ status: action === 'accept' ? 'accepted' : 'rejected', resolved_at: new Date().toISOString(), resolved_by: user.id })
-    .eq('id', id);
-
-  if (reqErr) return Response.json({ error: 'Hiba az állapot frissítésekor.' }, { status: 500 });
+  if (action === 'reject') {
+    const { data: changed, error: reqErr } = await admin
+      .from('transfer_requests')
+      .update({ status: 'rejected', resolved_at: new Date().toISOString(), resolved_by: user.id })
+      .eq('id', id).eq('status', 'pending').select('id');
+    if (reqErr) return Response.json({ error: 'Hiba az állapot frissítésekor.' }, { status: 500 });
+    if (!changed?.length) return requestGone();
+  }
 
   const { data: prof } = await admin.from('profiles').select('display_name').eq('id', user.id).single();
   logAudit({

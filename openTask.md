@@ -5,6 +5,9 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 `A/` = `src/app/[locale]/`. Tick a box when done. Pricing rules: `PRICING.md`.
 
 ## Found in the team tests (2026-12-28)
+- [ ] GDPR/product decision: when a co-worker's project is accepted into a team, its client stays the co-worker's record. The team sees name and email, and the co-worker can still edit or delete it. Option: copy the client to the team owner on accept.
+- [ ] Moved pre-checks are visible to the team owner only (every `/api/pre-checks` route filters on `owner_id`); their PATCH, question and mail routes do not refuse a frozen team.
+- [ ] Transfer attempt limits are per document, not per project card; two requests sent at the same instant can both be stored.
 - [ ] Database audit at the end (one big update): drop unused tables, clean up unnecessary migrations.
 - [ ] New host: schedule the daily crons from `vercel.json`; the 12-month purge of addresses and audit logs depends on it.
 - [ ] Document transfer requests send no email: the team owner only sees them in the app.

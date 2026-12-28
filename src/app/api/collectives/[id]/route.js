@@ -113,9 +113,11 @@ export async function DELETE(req, { params }) {
           .update({ deleted_at: now })
           .eq('collective_id', id).is('deleted_at', null).eq('is_seed', true);
       }
+      // Pre-checks came along with their project card and go back with it
+      await admin.from('pre_checks').update({ collective_id: null }).eq('collective_id', id).is('deleted_at', null);
     } else {
       // Soft-delete all collective documents
-      for (const table of ['surveys', 'quotes', 'projects']) {
+      for (const table of ['pre_checks', 'surveys', 'quotes', 'projects']) {
         await admin.from(table).update({ deleted_at: now }).eq('collective_id', id).is('deleted_at', null);
       }
     }

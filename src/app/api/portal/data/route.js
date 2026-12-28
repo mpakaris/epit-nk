@@ -64,13 +64,17 @@ export async function GET(request) {
     .select('id, display_name, company_name, email, terms_pdf_url, terms_pdf_name')
     .in('id', ownerIds);
 
+  // A contractor previewing sees only what is theirs: a document handed to a team keeps their
+  // client, but is no longer theirs to look at. The client's own session sees everything.
+  const own = query => (contractorPreviewOwnerId ? query.eq('owner_id', contractorPreviewOwnerId) : query);
+
   // Portal-visible quotes for these clients (CP-12: filter by portal_visible instead of status!=draft)
-  const { data: rawQuotes } = await admin
+  const { data: rawQuotes } = await own(admin
     .from('quotes')
     .select('id, client_id, owner_id, title, description, work_type, location, status, tax_percent, start_date, end_date, created_at, project_id')
     .in('client_id', clientIds)
     .eq('portal_visible', true)
-    .is('deleted_at', null)
+    .is('deleted_at', null))
     .order('created_at', { ascending: false });
 
   const quotes    = rawQuotes || [];
@@ -86,11 +90,11 @@ export async function GET(request) {
   ]);
 
   // Projects
-  const { data: rawProjects } = await admin
+  const { data: rawProjects } = await own(admin
     .from('projects')
     .select('id, client_id, owner_id, name, description, status, start_date, end_date, created_at')
     .in('client_id', clientIds)
-    .is('deleted_at', null)
+    .is('deleted_at', null))
     .order('created_at', { ascending: false });
 
   const projects    = rawProjects || [];

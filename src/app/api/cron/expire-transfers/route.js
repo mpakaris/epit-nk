@@ -27,10 +27,11 @@ async function expireTransfers(request) {
   let failed = 0;
   for (const req of expired) {
     // Left pending on failure, so that the next run tries again
-    const { error: markError } = await admin.from('transfer_requests')
+    const { data: changed, error: markError } = await admin.from('transfer_requests')
       .update({ status: 'transfer_expired', resolved_at: new Date().toISOString() })
-      .eq('id', req.id);
+      .eq('id', req.id).eq('status', 'pending').select('id');
     if (markError) { failed++; continue; }
+    if (!changed?.length) continue; // answered while this ran
 
     logAudit({
       entityId:   req.collective_id,
