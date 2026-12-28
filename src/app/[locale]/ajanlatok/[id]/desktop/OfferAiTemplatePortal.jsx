@@ -8,6 +8,8 @@ import AudioRecorder from '@/components/AudioRecorder';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { saveAiLines } from '@/lib/aiQuoteLines';
+import AiLinesReview from './AiLinesReview';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { pickableTemplates } from '@/lib/templateAccess';
 
@@ -15,8 +17,6 @@ async function errorOf(res, fallback) {
   const { error } = await res.json().catch(() => ({}));
   return error || fallback;
 }
-
-const entryAmount = (e) => (e.quantity && e.unit_price ? Math.round(e.quantity * e.unit_price) : (e.flat_amount || 0));
 
 /** AI items for one section, from typed or dictated text. */
 export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) {
@@ -27,41 +27,12 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
   const [error, setError] = useState('');
   const [micTrigger, setMicTrigger] = useState(0);
 
-  const insert = async (entries, replace) => {
+  const insert = async (lines, replace) => {
     setBusy(true); setError('');
     try {
-      // New items first: a failure must not leave the section empty
-      const results = await Promise.all(entries.map(e => apiFetch(`/api/quotes/${quoteId}/entries`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          quote_id: quoteId,
-          section_id: section.id,
-          entry_type: e.entry_type || 'other',
-          work_description: e.work_description,
-          quantity: e.quantity ?? null,
-          unit: e.unit || null,
-          unit_price: e.unit_price ?? null,
-          amount_huf: entryAmount(e),
-          notes: e.notes || null,
-          steps: e.steps,
-          pricing_product_id: e.pricing_product_id ?? null,
-          pricing_product_name: e.pricing_product_name ?? null,
-          pricing_product_url: e.pricing_product_url ?? null,
-          pricing_product_image_url: e.pricing_product_image_url ?? null,
-        }),
-      })));
-      const failed = results.find(r => !r.ok);
-      if (failed) {
-        await onDone();
-        setError(await errorOf(failed, t('voiceGenError')));
-        setGenerated(null); setBusy(false);
-        return;
-      }
-      if (replace) {
-        await Promise.all(existing.map(e => apiFetch(`/api/quotes/${quoteId}/entries/${e.id}`, { method: 'DELETE' })));
-      }
+      const failed = await saveAiLines({ quoteId, sectionId: section.id, lines, replaceIds: replace ? existing.map(e => e.id) : [] });
       await onDone();
+      if (failed) { setError(await errorOf(failed, t('voiceGenError'))); setGenerated(null); setBusy(false); return; }
       onClose();
     } catch {
       setError(t('voiceGenError'));
@@ -81,8 +52,7 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
       const { entries } = await res.json();
       const valid = (entries || []).filter(e => e.work_description?.trim());
       if (!valid.length) { setError(t('dictateNoEntries')); setBusy(false); return; }
-      if (existing.length) { setGenerated(valid); setBusy(false); return; }
-      await insert(valid, false);
+      setGenerated(valid); setBusy(false); // nothing is saved before the contractor accepts
     } catch {
       setError(t('voiceGenError'));
       setBusy(false);
@@ -92,18 +62,7 @@ export function AiEntriesModal({ quoteId, section, existing, onDone, onClose }) 
   return (
     <Modal isOpen onClose={busy ? undefined : onClose} title={`${t('aiItemsTitle')} · ${section.name}`} maxWidth="520px">
       {generated ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <b>{t('dictateGenerated', { count: generated.length })}</b>
-          <span className="dk-m">{t('templateExistingItems', { count: existing.length })}</span>
-          {error && <span className="dk-error" role="alert">{error}</span>}
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <button type="button" className="dk-btn dk-btn-l" disabled={busy} onClick={onClose}>{t('templateCancel')}</button>
-            <button type="button" className="dk-btn dk-btn-l" disabled={busy} onClick={() => insert(generated, true)}>{t('templateReplace')}</button>
-            <button type="button" className="dk-btn dk-btn-dark" disabled={busy} onClick={() => insert(generated, false)}>
-              {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />} {t('templateAppend')}
-            </button>
-          </div>
-        </div>
+        <AiLinesReview lines={generated} hasEntries={existing.length > 0} busy={busy} error={error} onSave={insert} onClose={onClose} />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <span className="dk-m">{t('aiDescriptionHint')}</span>

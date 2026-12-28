@@ -1,5 +1,7 @@
 'use client';
 
+import AiLinesSheet from './AiLinesSheet';
+import { saveAiLines } from '@/lib/aiQuoteLines';
 import AiWorking from '@/components/mobile/AiWorking';
 import DescribeWork from '@/components/mobile/DescribeWork';
 import { AiDisclaimerCard } from '@/components/mobile/AiDisclaimerCard';
@@ -50,6 +52,8 @@ function OfferItemsMobileInner() {
   const [genError,      setGenError]      = useState('');
   const [promptOpen,      setPromptOpen]      = useState(false);
   const [promptText,      setPromptText]      = useState('');
+  const [proposed,    setProposed]    = useState(null); // AI lines waiting for review
+  const [savingLines, setSavingLines] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -102,40 +106,30 @@ function OfferItemsMobileInner() {
         throw new Error(d.error || t('errorUnknown'));
       }
       const { entries: generated } = await res.json();
-      if (generated?.length) {
-        await Promise.allSettled(generated.map(e =>
-          apiFetch(`/api/quotes/${quoteId}/entries`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              entry_type:                e.entry_type,
-              work_description:          e.work_description,
-              quantity:                  e.quantity,
-              unit:                      e.unit,
-              unit_price:                e.unit_price,
-              amount_huf:                (e.quantity && e.unit_price) ? Math.round(e.quantity * e.unit_price) : (e.flat_amount || 0),
-              notes:                     e.notes || null,
-              steps:                     e.steps,
-              pricing_product_id:        e.pricing_product_id        ?? null,
-              pricing_product_name:      e.pricing_product_name      ?? null,
-              pricing_product_url:       e.pricing_product_url       ?? null,
-              pricing_product_image_url: e.pricing_product_image_url ?? null,
-              quote_id:                  quoteId,
-              section_id:                sectionId,
-              user_id:                   currentUser?.id,
-            }),
-          })
-        ));
-      }
-      await refresh();
-      refreshSupabaseData?.();
-      setAiStatus('done');
-      setTimeout(() => setAiStatus('idle'), 3000);
+      const valid = (generated || []).filter(e => e.work_description?.trim());
+      if (!valid.length) throw new Error(tM('dictateNoEntries'));
+      setProposed(valid); // nothing is saved before the contractor accepts
+      setAiStatus('idle');
     } catch (err) {
       setGenError(err.message || t('errorUnknown'));
       setAiStatus('error');
     }
-  }, [quoteId, sectionId, isReadOnly, openUpgrade, t, refresh, refreshSupabaseData, currentUser]);
+  }, [quoteId, sectionId, isReadOnly, openUpgrade, t, tM]);
+
+  const saveProposed = async (lines, replace) => {
+    setSavingLines(true);
+    try {
+      const failed = await saveAiLines({ quoteId, sectionId, lines, replaceIds: replace ? entries.map(e => e.id) : [] });
+      setProposed(null);
+      await refresh();
+      refreshSupabaseData?.();
+      if (failed) return; // apiFetch has shown why
+      setAiStatus('done');
+      setTimeout(() => setAiStatus('idle'), 3000);
+    } finally {
+      setSavingLines(false);
+    }
+  };
 
   // Mic inside the combined sheet appends to textarea
   const handlePromptTranscript = useCallback((text) => {
@@ -366,6 +360,11 @@ function OfferItemsMobileInner() {
           t={t} tS={tS} tc={tc}
           userCurrency={userCurrency}
         />
+      )}
+
+      {proposed && (
+        <AiLinesSheet lines={proposed} hasEntries={entries.length > 0} busy={savingLines} currency={userCurrency}
+          onSave={saveProposed} onClose={() => setProposed(null)} />
       )}
 
       {/* AI generating overlay — full-screen, non-dismissable */}

@@ -35,6 +35,8 @@ import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import Sheet from '@/components/mobile/Sheet';
 import { OfferItemSheet } from './OfferItemsMobile';
+import AiLinesSheet from './AiLinesSheet';
+import { saveAiLines } from '@/lib/aiQuoteLines';
 import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import TemplatePicker from './TemplatePicker';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
@@ -305,37 +307,11 @@ function OfferDetailMobileInner({ quoteId }) {
     const toInsert = entriesToInsert ?? dictateEntries;
     setDictateStatus('processing');
     try {
-      // New items first: the old ones go only once all of these are saved.
-      const added = await Promise.all(toInsert.map(e => {
-        const qty = e.quantity ?? 1;
-        const up  = e.unit_price ?? null;
-        const amount = up ? Math.round(qty * up) : (e.flat_amount ?? 0);
-        return apiFetch(`/api/quotes/${quoteId}/entries`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            section_id:                sectionId,
-            entry_type:                e.entry_type || 'other',
-            work_description:          e.work_description,
-            quantity:                  e.quantity ?? null,
-            unit:                      e.unit || null,
-            unit_price:                up,
-            amount_huf:                amount,
-            notes:                     e.notes || null,
-            steps:                     e.steps,
-            pricing_product_id:        e.pricing_product_id        ?? null,
-            pricing_product_name:      e.pricing_product_name      ?? null,
-            pricing_product_url:       e.pricing_product_url       ?? null,
-            pricing_product_image_url: e.pricing_product_image_url ?? null,
-          }),
-        });
-      }));
-      if (mode === 'replace' && added.every(res => res.ok)) {
-        const existing = sections.find(s => s.id === sectionId)?.entries || [];
-        await Promise.all(existing.map(e =>
-          apiFetch(`/api/quotes/${quoteId}/entries/${e.id}`, { method: 'DELETE' })
-        ));
-      }
+      const failed = await saveAiLines({
+        quoteId, sectionId, lines: toInsert,
+        replaceIds: mode === 'replace' ? (sections.find(s => s.id === sectionId)?.entries || []).map(e => e.id) : [],
+      });
+      if (failed) throw new Error((await failed.json().catch(() => ({}))).error || t('errorUnknown'));
       await refreshSections();
     } catch {
       setAlertModal({ open: true, message: t('errorUnknown') });
@@ -360,11 +336,7 @@ function OfferDetailMobileInner({ quoteId }) {
       const valid = (entries || []).filter(e => e.work_description?.trim());
       if (!valid.length) throw new Error(tM('dictateNoEntries'));
       setDictateEntries(valid);
-      if (dictateSection.hasEntries) {
-        setDictateStatus('confirm');
-      } else {
-        await insertDictateEntries('append', valid);
-      }
+      setDictateStatus('confirm'); // nothing is saved before the contractor accepts
     } catch (err) {
       setAlertModal({ open: true, message: err.message });
       setDictateSection(null);
@@ -372,7 +344,7 @@ function OfferDetailMobileInner({ quoteId }) {
     } finally {
       setDictateGenerating(false);
     }
-  }, [dictatePromptText, dictateSection, quoteId, t, tM, insertDictateEntries]);
+  }, [dictatePromptText, dictateSection, quoteId, t, tM]);
 
   const handleSaveMeta = async () => {
     if (guardReadOnly()) return;
@@ -1075,44 +1047,9 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Dictate confirm — replace or append? */}
       {dictateStatus === 'confirm' && (
-        <Sheet onClose={() => { setDictateStatus(null); setDictateSection(null); setDictateEntries([]); }} ariaLabel={tM('dictateGenerated', { count: dictateEntries.length })} footer={
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button type="button" onClick={() => { setDictateStatus(null); setDictateSection(null); setDictateEntries([]); }} aria-label={tM('templateCancel')}
-              style={{ flexShrink: 0, width: 52, height: 52, border: 0, borderRadius: 26, background: '#EDEBE5', color: '#5A5F68', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
-            <button type="button" onClick={() => insertDictateEntries('append')}
-              style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: '#F1F1F3', color: '#0E1116', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-              {tM('templateAppend')}
-            </button>
-            <button type="button" onClick={() => insertDictateEntries('replace')}
-              style={{ flex: 1, height: 52, border: 0, borderRadius: 26, background: 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
-              {tM('templateReplace')}
-            </button>
-          </div>
-        }>
-          <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: 'var(--m-ink)' }}>
-            {tM('dictateGenerated', { count: dictateEntries.length })}
-          </span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {dictateEntries.map((e, i) => {
-              const m = TYPE_META[e.entry_type] || TYPE_META.other;
-              return (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 12, background: m.bg }}>
-                  <span style={{ width: 7, height: 7, borderRadius: 4, background: m.fg, flexShrink: 0 }} />
-                  <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, color: '#0E1116' }}>
-                    {e.work_description}
-                    <ItemExtras note={e.notes} steps={e.steps} />
-                  </span>
-                  {e.unit_price > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: '#5A5F68' }}>{formatMoney(Math.round((e.quantity ?? 1) * e.unit_price), userCurrency)}</span>}
-                </div>
-              );
-            })}
-          </div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', textAlign: 'center' }}>
-            {tM('templateExistingItems', { count: (sections.find(s => s.id === dictateSection?.sectionId)?.entries || []).length })}
-          </div>
-        </Sheet>
+        <AiLinesSheet lines={dictateEntries} hasEntries={dictateSection?.hasEntries} currency={userCurrency}
+          onSave={(lines, replace) => insertDictateEntries(replace ? 'replace' : 'append', lines)}
+          onClose={() => { setDictateStatus(null); setDictateSection(null); setDictateEntries([]); }} />
       )}
 
       {/* Template picker sheet */}

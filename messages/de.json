@@ -3676,6 +3676,8 @@
     "templateApplying": "Wird angewendet...",
     "templateExistingItems": "{count} vorhandene Positionen in diesem Abschnitt",
     "templateCancel": "Abbrechen",
+    "aiAcceptLines": "{count} Positionen übernehmen",
+    "aiReplaceMsg": "Die bisherigen Positionen des Abschnitts werden gelöscht und durch die neuen ersetzt.",
     "dictateGenerated": "{count} Positionen generiert",
     "dictateNoEntries": "Aus der Aufnahme konnten keine Positionen erkannt werden. Bitte beschreibe die Arbeiten ausführlicher.",
     "templateNoDimsTitle": "Positionen übernommen!",
