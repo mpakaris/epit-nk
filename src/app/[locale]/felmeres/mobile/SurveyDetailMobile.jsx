@@ -324,6 +324,13 @@ function SurveyDetailMobileInner() {
     }
   };
 
+  // AI suggestions stay out of the survey until accepted; a failure shows the standard dialog
+  const reviewItems = async (list, run) => {
+    if (!list.every(mayChange)) return tellOwnerOnly();
+    if (guardReadOnly()) return;
+    await Promise.allSettled(list.map(run));
+  };
+
   const handleDeleteItem = async () => {
     if (itemSheet?.mode === 'edit') await deleteSurveyItem(id, itemSheet.item.id);
   };
@@ -712,7 +719,9 @@ function SurveyDetailMobileInner() {
                   onToggle={() => setOpenRoomId(prev => prev === entry.id ? null : entry.id)}
                   onMore={() => { setActiveRoomId(entry.id); setActiveRoomName(entry.name); setSheet('room'); }}
                   items={surveyItems.filter(it => it.entry_id === entry.id && it.is_confirmed)}
-                  pendingCount={surveyItems.filter(it => it.entry_id === entry.id && !it.is_confirmed).length}
+                  pending={surveyItems.filter(it => it.entry_id === entry.id && !it.is_confirmed)}
+                  onAccept={(list) => reviewItems(list, it => updateSurveyItem(id, it.id, { is_confirmed: true }))}
+                  onReject={(list) => reviewItems(list, it => deleteSurveyItem(id, it.id))}
                   onAddItem={() => { if (guardReadOnly()) return; setItemSheet({ mode: 'add', entryId: entry.id }); }}
                   onEditItem={(item) => { if (!mayChange(item)) return tellOwnerOnly(); if (guardReadOnly()) return; setItemSheet({ mode: 'edit', item, entryId: entry.id }); }}
                   onDeleteItem={(item) => { if (!mayChange(item)) return tellOwnerOnly(); if (guardReadOnly()) return; deleteSurveyItem(id, item.id).catch(() => {}); }}

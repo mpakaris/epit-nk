@@ -6,6 +6,9 @@ import { useState, useRef } from 'react';
 import { SURVEY_BG } from './surveyItemShared';
 import { ItemExtras } from '@/components/mobile/ItemExtras';
 import { ItemPriceLine } from '@/components/mobile/ItemPriceLine';
+import SheetActions from '@/components/mobile/SheetActions';
+
+const TYPE_KEY = { material: 'itemsTypeAnyag', labour: 'itemsTypeMunkadij', equipment: 'itemsTypeEszkozberles', transport: 'itemsTypeSzallitas', other: 'itemsTypeEgyeb' };
 
 export function inferType(item) {
   if (item.entry_type && item.entry_type !== 'material') return item.entry_type;
@@ -98,6 +101,7 @@ export function SwipeToDismiss({ onDismiss, children }) {
 
 export function PendingItemRow({ item, onAccept, onDismiss }) {
   const tM   = useTranslations('mobilePods');
+  const t    = useTranslations('surveyDetail');
   const type = inferType(item);
   const m    = TYPE_META[type] || TYPE_META.other;
   return (
@@ -111,7 +115,7 @@ export function PendingItemRow({ item, onAccept, onDismiss }) {
           </div>
           <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
             <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.35 }}>{item.description}</div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>{inferType(item)}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>{t(TYPE_KEY[type] || TYPE_KEY.other)}</div>
           </div>
           <div style={{ flexShrink: 0, paddingTop: 1, fontSize: 15, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap' }}>
             {item.quantity != null ? Number(item.quantity).toLocaleString('hu-HU') : ''}
@@ -124,18 +128,16 @@ export function PendingItemRow({ item, onAccept, onDismiss }) {
 
         <ItemPriceLine item={item} />
 
-        {/* Accept row */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <SheetActions onCancel={onDismiss} label={tM('itemsRejectBtn')}>
           <button
             type="button"
             onClick={onAccept}
-            aria-label="Elfogad"
-            style={{ height: 34, padding: '0 16px', border: 0, borderRadius: 17, background: SURVEY_BG, color: '#fff', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
+            style={{ width: '100%', minHeight: 44, border: 0, borderRadius: 22, background: SURVEY_BG, color: '#fff', fontSize: 14, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
-            Elfogad
+            {t('itemsAcceptBtn')}
           </button>
-        </div>
+        </SheetActions>
       </div>
     </SwipeToDismiss>
   );

@@ -10,6 +10,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import BottomSheet from '@/components/mobile/BottomSheet';
 import Sheet from '@/components/mobile/Sheet';
+import PendingSuggestions from './PendingSuggestions';
 import { SwipeToDismiss } from '@/app/[locale]/felmeres/mobile/ItemsMobile';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import UpgradePrompt from '@/components/UpgradePrompt';
@@ -39,7 +40,7 @@ export const DOOR_M2   = 2.0;
 
 export function f(n) { return String(Number(n).toFixed(1)).replace('.', ','); }
 
-export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDeleteItem, onDictate, onPromptSubmit, onPromptDone, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, pendingCount = 0, index = 1, dictateStatus = 'idle', dictateError = '', promptStatus = 'idle', promptError = '', isLoading = false }) {
+export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, items = [], onAddItem, onEditItem, onDeleteItem, onDictate, onPromptSubmit, onPromptDone, onTemplate, enqueue, onAddMedia, surveyId, onMediaOpen, onSketchOpen, onAddSketch, drawings = [], itemCount = 0, pending = [], onAccept, onReject, index = 1, dictateStatus = 'idle', dictateError = '', promptStatus = 'idle', promptError = '', isLoading = false }) {
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
   const { allowed: canUseAI } = useFeatureGate('ai_prompts');
@@ -233,10 +234,10 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68' }}>
               {tM('roomItemsBadge', { count: items.length })}
             </span>
-            {pendingCount > 0 && (
+            {pending.length > 0 && (
               <span style={{ height: 20, padding: '0 7px', borderRadius: 10, background: '#FFF3CD', color: '#854D0E', fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
-                {tM('roomPendingBadge', { count: pendingCount })}
+                {tM('roomPendingBadge', { count: pending.length })}
               </span>
             )}
           </div>
@@ -267,6 +268,8 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
               </span>
             </div>
           )}
+
+          <PendingSuggestions items={pending} onAccept={onAccept} onReject={onReject} />
 
           {/* Inline items list */}
           {items.length > 0 && (() => {

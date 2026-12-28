@@ -6,7 +6,8 @@ const env = Object.fromEntries(readFileSync(new URL('../../.env.local', import.m
   .split('\n').map(l => l.match(/^([^#=]+)=(.*)$/)).filter(Boolean)
   .map(m => [m[1].trim(), m[2].trim().replace(/^["']|["']$/g, '')]));
 
-export const BASE = env.NEXT_PUBLIC_APP_URL;
+// ngrok is only needed for payment webhooks (it has a traffic limit)
+export const BASE = process.env.E2E_BASE || 'http://localhost:3000';
 export const PASSWORD = env.E2E_PASSWORD;
 export const SHOTS = process.env.E2E_SHOTS || '/tmp/e2e-shots';
 mkdirSync(SHOTS, { recursive: true });

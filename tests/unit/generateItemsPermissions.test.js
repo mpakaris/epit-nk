@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 // The AI may only remove what the caller may remove (docs/_audit/collective-permissions-2026-12-26.md)
 const { db } = vi.hoisted(() => ({ db: {} }));
 const removed = [];
+const added = [];
 // The real columns: a query naming any other one fails, as it does in the database
 const ITEM_COLUMNS = ['id', 'survey_id', 'entry_id', 'description', 'entry_type', 'unit', 'quantity', 'sort_order', 'created_by', 'is_confirmed', 'suggested_unit_price_huf', 'is_price_estimated'];
 
@@ -17,6 +18,7 @@ function from(table) {
     is: (k) => { check(k); return q; },
     in: (k, v) => { if (deleting) removed.push(...v); return q; },
     delete: () => { deleting = true; return q; },
+    insert: values => { added.push(...values); return { select: async () => ({ data: values }) }; },
     single: async () => ({ data: rows[0] || null, error }),
     then: resolve => resolve({ data: error ? null : rows, error }),
   };
@@ -25,7 +27,7 @@ function from(table) {
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from }) }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: db.me } } }) } }) }));
-vi.mock('@/lib/aiService', () => ({ openaiChat: async () => ({ content: JSON.stringify({ remove: ['owners', 'helpers'] }) }) }));
+vi.mock('@/lib/aiService', () => ({ openaiChat: async () => ({ content: JSON.stringify(db.reply || { remove: ['owners', 'helpers'] }) }) }));
 vi.mock('@/lib/surveyAccess', () => ({ checkSurveyAccess: async () => ({ allowed: true, isOwner: db.me === 'boss', memberRole: db.me === 'boss' ? 'owner' : 'contributor' }) }));
 vi.mock('@/lib/rateLimitGlobal', () => ({ globalRateLimit: async () => ({ allowed: true }) }));
 vi.mock('@/lib/collectiveGuard', () => ({ checkCollectiveStatus: async () => null }));
@@ -58,5 +60,14 @@ describe('AI item removal', () => {
   it('removes what the owner asks for', async () => {
     await ask('boss');
     expect(removed).toEqual(['owners', 'helpers']);
+  });
+});
+
+describe('AI item review', () => {
+  it('adds nothing as accepted, not even what was asked for by name', async () => {
+    db.reply = { add: [{ description: 'Radiator', unit: 'db', basis: 'count', rate: 1, explicit: true }] };
+    await ask('boss');
+    expect(added).toHaveLength(1);
+    expect(added[0].is_confirmed).toBe(false);
   });
 });

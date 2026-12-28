@@ -247,7 +247,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
       unit:                      item.unit || null,
       entry_type:                validTypes.has(item.entry_type) ? item.entry_type : 'labour',
       source:                    item.explicit ? 'user_note' : 'ai_suggestion',
-      is_confirmed:              deltaPrompt ? true : item.explicit === true,
+      is_confirmed:              false, // the contractor accepts or rejects every AI item
       sort_order:                existingMaxSort + 1 + idx,
       suggested_unit_price_huf:  unitPrice != null ? Math.round(unitPrice) : null,
       suggested_price_huf:       unitPrice != null ? Math.round(qty * unitPrice) : null,
