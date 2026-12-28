@@ -4,6 +4,7 @@ import { openaiChat } from '@/lib/aiService';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkGate } from '@/lib/checkGate';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 
 export async function POST(request, { params }) {
@@ -25,13 +26,15 @@ export async function POST(request, { params }) {
   const admin = createAdminClient();
   const { data: preCheck } = await admin
     .from('pre_checks')
-    .select('owner_id, voice_notes, title')
+    .select('owner_id, collective_id, voice_notes, title')
     .eq('id', id)
     .eq('owner_id', user.id)
     .is('deleted_at', null)
     .single();
 
   if (!preCheck) return Response.json({ error: 'Not found' }, { status: 404 });
+  const frozen = await checkCollectiveStatus(admin, preCheck.collective_id);
+  if (frozen) return frozen;
 
   const notes = (preCheck.voice_notes || []).filter(n => n.text?.trim());
   if (!notes.length) return Response.json({ error: 'Nincs diktált szöveg a kérdések generálásához.' }, { status: 400 });

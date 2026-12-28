@@ -6,6 +6,7 @@ import { sendEmail } from '@/lib/email';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -32,6 +33,8 @@ export async function POST(request) {
     .single();
 
   if (!preCheck) return Response.json({ error: 'Not found' }, { status: 404 });
+  const frozen = await checkCollectiveStatus(admin, preCheck.collective_id);
+  if (frozen) return frozen;
   const badClient = await clientBlock(admin, { clientId: clientId || undefined, userId: user.id, collectiveId: preCheck.collective_id });
   if (badClient) return badClient;
   const toEmail = emailOverride?.trim() || preCheck.contact_email;

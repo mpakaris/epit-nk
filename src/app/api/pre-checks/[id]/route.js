@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
 import { checkGate } from '@/lib/checkGate';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { listLimitBlock } from '@/lib/listLimits';
 
 async function resolvePreCheck(admin, id, userId) {
@@ -52,6 +53,11 @@ export async function PATCH(request, { params }) {
   if (!preCheck) return Response.json({ error: 'Not found' }, { status: 404 });
 
   const body = await request.json().catch(() => ({}));
+  // A frozen team's pre-check may still be closed (which deletes it), not changed
+  if (body.action !== 'close') {
+    const frozen = await checkCollectiveStatus(admin, preCheck.collective_id);
+    if (frozen) return frozen;
+  }
   const { action, title, contact_email, contact_phone, contact_name, questions, voice_notes } = body;
   const tooMany = listLimitBlock(body);
   if (tooMany) return tooMany;

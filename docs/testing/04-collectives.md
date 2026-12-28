@@ -47,5 +47,5 @@ Owner `info+premium@`, co-workers `info+worker1@` and `info+worker2@`. The inclu
 | TEAM-12 | Co-worker leaves, is removed or deletes their account | Their lines and photos in the team's documents stay; only their personal workspace goes with the account. The owner gets the "left" mail | A |
 | TEAM-13 | Transfer request: mails, and a rejection | Team owner gets a mail; sender gets one on accept, reject, expiry; a rejected document stays editable | A |
 | TEAM-14 | Move a project to the team (owner, and a co-worker request) | Pre-check, survey, offer and project land on one card; nothing moves back; a co-worker's client, contact details and mailed addresses stay behind, your own stay | A |
-| TEAM-15 | Open a team offer, project and survey from the personal workspace (link or email), phone and desktop | Each opens; the header names the team; header pop-ups cover the whole page | A |
+| TEAM-15 | Open a team offer, project and survey from the personal workspace (link or email), phone and desktop, and the print page in a new tab | Each opens; the header names the team; header pop-ups cover the whole page | A |
 | TEAM-16 | Hand-over warnings: co-worker transfer pop-up, co-worker creation screens, owner accept | "Cannot be undone" shown to the sender; accept asks for confirmation first | A |

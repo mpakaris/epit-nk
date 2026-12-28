@@ -13,6 +13,7 @@ import { apiFetch } from '@/lib/apiFetch';
 import { MissingSheet, ClientSheet, CombinedMissingModal } from './PrintMissingSheets';
 import { SectionMeasurements } from './SectionMeasurements';
 import { isDocOwner } from '@/lib/docAccess';
+import { useDocumentWorkspace } from '@/hooks/useDocumentWorkspace';
 import { pricedLines, pricedSections } from '@/lib/clientQuoteLines';
 
 const FONT         = `-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif`;
@@ -51,6 +52,8 @@ export default function OfferPrintPage() {
   const router  = useRouter();
   const t = useTranslations('offerPrint');
   const { quotes, quoteSections, quoteEntries, clients, loading, dataReady, currentUser, collectives, userCurrency, cacheQuote } = useApp();
+  // Opened in a new tab, the offer may belong to another workspace than the one being browsed
+  const lookingUp = useDocumentWorkspace('quote', id, quotes.some(q => q.id === id));
   const fmtMoney = (n) => formatMoney(n, userCurrency);
 
   const isMobile = useMobile();
@@ -137,7 +140,7 @@ export default function OfferPrintPage() {
     if (!isOwner && !isCollectiveMember) router.replace(`/ajanlatok/${id}`);
   }, [dataReady, currentUser, id, quotes, collectives, router]);
 
-  if (loading || !dataReady || !profile) {
+  if (loading || !dataReady || !profile || lookingUp) {
     return (
       <div className="pod-screen m-root" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas, #EDEBE5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <PageHeader onMenu={() => {}} onNotifications={() => {}} />
