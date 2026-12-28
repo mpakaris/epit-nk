@@ -8,7 +8,7 @@ Owner `info+premium@`, co-workers `info+worker1@` and `info+worker2@`. The inclu
 |---|---|---|---|
 | COL-01 | Buy S add-on: success and failure | Active only after payment; one unpaid at a time | A |
 | COL-02 | Invite; accept, decline | Mails arrive on both sides; no membership without accepting | A |
-| COL-03 | Invite over the seat limit, twice, yourself | Refused with a message | A |
+| COL-03 | Invite over the seat limit, yourself, the same address twice | Limit and self refused with a message; twice sends a fresh link | A |
 | COL-04 | Invite an address with no account | Can register from the link | A |
 | COL-05 | Block, unblock, remove, leave | Access follows at once; mails arrive | A |
 | COL-06 | Rename, delete (move documents or delete them) | Result as chosen; members mailed | A |
