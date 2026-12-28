@@ -36,6 +36,7 @@ export async function resolveDiaryShare(tokenValue, request) {
     .select('id, title, body, work_type, client_note, entry_date, created_at, created_by')
     .eq('project_id', project_id)
     .is('deleted_at', null)
+    .eq('is_public', true) // private entries never leave the team, link or not
     .order('entry_date', { ascending: false })
     .order('created_at', { ascending: false });
 

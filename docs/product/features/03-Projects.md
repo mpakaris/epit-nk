@@ -9,7 +9,7 @@ Costs, labour, diary and payments of a running job.
 - Contributor invoices can need approval by the owner; paid/unpaid state.
 - Send an expense invoice or a payment request to the client by email.
 - Payment plan with attached files.
-- Diary with notes and photos; public diary feed at `/p/[token]` with share tokens that can expire.
+- Diary with notes and photos; public diary feed at `/p/[token]` (public entries only) with share tokens that can expire.
 - Rooms, which can be synced from the quote. Team members on collective projects.
 - Spend compared with the quote value, burndown chart, history.
 - Status: active, paused, closed. A change needs a reason. Closed projects reject new invoices.

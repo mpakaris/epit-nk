@@ -261,6 +261,8 @@ function OfferDetailMobileInner({ quoteId }) {
     if (isCollectiveFrozen) { openContactOwner(); } else { openUpgrade(); }
     return true;
   };
+  // As on desktop: the lines of a sent quote change only after it is put back to draft
+  const guardLines = () => guardReadOnly() || (quote?.status === 'sent' && canOwnerAct && (setSectionMenuId(null), setMode('revert'), true));
 
   const net = useMemo(() => (sections || []).reduce((s, sec) => s + (sec.entries || []).reduce((a, e) => {
     return a + Number(e.amount_huf || 0);
@@ -923,11 +925,11 @@ function OfferDetailMobileInner({ quoteId }) {
                       isOpen={!!openSections[sec.id]}
                       onToggle={() => setOpenSections(prev => prev[sec.id] ? {} : { [sec.id]: true })}
                       onMore={() => setSectionMenuId(sec.id)}
-                      onAddEntry={() => { if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry: null }); }}
-                      onEditEntry={(entry) => { if (!mayChange(entry)) return tellOwnerOnly(); if (guardReadOnly()) return; setItemSheet({ sectionId: sec.id, entry }); }}
-                      onDeleteEntry={(entryId) => { if (!mayChange((sec.entries || []).find(e => e.id === entryId))) return tellOwnerOnly(); if (guardReadOnly()) return; handleEntryDelete(entryId).catch(() => {}); }}
-                      onUseTemplate={() => { if (guardReadOnly()) return; setTemplatePicker({ sectionId: sec.id, entryCount: (sec.entries || []).length }); }}
-                      onDictate={() => { if (guardReadOnly()) return; setDictateSection({ sectionId: sec.id, sectionName: sec.name, hasEntries: (sec.entries || []).length > 0 }); }}
+                      onAddEntry={() => { if (guardLines()) return; setItemSheet({ sectionId: sec.id, entry: null }); }}
+                      onEditEntry={(entry) => { if (!mayChange(entry)) return tellOwnerOnly(); if (guardLines()) return; setItemSheet({ sectionId: sec.id, entry }); }}
+                      onDeleteEntry={(entryId) => { if (!mayChange((sec.entries || []).find(e => e.id === entryId))) return tellOwnerOnly(); if (guardLines()) return; handleEntryDelete(entryId).catch(() => {}); }}
+                      onUseTemplate={() => { if (guardLines()) return; setTemplatePicker({ sectionId: sec.id, entryCount: (sec.entries || []).length }); }}
+                      onDictate={() => { if (guardLines()) return; setDictateSection({ sectionId: sec.id, sectionName: sec.name, hasEntries: (sec.entries || []).length > 0 }); }}
                       onDims={() => setSectionEditTarget(sec)}
                       canEdit={canEdit}
                       isLocked={isLocked}
@@ -1641,12 +1643,12 @@ function OfferDetailMobileInner({ quoteId }) {
         return (
           <Sheet onClose={() => setSectionMenuId(null)} ariaLabel={menuSec.name}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{menuSec.name}</span>
-            <SheetRowInline icon="plus" label={tM('roomAddItem')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setItemSheet({ sectionId: sectionMenuId, entry: null }); }} />
+            <SheetRowInline icon="plus" label={tM('roomAddItem')} onClick={() => { if (guardLines()) return; setSectionMenuId(null); setItemSheet({ sectionId: sectionMenuId, entry: null }); }} />
             <div onClickCapture={canOwnerAct || isSectionMine ? undefined : ownerOnlyClick} style={{ display: 'contents' }}>
-            {canEditSection && <SheetRowInline icon="mic" label={tM('roomDictate')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); if (!canUseAI) { setAiUpgradeOpen(true); return; } setDictateSection({ sectionId: sectionMenuId, sectionName: menuSec.name, hasEntries: entryCount > 0 }); }} />}
+            {canEditSection && <SheetRowInline icon="mic" label={tM('roomDictate')} onClick={() => { if (guardLines()) return; setSectionMenuId(null); if (!canUseAI) { setAiUpgradeOpen(true); return; } setDictateSection({ sectionId: sectionMenuId, sectionName: menuSec.name, hasEntries: entryCount > 0 }); }} />}
             {canEditSection && <SheetRowInline icon="dims" label={tM('templateDimsMenu')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
             {canEditSection && <SheetRowInline icon="edit" label={tc('edit')} onClick={() => { if (guardReadOnly()) return; setSectionMenuId(null); setSectionEditTarget(menuSec); }} />}
-            {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => { if (guardReadOnly()) return; askDeleteSection(menuSec); }} danger />}
+            {canEditSection && <SheetRowInline icon="trash" label={tc('delete')} onClick={() => { if (guardLines()) return; askDeleteSection(menuSec); }} danger />}
             </div>
             <div style={{ height: 1, background: '#EDEBE5', margin: '4px 0' }} />
             <SheetRowInline icon="filetext" label={t('mediaDocumentsTitle')} onClick={() => { setSectionMenuId(null); setSectionMediaCtx({ sectionId: sectionMenuId, mode: 'documents' }); }} />
