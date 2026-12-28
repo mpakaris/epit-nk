@@ -1,3 +1,4 @@
+import { RESERVED_SLUGS } from '@/lib/reservedSlugs';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -99,6 +100,7 @@ export async function POST(request) {
       if (cleanSlug.length < 3) {
         return Response.json({ error: 'A link legalább 3 karakter hosszú kell legyen' }, { status: 400 });
       }
+      if (RESERVED_SLUGS.has(cleanSlug)) return Response.json({ error: 'Ez a link foglalt' }, { status: 409 });
       const { data: taken } = await admin
         .from('user_websites')
         .select('id')
@@ -140,6 +142,7 @@ export async function POST(request) {
   // Create new website
   const { slug, trade_id, locale } = body;
   if (!slug?.trim()) return Response.json({ error: 'Slug kötelező' }, { status: 400 });
+  if (RESERVED_SLUGS.has(slug.toLowerCase().trim())) return Response.json({ error: 'Ez a link foglalt' }, { status: 409 });
   const validLocales = ['hu', 'de', 'en'];
   const siteLocale = validLocales.includes(locale) ? locale : 'hu';
 
