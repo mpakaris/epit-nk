@@ -549,3 +549,5 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 
 - [x] Offers moved back to draft stay in the client portal with an "Átdolgozás alatt" badge (decided 2026-12-28).
 - [ ] Messaging was removed from the code (2026-12-28). The `threads` and `messages` tables remain; drop them with a migration once nothing needs the old rows.
+- [ ] **Website enquiries are invisible** (found 2026-12-28): the contact form stores a lead, no screen lists it and no mail is sent (the list was removed in 3f63fca4; `GET /api/website/leads` still works).
+- [ ] A published website cannot be unpublished from either screen; `POST /api/website` `unpublish` works.
