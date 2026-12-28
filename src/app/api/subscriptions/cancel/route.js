@@ -1,45 +1,14 @@
-import { escapeHtml } from '@/lib/escapeHtml';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { sendEmail } from '@/lib/email';
-import { wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { ownsSubscription } from '@/lib/subscriptionOwnership';
 import { cancelCascades } from '@/lib/billingPlans';
+import { calcNextBillingDate, cancelTeams } from '@/lib/cancelTeams';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
   : 'https://api.creem.io';
-
-/**
- * Calculate the next billing date from the subscription start date.
- * Billing day = same day-of-month as the start date, every month.
- * If that day has already passed this month, the next billing is next month.
- */
-function calcNextBillingDate(subscriptionStartIso) {
-  const start = new Date(subscriptionStartIso);
-  const billingDay = start.getDate();
-  const now = new Date();
-
-  const clampedDay = (year, month) =>
-    Math.min(billingDay, new Date(year, month + 1, 0).getDate());
-
-  let year = now.getFullYear();
-  let month = now.getMonth();
-  let day = clampedDay(year, month);
-  let candidate = new Date(year, month, day, 0, 0, 0);
-
-  // If today is on or after the billing date, next billing is next month
-  if (candidate <= now) {
-    month += 1;
-    if (month > 11) { month = 0; year += 1; }
-    day = clampedDay(year, month);
-    candidate = new Date(year, month, day, 0, 0, 0);
-  }
-
-  return candidate;
-}
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -259,99 +228,12 @@ export async function POST(request) {
     if (dbErr) console.warn('[subscriptions/cancel] subscriptions DB update skipped:', dbErr.message);
     // is_subscription_premium stays true — user retains access until period_end
 
-    // Cascade: cancel all active collective subscriptions owned by this user
-    const { data: ownerProfile } = await admin
-      .from('profiles')
-      .select('display_name')
-      .eq('id', user.id)
-      .single();
-    const ownerName = ownerProfile?.display_name || 'A tulajdonos';
-
-    // Find collectives owned by this user via collective_members
-    const { data: ownedMemberships } = await admin
-      .from('collective_members')
-      .select('collective_id')
-      .eq('user_id', user.id)
-      .eq('role', 'owner')
-      .eq('status', 'active');
-
-    const ownedIds = cancelCascades({ family, subscriptionId: effectiveSubId, rows })
-      ? (ownedMemberships || []).map(m => m.collective_id)
-      : [];
-
-    const { data: activeCollectives } = ownedIds.length > 0
-      ? await admin
-          .from('collectives')
-          .select('id, name, creem_subscription_id, created_at')
-          .in('id', ownedIds)
-          .in('subscription_status', ['active', 'trialing'])
-          .not('creem_subscription_id', 'is', null)
-      : { data: [] };
-
-    const canceledCollectives = [];
-
-    for (const col of (activeCollectives || [])) {
-      try {
-        const colRes = await fetch(`${CREEM_BASE}/v1/subscriptions/${col.creem_subscription_id}/cancel`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.CREEM_API_KEY },
-          body: JSON.stringify({ mode: 'scheduled' }),
-        });
-
-        let colPeriodEnd = null;
-        if (colRes.ok) {
-          const colSub = await colRes.json().catch(() => ({}));
-          const raw = colSub?.current_period_end_date ?? colSub?.next_transaction_date ?? colSub?.currentPeriodEnd ?? colSub?.current_period_end ?? colSub?.periodEnd ?? colSub?.period_end ?? null;
-          colPeriodEnd = raw ? new Date(typeof raw === 'number' ? raw * 1000 : raw).toISOString() : null;
-        } else {
-          console.warn('[subscriptions/cancel] collective cancel failed:', col.id, colRes.status);
-        }
-
-        if (!colPeriodEnd && col.created_at) {
-          colPeriodEnd = calcNextBillingDate(col.created_at).toISOString();
-        }
-
-        const colUpdate = { subscription_status: 'scheduled_cancel' };
-        if (colPeriodEnd) colUpdate.subscription_period_end = colPeriodEnd;
-        await admin.from('collectives').update(colUpdate).eq('id', col.id);
-
-        canceledCollectives.push({ name: col.name, period_end: colPeriodEnd });
-
-        // Notify active members (non-owner)
-        const { data: members } = await admin
-          .from('collective_members')
-          .select('profiles(email)')
-          .eq('collective_id', col.id)
-          .eq('status', 'active')
-          .neq('role', 'owner');
-
-        const periodStr = colPeriodEnd
-          ? new Date(colPeriodEnd).toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })
-          : null;
-
-        for (const m of (members || [])) {
-          const memberEmail = m.profiles?.email;
-          if (!memberEmail) continue;
-          sendEmail({
-            to: memberEmail,
-            subject: `${col.name} — előfizetés lemondva`,
-            html: wrapEmail(`
-              <h2 style="margin:0 0 12px;font-size:18px;color:#1e293b;">Kollektíva előfizetés lemondva</h2>
-              <p style="color:#334155;font-size:14px;line-height:1.6;">
-                <strong>${escapeHtml(ownerName)}</strong> lemondta a(z) <strong>${escapeHtml(col.name)}</strong> kollektíva előfizetését.
-              </p>
-              ${periodStr
-                ? `<p style="color:#334155;font-size:14px;line-height:1.6;">A hozzáférés <strong>${periodStr}</strong>-ig aktív marad.</p>`
-                : `<p style="color:#334155;font-size:14px;line-height:1.6;">Az előfizetés a számlázási időszak végén szűnik meg.</p>`
-              }
-              <p style="color:#64748b;font-size:13px;margin-top:16px;">Ha kérdésed van, vedd fel a kapcsolatot a kollektíva tulajdonosával.</p>
-            `),
-          }).catch(e => console.error('[subscriptions/cancel] member email failed:', memberEmail, e.message));
-        }
-      } catch (e) {
-        console.error('[subscriptions/cancel] collective cascade error:', col.id, e.message);
-      }
-    }
+    // Cancel the paid collectives this user owns; report the ones Creem did not accept.
+    const teams = await cancelTeams(admin, {
+      user,
+      cascade: cancelCascades({ family, subscriptionId: effectiveSubId, rows }),
+      creemBase: CREEM_BASE,
+    });
 
     logAudit({
       entityId: null,
@@ -361,14 +243,16 @@ export async function POST(request) {
       targetType: 'subscription',
       targetId: effectiveSubId,
       targetName: user.email,
-      details: { period_end: periodEndIso, cascaded_collectives: canceledCollectives.length },
+      details: { period_end: periodEndIso, cascaded_collectives: teams.canceled.length, failed_collectives: teams.failed.length },
     });
 
     return NextResponse.json({
       ok: true,
       subscription_status: 'scheduled_cancel',
       subscription_period_end: periodEndIso,
-      canceled_collectives: canceledCollectives,
+      canceled_collectives: teams.canceled,
+      failed_collectives: teams.failed,
+      teams_unchecked: teams.unchecked,
     });
   }
 

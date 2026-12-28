@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { AlertModal } from '@/components/Modal';
 import Sheet from '@/components/mobile/Sheet';
 import { useBasicSubscription } from '@/hooks/useBasicSubscription';
 import { formatDate } from '@/lib/constants';
@@ -11,7 +12,7 @@ import styles from './BasicSubscriptionPod.module.css';
 export default function BasicSubscriptionPod({ reloadKey, teams, onChanged }) {
   const t = useTranslations('profile');
   const [confirm, setConfirm] = useState(false);
-  const { sub, busy, cancel, resume } = useBasicSubscription(true, reloadKey, onChanged);
+  const { sub, busy, warning, clearWarning, cancel, resume } = useBasicSubscription(true, reloadKey, onChanged, t);
   if (!sub) return null;
 
   const names = teams.map(c => c.name).join(', ');
@@ -42,6 +43,7 @@ export default function BasicSubscriptionPod({ reloadKey, teams, onChanged }) {
       >
         <p className={styles.body}>{t('basicCancelBody')}{names ? ` ${t('basicCancelTeams', { names })}` : ''}</p>
       </Sheet>
+      <AlertModal isOpen={!!warning} onClose={clearWarning} variant="warning" message={warning} />
     </div>
   );
 }

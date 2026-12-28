@@ -48,7 +48,9 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [x] Desktop hid the invite button on a suspended team; it now stays and prompts. Not deployed.
 - [ ] **Before launch:** check the live Creem webhook address. Test mode: the "Localhost" one was disabled; enabled 2026-12-28, cancel and resume events arrived. Renewals, failed payments and expiry are still untested.
 - [ ] The webhook ignores `subscription.scheduled_cancel`, so a cancel made in Creem's portal does not reach our database (the subscription screen reads Creem live, other checks do not).
-- [ ] Cancelling a plan marks a paid collective cancelled even when Creem refused it, so billing could continue unseen (`subscriptions/cancel`).
+- [x] A team is marked cancelled with the plan only when Creem confirms it; otherwise the user is warned and the owner alerted (2026-12-28, not deployed).
+- [ ] A `paused` team is skipped by that cascade.
+- [ ] `api/collectives/[id]/cancel` has no caller and never updates the row; candidate for deletion.
 - [ ] Any Creem 400 whose text contains "canceled" sets our row to canceled, which would hide the resume button.
 - [x] The included team showed a "cancel subscription" button (it has no subscription of its own). Not deployed.
 - [ ] Desktop shows the phone bottom sheet after a purchase (`SubscriptionSuccessSheet`), and "Aktív előfizetések" is headed twice.

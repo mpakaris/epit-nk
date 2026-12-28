@@ -1,6 +1,7 @@
 'use client';
 
 import BasicSubscriptionPod from '@/components/mobile/BasicSubscriptionPod';
+import { teamCancelWarning } from '@/lib/teamCancelWarning';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from '@/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -410,7 +411,10 @@ export default function ElofizetesPageMobile() {
         const endDate = data.subscription_period_end ?? null;
         setPremiumIsScheduledCancel(true); setPremiumCancelAt(endDate); setPremiumRenewalAt(null);
         setSubSheet(null);
-        setCanceledSheet({ accessUntil: endDate ? formatDate(endDate) : null });
+        setSubReloadKey(k => k + 1);
+        const warning = teamCancelWarning(data, tp);
+        if (warning) setSubAlertMsg(warning);
+        else setCanceledSheet({ accessUntil: endDate ? formatDate(endDate) : null });
       } else { setSubAlertMsg(tp('cancelErrorMsg')); }
     } catch { setSubAlertMsg(tp('cancelErrorMsg')); }
     finally { setSubBusy(false); }

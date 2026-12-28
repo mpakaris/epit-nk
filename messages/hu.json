@@ -1887,7 +1887,9 @@
     "basicSubscriptionTitle": "Alap előfizetés",
     "basicCancelBody": "Az előfizetésed a számlázási időszak végéig aktív marad, utána nem újul meg. Addig bármikor visszaállíthatod.",
     "basicCancelTeams": "Ezeknek a kollektíváknak az előfizetése is lemondásra kerül: {names}.",
-    "basicResumeFirst": "Prémiumra váltáshoz előbb állítsd vissza az előfizetést."
+    "basicResumeFirst": "Prémiumra váltáshoz előbb állítsd vissza az előfizetést.",
+    "teamCancelFailed": "A csomagod le van mondva, de ezt nem sikerült lemondani, ezért tovább számlázzuk: {names}. Mondd le lejjebb, vagy írj nekünk.",
+    "teamCancelUnchecked": "A csomagod le van mondva, de a kollektívák előfizetését nem tudtuk ellenőrizni. Nézd meg lejjebb, vagy írj nekünk."
   },
   "subscription": {
     "pageTitle": "Előfizetés",

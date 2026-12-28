@@ -1,5 +1,6 @@
 'use client';
 
+import { teamCancelWarning } from '@/lib/teamCancelWarning';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
@@ -381,7 +382,10 @@ export default function ElofizetesDesktop() {
         const endDate = data.subscription_period_end ?? null;
         setPremiumIsScheduledCancel(true); setPremiumCancelAt(endDate); setPremiumRenewalAt(null);
         setCancelPremiumModal(false);
-        setCanceledSheet({ accessUntil: endDate ? formatDate(endDate) : null });
+        setSubReloadKey(k => k + 1);
+        const warning = teamCancelWarning(data, tp);
+        if (warning) setAlertModal({ variant: 'warning', message: warning });
+        else setCanceledSheet({ accessUntil: endDate ? formatDate(endDate) : null });
       } else { setAlertModal({ variant: 'error', message: tp('cancelErrorMsg') }); }
     } catch { setAlertModal({ variant: 'error', message: tp('cancelErrorMsg') }); }
     finally { setCancelingPremium(false); }

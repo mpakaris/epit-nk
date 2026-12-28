@@ -1968,7 +1968,9 @@
     "basicSubscriptionTitle": "Basic-Abo",
     "basicCancelBody": "Dein Abo bleibt bis zum Ende des Abrechnungszeitraums aktiv und verlängert sich danach nicht. Bis dahin kannst du es jederzeit fortsetzen.",
     "basicCancelTeams": "Auch die Abos dieser Kollektive werden gekündigt: {names}.",
-    "basicResumeFirst": "Für den Wechsel zu Premium setze das Abo zuerst fort."
+    "basicResumeFirst": "Für den Wechsel zu Premium setze das Abo zuerst fort.",
+    "teamCancelFailed": "Dein Plan ist gekündigt, aber Folgendes konnte nicht gekündigt werden und wird weiter berechnet: {names}. Kündige es unten oder schreib uns.",
+    "teamCancelUnchecked": "Dein Plan ist gekündigt, aber die Abos der Kollektive konnten nicht geprüft werden. Sieh unten nach oder schreib uns."
   },
   "subscription": {
     "pageTitle": "Abonnement",

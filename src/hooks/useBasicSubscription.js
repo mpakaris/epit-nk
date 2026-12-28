@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { fetchJson } from '@/lib/api';
+import { teamCancelWarning } from '@/lib/teamCancelWarning';
 
 /**
  * The user's Basic subscription with cancel and resume. Creem's live status wins over
  * ours, so a change made in the billing portal shows too. Errors are shown by apiFetch.
  */
-export function useBasicSubscription(enabled, reloadKey, onChanged) {
+export function useBasicSubscription(enabled, reloadKey, onChanged, t) {
   const [sub, setSub] = useState(null); // { id, isCancelled, activeUntil, renewsAt }
   const [busy, setBusy] = useState(false);
+  const [warning, setWarning] = useState(null); // a team that is still being billed
 
   const refresh = useCallback(async () => {
     const { basicSub } = await fetchJson('/api/auth/profile');
@@ -31,7 +33,8 @@ export function useBasicSubscription(enabled, reloadKey, onChanged) {
     if (!sub) return;
     setBusy(true);
     try {
-      await fetchJson(`/api/subscriptions/${action}`, { method: 'POST', body: { subscriptionId: sub.id } });
+      const data = await fetchJson(`/api/subscriptions/${action}`, { method: 'POST', body: { subscriptionId: sub.id } });
+      setWarning(teamCancelWarning(data, t));
       await refresh();
       onChanged?.();
     } catch {
@@ -39,11 +42,13 @@ export function useBasicSubscription(enabled, reloadKey, onChanged) {
     } finally {
       setBusy(false);
     }
-  }, [sub, refresh, onChanged]);
+  }, [sub, refresh, onChanged, t]);
 
   return {
     sub: enabled ? sub : null,
     busy,
+    warning,
+    clearWarning: () => setWarning(null),
     cancel: () => change('cancel'),
     resume: () => change('resume'),
   };
