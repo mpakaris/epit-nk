@@ -11,7 +11,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import { useApp } from '@/context/AppContext';
-import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
+import { NotifSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import BottomSheet from '@/components/mobile/BottomSheet';
 import AudioRecorder from '@/components/AudioRecorder';
 import DrawingPad from '@/components/DrawingPad';
@@ -936,7 +936,6 @@ function SurveyDetailMobileInner() {
 
       {/* App-level sheets */}
       {appSheet === 'notifications' && <NotifSheet notifications={[]} onClose={() => setAppSheet(null)} />}
-      {appSheet === 'messages'      && <MessagesSheet threads={[]} onClose={() => setAppSheet(null)} />}
       {appSheet === 'menu'          && <MenuSheet profile={currentUser} onLogout={() => { setAppSheet(null); logout(); }} onClose={() => setAppSheet(null)} />}
 
       {/* Property info sheet */}

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
 import { formatMoney, formatDate, formatQuantity } from '@/lib/constants';
 import PageHeader from '@/components/mobile/pods/PageHeader';
-import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
+import { NotifSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import useMobile from '@/hooks/useMobile';
 import Sheet from '@/components/mobile/Sheet';
 import { apiFetch } from '@/lib/apiFetch';
@@ -140,7 +140,7 @@ export default function OfferPrintPage() {
   if (loading || !dataReady || !profile) {
     return (
       <div className="pod-screen m-root" style={{ position: 'relative', minHeight: '100dvh', background: 'var(--m-canvas, #EDEBE5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <PageHeader onMenu={() => {}} onMessages={() => {}} onNotifications={() => {}} />
+        <PageHeader onMenu={() => {}} onNotifications={() => {}} />
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className="animate-spin">
           <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
         </svg>
@@ -228,7 +228,6 @@ export default function OfferPrintPage() {
       {isMobile && (
         <PageHeader
           onMenu={() => setActiveSheet('menu')}
-          onMessages={() => setActiveSheet('messages')}
           onNotifications={() => setActiveSheet('notif')}
         />
       )}
@@ -563,7 +562,6 @@ export default function OfferPrintPage() {
       )}
 
       {activeSheet === 'notif'    && <NotifSheet    onClose={() => setActiveSheet(null)} />}
-      {activeSheet === 'messages' && <MessagesSheet onClose={() => setActiveSheet(null)} />}
       {activeSheet === 'menu'     && <MenuSheet     onClose={() => setActiveSheet(null)} />}
     </div>
   );

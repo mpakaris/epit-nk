@@ -1,16 +1,8 @@
-# Messaging, notifications and WhatsApp
+# Notifications, client portal and WhatsApp
 
-## In-app messages
+## Notifications
 
-Tables `threads`, `messages`, `notifications`. Services: `src/lib/messageService.js`, `src/lib/notificationService.js`. Routes: `api/threads`, `api/messages`, `api/notifications`, `api/portal/threads`.
-
-| Thread type | Between |
-|---|---|
-| `client` | contractor and own client (optionally per quote) |
-| `direct` | two users |
-| `collective` | members of a collective, general or per project/quote |
-
-A contractor reaches only own clients; collective chat only its members. Team chat sends no email.
+Table `notifications`, service `src/lib/notificationService.js`, route `api/notifications`. In-app messaging was removed on 2026-12-28; the `threads` and `messages` tables are unused.
 
 ## Client portal
 

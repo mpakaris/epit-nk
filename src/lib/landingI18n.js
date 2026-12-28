@@ -302,10 +302,6 @@ export const PORTAL_I18N = {
     lastDiaryLabel: 'Utolsó napló:', standaloneQuotesLabel: 'Ajánlatok',
     downloadTerms: 'ÁSZF letöltése',
     docsCount: '{n} dokumentum',
-    conversationLabel: 'Üzenetváltás',
-    conversationFromContractor: 'Vállalkozó válasza',
-    conversationFromClient: 'Te írtad',
-    noMessagesForQuote: 'Ehhez az ajánlathoz még nincs üzenetváltás.',
     newMessageInThread: '+ Üzenet a vállalkozónak',
   },
   de: {
@@ -370,10 +366,6 @@ export const PORTAL_I18N = {
     lastDiaryLabel: 'Letztes Tagebuch:', standaloneQuotesLabel: 'Angebote',
     downloadTerms: 'AGB herunterladen',
     docsCount: '{n} Dokumente',
-    conversationLabel: 'Gespräch',
-    conversationFromContractor: 'Auftragnehmer',
-    conversationFromClient: 'Du',
-    noMessagesForQuote: 'Noch kein Gespräch zu diesem Angebot.',
     newMessageInThread: '+ Nachricht an Auftragnehmer',
   },
   en: {
@@ -438,10 +430,6 @@ export const PORTAL_I18N = {
     lastDiaryLabel: 'Last diary:', standaloneQuotesLabel: 'Quotes',
     downloadTerms: 'Download T&C',
     docsCount: '{n} documents',
-    conversationLabel: 'Conversation',
-    conversationFromContractor: 'Contractor',
-    conversationFromClient: 'You',
-    noMessagesForQuote: 'No conversation for this quote yet.',
     newMessageInThread: '+ Message contractor',
   },
 };

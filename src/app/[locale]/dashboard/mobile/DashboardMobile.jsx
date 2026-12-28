@@ -12,7 +12,7 @@ import PageHeader from '@/components/mobile/pods/PageHeader';
 import Dock from '@/components/mobile/pods/Dock';
 import WeekCalendar from '@/components/mobile/pods/WeekCalendar';
 import PodStack from '@/components/mobile/pods/PodStack';
-import { CreateSheet, NotifSheet, /* MessagesSheet, */ MenuSheet, DaySheet, ProjectPickerSheet } from '@/components/mobile/pods/Sheets';
+import { CreateSheet, NotifSheet, MenuSheet, DaySheet, ProjectPickerSheet } from '@/components/mobile/pods/Sheets';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { isEffectivePremium } from '@/lib/subscriptionLimits';
@@ -122,8 +122,6 @@ function DashboardMobileInner({ currentUser }) {
   const [alertModal, setAlertModal]   = useState(null); // { title, message } | null
 
   // MESSAGING DISABLED — restore when messaging is re-introduced
-  // const [msgCount,   setMsgCount]   = useState(0);
-  // const [msgThreads, setMsgThreads] = useState(null);
 
   // Active pod = current active context. Personal = null.
   const activePodId = activeCollectiveId || 'personal';
@@ -195,45 +193,6 @@ function DashboardMobileInner({ currentUser }) {
       .catch(() => {});
   }, [sheet]);
 
-  // MESSAGING DISABLED — restore both effects when messaging is re-introduced
-  // useEffect(() => {
-  //   const doFetch = () =>
-  //     fetch('/api/messages/unread-count')
-  //       .then(r => r.ok ? r.json() : null)
-  //       .then(d => { if (d) setMsgCount(d.count ?? 0); })
-  //       .catch(() => {});
-  //   doFetch();
-  //   window.addEventListener('epitek:msg-read', doFetch);
-  //   return () => window.removeEventListener('epitek:msg-read', doFetch);
-  // }, []);
-  //
-  // useEffect(() => {
-  //   if (sheet !== 'messages') return;
-  //   fetch('/api/threads?all=1')
-  //     .then(r => r.ok ? r.json() : { threads: [] })
-  //     .then(d => {
-  //       const transformed = (d.threads || []).map(thread => {
-  //         const name = thread.type === 'direct'
-  //           ? (thread.other_name || '—')
-  //           : (thread.client_name || '—');
-  //         return {
-  //           name,
-  //           initials: name.slice(0, 2).toUpperCase(),
-  //           preview:  thread.last_message?.body || '',
-  //           time:     relativeTime(thread.last_message?.created_at || thread.created_at, locale),
-  //           unread:   thread.unread_count || 0,
-  //           threadId: thread.id,
-  //           avatarBg: thread.unread_count > 0 ? 'var(--m-ink)' : '#EFEDE6',
-  //           avatarFg: thread.unread_count > 0 ? '#fff' : 'var(--m-ink)',
-  //         };
-  //       });
-  //       setMsgThreads(transformed);
-  //     })
-  //     .catch(() => setMsgThreads([]));
-  // }, [sheet, locale]);
-
-  // Per-workspace data snapshot — preserved across context switches so pods
-  // never flash to 0 while AppContext refetches for the newly active workspace.
   const wsSnapshot = useRef({});
 
   // Switch active workspace when pod is tapped
@@ -437,10 +396,8 @@ function DashboardMobileInner({ currentUser }) {
     <div className="pod-screen m-screen-1">
       {/* Top header */}
       <PageHeader
-        onMessages={() => setSheet('messages')}
         onNotifications={() => setSheet('notifications')}
         onMenu={() => setSheet('menu')}
-        msgCount={0}
         notifCount={notifUnread}
       />
 
@@ -633,13 +590,6 @@ function DashboardMobileInner({ currentUser }) {
         />
       )}
       {/* MESSAGING DISABLED — restore when messaging is re-introduced
-      {sheet === 'messages' && (
-        <MessagesSheet
-          threads={msgThreads ?? []}
-          loading={msgThreads === null}
-          onClose={() => { setSheet(null); setMsgThreads(null); }}
-        />
-      )}
       */}
       {sheet === 'menu' && (
         <MenuSheet

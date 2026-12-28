@@ -154,7 +154,6 @@ describe('view only', () => {
 
   it('swallows the writes pages send by themselves', () => {
     expect(ask('POST', '/api/audit')).toEqual({ status: 204 });
-    expect(ask('PATCH', '/api/threads/7/read')).toEqual({ status: 204 });
   });
 
   it('refuses even reads once expired or unreadable, but never exit', () => {

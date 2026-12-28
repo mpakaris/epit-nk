@@ -42,45 +42,6 @@ export function PhotoGrid({ photos }) {
   );
 }
 
-export function ThreadView({ thread, i }) {
-  if (!thread || !thread.messages?.length) return null;
-  return (
-    <div style={{ borderTop: '1px solid #f1f5f9', padding: '0.85rem 1.15rem' }}>
-      <div style={{ fontSize: '0.63rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#94a3b8', marginBottom: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-        💬 {i.conversationLabel}
-      </div>
-      {thread.messages.map(msg => {
-        const isClient = msg.sender_type === 'client';
-        const isNew = !isClient && !msg.read_at;
-        return (
-          <div key={msg.id} style={{ display: 'flex', justifyContent: isClient ? 'flex-end' : 'flex-start', marginBottom: '0.5rem' }}>
-            <div style={{
-              maxWidth: '82%',
-              background: isClient ? '#eff6ff' : isNew ? '#f0fdf4' : '#f8fafc',
-              borderRadius: isClient ? '12px 12px 2px 12px' : '12px 12px 12px 2px',
-              padding: '0.5rem 0.75rem',
-              fontSize: '0.835rem',
-              lineHeight: 1.5,
-              whiteSpace: 'pre-wrap',
-              wordBreak: 'break-word',
-              border: isNew ? '1px solid #bbf7d0' : 'none',
-            }}>
-              <div style={{ fontSize: '0.62rem', fontWeight: 700, color: isClient ? '#1d4ed8' : '#15803d', marginBottom: '0.2rem' }}>
-                {isClient ? i.conversationFromClient : i.conversationFromContractor}
-                {isNew && <span style={{ marginLeft: '0.4rem', background: '#bbf7d0', color: '#15803d', borderRadius: 99, padding: '0.05rem 0.3rem', fontSize: '0.6rem' }}>Új</span>}
-              </div>
-              {msg.body}
-              <div style={{ fontSize: '0.6rem', color: '#94a3b8', marginTop: '0.2rem', textAlign: isClient ? 'right' : 'left' }}>
-                {new Date(msg.created_at).toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' })} · {new Date(msg.created_at).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' })}
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export const HEADING_FONT  = "'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif";
 
 export function Pod({ color, deepBg, icon, label, count, pendingCount, children, defaultOpen }) {

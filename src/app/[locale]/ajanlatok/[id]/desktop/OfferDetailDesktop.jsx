@@ -31,7 +31,6 @@ import QuoteMediaModal from './QuoteMediaModal';
 import DrawingsSection from '@/components/DrawingsSection';
 import BottomSheet from '@/components/mobile/BottomSheet';
 import ClientComments from '../components/ClientComments';
-import CollectiveChatSection from '@/components/CollectiveChatSection';
 import { TYPE_ICONS, TYPE_COLORS, sortEntries } from '../components/constants';
 import {
   ArrowLeft, MapPin, Calendar, Coins, Plus, Trash2, User, Wrench, Printer,
@@ -1186,7 +1185,6 @@ function OfferDetailDesktopInner() {
                 </div>
 
                 {canModify && <ClientComments quoteId={id} />}
-                {quote.collective_id && <CollectiveChatSection collectiveId={quote.collective_id} quoteId={id} />}
               </div>
 
               {/* ── Right panel: totals + status + actions ───────────────── */}

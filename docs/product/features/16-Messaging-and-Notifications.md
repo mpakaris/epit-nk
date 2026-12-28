@@ -1,10 +1,6 @@
-# Messaging and notifications
+# Notifications
 
-## Messaging
-
-- Threads between contractor and client (desktop clients and project screens, and `/portal`), and collective chat.
-- A `/uzenetek` page exists but its navigation link is disabled.
-- API: `/api/threads`, `/api/messages`.
+There is no messaging (removed 2026-12-28). A client's question on an offer arrives as an email, a notification and a comment on the offer. The `threads` and `messages` tables are unused.
 
 ## Notifications
 

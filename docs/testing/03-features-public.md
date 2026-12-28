@@ -8,7 +8,6 @@
 | POR-02 | Sign in with emailed code | Code arrives and works | M D | A |
 | POR-03 | Wrong, expired, reused code; many requests | Refused; rate limited | M | A |
 | POR-04 | See quotes, PDF, invoices, labour, media, payments | Only shared items of this client | M D | A |
-| POR-05 | Message thread both ways | Arrives, unread count updates | D | A |
 | POR-06 | Open another client's quote ID | Refused | - | A |
 | POR-07 | Offer moved back to draft after sending | Stays visible with a "being revised" badge; client cannot accept or reject | M D | A |
 
@@ -54,7 +53,6 @@
 | DASH-02 | Combined view `/osszes` with search | Finds each type | M D | A |
 | NOT-01 | In-app list, mark read | Count updates (desktop bell does nothing: known) | M | A |
 | NOT-02 | Every mail in HU, DE, EN | Right language, names filled, no `{{ }}` | - | A |
-| NOT-03 | Direct message between collective members; reply; a stranger or former member tries | Both can write and are notified; others refused | M D | A |
 
 ## Errors and resilience
 

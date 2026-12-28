@@ -17,7 +17,6 @@ Costs, labour, diary and payments of a running job.
 ## Mobile and desktop
 
 Only on mobile: approve contributor invoices, paid/unpaid toggle, send invoice to client, list filters (paused, closed, expired), sorting, transfer to collective and retract.
-Desktop only: client messages tab.
 
 ## Known problem
 

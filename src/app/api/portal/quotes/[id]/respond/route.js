@@ -9,7 +9,6 @@ import { logAudit } from '@/lib/audit';
 import { getPortalSession } from '@/lib/portalSession';
 import { reopenJob } from '@/lib/quoteProject';
 import { createNotification, quoteNotifTitle, quoteEmailSubject, quoteEmailIntro, quoteEmailLabels } from '@/lib/notificationService';
-import { findOrCreateClientThread, insertMessage } from '@/lib/messageService';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -84,14 +83,6 @@ export async function POST(request, { params }) {
     client_email: session.email,
     client_name:  client.name,
   });
-
-  // For 'question': find or create a thread, then insert the client's message
-  if (action === 'question' && comment.trim()) {
-    try {
-      const threadId = await findOrCreateClientThread(admin, { ownerId: quote.owner_id, clientId: quote.client_id, quoteId: id });
-      await insertMessage(admin, { threadId, senderClientId: client.id, senderType: 'client', body: comment.trim() });
-    } catch { /* non-fatal — notification still fires */ }
-  }
 
   // Map action → notification type
   const notifTypeMap = { accepted: 'quote_accepted', rejected: 'quote_rejected', question: 'client_question' };

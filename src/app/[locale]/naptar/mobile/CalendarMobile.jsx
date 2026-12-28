@@ -17,7 +17,7 @@ import { Clock, FolderKanban, FileText } from 'lucide-react';
 
 import PageHeader from '@/components/mobile/pods/PageHeader';
 import Dock from '@/components/mobile/pods/Dock';
-import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
+import { NotifSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import NewAppointmentModal from '@/components/NewAppointmentModal';
 import { MobileWorkspaceNotActivatedBanner, MobileWorkspaceFrozenBanner } from '@/components/mobile/WorkspaceStatusBanners';
 import AppointmentDetailModal from '@/components/AppointmentDetailModal';
@@ -97,7 +97,6 @@ export default function CalendarMobile() {
     <div className="pod-screen m-screen-1">
       <PageHeader
         onMenu={() => setActiveSheet('menu')}
-        onMessages={() => setActiveSheet('messages')}
         onNotifications={() => setActiveSheet('notif')}
       />
 
@@ -275,7 +274,6 @@ export default function CalendarMobile() {
 
       {/* Sheets */}
       {activeSheet === 'notif'    && <NotifSheet    onClose={() => setActiveSheet(null)} />}
-      {activeSheet === 'messages' && <MessagesSheet onClose={() => setActiveSheet(null)} />}
       {activeSheet === 'menu'     && <MenuSheet     onClose={() => setActiveSheet(null)} />}
     </div>
   );

@@ -13,7 +13,7 @@ function formatTrialShort(dateStr, locale) {
   );
 }
 
-export default function PageHeader({ onMessages, onNotifications, onMenu, msgCount = 0, notifCount = 0 }) {
+export default function PageHeader({ onNotifications, onMenu, notifCount = 0 }) {
   const t  = useTranslations('mobilePods');
   const tc = useTranslations('common');
   const { currentUser } = useApp();

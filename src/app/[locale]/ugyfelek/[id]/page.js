@@ -3,23 +3,20 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { useTranslations } from 'next-intl';
 import useMobile from '@/hooks/useMobile';
 import ClientDetailMobile from '../mobile/ClientDetailMobile';
 import AftersalesModal from '@/components/desktop/AftersalesModal';
 import { formatMoney, formatDate } from '@/lib/constants';
-import { ArrowLeft, Phone, Mail, MapPin, Percent, FolderKanban, FileText, Coins, ShieldCheck, Copy, Check, ExternalLink, MessageSquare, Send } from 'lucide-react';
+import { ArrowLeft, Phone, Mail, MapPin, Percent, FolderKanban, FileText, Coins, ShieldCheck, Copy, Check, ExternalLink, Send } from 'lucide-react';
 import PageSpinner from '@/components/PageSpinner';
 import StatusBadge from '@/components/StatusBadge';
-import { ClientMessages } from './ClientMessages';
 
 export default function ClientDetailPage() {
   const { id } = useParams();
   const isMobile = useMobile();
-  const searchParams = useSearchParams();
-  const activeThread = searchParams.get('thread');
   const { loading, dataReady, currentUser, clients, quotes, quoteEntries, projects, invoices, userCurrency } = useApp();
   const fmt = (n) => formatMoney(n, userCurrency);
   const t  = useTranslations('clients');
@@ -168,14 +165,6 @@ export default function ClientDetailPage() {
           <div className="stat-sub">{t('totalExpenses', { amount: fmt(totalInvoiceValue) })}</div>
         </div>
       </div>
-
-      {/* Messages */}
-      {(<div style={{ marginBottom: '1.75rem' }}>
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }}>
-            <MessageSquare size={18} color="var(--accent)" /> {t('messagesSection')}
-          </h2>
-          <ClientMessages clientId={id} quotes={clientQuotes} t={t} />
-        </div>)}
 
       {/* Quotes */}
       <div style={{ marginBottom: '0.75rem' }}>

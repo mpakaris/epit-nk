@@ -36,108 +36,6 @@ function getInitials(name) {
   return (name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
 }
 
-function MessageBubble({ msg }) {
-  const isYou = msg.sender_type === 'user';
-  return (
-    <div style={{ display: 'flex', justifyContent: isYou ? 'flex-end' : 'flex-start', marginBottom: 6 }}>
-      <div style={{
-        maxWidth: '70%', padding: '11px 14px', borderRadius: 20,
-        background: isYou ? '#B8456B' : '#F4F5F8',
-        color: isYou ? '#fff' : '#0E1116',
-        fontSize: 15, fontWeight: 500, lineHeight: 1.4,
-      }}>
-        {msg.body}
-      </div>
-    </div>
-  );
-}
-
-function MessagesTab({ clientId, quotes }) {
-  const t = useTranslations('clients');
-  const [threads, setThreads] = useState(null);
-  const [reply, setReply] = useState({});
-  const [sending, setSending] = useState(null);
-
-  useEffect(() => {
-    if (!clientId) return;
-    apiFetch(`/api/threads?client_id=${clientId}`)
-      .then(r => r.ok ? r.json() : { threads: [] })
-      .then(d => setThreads(d.threads || []))
-      .catch(() => setThreads([]));
-  }, [clientId]);
-
-  const handleSend = async (threadId) => {
-    const msg = (reply[threadId] || '').trim();
-    if (!msg) return;
-    setSending(threadId);
-    try {
-      const res = await apiFetch(`/api/threads/${threadId}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: msg }),
-      });
-      if (!res.ok) return;
-      const { message: newMsg } = await res.json();
-      setThreads(prev => (prev || []).map(th =>
-        th.id === threadId ? { ...th, messages: [...(th.messages || []), newMsg] } : th
-      ));
-      setReply(r => ({ ...r, [threadId]: '' }));
-    } finally {
-      setSending(null);
-    }
-  };
-
-  if (threads === null) return (
-    <div style={{ display: 'flex', justifyContent: 'center', padding: '1.5rem', color: '#5A5F68' }}>
-      Betöltés...
-    </div>
-  );
-
-  if (threads.length === 0) return (
-    <div style={{ color: '#5A5F68', fontSize: 14, fontWeight: 600, padding: '1rem 0' }}>
-      {t('noConversations')}
-    </div>
-  );
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {threads.map(th => {
-        const q = quotes.find(x => x.id === th.quote_id);
-        const label = q ? t('quoteThread', { title: q.title }) : t('generalThread');
-        return (
-          <div key={th.id} style={{ borderRadius: 16, border: '1px solid #EDEBE5', overflow: 'hidden' }}>
-            <div style={{ padding: '8px 14px', background: '#F4F5F8', fontSize: 13, fontWeight: 700, color: '#5A5F68', display: 'flex', gap: 8 }}>
-              <span className="dk-badge" style={{ background: '#F8E4EC', color: '#8A2B4C' }}>{label}</span>
-            </div>
-            <div style={{ padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 2, maxHeight: 200, overflowY: 'auto' }}>
-              {(th.messages || []).map(msg => <MessageBubble key={msg.id} msg={msg} />)}
-            </div>
-            <div style={{ padding: '8px 14px', borderTop: '1px solid #EDEBE5', display: 'flex', gap: 8 }}>
-              <input maxLength={LIMIT.text}
-                className="dk-input"
-                style={{ background: '#F4F5F8', boxShadow: 'none', borderRadius: 23, height: 40 }}
-                placeholder={t('replyPlaceholder')}
-                value={reply[th.id] || ''}
-                onChange={e => setReply(r => ({ ...r, [th.id]: e.target.value }))}
-                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(th.id); } }}
-              />
-              <button
-                className="dk-btn"
-                style={{ background: '#B8456B', color: '#fff', flexShrink: 0 }}
-                onClick={() => handleSend(th.id)}
-                disabled={sending === th.id || !(reply[th.id] || '').trim()}
-              >
-                <Send size={18} />
-                {sending === th.id ? t('sending') : t('sendReply')}
-              </button>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function ClientsDesktop() {
   const t = useTranslations('clients');
   const tc = useTranslations('common');
@@ -335,7 +233,6 @@ export default function ClientsDesktop() {
     { key: 'surveys',  label: `${t('detailTabSurveys')} (${stats?.surveysCount ?? 0})` },
     { key: 'quotes',   label: `${t('detailTabQuotes')} (${stats?.quotesCount ?? 0})` },
     { key: 'projects', label: `${t('detailTabProjects')} (${stats?.projectsCount ?? 0})` },
-    { key: 'messages', label: t('detailTabMessages') },
   ];
 
   return (
@@ -636,13 +533,6 @@ export default function ClientsDesktop() {
                       )
                     )}
 
-                    {/* Messages */}
-                    {detailTab === 'messages' && (
-                      <MessagesTab
-                        clientId={selectedClient.id}
-                        quotes={stats.quotes}
-                      />
-                    )}
                   </div>
 
                   {/* Portal CTA */}

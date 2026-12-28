@@ -18,8 +18,6 @@ import { FONT } from './portalShared';
 
 // ── micro-components ─────────────────────────────────────────────────────────
 
-// ── ThreadView (portal) ───────────────────────────────────────────────────────
-
 // ── QuoteCard ─────────────────────────────────────────────────────────────────
 
 // ── ProjectListCard ───────────────────────────────────────────────────────────
@@ -79,7 +77,6 @@ function PortalDashboard() {
   const [error, setError]                           = useState('');
   const [selectedProject,    setSelectedProject]    = useState(null);
   const [selectedContractor, setSelectedContractor] = useState(null);
-  const [threads, setThreads]                       = useState([]);
 
   useEffect(() => {
     if (asEmail) {
@@ -108,30 +105,18 @@ function PortalDashboard() {
     }
   }, [asEmail]);
 
-  const fetchThreads = useCallback(async () => {
-    try {
-      const res = await fetch('/api/portal/threads');
-      if (res.ok) { const d = await res.json(); setThreads(d.threads || []); }
-    } catch { /* non-fatal */ }
-  }, []);
-
   const fetchData = useCallback(async (overrideEmail) => {
     setLoading(true); setError('');
     try {
       const url = overrideEmail ? `/api/portal/data?email=${encodeURIComponent(overrideEmail)}` : '/api/portal/data';
-      const [res] = await Promise.all([fetch(url), fetchThreads()]);
+      const res = await fetch(url);
       const data  = await res.json();
       if (!res.ok) throw new Error(data.error || i.errGeneric);
       setContractors(data.contractors || []);
     } catch (e) {
       setError(e.message);
     } finally { setLoading(false); }
-  }, [i, fetchThreads]);
-
-  useEffect(() => {
-    const interval = setInterval(fetchThreads, 30000);
-    return () => clearInterval(interval);
-  }, [fetchThreads]);
+  }, [i]);
 
   const handleRespond = async (quoteId, action, comment = '') => {
     const res  = await fetch(`/api/portal/quotes/${quoteId}/respond`, {
@@ -152,15 +137,6 @@ function PortalDashboard() {
         ...prev, quotes: (prev.quotes || []).map(q => q.id === quoteId ? { ...q, status: action } : q),
       }) : null);
     }
-  };
-
-  const handleQuestionSent = (quoteId, messageBody) => {
-    setThreads(prev => {
-      const existing = prev.find(t => t.quote_id === quoteId);
-      const newMsg = { id: `optimistic-${Date.now()}`, thread_id: existing?.id || null, sender_type: 'client', body: messageBody, read_at: null, created_at: new Date().toISOString() };
-      if (existing) return prev.map(t => t.quote_id === quoteId ? { ...t, messages: [...(t.messages || []), newMsg] } : t);
-      return [...prev, { id: `pending-${quoteId}`, quote_id: quoteId, messages: [newMsg] }];
-    });
   };
 
   const handleLogout = async () => {
@@ -287,8 +263,6 @@ function PortalDashboard() {
                       key={q.id}
                       quote={q}
                       onRespond={handleRespond}
-                      onQuestionSent={handleQuestionSent}
-                      thread={(threads || []).find(t => t.quote_id === q.id) || null}
                       termsPdfUrl={q._c.terms_pdf_url}
                       termsPdfName={q._c.terms_pdf_name}
                       contractorName={multipleContractors ? q._c.contractor_name : null}

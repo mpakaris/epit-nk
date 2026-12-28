@@ -88,7 +88,7 @@ Owner (2026-12-26): the superadmin is only an administrator, never a contractor.
 - [ ] Moved tool pages (pricing, AI rates, LLM usage, images, websites) keep their old layout; lint reports setState-in-effect in five; `pricing-db/page.js` is over 500 lines.
 - [ ] Account deletion now refuses when Creem will not cancel; the cancel call is **not tried against Creem test mode**.
 - [ ] `softDeleteUser` still ignores errors on most table deletes (profile and sign-in block are checked). `image-library` uses the browser `confirm()` with Hungarian text.
-- [ ] No direct messages from the console (the superadmin has no `/uzenetek`): one-way notification and email only.
+- [ ] No direct messages from the console: one-way notification and email only.
 - [ ] 3. Trustworthy data (migration): unlogged AI calls (`documentExtract`, `pricing/embed`, `agentTools`, `knowledge-base/search`, `pricing/bom-poc`; `sablonok/ai-generate` logs no user; `aiService.logUsage` is not awaited); AI totals on the old tool pages stop at the row limit; `logError` has one caller.
 - [ ] 4. Remove the superadmin branches and bypasses from the product (API routes, nav links, `isSuperAdmin`), including the R18 exemption.
 - [ ] Owner: mention support access in the privacy policy (`/adatkezeles`).
@@ -453,7 +453,7 @@ Desktop detail: `A/projektek/[id]/ProjectDetailClient.jsx` (everything after the
 
 - [x] **B8.1 Change the public link (slug)** in settings with availability check. Target `A/weboldalam/desktop/WebsiteDesktop.jsx`; state and `checkSettingsSlug` / save already exist in `A/weboldalam/page.js:48-145`, so check whether they only need passing down.
 
-No gaps found: calendar, subscription, profile, collectives. Desktop-only today (leave as is): client messages tab, document chat, client comments on offers, website QR code.
+No gaps found: calendar, subscription, profile, collectives. Desktop-only today (leave as is): client comments on offers, website QR code.
 
 - [x] **R1 (bug).** `components/PortalShareSection.jsx` is imported nowhere, so desktop users cannot share labour entries and photos with the client.
 
@@ -548,5 +548,4 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 - [ ] `uploaded-quotes/generate-templates` ignores a failed insert of template lines, leaving an empty suggestion.
 
 - [x] Offers moved back to draft stay in the client portal with an "Átdolgozás alatt" badge (decided 2026-12-28).
-
-- [ ] Direct message threads have no unique index per pair of users; a race can create two (needs a migration).
+- [ ] Messaging was removed from the code (2026-12-28). The `threads` and `messages` tables remain; drop them with a migration once nothing needs the old rows.

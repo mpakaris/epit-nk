@@ -209,40 +209,6 @@ export function NotifSheet({ notifications = [], onMarkRead, onMarkAllRead, onCl
   );
 }
 
-export function MessagesSheet({ threads, loading = false, onClose }) {
-  const t = useTranslations('mobilePods');
-  return (
-    <Sheet onClose={onClose} ariaLabel={t('messages')} maxHeight="78%">
-      <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 26, fontWeight: 700 }}>{t('messages')}</span>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {loading && (
-          <div style={{ padding: '24px 0', textAlign: 'center' }}>
-            <div style={{ width: 24, height: 24, borderRadius: '50%', border: '2.5px solid var(--m-ink)', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite', margin: '0 auto' }} />
-          </div>
-        )}
-        {!loading && threads.length === 0 && (
-          <div style={{ padding: '24px 0', textAlign: 'center', color: '#5A5F68', fontSize: 14 }}>{t('noMessages')}</div>
-        )}
-        {!loading && threads.map((thread, idx) => (
-          <button key={idx} style={{ width: '100%', minHeight: 76, boxSizing: 'border-box', padding: '10px 14px', border: 0, borderRadius: 22, background: '#FFFFFF', color: 'var(--m-ink)', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
-            <span style={{ flexShrink: 0, width: 46, height: 46, borderRadius: 23, background: thread.avatarBg || '#0E1116', color: thread.avatarFg || '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700 }}>{thread.initials}</span>
-            <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 16, fontWeight: 700 }}>{thread.name}</span>
-              <span style={{ fontSize: 14, color: '#5A5F68', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{thread.preview}</span>
-            </span>
-            <span style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>{thread.time}</span>
-              {thread.unread > 0 && (
-                <span style={{ minWidth: 22, height: 22, padding: '0 6px', boxSizing: 'border-box', borderRadius: 11, background: 'var(--m-ink)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{thread.unread}</span>
-              )}
-            </span>
-          </button>
-        ))}
-      </div>
-    </Sheet>
-  );
-}
-
 export function MenuSheet({ profile, subscriptionLabel, onLogout, onClose }) {
   const t = useTranslations('mobilePods');
   const {  } = useApp();

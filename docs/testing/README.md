@@ -10,7 +10,7 @@ Results of the current run are kept in the test tracker: <https://claude.ai/arti
 |---|---|
 | [01-account-billing.md](01-account-billing.md) | Signup, login, settings, plan gates, Creem |
 | [02-documents.md](02-documents.md) | Pre-Check, surveys, quotes, projects, clients |
-| [03-features-public.md](03-features-public.md) | Portal, calendar, templates, AI, media, website, messages, errors, security |
+| [03-features-public.md](03-features-public.md) | Portal, calendar, templates, AI, media, website, notifications, errors, security |
 | [04-collectives.md](04-collectives.md) | Level 2: owner and two co-workers |
 | [05-release.md](05-release.md) | Release check after every deployment |
 | [results/TEMPLATE.md](results/TEMPLATE.md) | Report for one run |

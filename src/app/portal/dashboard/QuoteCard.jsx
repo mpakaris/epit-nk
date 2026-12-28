@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Loader2, CheckCircle2, XCircle, ChevronDown, ChevronUp, FileDown, FileText, Building2 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
 import { BRAND, FONT, ACCENT, fmtMoney, fmtDate, DocTypeBadge } from './portalShared';
-import { ThreadView } from './PortalPieces';
 import { formatQuantity } from '@/lib/constants';
 
 // entry sort order: material → labour → transport → equipment → other
@@ -52,7 +51,7 @@ export function ActionModal({ title, children, onClose }) {
   );
 }
 
-export function QuoteCard({ quote, thread, onRespond, onQuestionSent, termsPdfUrl, termsPdfName, contractorName, i, locale }) {
+export function QuoteCard({ quote, onRespond, termsPdfUrl, termsPdfName, contractorName, i, locale }) {
   const [open, setOpen]       = useState(false);
   const [modal, setModal]     = useState(null);
   const [comment, setComment] = useState('');
@@ -94,7 +93,6 @@ export function QuoteCard({ quote, thread, onRespond, onQuestionSent, termsPdfUr
       await onRespond(quote.id, action, comment);
       if (action === 'question') {
         setQuestionDone(true);
-        if (onQuestionSent) onQuestionSent(quote.id, comment.trim());
         setTimeout(closeModal, 2000);
       } else closeModal();
     } catch (e) {
@@ -250,8 +248,6 @@ export function QuoteCard({ quote, thread, onRespond, onQuestionSent, termsPdfUr
           </div>
         )}
 
-      {/* Thread conversation (if the client has had a conversation about this quote) */}
-      {thread && <ThreadView thread={thread} i={i} />}
       </div>
 
       {/* Modals */}

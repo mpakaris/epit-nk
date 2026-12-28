@@ -39,7 +39,6 @@ import PaymentPlanModal, { STATUS_DISPLAY } from './components/PaymentPlanModal'
 import RoomModal from './components/SectionModal';
 import ProjectEditModal from './components/ProjectEditModal';
 import NewExpenseModal from './components/NewExpenseModal';
-import CollectiveChatSection from '@/components/CollectiveChatSection';
 import ProjectDetailMobile from '../mobile/ProjectDetailMobile';
 import ReadOnlyBanner from '@/components/ReadOnlyBanner';
 import { WorkspaceFrozenBanner } from '@/components/desktop/WorkspaceStatusBanners';
@@ -1196,11 +1195,6 @@ function ProjectDetailClientInner({
         />
         </div>
       ) : <UpgradePrompt target="basic" variant="inline" />)}
-
-      {/* Collective team discussion */}
-      {project.collective_id && (
-        <CollectiveChatSection collectiveId={project.collective_id} projectId={project.id} />
-      )}
 
       </div>{/* end pods container */}
 

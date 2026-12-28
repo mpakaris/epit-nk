@@ -23,7 +23,7 @@ export const isViewOnly = (request) =>
   (request.headers.get('cookie') || '').split(';').some(c => c.trim().startsWith(`${MARKER_COOKIE}=`));
 
 // Writes the app sends on its own while pages load: swallowed, so no error dialog appears.
-const SILENT = [/^\/api\/audit$/, /^\/api\/threads\/[^/]+\/read$/, /^\/api\/notifications(\/|$)/];
+const SILENT = [/^\/api\/audit$/, /^\/api\/notifications(\/|$)/];
 // Reads that act on the user's behalf.
 const BLOCKED_READS = [/^\/api\/billing\/portal$/];
 // Switching workspace is how you see the team view; Exit restores the user's choice.

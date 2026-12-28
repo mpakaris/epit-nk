@@ -13,11 +13,10 @@ A personal client book and a portal where clients see their documents.
 - The contractor emails an invitation (`/api/clients/[id]/send-portal`).
 - The client signs in at `/portal` with a one-time code sent by email. No account.
 - Sees sent quotes (with PDF), accepts or rejects with a comment, sees shared invoices, labour, media and payment items.
-- Message threads with the contractor.
 
 ## Mobile and desktop
 
-Sending the portal link by email is mobile only. Message threads for contractors are on desktop.
+Sending the portal link by email is mobile only.
 
 ## Known problem
 
