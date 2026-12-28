@@ -57,7 +57,7 @@ createClient()       // @/lib/supabase/client  - client components only
 
 **Roles:** `superadmin` (there is exactly one) · collective `owner` (full access) · `contributor` (adds own entries, no document CRUD) · `user`.
 
-**Routes:** `/felmeres` surveys · `/ajanlatok` quotes · `/projektek` projects · `/ugyfelek` clients · `/elozetesek` pre-checks · `/sablonok` templates · `/naptar` calendar · `/naplo` diary · `/kollektivak` collectives · `/weboldalam` website builder · `/elofizetes` subscription.
+**Routes:** `/felmeres` surveys · `/ajanlatok` quotes · `/projektek` projects · `/ugyfelek` clients · `/elozetesek` pre-checks · `/sablonok` templates · `/naptar` calendar · `/kollektivak` collectives · `/weboldalam` website builder · `/elofizetes` subscription.
 **Public:** `/pro/[slug]` tradesperson page · `/portal` client portal (email OTP; there is no `/clients/[id]` page) · `/precheck/[token]` client pre-check form · `/p/[token]` diary share.
 
 A new public route goes into `src/lib/publicRoutes.js`, and check the matcher in `src/proxy.js`.
