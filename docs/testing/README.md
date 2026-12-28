@@ -83,3 +83,12 @@ Until answered, these cases record what happens and are not marked pass or fail.
 1. May Free and Basic users join another user's collective? (`COL-08`)
 2. No photo upload on Free, even on starter documents? (`MED-01`)
 3. After Premium to Basic, do paid collectives stay active? (`PAY-18`)
+
+## Recorded runs (`/superadmin/tests`)
+
+Run both **before every release and once a month**. The history is kept for six months.
+
+- Unit tests: `npm run test:record`
+- End to end: run the battery, export the tracker results to a file, then `npm run test:record -- e2e <file>`. A case without a result is saved as "not run". Start each new round with an empty tracker.
+- `--live` for a run against the live site, `--note "text"` for a remark.
+- `docs/testing/cases.json` is the case list that gets recorded. A new case goes there, into the tables here and into the tracker.
