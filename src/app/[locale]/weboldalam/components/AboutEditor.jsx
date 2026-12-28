@@ -5,8 +5,11 @@ import { useTranslations } from 'next-intl';
 import { Camera, Upload, Loader2, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/lib/apiFetch';
 import { trackUpload } from '@/lib/uploadStatus';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 
 export default function AboutEditor({ content, onChange, tradeId, isPremium }) {
+  const { askDelete, confirmDialog } = useConfirmDelete();
+  const tc = useTranslations('common');
   const t = useTranslations('website');
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState('');
@@ -45,6 +48,7 @@ export default function AboutEditor({ content, onChange, tradeId, isPremium }) {
   };
 
   return (
+    <>
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
       <div className="form-group" style={{ margin: 0 }}>
         <label className="form-label">{t('aboutTextLabel')} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{t('aboutCharMax600')}</span></label>
@@ -69,7 +73,7 @@ export default function AboutEditor({ content, onChange, tradeId, isPremium }) {
         {content.photo_url ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <img src={content.photo_url} alt={t('profilePhotoLabel')} style={{ width: 72, height: 72, borderRadius: 10, objectFit: 'cover', border: '1px solid var(--border-subtle)' }} />
-            <button type="button" className="btn btn-danger btn-sm" onClick={removePhoto} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <button type="button" className="btn btn-danger btn-sm" onClick={() => askDelete(removePhoto, { message: tc('deleteFileConfirm') })} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <Trash2 size={13} /> {t('deletePhotoButton')}
             </button>
           </div>
@@ -91,5 +95,7 @@ export default function AboutEditor({ content, onChange, tradeId, isPremium }) {
       </div>
 
     </div>
+    {confirmDialog}
+    </>
   );
 }

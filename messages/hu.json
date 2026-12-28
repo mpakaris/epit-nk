@@ -25,6 +25,9 @@
     "discard": "Törlés"
   },
   "common": {
+    "deleteFileConfirm": "Törli ezt a fájlt?",
+    "deleteDrawingConfirm": "Törli ezt a vázlatot?",
+    "deleteLineConfirm": "Törli ezt a tételt?",
     "all": "Mind",
     "swap": "Csere",
     "confirm": "Megerősítés",

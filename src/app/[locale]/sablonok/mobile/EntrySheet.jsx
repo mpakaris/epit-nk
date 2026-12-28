@@ -15,12 +15,14 @@ import ProductPickerSheet from '@/components/mobile/itemForm/ProductPickerSheet'
 import { FIELD } from '@/components/mobile/itemForm/styles';
 import { NO_PRODUCT, productFromItem, productFromResult } from '@/lib/productLink';
 import { HEADER_BG } from './sablonShared';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 
 export const ENTRY_TYPES = ['labour', 'material', 'other'];
 
 const ACCENT = { strong: HEADER_BG, tint: '#E8E5DF', ink: HEADER_BG };
 
 export function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSaveAndNext, onDelete, onClose, t }) {
+  const { askDelete, confirmDialog } = useConfirmDelete();
   const tS     = useTranslations('surveyDetail');
   const tc     = useTranslations('common');
   const locale = useLocale();
@@ -77,6 +79,7 @@ export function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSav
   };
 
   return (
+    <>
     <Sheet
       onClose={onClose}
       ariaLabel={isEdit ? t('formEditTitle') : t('formCreateTitle')}
@@ -86,7 +89,7 @@ export function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSav
       footer={
         isEdit ? (
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" onClick={handleDelete} disabled={deleting} aria-label={t('formDeleteEntry')}
+            <button type="button" onClick={() => askDelete(handleDelete, { message: tc('deleteLineConfirm') })} disabled={deleting} aria-label={t('formDeleteEntry')}
               style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#7F1D1D', color: '#fff',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: deleting ? 'default' : 'pointer', opacity: deleting ? 0.6 : 1, flexShrink: 0 }}>
               {deleting ? (
@@ -160,5 +163,7 @@ export function EntrySheet({ initial, defaultSection = 'fo_munka', onSave, onSav
           title={t('productPickerTitle')} placeholder={t('productPickerPlaceholder')} emptyText={t('productPickerEmpty')} />
       )}
     </Sheet>
+    {confirmDialog}
+    </>
   );
 }

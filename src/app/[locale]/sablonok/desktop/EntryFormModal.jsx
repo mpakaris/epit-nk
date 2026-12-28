@@ -9,10 +9,13 @@ import { LIMIT } from '@/lib/textLimits';
 import { TYPE_META_FORM, ENTRY_TYPE_LABEL_KEY, ALL_UNITS } from '@/lib/templateStyles';
 import DecimalInput from '@/components/DecimalInput';
 import { FLD } from './sablonShared';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 
 export const ENTRY_TYPES = ['labour', 'material', 'other'];
 
 export function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClose, t }) {
+  const { askDelete, confirmDialog } = useConfirmDelete();
+  const tc = useTranslations('common');
   const tS = useTranslations('surveyDetail');
   const isEdit = !!initial;
   const [type,      setType]      = useState(initial?.entry_type || 'labour');
@@ -61,6 +64,7 @@ export function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClo
   const title = isEdit ? t('formEditTitle') : t('formCreateTitle');
 
   return (
+    <>
     <Modal isOpen onClose={onClose} title={title} maxWidth="480px">
       {/* Type selector */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 16 }}>
@@ -155,11 +159,13 @@ export function EntryFormModal({ initial, onSave, onSaveAndNext, onDelete, onClo
           )}
         </div>
         {isEdit && (
-          <button type="button" onClick={handleDelete} disabled={deleting} className="dk-btn" style={{ background: '#FDECEC', color: '#B71C1C' }}>
+          <button type="button" onClick={() => askDelete(handleDelete, { message: tc('deleteLineConfirm') })} disabled={deleting} className="dk-btn" style={{ background: '#FDECEC', color: '#B71C1C' }}>
             {deleting ? '…' : t('formDeleteEntry')}
           </button>
         )}
       </div>
     </Modal>
+    {confirmDialog}
+    </>
   );
 }

@@ -12,6 +12,7 @@ import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { LABEL } from '@/app/[locale]/projektek/[id]/components/fieldStyles';
 import { trackUpload } from '@/lib/uploadStatus';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 
 const CAT_LABEL_KEYS = {
   material:  'catMaterial',
@@ -23,6 +24,8 @@ const CAT_LABEL_KEYS = {
 };
 
 export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = [], onClose, onDelete, onSave, onSaveSplits, onUploadImage, invoiceMedia = [], onMediaAdded, onMediaDeleted, actions }) {
+  const { askDelete, confirmDialog } = useConfirmDelete();
+  const tc = useTranslations('common');
   const t  = useTranslations('projectDetail');
   const tP = useTranslations('projects');
 
@@ -405,10 +408,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
                   </span>
                   {canEdit && (
                     <button type="button"
-                      onClick={() => item.id === 'legacy'
-                        ? setMediaItems([])
-                        : handleDeleteMedia(item)
-                      }
+                      onClick={() => askDelete(() => (item.id === 'legacy' ? setMediaItems([]) : handleDeleteMedia(item)), { message: tc('deleteFileConfirm') })}
                       style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 12px', borderRadius: 10, border: 0, background: '#DC2626', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', flexShrink: 0, fontFamily: 'inherit' }}>
                       <Trash2 size={14} /> {t('deleteLabel')}
                     </button>
@@ -468,6 +468,7 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
           />
         );
       })()}
+      {confirmDialog}
     </>
   );
 }

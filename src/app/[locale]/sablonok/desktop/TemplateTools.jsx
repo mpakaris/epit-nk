@@ -8,6 +8,7 @@ import { SECTION_KEYS } from '@/lib/templateSections';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { markUploadFailed, trackUpload } from '@/lib/uploadStatus';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 
 const MAX_UPLOADS = 20;
 const MIN_UPLOADS = 5;
@@ -110,6 +111,8 @@ export function AiTemplateModal({ workType, onResult, onClose }) {
 
 /** Past offers the user uploaded; five or more can be turned into template suggestions. */
 export function GalleryModal({ onGenerated, onClose }) {
+  const { askDelete, confirmDialog } = useConfirmDelete();
+  const tc = useTranslations('common');
   const t = useTranslations('sablonok');
   const [uploads, setUploads] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -169,6 +172,7 @@ export function GalleryModal({ onGenerated, onClose }) {
 
   const count = uploads?.length || 0;
   return (
+    <>
     <Modal isOpen onClose={generating || uploading ? undefined : onClose} title={t('gallerySheetTitle')} maxWidth="560px">
       {generating ? (
         <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '24px 0', textAlign: 'center' }}>
@@ -185,7 +189,7 @@ export function GalleryModal({ onGenerated, onClose }) {
             {(uploads || []).map(u => (
               <div key={u.id} className="dk-note" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 700, fontSize: 13 }}>{u.file_name}</span>
-                <button type="button" className="dk-btn dk-btn-l" style={{ width: 44, padding: 0, justifyContent: 'center' }} onClick={() => remove(u.id)} aria-label={t('offerDeleteBtn')}>
+                <button type="button" className="dk-btn dk-btn-l" style={{ width: 44, padding: 0, justifyContent: 'center' }} onClick={() => askDelete(() => remove(u.id), { message: tc('deleteFileConfirm') })} aria-label={t('offerDeleteBtn')}>
                   <Trash2 size={16} aria-hidden="true" />
                 </button>
               </div>
@@ -205,5 +209,7 @@ export function GalleryModal({ onGenerated, onClose }) {
         </div>
       )}
     </Modal>
+    {confirmDialog}
+    </>
   );
 }

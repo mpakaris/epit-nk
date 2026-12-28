@@ -25,6 +25,9 @@
     "discard": "Delete"
   },
   "common": {
+    "deleteFileConfirm": "Delete this file?",
+    "deleteDrawingConfirm": "Delete this sketch?",
+    "deleteLineConfirm": "Delete this line?",
     "all": "All",
     "swap": "Swap",
     "confirm": "Confirmation",

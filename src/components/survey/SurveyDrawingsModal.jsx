@@ -9,6 +9,7 @@ import Modal from '@/components/Modal';
 import DrawingPad from '@/components/DrawingPad';
 import useMobile from '@/hooks/useMobile';
 import { Plus, Loader2, X } from 'lucide-react';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 
 /**
  * Reusable drawings modal for both survey-level and section-level sketches.
@@ -28,6 +29,8 @@ export default function SurveyDrawingsModal({ isOpen, onClose, surveyId, entryId
   const drawingPadRef = useRef(null);
 
   const [deleting,       setDeleting]       = useState(null);
+  const { askDelete, confirmDialog } = useConfirmDelete();
+  const tc = useTranslations('common');
   const [editingDrawing, setEditingDrawing] = useState(null);
   const [sketchSaving,   setSketchSaving]   = useState(false);
 
@@ -89,7 +92,7 @@ export default function SurveyDrawingsModal({ isOpen, onClose, surveyId, entryId
                   style={{ position: 'absolute', inset: 0, border: 0, background: 'transparent', cursor: canAdd ? 'pointer' : 'default', padding: 0 }}
                   aria-label={`Vázlat ${idx + 1} szerkesztése`} />
                 <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}><SvgImage svg={drawing.svg_data} /></div>
-                <button onClick={(e) => { e.stopPropagation(); handleDelete(drawing.id); }} disabled={!!deleting}
+                <button onClick={(e) => { e.stopPropagation(); askDelete(() => handleDelete(drawing.id), { message: tc('deleteDrawingConfirm') }); }} disabled={!!deleting}
                   aria-label={ts('desktop.detailDrawingsDeleteAria')}
                   style={{ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, background: deleting === drawing.id ? 'rgba(0,0,0,.35)' : 'rgba(183,28,28,.85)', border: 0, color: '#fff', cursor: deleting === drawing.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
                   {deleting === drawing.id ? <Loader2 size={12} className="animate-spin" /> : <X size={12} />}
@@ -133,6 +136,7 @@ export default function SurveyDrawingsModal({ isOpen, onClose, surveyId, entryId
           </div>
         </div>
       ))}
+      {confirmDialog}
     </>
   );
 }

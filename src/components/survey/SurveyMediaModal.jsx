@@ -9,6 +9,7 @@ import { Plus, Loader2, X, AlertCircle } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { trackUpload } from '@/lib/uploadStatus';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 
 /**
  * Reusable media gallery modal for both survey-level and section-level media.
@@ -30,6 +31,8 @@ export default function SurveyMediaModal({ isOpen, onClose, surveyId, entryId = 
   const inputRef  = useRef(null);
   const [uploading,  setUploading]  = useState(false);
   const [deleting,   setDeleting]   = useState(null);
+  const { askDelete, confirmDialog } = useConfirmDelete();
+  const tc = useTranslations('common');
   const [previewIdx, setPreviewIdx] = useState(null);
 
   const { allowed: canUploadVideo } = useFeatureGate('video_upload');
@@ -81,6 +84,7 @@ export default function SurveyMediaModal({ isOpen, onClose, surveyId, entryId = 
   const totalCount  = items.length + activePending.length;
 
   return (
+    <>
     <Modal isOpen={isOpen} onClose={onClose} title={ts('desktop.detailMediaTitle')} maxWidth="600px">
       <input ref={inputRef} type="file" accept={canUploadVideo ? 'image/*,video/*,.pdf' : 'image/*,.pdf'} multiple onChange={handleFiles} style={{ display: 'none' }} />
 
@@ -125,7 +129,7 @@ export default function SurveyMediaModal({ isOpen, onClose, surveyId, entryId = 
                   </div>
                 )}
                 {canDeleteItem && (
-                  <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }} disabled={!!deleting}
+                  <button onClick={(e) => { e.stopPropagation(); askDelete(() => handleDelete(item.id), { message: tc('deleteFileConfirm') }); }} disabled={!!deleting}
                     aria-label={ts('desktop.detailMediaDeleteAria')}
                     style={{ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, background: deleting === item.id ? 'rgba(0,0,0,.35)' : 'rgba(183,28,28,.85)', border: 0, color: '#fff', cursor: deleting === item.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
                     {deleting === item.id ? <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} /> : <X size={12} />}
@@ -190,5 +194,7 @@ export default function SurveyMediaModal({ isOpen, onClose, surveyId, entryId = 
 
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
     </Modal>
+    {confirmDialog}
+    </>
   );
 }

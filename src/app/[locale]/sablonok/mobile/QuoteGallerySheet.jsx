@@ -4,8 +4,11 @@ import { useState, useEffect, useRef } from 'react';
 import Sheet from '@/components/mobile/Sheet';
 import { apiFetch } from '@/lib/apiFetch';
 import { markUploadFailed, trackUpload } from '@/lib/uploadStatus';
+import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 
 export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '', t }) {
+  const { askDelete, confirmDialog } = useConfirmDelete();
+  const tc = useTranslations('common');
   const [uploads,    setUploads]    = useState([]);
   const [loading,    setLoading]    = useState(true);
   const [uploading,  setUploading]  = useState(false);
@@ -69,6 +72,7 @@ export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '',
   const need        = Math.max(0, MIN - uploads.length);
 
   return (
+    <>
     <Sheet
       onClose={onClose}
       title={t('gallerySheetTitle')}
@@ -223,7 +227,7 @@ export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '',
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleDelete(u.id)}
+                  onClick={() => askDelete(() => handleDelete(u.id), { message: tc('deleteFileConfirm') })}
                   disabled={isDeleting}
                   aria-label={t('offerDeleteBtn')}
                   style={{ width: 34, height: 34, border: 0, borderRadius: 17,
@@ -253,5 +257,7 @@ export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '',
         aria-hidden="true"
       />
     </Sheet>
+    {confirmDialog}
+    </>
   );
 }

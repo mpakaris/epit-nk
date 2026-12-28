@@ -25,6 +25,9 @@
     "discard": "Löschen"
   },
   "common": {
+    "deleteFileConfirm": "Diese Datei löschen?",
+    "deleteDrawingConfirm": "Diese Skizze löschen?",
+    "deleteLineConfirm": "Diese Position löschen?",
     "all": "Alle",
     "swap": "Tauschen",
     "confirm": "Bestätigung",
