@@ -80,6 +80,8 @@ export async function GET(request, { params }) {
   let sections = sectionsRes.data || [];
   if (isPreview || isPremium) sections = await withReviews(admin, website, sections);
   else ({ theme, sections } = freeWebsiteView(theme, sections));
+  // The contact form is always there; switched off, the section carries none of the owner's details
+  if (!sections.some(x => x.section_type === 'contact')) sections = [...sections, { section_type: 'contact', enabled: true, content: {} }];
 
   return Response.json({
     website: { ...website, theme, is_premium: isPremium, owner_name: owner?.display_name },
