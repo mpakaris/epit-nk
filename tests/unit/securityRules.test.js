@@ -12,9 +12,9 @@ const offenders = (list, test) => list.filter(f => test(readFileSync(f, 'utf8'),
 const STATIC_MARKUP = join('src', 'components', 'landing') + sep;
 
 describe('security rules', () => {
-  it('inserts no raw HTML (only the root layout and the static landing page may)', () => {
+  it('inserts no raw HTML (only the root layout, the static landing page and escaped JSON-LD may)', () => {
     expect(offenders(source, (s, f) =>
-      f !== join('src', 'app', 'layout.js') && !f.startsWith(STATIC_MARKUP) && /dangerouslySetInnerHTML\s*=|\.(inner|outer)HTML\s*\+?=|insertAdjacentHTML|document\.write\(/.test(s))).toEqual([]);
+      f !== join('src', 'app', 'layout.js') && f !== join('src', 'components', 'JsonLd.jsx') && !f.startsWith(STATIC_MARKUP) && /dangerouslySetInnerHTML\s*=|\.(inner|outer)HTML\s*\+?=|insertAdjacentHTML|document\.write\(/.test(s))).toEqual([]);
   });
 
   it('lets no data into the static landing page', () => {

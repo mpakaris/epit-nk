@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { analyticsConfigured, openConsentBanner } from '@/lib/consent';
 import { LANDING_I18N } from '@/lib/landingI18n';
-import { createLocalizer } from '@/lib/landing/localize';
+import { createLocalizer, localizeHtml } from '@/lib/landing/localize';
 import { landingHtml } from './markup';
 import { startLanding } from './engine';
 import './styles/part1.css';
@@ -12,6 +12,8 @@ import './styles/part3.css';
 import './styles/reviews.css';
 import './styles/page.css';
 
+const cookieText = (locale) => (analyticsConfigured() ? (LANDING_I18N[locale] || LANDING_I18N.hu).cookie.settings : null);
+
 /**
  * The public landing page. Its markup and animations are written against the DOM
  * (ported from design/landing/redesign), so React only owns the outer element.
@@ -19,6 +21,9 @@ import './styles/page.css';
  */
 export default function LandingRedesign({ locale, onLocale, onAuth }) {
   const ref = useRef(null);
+  // The page text is in the server's HTML, for search engines. One stable object: React never
+  // writes it again, so it does not undo what the animations build below.
+  const [initial] = useState(() => ({ __html: localizeHtml(landingHtml({ locale, cookieLabel: cookieText(locale) }), locale) }));
   const handlers = useRef({ onLocale, onAuth });
   useEffect(() => { handlers.current = { onLocale, onAuth }; });
 
@@ -26,8 +31,7 @@ export default function LandingRedesign({ locale, onLocale, onAuth }) {
     const root = ref.current;
     const scrolled = window.scrollY;
     const i18n = createLocalizer(locale);
-    const cookieLabel = analyticsConfigured() ? (LANDING_I18N[locale] || LANDING_I18N.hu).cookie.settings : null;
-    root.innerHTML = landingHtml({ locale, cookieLabel });
+    root.innerHTML = landingHtml({ locale, cookieLabel: cookieText(locale) });
     i18n.localize(root);
     const stop = startLanding(root, i18n);
     window.scrollTo({ top: scrolled, behavior: 'instant' });
@@ -50,5 +54,5 @@ export default function LandingRedesign({ locale, onLocale, onAuth }) {
     }
   };
 
-  return <div ref={ref} className="okl" lang={locale} onClick={onClick} />;
+  return <div ref={ref} className="okl" lang={locale} onClick={onClick} dangerouslySetInnerHTML={initial} />;
 }

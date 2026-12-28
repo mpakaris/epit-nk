@@ -4,6 +4,8 @@ Goal: okosszaki.hu and every contractor page (`/pro/[slug]`) can be found in Goo
 
 Nothing ranks while okosszaki.hu is offline.
 
+**Status 2026-12-28:** all five items below are built, not deployed. After going live: add the site in Google Search Console and submit `/sitemap.xml`. Titles and data are Hungarian; the trade and town come from the owner's website and profile.
+
 ## On-page work
 
 | # | Fix | Before | After | Why it matters |

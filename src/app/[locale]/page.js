@@ -1,7 +1,6 @@
-'use client';
+import LandingPage, { metadata } from '../page';
 
-import { useParams } from 'next/navigation';
-import LandingPage from '../page';
+export { metadata };
 
 const VALID_LOCALES = ['hu', 'de', 'en'];
 
@@ -9,8 +8,8 @@ const VALID_LOCALES = ['hu', 'de', 'en'];
 // Guard against the [locale] segment accidentally matching app paths
 // (e.g. /ugyfelek, /kunden) when the client-side router resolves before
 // the middleware rewrites to the two-segment form /{locale}/{path}.
-export default function LocaleRootPage() {
-  const { locale } = useParams();
+export default async function LocaleRootPage({ params }) {
+  const { locale } = await params;
   if (!VALID_LOCALES.includes(locale)) return null;
   return <LandingPage />;
 }

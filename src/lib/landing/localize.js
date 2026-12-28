@@ -53,3 +53,24 @@ export function createLocalizer(locale) {
 
   return { t, localize, missing };
 }
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: '\u00a0' };
+const decode = (s) => s.replace(/&(amp|lt|gt|quot|nbsp);/g, (_, name) => ENTITIES[name]);
+const encode = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** The same translation for a string of our own markup, where there is no document (server render). */
+export function localizeHtml(html, locale) {
+  if (!DICTIONARIES[locale]) return html;
+  const { t } = createLocalizer(locale);
+  let raw = false; // inside <style> or <script>
+  return html.split(/(<[^>]*>)/).map((part, i) => {
+    if (i % 2) {
+      if (/^<\/?(style|script)\b/i.test(part)) raw = part[1] !== '/';
+      return part;
+    }
+    if (raw || !squash(part)) return part;
+    const text = decode(part);
+    const next = t(text);
+    return next === text ? part : encode(next);
+  }).join('');
+}
