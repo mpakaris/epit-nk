@@ -47,7 +47,7 @@
 |---|---|---|---|---|
 | WEB-01 | Choose trade and address; taken address | Saved; clear message if taken | M D | A |
 | WEB-02 | Edit sections, images; publish, unpublish | `/pro/[slug]` follows | M D | A |
-| WEB-03 | Contact form | Lead stored and shown; rate limited (no mail by design) | M D | A |
+| WEB-03 | Contact form | Lead stored and mailed to the owner (reply goes to the visitor); rate limited | M D | A |
 | WEB-04 | QR code; change address | Desktop QR; phone changes address | M D | A |
 | DASH-01 | Previews, counts, quick actions, "continue" | Correct and recent | M D | A |
 | DASH-02 | Combined view `/osszes` with search | Finds each type | M D | A |

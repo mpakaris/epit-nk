@@ -1292,6 +1292,8 @@
     "pageHeading": "Meine Website",
     "copyLinkTitle": "Link kopieren",
     "qrCodeTitle": "QR-Code",
+    "unpublishButton": "Offline nehmen",
+    "unpublishConfirm": "Seite offline nehmen? Besucher erreichen sie erst wieder nach erneutem Veröffentlichen.",
     "draftButton": "Entwurf",
     "publishButton": "Veröffentlichen",
     "statusLive": "Live – jeder kann es sehen",

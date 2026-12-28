@@ -1211,6 +1211,8 @@
     "pageHeading": "Weboldalom",
     "copyLinkTitle": "Link másolása",
     "qrCodeTitle": "QR kód",
+    "unpublishButton": "Levétel",
+    "unpublishConfirm": "Leveszed az oldalt? A látogatók nem érik el, amíg újra közzé nem teszed.",
     "draftButton": "Vázlat",
     "publishButton": "Közzétesz",
     "statusLive": "Élő – mindenki láthatja",

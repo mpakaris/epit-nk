@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { getClientIp } from '@/lib/rateLimit';
 import { logAudit } from '@/lib/audit';
+import { notifyWebsiteLead } from '@/lib/notifyWebsiteLead';
 
 export async function POST(request, { params }) {
   const ip = getClientIp(request);
@@ -14,34 +15,36 @@ export async function POST(request, { params }) {
   try { body = await request.json(); }
   catch { return Response.json({ error: 'Érvénytelen kérés' }, { status: 400 }); }
 
-  const { name, email, phone, message } = body;
-  if (!name?.trim()) return Response.json({ error: 'Név megadása kötelező' }, { status: 400 });
-  if (!email?.trim() && !phone?.trim()) {
+  // Visitor text: strings only, capped
+  const cap = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const name = cap(body?.name, 100), email = cap(body?.email, 200), phone = cap(body?.phone, 40), message = cap(body?.message, 2000);
+  if (!name) return Response.json({ error: 'Név megadása kötelező' }, { status: 400 });
+  if (!email && !phone) {
     return Response.json({ error: 'Email cím vagy telefonszám megadása kötelező' }, { status: 400 });
   }
 
   const admin = createAdminClient();
   const { data: website } = await admin
     .from('user_websites')
-    .select('id')
+    .select('id, user_id')
     .eq('slug', slug)
     .eq('status', 'published')
     .maybeSingle();
 
   if (!website) return Response.json({ error: 'Nem található' }, { status: 404 });
 
-  const { error } = await admin.from('website_contact_leads').insert({
-    website_id: website.id,
-    name: name.trim(),
-    email: email?.trim() || null,
-    phone: phone?.trim() || null,
-    message: message?.trim() || null,
-  });
+  // Per site as well, so changing address does not fill the owner's inbox
+  const perSite = await globalRateLimit(`contact-site:${website.id}`, { limit: 20, windowSec: 3600 });
+  if (!perSite.allowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
+
+  const lead = { name, email: email || null, phone: phone || null, message: message || null };
+  const { error } = await admin.from('website_contact_leads').insert({ website_id: website.id, ...lead });
 
   if (error) {
     logAudit({ action: 'Website lead save failed', targetType: 'website_lead', details: { error: error.message, slug } });
-    return Response.json({ error: error.message }, { status: 500 });
+    return Response.json({ error: 'Az üzenet elküldése nem sikerült. Próbáld újra később.' }, { status: 500 });
   }
-  logAudit({ action: 'Website lead received', targetType: 'website_lead', targetId: website.id, targetName: slug, details: { name: name.trim(), has_email: !!email, has_phone: !!phone } });
+  logAudit({ action: 'Website lead received', targetType: 'website_lead', targetId: website.id, targetName: slug, details: { name, has_email: !!email, has_phone: !!phone } });
+  await notifyWebsiteLead(admin, website.user_id, lead);
   return Response.json({ success: true });
 }

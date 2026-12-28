@@ -481,7 +481,6 @@ Each needs an owner yes and its own story.
 - AI feedback on a finished project; "remember this device" login; client problem reports after completion; client comments on invoices; pay link; realtime notifications (`possible-features.md`).
 - After-sales (advisor, 2026-12-25), best first: call/WhatsApp/Viber reminder two weeks after the job; "later" list of what the client mentioned, with a date; handover pack in the portal (photos, materials, care, warranty end); warranty and maintenance reminders; "I need something again" button in the portal; QR sticker for the fuse box or boiler; photo permission for the website; referral link the client forwards; handover checklist the client confirms.
 - Publish a survey to the client portal; CSV import and price-change recalculation for catalogue items.
-- Email the contractor when the public website contact form is used (today it only stores a lead).
 - Payment due-date reminders (no cron reads them).
 - In-app UI to link WhatsApp (API exists).
 - Digital signature on quotes (planned by the owner; online acceptance in the portal exists). Own invoicing (later; today users save the PDF with the project).
@@ -549,5 +548,4 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 
 - [x] Offers moved back to draft stay in the client portal with an "Átdolgozás alatt" badge (decided 2026-12-28).
 - [ ] Messaging was removed from the code (2026-12-28). The `threads` and `messages` tables remain; drop them with a migration once nothing needs the old rows.
-- [ ] **Website enquiries are invisible** (found 2026-12-28): the contact form stores a lead, no screen lists it and no mail is sent (the list was removed in 3f63fca4; `GET /api/website/leads` still works).
-- [ ] A published website cannot be unpublished from either screen; `POST /api/website` `unpublish` works.
+- [ ] Website enquiries are mailed to the owner, but no screen lists them (`GET /api/website/leads` works).

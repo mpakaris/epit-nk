@@ -7,7 +7,7 @@ A one-page public profile at `/pro/[slug]`.
 - Choose a trade and a slug; publish or unpublish.
 - Sections that can be switched on and edited, among them hero, about, services, gallery, pricing, certifications, testimonials, FAQ, service area and contact.
 - Image library and uploads.
-- The contact form is always shown. It **stores a lead only: no email is sent and no screen lists it yet**.
+- The contact form is always shown. Each enquiry is stored and **emailed to the owner** (reply goes to the visitor); no screen lists them yet. A published page can be taken offline again.
 - Premium pages show more (8 instead of 3 services, extra header image).
 
 ## Mobile and desktop

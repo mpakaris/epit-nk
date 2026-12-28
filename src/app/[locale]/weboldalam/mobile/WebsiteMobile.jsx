@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
+import UnpublishButton from '../components/UnpublishButton';
 import { useApp } from '@/context/AppContext';
 import { COLOR_SCHEMES, TYPOGRAPHY } from '@/lib/websiteThemes';
 import { toSlug } from '@/lib/utils';
@@ -684,6 +685,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
               {isPublished ? `okosszaki.hu/pro/${website.slug}` : t('notPublicDesc')}
             </span>
           </div>
+          {isPublished && <UnpublishButton style={{ flexShrink: 0, minHeight: 44, padding: '0 14px', border: 0, borderRadius: 22, background: '#fff', color: '#B71C1C', fontSize: 13, fontWeight: 700, cursor: 'pointer' }} onDone={() => setWebsite(w => ({ ...w, status: 'draft' }))} />}
         </div>
       </Sheet>
 

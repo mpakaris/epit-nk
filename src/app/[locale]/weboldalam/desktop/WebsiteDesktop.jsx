@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
+import UnpublishButton from '../components/UnpublishButton';
 import { useApp } from '@/context/AppContext';
 import { COLOR_SCHEMES, TYPOGRAPHY } from '@/lib/websiteThemes';
 import Modal from '@/components/Modal';
@@ -448,6 +449,7 @@ export default function WebsiteDesktop({ website: initialWebsite, sections: init
                   <span style={{ flex: 1, fontSize: 12, fontWeight: 600, color: '#5A5F68', lineHeight: 1.4 }}>
                     {t('activateHint')}
                   </span>
+                  {isPublished && <UnpublishButton className="dk-btn dk-btn-l" style={{ flexShrink: 0 }} onDone={() => setWebsite(w => ({ ...w, status: 'draft' }))} />}
                   <button
                     type="button" onClick={handlePublishClick} disabled={publishing}
                     className="dk-btn dk-btn-dark"
