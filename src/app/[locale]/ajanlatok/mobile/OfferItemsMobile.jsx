@@ -380,7 +380,7 @@ function OfferItemsMobileInner() {
 
       {/* Combined text + mic sheet — "Munkák leírása" */}
       {promptOpen && (
-        <Sheet
+        <Sheet title={tM('roomDescribeWork')}
           onClose={closeSheet}
           ariaLabel={tM('roomDescribeWork')}
           maxHeight="92svh"
@@ -396,7 +396,7 @@ function OfferItemsMobileInner() {
             </button>
           }
         >
-          <DescribeWork title={tM('roomDescribeWork')} hint={tM('itemsTextInputPlaceholder')} placeholder={tM('itemsTextInputPlaceholder')} micLabel={tM('itemsDictateBtn')}
+          <DescribeWork hint={tM('itemsTextInputPlaceholder')} placeholder={tM('itemsTextInputPlaceholder')} micLabel={tM('itemsDictateBtn')}
             text={promptText} onText={setPromptText} onTranscript={handlePromptTranscript} color={OFFER_BG}
             recorderHint={sectionName ? `Ez a „${sectionName}" szekció tételeinek felvétele.` : undefined} />
         </Sheet>

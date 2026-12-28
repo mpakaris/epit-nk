@@ -104,9 +104,9 @@ function DimField({ label, value, unit, isActive, onClick }) {
 
 function CounterField({ label, value, onChange }) {
   return (
-    <div style={{ flex: 1, background: '#fff', borderRadius: 22, padding: '14px 12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, boxShadow: 'inset 0 1px 0 #fff, 0 10px 18px -10px rgba(14,17,22,0.5)' }}>
+    <div style={{ flex: 1, minWidth: 0, background: '#fff', borderRadius: 22, padding: '14px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, boxShadow: 'inset 0 1px 0 #fff, 0 10px 18px -10px rgba(14,17,22,0.5)' }}>
       <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5A5F68' }}>{label}</span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <button type="button" onClick={() => onChange(Math.max(0, value - 1))} aria-label="-1" style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#F1F1F3', color: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
         </button>

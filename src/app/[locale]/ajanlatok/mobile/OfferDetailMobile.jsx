@@ -1021,7 +1021,7 @@ function OfferDetailMobileInner({ quoteId }) {
 
       {/* Combined text + mic sheet — "Munkák leírása" */}
       {dictateSection && !dictateStatus && !dictateGenerating && (
-        <Sheet
+        <Sheet title={tM('roomDescribeWork')}
           onClose={() => { setDictateSection(null); setDictatePromptText(''); }}
           ariaLabel={tM('roomDescribeWork')}
           maxHeight="92svh"
@@ -1040,7 +1040,7 @@ function OfferDetailMobileInner({ quoteId }) {
             </button>
           }
         >
-          <DescribeWork title={tM('roomDescribeWork')} hint={tM('itemsTextInputPlaceholder')} placeholder={tM('itemsTextInputPlaceholder')} micLabel={tM('itemsDictateBtn')}
+          <DescribeWork hint={tM('itemsTextInputPlaceholder')} placeholder={tM('itemsTextInputPlaceholder')} micLabel={tM('itemsDictateBtn')}
             text={dictatePromptText} onText={setDictatePromptText} color="var(--m-offer, #6D3FD1)" recorderHint={dictateSection.sectionName} />
         </Sheet>
       )}

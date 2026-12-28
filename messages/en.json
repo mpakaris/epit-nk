@@ -3629,7 +3629,7 @@
     "roomDictate": "Dictate",
     "roomDescribeWork": "Describe work",
     "roomAddMore": "Add more",
-    "roomDescribeWorkHint": "Write or dictate the work for this room.",
+    "roomDescribeWorkHint": "Write or dictate the work for this section.",
     "roomAddMoreHint": "Write or dictate what to add — existing items will not be duplicated.",
     "roomDescribeWorkPlaceholder": "e.g. full tiling, pipe replacement, waterproofing…",
     "roomAddMorePlaceholder": "e.g. towel warmer, underfloor heating…",

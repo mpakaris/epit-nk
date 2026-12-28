@@ -18,14 +18,16 @@ export function alias(role) {
   return `info+${role}@mppm-consulting.com`;
 }
 
-export async function open({ phone = false, locale = 'en' } = {}) {
-  const browser = await chromium.launch();
+/** audio: a WAV file that the microphone "hears", for the voice cases (make one with `say` and `afconvert`). */
+export async function open({ phone = false, locale = 'en', audio } = {}) {
+  const browser = await chromium.launch(audio ? { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${audio}`] } : {});
   const context = await browser.newContext({
     ...(phone ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } }),
     defaultBrowserType: undefined,
   });
   // Only for our own host: on third-party requests the header breaks CORS (it stopped the card fields)
   await context.route(`${BASE}/**`, route => route.continue({ headers: { ...route.request().headers(), 'ngrok-skip-browser-warning': '1' } }));
+  if (audio) await context.grantPermissions(['microphone'], { origin: BASE });
   await context.addCookies([{ name: 'NEXT_LOCALE', value: locale, url: BASE }]);
   const page = await context.newPage();
   const problems = [];

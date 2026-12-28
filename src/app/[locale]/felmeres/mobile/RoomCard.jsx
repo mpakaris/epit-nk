@@ -378,7 +378,7 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
       {promptOpen && promptStatus === 'idle' && (
         <Sheet
           onClose={() => { setPromptOpen(false); setPromptText(''); }}
-          ariaLabel={items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
+          title={items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
           maxHeight="92svh"
           footer={
             <button
@@ -393,7 +393,6 @@ export function RoomCard({ entry, survey, isNewEntry, isOpen, onToggle, onMore, 
           }
         >
           <DescribeWork
-            title={items.length === 0 ? tM('roomDescribeWork') : tM('roomAddMore')}
             hint={items.length === 0 ? tM('roomDescribeWorkHint') : tM('roomAddMoreHint')}
             placeholder={items.length === 0 ? tM('roomDescribeWorkPlaceholder') : tM('roomAddMorePlaceholder')}
             micLabel={tM('roomDictate')} text={promptText} onText={setPromptText} color={SURVEY_BG} />

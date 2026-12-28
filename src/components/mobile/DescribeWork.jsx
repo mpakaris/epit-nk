@@ -6,15 +6,15 @@ import { LIMIT } from '@/lib/textLimits';
 
 /**
  * Content of the "describe the work" sheet: text field with a dictation button.
+ * The title belongs to the Sheet, which then shows its close button.
  * `onText` receives a value or an updater, like a state setter.
  */
-export default function DescribeWork({ title, hint, placeholder, micLabel, text, onText, onTranscript, recorderHint, color }) {
+export default function DescribeWork({ hint, placeholder, micLabel, text, onText, onTranscript, recorderHint, color }) {
   const [micTrigger, setMicTrigger] = useState(0);
   const append = (spoken) => onText(prev => (prev ? prev + ' ' + spoken : spoken));
 
   return (
     <>
-      <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, color: '#0E1116' }}>{title}</span>
       <span style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.5 }}>{hint}</span>
       <div style={{ position: 'relative' }}>
         <textarea maxLength={LIMIT.prompt} autoFocus value={text} onChange={e => onText(e.target.value)} placeholder={placeholder}
