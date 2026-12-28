@@ -63,7 +63,7 @@
     "collectiveBannerBody": "Content created here is automatically shared with all collective members.",
     "uploading": "Uploading…",
     "readOnlyBannerTitle": "Read-only document",
-    "readOnlyBannerMsg": "This document is read-only. Upgrade to Premium to make it editable again.",
+    "readOnlyBannerMsg": "This document is read-only. Upgrade to Basic or Premium to make it editable again.",
     "readOnlyBannerBtn": "Premium",
     "trialBannerKicker": "Trial period",
     "trialBannerExpires": "Expires: {date}",

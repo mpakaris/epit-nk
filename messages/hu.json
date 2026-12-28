@@ -63,7 +63,7 @@
     "collectiveBannerBody": "Az itt létrehozott tartalom automatikusan megosztódik a kollektíva összes tagjával.",
     "uploading": "Feltöltés…",
     "readOnlyBannerTitle": "Csak olvasható dokumentum",
-    "readOnlyBannerMsg": "Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.",
+    "readOnlyBannerMsg": "Ez a dokumentum csak olvasható. Alap vagy Prémium csomagra váltva újra szerkeszthetővé válik.",
     "readOnlyBannerBtn": "Prémium",
     "trialBannerKicker": "Próbaidőszak",
     "trialBannerExpires": "Lejár: {date}",

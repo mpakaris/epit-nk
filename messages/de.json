@@ -63,7 +63,7 @@
     "collectiveBannerBody": "Alle hier erstellten Inhalte werden automatisch mit allen Mitgliedern des Kollektivs geteilt.",
     "uploading": "Hochladen…",
     "readOnlyBannerTitle": "Nur-Lese-Dokument",
-    "readOnlyBannerMsg": "Dieses Dokument ist schreibgeschützt. Mit einem Premium-Abonnement wird es wieder bearbeitbar.",
+    "readOnlyBannerMsg": "Dieses Dokument ist schreibgeschützt. Mit einem Basic- oder Premium-Abonnement wird es wieder bearbeitbar.",
     "readOnlyBannerBtn": "Premium",
     "trialBannerKicker": "Testzeitraum",
     "trialBannerExpires": "Endet: {date}",

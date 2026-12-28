@@ -188,6 +188,7 @@ function SurveyDetailDesktopInner() {
     return true;
   };
   const canAdd           = !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isOwner || isCollMember);
+  const showAdd          = !isDocLocked && (isOwner || isCollMember); // shown when read-only too: the click offers the upgrade
   const canEditMeta      = !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isKollektivOwner || isOwner);
   const canEditEntry     = (entry) => !isDocLocked && !isReadOnly && !isCollectiveFrozen && (isKollektivOwner || isOwner || entry.created_by === currentUser?.id);
 
@@ -374,8 +375,8 @@ function SurveyDetailDesktopInner() {
                 </span>
                 <input maxLength={LIMIT.search} className="dk-input" placeholder={ts('desktop.detailSearchAll')} value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: 42, borderRadius: 23, height: 44, width: '100%' }} />
               </label>
-              {canAdd && entries.length < 30 && (
-                <button className="dk-btn dk-btn-g" onClick={() => setShowAddEntry(true)} style={{ gap: 6, flexShrink: 0 }}>
+              {showAdd && entries.length < 30 && (
+                <button className="dk-btn dk-btn-g" onClick={() => { if (!guardReadOnly()) setShowAddEntry(true); }} style={{ gap: 6, flexShrink: 0 }}>
                   <Plus size={16} aria-hidden="true" />
                   {t('addRoomBtn')}
                 </button>
@@ -431,8 +432,8 @@ function SurveyDetailDesktopInner() {
             {entries.length === 0 && (
               <div style={{ padding: '48px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
                 <span style={{ fontSize: 14, fontWeight: 600, color: 'rgba(255,255,255,0.5)' }}>{ts('desktop.detailNoItems')}</span>
-                {canAdd && (
-                  <button className="dk-btn dk-btn-g" onClick={() => setShowAddEntry(true)} style={{ gap: 6 }}>
+                {showAdd && (
+                  <button className="dk-btn dk-btn-g" onClick={() => { if (!guardReadOnly()) setShowAddEntry(true); }} style={{ gap: 6 }}>
                     <Plus size={16} aria-hidden="true" />
                     {t('addRoomBtn')}
                   </button>
