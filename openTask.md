@@ -5,7 +5,8 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 `A/` = `src/app/[locale]/`. Tick a box when done. Pricing rules: `PRICING.md`.
 
 ## Found in the team tests (2026-12-28)
-- [ ] Client sharing was removed (clients are never shared, GDPR). The empty-in-use table `client_collective_shares` can be dropped with a migration.
+- [ ] Database audit at the end (one big update): drop unused tables, clean up unnecessary migrations.
+- [ ] New host: schedule the daily crons from `vercel.json`; the 12-month purge of addresses and audit logs depends on it.
 - [ ] Document transfer requests send no email: the team owner only sees them in the app.
 
 ## Before launch (audit 2026-12-26)
@@ -566,5 +567,4 @@ Videos are stored as filmed, so the 10 MB limit fits only a few seconds of phone
 - Not recommended: re-coding in the phone's browser (support differs, slow on older phones, fails if the screen locks).
 - [ ] Start page: the cookie banner covers the buttons of a pop-up until it is dismissed.
 - [ ] Deleted accounts: Gmail dots and +aliases get a new trial. Copies of mails stay at Resend and in the BCC mailbox.
-- [ ] Privacy page promises audit logs are kept 12 months; nothing deletes them.
 - [ ] A late Creem event without a userId falls back to the email and would reach a re-registered account: test a late cancel.

@@ -1,4 +1,6 @@
 // Personal data of a deleted account that lives outside its documents.
+import { anonymizeAuditTrail } from '@/lib/auditRetention';
+
 const GONE = 'Törölt felhasználó';
 
 async function run(query) {
@@ -32,9 +34,8 @@ export async function erasePersonalData(admin, userId, email) {
   await run(admin.from('password_reset_tokens').delete().eq('user_id', userId));
   await run(admin.from('ideas').update({ author_name: GONE }).eq('author_id', userId));
 
-  // The audit trail stays, without the name and address
-  await run(admin.from('audit_logs').update({ user_name: GONE }).eq('user_id', userId));
-  await run(admin.from('audit_logs').update({ target_name: null, details: null }).eq('target_id', userId));
+  // The audit trail stays for its year, without the personal data
+  await anonymizeAuditTrail(admin, userId, email);
 }
 
 /** The team made for the free trial is named after the person: closed if nobody else is in it. */

@@ -40,11 +40,10 @@ export async function closedOfferResponse(admin, quoteId, role) {
 }
 
 /**
- * Who owns a survey, offer or project. In a collective the creator counts for nothing: a document
- * transferred in belongs to owner_id (and the collective's owner). Without collective_id in the row
- * the creator does not count either.
+ * Who owns a survey, offer or project: owner_id. The creator counts for nothing: a document
+ * handed to a team belongs to the team's owner, also after it has left the team again.
  */
 export function isDocOwner(doc, userId) {
   if (!doc || !userId) return false;
-  return doc.owner_id === userId || (doc.collective_id === null && doc.created_by === userId);
+  return doc.owner_id === userId;
 }

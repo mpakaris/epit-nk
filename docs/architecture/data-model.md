@@ -20,7 +20,7 @@ Related: [auth and permissions](auth-and-permissions.md), [collectives](collecti
 | `surveys` | `survey_entries` (rooms), `survey_entry_items` (line items), `survey_media`, `survey_drawings` | `voice_notes` on survey and entry |
 | `quotes` | `quote_sections`, `quote_entries`, `quote_drawings`, `quote_client_comments` | optional `survey_id` |
 | `projects` | `project_rooms`, `project_members`, `labour_entries`, `invoices`, `invoice_media`, `invoice_section_splits`, `payment_plan_items`, `payment_item_files`, `diary_entries`, `diary_photos`, `diary_share_tokens` | optional link from a quote |
-| `clients` | `client_collective_shares` | |
+| `clients` | | |
 | `pre_checks` | `pre_check_media` | status `pending`, `submitted`, `closed` |
 | `media_items` | | shared media rows for quotes and projects |
 

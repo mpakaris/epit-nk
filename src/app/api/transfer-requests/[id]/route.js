@@ -69,9 +69,14 @@ export async function PATCH(request, { params }) {
   if (action === 'accept') {
     // The document may have become read-only since the request was sent
     const { data: doc } = await admin
-      .from(table).select('is_seed, is_read_only').eq('id', req.document_id).maybeSingle();
+      .from(table).select('owner_id, collective_id, is_seed, is_read_only')
+      .eq('id', req.document_id).is('deleted_at', null).maybeSingle();
     if (!doc || doc.is_seed || doc.is_read_only)
       return Response.json({ error: 'A mintadokumentum és a csak olvasható dokumentum nem helyezhető át.' }, { status: 403 });
+
+    // It must still be the requester's personal document
+    if (doc.owner_id !== req.from_user_id || doc.collective_id)
+      return Response.json({ error: 'A dokumentum már nem helyezhető át.' }, { status: 409 });
 
     // Move document: owner_id → collective owner (user.id), set collective_id, clear any lock
     const { error: docErr } = await admin

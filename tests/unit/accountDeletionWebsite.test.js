@@ -6,7 +6,7 @@ let banError = null;
 const chain = (table) => {
   let deleting = false;
   const q = {
-    select: () => q, is: () => q, in: () => q, neq: () => q, upsert: async () => ({ error: null }),
+    select: () => q, is: () => q, in: () => q, neq: () => q, or: () => q, upsert: async () => ({ error: null }),
     maybeSingle: async () => ({ data: null, error: null }), update: () => { updates.push(table); return q; },
     delete: () => { deleting = true; return q; },
     eq: (k, v) => { if (deleting) deletes.push([table, k, v]); return q; },

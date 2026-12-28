@@ -58,7 +58,7 @@ export async function DELETE(req) {
   }
 
   const uid = profile.id;
-  await logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall initiated', targetType: 'admin', targetId: uid, targetName: email, details: { target_email: email } });
+  await logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall initiated', targetType: 'admin', targetId: uid, details: null });
   const errors = [];
 
   const attempt = async (label, fn) => {
@@ -155,7 +155,6 @@ export async function DELETE(req) {
   await attempt('transfers resolved', () => admin.from('transfer_requests').update({ resolved_by: null }).eq('resolved_by', uid));
   await attempt('invitations sent', () => admin.from('collective_members').update({ invited_by: null }).eq('invited_by', uid));
   await attempt('messages', () => admin.from('messages').update({ sender_user_id: null }).eq('sender_user_id', uid));
-  await attempt('client shares', () => admin.from('client_collective_shares').delete().eq('shared_by', uid));
   await attempt('resolved comments', () => admin.from('quote_client_comments').update({ resolved_by: null }).eq('resolved_by', uid));
 
   // Personal content
@@ -191,7 +190,7 @@ export async function DELETE(req) {
 
   // With the profile still there, keep the sign-in account and the files so it can be run again
   if (errors.some(e => e.startsWith('profiles:'))) {
-    await logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall failed', targetType: 'admin', targetId: uid, targetName: email, details: { errors } });
+    await logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall failed', targetType: 'admin', targetId: uid, details: { errors } });
     return Response.json({ error: `The account was not erased. ${errors.join('; ')}` }, { status: 500 });
   }
 
@@ -223,7 +222,7 @@ export async function DELETE(req) {
   }));
 
   console.log(`[total-recall] ${email} (${uid}) wiped. DB errors: ${errors.length}, R2 deleted: ${uniqueKeys.length}, R2 errors: ${r2Errors.length}`);
-  logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall completed', targetType: 'admin', targetId: uid, targetName: email, details: { r2_deleted: uniqueKeys.length, db_errors: errors.length } });
+  logAudit({ userId: saUser.id, userName: saProfile.display_name || '', action: 'Total recall completed', targetType: 'admin', targetId: uid, details: { r2_deleted: uniqueKeys.length, db_errors: errors.length } });
 
   return Response.json({
     ok: true,

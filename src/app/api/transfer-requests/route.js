@@ -29,7 +29,7 @@ export async function POST(request) {
     .maybeSingle();
 
   if (!doc) return Response.json({ error: 'A dokumentum nem található.' }, { status: 404 });
-  if (doc.owner_id !== user.id && doc.created_by !== user.id)
+  if (doc.owner_id !== user.id)
     return Response.json({ error: 'Nincs jogosultságod ehhez a dokumentumhoz.' }, { status: 403 });
   if (doc.collective_id)
     return Response.json({ error: 'A dokumentum már kollektívában van.' }, { status: 400 });

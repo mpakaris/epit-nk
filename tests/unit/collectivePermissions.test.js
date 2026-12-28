@@ -154,8 +154,8 @@ describe('a document transferred into a collective', () => {
     await refused(res);
   });
 
-  it('still counts the creator for a personal document', () => {
-    expect(isDocOwner({ owner_id: 'boss', created_by: 'helper', collective_id: null }, 'helper')).toBe(true);
+  it('nor on a document that has left the team again: owner_id decides', () => {
+    expect(isDocOwner({ owner_id: 'boss', created_by: 'helper', collective_id: null }, 'helper')).toBe(false);
     expect(isDocOwner({ owner_id: 'boss', created_by: 'helper', collective_id: 'c1' }, 'helper')).toBe(false);
     expect(isDocOwner({ owner_id: 'boss', created_by: 'helper' }, 'helper')).toBe(false);
   });
