@@ -397,7 +397,7 @@ function OfferItemsMobileInner() {
         >
           <DescribeWork title={tM('roomDescribeWork')} hint={tM('itemsTextInputPlaceholder')} placeholder={tM('itemsTextInputPlaceholder')} micLabel={tM('itemsDictateBtn')}
             text={promptText} onText={setPromptText} onTranscript={handlePromptTranscript} color={OFFER_BG}
-            recorderHint={sectionName ? `Ez a „${sectionName}" szakasz tételeinek felvétele.` : undefined} />
+            recorderHint={sectionName ? `Ez a „${sectionName}" szekció tételeinek felvétele.` : undefined} />
         </Sheet>
       )}
 

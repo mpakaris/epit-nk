@@ -78,7 +78,7 @@ export async function POST(request, { params }) {
     if (ownerId !== quoteId) return Response.json({ error: 'Not found' }, { status: 404 });
   } else if (ownerType === 'quote_section') {
     const { data: target } = await admin.from('quote_sections').select('id').eq('id', ownerId).eq('quote_id', quoteId).maybeSingle();
-    if (!target) return Response.json({ error: 'A szakasz nem található.' }, { status: 404 });
+    if (!target) return Response.json({ error: 'A szekció nem található.' }, { status: 404 });
   } else {
     return Response.json({ error: 'Érvénytelen célpont' }, { status: 400 });
   }

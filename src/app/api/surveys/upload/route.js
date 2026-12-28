@@ -57,7 +57,7 @@ export async function POST(request) {
   // A section from another survey would reset the counts
   if (entryId) {
     const { data: entry } = await admin.from('survey_entries').select('id').eq('id', entryId).eq('survey_id', surveyId).maybeSingle();
-    if (!entry) return Response.json({ error: 'A szakasz nem található.' }, { status: 404 });
+    if (!entry) return Response.json({ error: 'A szekció nem található.' }, { status: 404 });
   }
   const { data: stored, error: countErr } = await admin.from('survey_media').select('entry_id, mime_type').eq('survey_id', surveyId);
   if (countErr) return Response.json({ error: 'A feltöltés most nem ellenőrizhető. Próbáld újra.' }, { status: 500 });

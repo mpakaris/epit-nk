@@ -52,7 +52,7 @@ export function uploadBlock({ limits, files, existing, section, hasSection }) {
     if (limits.maxPhotosPerDocument === 0)
       return block(403, 'Fotó feltöltés Alap vagy Prémium csomagban érhető el.');
     if (hasSection && count(section, 'image') + photos > limits.maxPhotosPerSection)
-      return block(403, `Szakaszonként legfeljebb ${limits.maxPhotosPerSection} fotó tölthető fel.`);
+      return block(403, `Szekciónként legfeljebb ${limits.maxPhotosPerSection} fotó tölthető fel.`);
     if (count(existing, 'image') + photos > limits.maxPhotosPerDocument)
       return block(403, `Dokumentumonként legfeljebb ${limits.maxPhotosPerDocument} fotó tölthető fel.`);
   }
