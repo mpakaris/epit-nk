@@ -56,8 +56,8 @@ Plans as in the gate table; unless listed otherwise, run on Basic and Premium.
 | QUO-10 | Client accepts, rejects with comment | Status updates; contractor sees comment | M D | A |
 | QUO-11 | Create project from accepted quote | One project, sections copied; double tap makes one | M | A |
 | QUO-12 | Change history | Shows edits | M D | A |
-| QUO-13 | Delete a sketch and a section | Asks first (known: desktop sketch does not) | D | A |
-| QUO-14 | Delete a media file | Works (known bug on desktop) | D | A |
+| QUO-13 | Delete a sketch and a section | Asks first | D | A |
+| QUO-14 | Delete a media file | Asks first, then removes it | D | A |
 | QUO-15 | Change a read-only quote by every route, incl. duplicating it | Refused | M D | A |
 | QUO-16 | Delete quote | Confirmation; gone | M D | A |
 

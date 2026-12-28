@@ -344,6 +344,7 @@
     "mediaImagesTitle": "Képek és videók",
     "mediaDocumentsTitle": "Dokumentumok",
     "mediaDrawingsTitle": "Vázlatok",
+    "mediaDeleteConfirm": "Törli ezt a fájlt?",
     "mediaNoImages": "Még nincs kép vagy videó feltöltve.",
     "mediaNoDocuments": "Még nincs dokumentum feltöltve.",
     "mediaUploadImage": "Feltöltés",

@@ -425,6 +425,7 @@
     "mediaImagesTitle": "Bilder & Videos",
     "mediaDocumentsTitle": "Dokumente",
     "mediaDrawingsTitle": "Skizzen",
+    "mediaDeleteConfirm": "Diese Datei löschen?",
     "mediaNoImages": "Noch keine Bilder oder Videos hochgeladen.",
     "mediaNoDocuments": "Noch keine Dokumente hochgeladen.",
     "mediaUploadImage": "Hochladen",

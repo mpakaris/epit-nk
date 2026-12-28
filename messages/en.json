@@ -425,6 +425,7 @@
     "mediaImagesTitle": "Images & Videos",
     "mediaDocumentsTitle": "Documents",
     "mediaDrawingsTitle": "Sketches",
+    "mediaDeleteConfirm": "Delete this file?",
     "mediaNoImages": "No images or videos uploaded yet.",
     "mediaNoDocuments": "No documents uploaded yet.",
     "mediaUploadImage": "Upload",

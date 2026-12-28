@@ -4,7 +4,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Camera, ChevronLeft, ChevronRight, FileText, Loader2, X } from 'lucide-react';
 import MediaThumb from '@/components/MediaThumb';
-import Modal from '@/components/Modal';
+import Modal, { ConfirmModal } from '@/components/Modal';
 import { apiFetch } from '@/lib/apiFetch';
 import { uploadQuoteMedia } from '@/lib/quoteMedia';
 
@@ -24,6 +24,7 @@ export default function QuoteMediaModal({ isOpen, onClose, quoteId, ownerType, o
   const fileInputRef = useRef(null);
   const [uploading,   setUploading]   = useState(false);
   const [deleting,    setDeleting]    = useState(null);
+  const [asking,      setAsking]      = useState(null);
   const [error,       setError]       = useState('');
   const [lightboxIdx, setLightboxIdx] = useState(null); // null = closed
 
@@ -62,7 +63,6 @@ export default function QuoteMediaModal({ isOpen, onClose, quoteId, ownerType, o
       const res = await apiFetch(`/api/quotes/${quoteId}/media/${item.id}`, { quiet: true, method: 'DELETE' });
       if (!res.ok) { const { error: e } = await res.json().catch(() => ({})); throw new Error(e || 'Hiba'); }
       onDeleted?.(item.id);
-      if (lightboxIdx !== null && images[lightboxIdx]?.id === item.id) setLightboxIdx(null);
     } catch (err) { setError(err.message); }
     finally { setDeleting(null); }
   };
@@ -95,7 +95,7 @@ export default function QuoteMediaModal({ isOpen, onClose, quoteId, ownerType, o
                   ) : (
                     <MediaThumb item={item} radius={8} style={{ aspectRatio: '1 / 1', cursor: 'pointer' }} onClick={() => setLightboxIdx(viewIdx)} />
                   )}
-                  <button type="button" onClick={() => handleDelete(item)} disabled={deleting === item.id}
+                  <button type="button" onClick={() => setAsking(item)} disabled={deleting === item.id}
                     style={{ position: 'absolute', top: 6, right: 6, background: 'rgba(220,38,38,0.9)', border: 'none', borderRadius: '50%', width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
                     {deleting === item.id ? <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} /> : <X size={12} />}
                   </button>
@@ -124,6 +124,8 @@ export default function QuoteMediaModal({ isOpen, onClose, quoteId, ownerType, o
           )}
         </div>
       </Modal>
+
+      <ConfirmModal isOpen={!!asking} onClose={() => setAsking(null)} onConfirm={() => handleDelete(asking)} message={t('mediaDeleteConfirm')} />
 
       {/* Lightbox */}
       {lightboxItem && (

@@ -6,6 +6,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, PenLine, Plus, X } from 'lucide-react';
 import DrawingPad from '@/components/DrawingPad';
+import { ConfirmModal } from '@/components/Modal';
 import useMobile from '@/hooks/useMobile';
 
 
@@ -17,6 +18,7 @@ export default function DrawingsSection({ drawings = [], onSave, onDelete, canEd
   const [editingDrawing, setEditingDrawing] = useState(null);
   const [saving,         setSaving]         = useState(false);
   const [deleting,       setDeleting]       = useState(null);
+  const [asking,         setAsking]         = useState(null);
   const drawingPadRef = useRef(null);
 
   const prevTriggerRef = useRef(triggerCount);
@@ -102,7 +104,7 @@ export default function DrawingsSection({ drawings = [], onSave, onDelete, canEd
               {canDelete && (
                 <button
                   type="button"
-                  onClick={(e) => { e.stopPropagation(); if (confirmDelete) confirmDelete(() => handleDelete(d.id)); else handleDelete(d.id); }}
+                  onClick={(e) => { e.stopPropagation(); if (confirmDelete) confirmDelete(() => handleDelete(d.id)); else setAsking(d.id); }}
                   disabled={deleting === d.id}
                   style={{ position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: 14, background: deleting === d.id ? 'rgba(0,0,0,.35)' : 'rgba(183,28,28,.85)', border: 0, color: '#fff', cursor: deleting === d.id ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}
                   aria-label={tc('delete')}
@@ -122,6 +124,8 @@ export default function DrawingsSection({ drawings = [], onSave, onDelete, canEd
           {t('newTitle')}
         </button>
       )}
+
+      <ConfirmModal isOpen={!!asking} onClose={() => setAsking(null)} onConfirm={() => handleDelete(asking)} message={t('deleteConfirm')} />
 
       {editingDrawing !== null && (
         <DrawingOverlay

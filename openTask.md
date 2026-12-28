@@ -500,7 +500,7 @@ Each needs an owner yes and its own story.
 
 Existing bugs, not fixed (found by lint `no-undef`):
 - [ ] `lib/waAssistant/logAiUsage.js`: calls `fetchRates`, which does not exist. ElevenLabs usage is probably not logged.
-- [ ] `ajanlatok/[id]/desktop/QuoteMediaModal.jsx`: deleting a file uses `images`, which is not defined.
+- [x] `ajanlatok/[id]/desktop/QuoteMediaModal.jsx`: deleting a file uses `images`, which is not defined.
 
 Desktop gaps (the code existed only in markup that never rendered, now removed):
 - [ ] The desktop project page has no history view.

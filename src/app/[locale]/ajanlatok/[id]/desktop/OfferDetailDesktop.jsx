@@ -2092,7 +2092,8 @@ function OfferDetailDesktopInner() {
             setQuoteDrawings(prev => [...prev, drawing]);
           }}
           onDelete={async (drawingId) => {
-            await apiFetch(`/api/quotes/${id}/drawings/${drawingId}`, { method: 'DELETE' });
+            const res = await apiFetch(`/api/quotes/${id}/drawings/${drawingId}`, { method: 'DELETE' });
+            if (!res.ok) return;
             setQuoteDrawings(prev => prev.filter(d => d.id !== drawingId));
           }}
         />
@@ -2133,7 +2134,8 @@ function OfferDetailDesktopInner() {
               setQuoteDrawings(prev => [...prev, drawing]);
             }}
             onDelete={async (drawingId) => {
-              await apiFetch(`/api/quotes/${id}/drawings/${drawingId}`, { method: 'DELETE' });
+              const res = await apiFetch(`/api/quotes/${id}/drawings/${drawingId}`, { method: 'DELETE' });
+              if (!res.ok) return;
               setQuoteDrawings(prev => prev.filter(d => d.id !== drawingId));
             }}
           />
