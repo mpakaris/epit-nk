@@ -91,8 +91,12 @@ export async function POST(request, { params }) {
 
   const hasDimensions = !!(section && parseFloat(section.width_m) > 0 && parseFloat(section.length_m) > 0);
 
+  // Replacing: the old lines go only after the new ones are in, so a failed insert loses nothing
+  let oldIds = [];
   if (mode === 'replace') {
-    await admin.from('quote_entries').delete().eq('section_id', sectionId).eq('quote_id', quoteId);
+    const { data: old, error: oldErr } = await admin.from('quote_entries').select('id').eq('section_id', sectionId).eq('quote_id', quoteId);
+    if (oldErr) return Response.json({ error: 'A tételek mentése nem sikerült.' }, { status: 500 });
+    oldIds = old.map(row => row.id);
   }
 
   // The default templates still list materials; offers carry labour only
@@ -118,7 +122,11 @@ export async function POST(request, { params }) {
 
   if (rows.length > 0) {
     const { error: insertErr } = await admin.from('quote_entries').insert(rows);
-    if (insertErr) return Response.json({ error: insertErr.message }, { status: 500 });
+    if (insertErr) return Response.json({ error: 'A tételek mentése nem sikerült.' }, { status: 500 });
+  }
+  if (oldIds.length) {
+    const { error: delErr } = await admin.from('quote_entries').delete().in('id', oldIds);
+    if (delErr) return Response.json({ error: 'A régi tételek törlése nem sikerült.' }, { status: 500 });
   }
 
   logAudit({

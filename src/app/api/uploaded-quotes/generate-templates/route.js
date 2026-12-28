@@ -219,7 +219,8 @@ async function generateFromUploads(admin, user, profile) {
     console.error('[generate-templates] JSON parse error:', err.message,
       '\nFinish reason:', content === '' ? 'EMPTY — likely truncated (increase maxTokens)' : 'parse failure',
       '\nRaw content (first 1000):', content?.slice(0, 1000));
-    return done({ error: `JSON parse failed: ${err.message}` }, { status: 500 });
+    console.error('[generate-templates] bad AI answer:', err.message);
+    return done({ error: 'Az AI válasza nem volt használható. Próbáld újra.' }, { status: 500 });
   }
 
   const templates = parsed?.templates;
@@ -232,6 +233,9 @@ async function generateFromUploads(admin, user, profile) {
 
   const saved = [];
   for (const tpl of templates) {
+    const validEntries = workOnly(tpl.entries).filter(e => e.name?.trim());
+    if (validEntries.length < 4) continue; // skip thin templates
+
     const { data: tmpl, error: tmplErr } = await admin.from('templates').insert([{
       owner_id:         user.id,
       collective_id:    profile.active_collective_id || null,
@@ -246,9 +250,6 @@ async function generateFromUploads(admin, user, profile) {
 
     if (tmplErr) continue;
 
-    const validEntries = workOnly(tpl.entries).filter(e => e.name?.trim());
-    if (validEntries.length < 4) continue; // skip thin templates
-
     const entries = validEntries.map((e, i) => ({
       template_id:         tmpl.id,
       sort_order:          i + 1,
@@ -261,7 +262,12 @@ async function generateFromUploads(admin, user, profile) {
       section:             'fo_munka', // AI templates have no section taxonomy
     }));
 
-    if (entries.length) await admin.from('template_entries').insert(entries);
+    const { error: entryErr } = await admin.from('template_entries').insert(entries);
+    if (entryErr) {
+      console.error('[generate-templates] entries failed:', entryErr.message);
+      await admin.from('templates').delete().eq('id', tmpl.id);
+      continue;
+    }
 
     const { data: full } = await admin.from('templates').select(TEMPLATE_FIELDS).eq('id', tmpl.id).single();
     if (full) saved.push(full);

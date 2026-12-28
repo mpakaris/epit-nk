@@ -4,7 +4,7 @@ import { checkGate } from '@/lib/checkGate';
 import { getEffectiveTier } from '@/lib/featureGates';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { openaiChat, openaiEmbed } from '@/lib/aiService';
-import { uploadToR2 } from '@/lib/r2';
+import { uploadToR2, deleteFromR2 } from '@/lib/r2';
 import { extractDocumentText } from '@/lib/documentExtract';
 import { TRADE_KEYWORDS } from '@/lib/generateWorkProgram';
 import { logAudit } from '@/lib/audit';
@@ -210,7 +210,11 @@ export async function POST(request) {
     const { text: content, format: fileFormat, error: extractErr } =
       await extractDocumentText(buffer, resolvedMime, file.name);
 
+    // A file that ends up with no record is removed again: nothing could ever delete it later
+    const dropStored = () => r2Stored && deleteFromR2(r2Key).catch(err => console.error('[uploaded-quotes] R2 cleanup failed:', err.message));
+
     if (!content) {
+      await dropStored();
       entry.error = extractErr || 'A fájlból nem sikerült szöveget kinyerni.';
       results.push(entry);
       continue;
@@ -248,7 +252,9 @@ export async function POST(request) {
     }]).select('id, file_name, trade, file_format, created_at').single();
 
     if (dbErr) {
-      entry.error = dbErr.message;
+      await dropStored();
+      console.error('[uploaded-quotes] save failed:', dbErr.message);
+      entry.error = 'A fájl mentése nem sikerült.';
       results.push(entry);
       continue;
     }

@@ -35,7 +35,7 @@ export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '',
     setError('');
     const remaining = MAX - uploads.length;
     const toUpload = fileList.slice(0, remaining);
-    const ACCEPTED_EXT = /\.(pdf|docx|doc|jpg|jpeg|png|webp|heic|heif)$/i;
+    const ACCEPTED_EXT = /\.(pdf|docx|doc|jpg|jpeg|png|webp)$/i;
     const invalid = toUpload.find(f => !ACCEPTED_EXT.test(f.name || ''));
     if (invalid) { setError(t('offerInvalidType')); return; }
     const tooBig = toUpload.find(f => f.size > 10 * 1024 * 1024);
@@ -246,7 +246,7 @@ export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '',
       <input
         ref={fileInputRef}
         type="file"
-        accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.webp,.heic,.heif,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*"
+        accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp"
         multiple
         onChange={handleFileChange}
         style={{ display: 'none' }}

@@ -82,7 +82,7 @@ export default function SurveyMediaModal({ isOpen, onClose, surveyId, entryId = 
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={ts('desktop.detailMediaTitle')} maxWidth="600px">
-      <input ref={inputRef} type="file" accept={canUploadVideo ? 'image/*,video/*,.pdf,.heic,.heif' : 'image/*,.pdf,.heic,.heif'} multiple onChange={handleFiles} style={{ display: 'none' }} />
+      <input ref={inputRef} type="file" accept={canUploadVideo ? 'image/*,video/*,.pdf' : 'image/*,.pdf'} multiple onChange={handleFiles} style={{ display: 'none' }} />
 
       {/* Header: count + upload button */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>

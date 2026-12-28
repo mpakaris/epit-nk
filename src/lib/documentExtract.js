@@ -111,6 +111,12 @@ async function ocrScannedPdf(buffer) {
   return textItem?.text?.trim() || null;
 }
 
+// The library's own message is for the log: it is English and means nothing to the user
+function failed(format, error, err) {
+  console.error('[documentExtract]', format, err.message);
+  return { text: null, format, error };
+}
+
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
@@ -147,7 +153,7 @@ export async function extractDocumentText(buffer, mimeType, fileName) {
       if (!text) return { text: null, format: 'pdf_scanned', error: 'A szkennelt PDF-ből nem sikerült szöveget kiolvasni.' };
       return { text, format: 'pdf_scanned' };
     } catch (err) {
-      return { text: null, format: 'pdf_scanned', error: `Szkennelt PDF feldolgozása sikertelen: ${err.message}` };
+      return failed('pdf_scanned', 'A PDF nem olvasható. Lehet, hogy sérült.', err);
     }
   }
 
@@ -158,7 +164,7 @@ export async function extractDocumentText(buffer, mimeType, fileName) {
       if (!text) return { text: null, format: 'docx', error: 'A Word fájlból nem sikerült szöveget kinyerni.' };
       return { text, format: 'docx' };
     } catch (err) {
-      return { text: null, format: 'docx', error: `Word fájl feldolgozása sikertelen: ${err.message}` };
+      return failed('docx', 'A Word fájl nem olvasható. Mentsd el .docx formátumban, és próbáld újra.', err);
     }
   }
 
@@ -169,7 +175,7 @@ export async function extractDocumentText(buffer, mimeType, fileName) {
       if (!text) return { text: null, format: 'image', error: 'A képből nem sikerült szöveget kiolvasni.' };
       return { text, format: 'image' };
     } catch (err) {
-      return { text: null, format: 'image', error: `Kép feldolgozása sikertelen: ${err.message}` };
+      return failed('image', 'A kép nem olvasható. Tölts fel JPG vagy PNG képet.', err);
     }
   }
 

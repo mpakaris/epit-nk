@@ -23,7 +23,7 @@
 | TPL-02 | AI generator from text; approve or reject | Only approved are saved | M | A |
 | TPL-03 | Apply two templates to one section | All items copied | M | A |
 | TPL-04 | Save a template with a faulty line | Message; the old lines are kept | M D | A |
-| UPL-01 | Upload PDF, Word, image, phone photo format | Listed, content read | M | A |
+| UPL-01 | Upload PDF, Word, image; iPhone photo from the phone picker | Listed, content read; the iPhone sends JPG | M | A |
 | UPL-02 | Wrong type, too large, broken file | Message | M | A |
 | UPL-03 | Generate templates from uploads | Suggestions to review | M | A |
 

@@ -11,7 +11,7 @@ import { markUploadFailed, trackUpload } from '@/lib/uploadStatus';
 
 const MAX_UPLOADS = 20;
 const MIN_UPLOADS = 5;
-const ACCEPTED = /\.(pdf|docx|doc|jpg|jpeg|png|webp|heic|heif)$/i;
+const ACCEPTED = /\.(pdf|docx|doc|jpg|jpeg|png|webp)$/i;
 
 async function errorOf(res, fallback) {
   const { error } = await res.json().catch(() => ({}));
@@ -193,7 +193,7 @@ export function GalleryModal({ onGenerated, onClose }) {
           </div>
           <span className="dk-m">{t('galleryCountLabel', { count })}{count < MIN_UPLOADS ? ` · ${t('galleryMinHint', { need: MIN_UPLOADS - count })}` : ''}</span>
           {error && <span className="dk-error" role="alert" style={{ whiteSpace: 'pre-line' }}>{error}</span>}
-          <input ref={input} type="file" multiple hidden accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.webp,.heic,.heif" onChange={upload} />
+          <input ref={input} type="file" multiple hidden accept=".pdf,.docx,.doc,.jpg,.jpeg,.png,.webp" onChange={upload} />
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="dk-btn dk-btn-l" style={{ flex: 1, justifyContent: 'center' }} disabled={!uploads || uploading || count >= MAX_UPLOADS} onClick={() => input.current?.click()}>
               {uploading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Upload size={16} aria-hidden="true" />} {uploading ? t('offerUploading') : t('galleryAddBtn')}
