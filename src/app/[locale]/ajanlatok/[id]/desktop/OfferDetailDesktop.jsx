@@ -12,7 +12,7 @@ import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import useJobClient from '@/hooks/useJobClient';
 import ProjectClientField from '@/components/ProjectClientField';
 import { useApp } from '@/context/AppContext';
-import { formatMoney, formatDate, QUOTE_ENTRY_TYPES, QUANTITY_UNITS, LABOUR_UNITS } from '@/lib/constants';
+import { formatMoney, formatDate, QUOTE_ENTRY_TYPES, QUANTITY_UNITS, LABOUR_UNITS, formatQuantity } from '@/lib/constants';
 import { podColor } from '@/lib/podColor';
 import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
 import LockedDocumentModal from '@/components/LockedDocumentModal';
@@ -918,7 +918,7 @@ function OfferDetailDesktopInner() {
                 {entry.work_description}
                 <ItemExtras item={entry} />
               </span>
-              <span style={{ color: '#5A5F68' }}>{useQty && entry.quantity != null ? entry.quantity : ''}</span>
+              <span style={{ color: '#5A5F68' }}>{useQty && entry.quantity != null ? formatQuantity(entry.quantity) : ''}</span>
               <span style={{ color: '#5A5F68' }}>{useQty ? (entry.unit || 'db') : ''}</span>
               <span style={{ color: '#5A5F68', fontFamily: 'var(--font-mono)', fontSize: 13 }}>
                 {useQty && entry.unit_price ? fmt(entry.unit_price) : ''}

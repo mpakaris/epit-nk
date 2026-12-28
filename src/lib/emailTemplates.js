@@ -1,5 +1,6 @@
 import { escapeHtml } from './escapeHtml';
 import { TEMPLATES_I18N, C, BTN, BTN_STACK } from './emailTemplatesI18n';
+import { formatQuantity } from '@/lib/constants';
 
 const APP_NAME = process.env.GOOGLE_APP_NAME || 'OkosSzaki';
 
@@ -132,7 +133,7 @@ export function buildOfferDetailHtml({ sections, allEntries, netTotal, taxRate, 
           <span style="display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:${t.bg};color:${t.color};margin-left:5px;">${TYPE_LABELS[e.entry_type] || 'Egyéb'}</span>
           ${e.notes ? `<div style="font-size:11px;color:${C.inkMute};margin-top:1px;">${escapeHtml(e.notes)}</div>` : ''}
         </td>
-        <td style="padding:8px 10px;font-size:12px;color:${C.inkMute};text-align:right;white-space:nowrap;border-bottom:1px solid ${C.sandDark};">${e.quantity != null ? `${e.quantity} ${escapeHtml(e.unit || 'db')}` : '—'}</td>
+        <td style="padding:8px 10px;font-size:12px;color:${C.inkMute};text-align:right;white-space:nowrap;border-bottom:1px solid ${C.sandDark};">${e.quantity != null ? `${formatQuantity(e.quantity)} ${escapeHtml(e.unit || 'db')}` : '—'}</td>
         <td style="padding:8px 10px;font-size:12px;color:${C.inkMute};text-align:right;white-space:nowrap;border-bottom:1px solid ${C.sandDark};">${e.unit_price != null ? fmt(e.unit_price) : '—'}</td>
         <td style="padding:8px 10px;font-size:12px;font-weight:700;color:${C.ink};text-align:right;white-space:nowrap;border-bottom:1px solid ${C.sandDark};">${fmt(e.amount_huf || 0)}</td>
       </tr>`;

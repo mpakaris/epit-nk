@@ -1,6 +1,7 @@
 import React from 'react';
 import path from 'path';
 import { Document, Page, View, Text, StyleSheet, Font } from '@react-pdf/renderer';
+import { formatQuantity } from '@/lib/constants';
 
 Font.register({
   family: 'Inter',
@@ -256,7 +257,7 @@ function SectionBlock({ section, entries, index, accentColor, tr, fmtMoney }) {
                 {e.notes ? <Text style={s.tdDescNote}>{e.notes}</Text> : null}
               </View>
               <View style={s.tdType}><TypeBadge type={e.entry_type} tr={tr} /></View>
-              <View style={s.tdQty}><Text>{e.quantity != null ? `${e.quantity} ${e.unit || 'db'}` : '—'}</Text></View>
+              <View style={s.tdQty}><Text>{e.quantity != null ? `${formatQuantity(e.quantity)} ${e.unit || 'db'}` : '—'}</Text></View>
               <View style={s.tdUnit}><Text>{e.unit_price != null ? fmtMoney(e.unit_price) : '—'}</Text></View>
               <View style={s.tdAmt}><Text>{fmtMoney(e.amount_huf)}</Text></View>
             </View>
@@ -395,7 +396,7 @@ export function OfferPdfTemplate({ quote, client, sections, allEntries, profile,
                       {e.notes ? <Text style={s.tdDescNote}>{e.notes}</Text> : null}
                     </View>
                     <View style={s.tdType}><TypeBadge type={e.entry_type} tr={tr} /></View>
-                    <View style={s.tdQty}><Text>{e.quantity != null ? `${e.quantity} ${e.unit || 'db'}` : '—'}</Text></View>
+                    <View style={s.tdQty}><Text>{e.quantity != null ? `${formatQuantity(e.quantity)} ${e.unit || 'db'}` : '—'}</Text></View>
                     <View style={s.tdUnit}><Text>{e.unit_price != null ? fmtMoney(e.unit_price) : '—'}</Text></View>
                     <View style={s.tdAmt}><Text>{fmtMoney(e.amount_huf)}</Text></View>
                   </View>

@@ -8,6 +8,7 @@ import Modal from '@/components/Modal';
 import AudioRecorder from '@/components/AudioRecorder';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import { formatQuantity } from '@/lib/constants';
 
 const PROPERTY_FIELDS = [
   { key: 'plot_size_m2',       label: 'propertyPlotLabel',    number: true },
@@ -225,7 +226,7 @@ export function Suggestions({ items, canAct, onAccept, onReject, typeLabel }) {
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <b>{item.description}</b>
             <span className="dk-m">
-              {[typeLabel(item), item.quantity != null && `${item.quantity} ${item.unit || ''}`.trim(), item.pricing_product_name].filter(Boolean).join(' · ')}
+              {[typeLabel(item), item.quantity != null && `${formatQuantity(item.quantity)} ${item.unit || ''}`.trim(), item.pricing_product_name].filter(Boolean).join(' · ')}
             </span>
           </span>
           {canAct && (

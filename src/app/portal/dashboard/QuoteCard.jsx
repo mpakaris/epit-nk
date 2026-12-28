@@ -5,6 +5,7 @@ import { Loader2, CheckCircle2, XCircle, ChevronDown, ChevronUp, FileDown, FileT
 import { LIMIT } from '@/lib/textLimits';
 import { BRAND, FONT, ACCENT, fmtMoney, fmtDate, DocTypeBadge } from './portalShared';
 import { ThreadView } from './PortalPieces';
+import { formatQuantity } from '@/lib/constants';
 
 // entry sort order: material → labour → transport → equipment → other
 export const ENTRY_ORDER = { material: 0, labour: 1, transport: 2, equipment: 3, other: 4 };
@@ -336,7 +337,7 @@ export function EntryRow({ entry, isLast, i, typeLabel }) {
         </div>
         {(entry.quantity != null || entry.unit_price) && (
           <div style={{ fontSize: '0.72rem', color: '#94a3b8', paddingLeft: '0.1rem' }}>
-            {entry.quantity != null && entry.unit ? `${entry.quantity} ${entry.unit}` : ''}
+            {entry.quantity != null && entry.unit ? `${formatQuantity(entry.quantity)} ${entry.unit}` : ''}
             {entry.unit_price ? ` × ${Number(entry.unit_price).toLocaleString('hu-HU')} Ft` : ''}
           </div>
         )}

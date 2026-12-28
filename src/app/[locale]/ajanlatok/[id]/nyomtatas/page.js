@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { formatMoney, formatDate } from '@/lib/constants';
+import { formatMoney, formatDate, formatQuantity } from '@/lib/constants';
 import PageHeader from '@/components/mobile/pods/PageHeader';
 import { NotifSheet, MessagesSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import useMobile from '@/hooks/useMobile';
@@ -382,7 +382,7 @@ export default function OfferPrintPage() {
                                 {e.notes && <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: 2 }}>{e.notes}</div>}
                               </td>
                               <td style={{ padding: '0.45rem 0.5rem', textAlign: 'center' }}><TypeBadge type={e.entry_type} /></td>
-                              <td style={{ padding: '0.45rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.8rem', color: '#475569', whiteSpace: 'nowrap' }}>{e.quantity != null ? `${e.quantity} ${e.unit || 'db'}` : '—'}</td>
+                              <td style={{ padding: '0.45rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.8rem', color: '#475569', whiteSpace: 'nowrap' }}>{e.quantity != null ? `${formatQuantity(e.quantity)} ${e.unit || 'db'}` : '—'}</td>
                               <td style={{ padding: '0.45rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.8rem', color: '#475569', whiteSpace: 'nowrap' }}>{e.unit_price != null ? fmtMoney(e.unit_price) : '—'}</td>
                               <td style={{ padding: '0.45rem 0.75rem', textAlign: 'right', fontFamily: 'monospace', fontWeight: 800, fontSize: '0.88rem', color: SLATE, whiteSpace: 'nowrap' }}>{fmtMoney(e.amount_huf)}</td>
                             </tr>
@@ -423,7 +423,7 @@ export default function OfferPrintPage() {
                               {e.notes && <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: 2, fontWeight: 400 }}>{e.notes}</div>}
                             </td>
                             <td style={{ padding: '0.45rem 0.5rem', textAlign: 'center' }}><TypeBadge type={e.entry_type} /></td>
-                            <td style={{ padding: '0.45rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.8rem', color: '#475569' }}>{e.quantity != null ? `${e.quantity} ${e.unit || 'db'}` : '—'}</td>
+                            <td style={{ padding: '0.45rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.8rem', color: '#475569' }}>{e.quantity != null ? `${formatQuantity(e.quantity)} ${e.unit || 'db'}` : '—'}</td>
                             <td style={{ padding: '0.45rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.8rem', color: '#475569' }}>{e.unit_price != null ? fmtMoney(e.unit_price) : '—'}</td>
                             <td style={{ padding: '0.45rem 0.75rem', textAlign: 'right', fontFamily: 'monospace', fontWeight: 800, fontSize: '0.88rem', color: SLATE }}>{fmtMoney(e.amount_huf)}</td>
                           </tr>

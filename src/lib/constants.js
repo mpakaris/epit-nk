@@ -84,3 +84,6 @@ export function formatDate(dateStr, locale = 'hu-HU') {
 }
 
 export const MAX_DIARY_PHOTOS = 10;
+
+// Quantities as Hungarians write them: decimal comma (9,5 m²).
+export const formatQuantity = q => Number(q).toLocaleString('hu-HU', { maximumFractionDigits: 3 });

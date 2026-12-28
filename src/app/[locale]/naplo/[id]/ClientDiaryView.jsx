@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Lightbox from '@/components/Lightbox';
+import { formatQuantity } from '@/lib/constants';
 
 function fmt(d) {
   if (!d) return null;
@@ -195,7 +196,7 @@ function QuoteSection({ quote, projectId }) {
                 <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#0f172a' }}>{e.work_description}</div>
                 <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.1rem' }}>
                   {TYPE_LABELS[e.entry_type] || e.entry_type}
-                  {e.quantity != null && e.unit && ` · ${e.quantity} ${e.unit}`}
+                  {e.quantity != null && e.unit && ` · ${formatQuantity(e.quantity)} ${e.unit}`}
                   {e.unit_price ? ` × ${e.unit_price.toLocaleString('hu-HU')} Ft` : ''}
                 </div>
               </div>

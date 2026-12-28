@@ -32,6 +32,7 @@ import { SectionDimensionsContent, EntryForm } from './SurveyEntryForm';
 import { MetaDrawer } from './SurveyMetaDrawer';
 import { SectionPod } from './SurveySectionPod';
 import { isDocOwner } from '@/lib/docAccess';
+import { formatQuantity } from '@/lib/constants';
 
 // ── SectionNotesContent ───────────────────────────────────────────────────────
 function SectionNotesContent({ entry, surveyId, canEdit }) {
@@ -532,7 +533,7 @@ function SurveyDetailDesktopInner() {
                 <p style={{ fontSize: 14, color: '#5A5F68', lineHeight: 1.5, margin: 0 }}>
                   <b style={{ color: '#0E1116' }}>{deleteItemModal.description}</b>
                   {deleteItemModal.quantity != null && (
-                    <span> · {deleteItemModal.quantity} {deleteItemModal.unit || ''}</span>
+                    <span> · {formatQuantity(deleteItemModal.quantity)} {deleteItemModal.unit || ''}</span>
                   )}
                 </p>
               )}

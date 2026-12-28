@@ -10,6 +10,7 @@ import { Suggestions } from '@/app/[locale]/felmeres/[id]/desktop/SurveyAiAndPro
 import { LIMIT } from '@/lib/textLimits';
 import ItemExtras from '@/components/desktop/ItemExtras';
 import ItemPrice from '@/components/desktop/ItemPrice';
+import { formatQuantity } from '@/lib/constants';
 
 // ── Pod colour palette — index-derived, stable ────────────────────────────────
 export const POD_COLORS = [
@@ -229,7 +230,7 @@ export function SectionPod({
                   )}
                   <ItemPrice item={item} />
                 </span>
-                <span style={{ color: '#5A5F68' }}>{item.quantity != null ? item.quantity : ''}</span>
+                <span style={{ color: '#5A5F68' }}>{item.quantity != null ? formatQuantity(item.quantity) : ''}</span>
                 <span style={{ color: '#5A5F68' }}>{item.unit || ''}</span>
               </button>
             );

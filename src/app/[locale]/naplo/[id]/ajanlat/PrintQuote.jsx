@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatQuantity } from '@/lib/constants';
 
 function fmt(d) {
   if (!d) return '–';
@@ -129,7 +130,7 @@ export default function PrintQuote({ project, quote, client, entity }) {
                   {TYPE_LABELS[e.entry_type] || e.entry_type}
                 </td>
                 <td style={{ padding: '0.6rem 0.5rem', textAlign: 'right', color: '#475569', verticalAlign: 'top', fontFamily: 'monospace', fontSize: '0.82rem' }}>
-                  {e.quantity != null && e.unit ? `${e.quantity} ${e.unit}` : '–'}
+                  {e.quantity != null && e.unit ? `${formatQuantity(e.quantity)} ${e.unit}` : '–'}
                   {e.unit_price ? <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>{e.unit_price.toLocaleString('hu-HU')} Ft/egység</div> : null}
                 </td>
                 <td style={{ padding: '0.6rem 0 0.6rem 0.5rem', textAlign: 'right', fontWeight: 700, fontFamily: 'monospace', verticalAlign: 'top' }}>
