@@ -315,6 +315,7 @@ export default function OfferNewMobile() {
         surveyId:     from === 'survey' ? surveyId : null,
         jobId,
         preCheckId,
+        skipStarter: from === 'duplicate' && !!sourceQuoteId && selectedSectionIds.size > 0,
       });
       const newId = newQuote.id;
 

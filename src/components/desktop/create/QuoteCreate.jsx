@@ -92,6 +92,7 @@ export default function QuoteCreate() {
       clientId: clientId || null, taxPercent: taxPercent(),
       surveyId: fromSurvey || null, collectiveId: doc.ownerCollectiveId,
       jobId: params.get('job') || undefined, preCheckId: params.get('precheck') || undefined,
+      skipStarter: mode === 'copy' && sectionIds.size > 0,
     });
     await doc.offerToCollective('quote', quote.id);
     if (mode === 'copy') {

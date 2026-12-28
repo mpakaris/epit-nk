@@ -43,6 +43,7 @@ export async function POST(request) {
     start_date, end_date,
     client_id, shared_with = [], tax_percent = 0,
     survey_id,
+    skip_starter,
     job_id,
     pre_check_id,
     collective_id: bodyCollectiveId,
@@ -138,9 +139,9 @@ export async function POST(request) {
     targetName: data.title,
   });
 
-  // Auto-create a default first section with placeholder items — skipped when importing from survey
-  if (survey_id) {
-    // import-survey will populate sections from the survey entries instead
+  // Auto-create a default first section with placeholder items — skipped when the content comes from elsewhere
+  if (survey_id || skip_starter === true) {
+    // import-survey, or the copy of another quote, fills the sections instead
     return Response.json({ quote: data, sections: [], entries: [] }, { status: 201 });
   }
 

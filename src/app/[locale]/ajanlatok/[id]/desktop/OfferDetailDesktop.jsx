@@ -594,11 +594,12 @@ function OfferDetailDesktopInner() {
     setIsDuplicating(true);
     try {
       const newQuote = await createQuote({
-        title: duplicateTitle.trim() || `${quote.title} – ${t('duplicateSuffix')}`,
+        title: duplicateTitle.trim() || `${quote.title} ${t('duplicateSuffix')}`,
         location: quote.location, workType: quote.work_type, description: quote.description,
         startDate: quote.start_date, endDate: quote.end_date,
         clientId: duplicateWithClient ? quote.client_id : null,
         taxPercent: quote.tax_percent, surveyId: null, collectiveId: quote.collective_id,
+        skipStarter: duplicateWithSections && sections.length > 0,
       });
       if (duplicateWithSections) {
         for (const section of sections) {
@@ -1306,7 +1307,7 @@ function OfferDetailDesktopInner() {
 
                     {/* Duplicate */}
                     {(
-                      <button className="dk-btn dk-btn-l" onClick={isCollectiveFrozen ? openContactOwner : isReadOnly ? openUpgrade : () => { setDuplicateTitle(`${quote.title} – ${t('duplicateSuffix')}`); setDuplicateWithClient(true); setDuplicateWithSections(true); setShowDuplicateModal(true); }} style={{ width: '100%', justifyContent: 'flex-start' }}>
+                      <button className="dk-btn dk-btn-l" onClick={isCollectiveFrozen ? openContactOwner : isReadOnly ? openUpgrade : () => { setDuplicateTitle(`${quote.title} ${t('duplicateSuffix')}`); setDuplicateWithClient(true); setDuplicateWithSections(true); setShowDuplicateModal(true); }} style={{ width: '100%', justifyContent: 'flex-start' }}>
                         <Copy size={16} /> {t('actionCopy')}
                       </button>
                     )}
@@ -1898,7 +1899,7 @@ function OfferDetailDesktopInner() {
       <Modal isOpen={showDuplicateModal} onClose={() => setShowDuplicateModal(false)} title={t('duplicateTitle')}>
         <div style={{ marginBottom: '1.25rem' }}>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 8 }}>{t('duplicateNewName')}</div>
-          <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={duplicateTitle} onChange={e => setDuplicateTitle(e.target.value)} placeholder={`${quote?.title} – ${t('duplicateSuffix')}`} />
+          <input maxLength={LIMIT.name} type="text" className="dk-input" autoFocus value={duplicateTitle} onChange={e => setDuplicateTitle(e.target.value)} placeholder={`${quote?.title} ${t('duplicateSuffix')}`} />
         </div>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#5A5F68', marginBottom: 8 }}>{t('duplicateWhat')}</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.5rem' }}>
