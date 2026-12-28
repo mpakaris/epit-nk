@@ -22,37 +22,39 @@ Plans as in the gate table; unless listed otherwise, run on Basic and Premium.
 |---|---|---|---|---|
 | SUR-01 | Create with client and address | In list and dashboard | M D | A |
 | SUR-02 | Required fields empty | Inline message | M D | A |
-| SUR-03 | Add, rename, delete rooms | Confirmation before delete | M D | A |
+| SUR-03 | Add, rename, delete sections | Confirmation before delete | M D | A |
 | SUR-04 | Dimensions, including "2.5" and "2,5" | Saved exactly; area correct | M D | A |
 | SUR-05 | Items: add, edit, delete, sub-items | Saved; totals right | M D | A |
 | SUR-06 | Product search and link on item | Product attached | M | A |
 | SUR-07 | Apply default and own template | Items copied, editable | M | A |
-| SUR-08 | Photo, video, drawing on a room | Shown after reload | M D | A |
+| SUR-08 | Photo, video, drawing on a section | Shown after reload | M D | A |
 | SUR-09 | Voice note and transcript | Listed | M | H |
-| SUR-10 | AI: survey from text; items per room with review | Only accepted items kept | M | A |
-| SUR-11 | AI layout from a floor plan photo | Rooms proposed | M | A |
+| SUR-10 | AI: additions to a section | Each waits for accept or reject (also on the phone section card); accept all and reject all work | M D | A |
+| SUR-11 | AI layout from a floor plan photo | Sections proposed | M | A |
 | SUR-12 | Property info and AI fill | Saved | M | A |
 | SUR-13 | Done, reopen, archive, restore | Status and filters follow | M | A |
 | SUR-14 | Filters, sorting, search | Correct results | M | A |
-| SUR-15 | Duplicate | Full copy, independent | M D | A |
+| SUR-15 | Duplicate | Sections, items, photos, videos, sketches, property data all copied | M D | A |
 | SUR-16 | Delete | Confirmation; gone from lists and calendar | M D | A |
 | SUR-17 | Change a read-only survey | Upgrade sheet; API 403; delete allowed | M D | A |
+| SUR-18 | AI: change and remove existing items | Proposed next to the current value; reject keeps the item, accept applies; refused if the item changed meanwhile | M D | A |
+| SUR-19 | Survey from a voice or text description | All items start as suggestions | M D | A |
 
 ## Quotes
 
 | ID | Case | Expected | On | How |
 |---|---|---|---|---|
 | QUO-01 | Create blank | Saved as `draft` | M D | A |
-| QUO-02 | Create from survey (also from the survey screen) | Rooms, items, photos, drawings copied | M D | A |
-| QUO-03 | Create by duplicating | Full copy | M | A |
+| QUO-02 | Create from survey (also from the survey screen) | Sections with all sizes, items, photos, videos, sketches copied; unaccepted AI suggestions left out. Repeat on the live site | M D | A |
+| QUO-03 | Create by duplicating | Sections with all sizes, lines, photos, sketches, terms files copied | M D | A |
 | QUO-04 | Sections and items: add, edit, delete | Totals and tax correct; confirmation on delete | M D | A |
 | QUO-05 | Decimal, zero, negative, very large amounts | Right result or a message | M D | A |
-| QUO-06 | AI items per section; whole quote | Lines priced; review before keep | M | A |
+| QUO-06 | AI lines per section (all three screens) | Nothing saved before accept; single lines can be rejected; replace asks first | M D | A |
 | QUO-07 | Send to client | Mail arrives; status `sent` | M D | A |
 | QUO-08 | Send without client email or with missing data | Prompt for what is missing | M D | A |
 | QUO-09 | Print view and PDF | Matches the screen; terms attached | M D | A |
 | QUO-10 | Client accepts, rejects with comment | Status updates; contractor sees comment | M D | A |
-| QUO-11 | Create project from accepted quote | One project, rooms copied; double tap makes one | M | A |
+| QUO-11 | Create project from accepted quote | One project, sections copied; double tap makes one | M | A |
 | QUO-12 | Change history | Shows edits | M D | A |
 | QUO-13 | Delete a sketch and a section | Asks first (known: desktop sketch does not) | D | A |
 | QUO-14 | Delete a media file | Works (known bug on desktop) | D | A |

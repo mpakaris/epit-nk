@@ -2,7 +2,7 @@
 
 Rerun after app updates. Expected plan behaviour comes from [PRICING.md](../../PRICING.md); this folder does not restate prices.
 
-Status 2026-12-27: **draft for owner review. Nothing has been run, no scripts exist yet.**
+Results of the current run are kept in the test tracker: <https://claude.ai/artifact/Q8ydzxWDVidVg614EXye2D>. A new or changed feature gets its case here and in the tracker in the same change.
 
 ## Cases
 
@@ -12,6 +12,7 @@ Status 2026-12-27: **draft for owner review. Nothing has been run, no scripts ex
 | [02-documents.md](02-documents.md) | Pre-Check, surveys, quotes, projects, clients |
 | [03-features-public.md](03-features-public.md) | Portal, calendar, templates, AI, media, website, messages, errors, security |
 | [04-collectives.md](04-collectives.md) | Level 2: owner and two co-workers |
+| [05-release.md](05-release.md) | Release check after every deployment |
 | [results/TEMPLATE.md](results/TEMPLATE.md) | Report for one run |
 
 Columns: **Plan** F Free, B Basic, P Premium, T trial. **On** M phone, D desktop. A case runs once per plan and device listed.
@@ -34,7 +35,7 @@ Passwords live in `.env.local`, never in this folder.
 
 ## Environment
 
-- App on this Mac (`npm run dev`), reached through the ngrok address in `NEXT_PUBLIC_APP_URL`.
+- App on this Mac (`npm run dev`), scripts use `http://localhost:3000` (`E2E_BASE` overrides). ngrok is only needed for Creem webhooks; it has a traffic limit.
 - Creem test mode (`creem_test_` key). Test webhook points to `<ngrok>/api/webhooks/creem`.
 - **The database and storage are the live ones.** Scripts touch only the accounts above.
 - Live site: smoke test only (cases marked *live*). No purchases.
