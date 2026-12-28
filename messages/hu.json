@@ -3784,7 +3784,7 @@
     "confirmOwnerMsg": "A \"{title}\" {docType} láthatóvá válik a {collectiveName} kollektíva összes tagja számára.",
     "confirmContributorMsg": "Ha a {collectiveName} kollektíva tulajdonosa elfogadja a kérelmet, a \"{title}\" {docType} tulajdonosa ő lesz.",
     "irreversible": "Ez nem vonható vissza.",
-    "pendingLocked": "Amíg a kérelem függőben van, a dokumentum nem szerkeszthető és nem törölhető.",
+    "pendingLocked": "Amíg a kérelem függőben van, a dokumentum nem törölhető.",
     "back": "Vissza",
     "cancel": "Mégse",
     "sendRequest": "Kérelem küldése",

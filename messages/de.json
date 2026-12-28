@@ -3784,7 +3784,7 @@
     "confirmOwnerMsg": "Das {docType} \"{title}\" wird für alle Mitglieder des Kollektivs {collectiveName} sichtbar.",
     "confirmContributorMsg": "Wenn der Eigentümer des Kollektivs {collectiveName} die Anfrage genehmigt, wird \"{title}\" {docType} auf ihn übertragen.",
     "irreversible": "Dies kann nicht rückgängig gemacht werden.",
-    "pendingLocked": "Solange die Anfrage aussteht, kann das Dokument nicht bearbeitet oder gelöscht werden.",
+    "pendingLocked": "Solange die Anfrage offen ist, kann das Dokument nicht gelöscht werden.",
     "back": "Zurück",
     "cancel": "Abbrechen",
     "sendRequest": "Anfrage senden",

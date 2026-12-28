@@ -3784,7 +3784,7 @@
     "confirmOwnerMsg": "The {docType} \"{title}\" will become visible to all members of the {collectiveName} collective.",
     "confirmContributorMsg": "If the owner of the {collectiveName} collective approves the request, they will become the owner of \"{title}\" {docType}.",
     "irreversible": "This cannot be undone.",
-    "pendingLocked": "While the request is pending, the document cannot be edited or deleted.",
+    "pendingLocked": "While the request is pending, the document cannot be deleted.",
     "back": "Back",
     "cancel": "Cancel",
     "sendRequest": "Send request",

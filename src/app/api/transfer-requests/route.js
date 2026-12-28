@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { notifyTransfer } from '@/lib/transferMail';
 import { checkGate } from '@/lib/checkGate';
 
 const TABLE_MAP  = { project: 'projects', quote: 'quotes', survey: 'surveys' };
@@ -133,6 +134,8 @@ export async function POST(request) {
     targetName: docTitle,
     details:    { request_id: req.id, collective_id },
   });
+
+  await notifyTransfer(admin, 'requested', req);
 
   return Response.json({ requested: true, request: req });
 }

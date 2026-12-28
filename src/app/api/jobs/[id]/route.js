@@ -33,7 +33,7 @@ async function chooseClient(admin, { job, clientId, user, profile }) {
     const { data: docs } = await admin.from(table).select('*').eq('job_id', job.id).is('deleted_at', null);
     for (const doc of docs || []) {
       if (doc.client_id === client.id) continue;
-      if (table === 'quotes' && doc.client_id && (doc.portal_visible || ['sent', 'accepted'].includes(doc.status))) return refuse(LOCKED, 423);
+      if (table === 'quotes' && doc.client_id && (doc.portal_visible || ['sent', 'accepted', 'rejected'].includes(doc.status))) return refuse(LOCKED, 423);
       if (doc.is_read_only || doc.locked_reason) return refuse('A projekt egyik dokumentuma csak olvasható.', 423);
       if (await hasPendingTransfer(table.slice(0, -1), doc.id)) return refuse('A projekt egyik dokumentuma átadás alatt áll.', 423);
     }

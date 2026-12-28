@@ -1,12 +1,11 @@
 import { isCronRequest } from '@/lib/cronAuth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { notifyTransfer } from '@/lib/transferMail';
 import { withFailureAlert } from '@/lib/alertOwner';
 
-const TABLE_MAP = { project: 'projects', quote: 'quotes', survey: 'surveys' };
-
 // Called by Vercel Cron (daily). Auto-rejects pending transfer requests
-// older than 7 days and locks the associated document.
+// older than 7 days. The document stays as it is.
 async function expireTransfers(request) {
   if (!isCronRequest(request))
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
@@ -27,18 +26,7 @@ async function expireTransfers(request) {
   let count = 0;
   let failed = 0;
   for (const req of expired) {
-    const table = TABLE_MAP[req.document_type];
-    if (!table) continue;
-
-    // Lock the document
-    const { error: lockError } = await admin.from(table)
-      .update({ locked_reason: 'transfer_expired', locked_at: new Date().toISOString() })
-      .eq('id', req.document_id);
-
-    // Mark request as expired (reuse 'rejected' status, distinguish via locked_reason on doc)
-    // Left pending, so that the next run tries again
-    if (lockError) { failed++; continue; }
-
+    // Left pending on failure, so that the next run tries again
     const { error: markError } = await admin.from('transfer_requests')
       .update({ status: 'transfer_expired', resolved_at: new Date().toISOString() })
       .eq('id', req.id);
@@ -55,6 +43,7 @@ async function expireTransfers(request) {
       details:    { request_id: req.id },
     });
 
+    await notifyTransfer(admin, 'expired', req);
     count++;
   }
 

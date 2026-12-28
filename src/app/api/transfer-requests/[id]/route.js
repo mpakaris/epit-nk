@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { notifyTransfer } from '@/lib/transferMail';
 
 const TABLE_MAP = { project: 'projects', quote: 'quotes', survey: 'surveys' };
 
@@ -86,15 +87,8 @@ export async function PATCH(request, { params }) {
       .is('collective_id', null);
 
     if (docErr) return Response.json({ error: 'Hiba a dokumentum áthelyezésekor.' }, { status: 500 });
-  } else {
-    // Reject: lock the document so it becomes read-only
-    const { error: lockErr } = await admin
-      .from(table)
-      .update({ locked_reason: 'transfer_rejected', locked_at: new Date().toISOString() })
-      .eq('id', req.document_id);
-
-    if (lockErr) return Response.json({ error: 'Hiba a dokumentum zárolásánál.' }, { status: 500 });
   }
+  // A rejection leaves the document as it is: it stays the sender's, fully usable
 
   // Update request status
   const { error: reqErr } = await admin
@@ -115,6 +109,8 @@ export async function PATCH(request, { params }) {
     targetName: req.document_title,
     details:    { request_id: id, from_user_id: req.from_user_id },
   });
+
+  await notifyTransfer(admin, action === 'accept' ? 'accepted' : 'rejected', req);
 
   return Response.json({ ok: true });
 }
