@@ -1,3 +1,4 @@
+import { LINE_ERROR, linesAreNamed, templateRows } from '@/lib/templateLines';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getEffectiveTier } from '@/lib/featureGates';
@@ -95,6 +96,8 @@ export async function POST(request) {
 
   if (!trade?.trim() || !name?.trim())
     return Response.json({ error: 'A szakma és a sablon neve kötelező.' }, { status: 400 });
+  if (!linesAreNamed(entries))
+    return Response.json({ error: LINE_ERROR }, { status: 400 });
 
   const atLimit = await templateLimitBlock(admin, profile, user.id);
   if (atLimit) return atLimit;
@@ -123,20 +126,13 @@ export async function POST(request) {
   }
 
   if (entries.length > 0) {
-    const rows = entries.map((e, i) => ({
-      template_id:         tmpl.id,
-      sort_order:          i + 1,
-      name:                e.name,
-      entry_type:          e.entry_type === 'labor' ? 'labour' : (e.entry_type || 'other'),
-      unit:                e.unit,
-      qty_formula:         e.qty_formula || 'fixed',
-      qty_rate:            e.qty_rate ?? 1,
-      suggested_price_huf: e.suggested_price_huf ?? null,
-      section:             e.section || 'fo_munka',
-      pricing_product_id:  e.pricing_product_id ?? null,
-      pricing_product_name: e.pricing_product_name ?? null,
-    }));
-    await admin.from('template_entries').insert(rows);
+    const { error: lineError } = await admin.from('template_entries').insert(templateRows(tmpl.id, entries));
+    if (lineError) {
+      await admin.from('templates').delete().eq('id', tmpl.id);
+      logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
+        action: 'Template creation failed', targetType: 'template', details: { error: lineError.message } });
+      return Response.json({ error: 'A tételek mentése nem sikerült.' }, { status: 500 });
+    }
   }
 
   const FULL_FIELDS = `id, trade, name, description, section_names, sort_order, source, template_entries(id, sort_order, name, entry_type, unit, qty_formula, qty_rate, suggested_price_huf, section, pricing_product_id, pricing_product_name)`;

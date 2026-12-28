@@ -4,6 +4,7 @@ import { checkGate } from '@/lib/checkGate';
 import { logAudit } from '@/lib/audit';
 import { listLimitBlock } from '@/lib/listLimits';
 import { templateLimitBlock } from '@/lib/templateLimit';
+import { LINE_ERROR, linesAreNamed, replaceTemplateLines } from '@/lib/templateLines';
 
 async function getAuth() {
   const supabase = await createClient();
@@ -39,6 +40,8 @@ export async function PATCH(request, { params }) {
   if (tooMany) return tooMany;
   if (!name?.trim())
     return Response.json({ error: 'A sablon neve kötelező.' }, { status: 400 });
+  if (!linesAreNamed(entries))
+    return Response.json({ error: LINE_ERROR }, { status: 400 });
 
   const updateFields = {
     name: name.trim(),
@@ -71,23 +74,11 @@ export async function PATCH(request, { params }) {
     }
   }
 
-  // Replace all entries
-  await admin.from('template_entries').delete().eq('template_id', id);
-  if (entries.length > 0) {
-    const rows = entries.map((e, i) => ({
-      template_id: id,
-      sort_order: i + 1,
-      name: e.name,
-      entry_type: e.entry_type === 'labor' ? 'labour' : (e.entry_type || 'other'),
-      unit: e.unit || '',
-      qty_formula: e.qty_formula || 'fixed',
-      qty_rate: e.qty_rate ?? 1,
-      suggested_price_huf: e.suggested_price_huf ?? null,
-      section: e.section || 'fo_munka',
-      pricing_product_id: e.pricing_product_id ?? null,
-      pricing_product_name: e.pricing_product_name ?? null,
-    }));
-    await admin.from('template_entries').insert(rows);
+  const lineError = await replaceTemplateLines(admin, id, entries);
+  if (lineError) {
+    logAudit({ entityId: user.id, userId: user.id, userName: profile?.display_name || user.email,
+      action: 'Template update failed', targetType: 'template', targetId: id, details: { error: lineError.message } });
+    return Response.json({ error: 'A tételek mentése nem sikerült.' }, { status: 500 });
   }
 
   const { data: full } = await admin.from('templates')

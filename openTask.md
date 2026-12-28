@@ -544,3 +544,5 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 - [x] Desktop: sub-items shown and edited on survey and offer; survey item prices shown again.
 - [ ] Show sub-items on offer PDF, print view, email, client portal and diary offer.
 - [ ] After 228, remove the "· lines in the note" fallback (`noteAndSteps` in `lib/itemSteps.js`).
+
+- [ ] `uploaded-quotes/generate-templates` ignores a failed insert of template lines, leaving an empty suggestion.
