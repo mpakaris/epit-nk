@@ -33,9 +33,14 @@ export function kindOfThrown(err, online = true) {
   return online ? 'network' : 'offline';
 }
 
-// Many routes answer a crash with the database's own English text. Ours are written in Hungarian.
+// Routes answer crashes with the database's text and refusals with a stock English word. Ours are
+// Hungarian; specific sentences and codes such as "collective_deleted" stay.
+const STOCK_REFUSALS = ['Unauthenticated', 'Unauthorized', 'Forbidden', 'Not found'];
 export function isRawServerError(status, body) {
-  return status >= 500 && typeof body?.error === 'string' && !/[áéíóöőúüű]/i.test(body.error);
+  const text = body?.error;
+  if (typeof text !== 'string') return false;
+  if (STOCK_REFUSALS.includes(text)) return true;
+  return status >= 500 && !/[áéíóöőúüű]/i.test(text);
 }
 
 // The server's own sentence, if it is one: slugs such as "too_many_members" and server
