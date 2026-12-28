@@ -1,13 +1,12 @@
 import { isViewing, exitView } from '@/lib/viewAsClient';
 
 import { apiFetch } from '@/lib/apiFetch';
-const auditPublic = (action, extras = {}) => {
+const auditPublic = (action, extras = {}) =>
   apiFetch('/api/audit/events', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, ...extras }),
   }).catch(() => {});
-};
 
 const auditLog = (action, extras = {}) => {
   apiFetch('/api/audit', {
@@ -51,7 +50,7 @@ export function makeAuthActions({
       setCurrentUser(user);
       await refreshSupabaseData(user);
 
-      auditPublic('Login success', { userName: user.display_name || user.email, entityId: user.active_collective_id || user.id });
+      auditPublic('Login success');
 
       if (!noRedirect) {
         if (user.must_change_password) {
@@ -113,7 +112,8 @@ export function makeAuthActions({
   const logout = async () => {
     // Signing out while viewing means leaving the view, never signing the user out
     if (isViewing()) return exitView();
-    auditPublic('Logout', { userName: currentUser?.display_name || currentUser?.email || '', entityId: currentUser?.active_collective_id || currentUser?.id });
+    // Logged while the session still exists; a slow answer must not hold up signing out
+    await Promise.race([auditPublic('Logout'), new Promise(done => setTimeout(done, 1500))]);
     await supabase.auth.signOut().catch(() => {});
     setCurrentUser(null);
     router.push('/');
@@ -139,7 +139,7 @@ export function makeAuthActions({
     }
 
     setCurrentUser(prev => ({ ...prev, must_change_password: false }));
-    auditLog('Jelszó megváltoztatva', { entityId: currentUser?.active_collective_id || currentUser?.id });
+    auditLog('Jelszó megváltoztatva');
 
     if (currentUser?.role === 'superadmin') router.push('/superadmin');
     else router.push('/dashboard');

@@ -1,3 +1,4 @@
+import { readOnlyResponse } from '@/lib/readOnlyGuard';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -36,6 +37,10 @@ export async function POST(request, { params }) {
     // Copying a collective survey takes its content out of the collective's hands
     if (source.collective_id && !access.isOwner && access.memberRole !== 'owner') return ownerOnlyResponse();
   }
+
+  // A copy of a locked document would be an editable one
+  const readOnly = readOnlyResponse(source, profile.role);
+  if (readOnly) return readOnly;
 
   const body = await request.json();
   const collectiveId = body.collective_id !== undefined ? (body.collective_id || null) : null;

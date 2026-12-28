@@ -1,29 +1,32 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
+import { globalRateLimit } from '@/lib/rateLimitGlobal';
 
-// POST — any authenticated user records an action (entity + identity derived server-side)
+// The only actions the browser records itself; everything else is logged by the route that does it
+const CLIENT_ACTIONS = new Set(['Jelszó megváltoztatva']);
+
+// POST — a signed-in user records one of those; who and where come from the session
 export async function POST(request) {
   const supabase = await createClient();
   const { data: { user }, error: authErr } = await supabase.auth.getUser();
   if (authErr || !user) return Response.json({ error: 'Unauthenticated' }, { status: 401 });
 
+  const { allowed } = await globalRateLimit(`audit-user:${user.id}`, { limit: 30, windowSec: 3600 });
+  if (!allowed) return Response.json({ error: 'Too many requests' }, { status: 429 });
+
+  const { action } = await request.json().catch(() => ({}));
+  if (!CLIENT_ACTIONS.has(action)) return Response.json({ error: 'Action not allowed' }, { status: 400 });
+
   const admin = createAdminClient();
   const { data: profile } = await admin
-    .from('profiles').select('display_name').eq('id', user.id).single();
-
-  const { action, entityId, targetType, targetId, targetName, details } = await request.json();
-  if (!action) return Response.json({ error: 'action required' }, { status: 400 });
+    .from('profiles').select('display_name, active_collective_id').eq('id', user.id).single();
 
   await logAudit({
-    entityId:   entityId ?? null,
-    userId:     user.id,
-    userName:   profile?.display_name || user.email,
+    entityId: profile?.active_collective_id || user.id,
+    userId:   user.id,
+    userName: profile?.display_name || user.email,
     action,
-    targetType: targetType || null,
-    targetId:   targetId   || null,
-    targetName: targetName || null,
-    details:    details    || null,
   });
 
   return Response.json({ success: true });

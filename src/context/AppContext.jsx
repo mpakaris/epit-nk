@@ -207,13 +207,6 @@ export function AppProvider({ children }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  // ---- Audit helpers ----------------------------------------------------------
-  const auditLog = (action, extras = {}) => {
-    const device = typeof window !== 'undefined' ? (window.innerWidth < 768 ? 'mobile' : 'desktop') : 'unknown';
-    const details = { workspace_id: activeCollectiveId || null, device, ...(extras.details || {}) };
-    apiFetch('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...extras, details }) }).catch(() => {});
-  };
-
   // ---- Action factories -------------------------------------------------------
 
   const { login, loginWithOAuth, registerWithEmail, resetPasswordEmail, logout, changePassword } =
@@ -363,7 +356,6 @@ export function AppProvider({ children }) {
         deleteDiaryPhoto,
         uploadDiaryPhotos,
         // Misc
-        auditLog,
         refreshSupabaseData,
         refreshCollectives: fetchProfile,
         updateDisplayName: (name) => setCurrentUser(prev => prev ? { ...prev, display_name: name } : prev),

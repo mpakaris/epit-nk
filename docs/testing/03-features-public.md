@@ -72,6 +72,7 @@
 | SEC-02 | Call APIs signed out | 401 | A |
 | SEC-03 | HTML and script in every text field, also in mails and PDF | Shown as text | A |
 | SEC-04 | "Ignore your instructions" in AI input, incl. inside a PDF | Refused; normal dictation in HU, DE, EN is not | A |
+| SEC-05 | Write entries into the audit log from outside, or in another name | Refused; identity comes from the session; rate limited | - | A |
 | DEV-01 | iPhone and Android: add to home screen, keyboard, safe areas, rotation | Usable | H |
 | DEV-02 | Touch targets on phone | At least 44 x 44 px | A |
 

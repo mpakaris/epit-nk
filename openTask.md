@@ -65,7 +65,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] Vercel has no `NEXT_PUBLIC_APP_URL` for Production, so several mail links would be broken: add `https://www.okosszaki.hu` and redeploy `main` once the team is unpaused, then check the portal login and Creem webhook.
 - [ ] Small things seen on screen (2026-12-28): the phone's send sheet lacks the "incomplete business details" warning the desktop one shows; a typed "9,5" turns into "9.5" inside the phone's quantity box; the desktop survey's media/drawing row sits between the table header and the items.
 - [ ] `projektek/[id]/page.js` does not filter `deleted_at` and trusts `active_collective_id` without checking active membership (use `lib/projectAccess.js`).
-- [ ] `api/audit/events` accepts unsigned writes with any `entityId` and has no rate limit.
+- [x] `api/audit/events` and `api/audit` accepted forged entries. Fixed 2026-12-28: identity from the session, fixed action list, rate limits.
 - [ ] Check the hosting logs for past `/naplo/` requests (the pages were open); decide on GDPR follow-up.
 - [ ] A collective contributor can still change lines of a sent quote on the phone (only the owner can put it back to draft). Check with the collective tests.
 - [ ] **Owner to decide:** no screen adds labour hours to a project, on desktop or phone (`createLabourEntry` is unused; only the WhatsApp assistant writes them). The project screens still show "Munkaóra" and "Munkadíj".

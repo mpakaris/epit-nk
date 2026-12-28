@@ -1,3 +1,5 @@
+import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { getClientIp } from '@/lib/rateLimit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
@@ -8,6 +10,9 @@ import { logAudit } from '@/lib/audit';
 // This avoids the race condition where the client must sign in before calling /accept,
 // which can fail if the new session hasn't propagated to the SSR cookie layer yet.
 export async function POST(req, { params }) {
+  const { allowed } = await globalRateLimit(`invite-register:${getClientIp(request)}`, { limit: 10, windowSec: 3600 });
+  if (!allowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
+
   const { token } = await params;
   const admin = createAdminClient();
 

@@ -36,7 +36,7 @@ Plans as in the gate table; unless listed otherwise, run on Basic and Premium.
 | SUR-14 | Filters, sorting, search | Correct results | M | A |
 | SUR-15 | Duplicate | Sections, items, photos, videos, sketches, property data all copied | M D | A |
 | SUR-16 | Delete | Confirmation; gone from lists and calendar | M D | A |
-| SUR-17 | Change a read-only survey | Upgrade sheet; API 403; delete allowed | M D | A |
+| SUR-17 | Change a read-only survey, incl. duplicating it | Upgrade sheet; API 403; delete allowed | M D | A |
 | SUR-18 | AI: change and remove existing items | Proposed next to the current value; reject keeps the item, accept applies; refused if the item changed meanwhile | M D | A |
 | SUR-19 | Survey from a voice or text description | All items start as suggestions | M D | A |
 
@@ -58,7 +58,7 @@ Plans as in the gate table; unless listed otherwise, run on Basic and Premium.
 | QUO-12 | Change history | Shows edits | M D | A |
 | QUO-13 | Delete a sketch and a section | Asks first (known: desktop sketch does not) | D | A |
 | QUO-14 | Delete a media file | Works (known bug on desktop) | D | A |
-| QUO-15 | Change a read-only quote by every route | Refused | M D | A |
+| QUO-15 | Change a read-only quote by every route, incl. duplicating it | Refused | M D | A |
 | QUO-16 | Delete quote | Confirmation; gone | M D | A |
 
 ## Projects

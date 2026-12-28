@@ -1,3 +1,4 @@
+import { readOnlyResponse } from '@/lib/readOnlyGuard';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -47,6 +48,10 @@ export async function POST(request, { params }) {
       return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
   }
+
+  // A copy of a locked document would be an editable one
+  const readOnly = readOnlyResponse(source, profile.role);
+  if (readOnly) return readOnly;
 
   const body = await request.json();
   const title       = (body.title || `${source.title} – másolat`).trim();
