@@ -1,4 +1,4 @@
-import { amountError, wholeForints } from '@/lib/documentInput';
+import { amountError, quantityError, wholeForints } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -39,7 +39,7 @@ export async function POST(request, { params }) {
 
   const body = await request.json();
 
-  const badAmount = amountError(body.amount_huf);
+  const badAmount = amountError(body.amount_huf) || quantityError(body.quantity);
   if (badAmount) return Response.json({ error: badAmount }, { status: 400 });
 
   if (!await rowBelongs(admin, 'quote_sections', body.section_id, 'quote_id', quoteId))

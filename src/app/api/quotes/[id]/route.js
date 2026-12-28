@@ -1,3 +1,4 @@
+import { changesClosedTerms } from '@/lib/closedOffer';
 import { documentFieldError } from '@/lib/documentInput';
 import { cleanSharedWith } from '@/lib/sharedWith';
 import { createClient } from '@/lib/supabase/server';
@@ -118,6 +119,9 @@ export async function PATCH(request, { params }) {
 
   const badClient = await clientBlock(ctx.admin, { clientId: update.client_id, userId: ctx.user.id, jobId: ctx.quote.job_id, currentClientId: ctx.quote.client_id, collectiveId: ctx.quote.collective_id, role: ctx.profile.role });
   if (badClient) return badClient;
+
+  if (!isSuperAdmin && changesClosedTerms(ctx.quote, update))
+    return Response.json({ error: 'Az elfogadott vagy elutasított ajánlat nem módosítható.', code: 'OFFER_CLOSED' }, { status: 423 });
 
   // Accepting goes through /accept, which also creates the project
   if (!isSuperAdmin && update.status === 'accepted' && ctx.quote.status !== 'accepted')

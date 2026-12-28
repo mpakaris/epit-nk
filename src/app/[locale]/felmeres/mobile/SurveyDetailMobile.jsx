@@ -35,6 +35,7 @@ import { CARD_SHADOW } from '@/lib/mobileShadow';
 import { MetaSheet } from './MetaSheet';
 import { RoomCard, SURVEY_BG } from './RoomCard';
 import { PropInfoSheet } from './PropInfoSheet';
+import useSingleFlight from '@/hooks/useSingleFlight';
 
 const SURVEY_DEEP = '#121110';
 
@@ -108,6 +109,7 @@ function ConfirmSheetButtons({ btn, bg, onConfirm, onClose }) {
 // ── Property info sheet ───────────────────────────────────────────────────────
 
 function SurveyDetailMobileInner() {
+  const once = useSingleFlight();
   const { id }  = useParams();
   const router  = useRouter();
   const t       = useTranslations('surveyDetail');
@@ -317,14 +319,14 @@ function SurveyDetailMobileInner() {
     } catch {}
   };
 
-  const handleSaveItem = async (fields) => {
+  const handleSaveItem = once('handleSaveItem', async (fields) => {
     if (!itemSheet) return;
     if (itemSheet.mode === 'edit') {
       await updateSurveyItem(id, itemSheet.item.id, fields);
     } else {
       await createSurveyItem(id, { entry_id: itemSheet.entryId, ...fields, source: 'manual', is_confirmed: true });
     }
-  };
+  });
 
   // AI suggestions stay out of the survey until accepted; a failure shows the standard dialog
   const reviewItems = async (list, run) => {
@@ -416,10 +418,10 @@ function SurveyDetailMobileInner() {
     );
   };
 
-  const handleAddRoom = async (fields) => {
+  const handleAddRoom = once('handleAddRoom', async (fields) => {
     if (guardReadOnly()) return;
     await createSurveyEntry(id, fields);
-  };
+  });
 
   const handleMetaSave = async (fields) => {
     if (guardReadOnly()) return;

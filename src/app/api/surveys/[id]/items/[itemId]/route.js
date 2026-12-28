@@ -1,3 +1,4 @@
+import { quantityError } from '@/lib/documentInput';
 import { CONTENT_FIELDS, patchOf, sameProposal } from '@/lib/itemProposal';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -80,7 +81,9 @@ export async function PUT(request, { params }) {
     if (!update.description) return Response.json({ error: 'A tétel leírása nem lehet üres' }, { status: 400 });
   }
   if ('steps' in body) update.steps = cleanSteps(body.steps);
-  if ('quantity' in update && update.quantity != null) update.quantity = Number(update.quantity);
+  const badQuantity = quantityError(update.quantity);
+  if (badQuantity) return Response.json({ error: badQuantity }, { status: 400 });
+  if ('quantity' in update) update.quantity = update.quantity == null || update.quantity === '' ? null : Number(update.quantity);
 
   const { data: item, error } = await ctx.admin.from('survey_entry_items')
     .update(update).eq('id', itemId).eq('survey_id', surveyId).select().single();

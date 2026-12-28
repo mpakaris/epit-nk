@@ -52,6 +52,7 @@ import { uploadQuoteMedia } from '@/lib/quoteMedia';
 import { trackUpload } from '@/lib/uploadStatus';
 import { ItemExtras } from '@/components/mobile/ItemExtras';
 import SheetActions from '@/components/mobile/SheetActions';
+import useSingleFlight from '@/hooks/useSingleFlight';
 
 const STATUS_STYLE = {
   draft:    { bg: '#F0F0F2', fg: '#2B3038' },
@@ -70,6 +71,7 @@ function InfoRow({ label, value }) {
 }
 
 function OfferDetailMobileInner({ quoteId }) {
+  const once = useSingleFlight();
   const t  = useTranslations('quotes');
   const tM = useTranslations('mobilePods');
   const tS = useTranslations('surveyDetail');
@@ -406,7 +408,7 @@ function OfferDetailMobileInner({ quoteId }) {
     setQuote(q => ({ ...q, status: 'draft' }));
   };
 
-  const handleDuplicate = async () => {
+  const handleDuplicate = once('handleDuplicate', async () => {
     if (!canCreateDoc) { setMode(null); setCreateGateOpen(true); return; }
     const res = await apiFetch(`/api/quotes/${quoteId}/duplicate`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -421,7 +423,7 @@ function OfferDetailMobileInner({ quoteId }) {
     const data = await res.json();
     setMode(null);
     router.push(p(`/ajanlatok/${data.id}`));
-  };
+  });
 
   const handleCopyLink = async () => {
     if (!canPortal) { setPortalGate(true); return; }

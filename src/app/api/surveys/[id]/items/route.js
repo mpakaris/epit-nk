@@ -1,3 +1,4 @@
+import { quantityError } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
@@ -49,6 +50,8 @@ export async function POST(request, { params }) {
 
   const body = await request.json();
   const { entry_id, description, quantity, unit, notes, entry_type = 'material', source = 'manual', is_confirmed = true, catalogue_item_id, sort_order = 0, suggested_unit_price_huf = null, suggested_price_huf = null } = body;
+  const badQuantity = quantityError(quantity);
+  if (badQuantity) return Response.json({ error: badQuantity }, { status: 400 });
 
   if (!entry_id) return Response.json({ error: 'entry_id kötelező' }, { status: 400 });
   if (!description?.trim()) return Response.json({ error: 'A tétel leírása kötelező' }, { status: 400 });
@@ -62,7 +65,7 @@ export async function POST(request, { params }) {
     owner_id: ctx.user.id,
     created_by: ctx.user.id,
     description: description.trim(),
-    quantity: quantity != null ? Number(quantity) : null,
+    quantity: quantity != null && quantity !== '' ? Number(quantity) : null,
     unit: unit?.trim() || null,
     notes: notes?.trim() || null,
     ...stepsColumn(body.steps),

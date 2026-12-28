@@ -20,6 +20,7 @@ export { ItemSheet } from './ItemSheet';
 import { TemplatePickerSheet } from './TemplatePickerSheet';
 export { TemplatePickerSheet } from './TemplatePickerSheet';
 import { SURVEY_BG } from './surveyItemShared';
+import useSingleFlight from '@/hooks/useSingleFlight';
 
 const SURVEY_DEEP = '#06302C';
 
@@ -42,6 +43,7 @@ const SURVEY_DEEP = '#06302C';
 // ── Main component ─────────────────────────────────────────────────────────────
 
 function ItemsMobileInner() {
+  const once = useSingleFlight();
   const { id: surveyId, entryId } = useParams();
   const router       = useRouter();
   const searchParams = useSearchParams();
@@ -227,13 +229,13 @@ function ItemsMobileInner() {
     askDelete(() => deleteSurveyItem(surveyId, item.id), { name: item.description });
   };
 
-  const handleSaveItem = async (fields) => {
+  const handleSaveItem = once('handleSaveItem', async (fields) => {
     if (addSheet?.mode === 'edit') {
       await updateSurveyItem(surveyId, addSheet.item.id, fields);
     } else {
       await createSurveyItem(surveyId, { entry_id: entryId, ...fields, source: 'manual', is_confirmed: true });
     }
-  };
+  });
 
   const handleDeleteItem = async () => {
     if (addSheet?.mode === 'edit') {

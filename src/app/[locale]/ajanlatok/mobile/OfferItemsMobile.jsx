@@ -18,6 +18,7 @@ import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import { EntryRow } from './EntryRow';
 export { EntryRow, SwipeToDismiss } from './EntryRow';
 import { OfferItemSheet, OFFER_BG, TYPE_ORDER } from './OfferItemSheet';
+import useSingleFlight from '@/hooks/useSingleFlight';
 export { OfferItemSheet, OFFER_BG, OFFER_INK, TYPE_ORDER } from './OfferItemSheet';
 
 const OFFER_DEEP = '#1C1038';
@@ -26,6 +27,7 @@ const OFFER_DEEP = '#1C1038';
 
 // ─── Main component ─────────────────────────────────────────────────────────────
 function OfferItemsMobileInner() {
+  const once = useSingleFlight();
   const { id: quoteId, sectionId } = useParams();
   const router       = useRouter();
   const searchParams = useSearchParams();
@@ -136,7 +138,7 @@ function OfferItemsMobileInner() {
     setPromptText(prev => prev ? prev + ' ' + text : text);
   }, []);
 
-  const handleSaveEntry = async (fields) => {
+  const handleSaveEntry = once('handleSaveEntry', async (fields) => {
     if (isReadOnly) { openUpgrade(); throw new Error('read_only'); }
     try {
       if (addSheet?.mode === 'edit') {
@@ -157,7 +159,7 @@ function OfferItemsMobileInner() {
       setAlertMsg(err.message || t('errorUnknown'));
       throw err;
     }
-  };
+  });
 
   const handleDeleteEntry = async () => {
     if (!addSheet?.entry?.id) return;

@@ -23,6 +23,17 @@ export function amountError(value) {
   return n > MAX_INT ? 'Túl nagy összeg.' : null;
 }
 
+const MAX_QTY = 1_000_000;
+
+/** A quantity may be left empty; otherwise it is a number the database can hold. */
+export function quantityError(value) {
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 'Érvénytelen mennyiség.';
+  if (n < 0) return 'A mennyiség nem lehet negatív.';
+  return n > MAX_QTY ? 'Túl nagy mennyiség.' : null;
+}
+
 /** Forints are whole numbers in the database; an empty price stays empty. */
 export function wholeForints(value) {
   if (value == null || value === '') return null;
