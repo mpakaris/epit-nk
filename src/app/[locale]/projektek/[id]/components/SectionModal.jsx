@@ -45,21 +45,7 @@ export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, can
     if (!canEdit) return;
     if (isMobile) return;
 
-    if (!isEdit) {
-      if (!name.trim() || creatingRef.current) return;
-      clearTimeout(timerRef.current);
-      setSaveStatus('pending');
-      timerRef.current = setTimeout(async () => {
-        if (creatingRef.current) return;
-        creatingRef.current = true;
-        setSaveStatus('saving');
-        try {
-          await onSave(buildPayload());
-          onClose();
-        } catch (err) { setError(err.message || t('saveError')); setSaveStatus('idle'); creatingRef.current = false; }
-      }, 800);
-      return () => clearTimeout(timerRef.current);
-    }
+    if (!isEdit) return; // a new section is saved by its button, never while the name is being typed
 
     if (savedRef.current === null) return;
     const current = snap(name, description);
@@ -90,7 +76,8 @@ export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, can
     if (!isEdit && canEdit && name.trim() && !creatingRef.current) {
       clearTimeout(timerRef.current);
       creatingRef.current = true;
-      try { await onSave(buildPayload()); } catch { /* swallow */ }
+      try { await onSave(buildPayload()); }
+      catch (err) { setError(err.message || t('saveError')); creatingRef.current = false; return; }
     }
     onClose();
   };
@@ -141,7 +128,7 @@ export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, can
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={title}>
+    <Modal isOpen={isOpen} onClose={isEdit ? handleClose : handleCancel} title={title}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {error && <div style={{ background: '#FEF2F2', color: '#B91C1C', borderRadius: 10, padding: '10px 14px', fontSize: 13, fontWeight: 600 }}>{error}</div>}
         <div>
@@ -168,8 +155,8 @@ export default function RoomModal({ isOpen, onClose, room, onSave, onDelete, can
                 <Trash2 size={15} /> {t('deleteLabel')}
               </button>
             )}
-            <button type="button" className="dk-btn dk-btn-dark" onClick={handleClose}>
-              {t('closeBtn')}
+            <button type="button" className="dk-btn dk-btn-dark" onClick={handleClose} disabled={!isEdit && canEdit && !name.trim()}>
+              {!isEdit && canEdit ? t('roomCreateBtn') : t('closeBtn')}
             </button>
           </div>
         </div>

@@ -68,6 +68,9 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] `api/audit/events` accepts unsigned writes with any `entityId` and has no rate limit.
 - [ ] Check the hosting logs for past `/naplo/` requests (the pages were open); decide on GDPR follow-up.
 - [ ] A collective contributor can still change lines of a sent quote on the phone (only the owner can put it back to draft). Check with the collective tests.
+- [ ] **Owner to decide:** no screen adds labour hours to a project, on desktop or phone (`createLabourEntry` is unused; only the WhatsApp assistant writes them). The project screens still show "Munkaóra" and "Munkadíj".
+- [ ] **Owner to decide:** no screen creates a diary share link (`/p/[token]`). Desktop loads existing links and never shows them.
+- [ ] A payment request mail sends no copy to the contractor; the expense and quote mails do.
 - [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).
 - [ ] Starter documents are Hungarian in every language.
 

@@ -245,9 +245,12 @@ export default function PaymentPlanModal({
                 {saving ? <><Loader2 size={14} className="animate-spin" /> {t('savingText')}</> : <><Check size={14} /> {t('addPaymentItem')}</>}
               </button>
             )}
-            <button type="button" className="dk-btn dk-btn-l" onClick={onClose}>
-              {readOnly ? t('closeBtn') : <><Check size={13} /> {t('saveEntryBtn')}</>}
-            </button>
+            {/* Only for an existing item, which saves itself: on a new one this would discard it */}
+            {(readOnly || editItem) && (
+              <button type="button" className="dk-btn dk-btn-l" onClick={onClose}>
+                {readOnly ? t('closeBtn') : <><Check size={13} /> {t('saveEntryBtn')}</>}
+              </button>
+            )}
           </div>
         </div>
       </div>
