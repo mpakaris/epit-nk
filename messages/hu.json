@@ -2648,7 +2648,7 @@
     "paymentPlanOwnerOnly": "Csak a tulajdonos kezeli a kiszámlázást.",
     "addPaymentItem": "Számla hozzáadása",
     "paymentLabelField": "Megnevezés",
-    "paymentLabelPlaceholder": "pl. Előleg, Végszámla",
+    "paymentLabelPlaceholder": "pl. Részszámla, Végszámla",
     "paymentAmountField": "Összeg",
     "paymentDueField": "Határidő (opcionális)",
     "paymentNoteField": "Megjegyzés (opcionális)",

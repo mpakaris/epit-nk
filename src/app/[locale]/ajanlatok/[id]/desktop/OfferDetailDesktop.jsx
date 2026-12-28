@@ -12,7 +12,7 @@ import ClientOwnerOnly from '@/components/ClientOwnerOnly';
 import useJobClient from '@/hooks/useJobClient';
 import ProjectClientField from '@/components/ProjectClientField';
 import { useApp } from '@/context/AppContext';
-import { formatMoney, formatDate, QUOTE_ENTRY_TYPES, QUANTITY_UNITS, LABOUR_UNITS, formatQuantity } from '@/lib/constants';
+import { formatMoney, formatDate, QUOTE_ENTRY_TYPES, QUANTITY_UNITS, LABOUR_UNITS, formatQuantity, DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 import { podColor } from '@/lib/podColor';
 import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
 import LockedDocumentModal from '@/components/LockedDocumentModal';
@@ -1127,10 +1127,10 @@ function OfferDetailDesktopInner() {
 
                           {/* Deposit + Warranty */}
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                            {DOWN_PAYMENTS_ENABLED && <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               <span style={LBL}>{t('deposit')} <span style={{ fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(%)</span></span>
                               <input type="number" min="0" max="100" className="dk-input" value={metaDepositPercent} onChange={e => setMetaDepositPercent(e.target.value)} onBlur={autoSaveMeta} placeholder="0" style={INP} />
-                            </label>
+                            </label>}
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                               <span style={LBL}>{t('warrantyMonths')}</span>
                               <input type="number" min="0" className="dk-input" value={metaWarrantyMonths} onChange={e => setMetaWarrantyMonths(e.target.value)} onBlur={autoSaveMeta} placeholder="0" style={INP} />
@@ -1357,7 +1357,7 @@ function OfferDetailDesktopInner() {
                         <span style={{ fontWeight: 700, fontSize: 13 }}>{formatDate(metaValidUntil)}</span>
                       </div>
                     )}
-                    {Number(metaDepositPercent) > 0 && (
+                    {DOWN_PAYMENTS_ENABLED && Number(metaDepositPercent) > 0 && (
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontSize: 13, fontWeight: 600, color: '#5A5F68' }}>{t('deposit')}</span>
                         <span style={{ fontWeight: 700, fontSize: 13 }}>{metaDepositPercent}%</span>

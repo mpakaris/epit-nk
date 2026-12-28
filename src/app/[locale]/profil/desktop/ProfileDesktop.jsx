@@ -17,6 +17,7 @@ import {
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { trackUpload } from '@/lib/uploadStatus';
+import { DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 
 function getInitials(name) {
   return (name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -437,9 +438,9 @@ export default function ProfileDesktop() {
                   </FieldGroup>
                 </FieldRow>
                 <FieldRow>
-                  <FieldGroup label={`${t('deposit')} ${t('depositUnit')}`}>
+                  {DOWN_PAYMENTS_ENABLED && <FieldGroup label={`${t('deposit')} ${t('depositUnit')}`}>
                     <input className="dk-input" type="number" min="0" max="100" value={depositPercent} onChange={e => setDepositPercent(e.target.value)} placeholder="0" />
-                  </FieldGroup>
+                  </FieldGroup>}
                   <FieldGroup label={`${t('warranty')} ${t('warrantyUnit')}`}>
                     <input className="dk-input" type="number" min="0" max="120" value={warrantyMonths} onChange={e => setWarrantyMonths(e.target.value)} placeholder="0" />
                   </FieldGroup>

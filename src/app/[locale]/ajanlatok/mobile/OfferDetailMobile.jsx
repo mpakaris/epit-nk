@@ -22,7 +22,7 @@ import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import useClientRights from '@/hooks/useClientRights';
 import useJobClient from '@/hooks/useJobClient';
 import { useApp } from '@/context/AppContext';
-import { formatMoney, formatDate } from '@/lib/constants';
+import { formatMoney, formatDate, DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 import useOnline from '@/hooks/useOnline';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { AlertModal } from '@/components/Modal';
@@ -784,7 +784,7 @@ function OfferDetailMobileInner({ quoteId }) {
                 [t('plannedEnd'), quote.end_date ? formatDate(quote.end_date) : null],
                 [t('validUntil'), quote.valid_until ? formatDate(quote.valid_until) : null],
                 [t('paymentMethod'), quote.payment_method],
-                [t('depositPct'), quote.deposit_percent ? `${quote.deposit_percent}%` : null],
+                [t('depositPct'), DOWN_PAYMENTS_ENABLED && quote.deposit_percent ? `${quote.deposit_percent}%` : null],
                 [t('warrantyMonths'), quote.warranty_months ? `${quote.warranty_months} ${t('otherTermsUnit')}` : null],
                 [t('vatRate'), `${vatPct}%`],
               ].filter(r => r[1]).map(([k, v], i) => <InfoRow key={i} label={k} value={v} />)}
@@ -1189,10 +1189,10 @@ function OfferDetailMobileInner({ quoteId }) {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
-                  <label style={{ ...lbl, flex: 1 }}>
+                  {DOWN_PAYMENTS_ENABLED && <label style={{ ...lbl, flex: 1 }}>
                     <span style={lbTxt}>{t('depositPct')}</span>
                     <input type="number" value={metaForm.deposit_pct || ''} onChange={e => setMetaForm(f => ({ ...f, deposit_pct: e.target.value }))} style={{ ...inp, ...sh('deposit_pct') }} />
-                  </label>
+                  </label>}
                   <label style={{ ...lbl, flex: 1 }}>
                     <span style={lbTxt}>{t('warrantyMonths')}</span>
                     <input type="number" value={metaForm.warranty_months || ''} onChange={e => setMetaForm(f => ({ ...f, warranty_months: e.target.value }))} style={{ ...inp, ...sh('warranty_months') }} />

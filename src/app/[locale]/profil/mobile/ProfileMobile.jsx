@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { passwordProblem, passwordChangeFailure } from '@/lib/passwordRules';
 import { useApp } from '@/context/AppContext';
-import { formatDate } from '@/lib/constants';
+import { formatDate, DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 import { planLabel } from '@/lib/planLabel';
 import { getEffectiveTier } from '@/lib/subscriptionLimits';
 import Sheet from '@/components/mobile/Sheet';
@@ -618,10 +618,10 @@ export default function ProfileMobile() {
             <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('paymentDeadline')} {t('paymentDeadlineUnit')}</span>
             <FldInput value={paymentDeadlineDays} onChange={e => setPaymentDeadlineDays(e.target.value)} />
           </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 0 }}>
+          {DOWN_PAYMENTS_ENABLED && <label style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 0 }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('deposit')} {t('depositUnit')}</span>
             <FldInput value={depositPercent} onChange={e => setDepositPercent(e.target.value)} />
-          </label>
+          </label>}
         </div>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('warranty')} {t('warrantyUnit')}</span>

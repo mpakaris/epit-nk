@@ -1,7 +1,7 @@
 import React from 'react';
 import path from 'path';
 import { Document, Page, View, Text, StyleSheet, Font } from '@react-pdf/renderer';
-import { formatQuantity } from '@/lib/constants';
+import { formatQuantity, DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 
 Font.register({
   family: 'Inter',
@@ -284,7 +284,7 @@ export function OfferPdfTemplate({ quote, client, sections, allEntries, profile,
   const termsPdfName    = profile.terms_pdf_name  || null;
   const paymentDays     = quote.payment_deadline_days > 0 ? quote.payment_deadline_days : null;
   const paymentMethod   = quote.payment_method || null;
-  const depositPct      = quote.deposit_percent > 0 ? quote.deposit_percent : null;
+  const depositPct      = DOWN_PAYMENTS_ENABLED && quote.deposit_percent > 0 ? quote.deposit_percent : null;
   const warrantyMonths  = quote.warranty_months > 0 ? quote.warranty_months : null;
   const netTotal   = allEntries.reduce((acc, e) => acc + Number(e.amount_huf || 0), 0);
   const taxRate    = Number(quote.tax_percent ?? 27);

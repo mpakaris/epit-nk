@@ -2648,7 +2648,7 @@
     "paymentPlanOwnerOnly": "Only the owner manages client invoicing.",
     "addPaymentItem": "Add invoice",
     "paymentLabelField": "Label",
-    "paymentLabelPlaceholder": "e.g. Deposit, Final invoice",
+    "paymentLabelPlaceholder": "e.g. Instalment, Final invoice",
     "paymentAmountField": "Amount",
     "paymentDueField": "Due date (optional)",
     "paymentNoteField": "Note (optional)",

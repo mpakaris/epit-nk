@@ -2648,7 +2648,7 @@
     "paymentPlanOwnerOnly": "Nur der Eigentümer verwaltet die Abrechnung.",
     "addPaymentItem": "Rechnung hinzufügen",
     "paymentLabelField": "Bezeichnung",
-    "paymentLabelPlaceholder": "z.B. Anzahlung, Schlussrechnung",
+    "paymentLabelPlaceholder": "z. B. Teilrechnung, Schlussrechnung",
     "paymentAmountField": "Betrag",
     "paymentDueField": "Fälligkeitsdatum (optional)",
     "paymentNoteField": "Notiz (optional)",

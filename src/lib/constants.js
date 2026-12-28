@@ -1,3 +1,6 @@
+// Down payments are not offered for now. Saved values are kept; true brings the fields back.
+export const DOWN_PAYMENTS_ENABLED = false;
+
 export const INVOICE_CATEGORY_COLORS = {
   'material':  { bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe' },
   'labour':    { bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' },

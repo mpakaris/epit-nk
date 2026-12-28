@@ -1,3 +1,4 @@
+import { DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
@@ -20,7 +21,7 @@ function clean(parsed) {
   const kelteDatum      = typeof parsed.kelteDatum === 'string' && DATE_RE.test(parsed.kelteDatum) ? parsed.kelteDatum : null;
   const teljesitesDatum = typeof parsed.teljesitesDatum === 'string' && DATE_RE.test(parsed.teljesitesDatum) ? parsed.teljesitesDatum : null;
   const fizetesiDatum   = typeof parsed.fizetesiDatum === 'string' && DATE_RE.test(parsed.fizetesiDatum) ? parsed.fizetesiDatum : null;
-  const paymentType     = VALID_PAYMENT_TYPES.has(parsed.paymentType) ? parsed.paymentType : null;
+  const paymentType     = VALID_PAYMENT_TYPES.has(parsed.paymentType) && (DOWN_PAYMENTS_ENABLED || parsed.paymentType !== 'eloleg') ? parsed.paymentType : null;
   const rawItems  = Array.isArray(parsed.lineItems) ? parsed.lineItems.slice(0, 100) : [];
   const lineItems = rawItems.map(item => ({
     name:      String(item?.name ?? '').substring(0, 500),

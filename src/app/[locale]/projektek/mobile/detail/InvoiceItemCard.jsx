@@ -6,6 +6,7 @@ import { LIMIT } from '@/lib/textLimits';
 import AmountInput from '@/components/mobile/AmountInput';
 import DecimalInput from '@/components/DecimalInput';
 import { PROJ_BG, CAT_COLORS } from '../projectDetailShared';
+import { DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 
 const FLD = { height: 52, border: 0, borderRadius: 16, background: '#fff', padding: '0 14px', fontSize: 16, fontWeight: 500, color: 'var(--m-ink)', outline: 'none', width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' };
 const ALL_UNITS = ['m²', 'm', 'fm', 'db', 'kg', 'l', 'zsák', 'csomag', 'm³', 'nap', 'h'];
@@ -152,7 +153,7 @@ export default function InvoiceItemCard({ item, first, rooms, catOptions, onChan
                       { id: 'vegszamla', label: t('paymentTypeVegszamla') },
                       { id: 'reszlet', label: t('paymentTypeReszlet') },
                       { id: 'other', label: t('paymentTypeOther') },
-                    ].map(pt => {
+                    ].filter(pt => DOWN_PAYMENTS_ENABLED || pt.id !== 'eloleg' || item.paymentType === 'eloleg').map(pt => {
                       const on = item.paymentType === pt.id;
                       return (
                         <button key={pt.id} type="button" onClick={() => onChange({ paymentType: on ? '' : pt.id })}

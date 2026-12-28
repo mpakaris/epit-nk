@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { formatMoney, formatDate, formatQuantity } from '@/lib/constants';
+import { formatMoney, formatDate, formatQuantity, DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 import PageHeader from '@/components/mobile/pods/PageHeader';
 import { NotifSheet, MenuSheet } from '@/components/mobile/pods/Sheets';
 import useMobile from '@/hooks/useMobile';
@@ -467,11 +467,11 @@ export default function OfferPrintPage() {
               </div>
 
               {/* Footer */}
-              {(quote.valid_until || profile.terms_pdf_name || (quote.terms_attachments || []).some(a => a.attached) || quote.payment_deadline_days > 0 || quote.deposit_percent > 0 || quote.warranty_months > 0 || quote.offer_terms_text) && (
+              {(quote.valid_until || profile.terms_pdf_name || (quote.terms_attachments || []).some(a => a.attached) || quote.payment_deadline_days > 0 || (DOWN_PAYMENTS_ENABLED && quote.deposit_percent > 0) || quote.warranty_months > 0 || quote.offer_terms_text) && (
                 <div style={{ marginTop: '2rem', paddingTop: '0.85rem', borderTop: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                   {quote.valid_until             && <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{t('footerValidUntil')} <strong>{formatDate(quote.valid_until)}</strong></div>}
                   {quote.payment_deadline_days > 0 && <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{t('footerPaymentDays')} <strong>{quote.payment_deadline_days} {t('footerPaymentDaysUnit')}</strong>{quote.payment_method ? `, ${quote.payment_method}` : ''}</div>}
-                  {quote.deposit_percent > 0       && <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{t('footerDeposit')} <strong>{quote.deposit_percent}%</strong>{grossTotal > 0 ? ` (${fmtMoney(Math.round(grossTotal * quote.deposit_percent / 100))})` : ''} {t('footerDepositSuffix')}</div>}
+                  {DOWN_PAYMENTS_ENABLED && quote.deposit_percent > 0 && <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{t('footerDeposit')} <strong>{quote.deposit_percent}%</strong>{grossTotal > 0 ? ` (${fmtMoney(Math.round(grossTotal * quote.deposit_percent / 100))})` : ''} {t('footerDepositSuffix')}</div>}
                   {quote.warranty_months > 0       && <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{t('footerWarranty')} <strong>{quote.warranty_months} {t('footerWarrantyUnit')}</strong></div>}
                   {quote.attach_profile_terms !== false && profile.terms_pdf_name && <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>{t('footerTerms')} <strong>{profile.terms_pdf_name}</strong></div>}
                   {(quote.terms_attachments || []).filter(a => a.attached).map(a => (
