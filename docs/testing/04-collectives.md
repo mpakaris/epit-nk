@@ -39,9 +39,10 @@ Owner `info+premium@`, co-workers `info+worker1@` and `info+worker2@`. The inclu
 | TEAM-04 | Request transfer; accept, reject, revoke | Ownership follows; mails and banners | A |
 | TEAM-05 | Transfer of starter or read-only document | Refused | A |
 | TEAM-06 | Transfer older than 7 days | **Left out** (cron job) | S |
-| TEAM-07 | Client shared read-only with the collective | Visible only after GDPR confirmation | A |
+| TEAM-07 | Clients are never shared with a team (GDPR) | No share option on any client screen; only the owner sees the client | A |
 | TEAM-08 | Collective chat | Arrives for members only | A |
 | TEAM-09 | Owner loses Premium | Collective frozen, read-only for all; unfreezes correctly | S |
 | TEAM-10 | Photo limits | Follow the owner's plan | A |
 | TEAM-11 | Co-worker's AI calls | Own plan and quota | A |
 | TEAM-12 | Co-worker leaves, is removed or deletes their account | Their lines and photos in the team's documents stay; only their personal workspace goes with the account. The owner gets the "left" mail | A |
+| TEAM-13 | Transfer request: mails, and a rejection | Team owner gets a mail; sender gets one on accept, reject, expiry; a rejected document stays editable | A |

@@ -20,6 +20,7 @@
 | SET-03 | Terms upload: wrong type, too large | Refused with a message | P | M | A |
 | SET-04 | Switch HU, DE, EN on every main screen | No untranslated or missing-key text | P | M D | A |
 | SET-05 | Delete account | Removed at once; cannot sign in | new | M | A |
+| SET-06 | Audit log after account deletion, and after 12 months | No personal data left at once; rows older than 12 months removed by the daily job | — | — | A |
 
 ## Plan gates
 

@@ -60,6 +60,7 @@ Plans as in the gate table; unless listed otherwise, run on Basic and Premium.
 | QUO-14 | Delete a media file | Asks first, then removes it | D | A |
 | QUO-15 | Change a read-only quote by every route, incl. duplicating it | Refused | M D | A |
 | QUO-16 | Delete quote | Confirmation; gone | M D | A |
+| QUO-17 | Change what the client saw on an accepted or rejected offer | Client, title, place, description, dates, number, validity and terms are refused | M D | A |
 
 ## Projects
 
