@@ -1692,7 +1692,7 @@ function OfferDetailDesktopInner() {
                   {sendRecipient === client.email && <Check size={14} color="#2563EB" />}
                 </button>
               )}
-              <div style={{ fontSize: 12, color: '#8A8F98', fontWeight: 500 }}>{t('sendRecipientHint')}</div>
+              <div style={{ fontSize: 12, color: '#8A8F98', fontWeight: 500 }}>{client?.email ? t('sendRecipientHint') : t(client ? 'sendNoEmail' : 'sendNoClientHint')}</div>
               <input maxLength={LIMIT.email} type="email" className="dk-input" value={sendRecipient} onChange={e => setSendRecipient(e.target.value)}
                 placeholder={t('sendRecipientPlaceholder')} />
             </div>
@@ -1728,7 +1728,7 @@ function OfferDetailDesktopInner() {
 
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" className="dk-btn" onClick={handleSendEmail} disabled={!sendRecipient.trim()} style={{ background: '#1D4ED8', color: '#fff' }}>
+              <button type="button" className="dk-btn" onClick={handleSendEmail} disabled={!sendRecipient.trim()} style={{ background: '#1D4ED8', color: '#fff', opacity: sendRecipient.trim() ? 1 : 0.45 }}>
                 <Send size={16} /> {tc('send')}
               </button>
             </div>
