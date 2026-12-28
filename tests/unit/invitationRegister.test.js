@@ -30,3 +30,12 @@ describe('an invitation', () => {
     expect(mail.subject).toBe('A meghívott a(z) B kollektívába');
   });
 });
+
+describe('the expired-trial wording', () => {
+  it('never promises a free Basic plan: a trial drops to Free', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const file of ['src/lib/emailTemplatesI18n.js', 'src/components/WelcomeModal.jsx']) {
+      expect(readFileSync(file, 'utf8')).not.toMatch(/(free|ingyenes|kostenlosen) Basic/i);
+    }
+  });
+});

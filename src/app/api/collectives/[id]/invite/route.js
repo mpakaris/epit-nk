@@ -27,7 +27,7 @@ export async function POST(req, { params }) {
     .single();
 
   if (!callerMember || callerMember.role !== 'owner') {
-    return Response.json({ error: 'You do not have permission to invite members' }, { status: 403 });
+    return Response.json({ error: 'Tagot csak a tulajdonos hívhat meg.' }, { status: 403 });
   }
 
   const { data: tierProfile } = await admin.from('profiles')
@@ -41,15 +41,15 @@ export async function POST(req, { params }) {
 
   const { email } = await req.json();
   const normalizedEmail = email?.trim().toLowerCase();
-  if (!normalizedEmail) return Response.json({ error: 'Email is required' }, { status: 400 });
+  if (!normalizedEmail) return Response.json({ error: 'Add meg az e-mail-címet.' }, { status: 400 });
 
   // Get collective name + inviter name
   const [collectiveRes, inviterRes] = await Promise.all([
     admin.from('collectives').select('name').eq('id', id).single(),
     admin.from('profiles').select('display_name').eq('id', user.id).single(),
   ]);
-  const collectiveName = collectiveRes.data?.name ?? 'the collective';
-  const inviterName    = inviterRes.data?.display_name ?? 'Someone';
+  const collectiveName = collectiveRes.data?.name ?? 'Kollektíva';
+  const inviterName    = inviterRes.data?.display_name ?? 'Egy OkosSzaki felhasználó';
 
   // Check if email belongs to an existing user
   const { data: existingUser } = await admin
@@ -59,7 +59,7 @@ export async function POST(req, { params }) {
     .single();
 
   if (existingUser?.id === user.id) {
-    return Response.json({ error: 'You cannot invite yourself' }, { status: 400 });
+    return Response.json({ error: 'Saját magadat nem hívhatod meg.' }, { status: 400 });
   }
 
   // Check if already an active member
@@ -72,7 +72,7 @@ export async function POST(req, { params }) {
       .single();
 
     if (alreadyMember?.status === 'active') {
-      return Response.json({ error: 'This person is already a member' }, { status: 409 });
+      return Response.json({ error: 'Ő már tagja a kollektívának.' }, { status: 409 });
     }
   }
 
@@ -103,7 +103,7 @@ export async function POST(req, { params }) {
       const usedSeats = (activeCount ?? 0) + (pendingCount ?? 0);
       if (usedSeats >= seatLimit) {
         const msg = collective?.is_inclusive
-          ? `Az inkluzív XS kollektíva csak 1 közreműködőt támogat (${usedSeats} hely foglalt). Távolíts el egy tagot, vagy válts nagyobb csomagra a Előfizetés oldalon.`
+          ? `Az inkluzív XS kollektíva csak 1 közreműködőt támogat (${usedSeats} hely foglalt). Távolíts el egy tagot, vagy válts nagyobb csomagra az Előfizetés oldalon.`
           : `Elérted a(z) ${seatLimit} férőhelyes korlátot (${usedSeats} foglalt hely). Bővítsd a csomagot, vagy távolíts el egy tagot.`;
         return Response.json({ error: msg, seat_limit_reached: true }, { status: 403 });
       }

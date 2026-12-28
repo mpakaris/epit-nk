@@ -474,7 +474,7 @@ ${BTN(C.green, '#fff', '{{app_url}}', 'Open the app →')}`,
 </p>
 ${BTN(C.amber, '#fff', '{{upgrade_url}}', 'Prémiumra váltás →')}
 ${divider()}
-<p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">Ha nem frissítesz, az ingyenes Basic csomagra kerülsz — a meglévő adataid megmaradnak, de szerkesztési lehetőségeid korlátozottakká válnak.</p>`,
+<p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">Ha nem frissítesz, az ingyenes csomagra kerülsz — a meglévő adataid megmaradnak, de szerkesztési lehetőségeid korlátozottakká válnak.</p>`,
 
       de: (APP) => `
 <h2 style="margin:0 0 8px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">Noch 7 Tage</h2>
@@ -486,7 +486,7 @@ ${divider()}
 </p>
 ${BTN(C.amber, '#fff', '{{upgrade_url}}', 'Auf Premium upgraden →')}
 ${divider()}
-<p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">Falls du kein Upgrade durchführst, wechselst du zum kostenlosen Basic-Plan — deine Daten bleiben erhalten, die Bearbeitungsmöglichkeiten werden jedoch eingeschränkt.</p>`,
+<p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">Falls du kein Upgrade durchführst, wechselst du zum kostenlosen Tarif — deine Daten bleiben erhalten, die Bearbeitungsmöglichkeiten werden jedoch eingeschränkt.</p>`,
 
       en: (APP) => `
 <h2 style="margin:0 0 8px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">7 days left</h2>
@@ -498,7 +498,7 @@ ${divider()}
 </p>
 ${BTN(C.amber, '#fff', '{{upgrade_url}}', 'Upgrade to Premium →')}
 ${divider()}
-<p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">If you don't upgrade, you'll move to the free Basic plan — your data stays safe, but editing capabilities will be limited.</p>`,
+<p style="margin:0;font-size:12px;color:${C.inkMute};line-height:1.6;">If you don't upgrade, you'll move to the Free plan — your data stays safe, but editing capabilities will be limited.</p>`,
     },
   },
 
@@ -599,7 +599,7 @@ ${BTN(C.red, '#fff', '{{upgrade_url}}', 'Upgrade to Premium now →')}`,
   Szia <strong style="color:${C.ink};">{{display_name}}</strong>!
 </p>
 <p style="margin:0 0 20px;font-size:14px;color:${C.inkMute};line-height:1.7;">
-  A 14 napos próbaidőszakod ma lejárt. Visszakerültél az ingyenes Basic csomagba — az összes adatod megmarad, de a szerkesztési lehetőségeid korlátozottakká váltak.
+  A 14 napos próbaidőszakod ma lejárt. Visszakerültél az ingyenes csomagba — az összes adatod megmarad, de a szerkesztési lehetőségeid korlátozottakká váltak.
 </p>
 ${infoBox(C.navyLight, '#EEF2FF', `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`, 'Válts Prémiumra, és azonnal visszakapod a teljes hozzáférést — minden megszakítás nélkül.')}
 ${BTN(C.navyLight, '#fff', '{{upgrade_url}}', 'Prémiumra váltás →')}`,
@@ -610,7 +610,7 @@ ${BTN(C.navyLight, '#fff', '{{upgrade_url}}', 'Prémiumra váltás →')}`,
   Hallo <strong style="color:${C.ink};">{{display_name}}</strong>!
 </p>
 <p style="margin:0 0 20px;font-size:14px;color:${C.inkMute};line-height:1.7;">
-  Dein 14-tägiger Testzeitraum ist heute abgelaufen. Du bist jetzt im kostenlosen Basic-Plan — alle Daten sind erhalten, aber die Bearbeitungsmöglichkeiten sind eingeschränkt.
+  Dein 14-tägiger Testzeitraum ist heute abgelaufen. Du bist jetzt im kostenlosen Tarif — alle Daten sind erhalten, aber die Bearbeitungsmöglichkeiten sind eingeschränkt.
 </p>
 ${infoBox(C.navyLight, '#EEF2FF', `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`, 'Upgrade auf Premium und erhalte sofort wieder vollen Zugriff — ohne Unterbrechung.')}
 ${BTN(C.navyLight, '#fff', '{{upgrade_url}}', 'Auf Premium upgraden →')}`,
@@ -621,7 +621,7 @@ ${BTN(C.navyLight, '#fff', '{{upgrade_url}}', 'Auf Premium upgraden →')}`,
   Hi <strong style="color:${C.ink};">{{display_name}}</strong>!
 </p>
 <p style="margin:0 0 20px;font-size:14px;color:${C.inkMute};line-height:1.7;">
-  Your 14-day trial ended today. You're now on the free Basic plan — all your data is safe, but editing capabilities are now limited.
+  Your 14-day trial ended today. You're now on the Free plan — all your data is safe, but editing capabilities are now limited.
 </p>
 ${infoBox(C.navyLight, '#EEF2FF', `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`, 'Upgrade to Premium and get full access back immediately — no interruption.')}
 ${BTN(C.navyLight, '#fff', '{{upgrade_url}}', 'Upgrade to Premium →')}`,

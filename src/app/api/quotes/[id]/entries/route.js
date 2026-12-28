@@ -39,6 +39,8 @@ export async function POST(request, { params }) {
 
   const body = await request.json();
 
+  if (typeof body.work_description !== 'string') return Response.json({ error: 'A tétel leírása kötelező.' }, { status: 400 });
+
   const badAmount = amountError(body.amount_huf);
   if (badAmount) return Response.json({ error: badAmount }, { status: 400 });
 

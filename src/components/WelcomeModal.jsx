@@ -4,6 +4,8 @@ import React, { useEffect, useRef } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import Sheet from '@/components/mobile/Sheet';
+import Modal from '@/components/Modal';
+import useMobile from '@/hooks/useMobile';
 
 const I18N = {
   hu: {
@@ -16,7 +18,7 @@ const I18N = {
       'Saját weboldal építő',
       'Nincs szükség bankkártyára',
     ],
-    trialEnd: (date) => `A próbaidőszak ${date}-ig tart. Utána automatikusan az ingyenes Basic csomagra kerülsz — semmi meglepetés.`,
+    trialEnd: (date) => `A próbaidőszak ${date}-ig tart. Utána automatikusan az ingyenes csomagra kerülsz — semmi meglepetés.`,
     cta: 'Kezdjük el!',
   },
   de: {
@@ -29,7 +31,7 @@ const I18N = {
       'Eigener Website-Baukasten',
       'Keine Kreditkarte erforderlich',
     ],
-    trialEnd: (date) => `Die Testphase läuft bis ${date}. Danach wechselst du automatisch zum kostenlosen Basic-Paket — keine Überraschungen.`,
+    trialEnd: (date) => `Die Testphase läuft bis ${date}. Danach wechselst du automatisch zum kostenlosen Tarif — keine Überraschungen.`,
     cta: 'Los geht\'s!',
   },
   en: {
@@ -42,13 +44,14 @@ const I18N = {
       'Your own website builder',
       'No credit card required',
     ],
-    trialEnd: (date) => `Your trial runs until ${date}. After that you'll automatically switch to the free Basic plan — no surprises.`,
+    trialEnd: (date) => `Your trial runs until ${date}. After that you'll automatically switch to the Free plan — no surprises.`,
     cta: 'Let\'s go!',
   },
 };
 
 export default function WelcomeModal() {
   const { currentUser, dismissWelcome } = useApp();
+  const isMobile = useMobile();
   const firedRef = useRef(false);
 
   const locale = currentUser?.locale || 'hu';
@@ -79,14 +82,7 @@ export default function WelcomeModal() {
     });
   }, []);
 
-  return (
-    <Sheet
-      isOpen
-      onClose={dismissWelcome}
-      ariaLabel="Üdvözlő üzenet"
-      zIndex={10002}
-      title={T.title}
-      footer={
+  const button = (
         <button
           onClick={dismissWelcome}
           style={{
@@ -105,8 +101,9 @@ export default function WelcomeModal() {
         >
           {T.cta}
         </button>
-      }
-    >
+  );
+  const body = (
+    <>
       <p style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 15, color: 'var(--m-ink-2, #5A6070)', lineHeight: 1.5, marginTop: 2 }}>
         {T.greeting(firstName)}
       </p>
@@ -127,6 +124,21 @@ export default function WelcomeModal() {
           </p>
         )}
       </div>
+    </>
+  );
+
+  if (!isMobile) {
+    return (
+      <Modal isOpen onClose={dismissWelcome} title={T.title} maxWidth={460}>
+        {body}
+        <div style={{ marginTop: 16 }}>{button}</div>
+      </Modal>
+    );
+  }
+
+  return (
+    <Sheet isOpen onClose={dismissWelcome} ariaLabel={T.title} zIndex={10002} title={T.title} footer={button}>
+      {body}
     </Sheet>
   );
 }
