@@ -1,3 +1,4 @@
+import { getClientIp } from '@/lib/rateLimit';
 import { escapeHtml } from '@/lib/escapeHtml';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
@@ -9,7 +10,7 @@ export async function POST(request, { params }) {
   const { token } = await params;
   if (!token) return Response.json({ error: 'invalid_token' }, { status: 400 });
 
-  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  const ip = getClientIp(request);
   const { allowed } = await globalRateLimit(`precheck-submit:${token}`, { limit: 3, windowSec: 3600 });
   if (!allowed) return Response.json({ error: 'Túl sok kérés.' }, { status: 429 });
 

@@ -1,3 +1,4 @@
+import { getClientIp } from '@/lib/rateLimit';
 import sharp from 'sharp';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, r2PublicUrl } from '@/lib/r2';
@@ -19,7 +20,7 @@ export async function POST(request, { params }) {
   const { token } = await params;
   if (!token) return Response.json({ error: 'invalid_token' }, { status: 400 });
 
-  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  const ip = getClientIp(request);
   const { allowed } = await globalRateLimit(`precheck-upload:${token}:${ip}`, { limit: 60, windowSec: 3600 });
   if (!allowed) return Response.json({ error: 'Túl sok kérés.' }, { status: 429 });
 

@@ -1,4 +1,5 @@
 // Public: the client writes a review through the link in the email.
+import { getClientIp } from '@/lib/rateLimit';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { logAudit } from '@/lib/audit';
@@ -8,7 +9,7 @@ import { hashToken } from '@/lib/aftersales';
 const NOTIFICATION = { hu: 'Új vélemény érkezett', de: 'Neue Bewertung erhalten', en: 'New review received' };
 
 async function openRequest(request, token) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const ip = getClientIp(request);
   const { allowed } = await globalRateLimit(`review:${ip}`, { limit: 20, windowSec: 3600 });
   if (!allowed) return { fail: Response.json({ error: 'rate' }, { status: 429 }) };
 

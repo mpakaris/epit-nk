@@ -59,6 +59,9 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [x] Client's portal questions were not shown on the phone; the box heading was invisible on desktop; the PDF had no sender name without first/last name; code lifetime text said 10 minutes (is 15). Fixed 2026-12-28, not deployed.
 - [x] Lines still at 0 Ft are left out of the quote mail, PDF and client portal (owner's decision, 2026-12-28). Not deployed.
 - [ ] The portal writes amounts as "8100 Ft" beside "30 000 Ft" (Hungarian rule: four digits are not grouped), looks uneven.
+- [x] Rate limits trusted a header any visitor can fake, so portal login codes could be guessed without limit; codes were also BCC'd to the owner and logged. Fixed 2026-12-28, **not deployed: deploy this first.**
+- [ ] The portal sends a login code to any address, client or not, so it can be used to mail strangers. Send only when a client record exists.
+- [ ] Portal logout only clears the cookie; a copied token keeps working for up to 48 hours.
 - [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).
 - [ ] Starter documents are Hungarian in every language.
 

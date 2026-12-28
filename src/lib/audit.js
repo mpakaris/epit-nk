@@ -1,3 +1,4 @@
+import { getClientIp } from '@/lib/rateLimit';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 // Convenience wrapper for server-side error logging
@@ -40,11 +41,7 @@ export async function logAudit({
       : (details || null);
 
     // Capture source IP when a request object is provided
-    const ip = request
-      ? (request.headers.get('cf-connecting-ip')
-          || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-          || null)
-      : null;
+    const ip = request && getClientIp(request) !== 'unknown' ? getClientIp(request) : null;
 
     await admin.from('audit_logs').insert([{
       user_id:     userId     || null,

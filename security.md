@@ -24,9 +24,9 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 
 9. Sharing is limited to active collective members (fixed 2026-12-26). Personal documents may still hold old `shared_with` entries: check once.
 10. No script Content Security Policy (`next.config.mjs` sets basic headers and framing rules only).
-11. Rate limits are per server instance unless Upstash is configured; There is no global API limit.
+11. Rate limits are per server instance unless Upstash is configured; there is no global API limit. The portal login caps are stored in the database and do not depend on it.
 12. User text is stored unsanitised. Emails escape it (fixed 2026-12-26: `fillHtml`, `escapeHtml`); new HTML built as a string must too.
-13. Portal and WhatsApp codes use `Math.random`; attempts are limited by IP or phone, not per code.
+13. The portal mails a login code to any address, client or not; logout does not revoke a copied session token (48 hours).
 14. WhatsApp tools skip tier and read-only checks; linking has no subscription gate.
 15. Invoice AI output is only partly validated.
 
@@ -38,6 +38,7 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 
 ## Fixed since the 2026-10-24 audit
 
+- 2026-12-28, open until deployed: rate limits keyed on `cf-connecting-ip`, which any visitor can set behind Vercel, so portal login codes could be guessed without limit (client portal takeover). Codes were BCC'd to the operator mailbox and stored in `email_logs`, could be used twice in parallel, and a hidden quote could be answered by ID. Now `getClientIp` trusts only Vercel's headers, attempts and codes are capped per address (`lib/portalOtp.js`), and codes come from `crypto`.
 - 2026-12-28, open until deployed: password reset mailed the link to the typed address after an unescaped `ilike`, so a look-alike address could receive another account's link (live only where the old Brevo settings let the route send). The link was also copied to the operator mailbox. Portal and invitation lookups by email had the same wildcard flaw.
 - 2026-12-26, open until deployed: superadmin delete, erase and sign-in repair looked accounts up by email (delete and repair with `ilike`, so `_` matched any character); a delete without an email ran every pending deletion; account deletion and erase left Creem subscriptions running; a plan change reported "canceled" without checking Creem; erase reported success when table deletes failed.
 - 2026-12-26, open until deployed: `POST /api/billing` opened a billing portal for any customer ID sent by any signed-in user (route deleted; nothing called it). `api/billing/portal` now matches only the confirmed sign-in address and refuses a customer tied to another account (`lib/billingCustomer.js`). Depends on "Confirm email" being on in Supabase.

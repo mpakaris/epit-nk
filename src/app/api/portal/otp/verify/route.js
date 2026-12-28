@@ -1,37 +1,34 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { buildSessionCookie } from '@/lib/portalSession';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
+import { getClientIp } from '@/lib/rateLimit';
+import { portalEmail, redeemCode } from '@/lib/portalOtp';
+import { logAudit } from '@/lib/audit';
 
 export async function POST(request) {
-  const ip = request.headers.get('cf-connecting-ip')
-    || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    || 'unknown';
-
-  const { allowed } = await globalRateLimit(`portal-otp-verify:${ip}`, { limit: 10, windowSec: 900 });
+  const { allowed } = await globalRateLimit(`portal-otp-verify:${getClientIp(request)}`, { limit: 10, windowSec: 900 });
   if (!allowed) return Response.json({ error: 'Túl sok kérés.' }, { status: 429 });
 
   const body  = await request.json().catch(() => ({}));
-  const email = body.email?.trim().toLowerCase();
-  const code  = body.code?.trim();
-  if (!email || !code) return Response.json({ error: 'Hiányzó adatok.' }, { status: 400 });
+  const email = portalEmail(body?.email);
+  const code  = typeof body?.code === 'string' ? body.code.trim() : '';
+  if (!email || !/^\d{6}$/.test(code)) return Response.json({ error: 'Érvénytelen vagy lejárt kód.' }, { status: 401 });
 
-  const admin = createAdminClient();
+  let outcome;
+  try {
+    outcome = await redeemCode(createAdminClient(), email, code);
+  } catch (err) {
+    console.error('[portal/otp/verify]', err.message);
+    return Response.json({ error: 'Hiba történt. Kérjük, próbálkozzon újra.' }, { status: 500 });
+  }
 
-  const { data: otp } = await admin
-    .from('portal_otps')
-    .select('id')
-    .eq('email', email)
-    .eq('code', code)
-    .is('used_at', null)
-    .gt('expires_at', new Date().toISOString())
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  if (outcome === 'locked') {
+    logAudit({ userName: email, action: 'Portal login locked', targetType: 'portal', request });
+    return Response.json({ error: 'Túl sok kérés. Kérjük, próbálkozzon 15 perc múlva.' }, { status: 429 });
+  }
+  if (outcome !== 'ok') return Response.json({ error: 'Érvénytelen vagy lejárt kód.' }, { status: 401 });
 
-  if (!otp) return Response.json({ error: 'Érvénytelen vagy lejárt kód.' }, { status: 401 });
-
-  await admin.from('portal_otps').update({ used_at: new Date().toISOString() }).eq('id', otp.id);
-
+  logAudit({ userName: email, action: 'Portal login', targetType: 'portal', request });
   return new Response(JSON.stringify({ ok: true, email }), {
     status: 200,
     headers: {

@@ -24,9 +24,14 @@ export function rateLimit(key, { limit = 10, windowMs = 60_000 } = {}) {
   return { allowed: hits.length <= limit, remaining: Math.max(0, limit - hits.length) };
 }
 
+/**
+ * The visitor's IP for rate limiting. Only headers Vercel sets itself: anything else
+ * (cf-connecting-ip and the like) can be made up by the visitor. If a proxy is ever put
+ * in front of the app, change this, or everyone shares the proxy's limit.
+ */
 export function getClientIp(request) {
   return (
-    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-real-ip') ||
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     'unknown'
   );

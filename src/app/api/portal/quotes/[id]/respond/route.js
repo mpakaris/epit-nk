@@ -26,11 +26,12 @@ export async function POST(request, { params }) {
 
   const { data: quote } = await admin
     .from('quotes')
-    .select('*')
+    .select('*, portal_visible')
     .eq('id', id)
     .is('deleted_at', null).single();
 
   if (!quote) return Response.json({ error: 'Not found' }, { status: 404 });
+  if (!quote.portal_visible) return Response.json({ error: 'Forbidden' }, { status: 403 });
   if (quote.status !== 'sent') return Response.json({ error: 'Ez az ajánlat nem módosítható' }, { status: 400 });
 
   // Verify the quote belongs to a client with this portal user's email

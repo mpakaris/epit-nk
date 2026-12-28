@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -20,7 +21,7 @@ export async function POST(request) {
     return Response.json({ error: 'Érvénytelen telefonszám. Adj meg E.164 formátumot (pl. +36301234567).' }, { status: 400 });
   }
 
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const code = String(randomInt(100000, 1000000));
   const codeExpires = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
   const { error: upsertErr } = await admin.from('wa_accounts').upsert(
