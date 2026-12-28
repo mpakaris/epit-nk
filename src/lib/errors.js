@@ -13,7 +13,12 @@ export class AppError extends Error {
   }
 }
 
+// Raised by the database's own length trigger (migration 224). Many routes pass it on as a 500,
+// but it is the person's text that was refused, and the sentence says what to shorten.
+const isTooLongText = body => typeof body?.error === 'string' && body.error.startsWith('A szöveg túl hosszú');
+
 export function kindOf(status, body) {
+  if (isTooLongText(body)) return 'rejected';
   if (body?.read_only) return 'readonly';
   if (/^collective_(frozen|not_activated|deleted)$/.test(body?.error || '')) return 'frozen';
   if (status === 401) return 'auth';
@@ -47,6 +52,7 @@ export function isRawServerError(status, body) {
 // failures are not for people to read.
 export function readableServerMessage(status, body) {
   const text = body?.error;
+  if (isTooLongText(body)) return text;
   if (status >= 500 || typeof text !== 'string' || !/\s/.test(text.trim())) return null;
   return text;
 }
