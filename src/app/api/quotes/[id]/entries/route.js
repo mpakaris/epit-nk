@@ -39,13 +39,13 @@ export async function POST(request, { params }) {
 
   const body = await request.json();
 
-  if (typeof body.work_description !== 'string') return Response.json({ error: 'A tétel leírása kötelező.' }, { status: 400 });
-
   const badAmount = amountError(body.amount_huf);
   if (badAmount) return Response.json({ error: badAmount }, { status: 400 });
 
   if (!await rowBelongs(admin, 'quote_sections', body.section_id, 'quote_id', quoteId))
     return Response.json({ error: 'Not found' }, { status: 404 });
+
+  if (typeof body.work_description !== 'string') return Response.json({ error: 'A tétel leírása kötelező.' }, { status: 400 });
 
   if (body.section_id) {
     const itemCheck = await checkItemLimit(admin, body.section_id, 'quote_entries', 'section_id');
