@@ -295,6 +295,8 @@ function ProjectDetailClientInner({
   const projectStatus = (ctxProjects?.find(p => p.id === project.id)?.status) || project.status || 'active';
   const isClosed      = projectStatus === 'closed';
   const isOwner       = isDocOwner(project, currentUser?.id);
+  // A closed project takes nothing new: say so before the form opens, not after it is filled in
+  const guardAdd      = () => guardReadOnly() || (isClosed && (setAlertModal({ message: t('closedBannerSub') }), true));
 
   const STATUS_LABELS = { active: t('statusActive'), paused: t('statusPausedFull'), closed: t('statusClosed') };
   const STATUS_NEXT = [
@@ -636,7 +638,7 @@ function ProjectDetailClientInner({
                     {t('importBtn', { count: unimportedSections.length })}
                   </button>
                 )}
-                <button type="button" onClick={() => { if (guardReadOnly()) return; setEditingRoom(null); setRoomModalOpen(true); }} className="dk-btn dk-btn-w" style={{ height: 34, fontSize: 13, padding: '0 12px' }} aria-label={t('newSectionAria')}>
+                <button type="button" onClick={() => { if (guardAdd()) return; setEditingRoom(null); setRoomModalOpen(true); }} className="dk-btn dk-btn-w" style={{ height: 34, fontSize: 13, padding: '0 12px' }} aria-label={t('newSectionAria')}>
                   <Plus size={14} /> {t('newSectionAria')}
                 </button>
               </div>
@@ -818,7 +820,7 @@ function ProjectDetailClientInner({
           <span className="dk-badge">{fin.projectInvoices.filter(i => i.category !== 'labour').length + fin.projectLabour.length + fin.projectInvoices.filter(i => i.category === 'labour').length}</span>
           <span style={{ flex: 1 }} />
           {(mayAddOwn || canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && openSections.expenses && (
-            <button type="button" className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', flexShrink: 0, background: '#263248', color: '#fff' }} onClick={e => { e.stopPropagation(); if (guardReadOnly()) return; setNewExpenseOpen(true); }}>
+            <button type="button" className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', flexShrink: 0, background: '#263248', color: '#fff' }} onClick={e => { e.stopPropagation(); if (guardAdd()) return; setNewExpenseOpen(true); }}>
               <Plus size={14} /> {t('newExpenseBtn')}
             </button>
           )}
@@ -882,7 +884,7 @@ function ProjectDetailClientInner({
                 <div style={{ fontWeight: 700, fontSize: 15, color: '#0E1116', marginBottom: 4 }}>{t('noExpensesTitle')}</div>
                 <div style={{ fontSize: 13, marginBottom: 16 }}>{t('noExpensesText')}</div>
                 {(mayAddOwn || canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && (
-                  <button type="button" onClick={e => { if (guardReadOnly()) return; setNewExpenseOpen(true); }} className="dk-btn dk-btn-dark" style={{ height: 40, fontSize: 13, margin: '0 auto' }}>
+                  <button type="button" onClick={e => { if (guardAdd()) return; setNewExpenseOpen(true); }} className="dk-btn dk-btn-dark" style={{ height: 40, fontSize: 13, margin: '0 auto' }}>
                     <Plus size={15} /> {t('newExpenseBtn')}
                   </button>
                 )}
@@ -1019,7 +1021,7 @@ function ProjectDetailClientInner({
           <span className="dk-badge">{diaryEntriesByProject[project.id]?.length ?? initialDiaryCount}</span>
           <span style={{ flex: 1 }} />
           {openSections.diary && (
-            <button type="button" className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', background: '#263248', color: '#fff', flexShrink: 0 }} onClick={e => { e.stopPropagation(); if (guardReadOnly()) return; setShowQuickDiarySheet(true); }}>
+            <button type="button" className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', background: '#263248', color: '#fff', flexShrink: 0 }} onClick={e => { e.stopPropagation(); if (guardAdd()) return; setShowQuickDiarySheet(true); }}>
               <Plus size={14} /> {t('addNewEntryBtn')}
             </button>
           )}
@@ -1032,7 +1034,7 @@ function ProjectDetailClientInner({
             <BookOpen size={28} style={{ margin: '0 auto 0.5rem', display: 'block', opacity: 0.4 }} />
             <div style={{ fontWeight: 700, fontSize: 15, color: '#0E1116', marginBottom: 4 }}>{t('noDiaryTitle')}</div>
             <div style={{ fontSize: 13, color: '#5A5F68', marginBottom: 16 }}>{t('noDiaryText')}</div>
-            <button type="button" onClick={() => { if (guardReadOnly()) return; setShowQuickDiarySheet(true); }} className="dk-btn dk-btn-dark" style={{ height: 40, fontSize: 13, margin: '0 auto' }}>
+            <button type="button" onClick={() => { if (guardAdd()) return; setShowQuickDiarySheet(true); }} className="dk-btn dk-btn-dark" style={{ height: 40, fontSize: 13, margin: '0 auto' }}>
               <Plus size={15} /> {t('firstEntryBtn')}
             </button>
           </div>
@@ -1098,7 +1100,7 @@ function ProjectDetailClientInner({
               <span className="dk-badge">{paymentPlan.length}</span>
               <span style={{ flex: 1 }} />
               {(isContributorHere || canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && openSections.payment && (
-                <button type="button" onClickCapture={ownerOnly} className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', flexShrink: 0, background: '#263248', color: '#fff' }} onClick={e => { e.stopPropagation(); if (guardReadOnly()) return; setEditingPayment(null); setShowPaymentModal(true); }}>
+                <button type="button" onClickCapture={ownerOnly} className="dk-btn" style={{ height: 36, fontSize: 13, padding: '0 12px', flexShrink: 0, background: '#263248', color: '#fff' }} onClick={e => { e.stopPropagation(); if (guardAdd()) return; setEditingPayment(null); setShowPaymentModal(true); }}>
                   <Plus size={14} /> {t('addPaymentItem')}
                 </button>
               )}
@@ -1109,7 +1111,7 @@ function ProjectDetailClientInner({
                 <Wallet size={28} style={{ margin: '0 auto 0.5rem', display: 'block', opacity: 0.4 }} />
                 <div style={{ fontWeight: 700, fontSize: 15, color: '#0E1116', marginBottom: 4 }}>{t('paymentPlanEmpty')}</div>
                 {(isContributorHere || canManageProject || (isCollectiveFrozen && (isKollektivOwner || isOwner)) || (isOwner && isReadOnly)) && (
-                  <button type="button" className="dk-btn" style={{ height: 40, fontSize: 13, margin: '12px auto 0', background: '#263248', color: '#fff' }} onClickCapture={ownerOnly} onClick={() => { if (guardReadOnly()) return; setEditingPayment(null); setShowPaymentModal(true); }}>
+                  <button type="button" className="dk-btn" style={{ height: 40, fontSize: 13, margin: '12px auto 0', background: '#263248', color: '#fff' }} onClickCapture={ownerOnly} onClick={() => { if (guardAdd()) return; setEditingPayment(null); setShowPaymentModal(true); }}>
                     <Plus size={15} /> {t('addPaymentItem')}
                   </button>
                 )}
