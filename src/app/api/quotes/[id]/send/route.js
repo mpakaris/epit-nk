@@ -1,3 +1,4 @@
+import { pricedLines } from '@/lib/clientQuoteLines';
 import { fetchStoredFile } from '@/lib/storedFile';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -66,7 +67,7 @@ export async function POST(request, { params }) {
   if (!recipientEmail) return Response.json({ error: 'Nincs megadva email-cím a küldéshez' }, { status: 400 });
 
   // Totals for email body
-  const allEntries = (quote.quote_sections || []).flatMap(s => s.quote_entries || []);
+  const allEntries = pricedLines((quote.quote_sections || []).flatMap(s => s.quote_entries || []));
   const netTotal   = allEntries.reduce((s, e) => s + Number(e.amount_huf || 0), 0);
   const taxRate    = Number(quote.tax_percent ?? 27);
   const taxAmount  = Math.round(netTotal * taxRate / 100);

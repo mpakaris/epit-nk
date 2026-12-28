@@ -1,3 +1,4 @@
+import { pricedLines, pricedSections } from '@/lib/clientQuoteLines';
 import React from 'react';
 import { renderToBuffer } from '@react-pdf/renderer';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -38,10 +39,10 @@ export async function generateOfferPdf(quoteId, userId, accentColor = '#2563eb')
   const sections = (quote.quote_sections || [])
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
-  const allEntries = sections.flatMap(s => s.quote_entries || []);
+  const allEntries = pricedLines(sections.flatMap(s => s.quote_entries || []));
 
   const buffer = await renderToBuffer(
-    React.createElement(OfferPdfTemplate, { quote, client, sections, allEntries, profile, accentColor, locale: profile.locale || 'hu' })
+    React.createElement(OfferPdfTemplate, { quote, client, sections: pricedSections(sections, allEntries), allEntries, profile, accentColor, locale: profile.locale || 'hu' })
   );
 
   return Buffer.from(buffer);

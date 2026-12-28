@@ -57,7 +57,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [x] Clients could be saved with an invalid email (phone) or an empty name (edit); the API refuses both now. Not deployed.
 - [x] Quotes, surveys and projects could be renamed to nothing, a negative tax was accepted and a missing or huge amount showed a raw database error. Fixed 2026-12-28, not deployed.
 - [x] Client's portal questions were not shown on the phone; the box heading was invisible on desktop; the PDF had no sender name without first/last name; code lifetime text said 10 minutes (is 15). Fixed 2026-12-28, not deployed.
-- [ ] **Owner:** new quotes carry three 0 Ft general lines, and they appear on the client's mail, portal and PDF. Hide zero lines from the client?
+- [x] Lines still at 0 Ft are left out of the quote mail, PDF and client portal (owner's decision, 2026-12-28). Not deployed.
 - [ ] The portal writes amounts as "8100 Ft" beside "30 000 Ft" (Hungarian rule: four digits are not grouped), looks uneven.
 - [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).
 - [ ] Starter documents are Hungarian in every language.

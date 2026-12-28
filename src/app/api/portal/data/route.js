@@ -1,3 +1,4 @@
+import { pricedLines, pricedSections } from '@/lib/clientQuoteLines';
 import { likeEscape } from '@/lib/likeEscape';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -184,12 +185,12 @@ export async function GET(request) {
       .filter(q => ownerClientIds.includes(q.client_id))
       .map(q => ({
         ...q,
-        entries: (quoteEntries || []).filter(e => e.quote_id === q.id),
-        sections: (quoteSections || [])
+        entries: pricedLines((quoteEntries || []).filter(e => e.quote_id === q.id)),
+        sections: pricedSections(quoteSections, quoteEntries)
           .filter(s => s.quote_id === q.id)
           .map(s => ({
             ...s,
-            entries: (quoteEntries || []).filter(e => e.quote_id === q.id && e.section_id === s.id),
+            entries: pricedLines((quoteEntries || []).filter(e => e.quote_id === q.id && e.section_id === s.id)),
           })),
       }));
 
