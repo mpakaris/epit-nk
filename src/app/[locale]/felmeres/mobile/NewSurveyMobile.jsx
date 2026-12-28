@@ -935,8 +935,8 @@ export default function NewSurveyMobile() {
           </button>
         )}
 
-        {/* Step 1 & 2: continue button */}
-        {step < 3 && (
+        {/* Step 2 has no continue button: tapping a choice moves on */}
+        {step === 1 && (
           <button
             onClick={() => setStep(step === 1 && mode === 'precheck' ? 3 : step + 1)}
             disabled={saving || (step === 1 && !canCreateHere)}

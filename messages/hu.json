@@ -590,7 +590,7 @@
     "unauthorized": "Nincs jogosultsága.",
     "titleLabel": "Megnevezés *",
     "titlePlaceholder": "pl. Fürdőszoba felújítás",
-    "titleRequired": "A cím megadása kötelező!",
+    "titleRequired": "A megnevezés megadása kötelező!",
     "locationLabel": "Helyszín",
     "locationPlaceholder": "Cím",
     "clientLabel": "Ügyfél",
