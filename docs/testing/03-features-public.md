@@ -49,6 +49,8 @@
 | WEB-02 | Edit sections, images; publish, unpublish | `/pro/[slug]` follows | M D | A |
 | WEB-03 | Contact form | Lead stored and mailed to the owner (reply goes to the visitor); rate limited | M D | A |
 | WEB-04 | QR code; change address | Desktop QR; phone changes address | M D | A |
+| WEB-05 | Visitor on a Premium website: form, description, 10 questions, photo, submit | Project card, pre-check and both mails reach the owner | M D | A |
+| WEB-06 | Misuse: Free/Basic site, an 11th in a day, second one for one enquiry, instruction to the AI, over 500 characters | Not offered or refused; nothing stored | M | A |
 | DASH-01 | Previews, counts, quick actions, "continue" | Correct and recent | M D | A |
 | DASH-02 | Combined view `/osszes` with search | Finds each type | M D | A |
 | NOT-01 | In-app list, mark read | Count updates (desktop bell does nothing: known) | M | A |

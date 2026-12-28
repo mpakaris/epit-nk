@@ -18,6 +18,14 @@ Changing the slug after creation is not available on desktop. The website QR cod
 
 Editor needs Basic or higher (checked in the UI only). See [PRICING.md](../../../PRICING.md).
 
+## Pre-Check in 5 minutes (Premium)
+
+After sending the contact form, the visitor can describe the job (500 characters, background for the AI only), answer 10 questions and add photos or video on `/precheck/[token]`. The owner gets a project card, the pre-check and the usual mail.
+
+- Offered only if the owner's plan has `pre_check`; limit per day in `lib/websitePreCheck.js` ([PRICING.md](../../../PRICING.md)).
+- One enquiry starts one pre-check (`pre_checks.website_lead_id`, migration 232). Unfinished ones are not listed.
+- A hidden field drops bot submissions. There is no captcha.
+
 ## Routes
 
 `/weboldalam`, `/pro/[slug]`

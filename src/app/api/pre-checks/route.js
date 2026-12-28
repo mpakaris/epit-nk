@@ -21,6 +21,8 @@ export async function GET(request) {
     .select('*, pre_check_media(public_url, mime_type)')
     .eq('owner_id', user.id)
     .is('deleted_at', null)
+    // Started on the public website and never finished: nothing to show the contractor yet
+    .or('website_lead_id.is.null,status.neq.pending')
     .order('created_at', { ascending: false });
 
   if (!all) {

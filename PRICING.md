@@ -27,6 +27,7 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 | Create documents, personal workspace (`document_create`) | No | Yes | Yes |
 | Create documents in a collective (`document_create`) | No | No | Yes |
 | Client Pre-Check (`pre_check`) | No | No | Yes |
+| Website visitors start their own Pre-Check (`pre_check`) | No | No | 10 per website per day; not counted as AI calls |
 | Apply default templates (`templates_default`) | Yes | Yes | Yes |
 | Own templates, copies included (`templates_duplicate`, `templates_own`) | No; earlier ones are read-only | 5 | Unlimited |
 | Apply own templates (`templates_manual`) | No | Yes | Yes |

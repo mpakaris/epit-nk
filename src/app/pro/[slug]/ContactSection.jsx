@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Phone, Mail, Loader2, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
 import { contrastFor, C } from './proShared';
+import PreCheckStep from './PreCheckStep';
 
 export const TikTokIcon = ({ size = 15 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -51,7 +52,8 @@ export function hexToRgb(hex) {
 }
 
 export function ContactSection({ content, slug, T, isPremium, photoUrl, i18n }) {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', company_site: '' });
+  const [next, setNext] = useState(null); // the enquiry's id, when a pre-check is offered
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState('');
@@ -67,6 +69,8 @@ export function ContactSection({ content, slug, T, isPremium, photoUrl, i18n }) 
         body: JSON.stringify(form),
       });
       if (!r.ok) { const d = await r.json(); setErr(d.error || i18n.errGeneric); return; }
+      const d = await r.json().catch(() => ({}));
+      if (d.precheck) setNext(d.leadId);
       setSent(true);
     } catch { setErr(i18n.errNetwork); }
     finally { setSending(false); }
@@ -159,7 +163,9 @@ export function ContactSection({ content, slug, T, isPremium, photoUrl, i18n }) 
 
           {/* Form */}
           <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 15, padding: '1.75rem', marginTop: '2rem' }}>
-            {sent ? (
+            {next ? (
+              <PreCheckStep slug={slug} leadId={next} firstText={form.message} accent={accent} accentRgb={accentRgb} i18n={i18n} />
+            ) : sent ? (
               <div style={{ textAlign: 'center', padding: '1.5rem 0' }}>
                 <CheckCircle2 size={44} style={{ color: '#22c55e', marginBottom: '1rem' }} />
                 <h3 style={{ color: '#ffffff', fontWeight: 700, margin: '0 0 0.5rem', fontSize: '1.1rem' }}>{i18n.formSuccessHeading}</h3>
@@ -184,6 +190,9 @@ export function ContactSection({ content, slug, T, isPremium, photoUrl, i18n }) 
                   <label style={{ display: 'block', fontSize: '0.775rem', fontWeight: 600, color: 'rgba(255,255,255,0.7)', marginBottom: '0.35rem', letterSpacing: '0.03em' }}>{i18n.formMessageLabel}</label>
                   <textarea maxLength={LIMIT.text} className="sp-input" rows={3} value={form.message} onChange={e => setForm(p => ({ ...p, message: e.target.value }))} placeholder={i18n.formMessagePlaceholder} style={{ resize: 'none' }} />
                 </div>
+                {/* Hidden from people; bots fill it */}
+                <input name="company_site" maxLength={200} tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.company_site}
+                  onChange={e => setForm(p => ({ ...p, company_site: e.target.value }))} style={{ position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 }} />
                 {err && (
                   <p style={{ margin: 0, fontSize: '0.8rem', color: '#fca5a5', display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
                     <AlertCircle size={13} /> {err}

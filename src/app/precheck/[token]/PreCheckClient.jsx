@@ -317,7 +317,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
               <p style={{ margin: '8px 0 0', fontSize: 15, color: 'rgba(255,255,255,0.65)', lineHeight: 1.5 }}>Tölts fel képeket vagy videókat a munkáról, és hagyj megjegyzést ha szeretnél.</p>
             </div>
 
-            <input ref={fileRef} type="file" accept="image/*,video/*" multiple capture="environment" style={{ display: 'none' }}
+            <input ref={fileRef} type="file" accept="image/*,video/*" multiple style={{ display: 'none' }}
               onChange={e => handleUpload(e.target.files)} />
 
             {media.length > 0 && (
