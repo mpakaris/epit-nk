@@ -53,6 +53,7 @@ import { trackUpload } from '@/lib/uploadStatus';
 import { ItemExtras } from '@/components/mobile/ItemExtras';
 import SheetActions from '@/components/mobile/SheetActions';
 import useSingleFlight from '@/hooks/useSingleFlight';
+import { defaultTerms } from '@/lib/termsSelection';
 
 const STATUS_STYLE = {
   draft:    { bg: '#F0F0F2', fg: '#2B3038' },
@@ -225,10 +226,7 @@ function OfferDetailMobileInner({ quoteId }) {
       setDupTitle(`${quoteData.title} ${t('duplicateSuffix')}`);
       // Sync terms state
       setTermsLocal({ attachments: quoteData.terms_attachments || [] });
-      setSendSelectedTerms({
-        profileTerms: quoteData.attach_profile_terms !== false,
-        fileIds: (quoteData.terms_attachments || []).map(a => a.id),
-      });
+      setSendSelectedTerms(defaultTerms(quoteData, true));
     }, 0);
     return () => clearTimeout(id);
   }, [quoteData, t]);

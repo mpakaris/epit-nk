@@ -49,6 +49,7 @@ import ItemExtras from '@/components/desktop/ItemExtras';
 import StepsField from '@/components/desktop/StepsField';
 import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import { cleanSteps, noteAndSteps } from '@/lib/itemSteps';
+import { defaultTerms } from '@/lib/termsSelection';
 
 const EMPTY_ENTRY_FORM = { entry_type: 'material', work_description: '', quantity: '', unit: 'db', unit_price: '', flat_amount: '', notes: '', steps: [], user_id: '', pricing_product_id: null, pricing_product_name: null, pricing_product_image_url: null, pricing_product_url: null };
 const nextDay = (d) => { const dt = new Date(d); dt.setDate(dt.getDate() + 1); return dt.toISOString().split('T')[0]; };
@@ -447,10 +448,7 @@ function OfferDetailDesktopInner() {
       setAttachTerms(!!pr.terms_pdf_url);
       const missing = !((pr.company_name || pr.display_name) && pr.city && pr.tax_number);
       setProfileIncomplete(missing);
-      setSendSelectedTerms({
-        profileTerms: !!pr.terms_pdf_url,
-        fileIds: [],
-      });
+      setSendSelectedTerms(defaultTerms(quote, !!pr.terms_pdf_url));
     } catch {
       setTermsPdfName(null); setAttachTerms(false); setProfileIncomplete(false);
       setSendSelectedTerms({ profileTerms: false, fileIds: [] });

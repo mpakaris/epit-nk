@@ -7,6 +7,7 @@ import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
+import { greetingName } from '@/lib/greetingName';
 
 export async function POST(request, { params }) {
   const { id: itemId } = await params;
@@ -74,7 +75,7 @@ export async function POST(request, { params }) {
 
   const fmt = (n) => Number(n).toLocaleString('hu-HU') + ' Ft';
   const vars = {
-    client_name:    recipientName || 'Ügyfél',
+    client_name:    greetingName(recipientName, locale),
     invoice_label:  item.label,
     invoice_amount: fmt(item.amount_huf),
     project_name:   project.name,

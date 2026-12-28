@@ -8,6 +8,7 @@ import { generateOfferPdf } from '@/lib/generateOfferPdf';
 import { logAudit } from '@/lib/audit';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
+import { greetingName } from '@/lib/greetingName';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -76,7 +77,7 @@ export async function POST(request, { params }) {
   const sections = quote.quote_sections || [];
   const locale   = profile.locale || 'hu';
   const vars = {
-    client_name:        recipientName,
+    client_name:        greetingName(recipientName, locale),
     offer_title:        quote.title,
     offer_summary_html: buildOfferDetailHtml({
       sections,
