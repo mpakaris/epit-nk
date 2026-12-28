@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
+import { passwordProblem, passwordChangeFailure } from '@/lib/passwordRules';
 import { useApp } from '@/context/AppContext';
 import { formatDate } from '@/lib/constants';
 import { planLabel } from '@/lib/planLabel';
@@ -334,17 +335,15 @@ export default function ProfileMobile() {
 
   const handleChangePassword = async () => {
     setPwErr('');
-    if (newPw.length < 8)         { setPwErr(t('passwordTooShort')); return; }
-    if (!/[A-Z]/.test(newPw))     { setPwErr(t('passwordNeedsUpper')); return; }
-    if (!/[0-9]/.test(newPw))     { setPwErr(t('passwordNeedsNumber')); return; }
-    if (newPw !== confirmPw)       { setPwErr(t('passwordMismatch')); return; }
+    const problem = passwordProblem(newPw, confirmPw);
+    if (problem) { setPwErr(t(problem)); return; }
     setPwSaving(true);
     try {
-      await changePassword(newPw);
+      await changePassword(newPw, { stay: true });
       setOpenSheet(null);
       flash(t('passwordSaved'));
       setCurrentPw(''); setNewPw(''); setConfirmPw('');
-    } catch (err) { setPwErr(err.message || t('passwordChangeError')); }
+    } catch (err) { setPwErr(t(passwordChangeFailure(err))); }
     finally { setPwSaving(false); }
   };
 
@@ -602,7 +601,7 @@ export default function ProfileMobile() {
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 0 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('defaultVat')} (%)</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0E1116' }}>{t('defaultVat')}</span>
             <FldInput value={defaultTaxPct} onChange={e => setDefaultTaxPct(e.target.value)} />
           </label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, minWidth: 0 }}>

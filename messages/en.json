@@ -1960,6 +1960,8 @@
     "passwordTooShort": "The password needs at least 8 characters.",
     "passwordNeedsUpper": "The password needs at least one capital letter.",
     "passwordNeedsNumber": "The password needs at least one number.",
+    "passwordNeedsSpecial": "The password must contain at least 1 special character!",
+    "passwordSameAsOld": "The new password must differ from the old one.",
     "passwordMismatch": "The passwords do not match.",
     "passwordChangeError": "The password could not be changed.",
     "basicSubscriptionTitle": "Basic subscription",

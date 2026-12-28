@@ -1879,6 +1879,8 @@
     "passwordTooShort": "A jelszónak legalább 8 karakterből kell állnia!",
     "passwordNeedsUpper": "A jelszónak tartalmaznia kell legalább 1 nagybetűt!",
     "passwordNeedsNumber": "A jelszónak tartalmaznia kell legalább 1 számot!",
+    "passwordNeedsSpecial": "A jelszónak tartalmaznia kell legalább 1 speciális karaktert!",
+    "passwordSameAsOld": "Az új jelszó nem egyezhet meg a régivel.",
     "passwordMismatch": "A jelszavak nem egyeznek!",
     "passwordChangeError": "Nem sikerült megváltoztatni a jelszót.",
     "basicSubscriptionTitle": "Alap előfizetés",

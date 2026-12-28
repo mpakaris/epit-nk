@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Link as LocaleLink } from '@/navigation';
 import { useTranslations, useLocale } from 'next-intl';
+import { passwordProblem, passwordChangeFailure } from '@/lib/passwordRules';
 import { useApp } from '@/context/AppContext';
 import { podColor } from '@/lib/podColor';
 import { getEffectiveTier } from '@/lib/subscriptionLimits';
@@ -210,18 +211,15 @@ export default function ProfileDesktop() {
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setPwErr(''); setPwOk(false);
-    if (pw.length < 8)                  { setPwErr('A jelszónak legalább 8 karakterből kell állnia!'); return; }
-    if (!/[A-Z]/.test(pw))              { setPwErr('A jelszónak tartalmaznia kell legalább 1 nagybetűt!'); return; }
-    if (!/[0-9]/.test(pw))              { setPwErr('A jelszónak tartalmaznia kell legalább 1 számot!'); return; }
-    if (!/[^A-Za-z0-9]/.test(pw))       { setPwErr('A jelszónak tartalmaznia kell legalább 1 speciális karaktert!'); return; }
-    if (pw !== pwConfirm)                { setPwErr('A jelszavak nem egyeznek!'); return; }
+    const problem = passwordProblem(pw, pwConfirm);
+    if (problem) { setPwErr(t(problem)); return; }
     setPwSaving(true);
     try {
-      await changePassword(pw);
+      await changePassword(pw, { stay: true });
       setPwOk(true);
       setPw(''); setPwConfirm('');
       setTimeout(() => { setPwOk(false); setPwOpen(false); }, 2500);
-    } catch (err) { setPwErr(err.message || 'Hiba a jelszóváltoztatáskor'); }
+    } catch (err) { setPwErr(t(passwordChangeFailure(err))); }
     finally { setPwSaving(false); }
   };
 
@@ -422,15 +420,15 @@ export default function ProfileDesktop() {
               <PodTitle>{t('offerDefaultsTitle')}</PodTitle>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <FieldRow>
-                  <FieldGroup label={`${t('defaultVat')} (%)`}>
+                  <FieldGroup label={t('defaultVat')}>
                     <input className="dk-input" type="number" min="0" max="100" step="0.5" value={defaultTaxPct} onChange={e => setDefaultTaxPct(e.target.value)} placeholder="27" />
                   </FieldGroup>
-                  <FieldGroup label={`${t('offerValidity')} (${t('offerValidityUnit')})`}>
+                  <FieldGroup label={`${t('offerValidity')} ${t('offerValidityUnit')}`}>
                     <input className="dk-input" type="number" min="1" max="365" value={offerValidityDays} onChange={e => setOfferValidityDays(e.target.value)} placeholder="30" />
                   </FieldGroup>
                 </FieldRow>
                 <FieldRow>
-                  <FieldGroup label={`${t('paymentDeadline')} (${t('paymentDeadlineUnit')})`}>
+                  <FieldGroup label={`${t('paymentDeadline')} ${t('paymentDeadlineUnit')}`}>
                     <input className="dk-input" type="number" min="0" max="365" value={paymentDeadlineDays} onChange={e => setPaymentDeadlineDays(e.target.value)} placeholder="8" />
                   </FieldGroup>
                   <FieldGroup label={t('paymentMethod')}>
@@ -438,10 +436,10 @@ export default function ProfileDesktop() {
                   </FieldGroup>
                 </FieldRow>
                 <FieldRow>
-                  <FieldGroup label={`${t('deposit')} (${t('depositUnit')})`}>
+                  <FieldGroup label={`${t('deposit')} ${t('depositUnit')}`}>
                     <input className="dk-input" type="number" min="0" max="100" value={depositPercent} onChange={e => setDepositPercent(e.target.value)} placeholder="0" />
                   </FieldGroup>
-                  <FieldGroup label={`${t('warranty')} (${t('warrantyUnit')})`}>
+                  <FieldGroup label={`${t('warranty')} ${t('warrantyUnit')}`}>
                     <input className="dk-input" type="number" min="0" max="120" value={warrantyMonths} onChange={e => setWarrantyMonths(e.target.value)} placeholder="0" />
                   </FieldGroup>
                 </FieldRow>

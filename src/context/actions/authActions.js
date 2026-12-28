@@ -119,7 +119,8 @@ export function makeAuthActions({
     router.push('/');
   };
 
-  const changePassword = async (newPassword) => {
+  // `stay`: the settings screen shows its own confirmation; the forced and reset flows move on.
+  const changePassword = async (newPassword, { stay = false } = {}) => {
     // Goes straight to Supabase from the browser, past the view-only guard
     if (isViewing()) throw new Error('View only: the password cannot be changed.');
     const { error } = await supabase.auth.updateUser({
@@ -141,6 +142,7 @@ export function makeAuthActions({
     setCurrentUser(prev => ({ ...prev, must_change_password: false }));
     auditLog('Jelszó megváltoztatva');
 
+    if (stay) return;
     if (currentUser?.role === 'superadmin') router.push('/superadmin');
     else router.push('/dashboard');
   };
