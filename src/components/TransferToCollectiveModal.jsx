@@ -90,7 +90,7 @@ function TransferContent({ step, selected, available, loading, error, isMobile, 
               ? t('confirmContributorMsg', { title: documentTitle, docType: docTypeStr, collectiveName: selected.name })
               : t('confirmOwnerMsg', { title: documentTitle, docType: docTypeStr, collectiveName: selected.name })
             }
-            {' '}<strong>{t('irreversible')}</strong>
+            {' '}<strong style={{ display: 'block', marginTop: 8 }}>{t(isContributor ? 'irreversibleContributor' : 'irreversible')}</strong>
           </p>
         </div>
 

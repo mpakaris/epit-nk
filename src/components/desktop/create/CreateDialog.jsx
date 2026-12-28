@@ -54,8 +54,12 @@ function CardBanner({ card, collectiveId }) {
 export function WorkspaceChips({ collectives, value, onChange }) {
   const t = useTranslations('surveys');
   const tm = useTranslations('mobilePods');
+  const tt = useTranslations('transferModal');
   if (!collectives.length) return null;
+  // A co-worker's document is handed to the team owner once they accept it
+  const role = collectives.find(c => c.id === value)?.role;
   return (
+    <>
     <div className="dk-cr-chips" role="group" aria-label={tm('workspaceLabel')}>
       {[{ id: null, name: t('desktop.workspacePersonal') }, ...collectives].map(c => (
         <button key={c.id || 'personal'} type="button" className="dk-cr-chip" aria-pressed={value === c.id} onClick={() => onChange(c.id)}>
@@ -63,6 +67,8 @@ export function WorkspaceChips({ collectives, value, onChange }) {
         </button>
       ))}
     </div>
+    {value && role !== 'owner' && <p className="dk-cr-warn" role="note">{tt('contributorCreateWarning')}</p>}
+    </>
   );
 }
 

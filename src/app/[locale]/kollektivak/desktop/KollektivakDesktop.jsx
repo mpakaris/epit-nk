@@ -276,7 +276,10 @@ export default function KollektivakDesktop() {
     onRetract:         handleRetract,
     onReInvite:        handleReInvite,
     onDelete:          handleDelete,
-    onTransferResponse: handleTransferResponse,
+    // Accepting cannot be undone, so it asks first
+    onTransferResponse: (req, action) => (action === 'accept'
+      ? setConfirmModal({ title: t('transferAcceptConfirmTitle'), message: t('transferAcceptConfirmMsg', { name: req.document_title }), confirmLabel: t('transferAcceptConfirmBtn'), onConfirm: () => handleTransferResponse(req, action) })
+      : handleTransferResponse(req, action)),
     reInvitingId, retractingId, blockingId, respondingTransferId,
   };
 

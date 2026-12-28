@@ -197,7 +197,10 @@ export default function KollektivakMobile() {
     onBlockMember:  handleBlockMember,
     onRetract:      handleRetract,
     onReInvite:     handleReInvite,
-    onTransferResponse: handleTransferResponse,
+    // Accepting cannot be undone, so it asks first
+    onTransferResponse: (req, action) => (action === 'accept'
+      ? setConfirmModal({ title: t('transferAcceptConfirmTitle'), message: t('transferAcceptConfirmMsg', { name: req.document_title }), confirmLabel: t('transferAcceptConfirmBtn'), onConfirm: () => handleTransferResponse(req, action) })
+      : handleTransferResponse(req, action)),
     blockingId, reInvitingId, retractingId, respondingTransferId,
   };
 

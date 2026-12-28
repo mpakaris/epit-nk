@@ -17,6 +17,7 @@
 .dk-cr-row > .dk-cr-field { flex: 1; }
 .dk-cr .dk-cr-plus { flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; }
 .dk-cr-chips { display: flex; gap: 6px; overflow-x: auto; flex: none; }
+.dk-cr-warn { flex: none; margin: 0; padding: 10px 14px; border-radius: var(--radius-md, 12px); background: var(--warning-bg); color: var(--warning-text); font-size: 13px; font-weight: 700; line-height: 1.45; }
 .dk-cr-chip, .dk-cr-tab { min-height: 44px; border: 0; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; color: #0E1116; }
 .dk-cr-chip { flex: none; padding: 0 16px; border-radius: 22px; background: #fff; }
 .dk-cr-chip[aria-pressed="true"] { background: #0E1116; color: #fff; }
