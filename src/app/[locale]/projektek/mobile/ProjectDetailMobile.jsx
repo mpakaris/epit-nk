@@ -41,6 +41,7 @@ import { CloseBtnDark, INPUT_STYLE } from './detail/sheetParts';
 import { InfoPod, SectionPod, SheetRowInline } from '@/components/mobile/DetailPods';
 import { PROJ_BG, CAT_COLORS } from './projectDetailShared';
 import SheetActions from '@/components/mobile/SheetActions';
+import { projectHistoryLabels } from './projectHistoryLabels';
 
 const PROJ_DEEP = '#0B0F17';
 
@@ -1238,33 +1239,13 @@ function ProjectDetailMobileInner({ projectId }) {
           onClose={() => setMode(null)}
           accentColor={PROJ_BG}
           userCurrency={userCurrency}
-          actionLabels={{
-            'project.created':        t('histActionProjectCreated'),
-            'project.edited':         t('histActionProjectEdited'),
-            'project.deleted':        t('histActionProjectDeleted'),
-            'project.status_changed': t('histActionProjectStatusChanged'),
-            'project.members_updated':t('histActionProjectMembersUpdated'),
-            'room.created':            t('histActionRoomCreated'),
-            'room.edited':             t('histActionRoomEdited'),
-            'room.deleted':            t('histActionRoomDeleted'),
-            'invoice.added':          t('histActionInvoiceAdded'),
-            'invoice.edited':         t('histActionInvoiceEdited'),
-            'invoice.deleted':        t('histActionInvoiceDeleted'),
-            'labour.added':           t('histActionLabourAdded'),
-            'labour.edited':          t('histActionLabourEdited'),
-            'labour.deleted':         t('histActionLabourDeleted'),
-            'diary.created':          t('histActionDiaryCreated'),
-            'payment.created':        t('histActionPaymentCreated'),
-            'invoice.created':        t('histActionClientInvoiceCreated'),
-            'invoice.sent':           t('histActionClientInvoiceSent'),
-          }}
+          actionLabels={projectHistoryLabels(projHistory, t)}
           getDetailRows={(details) => [
             details.value_huf   && { label: t('histActionInvoiceAdded'), value: formatMoney(details.value_huf, userCurrency) },
             details.labour_type && { label: t('labourType'),              value: details.labour_type },
             details.hours != null && details.unit && { label: t('labourQty'), value: `${details.hours} ${details.unit}` },
             details.recipient   && { label: t('histDetailRecipient'),       value: details.recipient },
             details.reason      && { label: t('historyReason'),           value: details.reason },
-            details.error       && { label: 'Error',                      value: details.error },
           ].filter(Boolean)}
         />
       )}

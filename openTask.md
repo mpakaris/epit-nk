@@ -71,6 +71,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] **Owner to decide:** no screen adds labour hours to a project, on desktop or phone (`createLabourEntry` is unused; only the WhatsApp assistant writes them). The project screens still show "Munkaóra" and "Munkadíj".
 - [ ] **Owner to decide:** no screen creates a diary share link (`/p/[token]`). Desktop loads existing links and never shows them.
 - [ ] A payment request mail sends no copy to the contractor; the expense and quote mails do.
+- [ ] **Owner to decide:** a project made from a quote takes the net total as its target (47 500 Ft) and compares it with spending entered gross, while the same screen shows the quote at 60 325 Ft. Creating the project also marks a never-sent draft quote as accepted.
 - [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).
 - [ ] Starter documents are Hungarian in every language.
 
