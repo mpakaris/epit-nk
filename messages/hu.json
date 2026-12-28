@@ -151,7 +151,7 @@
     "new": "Új ajánlat",
     "back": "Vissza az ajánlatokhoz",
     "notFound": "Az ajánlat nem található",
-    "locked": "🔒 Ez az ajánlat csak olvasható.",
+    "locked": "Ez az ajánlat csak olvasható.",
     "lockedOptions": "Lehetőségeim →",
     "clientPortalVisible": "Az ajánlat látható az ügyfél portálon",
     "copyLink": "Link másolása",
@@ -557,7 +557,15 @@
       "termsUpload": "PDF feltöltése"
     },
     "createProjectFromOffer": "Projekt létrehozása",
-    "sendLocksClient": "Küldés után az ügyfél ({name}) nem módosítható."
+    "sendLocksClient": "Küldés után az ügyfél ({name}) nem módosítható.",
+    "clientFeedback": "Ügyfél visszajelzések",
+    "feedbackAccepted": "Elfogadva",
+    "feedbackRejected": "Elutasítva",
+    "feedbackQuestion": "Kérdés / Módosítás",
+    "feedbackResolve": "Megoldottnak jelölöm",
+    "feedbackReopen": "Újranyitás",
+    "feedbackResolved": "Megoldva",
+    "feedbackOpen": "{count} nyitott"
   },
   "surveys": {
     "pageTitle": "Felmérések",

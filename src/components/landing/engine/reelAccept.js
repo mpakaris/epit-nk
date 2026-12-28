@@ -20,7 +20,7 @@ const accCard=fresh.cloneNode(true),doneMark=$('li i',accCard).innerHTML;
 movies[3]=[
  [3,1,pNote(.4,2.2,'✉','New offer from your tradesperson','Tap to open the client portal'),'acx'],
  [3.4,1,pLogin('Client Portal','Enter your email address to log in','Email','<div class="f" data-type="kovacs.anna@gmail.com" data-at0=".4" data-dur="1.4"></div>','','Send login code →',2.6),'acx'],
- [4.8,1,pLogin('6-digit login code','Code sent to: kovacs.anna@gmail.com','Code','<div class="f acx-code" data-type="482915" data-at0="2" data-dur="1.2"></div>','The code is valid for 10 minutes.','Log in →',4)+pNote(.6,0,'✉','482915','Your okosszaki login code'),'acx'],
+ [4.8,1,pLogin('6-digit login code','Code sent to: kovacs.anna@gmail.com','Code','<div class="f acx-code" data-type="482915" data-at0="2" data-dur="1.2"></div>','The code is valid for 15 minutes.','Log in →',4)+pNote(.6,0,'✉','482915','Your okosszaki login code'),'acx'],
  [11,1,pDash+`<div class="sv-over acx-mid" data-win="6.7,9.1"><div class="sv-sheet"><b>✅ Accept quote</b><span>Are you sure you want to accept this quote?<br><strong>Kovács bathroom</strong><br><strong>574 040 Ft</strong></span><small class="acx-mut">The contractor will be notified of your acceptance.</small><span class="l">Comment (optional)</span><div class="f acx-ta">E.g. I would like to discuss the start date…</div><div class="acx-foot"><i>Cancel</i><i class="yes" data-tap="8.5">Yes, accept</i></div></div></div>`,'acx dash2'],
  [1.2,0,'','turn'],
  [2.8,0,home(pNote(.4,1.9,'🔔','Offer accepted','Mrs Kovács said yes'),accCard.outerHTML+cards[1].outerHTML),'home'],

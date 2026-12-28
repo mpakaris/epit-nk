@@ -232,7 +232,7 @@
     "new": "Neues Angebot",
     "back": "Zurück zu den Angeboten",
     "notFound": "Angebot nicht gefunden",
-    "locked": "🔒 Dieses Angebot ist schreibgeschützt.",
+    "locked": "Dieses Angebot ist schreibgeschützt.",
     "lockedOptions": "Meine Optionen →",
     "clientPortalVisible": "Das Angebot ist im Kundenportal sichtbar",
     "copyLink": "Link kopieren",
@@ -638,7 +638,15 @@
       "termsUpload": "PDF hochladen"
     },
     "createProjectFromOffer": "Projekt erstellen",
-    "sendLocksClient": "Nach dem Senden kann der Kunde ({name}) nicht mehr geändert werden."
+    "sendLocksClient": "Nach dem Senden kann der Kunde ({name}) nicht mehr geändert werden.",
+    "clientFeedback": "Rückmeldungen des Kunden",
+    "feedbackAccepted": "Angenommen",
+    "feedbackRejected": "Abgelehnt",
+    "feedbackQuestion": "Frage / Änderung",
+    "feedbackResolve": "Als erledigt markieren",
+    "feedbackReopen": "Wieder öffnen",
+    "feedbackResolved": "Erledigt",
+    "feedbackOpen": "{count} offen"
   },
   "surveys": {
     "pageTitle": "Aufmaße",

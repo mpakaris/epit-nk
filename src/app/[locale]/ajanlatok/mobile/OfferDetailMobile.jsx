@@ -13,6 +13,7 @@ import DescribeWork from '@/components/mobile/DescribeWork';
 import { AiDisclaimerCard } from '@/components/mobile/AiDisclaimerCard';
 import { portalLink, portalPreviewLink } from '@/lib/portalLink';
 import SvgImage from '@/components/SvgImage';
+import ClientFeedbackPod from '@/components/mobile/ClientFeedbackPod';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useScrolledPast } from '@/hooks/useDocumentScroll';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -694,6 +695,8 @@ function OfferDetailMobileInner({ quoteId }) {
               <span style={{ fontSize: 14 }}>{t('lockedOptions')}</span>
             </button>
           )}
+
+          {canOwnerAct && <ClientFeedbackPod quoteId={quote.id} />}
 
           {/* Contributor note */}
           {isMember && (

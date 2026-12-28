@@ -1,0 +1,7 @@
+.pod { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 22px; background: white; color: var(--m-ink); }
+.title { font-size: 15px; }
+.item, .done { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; background: var(--accent-light); }
+.done { background: var(--m-bg, whitesmoke); opacity: 0.7; }
+.meta { font-size: 13px; }
+.text { font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.button { align-self: flex-end; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: white; color: var(--m-ink); font-size: 14px; font-weight: 700; cursor: pointer; }

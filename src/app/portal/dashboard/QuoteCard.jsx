@@ -145,7 +145,7 @@ export function QuoteCard({ quote, thread, onRespond, onQuestionSent, termsPdfUr
             {quote.created_at && <span>📅 {fmtDate(quote.created_at, locale)}</span>}
             {quote.work_type  && <span>🔨 {quote.work_type}</span>}
             {quote.location   && <span>📍 {quote.location}</span>}
-            {allEntries.length > 0 && <span style={{ marginLeft: 'auto', color: '#94a3b8' }}>{allEntries.length} {i.itemsLabel}</span>}
+            {allEntries.length > 0 && <span style={{ marginLeft: 'auto', color: '#94a3b8' }}>{allEntries.length} {i.itemCountUnit}</span>}
           </div>
 
           {/* Action buttons */}

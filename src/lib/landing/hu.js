@@ -403,7 +403,7 @@ export default {
     "6-digit login code": "6 jegyű belépőkód",
     "Code sent to: kovacs.anna@gmail.com": "Kód elküldve ide: kovacs.anna@gmail.com",
     "Code": "Kód",
-    "The code is valid for 10 minutes.": "A kód 10 percig érvényes.",
+    "The code is valid for 15 minutes.": "A kód 15 percig érvényes.",
     "Log in →": "Belépés →",
     "Your okosszaki login code": "Az okosszaki belépőkódja",
     "Log out": "Kilépés",

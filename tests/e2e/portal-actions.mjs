@@ -1,0 +1,25 @@
+// POR cases for a logged-in client (state saved by portal-client.mjs): details, PDF, question, accept.
+import { open, BASE, SHOTS } from './lib.mjs';
+import { createRequire } from 'module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const browser = await chromium.launch();
+const context = await browser.newContext({ storageState: `${SHOTS}/../portal-state.json`, locale: 'hu-HU', viewport: process.env.PORTAL_PHONE ? { width: 390, height: 844 } : { width: 1280, height: 900 } });
+await context.route(`${BASE}/**`, route => route.continue({ headers: { ...route.request().headers(), 'ngrok-skip-browser-warning': '1' } }));
+const page = await context.newPage();
+const shot = n => page.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: true });
+const button = name => page.getByRole('button', { name }).filter({ visible: true }).first();
+await page.goto(`${BASE}/portal/dashboard`, { waitUntil: 'networkidle', timeout: 90000 }); await page.waitForTimeout(5000);
+await button(/Részletek/).click(); await page.waitForTimeout(2000); await shot('por-4-details');
+const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }).catch(() => null), button(/PDF letöltés/).click()]);
+if (download) await download.saveAs(`${SHOTS}/../quote.pdf`);
+console.log('pdf downloaded', !!download, context.pages().length);
+await page.waitForTimeout(4000);
+await button(/Kérdés/).click(); await page.waitForTimeout(1500);
+await page.locator('textarea:visible').first().fill('E2E kérdés: mikor tudnak kezdeni?'); await shot('por-5-question');
+await button(/Üzenet küldése/).click(); await page.waitForTimeout(5000); await shot('por-6-asked');
+await button(/Elfogadom/).click(); await page.waitForTimeout(2000); await shot('por-7-confirm');
+const confirm = page.getByRole('button', { name: /Elfogad|Igen|Megerősít/ }).filter({ visible: true }).last();
+if (await confirm.count()) await confirm.click();
+await page.waitForTimeout(8000); await shot('por-8-accepted');
+console.log((await page.locator('body').innerText()).slice(0, 500));
+await browser.close();

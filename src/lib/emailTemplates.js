@@ -18,7 +18,7 @@ export function fillHtml(tpl, vars) {
 }
 
 const WRAP_I18N = {
-  hu: { badge: 'Automatikus értesítő',      footer: `Ezt az e-mailt automatikusan küldte a <strong>${APP_NAME}</strong>.<br>Kérjük, ne válaszoljon erre az üzenetre.` },
+  hu: { badge: 'Automatikus értesítő',      footer: `Ezt az e-mailt automatikusan küldte az <strong>${APP_NAME}</strong>.<br>Kérjük, ne válaszoljon erre az üzenetre.` },
   de: { badge: 'Automatische Benachrichtigung', footer: `Diese E-Mail wurde automatisch von <strong>${APP_NAME}</strong> gesendet.<br>Bitte antworten Sie nicht auf diese Nachricht.` },
   en: { badge: 'Automated notification',    footer: `This email was sent automatically by <strong>${APP_NAME}</strong>.<br>Please do not reply to this message.` },
 };

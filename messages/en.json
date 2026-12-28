@@ -232,7 +232,7 @@
     "new": "New offer",
     "back": "Back to offers",
     "notFound": "Offer not found",
-    "locked": "🔒 This offer is read-only.",
+    "locked": "This quote is read-only.",
     "lockedOptions": "My options →",
     "clientPortalVisible": "The offer is visible in the client portal",
     "copyLink": "Copy link",
@@ -638,7 +638,15 @@
       "termsUpload": "Upload PDF"
     },
     "createProjectFromOffer": "Create project",
-    "sendLocksClient": "After sending, the client ({name}) cannot be changed."
+    "sendLocksClient": "After sending, the client ({name}) cannot be changed.",
+    "clientFeedback": "Client feedback",
+    "feedbackAccepted": "Accepted",
+    "feedbackRejected": "Rejected",
+    "feedbackQuestion": "Question / change",
+    "feedbackResolve": "Mark resolved",
+    "feedbackReopen": "Reopen",
+    "feedbackResolved": "Resolved",
+    "feedbackOpen": "{count} open"
   },
   "surveys": {
     "pageTitle": "Surveys",

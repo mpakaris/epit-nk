@@ -1,0 +1,23 @@
+// POR cases: the client logs in with a code from the mailbox. Write the code to OTP_FILE when asked.
+import { existsSync, readFileSync } from 'fs';
+import { open, alias, BASE, SHOTS } from './lib.mjs';
+const phone = !!process.env.PORTAL_PHONE;
+const { browser, page, context } = await open({ phone, locale: 'hu' });
+const shot = n => page.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: true });
+await page.goto(`${BASE}/portal?email=${encodeURIComponent(alias('client'))}&lang=hu`, { waitUntil: 'networkidle', timeout: 90000 });
+await page.waitForTimeout(3000); await shot('por-1');
+const send = page.getByRole('button').filter({ hasText: /kód|Belépés|Küldés|Tovább/i }).first();
+if (await send.count()) await send.click();
+await page.waitForTimeout(6000); await shot('por-2');
+console.log('WAITING for code');
+for (let i = 0; i < 120 && !existsSync(process.env.OTP_FILE); i++) await page.waitForTimeout(2000);
+const code = readFileSync(process.env.OTP_FILE, 'utf8').trim();
+const inputs = page.locator('input:visible');
+await inputs.first().click(); await page.keyboard.type(code, { delay: 80 });
+await page.waitForTimeout(2000);
+const ok = page.getByRole('button').filter({ hasText: /Belépés|Ellenőrzés|Megerősít|Tovább/i }).first();
+if (await ok.count() && await ok.isEnabled()) await ok.click();
+await page.waitForTimeout(12000); await shot('por-3');
+await context.storageState({ path: `${SHOTS}/../portal-state.json` });
+console.log((await page.locator('body').innerText()).slice(0, 700));
+await browser.close();

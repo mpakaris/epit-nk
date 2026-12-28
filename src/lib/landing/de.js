@@ -403,7 +403,7 @@ export default {
     "6-digit login code": "6-stelliger Anmeldecode",
     "Code sent to: kovacs.anna@gmail.com": "Code gesendet an: kovacs.anna@gmail.com",
     "Code": "Code",
-    "The code is valid for 10 minutes.": "Der Code ist 10 Minuten gültig.",
+    "The code is valid for 15 minutes.": "Der Code ist 15 Minuten gültig.",
     "Log in →": "Anmelden →",
     "Your okosszaki login code": "Ihr okosszaki-Anmeldecode",
     "Log out": "Abmelden",

@@ -290,7 +290,7 @@ export function OfferPdfTemplate({ quote, client, sections, allEntries, profile,
   const taxAmount  = Math.round(netTotal * taxRate / 100);
   const grossTotal = netTotal + taxAmount;
 
-  const senderName = [profile.last_name, profile.first_name].filter(Boolean).join(' ');
+  const senderName = [profile.last_name, profile.first_name].filter(Boolean).join(' ') || profile.display_name || '';
 
   const sortedEntries = sortEntries(allEntries);
   const unsectioned = sortedEntries.filter(e => !e.section_id);
