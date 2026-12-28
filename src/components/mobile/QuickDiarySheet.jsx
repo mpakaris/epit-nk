@@ -104,7 +104,7 @@ export default function QuickDiarySheet({ isOpen, onClose, projectId, onSuccess,
     setClientFiles([]); setClientPreviews([]);
     setPrivateFiles([]); setPrivatePreviews([]);
     setTitle(''); setDate(today()); setWorkType('');
-    setRoomId(''); setIsPublic(true); setClientNote(''); setInternalNote('');
+    setRoomId(''); setIsPublic(false); setClientNote(''); setInternalNote('');
     setSubmitting(false); setError('');
   }, [isOpen]);
 
