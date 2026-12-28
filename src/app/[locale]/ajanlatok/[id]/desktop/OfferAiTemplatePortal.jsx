@@ -192,12 +192,12 @@ export function PortalCard({ client, allowed, onLocked }) {
     <div className="dk-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <b style={{ fontSize: 14 }}>{t('clientPortalVisible')}</b>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" className="dk-btn dk-btn-l" onClick={copy} style={{ flex: 1, justifyContent: 'center' }}>
-          <Link2 size={16} aria-hidden="true" /> {copied ? t('copied') : t('copyLink')}
+        <button type="button" className="dk-btn dk-btn-l" onClick={copy} style={{ flex: 1, minWidth: 0, justifyContent: 'center', paddingInline: 10 }}>
+          <Link2 size={16} style={{ flexShrink: 0 }} aria-hidden="true" /> {copied ? t('copied') : t('copyLink')}
         </button>
-        <button type="button" className="dk-btn dk-btn-dark" disabled={!client.email} style={{ flex: 1, justifyContent: 'center' }}
+        <button type="button" className="dk-btn dk-btn-dark" disabled={!client.email} style={{ flex: 1, minWidth: 0, justifyContent: 'center', paddingInline: 10 }}
           onClick={() => (allowed ? window.open(portalPreviewLink(client.email), '_blank') : onLocked())}>
-          <ExternalLink size={16} aria-hidden="true" /> {t('openPortal')}
+          <ExternalLink size={16} style={{ flexShrink: 0 }} aria-hidden="true" /> {t('openPortal')}
         </button>
       </div>
     </div>

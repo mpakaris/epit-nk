@@ -1186,7 +1186,7 @@ function OfferDetailDesktopInner() {
               </div>
 
               {/* ── Right panel: totals + status + actions ───────────────── */}
-              <div style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12, position: 'sticky', top: 0, alignSelf: 'flex-start' }}>
+              <div style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12, alignSelf: 'flex-start' }}>
 
                 {/* Totals card */}
                 {entries.length > 0 && (
