@@ -102,6 +102,11 @@ body:has(.dk-root) {
   position: absolute;
 }
 
+/* Dialogs opened from a header button still cover the whole page */
+.dk-mh > .modal-overlay {
+  position: fixed;
+}
+
 /* ── Body ────────────────────────────────────────────────────────────────────── */
 .dk-body {
   flex: 1;

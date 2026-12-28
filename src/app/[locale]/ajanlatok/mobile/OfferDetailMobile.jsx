@@ -22,6 +22,8 @@ import useConfirmDelete from '@/components/mobile/useConfirmDelete';
 import useClientRights from '@/hooks/useClientRights';
 import useJobClient from '@/hooks/useJobClient';
 import { useApp } from '@/context/AppContext';
+import { useDocumentWorkspace } from '@/hooks/useDocumentWorkspace';
+import PageSpinner from '@/components/PageSpinner';
 import { formatMoney, formatDate, DOWN_PAYMENTS_ENABLED } from '@/lib/constants';
 import useOnline from '@/hooks/useOnline';
 import { useScrollLock } from '@/hooks/useScrollLock';
@@ -198,6 +200,7 @@ function OfferDetailMobileInner({ quoteId }) {
   }, [quoteId]);
 
   const quoteData = useMemo(() => quotes.find(q => q.id === quoteId), [quotes, quoteId]);
+  const lookingUp = useDocumentWorkspace('quote', quoteId, !!quoteData);
 
   // Auto-open dup sheet when arriving from list with ?copy=1
   useEffect(() => {
@@ -564,6 +567,7 @@ function OfferDetailMobileInner({ quoteId }) {
   };
 
   if (!quote && !loading) {
+    if (lookingUp) return <PageSpinner />;
     return (
       <div className="pod-screen-dark m-screen-2 m-scroll" style={{ background: '#121110', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, padding: 24 }}>
         <span style={{ fontSize: 17, fontWeight: 700 }}>{t('notFound')}</span>

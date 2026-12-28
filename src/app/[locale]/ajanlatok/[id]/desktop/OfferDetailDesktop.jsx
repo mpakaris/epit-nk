@@ -82,12 +82,6 @@ function OfferDetailDesktopInner() {
   const p = (path) => `${path}`;
   const AppLink = LocaleLink;
 
-  const activeColl    = (collectives || []).find(c => c.collective_id === activeCollectiveId);
-  const workspaceLabel = activeColl ? activeColl.name : t('desktop.workspacePersonal');
-  const wsStyle = activeCollectiveId
-    ? { '--dk-c': podColor(activeCollectiveId).deep }
-    : {};
-
   // ── Meta state ────────────────────────────────────────────────────────────
   const [metaTitle,       setMetaTitle]       = useState('');
   const [metaLocation,    setMetaLocation]    = useState('');
@@ -206,6 +200,12 @@ function OfferDetailDesktopInner() {
   const [savingSection,        setSavingSection]        = useState(false);
 
   const ctxQuote = quotes.find(q => q.id === id);
+
+  // The header names the workspace the offer belongs to, which need not be the one being browsed
+  const docCollectiveId = (ctxQuote || fallbackQuote)?.collective_id || null;
+  const docColl = (collectives || []).find(c => c.collective_id === docCollectiveId);
+  const workspaceLabel = docColl ? docColl.name : t('desktop.workspacePersonal');
+  const wsStyle = docCollectiveId ? { '--dk-c': podColor(docCollectiveId).deep } : {};
 
   // Duplicate and "convert to project" create a new document
   const { allowed: canCreateDoc, upgradeTarget: createUpgradeTarget } = useFeatureGate('document_create', {

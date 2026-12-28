@@ -13,6 +13,8 @@ import { useScrolledPast } from '@/hooks/useDocumentScroll';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
+import { useDocumentWorkspace } from '@/hooks/useDocumentWorkspace';
+import PageSpinner from '@/components/PageSpinner';
 import { formatMoney, formatDate } from '@/lib/constants';
 import { normalizeHU } from '@/lib/utils';
 import useOnline from '@/hooks/useOnline';
@@ -135,6 +137,7 @@ function ProjectDetailMobileInner({ projectId }) {
   const [sendInvoice, setSendInvoice] = useState(null); // invoice to send to the client
 
   const project = useMemo(() => (projects || []).find(pr => pr.id === projectId), [projects, projectId]);
+  const lookingUp = useDocumentWorkspace('project', projectId, !!project);
   const transfer = useDocumentTransfer({ documentType: 'project', doc: project, onUpgrade: openUpgrade });
   const client = useMemo(() => clients.find(c => c.id === project?.client_id), [clients, project]);
 
@@ -421,6 +424,7 @@ function ProjectDetailMobileInner({ projectId }) {
   };
 
   if (!project) {
+    if (lookingUp) return <PageSpinner />;
     return (
       <div className="m-screen-2 m-scroll" style={{ background: PROJ_DEEP, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16, padding: 24 }}>
         <span style={{ fontSize: 17, fontWeight: 700 }}>{tProj('notFound')}</span>
