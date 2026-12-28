@@ -8,7 +8,7 @@ import { Link as LocaleLink } from '@/navigation';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
-import { calculateProjectFinancials } from '@/lib/calculations';
+import { calculateProjectFinancials, isCostInvoice } from '@/lib/calculations';
 import { formatMoney, INVOICE_CATEGORIES } from '@/lib/constants';
 import CollectiveBanner from '@/components/CollectiveBanner';
 import Modal, { ConfirmModal, AlertModal } from '@/components/Modal';
@@ -894,6 +894,7 @@ function ProjectDetailClientInner({
                     <button key={inv.id} type="button" className="dk-tr dk-sr" style={{ display: 'grid', gridTemplateColumns: activeCollectiveId ? '100px 1fr 110px 90px 100px 90px' : '100px 1fr 110px 90px 90px', cursor: 'pointer' }} onClick={() => setDetailInvoice(inv)}>
                       <span style={{ minWidth: 0 }}><span className="dk-badge">{cLabel}</span></span>
                       <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{inv.description || cLabel}</b>
+                        {!isCostInvoice(inv) && <span className="dk-badge" style={{ marginLeft: 8 }}>{t('sectionPayments')}</span>}
                         {inv.is_approved === false && <span className="dk-badge" style={{ marginLeft: 8 }}>{t('pendingApprovalBadge')}</span>}
                         {inv.invoice_status === 'paid' && <span className="dk-badge" style={{ marginLeft: 8 }}>{t('invoiceStatusPaid')}</span>}
                       </span>
