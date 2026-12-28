@@ -67,3 +67,7 @@ Files live in Cloudflare R2. One object can be referenced by `survey_media.drive
 1. Enable RLS and add the restrictive `deny_all_direct_access` policy for `anon, authenticated`.
 2. Index `(owner_id, deleted_at) WHERE collective_id IS NULL` and `(collective_id, deleted_at) WHERE collective_id IS NOT NULL`.
 3. User content gets `deleted_at TIMESTAMPTZ DEFAULT NULL`.
+
+## Moving a project to a team
+
+One document moves its whole project card (`move_card_to_collective`, migrations 243 and 244). Never team to personal. When the owner changes (an accepted co-worker request), no client data goes along: client link, pre-check contact, mailed addresses in the history and the visitor's name in website titles are removed. Decided to go along: uploaded invoice files (the sender chose to hand the project over) and the work address.
