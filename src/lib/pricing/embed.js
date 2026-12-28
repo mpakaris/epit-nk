@@ -4,6 +4,7 @@
  */
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { openaiEmbedBatch } from '@/lib/aiService';
 
 const SKIP_CATEGORIES = new Set(); // embed everything — all data is construction-specific
 const BATCH_SIZE = 100;
@@ -12,9 +13,6 @@ const EMBED_LIMIT = 500;
 export async function embedNewProducts(options = {}) {
   const admin = createAdminClient();
   const limit = options.limit ?? EMBED_LIMIT;
-
-  const apiKey = process.env.OPEN_AI_OCR_KEY;
-  if (!apiKey) throw new Error('OPEN_AI_OCR_KEY not set');
 
   // Find products that need embedding
   const { data: products, error } = await admin
@@ -34,26 +32,8 @@ export async function embedNewProducts(options = {}) {
       `${p.name} ${p.brand ?? ''} ${p.category} ${(p.description ?? '').slice(0, 200)}`.trim()
     );
 
-    const response = await fetch('https://api.openai.com/v1/embeddings', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'text-embedding-3-small',
-        input: inputs,
-        dimensions: 512,
-      }),
-    });
-
-    if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(`OpenAI embeddings error: ${err.error?.message || response.status}`);
-    }
-
-    const json = await response.json();
-    const embeddings = json.data;
+    const { raw } = await openaiEmbedBatch({ inputs, userId: options.userId, callType: 'pricing_embed' });
+    const embeddings = raw.data;
 
     // Update each product with its embedding
     await Promise.all(batch.map(async (product, idx) => {

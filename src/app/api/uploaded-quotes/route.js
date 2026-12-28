@@ -9,6 +9,7 @@ import { extractDocumentText } from '@/lib/documentExtract';
 import { TRADE_KEYWORDS } from '@/lib/generateWorkProgram';
 import { logAudit } from '@/lib/audit';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
+import { MODELS } from '@/lib/aiModels';
 
 const MAX_BYTES      = 10 * 1024 * 1024; // 10 MB
 const MAX_EMBED_CHARS = 8000;
@@ -90,7 +91,7 @@ async function extractStructuredItems(rawText, userId, sessionId) {
   if (!rawText || rawText.length < 30) return null;
   try {
     const { content } = await openaiChat({
-      model:         'gpt-4.1-mini',
+      model:         MODELS.small,
       maxTokens:     4000,
       responseFormat: { type: 'json_object' },
       messages: [
@@ -208,7 +209,7 @@ export async function POST(request) {
 
     // ── 2. Extract text ───────────────────────────────────────────────────────
     const { text: content, format: fileFormat, error: extractErr } =
-      await extractDocumentText(buffer, resolvedMime, file.name);
+      await extractDocumentText(buffer, resolvedMime, file.name, { userId: user.id, sessionId: batchSessionId });
 
     // A file that ends up with no record is removed again: nothing could ever delete it later
     const dropStored = () => r2Stored && deleteFromR2(r2Key).catch(err => console.error('[uploaded-quotes] R2 cleanup failed:', err.message));

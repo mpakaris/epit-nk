@@ -16,9 +16,11 @@ async function embed(text, userId) {
   return embedding;
 }
 
-async function gpt(messages, maxTokens = 1200, temperature = 0.2, userId) {
+async function gpt(messages, maxTokens = 1200, userId) {
   const { content } = await openaiChat({
-    messages, model: 'gpt-5.2', maxTokens, temperature,
+    messages, model: 'gpt-5.2', reasoningEffort: 'low',
+    // Thinking counts against the limit, so the answer gets room on top of it
+    maxTokens: maxTokens + 2000,
     userId, callType: 'ai_template_generate',
   });
   return JSON.parse(content);
@@ -89,7 +91,7 @@ Return ONLY valid JSON:
   "template_name": "Template name in ${lang}",
   "sections": { "bontas": [ { "name": "", "entry_type": "labour", "unit": "m²", "qty_rate": 1, "suggested_price_huf": null } ], "terulet_elokezes": [], "aljzat_elokezes": [], "fo_munka": [], "takaritas": [], "befejezas": [] }
 }`,
-  }], 1600, 0.15, userId);
+  }], 1600, userId);
 
   ensureSections(result);
   for (const k of SECTION_KEYS) result.sections[k] = workOnly(result.sections[k]);
@@ -179,7 +181,7 @@ Return ONLY JSON (no other text):
     }
   ]
 }`,
-    }], 300, 0.1, user.id);
+    }], 300, user.id);
 
     await logAudit({
       entityId: null, userId: user.id, userName: user.email,

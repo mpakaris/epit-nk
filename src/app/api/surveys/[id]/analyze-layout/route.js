@@ -6,6 +6,7 @@ import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { promptBlockedResponse } from '@/lib/promptGuard';
 import { isDocOwner } from '@/lib/docAccess';
+import { MODELS } from '@/lib/aiModels';
 
 export async function POST(request, { params }) {
   try {
@@ -87,7 +88,7 @@ Respond ONLY with valid JSON: { "rooms": [ { "name": "...", "width_m": 3.5, "len
           ],
         },
       ],
-      model: 'gpt-4o', temperature: 0, maxTokens: 1500,
+      model: MODELS.small, maxTokens: 1500,
       callType: 'analyze_layout', userId: user.id,
       entityType: 'survey', entityId: surveyId,
     });

@@ -1,11 +1,13 @@
 /**
  * AI BOM PoC endpoint.
- * Uses GPT-4o to decompose a natural-language construction query into a bill of materials,
+ * Uses the model to decompose a natural-language construction query into a bill of materials,
  * then searches the pricing DB for each line item (full-text, with vector fallback when available).
  */
 
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { openaiChat, openaiEmbedBatch } from '@/lib/aiService';
+import { MODELS } from '@/lib/aiModels';
 
 const BOM_SYSTEM_PROMPT = `Te egy tapasztalt magyar építőipari anyagszakértő vagy.
 Kapod a feladatot és visszaadsz egy JSON bill-of-materials listát.
@@ -33,31 +35,20 @@ export async function POST(request) {
     const { query } = await request.json();
     if (!query?.trim()) return Response.json({ error: 'Query required' }, { status: 400 });
 
-    const apiKey = process.env.OPEN_AI_OCR_KEY;
-    if (!apiKey) return Response.json({ error: 'OpenAI API key not configured' }, { status: 500 });
-
-    // Step 1: Decompose query into BOM via GPT-4o
-    const gptRes = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: 'gpt-4o',
+    // Step 1: Decompose query into BOM
+    let rawContent;
+    try {
+      ({ content: rawContent } = await openaiChat({
         messages: [
           { role: 'system', content: BOM_SYSTEM_PROMPT },
           { role: 'user', content: query },
         ],
-        temperature: 0.3,
-        response_format: { type: 'json_object' },
-      }),
-    });
-
-    if (!gptRes.ok) {
-      const err = await gptRes.json().catch(() => ({}));
-      return Response.json({ error: `GPT error: ${err.error?.message || gptRes.status}` }, { status: 500 });
+        model: MODELS.work, maxTokens: 4000, reasoningEffort: 'low', userId: user.id, callType: 'bom_poc',
+      }));
+    } catch (err) {
+      console.error('[bom-poc] model call failed:', err.message);
+      return Response.json({ error: 'GPT error' }, { status: 500 });
     }
-
-    const gptJson = await gptRes.json();
-    const rawContent = gptJson.choices?.[0]?.message?.content || '[]';
 
     let items;
     try {
@@ -75,15 +66,8 @@ export async function POST(request) {
 
     let embeddings = null;
     try {
-      const embedRes = await fetch('https://api.openai.com/v1/embeddings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-        body: JSON.stringify({ model: 'text-embedding-3-small', input: inputs, dimensions: 512 }),
-      });
-      if (embedRes.ok) {
-        const embedJson = await embedRes.json();
-        embeddings = embedJson.data.map(d => d.embedding);
-      }
+      const { raw } = await openaiEmbedBatch({ inputs, userId: user.id, callType: 'bom_poc_embed' });
+      embeddings = raw.data.map(d => d.embedding);
     } catch { /* fall through to text search */ }
 
     // Step 3: For each item, vector search → text search fallback

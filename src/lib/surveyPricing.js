@@ -1,4 +1,5 @@
 import { openaiChat, openaiEmbed, openaiEmbedBatch } from '@/lib/aiService';
+import { MODELS } from '@/lib/aiModels';
 
 // Shared material price lookup for survey item generation routes.
 // Queries pricing_products by keyword extracted from item description,
@@ -352,7 +353,7 @@ async function llmPickProduct(itemDescription, candidates, userId = null, sessio
           content: `Item: "${itemDescription}"\n\nCandidates:\n${list}`,
         },
       ],
-      model:          'gpt-4.1-mini',
+      model:          MODELS.small,
       temperature:    0,
       maxTokens:      10,
       responseFormat: null,

@@ -1,5 +1,6 @@
 import { openaiChat } from '@/lib/aiService';
 import { userText } from '@/lib/promptGuard';
+import { MODELS } from '@/lib/aiModels';
 
 const VALID_TYPES = new Set(['text', 'yesno', 'choice', 'multiselect', 'number']);
 
@@ -113,7 +114,7 @@ Visszaadandó JSON (semmi más):
       { role: 'system', content: systemPrompt },
       { role: 'user',   content: userPrompt   },
     ],
-    model:       'gpt-4o',
+    model:       MODELS.small,
     temperature: 0.4,
     maxTokens:   1800,
     callType,

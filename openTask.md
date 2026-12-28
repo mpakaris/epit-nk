@@ -4,6 +4,13 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 
 `A/` = `src/app/[locale]/`. Tick a box when done. Pricing rules: `PRICING.md`.
 
+## AI calls and cost (2026-12-28, `docs/architecture/ai-calls.md`)
+
+- [ ] **Owner:** reading uploaded offers, writing templates from them and pre-check questions need Premium or a paid tier but do not count against the monthly AI prompts. Should they?
+- [ ] Look at the new small model (`gpt-6-luna`) on real photos: a crumpled receipt, a handwritten offer, a floor plan (the floor plan reader was not run live).
+- [ ] Superadmin knowledge-base search, material-list test and product indexing now record their calls; not run live.
+- [ ] WhatsApp assistant (unused) still calls retired models directly: delete it, or move it to `aiService`.
+
 ## Found in the team tests (2026-12-28)
 - [ ] Moved pre-checks are visible to the team owner only (every `/api/pre-checks` route filters on `owner_id`).
 - [ ] Transfer attempt limits are per document, not per project card; two requests sent at the same instant can both be stored.

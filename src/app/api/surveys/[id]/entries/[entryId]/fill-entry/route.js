@@ -5,8 +5,9 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
+import { MODELS } from '@/lib/aiModels';
 
-const MODEL = 'gpt-5.2';
+const MODEL = MODELS.small;
 
 export async function POST(request, { params }) {
   const { id: surveyId, entryId } = await params;

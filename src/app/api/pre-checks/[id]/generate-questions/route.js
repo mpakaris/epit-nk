@@ -6,6 +6,7 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkGate } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
+import { MODELS } from '@/lib/aiModels';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -119,7 +120,7 @@ Visszaadandó JSON (semmi más):
         { role: 'system', content: systemPrompt },
         { role: 'user',   content: userPrompt   },
       ],
-      model:      'gpt-4o',
+      model:      MODELS.small,
       temperature: 0.4,
       maxTokens:  1200,
       callType:   'pre_check_generate_questions',

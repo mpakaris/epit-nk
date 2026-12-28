@@ -22,6 +22,16 @@ const LABELS = {
   product_match: 'Prices: matching products',
   product_search_embed: 'Prices: product search',
   kb_context_embed: 'Prices: knowledge lookup',
+  document_ocr: 'Uploaded offer: reading the picture or scan',
+  generate_from_voice: 'Survey: work plan from a description',
+  ai_quote_generate: 'Offer: work plan from a description',
+  generate_work_program: 'Work plan from a description',
+  website_precheck: 'Website: pre-check questions',
+  knowledge_search_embed: 'Knowledge base: search',
+  knowledge_answer: 'Knowledge base: answer',
+  bom_poc: 'Prices: material list',
+  bom_poc_embed: 'Prices: material search',
+  pricing_embed: 'Prices: indexing products',
   prompt_screen: 'Safety check of typed text',
 };
 

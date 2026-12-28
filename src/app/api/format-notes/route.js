@@ -3,8 +3,9 @@ import { openaiChat } from '@/lib/aiService';
 import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
+import { MODELS } from '@/lib/aiModels';
 
-const MODEL = 'gpt-4o-mini';
+const MODEL = MODELS.small;
 
 export async function POST(request) {
   const supabase = await createClient();

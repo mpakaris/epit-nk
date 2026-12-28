@@ -6,6 +6,7 @@ import { openaiChat } from '@/lib/aiService';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { MAX_INVOICE_PAGES, normalizeInvoiceGroups } from '@/lib/invoiceGroups';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
+import { MODELS } from '@/lib/aiModels';
 
 // Never trust external API responses
 function clean(parsed) {
@@ -124,9 +125,8 @@ Hungarian invoice terms for reference:
 
     let parsed;
     try {
-      const model = pdfText ? 'gpt-4o-mini' : 'gpt-4o';
       const { content } = await openaiChat({
-        messages, model, temperature: 0, maxTokens: multi ? 6000 : 2000,
+        messages, maxTokens: multi ? 6000 : 2000,
         responseFormat: multi ? MULTI_FORMAT : RESPONSE_FORMAT,
         callType: 'invoice_ocr', userId: user.id, entityType: 'invoice',
       });

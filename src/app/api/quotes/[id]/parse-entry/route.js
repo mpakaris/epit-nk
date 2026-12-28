@@ -5,8 +5,9 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { aiPromptBlock } from '@/lib/aiGate';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 import { isDocOwner } from '@/lib/docAccess';
+import { MODELS } from '@/lib/aiModels';
 
-const MODEL = 'gpt-4o';
+const MODEL = MODELS.small;
 
 export async function POST(request, { params }) {
   const { id: quoteId } = await params;

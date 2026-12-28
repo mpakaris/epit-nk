@@ -26,5 +26,5 @@ export async function signIn(role) {
     let json = null; try { json = JSON.parse(text); } catch { /* not JSON */ }
     return { status: res.status, json, text: text.slice(0, 160) };
   };
-  return { id: data.user.id, api };
+  return { id: data.user.id, api, cookie };
 }

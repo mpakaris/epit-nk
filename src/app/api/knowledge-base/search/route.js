@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { openaiChat, openaiEmbed } from '@/lib/aiService';
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -10,20 +11,16 @@ export async function POST(request) {
   const { data: profile } = await admin.from('profiles').select('role').eq('id', user.id).single();
   if (profile?.role !== 'superadmin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
-  const apiKey = process.env.OPEN_AI_OCR_KEY;
-  if (!apiKey) return Response.json({ error: 'OpenAI key not configured' }, { status: 500 });
-
   const { query, doc_type, match_count = 12 } = await request.json();
   if (!query?.trim()) return Response.json({ error: 'query required' }, { status: 400 });
 
   // ── Step 1: embed the query ───────────────────────────────────────────────
-  const embedRes = await fetch('https://api.openai.com/v1/embeddings', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'text-embedding-3-small', input: query.trim(), dimensions: 512 }),
-  });
-  if (!embedRes.ok) return Response.json({ error: 'Embedding failed' }, { status: 502 });
-  const { data: [{ embedding }] } = await embedRes.json();
+  let embedding;
+  try {
+    ({ embedding } = await openaiEmbed({ input: query.trim(), userId: user.id, callType: 'knowledge_search_embed' }));
+  } catch {
+    return Response.json({ error: 'Embedding failed' }, { status: 502 });
+  }
 
   // ── Step 2: global retrieval + diversity cap ──────────────────────────────
   //
@@ -95,22 +92,18 @@ Rules:
 - Detect the language of the question and reply strictly in that language
 - Be concise but complete — numbered steps and bullet points are welcome`;
 
-  const gptRes = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
+  let answer;
+  try {
+    ({ content: answer } = await openaiChat({
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: `Question: ${query}\n\nRelevant technical documents from the knowledge base:\n\n${context}` },
       ],
-      max_tokens: 800,
-      temperature: 0.2,
-    }),
-  });
-  if (!gptRes.ok) return Response.json({ error: 'Generation failed' }, { status: 502 });
-  const gptData = await gptRes.json();
-  const answer  = gptData.choices[0].message.content;
+      maxTokens: 800, responseFormat: null, userId: user.id, callType: 'knowledge_answer',
+    }));
+  } catch {
+    return Response.json({ error: 'Generation failed' }, { status: 502 });
+  }
 
   return Response.json({
     answer,

@@ -11,7 +11,7 @@ vi.mock('@/lib/supabase/admin', () => {
 const { userText, guardMessages, fencedText, detectInjection, leaksInstructions, GUARD_RULE } = await import('../../src/lib/promptGuard');
 const { openaiChat } = await import('../../src/lib/aiService');
 
-const answer = content => new Response(JSON.stringify({ choices: [{ message: { content } }], usage: {} }));
+const answer = text => new Response(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text', text }] }], usage: {} }));
 const fetchMock = vi.fn();
 beforeEach(() => { fetchMock.mockReset(); logAudit.mockClear(); vi.stubGlobal('fetch', fetchMock); });
 
@@ -66,6 +66,13 @@ describe('openaiChat', () => {
   it('throws away an answer that repeats the rules', async () => {
     fetchMock.mockResolvedValueOnce(answer('{"attack":false}')).mockResolvedValueOnce(answer(GUARD_RULE));
     await expect(ask('paint the wall')).rejects.toThrow();
+  });
+  it('screens with its own instructions only, so ordinary documents are not flagged', async () => {
+    fetchMock.mockResolvedValueOnce(answer('{"attack":false}')).mockResolvedValueOnce(answer('{"ok":1}'));
+    await ask('paint the wall');
+    const [screen, work] = fetchMock.mock.calls.map(c => JSON.parse(c[1].body));
+    expect(screen.instructions).not.toContain(GUARD_RULE);
+    expect(work.instructions).toContain(GUARD_RULE);
   });
   it('passes normal work through', async () => {
     fetchMock.mockResolvedValueOnce(answer('{"attack":false}')).mockResolvedValueOnce(answer('{"ok":1}'));

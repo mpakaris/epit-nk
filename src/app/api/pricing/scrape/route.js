@@ -32,7 +32,7 @@ export async function POST(request) {
     let embedResult = null;
     if (embed && !dryRun) {
       try {
-        embedResult = await embedNewProducts({ limit: 100 });
+        embedResult = await embedNewProducts({ limit: 100, userId: user.id });
       } catch (err) {
         embedResult = { error: err.message };
       }
