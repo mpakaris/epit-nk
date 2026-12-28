@@ -30,6 +30,8 @@ export async function erasePersonalData(admin, userId, email) {
   await run(admin.from('templates').delete().eq('owner_id', userId).is('collective_id', null));
   await run(admin.from('uploaded_quotes').delete().eq('owner_id', userId));
   await run(admin.from('appointments').delete().eq('owner_id', userId).is('collective_id', null));
+  // The AI log keeps model, tokens and cost; what was typed, read and answered goes
+  await run(admin.from('wa_ai_usage').update({ prompt_text: null, response_text: null }).eq('user_id', userId));
   await run(admin.from('notifications').delete().eq('user_id', userId));
   await run(admin.from('password_reset_tokens').delete().eq('user_id', userId));
   await run(admin.from('ideas').update({ author_name: GONE }).eq('author_id', userId));

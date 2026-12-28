@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { fetchAll } from '@/lib/superadminData';
 
 const PAGE_SIZE = 50;
 
@@ -43,9 +44,10 @@ export async function GET(request) {
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
   // ── Aggregate totals (all matching rows, no pagination) ─────────────────────
-  const { data: aggRows } = await applyFilters(
-    admin.from('wa_ai_usage').select('user_id, cost_usd_micro, tokens_total')
-  );
+  // Read in pages: a plain query stops at 1000 rows
+  const aggRows = await fetchAll(() => applyFilters(
+    admin.from('wa_ai_usage').select('user_id, cost_usd_micro, tokens_total').order('created_at')
+  ));
 
   const totalCostMicro = (aggRows || []).reduce((s, r) => s + (r.cost_usd_micro || 0), 0);
   const totalTokens    = (aggRows || []).reduce((s, r) => s + (r.tokens_total  || 0), 0);
