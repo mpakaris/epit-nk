@@ -1626,7 +1626,7 @@ function OfferDetailDesktopInner() {
       {sendProgress && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.7)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
           <div style={{ background: '#fff', borderRadius: 'var(--radius-xl)', padding: '2rem 2.5rem', maxWidth: 400, width: '100%', boxShadow: '0 24px 48px rgba(0,0,0,0.2)' }}>
-            <h3 style={{ margin: '0 0 1.5rem', fontSize: '1rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 1.5rem', fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)' }}>
               {sendProgress.error ? t('convertError') : sendProgress.done ? t('sendDone') : t('sendInProgress')}
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem' }}>

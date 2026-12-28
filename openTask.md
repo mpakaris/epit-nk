@@ -63,6 +63,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] The portal sends a login code to any address, client or not, so it can be used to mail strangers. Send only when a client record exists.
 - [ ] Portal logout only clears the cookie; a copied token keeps working for up to 48 hours.
 - [ ] Vercel has no `NEXT_PUBLIC_APP_URL` for Production, so several mail links would be broken: add `https://www.okosszaki.hu` and redeploy `main` once the team is unpaused, then check the portal login and Creem webhook.
+- [ ] Small things seen on screen (2026-12-28): the phone's send sheet lacks the "incomplete business details" warning the desktop one shows; a typed "9,5" turns into "9.5" inside the phone's quantity box; the desktop survey's media/drawing row sits between the table header and the items.
 - [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).
 - [ ] Starter documents are Hungarian in every language.
 
