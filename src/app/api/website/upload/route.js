@@ -88,6 +88,12 @@ export async function POST(request) {
 
   const results = [];
 
+  // A refused file stops the batch; the ones already stored would otherwise stay with nothing pointing at them
+  const refuse = async (body, init) => {
+    await Promise.all(results.map(r => deleteFromR2(r.r2_key).catch(err => console.error('[website/upload] cleanup failed:', err.message))));
+    return Response.json(body, init);
+  };
+
   for (const file of files) {
     if (!(file instanceof File)) continue;
 
@@ -96,17 +102,17 @@ export async function POST(request) {
     const isImage  = ALLOWED_IMAGE_TYPES.some(t => mimeType.includes(t.split('/')[1]));
 
     if (!isVideo && !isImage) {
-      return Response.json({ error: `"${file.name}" nem támogatott formátum` }, { status: 400 });
+      return refuse({ error: `"${file.name}" nem támogatott formátum` }, { status: 400 });
     }
 
     if (type === 'about' && !isImage) {
-      return Response.json({ error: 'Profilképnek csak kép tölthetó fel' }, { status: 400 });
+      return refuse({ error: 'Profilképnek csak kép tölthetó fel' }, { status: 400 });
     }
 
     const maxBytes = isVideo ? MAX_SIZE_GALLERY_VID : (type === 'about' ? MAX_SIZE_ABOUT : MAX_SIZE_GALLERY_IMG);
     const maxLabel = isVideo ? '25 MB' : (type === 'about' ? '5 MB' : '15 MB');
     if (file.size > maxBytes) {
-      return Response.json({ error: `"${file.name}" túl nagy (max ${maxLabel})` }, { status: 400 });
+      return refuse({ error: `"${file.name}" túl nagy (max ${maxLabel})` }, { status: 400 });
     }
 
     const inputBuffer = Buffer.from(await file.arrayBuffer());
@@ -117,7 +123,13 @@ export async function POST(request) {
       results.push({ r2_key: key, url: r2PublicUrl(key), caption: '', type: 'video' });
     } else {
       const maxDimension = type === 'about' ? 1200 : 2400;
-      const { buffer: webpBuffer } = await toWebp(inputBuffer, { quality: 82, maxDimension });
+      // A file that only claims to be a picture, or a format the server cannot read
+      const webp = await toWebp(inputBuffer, { quality: 82, maxDimension }).catch(err => {
+        console.error('[website/upload] unreadable image:', err.message);
+        return null;
+      });
+      if (!webp) return refuse({ error: `"${file.name}" nem olvasható kép. Tölts fel JPG vagy PNG képet.` }, { status: 400 });
+      const webpBuffer = webp.buffer;
       const key = type === 'about' ? aboutKey(user.id) : galleryKey(user.id, file.name, false);
       await uploadToR2(key, webpBuffer, 'image/webp');
       results.push({ r2_key: key, url: r2PublicUrl(key), caption: '', type: 'image' });
