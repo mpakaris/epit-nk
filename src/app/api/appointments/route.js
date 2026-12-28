@@ -1,3 +1,5 @@
+import { offerDefaults, addStarterSection } from '@/lib/newQuote';
+import { dateError } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
@@ -45,7 +47,7 @@ export async function POST(request) {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from('profiles')
-    .select('id, role, display_name, active_collective_id, is_subscription_premium, subscription_tier, trial_ends_at')
+    .select('id, role, display_name, active_collective_id, is_subscription_premium, subscription_tier, trial_ends_at, locale, offer_validity_days, offer_terms_text, payment_deadline_days, payment_method, deposit_percent, warranty_months')
     .eq('id', user.id).single();
   if (!profile) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
@@ -57,6 +59,8 @@ export async function POST(request) {
 
   if (!title?.trim()) return Response.json({ error: 'A cím kötelező' }, { status: 400 });
   if (!date)          return Response.json({ error: 'A dátum kötelező' }, { status: 400 });
+  const badDate = dateError(date);
+  if (badDate) return Response.json({ error: badDate }, { status: 400 });
 
   const collectiveId = bodyCollectiveId !== undefined
     ? (bodyCollectiveId || null)
@@ -125,8 +129,10 @@ export async function POST(request) {
       client_id:     client_id || null,
       status:        'draft',
       tax_percent:   0,
+      ...await offerDefaults(admin, user.id, profile),
     }]).select().single();
     if (quote) {
+      await addStarterSection(admin, quote.id, user.id, profile);
       await admin.from('appointments').update({ linked_quote_id: quote.id }).eq('id', appt.id);
       linkedDoc  = quote;
       linkedType = 'ajanlat';

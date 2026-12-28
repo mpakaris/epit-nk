@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { documentFieldError, amountError, wholeForints } from '@/lib/documentInput';
+import { documentFieldError, amountError, wholeForints, dateError } from '@/lib/documentInput';
 
 describe('document input checks', () => {
   it.each([{ title: '' }, { title: '   ' }, { name: null }, { tax_percent: -50 }, { tax_percent: 101 }, { tax_percent: 'x' }])('refuses %j', f => {
@@ -22,4 +22,9 @@ describe('offer line amounts', () => {
     expect(wholeForints('')).toBe(null);
     expect(amountError(-3000)).toBe('Az összeg nem lehet negatív.');
   });
+});
+
+describe('calendar dates', () => {
+  it.each(['holnap', '', null, '2027-13-40'])('refuses %j', v => expect(dateError(v)).toBeTruthy());
+  it('accepts a day', () => expect(dateError('2027-01-05')).toBeNull());
 });

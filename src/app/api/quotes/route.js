@@ -1,3 +1,4 @@
+import { offerDefaults, addStarterSection } from '@/lib/newQuote';
 import { cleanSharedWith } from '@/lib/sharedWith';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -77,18 +78,7 @@ export async function POST(request) {
   const sharing = await cleanSharedWith(admin, shared_with, collectiveId);
   if (sharing.blocked) return sharing.blocked;
 
-  const validityDays = profile.offer_validity_days ?? 30;
-  const validUntil = new Date(Date.now() + validityDays * 86400000).toISOString().split('T')[0];
-
-  // Auto-generate offer number: YYYY/NNN — count includes deleted quotes so numbers never recycle
-  const year = new Date().getFullYear();
-  const { count: quoteCount } = await admin
-    .from('quotes')
-    .select('*', { count: 'exact', head: true })
-    .eq('owner_id', user.id)
-    .gte('created_at', `${year}-01-01`)
-    .lt('created_at', `${year + 1}-01-01`);
-  const offerNumber = `${year}/${String((quoteCount || 0) + 1).padStart(3, '0')}`;
+  const defaults = await offerDefaults(admin, user.id, profile);
 
   const badClient = await clientBlock(admin, { clientId: client_id, userId: user.id, jobId: job_id, collectiveId, role: profile.role });
   if (badClient) return badClient;
@@ -113,13 +103,7 @@ export async function POST(request) {
     shared_with:      sharing.ids,
     tax_percent:      Number(tax_percent) || 0,
     survey_id:        survey_id     || null,
-    offer_number:          offerNumber,
-    valid_until:           validUntil,
-    offer_terms_text:      profile.offer_terms_text      || null,
-    payment_deadline_days: profile.payment_deadline_days ?? 8,
-    payment_method:        profile.payment_method        || null,
-    deposit_percent:       profile.deposit_percent       ?? 0,
-    warranty_months:       profile.warranty_months       ?? 0,
+    ...defaults,
     ...link.fields,
     ...preCheck.fields,
   }]).select().single();
@@ -145,49 +129,7 @@ export async function POST(request) {
     return Response.json({ quote: data, sections: [], entries: [] }, { status: 201 });
   }
 
-  // Auto-create a default first section with placeholder items (in the user's app language)
-  const DEFAULT_SECTION_I18N = {
-    hu: { section: 'Általános tételek és költségek', items: [
-      { work_description: 'Kiszállás',                          entry_type: 'transport' },
-      { work_description: 'Felvonulás, terület-előkészítés',    entry_type: 'labour'    },
-      { work_description: 'Anyagszállítás',                     entry_type: 'transport' },
-    ]},
-    en: { section: 'General Items & Costs', items: [
-      { work_description: 'Travel / Site visit',                entry_type: 'transport' },
-      { work_description: 'Site setup & preparation',           entry_type: 'labour'    },
-      { work_description: 'Material delivery',                  entry_type: 'transport' },
-    ]},
-    de: { section: 'Allgemeine Posten & Kosten', items: [
-      { work_description: 'Anfahrt',                            entry_type: 'transport' },
-      { work_description: 'Baustelleneinrichtung, Vorbereitung',entry_type: 'labour'    },
-      { work_description: 'Materiallieferung',                  entry_type: 'transport' },
-    ]},
-  };
-  const userLocale = profile.locale || 'hu';
-  const sectionI18n = DEFAULT_SECTION_I18N[userLocale] || DEFAULT_SECTION_I18N.hu;
-
-  const { data: defaultSection } = await admin.from('quote_sections').insert([{
-    quote_id:        data.id,
-    name:            sectionI18n.section,
-    sort_order:      0,
-    created_by:      user.id,
-    created_by_name: profile.display_name || null,
-  }]).select('id').single();
-
-  if (defaultSection) {
-    const placeholders = sectionI18n.items;
-    for (const item of placeholders) {
-      await admin.from('quote_entries').insert([{
-        quote_id:         data.id,
-        section_id:       defaultSection.id,
-        user_id:          user.id,
-        entry_type:       item.entry_type,
-        work_description: item.work_description,
-        amount_huf:       0,
-        notes:            '',
-      }]);
-    }
-  }
+  await addStarterSection(admin, data.id, user.id, profile);
 
   // Return the auto-created sections and entries so the client can hydrate state immediately
   const { data: createdSections } = await admin.from('quote_sections').select('*').eq('quote_id', data.id);

@@ -29,3 +29,8 @@ export function wholeForints(value) {
   const n = Math.round(Number(value));
   return Number.isFinite(n) ? n : null;
 }
+
+/** A calendar day as YYYY-MM-DD. */
+export function dateError(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(value)) && !Number.isNaN(Date.parse(value)) ? null : 'Érvénytelen dátum.';
+}

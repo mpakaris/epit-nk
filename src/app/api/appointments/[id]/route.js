@@ -1,3 +1,4 @@
+import { dateError } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { clientBlock } from '@/lib/clientAccess';
@@ -76,6 +77,11 @@ export async function PATCH(request, { params }) {
   const allowed = ['title', 'date', 'time', 'client_id', 'linked_survey_id', 'linked_quote_id', 'linked_project_id', 'link_type'];
   const update = {};
   for (const k of allowed) if (k in body) update[k] = body[k];
+
+  if ('title' in update && !String(update.title ?? '').trim())
+    return Response.json({ error: 'A cím kötelező' }, { status: 400 });
+  const badDate = 'date' in update ? dateError(update.date) : null;
+  if (badDate) return Response.json({ error: badDate }, { status: 400 });
 
   if (!(await linksInWorkspace(ctx.admin, update, ctx.appt)))
     return Response.json({ error: 'A kapcsolt dokumentum nem található.' }, { status: 404 });
