@@ -5,7 +5,7 @@ export const MAX_DOC_BYTES = 20 * 1024 * 1024; // PDFs and office files
 const MAX_DOCS_PER_DOCUMENT = 100;             // safety ceiling, all tiers
 
 const IMAGE_EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', gif: 'image/gif', avif: 'image/avif' };
-const VIDEO_EXT = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', avi: 'video/x-msvideo', '3gp': 'video/3gpp' };
+const VIDEO_EXT = { mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm', avi: 'video/x-msvideo', '3gp': 'video/3gpp' };
 const DOC_EXT = {
   pdf: 'application/pdf', doc: 'application/msword', xls: 'application/vnd.ms-excel',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

@@ -46,6 +46,8 @@ Open findings, checked against the code on 2026-12-25. Production configuration 
 - 2026-12-26, open until deployed: `POST /api/billing` opened a billing portal for any customer ID sent by any signed-in user (route deleted; nothing called it). `api/billing/portal` now matches only the confirmed sign-in address and refuses a customer tied to another account (`lib/billingCustomer.js`). Depends on "Confirm email" being on in Supabase.
 - 2026-12-26, open until deployed: any signed-in user could edit or delete any offer line by id and take over diary photos; collective contributors could change approved expenses, client visibility and other people's entries. `docs/_audit/collective-permissions-2026-12-26.md`; remaining items in `openTask.md`.
 
+- 2026-12-28, open until deployed: the public pre-check form accepted SVG, diary uploads any file type (incl. HTML) and invoice files all but a few types, on the public file address. All three now use one type list; nothing harmful was stored.
+
 Website route accepted any profile column, including owner and premium flag (2026-12-26, not deployed); photo limits were never applied (2026-12-26); plan gates for client portal and calendar (2026-12-26). Diary share token rate limit; invitation registration refuses existing emails; password reset no longer returns the password; god mode UUID is validated on the server; `Secure` flag on god cookies over HTTPS; RLS deny policies and revoked grants (134-138, 141).
 
 ## Rules

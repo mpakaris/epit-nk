@@ -34,7 +34,7 @@
 |---|---|---|---|---|
 | MED-01 | Photo on Free | Blocked (open question 2) | M D | A |
 | MED-02 | JPEG, PNG, WebP, HEIC up to 20 MB | Compressed, shown, correct orientation | M D | A |
-| MED-03 | Over 20 MB, unsupported type, scripted SVG | Refused; SVG never runs | M D | A |
+| MED-03 | Over 20 MB, unsupported type, scripted SVG | Refused on every upload form, incl. pre-check, diary and invoice files; a refused batch stores nothing | M D | A |
 | MED-04 | Video under and over 10 MB; 6th video | Accepted, then refused | M D | A |
 | MED-05 | Several uploads at once | Progress and success shown | M | A |
 | MED-06 | Connection drops during upload | Message; no half record | M | A |

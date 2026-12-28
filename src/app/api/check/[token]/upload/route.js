@@ -1,3 +1,4 @@
+import { fileType } from '@/lib/mediaUpload';
 import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { getClientIp } from '@/lib/rateLimit';
 import sharp from 'sharp';
@@ -53,26 +54,30 @@ export async function POST(request, { params }) {
   const files = formData.getAll('files');
   if (!files?.length) return Response.json({ error: 'Nincs fájl.' }, { status: 400 });
 
-  const incomingImages = files.filter(f => f instanceof File && f.type.startsWith('image/')).length;
-  const incomingVideos = files.filter(f => f instanceof File && f.type.startsWith('video/')).length;
+  const incomingImages = files.filter(f => f instanceof File && fileType(f)?.kind === 'image').length;
+  const incomingVideos = files.filter(f => f instanceof File && fileType(f)?.kind === 'video').length;
 
   if (existingImages + incomingImages > MAX_IMAGES)
     return Response.json({ error: `Legfeljebb ${MAX_IMAGES} kép tölthető fel.` }, { status: 400 });
   if (existingVideos + incomingVideos > MAX_VIDEOS)
     return Response.json({ error: `Legfeljebb ${MAX_VIDEOS} videó tölthető fel.` }, { status: 400 });
 
+  // Checked before anything is stored, so a refused batch leaves nothing behind
+  for (const file of files.filter(f => f instanceof File)) {
+    const kind = fileType(file)?.kind;
+    if (kind !== 'image' && kind !== 'video') return Response.json({ error: `"${file.name}" nem támogatott formátum` }, { status: 400 });
+    const maxMB = kind === 'video' ? MAX_VIDEO_MB : MAX_IMAGE_MB;
+    if (file.size > maxMB * 1024 * 1024) return Response.json({ error: `"${file.name}" túl nagy (max ${maxMB} MB)` }, { status: 400 });
+  }
+
   const results = [];
   for (const file of files) {
     if (!(file instanceof File)) continue;
 
-    const mimeType  = file.type || 'application/octet-stream';
+    // Only known photo and video types: this form is public, and an SVG or HTML file can carry script
+    const mimeType  = fileType(file)?.mime ?? '';
     const isImage   = mimeType.startsWith('image/');
     const isVideo   = mimeType.startsWith('video/');
-    if (!isImage && !isVideo) continue;
-
-    const maxMB = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
-    if (file.size > maxMB * 1024 * 1024)
-      return Response.json({ error: `"${file.name}" túl nagy (max ${maxMB} MB)` }, { status: 400 });
 
     let buffer    = Buffer.from(await file.arrayBuffer());
     let uploadMime = mimeType;

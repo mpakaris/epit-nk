@@ -1,3 +1,4 @@
+import { fileType } from '@/lib/mediaUpload';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, r2PublicUrl } from '@/lib/r2';
@@ -49,10 +50,10 @@ export async function POST(request, { params }) {
   if (!file || !(file instanceof File)) return Response.json({ error: 'Nincs fájl' }, { status: 400 });
   if (file.size > MAX_SIZE_BYTES) return Response.json({ error: 'A fájl túl nagy (max 20 MB)' }, { status: 400 });
 
-  const mimeType = file.type || 'application/octet-stream';
-  // A file the browser would run as a page is never stored
-  if (/html|svg|xml|javascript/i.test(mimeType) || /\.(html?|xhtml|svg|xml|m?js)$/i.test(file.name || ''))
-    return Response.json({ error: 'Ez a fájltípus nem tölthető fel' }, { status: 400 });
+  // Only scans and documents: anything else could run as a page on our public file address
+  const type = fileType(file);
+  if (!type || type.kind === 'video') return Response.json({ error: 'Ez a fájltípus nem tölthető fel' }, { status: 400 });
+  const mimeType = type.mime;
   const key = paymentFileKey(user.id, file.name);
   const buffer = Buffer.from(await file.arrayBuffer());
 

@@ -1,3 +1,4 @@
+import { fileType } from '@/lib/mediaUpload';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { uploadToR2, r2PublicUrl, diaryMediaKey } from '@/lib/r2';
@@ -35,16 +36,18 @@ export async function POST(request) {
 
   const results = [];
 
+  // Checked before anything is stored, so a refused batch leaves nothing behind
+  for (const file of files) {
+    const type = fileType(file);
+    if (!type) return Response.json({ error: `"${file.name}" nem támogatott formátum` }, { status: 400 });
+    const limit = type.kind === 'image' ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES;
+    if (file.size > limit) return Response.json({ error: `"${file.name}" túl nagy (max ${limit / 1024 / 1024} MB)` }, { status: 400 });
+  }
+
   for (const file of files) {
     if (!(file instanceof File)) continue;
-    const isVideo = (file.type || '').startsWith('video/');
-    const isPdf   = file.type === 'application/pdf';
-    const limit   = (isVideo || isPdf) ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-    if (file.size > limit) {
-      return Response.json({ error: `"${file.name}" túl nagy (max ${limit / 1024 / 1024} MB)` }, { status: 400 });
-    }
-
-    const mimeType = file.type || 'application/octet-stream';
+    const type = fileType(file);
+    const mimeType = type.mime;
     const key = diaryMediaKey(entityId, mimeType, file.name);
     const buffer = Buffer.from(await file.arrayBuffer());
 
