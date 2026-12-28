@@ -934,7 +934,7 @@ function ProjectDetailMobileInner({ projectId }) {
               {canEditSection && (
                 <button onClickCapture={othersOnly(room.created_by)} type="button"
                   onClick={() => { setOpenSectionSheet(null); setConfirmDeleteSection(room); }}
-                  style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#FDECEC', color: '#9B1C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  style={{ flexShrink: 0, width: 44, height: 44, border: 0, borderRadius: 22, background: '#B71C1C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                   aria-label={t('deleteLabel')}>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
                 </button>

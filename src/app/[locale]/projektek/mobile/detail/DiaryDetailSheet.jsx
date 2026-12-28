@@ -87,7 +87,7 @@ export default function DiaryDetailSheet({ initialEntry, onClose, isClosed, isOw
   const actions = (canEdit || (isMember && !isClosed)) && (
     <div onClickCapture={othersOnly(entry.created_by)} style={{ display: 'flex', gap: 10 }}>
       <button onClick={() => setConfirmDelete({})} aria-label={tDiary('deleteEntry')}
-        style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+        style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#B71C1C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
       </button>
       <button onClick={handleSaveDiaryDetail} disabled={savingDiaryDetail || !diaryDetailTitle.trim()}

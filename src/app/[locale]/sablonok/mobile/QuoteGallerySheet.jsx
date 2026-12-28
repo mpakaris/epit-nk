@@ -227,7 +227,7 @@ export function QuoteGallerySheet({ onClose, onStartGenerate, initialError = '',
                   disabled={isDeleting}
                   aria-label={t('offerDeleteBtn')}
                   style={{ width: 34, height: 34, border: 0, borderRadius: 17,
-                    background: '#FDECEC', color: '#B71C1C',
+                    background: '#B71C1C', color: '#fff',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     cursor: isDeleting ? 'default' : 'pointer', opacity: isDeleting ? 0.5 : 1,
                     flexShrink: 0 }}>

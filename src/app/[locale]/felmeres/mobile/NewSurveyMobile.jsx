@@ -715,7 +715,7 @@ export default function NewSurveyMobile() {
                       Szerkesztés
                     </button>
                     <button type="button" onClick={() => askDelete(() => handlePcDeleteQuestion(q.id), { name: q.text })}
-                      style={{ height: 40, padding: '0 16px', border: 0, borderRadius: 20, background: '#FEE2E2', color: '#B91C1C', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+                      style={{ height: 40, padding: '0 16px', border: 0, borderRadius: 20, background: '#B71C1C', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                       {tP('questionDeleteBtn')}
                     </button>

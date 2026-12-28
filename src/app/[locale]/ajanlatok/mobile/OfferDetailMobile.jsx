@@ -1748,7 +1748,7 @@ function OfferDetailMobileInner({ quoteId }) {
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D3FD1" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6"/></svg>
                         <span style={{ flex: 1, fontSize: 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.r2_key?.split('/').pop() || 'Dokumentum'}</span>
                         <button onClick={e => { e.preventDefault(); if (guardReadOnly()) return; askDelete(() => handleDelete(item), { message: tS('deleteMediaConfirm') }); }} disabled={mediaDeleting === item.id}
-                          style={{ width: 32, height: 32, borderRadius: 16, background: '#FEE2E2', border: 0, color: '#B91C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+                          style={{ width: 32, height: 32, borderRadius: 16, background: '#B71C1C', border: 0, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
                         </button>
                       </a>

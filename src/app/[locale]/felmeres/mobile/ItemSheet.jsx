@@ -147,7 +147,7 @@ export function ItemSheet({ initial, entryId, surveyId, onSave, onDelete, onClos
               onClick={() => askDelete(handleDelete, { name: desc })}
               disabled={deleting}
               aria-label={tS('itemsDeleteBtn')}
-              style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+              style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
             >
               {deleting
                 ? <span style={{ fontSize: 16 }}>…</span>

@@ -336,22 +336,22 @@ export default function InvoiceDetailDrawer({ invoice, canEdit, rooms, splits = 
               {lineItems.length === 0 && !canEdit && <span style={{ fontSize: 13, color: '#5A5F68' }}>{t('aiNoItems')}</span>}
               {lineItems.length > 0 && (
                 <>
-                  <div style={{ display: 'grid', gridTemplateColumns: `1fr 50px 70px 70px${canEdit ? ' 24px' : ''}`, gap: 4 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: `1fr 64px 88px 92px${canEdit ? ' 24px' : ''}`, gap: 4 }}>
                     {[t('colName'), t('colQty'), t('colUnitPrice'), t('colTotal'), ...(canEdit ? [''] : [])].map((h, i) => (
                       <span key={i} style={{ fontSize: 10, fontWeight: 700, color: '#5A5F68', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</span>
                     ))}
                   </div>
                   {lineItems.map((item, idx) => (
                     canEdit ? (
-                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 70px 70px 24px', gap: 4, alignItems: 'center' }}>
+                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 64px 88px 92px 24px', gap: 4, alignItems: 'center' }}>
                         <input maxLength={LIMIT.name} type="text" value={item.name} onChange={e => updateItem(idx, 'name', e.target.value)} placeholder={t('colName')} className="dk-input" style={{ height: 36, fontSize: 12 }} />
-                        <input type="number" value={item.quantity} onChange={e => updateItem(idx, 'quantity', e.target.value)} step="0.01" min="0" className="dk-input" style={{ height: 36, fontSize: 12, textAlign: 'right' }} />
-                        <input type="number" value={item.unitPrice} onChange={e => updateItem(idx, 'unitPrice', e.target.value)} step="any" min="0" className="dk-input" style={{ height: 36, fontSize: 12, textAlign: 'right' }} />
-                        <input type="number" value={item.total} onChange={e => { const v = Number(e.target.value); setLineItems(prev => prev.map((it, i) => i === idx ? { ...it, total: v } : it)); }} step="any" min="0" className="dk-input" style={{ height: 36, fontSize: 12, textAlign: 'right', fontWeight: 700 }} />
+                        <input type="number" value={item.quantity} onChange={e => updateItem(idx, 'quantity', e.target.value)} step="0.01" min="0" className="dk-input" style={{ height: 36, padding: '0 8px', fontSize: 12, textAlign: 'right' }} />
+                        <input type="number" value={item.unitPrice} onChange={e => updateItem(idx, 'unitPrice', e.target.value)} step="any" min="0" className="dk-input" style={{ height: 36, padding: '0 8px', fontSize: 12, textAlign: 'right' }} />
+                        <input type="number" value={item.total} onChange={e => { const v = Number(e.target.value); setLineItems(prev => prev.map((it, i) => i === idx ? { ...it, total: v } : it)); }} step="any" min="0" className="dk-input" style={{ height: 36, padding: '0 8px', fontSize: 12, textAlign: 'right', fontWeight: 700 }} />
                         <button type="button" onClick={() => removeItem(idx)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#B91C1C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X size={12} /></button>
                       </div>
                     ) : (
-                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 70px 70px', gap: 4, alignItems: 'center', fontSize: 13 }}>
+                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 64px 88px 92px', gap: 4, alignItems: 'center', fontSize: 13 }}>
                         <span style={{ fontWeight: 600, color: '#0E1116' }}>{item.name || '–'}</span>
                         <span style={{ textAlign: 'right', color: '#5A5F68', fontFamily: 'var(--font-mono)' }}>{item.quantity}</span>
                         <span style={{ textAlign: 'right', color: '#5A5F68', fontFamily: 'var(--font-mono)' }}>{Number(item.unitPrice).toLocaleString('hu-HU')}</span>

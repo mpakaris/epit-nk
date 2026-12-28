@@ -122,7 +122,7 @@ export function OfferItemSheet({ initial, onSave, onDelete, onClose, t, tS, tc, 
           /* Edit mode: [trash icon] [Update wide] — 1 row */
           <div style={{ display: 'flex', gap: 10 }}>
             <button type="button" onClick={() => askDelete(handleDelete, { name: desc })} disabled={deleting} aria-label={tS('itemsDeleteBtn')}
-              style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              style={{ flexShrink: 0, width: 60, height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
               {deleting
                 ? <span style={{ fontSize: 18 }}>…</span>
                 : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>

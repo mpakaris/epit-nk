@@ -657,7 +657,7 @@ export default function ProfileMobile() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
                 {uploadingPdf ? t('uploading') : t('replacePdf')}
               </button>
-              <button onClick={handlePdfDelete} disabled={uploadingPdf} aria-label="Törlés" style={{ flexShrink: 0, width: 56, height: 56, border: 0, borderRadius: 28, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+              <button onClick={handlePdfDelete} disabled={uploadingPdf} aria-label="Törlés" style={{ flexShrink: 0, width: 56, height: 56, border: 0, borderRadius: 28, background: '#B71C1C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>
               </button>
             </div>

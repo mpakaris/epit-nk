@@ -588,7 +588,7 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
                       <ImgSvg />{t('bannerSwap')}
                     </button>
                     <button type="button" onClick={() => { const next = [...(theme.banners || [])]; next[idx] = null; updateTheme({ ...theme, banners: next }); }}
-                      style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#FDECEC', color: '#B71C1C', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+                      style={{ width: 48, height: 48, border: 0, borderRadius: 24, background: '#B71C1C', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
                       <TrashSvg />
                     </button>
                   </div>
