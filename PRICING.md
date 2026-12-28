@@ -54,7 +54,7 @@ Where the code differs from the intended rules, it says so. Payment provider: Cr
 
 ### AI quota
 
-`lib/aiGate.js` (`aiPromptBlock`) checks the caller's own tier and counts one call in `ai_usage` per user and calendar month (limit: `pricing_config.ai_monthly_prompts`, default 20; HTTP 429 when used up). Transcription, template analysis and other preparation steps are not counted. `/api/ocr` checks the tier but does not count. The collective owner's plan does not extend AI to members.
+`lib/aiGate.js` (`aiPromptBlock`) checks the caller's own tier and counts one call in `ai_usage` per user and calendar month (limit: `pricing_config.ai_monthly_prompts`, default 20; HTTP 429 when used up). Writing Pre-Check questions counts, also when a website visitor starts the Pre-Check (it counts for the page owner; once used up, the visitor gets the standard questions). Transcription and reading or analysing uploaded offers are not counted. `/api/ocr` checks the tier but does not count. The collective owner's plan does not extend AI to members.
 
 ## 3. Limits
 

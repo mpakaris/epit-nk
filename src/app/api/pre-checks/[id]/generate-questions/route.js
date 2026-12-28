@@ -7,6 +7,7 @@ import { checkGate } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { userText, promptBlockedResponse } from '@/lib/promptGuard';
 import { MODELS } from '@/lib/aiModels';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -112,6 +113,9 @@ Visszaadandó JSON (semmi más):
 }
 
 "choices" csak "choice" típusnál kell.`;
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   let aiData;
   try {

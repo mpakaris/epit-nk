@@ -14,6 +14,7 @@ const chain = (table) => {
   };
   return q;
 };
+vi.mock('@/lib/aiGate', () => ({ aiPromptBlock: async () => null }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: chain }) }));
 vi.mock('@/lib/rateLimitGlobal', () => ({ globalRateLimit: async () => ({ allowed: true }) }));
 vi.mock('@/lib/audit', () => ({ logAudit: vi.fn() }));

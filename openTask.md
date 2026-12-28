@@ -6,7 +6,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 
 ## AI calls and cost (2026-12-28, `docs/architecture/ai-calls.md`)
 
-- [ ] **Owner:** reading uploaded offers, writing templates from them and pre-check questions need Premium or a paid tier but do not count against the monthly AI prompts. Should they?
+- [ ] **Owner:** template generation from uploads is once only on Basic (`profiles.ai_templates_generated`); Premium and trial can run it again and again. Once only for them too? (`PRICING.md` open point 7)
 - [ ] Look at the new small model (`gpt-6-luna`) on real photos: a crumpled receipt, a handwritten offer, a floor plan (the floor plan reader was not run live).
 - [ ] Superadmin knowledge-base search, material-list test and product indexing now record their calls; not run live.
 - [ ] WhatsApp assistant (unused) still calls retired models directly: delete it, or move it to `aiService`.

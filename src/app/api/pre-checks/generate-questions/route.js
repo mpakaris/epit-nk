@@ -4,6 +4,7 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { checkGate } from '@/lib/checkGate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { promptBlockedResponse } from '@/lib/promptGuard';
+import { aiPromptBlock } from '@/lib/aiGate';
 
 // Stateless: generates questions from title + text without creating a DB entry.
 export async function POST(request) {
@@ -25,6 +26,9 @@ export async function POST(request) {
 
   if (!title?.trim()) return Response.json({ error: 'Cím megadása kötelező.' }, { status: 400 });
   if (!text?.trim())  return Response.json({ error: 'Szöveg megadása kötelező.' }, { status: 400 });
+
+  const aiBlocked = await aiPromptBlock(user.id);
+  if (aiBlocked) return aiBlocked;
 
   let questions;
   try {

@@ -3,6 +3,7 @@ import { globalRateLimit } from '@/lib/rateLimitGlobal';
 import { getClientIp } from '@/lib/rateLimit';
 import { logAudit } from '@/lib/audit';
 import { generatePreCheckQuestions } from '@/lib/preCheckAi';
+import { aiPromptBlock } from '@/lib/aiGate';
 import { promptBlockedResponse, detectInjection, PromptBlockedError } from '@/lib/promptGuard';
 import { PC_FIXED_QUESTIONS } from '@/lib/preCheckQuestions';
 import { canOfferWebsitePreCheck, shortTitle, VISITOR_TEXT_MAX, FALLBACK_QUESTIONS } from '@/lib/websitePreCheck';
@@ -55,10 +56,13 @@ export async function POST(request, { params }) {
   if (error?.code === '23505') return refuse('Ehhez a megkereséshez már van Pre-Check.', 409);
   if (error) return refuse('Nem sikerült elindítani. Próbáld újra később.', 500);
 
+  // Counts as one of the owner's monthly AI prompts; when they are used up the visitor gets the standard questions
   let questions = FALLBACK_QUESTIONS;
   try {
-    const written = await generatePreCheckQuestions({ title: 'Megkeresés a weboldalról', text: description, userId: website.user_id, callType: 'website_precheck', fromVisitor: true });
-    if (written.length) questions = written;
+    if (!(await aiPromptBlock(website.user_id))) {
+      const written = await generatePreCheckQuestions({ title: 'Megkeresés a weboldalról', text: description, userId: website.user_id, callType: 'website_precheck', fromVisitor: true });
+      if (written.length) questions = written;
+    }
   } catch (err) {
     const blocked = promptBlockedResponse(err);
     if (blocked) {
