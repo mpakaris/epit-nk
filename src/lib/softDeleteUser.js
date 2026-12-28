@@ -1,13 +1,16 @@
 import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { cancelPaidSubscriptions } from '@/lib/creemCancel';
+import { rememberDeletedEmail } from '@/lib/deletedEmail';
+import { collectAccountFiles, removeAccountFiles } from '@/lib/accountFiles';
+import { erasePersonalData, closeOwnTeam } from '@/lib/erasePersonalData';
 
 /**
  * Soft-deletes a user:
  * - Deletes their personal workspace (projects, quotes, surveys, pre-checks, clients) and public website
  * - Removes them from all collectives
- * - Anonymizes their profile (UUID kept for FK integrity)
- * - Bans them in Supabase Auth (can't log in, UUID preserved)
+ * - Soft-deletes the sign-in (the address is free again, the UUID stays) and anonymizes the profile
+ * - Keeps the address for 12 months, so that it gets no second free trial
  *
  * Collective contributions (diary entries, invoices, etc.) are kept intact,
  * attributed to "Törölt felhasználó".
@@ -18,12 +21,27 @@ export async function softDeleteUser(userId) {
   // ── 0. Stop the billing: throws, and nothing is deleted, if Creem refuses ────
   await cancelPaidSubscriptions(admin, userId);
 
+  // Kept first: once the sign-in is gone the address cannot be read again
+  const { data: auth, error: authError } = await admin.auth.admin.getUserById(userId);
+  if (authError) throw new Error(`The account was not deleted: ${authError.message}`);
+  const email = auth?.user?.email;
+  await rememberDeletedEmail(admin, userId, email);
+
   // ── 1. Delete personal workspace data ────────────────────────────────────────
 
-  const { data: personalProjects } = await admin
-    .from('projects').select('id').eq('owner_id', userId).is('collective_id', null);
-  const projectIds = (personalProjects || []).map(p => p.id);
-
+  const list = async table => {
+    const { data, error } = await admin.from(table).select('id').eq('owner_id', userId).is('collective_id', null);
+    if (error) throw new Error(`The account was not deleted: ${error.message}`);
+    return (data || []).map(row => row.id);
+  };
+  const projectIds = await list('projects');
+  const quoteIds = await list('quotes');
+  const surveyIds = await list('surveys');
+  const files = await collectAccountFiles(admin, userId, { projectIds, quoteIds, surveyIds });
+  if (projectIds.length + quoteIds.length + surveyIds.length) {
+    const { error } = await admin.from('media_items').delete().in('document_id', [...projectIds, ...quoteIds, ...surveyIds]);
+    if (error) throw new Error(`The account was not deleted: ${error.message}`);
+  }
   if (projectIds.length) {
     await admin.from('invoice_section_splits').delete().in('project_id', projectIds);
     await admin.from('payment_plan_items').delete().in('project_id', projectIds);
@@ -35,19 +53,11 @@ export async function softDeleteUser(userId) {
     await admin.from('projects').delete().in('id', projectIds);
   }
 
-  const { data: personalQuotes } = await admin
-    .from('quotes').select('id').eq('owner_id', userId).is('collective_id', null);
-  const quoteIds = (personalQuotes || []).map(q => q.id);
-
   if (quoteIds.length) {
     await admin.from('quote_entries').delete().in('quote_id', quoteIds);
     await admin.from('quote_sections').delete().in('quote_id', quoteIds);
     await admin.from('quotes').delete().in('id', quoteIds);
   }
-
-  const { data: personalSurveys } = await admin
-    .from('surveys').select('id').eq('owner_id', userId).is('collective_id', null);
-  const surveyIds = (personalSurveys || []).map(s => s.id);
 
   if (surveyIds.length) {
     await admin.from('survey_entries').delete().in('survey_id', surveyIds);
@@ -77,12 +87,17 @@ export async function softDeleteUser(userId) {
   // Reviews carry the reviewer's name: take them off with the account
   await admin.from('client_reviews').update({ deleted_at: new Date().toISOString(), status: 'rejected' }).eq('owner_id', userId);
 
+  await erasePersonalData(admin, userId, email);
+
   // ── 2. Remove from all collectives ───────────────────────────────────────────
+  await closeOwnTeam(admin, userId);
   await admin.from('collective_members').delete().eq('user_id', userId);
 
-  // ── 3. Ban auth user (preserves UUID, blocks login) ──────────────────────────
-  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' });
-  if (banError) throw new Error(`Data removed, but sign-in is not blocked: ${banError.message}`);
+  // ── 3. Soft-delete the sign-in: hashed by Supabase, so the address can register again ──
+  if (email?.includes('@')) {
+    const { error } = await admin.auth.admin.deleteUser(userId, true);
+    if (error) throw new Error(`Data removed, but the sign-in is not: ${error.message}`);
+  }
 
   // ── 4. Anonymize profile ─────────────────────────────────────────────────────
   const { error: profileError } = await admin.from('profiles').update({
@@ -99,9 +114,13 @@ export async function softDeleteUser(userId) {
     terms_pdf_url:         null,
     terms_pdf_name:        null,
     terms_pdf_uploaded_at: null,
+    phone: null, bank_account: null, bank_name: null, iban: null, bic: null,
+    offer_terms_text: null, creem_customer_id: null,
     active_collective_id:  null,
     scheduled_deletion_at: null,
     deleted_at:            new Date().toISOString(),
   }).eq('id', userId);
   if (profileError) throw new Error(`The account was not deleted: ${profileError.message}`);
+
+  await removeAccountFiles(admin, files);
 }

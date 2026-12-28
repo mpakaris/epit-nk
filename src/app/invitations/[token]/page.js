@@ -67,7 +67,7 @@ export default function InvitationPage({ params }) {
     const authError = new URLSearchParams(window.location.search).get('auth_error');
     if (!authError) return;
     if (authError === 'user_banned') {
-      setFormError('Ezzel a fiókkal nem lehet belépni. Kérdés esetén írj nekünk: hello@okosszaki.hu.');
+      setFormError('Ez a fiók le van tiltva. Kérjük, vedd fel a kapcsolatot az ügyfélszolgálattal, vagy regisztrálj e-mail és jelszó segítségével.');
     } else {
       setFormError(`Hitelesítési hiba: ${authError}`);
     }
@@ -139,7 +139,6 @@ export default function InvitationPage({ params }) {
       if (!regRes.ok) {
         if (regData.error === 'RETRACTED') setPageState('retracted');
         else if (regData.error === 'ALREADY_EXISTS') { setFormError('Ez az e-mail cím már regisztrálva van. Kérjük, jelentkezz be.'); setPageState('login'); }
-        else if (regData.error === 'ACCOUNT_DELETED') setFormError('Az ehhez a címhez tartozó fiókot törölték, ezért nem lehet újra regisztrálni. Kérdés esetén: hello@okosszaki.hu.');
         else setFormError(regData.error || 'Hiba a regisztráció során.');
         setSubmitting(false);
         return;

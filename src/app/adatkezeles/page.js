@@ -93,6 +93,7 @@ export default function AdatkezelesPage() {
             ['Üzleti adatok', '(b) Szerződés teljesítése', 'A platform funkciók nyújtása'],
             ['Számlafotók (OCR)', '(a) Hozzájárulás', 'Automatikus szövegkivonat – a felhasználó döntése alapján'],
             ['Technikai naplók', '(f) Jogos érdek', 'Biztonsági monitoring, hibakeresés'],
+            ['Törölt fiók e-mail-címe (12 hónap)', '(f) Jogos érdek', 'Az ingyenes próbaidő ismételt igénybevételének megakadályozása'],
             ['GDPR hozzájárulás időbélyeg', '(c) Jogi kötelezettség', 'Megfelelőség igazolása'],
           ].map(([a, b, c]) => (
             <tr key={a}>
@@ -143,8 +144,8 @@ export default function AdatkezelesPage() {
       {/* 5 */}
       <h2 style={S.h2}>5. Adatmegőrzési idők</h2>
       <ul style={S.ul}>
-        <li style={S.li}><strong>Fiókadatok:</strong> a fiók törléséig, majd 30 napig (visszavonható törlés)</li>
-        <li style={S.li}><strong>Törölt fiók e-mail-címe:</strong> megőrizzük, hogy ugyanazzal a címmel ne lehessen újra regisztrálni</li>
+        <li style={S.li}><strong>Fiókadatok:</strong> a fiók törléséig; törléskor a személyes adatokat azonnal töröljük</li>
+        <li style={S.li}><strong>Törölt fiók e-mail-címe:</strong> a törléstől számított 12 hónapig, kizárólag a visszaélés (ismételt ingyenes próbaidő) megelőzésére, utána töröljük. A számlákat a törvényi ideig őrizzük, a közös csapatban rögzített bejegyzések név nélkül megmaradnak.</li>
         <li style={S.li}><strong>Feltöltött fájlok:</strong> a felhasználó által való törlésig, illetve a fiók megszűnéséig</li>
         <li style={S.li}><strong>Audit naplók:</strong> 12 hónap</li>
         <li style={S.li}><strong>Pénzügyi adatok (számlák):</strong> 8 év (a számvitelről szóló 2000. évi C. törvény alapján)</li>

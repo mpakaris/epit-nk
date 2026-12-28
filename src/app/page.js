@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import AuthModal from '@/components/AuthModal';
 import CookieBanner from '@/components/CookieBanner';
-import AuthErrorNotice from '@/components/AuthErrorNotice';
 import LandingRedesign from '@/components/landing/LandingRedesign';
 import { useLandingLocale } from '@/hooks/useLandingLocale';
 import { LANDING_I18N } from '@/lib/landingI18n';
@@ -39,7 +38,6 @@ export default function HomePage() {
       <LandingRedesign locale={locale} onLocale={setLocale} onAuth={setAuthView} />
       {authView && <AuthModal onClose={() => setAuthView(null)} initialView={authView} />}
       <CookieBanner />
-      <AuthErrorNotice locale={locale} />
     </>
   );
 }

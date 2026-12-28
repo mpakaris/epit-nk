@@ -4,7 +4,6 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
-import { deletedAccountId } from '@/lib/deletedAccounts';
 
 // Creates a confirmed user account for an invitation without requiring email confirmation,
 // and immediately accepts the invitation — all in one atomic server-side call.
@@ -30,9 +29,6 @@ export async function POST(req, { params }) {
   const { name, password } = await req.json();
   if (!name?.trim())    return Response.json({ error: 'Name is required' }, { status: 400 });
   if (!password || password.length < 8) return Response.json({ error: 'Password must be at least 8 characters' }, { status: 400 });
-
-  // A deleted account's address may not register again
-  if (await deletedAccountId(admin, inv.email)) return Response.json({ error: 'ACCOUNT_DELETED' }, { status: 403 });
 
   // Check if account already exists
   const { data: existing } = await admin

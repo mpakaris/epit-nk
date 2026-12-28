@@ -26,7 +26,7 @@ export async function POST(request) {
       await logAudit({ ...entry, action: 'User deletion failed', details: { error: err.message } });
       return Response.json({ error: err.message }, { status: 500 });
     }
-    await logAudit({ ...entry, action: 'User deleted by admin', details: { deleted_count: 1 } });
+    await logAudit({ ...entry, targetName: null, action: 'User deleted by admin', details: { deleted_count: 1 } });
     return Response.json({ ok: true, deleted: 1, users: [{ email: profile.email, success: true }] });
   }
 

@@ -1699,7 +1699,7 @@
     "dangerZone": "Veszélyes zóna",
     "deleteAccount": "Fiók törlése",
     "deleteConfirmPrompt": "A megerősítéshez írd be: TÖRLÉS",
-    "deleteEmailKept": "A törölt fiók e-mail címével később nem lehet újra regisztrálni.",
+    "deleteEmailKept": "Ugyanezzel az e-mail címmel később újra regisztrálhatsz, de új ingyenes próbaidő nélkül.",
     "deleteAccountFinal": "Fiók végleges törlése",
     "firstName": "Keresztnév",
     "lastName": "Vezetéknév",

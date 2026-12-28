@@ -5,6 +5,10 @@
       "schedule": "0 3 * * *"
     },
     {
+      "path": "/api/cron/purge-expired-data",
+      "schedule": "30 3 * * *"
+    },
+    {
       "path": "/api/cron/notify-trial-expiry",
       "schedule": "0 8 * * *"
     }

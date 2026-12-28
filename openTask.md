@@ -560,5 +560,7 @@ Videos are stored as filmed, so the 10 MB limit fits only a few seconds of phone
 - [ ] The host must run ffmpeg and a background worker; check its proxy's request size limit too.
 - [ ] Decide whether to re-code the videos already stored.
 - Not recommended: re-coding in the phone's browser (support differs, slow on older phones, fails if the screen locks).
-- [ ] Deleted-address list: Gmail dots and +aliases count as new addresses; taking an address off the list means changing the auth user by hand.
 - [ ] Start page: the cookie banner covers the buttons of a pop-up until it is dismissed.
+- [ ] Deleted accounts: Gmail dots and +aliases get a new trial. Copies of mails stay at Resend and in the BCC mailbox.
+- [ ] Privacy page promises audit logs are kept 12 months; nothing deletes them.
+- [ ] A late Creem event without a userId falls back to the email and would reach a re-registered account: test a late cancel.

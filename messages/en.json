@@ -1780,7 +1780,7 @@
     "dangerZone": "Danger zone",
     "deleteAccount": "Delete account",
     "deleteConfirmPrompt": "To confirm, type DELETE",
-    "deleteEmailKept": "A deleted account’s email address cannot be registered again.",
+    "deleteEmailKept": "You can register again with the same email address later, but without a new free trial.",
     "deleteAccountFinal": "Permanently delete account",
     "firstName": "First name",
     "lastName": "Last name",

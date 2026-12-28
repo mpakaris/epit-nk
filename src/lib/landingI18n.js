@@ -40,8 +40,6 @@ export const LANDING_I18N = {
 
 export const AUTH_I18N = {
   hu: {
-    blockedTitle: "Ezzel a fiókkal nem lehet belépni",
-    blockedMessage: "Az ehhez az e-mail címhez tartozó OkosSzaki fiókot törölték, ezért ezzel a címmel nem hozható létre új fiók. Ha kérdésed van, írj nekünk: hello@okosszaki.hu.",
     close: 'Bezárás',
     titles:       { login: 'Bejelentkezés', register: 'Regisztráció', forgot: 'Elfelejtett jelszó', confirm: 'E-mail megerősítés' },
     subtitle:     'OkosSzaki fiók',
@@ -91,8 +89,6 @@ export const AUTH_I18N = {
     pwd2Ph:       '••••••••',
   },
   de: {
-    blockedTitle: "Anmeldung mit diesem Konto nicht möglich",
-    blockedMessage: "Das OkosSzaki-Konto zu dieser Adresse wurde gelöscht. Deshalb kann damit kein neues Konto angelegt werden. Bei Fragen schreib uns: hello@okosszaki.hu.",
     close: 'Schließen',
     titles:       { login: 'Anmelden', register: 'Registrieren', forgot: 'Passwort vergessen', confirm: 'E-Mail bestätigen' },
     subtitle:     'OkosSzaki-Konto',
@@ -142,8 +138,6 @@ export const AUTH_I18N = {
     pwd2Ph:       '••••••••',
   },
   en: {
-    blockedTitle: "You cannot sign in with this account",
-    blockedMessage: "The OkosSzaki account for this address was deleted, so no new account can be made with it. Questions? Write to us: hello@okosszaki.hu.",
     close: 'Close',
     titles:       { login: 'Log in', register: 'Register', forgot: 'Forgot password', confirm: 'Email confirmation' },
     subtitle:     'OkosSzaki account',

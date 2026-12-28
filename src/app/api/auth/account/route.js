@@ -59,7 +59,7 @@ export async function DELETE() {
 
   await logAudit({ userId: user.id, userName: profile.display_name || profile.email || '', action: 'Account deletion initiated', targetType: 'account', targetId: user.id, targetName: profile.email });
   await softDeleteUser(user.id);
-  await logAudit({ userId: user.id, userName: profile.display_name || profile.email || '', action: 'Account deleted', targetType: 'account', targetId: user.id, targetName: profile.email });
+  await logAudit({ userId: user.id, userName: 'Törölt felhasználó', action: 'Account deleted', targetType: 'account', targetId: user.id });
 
   // Sign out the session
   await supabase.auth.signOut();
