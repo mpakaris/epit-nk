@@ -1,3 +1,5 @@
+import { logAudit } from '@/lib/audit';
+import { updateProposal, removeProposal } from '@/lib/itemProposal';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { openaiChat } from '@/lib/aiService';
@@ -16,7 +18,7 @@ const MODEL = 'gpt-6.2-sol';
 
 async function fetchExistingItems(admin, surveyId, entryId) {
   const { data } = await admin.from('survey_entry_items')
-    .select('id, description, entry_type, unit, quantity, sort_order, created_by, suggested_unit_price_huf, is_price_estimated')
+    .select('id, description, entry_type, unit, quantity, sort_order, created_by, suggested_unit_price_huf, suggested_price_huf, is_price_estimated')
     .eq('survey_id', surveyId)
     .eq('entry_id', entryId)
     .eq('is_confirmed', true)
@@ -125,13 +127,19 @@ ${LABOUR_RULES}`;
     ? `Jelenlegi tételek (id-vel — ezekre hivatkozhatsz a diff-ben):\n${existingItems.map(i => `- id:"${i.id}" | ${i.entry_type} | ${i.quantity} ${i.unit} | "${i.description}"`).join('\n')}`
     : 'Még nincsenek tételek ebben a helyiségben.';
 
+  // Unreviewed additions are not in the list above; naming them stops the AI adding them twice
+  const { data: waiting } = await admin.from('survey_entry_items')
+    .select('description').eq('survey_id', surveyId).eq('entry_id', entryId).eq('is_confirmed', false);
+
   const context = contextBlock({ own: own.text, defaults, past });
+  const waitingForPrompt = waiting?.length ? `\nMár javasolt, jóváhagyásra vár (ne add hozzá újra): ${waiting.map(i => userText(i.description, 200)).join('; ')}` : '';
+
   const userPrompt = `Helyiség: ${userText(entry.name, 300)}${dimParts.length ? ` (${dimParts.join(', ')})` : ''}
 Feladat leírása:
 ${userText(entry.description || '(nincs leírás — a helyiség nevéből következtess)')}
 ${deltaPrompt ? `\nA VÁLLALKOZÓ MOST EZT KÉRI: "${deltaPrompt}"` : ''}
 
-${existingForPrompt}
+${existingForPrompt}${waitingForPrompt}
 
 ${context}
 
@@ -184,14 +192,14 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
   // ── Apply removes ─────────────────────────────────────────────────────────────
   const validExistingIds = new Set(existingItems.filter(i => manages || i.created_by === user.id).map(i => i.id));
   const safeRemoveIds = toRemove.filter(id => validExistingIds.has(id));
-  if (safeRemoveIds.length) {
-    const { error: removeErr } = await admin.from('survey_entry_items').delete().in('id', safeRemoveIds);
-    if (removeErr) return Response.json({ error: removeErr.message }, { status: 500 });
-  }
+  // Nothing existing changes here: the contractor accepts or rejects each proposal
+  const proposals = new Map(safeRemoveIds.map(id => [id, removeProposal]));
+  const updates = new Map();
+  for (const upd of toUpdate) updates.set(upd.id, { ...updates.get(upd.id), ...upd });
 
-  // ── Apply updates ─────────────────────────────────────────────────────────────
-  for (const upd of toUpdate) {
-    if (!validExistingIds.has(upd.id)) continue;
+  // ── Propose updates ───────────────────────────────────────────────────────────
+  for (const upd of updates.values()) {
+    if (!validExistingIds.has(upd.id) || safeRemoveIds.includes(upd.id)) continue;
     const existing = existingItems.find(i => i.id === upd.id);
     const patch = {};
     if (upd.description) patch.description = upd.description.trim();
@@ -220,9 +228,14 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
         patch.suggested_price_huf      = null;
       }
     }
-    if (Object.keys(patch).length) {
-      await admin.from('survey_entry_items').update(patch).eq('id', upd.id);
-    }
+    const proposal = updateProposal(existing, patch);
+    if (proposal) proposals.set(upd.id, proposal);
+  }
+
+  // A newer proposal replaces an older one
+  for (const [itemId, proposed_change] of proposals) {
+    const { error } = await admin.from('survey_entry_items').update({ proposed_change }).eq('id', itemId);
+    if (error) return Response.json({ error: error.message }, { status: 500 });
   }
 
   // ── Insert new items ──────────────────────────────────────────────────────────
@@ -271,5 +284,7 @@ Válasz KIZÁRÓLAG ebben a JSON formátumban:
   const confirmed = (allItems || []).filter(i => i.is_confirmed);
   const pending   = (allItems || []).filter(i => !i.is_confirmed);
 
-  return Response.json({ items: allItems || [], confirmed, pending, added: inserted?.length || 0, updated: toUpdate.length, removed: safeRemoveIds.length });
+  logAudit({ entityId: survey.collective_id || user.id, userId: user.id, userName: '', action: 'Survey items AI-suggested', targetType: 'survey_entry', targetId: entryId, details: { surveyId, added: inserted?.length || 0, proposed: proposals.size } });
+
+  return Response.json({ items: allItems || [], confirmed, pending, added: inserted?.length || 0, proposed: proposals.size });
 }

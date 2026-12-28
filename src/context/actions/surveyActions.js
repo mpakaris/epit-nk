@@ -244,7 +244,7 @@ export function makeSurveyActions({
     throwOnError(res, data, 'Hiba a tétel módosításakor');
     setSurveyItemsBySurvey(prev => ({
       ...prev,
-      [surveyId]: (prev[surveyId] || []).map(i => i.id === itemId ? data.item : i),
+      [surveyId]: (prev[surveyId] || []).map(i => i.id === itemId ? data.item ?? i : i),
     }));
     return data.item;
   };
@@ -257,6 +257,15 @@ export function makeSurveyActions({
       ...prev,
       [surveyId]: (prev[surveyId] || []).filter(i => i.id !== itemId),
     }));
+  };
+
+  // Accept or reject one AI suggestion: a new item, or a proposed change to an existing one
+  const reviewSuggestion = async (surveyId, item, accept) => {
+    if (!item.proposed_change)
+      return accept ? updateSurveyItem(surveyId, item.id, { is_confirmed: true }) : deleteSurveyItem(surveyId, item.id);
+    const data = await updateSurveyItem(surveyId, item.id, { proposal: accept ? 'accept' : 'reject', expected: item.proposed_change });
+    if (!data) setSurveyItemsBySurvey(prev => ({ ...prev, [surveyId]: (prev[surveyId] || []).filter(i => i.id !== item.id) }));
+    return data;
   };
 
   const generateSurveyEntryItems = async (surveyId, entryId, { deltaPrompt, includeProducts = false } = {}) => {
@@ -308,7 +317,7 @@ export function makeSurveyActions({
     createSurvey, cacheSurvey, updateSurvey, deleteSurvey,
     fetchSurveyMedia, uploadSurveyMedia, deleteSurveyMedia,
     createSurveyEntry, updateSurveyEntry, deleteSurveyEntry,
-    createSurveyItem, updateSurveyItem, deleteSurveyItem, generateSurveyEntryItems,
+    createSurveyItem, updateSurveyItem, deleteSurveyItem, reviewSuggestion, generateSurveyEntryItems,
     createSurveyDrawing, deleteSurveyDrawing,
   };
 }

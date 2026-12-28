@@ -6,6 +6,7 @@ import { useState, useRef } from 'react';
 import { SURVEY_BG } from './surveyItemShared';
 import { ItemExtras } from '@/components/mobile/ItemExtras';
 import { ItemPriceLine } from '@/components/mobile/ItemPriceLine';
+import { suggestionView } from '@/lib/itemProposal';
 import SheetActions from '@/components/mobile/SheetActions';
 
 const TYPE_KEY = { material: 'itemsTypeAnyag', labour: 'itemsTypeMunkadij', equipment: 'itemsTypeEszkozberles', transport: 'itemsTypeSzallitas', other: 'itemsTypeEgyeb' };
@@ -99,7 +100,8 @@ export function SwipeToDismiss({ onDismiss, children }) {
   );
 }
 
-export function PendingItemRow({ item, onAccept, onDismiss }) {
+export function PendingItemRow({ item: stored, onAccept, onDismiss }) {
+  const { kind, item, before } = suggestionView(stored);
   const tM   = useTranslations('mobilePods');
   const t    = useTranslations('surveyDetail');
   const type = inferType(item);
@@ -114,8 +116,9 @@ export function PendingItemRow({ item, onAccept, onDismiss }) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
           </div>
           <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.35 }}>{item.description}</div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>{t(TYPE_KEY[type] || TYPE_KEY.other)}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#0E1116', lineHeight: 1.35, textDecoration: kind === 'remove' ? 'line-through' : 'none' }}>{item.description}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68', marginTop: 2 }}>{[kind === 'remove' && tM('proposalRemove'), kind === 'update' && tM('proposalUpdate'), t(TYPE_KEY[type] || TYPE_KEY.other)].filter(Boolean).join(' · ')}</div>
+            {before && <div style={{ fontSize: 12, fontWeight: 600, color: '#5A5F68' }}>{tM('proposalWas', { value: [before.description, before.quantity != null && `${Number(before.quantity).toLocaleString('hu-HU')} ${before.unit || ''}`.trim()].filter(Boolean).join(', ') })}</div>}
           </div>
           <div style={{ flexShrink: 0, paddingTop: 1, fontSize: 15, fontWeight: 700, color: m.fg, whiteSpace: 'nowrap' }}>
             {item.quantity != null ? Number(item.quantity).toLocaleString('hu-HU') : ''}

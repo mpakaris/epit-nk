@@ -25,6 +25,7 @@ import { useReadOnlyUpgrade } from '@/hooks/useReadOnlyUpgrade';
 import { ReadOnlyUpgradeMobileProvider } from '@/context/ReadOnlyUpgradeContext';
 import Sheet from '@/components/mobile/Sheet';
 import { ItemSheet } from './ItemsMobile';
+import { isSuggestion } from '@/lib/itemProposal';
 import TemplatePicker from '@/app/[locale]/ajanlatok/mobile/TemplatePicker';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { useDocumentTransfer } from '@/hooks/useDocumentTransfer';
@@ -122,7 +123,7 @@ function SurveyDetailMobileInner() {
     fetchSurveyMedia, uploadSurveyMedia, deleteSurveyMedia,
     createSurveyEntry, updateSurveyEntry, deleteSurveyEntry,
     createSurveyDrawing, deleteSurveyDrawing,
-    createSurveyItem, updateSurveyItem, deleteSurveyItem,
+    createSurveyItem, updateSurveyItem, deleteSurveyItem, reviewSuggestion,
     generateSurveyEntryItems,
     logout,
   } = useApp();
@@ -719,9 +720,9 @@ function SurveyDetailMobileInner() {
                   onToggle={() => setOpenRoomId(prev => prev === entry.id ? null : entry.id)}
                   onMore={() => { setActiveRoomId(entry.id); setActiveRoomName(entry.name); setSheet('room'); }}
                   items={surveyItems.filter(it => it.entry_id === entry.id && it.is_confirmed)}
-                  pending={surveyItems.filter(it => it.entry_id === entry.id && !it.is_confirmed)}
-                  onAccept={(list) => reviewItems(list, it => updateSurveyItem(id, it.id, { is_confirmed: true }))}
-                  onReject={(list) => reviewItems(list, it => deleteSurveyItem(id, it.id))}
+                  pending={surveyItems.filter(it => it.entry_id === entry.id && isSuggestion(it))}
+                  onAccept={(list) => reviewItems(list, it => reviewSuggestion(id, it, true))}
+                  onReject={(list) => reviewItems(list, it => reviewSuggestion(id, it, false))}
                   onAddItem={() => { if (guardReadOnly()) return; setItemSheet({ mode: 'add', entryId: entry.id }); }}
                   onEditItem={(item) => { if (!mayChange(item)) return tellOwnerOnly(); if (guardReadOnly()) return; setItemSheet({ mode: 'edit', item, entryId: entry.id }); }}
                   onDeleteItem={(item) => { if (!mayChange(item)) return tellOwnerOnly(); if (guardReadOnly()) return; deleteSurveyItem(id, item.id).catch(() => {}); }}

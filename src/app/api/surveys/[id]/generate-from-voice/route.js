@@ -101,7 +101,7 @@ export async function POST(request, { params }) {
       unit:                      item.unit,
       entry_type:                item.entry_type,
       source:                    'user_note',
-      is_confirmed:              true,
+      is_confirmed:              false, // the contractor reviews every AI item
       sort_order:                j,
       suggested_unit_price_huf:  item.suggested_unit_price_huf,
       suggested_price_huf:       item.suggested_price_huf,

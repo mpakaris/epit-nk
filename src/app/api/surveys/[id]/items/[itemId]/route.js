@@ -1,3 +1,4 @@
+import { CONTENT_FIELDS, patchOf, sameProposal } from '@/lib/itemProposal';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
@@ -40,7 +41,7 @@ export async function PUT(request, { params }) {
     return Response.json({ error: 'Ez a dokumentum csak olvasható. Prémium csomagra váltva újra szerkeszthetővé válik.', read_only: true }, { status: 403 });
 
   const { data: existing } = await ctx.admin.from('survey_entry_items')
-    .select('created_by').eq('id', itemId).eq('survey_id', surveyId).maybeSingle();
+    .select('created_by, proposed_change').eq('id', itemId).eq('survey_id', surveyId).maybeSingle();
   if (!existing) return Response.json({ error: 'Tétel nem található' }, { status: 404 });
 
   const canEdit = ctx.isSuperAdmin || ctx.isKollektivOwner || existing.created_by === ctx.user.id;
@@ -52,10 +53,26 @@ export async function PUT(request, { params }) {
   const frozen = await checkCollectiveStatus(ctx.admin, ctx.survey?.collective_id);
   if (frozen) return frozen;
 
-  const body = await request.json();
+  let body = await request.json();
+  if (body.proposal) {
+    // The server applies what it stored, and only if it is still what the user saw
+    if (!existing.proposed_change || !sameProposal(existing.proposed_change, body.expected))
+      return Response.json({ error: 'A javaslat időközben megváltozott. Frissítse az oldalt.' }, { status: 409 });
+    const accepted = body.proposal === 'accept';
+    if (accepted && existing.proposed_change.action === 'remove') {
+      const { error } = await ctx.admin.from('survey_entry_items').delete().eq('id', itemId).eq('survey_id', surveyId);
+      if (error) return Response.json({ error: error.message }, { status: 400 });
+      logAudit({ entityId: ctx.survey?.collective_id || ctx.user.id, userId: ctx.user.id, userName: ctx.profile.display_name || '', action: 'Survey item deleted', targetType: 'survey_item', targetId: itemId, details: { proposal: 'accept' } });
+      return Response.json({ removed: true });
+    }
+    body = { ...(accepted ? patchOf(existing.proposed_change) : {}), proposed_change: null };
+  } else {
+    delete body.proposed_change; // only the AI route writes proposals
+    if (CONTENT_FIELDS.some(k => k in body)) body.proposed_change = null;
+  }
   const allowed = ['description', 'quantity', 'unit', 'notes', 'entry_type', 'is_confirmed', 'sort_order',
     'suggested_unit_price_huf', 'suggested_price_huf', 'is_price_estimated',
-    'pricing_product_id', 'pricing_product_name', 'pricing_product_url', 'pricing_product_image_url'];
+    'pricing_product_id', 'pricing_product_name', 'pricing_product_url', 'pricing_product_image_url', 'proposed_change'];
   const update = {};
   for (const k of allowed) if (k in body) update[k] = body[k];
   if ('description' in update) {

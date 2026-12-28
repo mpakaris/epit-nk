@@ -1,5 +1,6 @@
 'use client';
 
+import { isSuggestion } from '@/lib/itemProposal';
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useReadOnlyUpgradeContext } from '@/context/ReadOnlyUpgradeContext';
@@ -54,7 +55,7 @@ export function SectionPod({
   const isMenuOpen = openMenuId === entry.id;
   const roomItems  = allItems.filter(item => item.entry_id === entry.id);
   const entryItems = roomItems.filter(item => item.is_confirmed !== false);
-  const pending    = roomItems.filter(item => item.is_confirmed === false);
+  const pending    = roomItems.filter(isSuggestion);
   const area       = entryArea(entry);
 
   useEffect(() => {

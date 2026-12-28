@@ -234,7 +234,7 @@ export function AppProvider({ children }) {
   const { createClient, updateClient, deleteClient } =
     makeClientActions({ clients, setClients, uid, isEffectiveSuperAdmin: isSuperAdmin });
 
-  const { createSurvey, cacheSurvey, updateSurvey, deleteSurvey, fetchSurveyMedia, uploadSurveyMedia, deleteSurveyMedia, createSurveyEntry, updateSurveyEntry, deleteSurveyEntry, createSurveyItem, updateSurveyItem, deleteSurveyItem, generateSurveyEntryItems, createSurveyDrawing, deleteSurveyDrawing } =
+  const { createSurvey, cacheSurvey, updateSurvey, deleteSurvey, fetchSurveyMedia, uploadSurveyMedia, deleteSurveyMedia, createSurveyEntry, updateSurveyEntry, deleteSurveyEntry, createSurveyItem, updateSurveyItem, deleteSurveyItem, reviewSuggestion, generateSurveyEntryItems, createSurveyDrawing, deleteSurveyDrawing } =
     makeSurveyActions({ surveys, surveyEntriesBySurvey, surveyDrawingsBySurvey, surveyItemsBySurvey, setSurveys, setSurveyMediaBySurvey, setSurveyEntriesBySurvey, setSurveyLayoutsBySurvey, setSurveyDrawingsBySurvey, setSurveyItemsBySurvey, uid, isEffectiveSuperAdmin: isSuperAdmin, collectives, effectiveUser: currentUser, activeCollectiveId });
 
   const { createQuote, updateQuote, updateQuoteStatus, deleteQuote, cacheQuote, shareQuoteWith, unshareQuoteWith, createQuoteSection, updateQuoteSection, deleteQuoteSection, createQuoteEntry, updateQuoteEntry, deleteQuoteEntry, convertQuoteToProject } =
@@ -345,6 +345,7 @@ export function AppProvider({ children }) {
         deleteSurveyEntry,
         createSurveyItem,
         updateSurveyItem,
+        reviewSuggestion,
         deleteSurveyItem,
         generateSurveyEntryItems,
         // Project rooms

@@ -20,7 +20,7 @@ export default function AiLinesReview({ lines: proposed, hasEntries, busy, error
   const off = busy || !lines.length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, color: 'var(--text-primary)' }}>
       <b>{t('dictateGenerated', { count: lines.length })}</b>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: '50vh', overflowY: 'auto' }}>
         {proposed.map((e, i) => !rejected.has(i) && (

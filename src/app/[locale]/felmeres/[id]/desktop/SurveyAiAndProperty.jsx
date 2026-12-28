@@ -1,5 +1,6 @@
 'use client';
 
+import { suggestionView } from '@/lib/itemProposal';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Check, Loader2, Mic, Sparkles, X } from 'lucide-react';
@@ -221,22 +222,23 @@ export function Suggestions({ items, canAct, onAccept, onReject, typeLabel }) {
           </>
         )}
       </div>
-      {items.map(item => (
+      {items.map(suggestionView).map(({ kind, item, before }) => (
         <div key={item.id} className="dk-suggest-row">
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-            <b>{item.description}</b>
+            <b style={kind === 'remove' ? { textDecoration: 'line-through' } : undefined}>{item.description}</b>
             <span className="dk-m">
-              {[typeLabel(item), item.quantity != null && `${formatQuantity(item.quantity)} ${item.unit || ''}`.trim(), item.pricing_product_name].filter(Boolean).join(' · ')}
+              {[kind === 'remove' && t('proposalRemove'), kind === 'update' && t('proposalUpdate'), typeLabel(item), item.quantity != null && `${formatQuantity(item.quantity)} ${item.unit || ''}`.trim(), item.pricing_product_name].filter(Boolean).join(' · ')}
             </span>
+            {before && <span className="dk-m">{t('proposalWas', { value: [before.description, before.quantity != null && `${formatQuantity(before.quantity)} ${before.unit || ''}`.trim()].filter(Boolean).join(', ') })}</span>}
           </span>
           {canAct && (
             <>
               <button type="button" className="dk-btn dk-btn-l" style={{ width: 44, padding: 0, justifyContent: 'center' }} disabled={busy}
-                onClick={() => run(onReject, [item])} aria-label={`${t('itemsRejectBtn')}: ${item.description}`}>
+                onClick={() => run(onReject, items.filter(i => i.id === item.id))} aria-label={`${t('itemsRejectBtn')}: ${item.description}`}>
                 <X size={16} aria-hidden="true" />
               </button>
               <button type="button" className="dk-btn dk-btn-dark" style={{ width: 44, padding: 0, justifyContent: 'center' }} disabled={busy}
-                onClick={() => run(onAccept, [item])} aria-label={`${t('itemsAcceptBtn')}: ${item.description}`}>
+                onClick={() => run(onAccept, items.filter(i => i.id === item.id))} aria-label={`${t('itemsAcceptBtn')}: ${item.description}`}>
                 <Check size={16} aria-hidden="true" />
               </button>
             </>

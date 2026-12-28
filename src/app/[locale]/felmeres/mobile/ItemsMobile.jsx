@@ -13,6 +13,7 @@ import Sheet from '@/components/mobile/Sheet';
 import { apiFetch } from '@/lib/apiFetch';
 import { TYPE_META } from '@/components/mobile/itemTypeUi';
 import { ItemRow, PendingItemRow, inferType } from './ItemRows';
+import { isSuggestion } from '@/lib/itemProposal';
 export { SwipeToDismiss } from './ItemRows';
 import { ItemSheet, SURVEY_INK, TYPE_ORDER } from './ItemSheet';
 export { ItemSheet } from './ItemSheet';
@@ -53,7 +54,7 @@ function ItemsMobileInner() {
     loading, dataReady, surveys,
     surveyEntriesBySurvey, surveyItemsBySurvey,
     fetchSurveyMedia,
-    createSurveyItem, updateSurveyItem, deleteSurveyItem,
+    createSurveyItem, updateSurveyItem, deleteSurveyItem, reviewSuggestion,
     generateSurveyEntryItems, updateSurveyEntry, 
   } = useApp();
   const { allowed: canUseTemplates } = useFeatureGate('templates_default');
@@ -79,7 +80,7 @@ function ItemsMobileInner() {
   const entry   = entries.find(e => e.id === entryId);
   const allItems    = (surveyItemsBySurvey[surveyId] || []).filter(i => i.entry_id === entryId);
   const confirmed   = allItems.filter(i => i.is_confirmed);
-  const suggestions = allItems.filter(i => !i.is_confirmed);
+  const suggestions = allItems.filter(isSuggestion);
 
   // Holistic flat list sorted by sort_order — used when pending items exist
   const holisticItems = [...allItems].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
@@ -205,13 +206,13 @@ function ItemsMobileInner() {
   const handleAcceptAll = async () => {
     if (isReadOnly) { openUpgrade(); return; }
     await Promise.allSettled(
-      suggestions.map(i => updateSurveyItem(surveyId, i.id, { is_confirmed: true }).catch(() => {}))
+      suggestions.map(i => reviewSuggestion(surveyId, i, true).catch(() => {}))
     );
   };
 
   const rejectAll = async () => {
     await Promise.allSettled(
-      suggestions.map(i => deleteSurveyItem(surveyId, i.id).catch(() => {}))
+      suggestions.map(i => reviewSuggestion(surveyId, i, false).catch(() => {}))
     );
   };
 
@@ -222,6 +223,7 @@ function ItemsMobileInner() {
 
   const handleRejectOne = (item) => {
     if (isReadOnly) { openUpgrade(); return; }
+    if (item.proposed_change) return reviewSuggestion(surveyId, item, false); // nothing gets deleted
     askDelete(() => deleteSurveyItem(surveyId, item.id), { name: item.description });
   };
 
@@ -398,13 +400,13 @@ function ItemsMobileInner() {
               {/* Interleaved list: confirmed cards + pending teal cards */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {holisticItems.map(item =>
-                  item.is_confirmed ? (
+                  !isSuggestion(item) ? (
                     <ItemRow key={item.id} item={item} onEdit={openEdit} />
                   ) : (
                     <PendingItemRow
                       key={item.id}
                       item={item}
-                      onAccept={() => updateSurveyItem(surveyId, item.id, { is_confirmed: true })}
+                      onAccept={() => reviewSuggestion(surveyId, item, true)}
                       onDismiss={() => handleRejectOne(item)}
                     />
                   )

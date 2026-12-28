@@ -73,7 +73,7 @@ function SurveyDetailDesktopInner() {
     surveyEntriesBySurvey, surveyLayoutsBySurvey, surveyDrawingsBySurvey,
     fetchSurveyMedia, uploadSurveyMedia,
     createSurveyEntry, updateSurveyEntry, deleteSurveyEntry,
-    createSurveyItem, updateSurveyItem, deleteSurveyItem,
+    createSurveyItem, updateSurveyItem, deleteSurveyItem, reviewSuggestion,
     contextSwitching,
   } = useApp();
   const { allowed: canUseTemplates } = useFeatureGate('templates_default');
@@ -267,8 +267,8 @@ function SurveyDetailDesktopInner() {
     const failed = results.find(r => r.status === 'rejected');
     if (failed) { if (handleReadOnly(failed.reason)) return; setAlertModal({ message: failed.reason?.message }); }
   };
-  const acceptItems = (list) => reviewItems(() => Promise.allSettled(list.map(i => updateSurveyItem(id, i.id, { is_confirmed: true }))));
-  const rejectItems = (list) => reviewItems(() => Promise.allSettled(list.map(i => deleteSurveyItem(id, i.id))));
+  const acceptItems = (list) => reviewItems(() => Promise.allSettled(list.map(i => reviewSuggestion(id, i, true))));
+  const rejectItems = (list) => reviewItems(() => Promise.allSettled(list.map(i => reviewSuggestion(id, i, false))));
 
   const openAi = (entryId) => {
     if (guardReadOnly()) return;
