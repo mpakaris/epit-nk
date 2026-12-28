@@ -177,6 +177,11 @@ export default function SzakemberPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
+  // The page arrives after its data, too late for the browser to follow a link such as #contact
+  useEffect(() => {
+    if (data && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [data]);
+
   const _pageBgForEffect = data?.website ? (resolveTheme(data.website.theme).scheme.darkHero ? '#060a12' : '#eef0f2') : null;
   useEffect(() => {
     if (!_pageBgForEffect) return;
