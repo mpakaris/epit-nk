@@ -62,7 +62,7 @@ export async function POST(request, { params }) {
 
   const secCheck = await checkSectionLimit(ctx.admin, projectId, 'project_rooms', 'project_id', ctx.profile, !!ctx.project.collective_id);
   if (!secCheck.allowed)
-    return Response.json({ error: `Bázis csomagban projekthez maximum ${secCheck.limit} helyiség adható hozzá. Váltj Prémiumra a korlátlan használathoz.` }, { status: 403 });
+    return Response.json({ error: `Alap csomagban projekthez maximum ${secCheck.limit} szekció adható hozzá. Váltj Prémiumra a korlátlan használathoz.` }, { status: 403 });
 
   const body = await request.json();
   const { name, size_m2, work_types, description, quoted_amount_net, sort_order, source_section_id } = body;

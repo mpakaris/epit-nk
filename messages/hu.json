@@ -103,7 +103,7 @@
     "tiers": {
       "premium": "⭐ Prémium",
       "trial": "🎁 Próba",
-      "basic": "Bázis"
+      "basic": "Alap"
     },
     "workspaces": "Munkafelületek",
     "personal": "Személyes",
@@ -729,7 +729,7 @@
       "detailMeasCeilLabel": "Mennyezet",
       "detailMeasWallLabel": "Fal (nettó)",
       "detailPhotosBtn": "Fotók ({count})",
-      "photoAtLimit": "Max {limit} fotó (Bázis csomag)",
+      "photoAtLimit": "Max {limit} fotó (Alap csomag)",
       "detailActionsTitle": "Műveletek",
       "detailEditClient": "Szerkesztés",
       "detailExportPdf": "Exportálás PDF-be",
@@ -1831,7 +1831,7 @@
     "cancelErrorMsg": "Lemondás sikertelen.",
     "resumeErrorMsg": "Visszaállítás sikertelen.",
     "companyNameOptional": "(ha van)",
-    "planBasicName": "Bázis",
+    "planBasicName": "Alap",
     "planPremiumName": "Prémium",
     "planFree": "Ingyenes",
     "planFreeNote": "örökre",

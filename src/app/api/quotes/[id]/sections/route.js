@@ -65,7 +65,7 @@ export async function POST(request, { params }) {
 
   const secCheck = await checkSectionLimit(ctx.admin, quoteId, 'quote_sections', 'quote_id', ctx.profile, !!ctx.quote.collective_id);
   if (!secCheck.allowed)
-    return Response.json({ error: `Bázis csomagban ajánlathoz maximum ${secCheck.limit} szekció adható hozzá. Váltj Prémiumra a korlátlan használathoz.` }, { status: 403 });
+    return Response.json({ error: `Alap csomagban ajánlathoz maximum ${secCheck.limit} szekció adható hozzá. Váltj Prémiumra a korlátlan használathoz.` }, { status: 403 });
 
   const statusBlocked = await checkCollectiveStatus(ctx.admin, ctx.quote.collective_id);
   if (statusBlocked) return statusBlocked;

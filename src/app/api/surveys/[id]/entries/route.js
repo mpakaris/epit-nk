@@ -37,7 +37,7 @@ export async function POST(request, { params }) {
 
   const secCheck = await checkSectionLimit(ctx.admin, surveyId, 'survey_entries', 'survey_id', ctx.profile, !!ctx.survey.collective_id);
   if (!secCheck.allowed)
-    return Response.json({ error: `Bázis csomagban felméréshez maximum ${secCheck.limit} helyiség adható hozzá. Váltj Prémiumra a korlátlan használathoz.` }, { status: 403 });
+    return Response.json({ error: `Alap csomagban felméréshez maximum ${secCheck.limit} szekció adható hozzá. Váltj Prémiumra a korlátlan használathoz.` }, { status: 403 });
 
   const wNum = width_m  != null && width_m  !== '' ? Number(width_m)  : null;
   const lNum = length_m != null && length_m !== '' ? Number(length_m) : null;
