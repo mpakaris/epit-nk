@@ -50,6 +50,13 @@ export async function GET(request) {
   return Response.json({ website, sections: sections || [] });
 }
 
+// The database holds the rules for an address: unique, and only the characters a link can carry
+function slugFailure(error) {
+  if (error.code === '23505') return Response.json({ error: 'Ez a link már foglalt' }, { status: 409 });
+  if (error.code === '23514') return Response.json({ error: 'A link csak kisbetűt, számot és kötőjelet tartalmazhat, és legalább 3 karakter hosszú.' }, { status: 400 });
+  return Response.json({ error: 'A link mentése nem sikerült.' }, { status: 500 });
+}
+
 export async function POST(request) {
   const supabase = await createClient();
   const user = await getAuthedUser(supabase, null);
@@ -99,10 +106,11 @@ export async function POST(request) {
         .neq('id', existing.id)
         .maybeSingle();
       if (taken) return Response.json({ error: 'Ez a link már foglalt' }, { status: 409 });
-      await admin.from('user_websites').update({
+      const { error: slugErr } = await admin.from('user_websites').update({
         slug: cleanSlug,
         updated_at: new Date().toISOString(),
       }).eq('id', existing.id);
+      if (slugErr) return slugFailure(slugErr);
       logAudit({ entityId: user.id, userId: user.id, userName, action: 'Website slug changed', targetType: 'website', targetId: existing.id, targetName: cleanSlug, details: { old_slug: existing.slug } });
     } else if (Object.keys(websiteFields).length > 0) {
       await admin.from('user_websites').update({
@@ -141,10 +149,7 @@ export async function POST(request) {
     .select('*, trade:trades(id, name_hu, slug_prefix)')
     .single();
 
-  if (createErr) {
-    if (createErr.code === '23505') return Response.json({ error: 'Ez a link már foglalt' }, { status: 409 });
-    return Response.json({ error: createErr.message }, { status: 500 });
-  }
+  if (createErr) return slugFailure(createErr);
 
   await admin.from('website_sections').insert(buildDefaultSections(website.id));
   const [sectionsCreate, profileCreate] = await Promise.all([

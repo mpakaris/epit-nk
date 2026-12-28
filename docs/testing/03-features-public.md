@@ -18,6 +18,7 @@
 | CAL-01 | Month list, grid, timeline | Projects, quotes, rooms, appointments shown | M D | A |
 | CAL-02 | Create, open, edit, delete appointment | Works; confirmation | M D | A |
 | CAL-03 | Appointment that also creates a document | Linked document exists | M D | A |
+| CAL-04 | Offer created from an appointment | Same starter section, number, validity and terms as a normal offer | M D | A |
 | TPL-01 | Duplicate a default; create, edit, delete own | Works | M D | A |
 | TPL-02 | AI generator from text; approve or reject | Only approved are saved | M | A |
 | TPL-03 | Apply two templates to one section | All items copied | M | A |
