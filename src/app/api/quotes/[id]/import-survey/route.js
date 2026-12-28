@@ -1,3 +1,4 @@
+import { sectionFromSurvey, acceptedItems } from '@/lib/quoteFromSurvey';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -68,14 +69,7 @@ export async function POST(request, { params }) {
   if (!entriesToImport.length) return Response.json({ sections: [] });
 
   // Copy into quote_sections
-  const rows = entriesToImport.map(e => ({
-    quote_id: quoteId,
-    name: e.name,
-    description: e.description || null,
-    size_m2: e.size_m2 || null,
-    sort_order: e.sort_order,
-    survey_entry_id: e.id,
-  }));
+  const rows = entriesToImport.map(e => sectionFromSurvey(e, quoteId));
 
   const { data: sections, error } = await admin.from('quote_sections').insert(rows).select();
   if (error) {
@@ -89,12 +83,13 @@ export async function POST(request, { params }) {
 
   // Fetch survey items for all entries
   const entryIds = entriesToImport.map(e => e.id);
-  const { data: surveyItems } = await admin
+  const { data: allItems } = await admin
     .from('survey_entry_items')
     .select('*')
     .in('entry_id', entryIds)
     .order('sort_order')
     .order('created_at');
+  const surveyItems = acceptedItems(allItems);
 
   let entriesCreated = 0;
   if (surveyItems?.length) {
@@ -158,7 +153,7 @@ export async function POST(request, { params }) {
   logAudit({ entityId: quote.collective_id || user.id, userId: user.id, userName: profile.display_name || user.email || '', action: 'Survey imported to quote', targetType: 'quote', targetId: quoteId, targetName: quote.id, details: { survey_id: quote.survey_id, sections_created: sections?.length || 0, entries_created: entriesCreated } });
 
   // Copy survey media and drawings into the quote (fire-and-forget — non-fatal)
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  const baseUrl = new URL(request.url).origin; // this server, whatever the public address is
   await Promise.allSettled([
     fetch(`${baseUrl}/api/quotes/${quoteId}/copy-survey-media`,    { method: 'POST', headers: { cookie: request.headers.get('cookie') || '' } }),
     fetch(`${baseUrl}/api/quotes/${quoteId}/copy-survey-drawings`, { method: 'POST', headers: { cookie: request.headers.get('cookie') || '' } }),
