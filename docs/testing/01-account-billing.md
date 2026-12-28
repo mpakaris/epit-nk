@@ -13,8 +13,8 @@
 | AUTH-07 | Password reset by email | Mail arrives; new password works, old one does not | P | M D | A |
 | AUTH-08 | Reset link used twice or altered | Refused with a message | P | M | A |
 | AUTH-09 | Change password while signed in | Works | P | M D | A |
-| AUTH-10 | First app load of a new account: welcome dialog | Fits phone and desktop; says the trial ends on Free | M D | A |
 | AUTH-10 | Sign out, then open a protected URL | Sent to login | P | M D | A |
+| AUTH-11 | First app load of a new account: welcome dialog | Fits phone and desktop; says the trial ends on Free | M D | A |
 | SET-01 | Edit personal and company data | Saved; shown on quote and print view | P | M D | A |
 | SET-02 | Quote defaults and terms PDF | Used by a new quote; PDF opens | P | M D | A |
 | SET-03 | Terms upload: wrong type, too large | Refused with a message | P | M | A |
