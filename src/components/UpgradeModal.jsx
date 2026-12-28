@@ -5,6 +5,7 @@ import { dialogOpened } from '@/lib/feedbackBus';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/context/AppContext';
+import useMobile from '@/hooks/useMobile';
 import Modal from '@/components/Modal';
 import { Sparkles, Lock } from 'lucide-react';
 
@@ -20,6 +21,7 @@ import { Sparkles, Lock } from 'lucide-react';
 export default function UpgradeModal({ isOpen, onClose, mode = 'create', docType }) {
   useEffect(() => (isOpen ? dialogOpened() : undefined), [isOpen]);
   const t = useTranslations('upgrade');
+  const isMobile = useMobile();
   const {  } = useApp();
   const href = `${''}/elofizetes`;
 
@@ -71,14 +73,16 @@ export default function UpgradeModal({ isOpen, onClose, mode = 'create', docType
           {t('cta')}
         </Link>
 
-        {/* Dismiss */}
-        <button
-          type="button"
-          onClick={onClose}
-          style={{ width: '100%', height: 44, border: '1.5px solid #D5D2C8', borderRadius: 22, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
-        >
-          {t('dismiss')}
-        </button>
+        {/* Dismiss: on a phone the sheet's X does this */}
+        {!isMobile && (
+          <button
+            type="button"
+            onClick={onClose}
+            style={{ width: '100%', height: 44, border: '1.5px solid #D5D2C8', borderRadius: 22, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            {t('dismiss')}
+          </button>
+        )}
       </div>
     </Modal>
   );

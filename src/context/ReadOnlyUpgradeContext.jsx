@@ -71,9 +71,6 @@ function UpgradeSheet({ onClose }) {
             <Sparkles size={16} aria-hidden="true" />
             {t('cta')}
           </Link>
-          <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-            {t('dismiss')}
-          </button>
         </>
       }
     >
@@ -112,18 +109,11 @@ function ContactOwnerSheet({ onClose, isOwner }) {
       ariaLabel={t('title')}
       zIndex={300}
       maxHeight="auto"
-      footer={
-        <>
-          {isOwner && (
-            <Link href={href} onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: 28, background: '#B71C1C', color: '#fff', fontSize: 16, fontWeight: 800, textDecoration: 'none' }}>
-              {t('cta')}
-            </Link>
-          )}
-          <button type="button" onClick={onClose} style={{ width: '100%', height: 50, border: '1.5px solid #D5D2C8', borderRadius: 25, background: 'transparent', color: '#6B7080', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-            {t('dismiss')}
-          </button>
-        </>
-      }
+      footer={isOwner && (
+        <Link href={href} onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: 28, background: '#B71C1C', color: '#fff', fontSize: 16, fontWeight: 800, textDecoration: 'none' }}>
+          {t('cta')}
+        </Link>
+      )}
     >
       <div style={{ width: 56, height: 56, borderRadius: 18, background: 'rgba(183,28,28,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
         <Lock size={24} color="#B71C1C" aria-hidden="true" />

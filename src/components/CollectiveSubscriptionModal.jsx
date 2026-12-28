@@ -50,13 +50,15 @@ export default function CollectiveSubscriptionModal({ isOpen, onClose, isOwner }
         </Link>
       )}
 
-      <button
-        type="button"
-        onClick={onClose}
-        style={{ width: '100%', maxWidth: 320, height: 44, border: '1.5px solid #D5D2C8', borderRadius: 22, background: 'transparent', color: '#6B7080', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
-      >
-        {t('dismiss')}
-      </button>
+      {!isMobile && (
+        <button
+          type="button"
+          onClick={onClose}
+          style={{ width: '100%', maxWidth: 320, height: 44, border: '1.5px solid #D5D2C8', borderRadius: 22, background: 'transparent', color: '#6B7080', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}
+        >
+          {t('dismiss')}
+        </button>
+      )}
     </div>
   );
 
