@@ -550,3 +550,4 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 - [ ] Messaging was removed from the code (2026-12-28). The `threads` and `messages` tables remain; drop them with a migration once nothing needs the old rows.
 - [ ] Website Pre-Check: no captcha yet (limits and a hidden field only); questions and the questionnaire page are Hungarian only.
 - [ ] Website enquiries have no retention period; website images stay in storage after an account is deleted.
+- [ ] A deleted account cannot register again: the sign-in is only banned, so sign-up shows "link sent" and sends nothing (AUTH-05). Owner to decide how to reopen it.
