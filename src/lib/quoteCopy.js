@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-import { copyR2Object, r2PublicUrl, diaryMediaKey } from '@/lib/r2';
 import { stepsColumn } from '@/lib/itemSteps';
 
 const must = ({ data, error }) => { if (error) throw new Error(error.message); return data || []; };
@@ -7,38 +5,17 @@ const must = ({ data, error }) => { if (error) throw new Error(error.message); r
 const rowsOf = async (admin, table, quoteId) =>
   must(await admin.from(table).select('*').eq('quote_id', quoteId).order('created_at'));
 
-// A terms file is deleted with its quote's attachment, so the copy needs its own
-async function copyTermsFile(key, quoteId) {
-  const fileId = randomUUID();
-  const to = `terms/quotes/${quoteId}/${fileId}.pdf`;
-  await copyR2Object(key, to);
-  return { fileId, key: to, url: r2PublicUrl(to) };
-}
-
 async function copyTerms(admin, source, quote) {
+  const { terms_attachments, custom_terms_pdf_url, custom_terms_pdf_name } = source;
   const update = {};
-  if (Array.isArray(source.terms_attachments) && source.terms_attachments.length) {
-    update.terms_attachments = [];
-    for (const file of source.terms_attachments) {
-      if (!file.r2_key) { update.terms_attachments.push(file); continue; }
-      const { fileId, key, url } = await copyTermsFile(file.r2_key, quote.id);
-      update.terms_attachments.push({ ...file, id: fileId, r2_key: key, url });
-    }
-  }
-  if (source.custom_terms_pdf_url) {
-    const base = r2PublicUrl('');
-    const own = source.custom_terms_pdf_url.startsWith(base);
-    update.custom_terms_pdf_url = own
-      ? (await copyTermsFile(source.custom_terms_pdf_url.slice(base.length), quote.id)).url
-      : source.custom_terms_pdf_url;
-    update.custom_terms_pdf_name = source.custom_terms_pdf_name ?? null;
-  }
+  if (Array.isArray(terms_attachments) && terms_attachments.length) update.terms_attachments = terms_attachments;
+  if (custom_terms_pdf_url) Object.assign(update, { custom_terms_pdf_url, custom_terms_pdf_name: custom_terms_pdf_name ?? null });
   if (Object.keys(update).length) must(await admin.from('quotes').update(update).eq('id', quote.id));
 }
 
 /**
  * Copies everything inside a quote into a new one: sections, lines, photos, sketches and
- * attached terms. Files get their own object in storage. `withSections` false is the
+ * attached terms. A stored file is never copied: both point at it (see lib/mediaUsage.js). `withSections` false is the
  * user's choice to leave the sections and lines out. Throws if any part cannot be copied.
  */
 export async function copyQuoteContent(admin, { source, quote, userId, withSections }) {
@@ -77,12 +54,8 @@ export async function copyQuoteContent(admin, { source, quote, userId, withSecti
   for (const { id, created_at, ...m } of media) {
     const ofSection = m.owner_type === 'quote_section';
     if (ofSection && !sectionId.has(m.owner_id)) continue;
-    const key = diaryMediaKey(quote.collective_id || userId, m.mime_type, m.r2_key.split('/').pop());
-    await copyR2Object(m.r2_key, key);
-    const url = r2PublicUrl(key);
     must(await admin.from('media_items').insert([{
-      ...m, r2_key: key, cdn_url: url, thumbnail_url: m.thumbnail_url ? url : null,
-      document_id: quote.id, owner_id: ofSection ? sectionId.get(m.owner_id) : quote.id, created_by: userId,
+      ...m, document_id: quote.id, owner_id: ofSection ? sectionId.get(m.owner_id) : quote.id, created_by: userId,
     }]));
   }
 

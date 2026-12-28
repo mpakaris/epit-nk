@@ -1,6 +1,7 @@
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { uploadToR2, deleteFromR2, r2PublicUrl } from '@/lib/r2';
+import { uploadToR2, r2PublicUrl } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { randomUUID } from 'crypto';
 import { readOnlyResponse } from '@/lib/readOnlyGuard';
@@ -111,13 +112,12 @@ export async function DELETE(request, { params }) {
   const target   = existing.find(f => f.id === fileId);
   if (!target)   return Response.json({ error: 'Not found' }, { status: 404 });
 
-  try { await deleteFromR2(target.r2_key); } catch { /* ignore */ }
-
   const updated = existing.filter(f => f.id !== fileId);
   const { data, error } = await ctx.admin.from('quotes')
     .update({ terms_attachments: updated })
     .eq('id', id).select().single();
   if (error) return Response.json({ error: error.message }, { status: 500 });
+  await deleteFileIfUnused(ctx.admin, target.r2_key).catch(() => {});
 
   logAudit({ entityId: ctx.quote.collective_id || ctx.user.id, userId: ctx.user.id, userName: ctx.profile.display_name || ctx.user.email, action: 'Quote terms removed', targetType: 'quote', targetId: id, targetName: ctx.quote.title, details: { filename: target.name } });
   return Response.json({ quote: data });

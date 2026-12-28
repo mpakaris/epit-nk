@@ -1,8 +1,8 @@
 // DELETE /api/quotes/[id]/media/[mediaId]
 
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
@@ -45,18 +45,9 @@ export async function DELETE(request, { params }) {
   const frozen = await checkCollectiveStatus(admin, quote.collective_id);
   if (frozen) return frozen;
 
-  // Only delete from R2 if no other document references this key
-  const { count } = await admin
-    .from('media_items').select('id', { count: 'exact', head: true }).eq('r2_key', item.r2_key);
-  const { count: surveyCount } = await admin
-    .from('survey_media').select('id', { count: 'exact', head: true }).eq('drive_file_id', item.r2_key);
-
-  if ((count ?? 0) <= 1 && (surveyCount ?? 0) === 0) {
-    await deleteFromR2(item.r2_key).catch(() => {});
-  }
-
   const { error } = await admin.from('media_items').delete().eq('id', mediaId);
   if (error) return Response.json({ error: error.message }, { status: 500 });
+  await deleteFileIfUnused(admin, item.r2_key).catch(() => {});
 
   logAudit({ entityId: quote.collective_id || user.id, userId: user.id, userName: profile?.display_name || user.email, action: 'Quote media deleted', targetType: 'media_item', targetId: mediaId, details: { quote_id: quoteId, r2_key: item.r2_key } });
   return Response.json({ deleted: true });

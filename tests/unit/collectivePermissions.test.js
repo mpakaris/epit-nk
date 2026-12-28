@@ -30,7 +30,7 @@ vi.mock('@/lib/audit', () => ({ logAudit: () => {} }));
 vi.mock('@/lib/email', () => ({ sendEmail: vi.fn() }));
 vi.mock('@/lib/collectiveGuard', () => ({ checkCollectiveStatus: async () => null }));
 vi.mock('@/lib/readOnlyGuard', () => ({ checkReadOnly: async () => null, readOnlyResponse: () => null }));
-vi.mock('@/lib/r2', () => ({ deleteFromR2: vi.fn() }));
+vi.mock('@/lib/r2', () => ({ deleteFromR2: vi.fn(), r2PublicUrl: key => key }));
 
 const invoice = await import('../../src/app/api/invoices/[id]/route');
 const offerLine = await import('../../src/app/api/quotes/[id]/entries/[entryId]/route');

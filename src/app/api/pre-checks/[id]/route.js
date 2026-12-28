@@ -1,7 +1,7 @@
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
-import { deleteFromR2 } from '@/lib/r2';
 import { checkGate } from '@/lib/checkGate';
 import { listLimitBlock } from '@/lib/listLimits';
 
@@ -65,8 +65,8 @@ export async function PATCH(request, { params }) {
       .eq('pre_check_id', id);
 
     if (media?.length) {
-      await Promise.allSettled(media.map(m => deleteFromR2(m.r2_key)));
       await admin.from('pre_check_media').delete().eq('pre_check_id', id);
+      await Promise.allSettled(media.map(m => deleteFileIfUnused(admin, m.r2_key)));
     }
 
     await admin

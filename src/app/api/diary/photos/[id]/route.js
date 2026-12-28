@@ -1,6 +1,6 @@
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
 import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
@@ -55,15 +55,6 @@ export async function DELETE(request, { params }) {
     if (readOnly) return readOnly;
   }
 
-  // Delete from R2 (drive_file_id stores the R2 object key)
-  if (photo.drive_file_id) {
-    try {
-      await deleteFromR2(photo.drive_file_id);
-    } catch {
-      // Log but don't fail — orphaned R2 objects are preferable to DB inconsistency
-    }
-  }
-
   // Delete from DB
   const { error: delErr } = await admin
     .from('diary_photos')
@@ -71,6 +62,8 @@ export async function DELETE(request, { params }) {
     .eq('id', id);
 
   if (delErr) return Response.json({ error: delErr.message }, { status: 500 });
+  // drive_file_id stores the R2 object key; an orphaned object is better than a broken row
+  await deleteFileIfUnused(admin, photo.drive_file_id).catch(() => {});
 
   logAudit({ userId: user.id, action: 'Diary photo deleted', targetType: 'diary_photo', targetId: id });
   return Response.json({ success: true });

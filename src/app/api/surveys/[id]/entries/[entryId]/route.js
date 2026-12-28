@@ -1,6 +1,6 @@
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { deleteFromR2 } from '@/lib/r2';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
@@ -99,8 +99,8 @@ export async function DELETE(request, { params }) {
 
   const { data: media } = await ctx.admin.from('survey_media').select('id, drive_file_id').eq('entry_id', entryId);
   if (media?.length) {
-    await Promise.allSettled(media.map(m => deleteFromR2(m.drive_file_id)));
     await ctx.admin.from('survey_media').delete().eq('entry_id', entryId);
+    await Promise.allSettled(media.map(m => deleteFileIfUnused(ctx.admin, m.drive_file_id)));
   }
 
   await ctx.admin.from('survey_drawings').delete().eq('entry_id', entryId);

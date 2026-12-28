@@ -1,6 +1,6 @@
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { projectAccess } from '@/lib/projectAccess';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
@@ -38,12 +38,9 @@ export async function DELETE(request, { params }) {
   const frozen = await checkCollectiveStatus(admin, project.collective_id);
   if (frozen) return frozen;
 
-  if (file.storage_path) {
-    try { await deleteFromR2(file.storage_path); } catch { /* continue even if R2 delete fails */ }
-  }
-
   const { error } = await admin.from('payment_item_files').delete().eq('id', fileId);
   if (error) return Response.json({ error: error.message }, { status: 400 });
+  await deleteFileIfUnused(admin, file.storage_path).catch(() => {});
   logAudit({ userId: user.id, action: 'Payment file deleted', targetType: 'payment_file', targetId: fileId, details: { item_id: itemId } });
   return Response.json({ ok: true });
 }

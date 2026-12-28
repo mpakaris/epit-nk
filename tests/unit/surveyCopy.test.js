@@ -1,12 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
-
-const copied = [];
-let copyFails = false;
-vi.mock('@/lib/r2', () => ({
-  copyR2Object: vi.fn(async (from, to) => { if (copyFails) throw new Error('storage'); copied.push([from, to]); }),
-  r2PublicUrl: key => `https://files/${key}`,
-  diaryMediaKey: entity => `${entity}/images/new.webp`,
-}));
+import { describe, it, expect } from 'vitest';
 
 const { copySurveyContent } = await import('@/lib/surveyCopy');
 
@@ -42,12 +34,13 @@ describe('duplicating a survey', () => {
     expect(db.inserted.survey_entry_items[0]).toMatchObject({ survey_id: 'copy', entry_id: 'new-1', owner_id: 'me' });
     expect(db.inserted.survey_entry_items[0]).not.toHaveProperty('quote_entry_id');
     expect(db.inserted.survey_drawings[0]).toMatchObject({ survey_id: 'copy', entry_id: 'new-1', svg_data: '<svg/>' });
-    // The copy has its own file, never the original's
-    expect(copied).toEqual([['me/images/old.webp', 'me/images/new.webp']]);
-    expect(db.inserted.survey_media[0].drive_file_id).toBe('me/images/new.webp');
+    // Both point at one stored file
+    expect(db.inserted.survey_media[0]).toMatchObject({ survey_id: 'copy', drive_file_id: 'me/images/old.webp' });
   });
-  it('fails as a whole when a file cannot be copied', async () => {
-    copyFails = true;
-    await expect(run(fakeDb(source))).rejects.toThrow('storage');
+  it('fails as a whole when a part cannot be saved', async () => {
+    const db = fakeDb(source);
+    const from = db.from;
+    db.from = table => (table === 'survey_media' ? { ...from(table), insert: () => ({ then: done => done({ error: { message: 'no' } }) }) } : from(table));
+    await expect(run(db)).rejects.toThrow('no');
   });
 });

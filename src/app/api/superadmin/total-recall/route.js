@@ -1,6 +1,6 @@
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { deleteFromR2 } from '@/lib/r2';
 import { logAudit } from '@/lib/audit';
 import { accountTarget } from '@/lib/accountTarget';
 import { cancelPaidSubscriptions } from '@/lib/creemCancel';
@@ -218,7 +218,7 @@ export async function DELETE(req) {
   const uniqueKeys = [...new Set(r2Keys)];
   const r2Errors = [];
   await Promise.all(uniqueKeys.map(async key => {
-    try { await deleteFromR2(key); }
+    try { await deleteFileIfUnused(admin, key); }
     catch (e) { r2Errors.push(`r2:${key}: ${e.message}`); }
   }));
 

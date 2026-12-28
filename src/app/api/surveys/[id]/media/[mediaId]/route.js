@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { deleteFromR2 } from '@/lib/r2';
-import { checkWhereImageIsUsed } from '@/lib/mediaUsage';
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { logAudit } from '@/lib/audit';
 import { checkReadOnly } from '@/lib/readOnlyGuard';
@@ -52,10 +51,7 @@ export async function DELETE(request, { params }) {
   const { error } = await admin.from('survey_media').delete().eq('id', mediaId);
   if (error) return Response.json({ error: error.message }, { status: 400 });
 
-  const { total } = await checkWhereImageIsUsed(admin, r2Key);
-  if (total === 0) {
-    try { await deleteFromR2(r2Key); } catch {}
-  }
+  await deleteFileIfUnused(admin, r2Key).catch(() => {});
   logAudit({ entityId: survey.collective_id || user.id, userId: user.id, action: 'Survey media deleted', targetType: 'survey_media', targetId: mediaId, details: { survey_id: surveyId } });
   return Response.json({ success: true });
 }

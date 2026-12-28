@@ -1,11 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
-
-const copied = [];
-vi.mock('@/lib/r2', () => ({
-  copyR2Object: vi.fn(async (from, to) => { copied.push(from); }),
-  r2PublicUrl: key => `https://files/${key}`,
-  diaryMediaKey: entity => `${entity}/images/new.webp`,
-}));
+import { describe, it, expect } from 'vitest';
 
 const { copyQuoteContent } = await import('@/lib/quoteCopy');
 
@@ -45,9 +38,8 @@ describe('duplicating a quote', () => {
     expect(db.inserted.quote_sections[0]).toMatchObject({ quote_id: 'copy', size_m2: 6 });
     expect(db.inserted.quote_entries[0]).toMatchObject({ quote_id: 'copy', section_id: 'new-section', user_id: 'me' });
     expect(db.inserted.quote_drawings[0]).toMatchObject({ quote_id: 'copy', section_id: 'new-section' });
-    expect(db.inserted.media_items[0]).toMatchObject({ document_id: 'copy', owner_id: 'new-section', r2_key: 'me/images/new.webp' });
-    expect(db.updated.quotes.terms_attachments[0].r2_key).toMatch(/^terms\/quotes\/copy\//);
-    expect(copied).toEqual(['me/images/a.webp', 'terms/quotes/old/t.pdf']);
+    expect(db.inserted.media_items[0]).toMatchObject({ document_id: 'copy', owner_id: 'new-section', r2_key: 'me/images/a.webp' });
+    expect(db.updated.quotes.terms_attachments).toEqual(source.terms_attachments);
   });
   it('leaves out section content when the user says so', async () => {
     const db = fakeDb(tables);

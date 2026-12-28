@@ -37,7 +37,7 @@ const admin = {
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => admin }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: 'sa' } } }) } }) }));
 vi.mock('@/lib/audit', () => ({ logAudit: async () => {} }));
-vi.mock('@/lib/r2', () => ({ deleteFromR2: async () => {} }));
+vi.mock('@/lib/r2', () => ({ deleteFromR2: async () => {}, r2PublicUrl: key => key }));
 vi.mock('@/lib/softDeleteUser', () => ({ softDeleteUser: async id => { state.deleted.push(id); } }));
 vi.mock('@/lib/downgradeLock', () => ({ applyDowngradeLock: async () => {}, clearDowngradeLock: async () => {}, freezeInclusiveCollective: async () => {}, unfreezeInclusiveCollective: async () => {} }));
 

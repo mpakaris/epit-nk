@@ -1,5 +1,3 @@
-import { copyR2Object, r2PublicUrl, diaryMediaKey } from '@/lib/r2';
-
 /** Survey fields that describe the job itself, so a copy takes them along. */
 export const COPIED_SURVEY_FIELDS = [
   'notes', 'location', 'voice_notes',
@@ -15,7 +13,7 @@ const rowsOf = async (admin, table, surveyId) =>
 
 /**
  * Copies everything inside a survey into a new one: sections, items, sketches, photos and
- * videos. Files get their own object in storage, so deleting one side never breaks the other.
+ * videos. A stored file is never copied: both point at it (see lib/mediaUsage.js).
  * Throws if any part cannot be copied.
  */
 export async function copySurveyContent(admin, { sourceId, survey, userId, userName }) {
@@ -47,14 +45,9 @@ export async function copySurveyContent(admin, { sourceId, survey, userId, userN
     }))));
   }
 
-  for (const m of media) {
-    const key = diaryMediaKey(survey.collective_id || userId, m.mime_type, m.file_name || 'file');
-    await copyR2Object(m.drive_file_id, key);
-    const url = r2PublicUrl(key);
-    must(await admin.from('survey_media').insert([{
-      survey_id: survey.id, entry_id: moved(m.entry_id), media_type: m.media_type,
-      drive_file_id: key, drive_view_url: url, thumbnail_url: m.thumbnail_url ? url : null,
-      mime_type: m.mime_type, file_name: m.file_name, uploaded_by: userId,
-    }]));
+  if (media.length) {
+    must(await admin.from('survey_media').insert(media.map(({ id, created_at, ...m }) => ({
+      ...m, survey_id: survey.id, entry_id: moved(m.entry_id), uploaded_by: userId,
+    }))));
   }
 }

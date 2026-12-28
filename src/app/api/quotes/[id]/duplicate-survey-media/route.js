@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { copyR2Object, r2PublicUrl, diaryMediaKey } from '@/lib/r2';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { isDocOwner, ownerOnlyResponse } from '@/lib/docAccess';
@@ -87,41 +86,31 @@ export async function POST(request, { params }) {
     entryIdMap[src.id] = newEntry.id;
 
     for (const m of (mediaByEntry[src.id] || [])) {
-      const newKey = diaryMediaKey(newSurvey.owner_id, m.mime_type, m.file_name || 'file');
-      try {
-        await copyR2Object(m.drive_file_id, newKey);
-        const newUrl = r2PublicUrl(newKey);
-        await admin.from('survey_media').insert([{
+      await admin.from('survey_media').insert([{
           survey_id:     newSurvey.id,
           entry_id:      newEntry.id,
           media_type:    m.media_type,
-          drive_file_id: newKey,
-          drive_view_url: newUrl,
-          thumbnail_url:  m.mime_type?.startsWith('image/') ? newUrl : null,
+          drive_file_id: m.drive_file_id,
+          drive_view_url: m.drive_view_url,
+          thumbnail_url:  m.thumbnail_url,
           mime_type:     m.mime_type,
           file_name:     m.file_name,
         }]);
-      } catch { /* skip failed copies silently */ }
     }
   }
 
   // Also copy survey-level media (layouts etc.)
   for (const m of (mediaByEntry['_survey'] || [])) {
-    const newKey = diaryMediaKey(newSurvey.owner_id, m.mime_type, m.file_name || 'file');
-    try {
-      await copyR2Object(m.drive_file_id, newKey);
-      const newUrl = r2PublicUrl(newKey);
-      await admin.from('survey_media').insert([{
+    await admin.from('survey_media').insert([{
         survey_id:     newSurvey.id,
         entry_id:      null,
         media_type:    m.media_type,
-        drive_file_id: newKey,
-        drive_view_url: newUrl,
-        thumbnail_url:  m.mime_type?.startsWith('image/') ? newUrl : null,
+        drive_file_id: m.drive_file_id,
+        drive_view_url: m.drive_view_url,
+        thumbnail_url:  m.thumbnail_url,
         mime_type:     m.mime_type,
         file_name:     m.file_name,
       }]);
-    } catch { }
   }
 
   // Update each quote section's survey_entry_id to the new entry

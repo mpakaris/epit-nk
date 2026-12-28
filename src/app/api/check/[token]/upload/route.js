@@ -1,3 +1,4 @@
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { getClientIp } from '@/lib/rateLimit';
 import sharp from 'sharp';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -142,9 +143,8 @@ export async function DELETE(request, { params }) {
 
   if (!media) return Response.json({ error: 'Not found' }, { status: 404 });
 
-  const { deleteFromR2 } = await import('@/lib/r2');
-  await deleteFromR2(media.r2_key).catch(() => {});
   await admin.from('pre_check_media').delete().eq('id', mediaId);
+  await deleteFileIfUnused(admin, media.r2_key).catch(() => {});
 
   return Response.json({ ok: true });
 }

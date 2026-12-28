@@ -1,5 +1,5 @@
+import { deleteFileIfUnused } from '@/lib/mediaUsage';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { deleteFromR2 } from '@/lib/r2';
 import { cancelPaidSubscriptions } from '@/lib/creemCancel';
 
 /**
@@ -62,8 +62,8 @@ export async function softDeleteUser(userId) {
 
   if (preCheckIds.length) {
     const { data: media } = await admin.from('pre_check_media').select('r2_key').in('pre_check_id', preCheckIds);
-    await Promise.allSettled((media || []).map(m => deleteFromR2(m.r2_key)));
     await admin.from('pre_check_media').delete().in('pre_check_id', preCheckIds);
+    await Promise.allSettled((media || []).map(m => deleteFileIfUnused(admin, m.r2_key)));
     await admin.from('pre_checks').delete().in('id', preCheckIds);
   }
 
