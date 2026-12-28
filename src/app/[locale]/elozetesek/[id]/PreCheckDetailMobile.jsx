@@ -11,6 +11,7 @@ import { newDocumentPath } from '@/lib/cardSteps';
 import { ClipboardList, FileText, Eye, Send } from 'lucide-react';
 import { apiFetch } from '@/lib/apiFetch';
 import { CARD_SHADOW as CARD_SH } from '@/lib/mobileShadow';
+import SheetActions from '@/components/mobile/SheetActions';
 
 const C       = '#0891B2'; // cyan — precheck module color
 const DEEP    = '#0D0F13';
@@ -282,17 +283,13 @@ export default function PreCheckDetailMobile() {
       {confirmDelete && (
         <Sheet onClose={() => setConfirmDelete(false)} maxHeight="55svh"
           footer={
-            <div style={{ display: 'flex', gap: 10, width: '100%' }}>
-              <button type="button" onClick={() => setConfirmDelete(false)}
-                style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
-                {tc('cancel')}
-              </button>
-              <button type="button" onClick={handleDelete} disabled={declining}
+          <SheetActions onCancel={() => setConfirmDelete(false)} label={tc('cancel')}>
+            <button type="button" onClick={handleDelete} disabled={declining}
                 style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#B91C1C', color: '#fff', fontSize: 16, fontWeight: 700, cursor: declining ? 'default' : 'pointer', opacity: declining ? 0.6 : 1 }}>
                 {tP('declineConfirmBtn')}
               </button>
-            </div>
-          }
+          </SheetActions>
+        }
         >
           <span style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 23, fontWeight: 700, color: '#0E1116' }}>{tP('declineConfirmTitle')}</span>
           <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.5, color: '#4A4F57' }}>{tP('declineConfirmBody')}</span>

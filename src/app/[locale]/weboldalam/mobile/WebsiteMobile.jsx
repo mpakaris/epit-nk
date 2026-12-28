@@ -14,6 +14,7 @@ import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { ChevL, ChevR, SpinSvg, GlobeSvg } from '@/components/mobile/websiteIcons';
 import { SECTION_COLORS, SECTION_FREE } from '@/lib/websiteSectionStyles';
+import SheetActions from '@/components/mobile/SheetActions';
 
 const HDR  = '#1A3A5C';
 const DEEP = '#121110';
@@ -694,14 +695,12 @@ export default function WebsiteMobile({ website: initialWebsite, sections: initi
         zIndex={60}
         maxHeight="94svh"
         footer={
-          <>
+          <SheetActions onCancel={() => setShowPublishWarning(false)} label={tc('cancel')}>
             <button onClick={handlePublish} disabled={publishing}
               style={{ height: 60, border: 0, borderRadius: 30, background: HDR, color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }}>
               {publishing ? <SpinSvg /> : <GlobeSvg />}{t('publishAnywayButton')}
             </button>
-            <button onClick={() => setShowPublishWarning(false)}
-              style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('cancel')}</button>
-          </>
+          </SheetActions>
         }
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexShrink: 0 }}>

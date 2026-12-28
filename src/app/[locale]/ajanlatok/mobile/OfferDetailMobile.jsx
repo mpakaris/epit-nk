@@ -49,6 +49,7 @@ import { OfferRoomCard } from './OfferRoomCard';
 import { uploadQuoteMedia } from '@/lib/quoteMedia';
 import { trackUpload } from '@/lib/uploadStatus';
 import { ItemExtras } from '@/components/mobile/ItemExtras';
+import SheetActions from '@/components/mobile/SheetActions';
 
 const STATUS_STYLE = {
   draft:    { bg: '#F0F0F2', fg: '#2B3038' },
@@ -1302,11 +1303,10 @@ function OfferDetailMobileInner({ quoteId }) {
           onClose={() => setMode(null)}
           ariaLabel={t('statusRevertConfirm', { status: statusLabel })}
           footer={
-            <>
-              <button onClick={handleRevert} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('statusRevertYes')}</button>
-              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('statusRevertNo')}</button>
-            </>
-          }
+          <SheetActions onCancel={() => setMode(null)} label={t('statusRevertNo')}>
+            <button onClick={handleRevert} style={{ height: 60, border: 0, borderRadius: 30, background: 'var(--m-ink)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('statusRevertYes')}</button>
+          </SheetActions>
+        }
         >
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('actionReset')}</span>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>{t('statusRevertConfirm', { status: statusLabel })}</span>
@@ -1427,17 +1427,16 @@ function OfferDetailMobileInner({ quoteId }) {
           onClose={() => setMode(null)}
           ariaLabel={t('sendTitle')}
           footer={
-            <>
-              <button
+          <SheetActions onCancel={() => setMode(null)} label={t('cancel')}>
+            <button
                 onClick={handleSend}
                 disabled={sendLoading || !sendEmail.trim()}
                 style={{ height: 60, border: 0, borderRadius: 30, background: sendLoading || !sendEmail.trim() ? '#B9B5AA' : 'var(--m-offer, #6D3FD1)', color: '#fff', fontSize: 17, fontWeight: 700, cursor: sendLoading || !sendEmail.trim() ? 'default' : 'pointer', width: '100%' }}
               >
                 {sendLoading ? t('sendInProgress') : t('actionSend')}
               </button>
-              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('cancel')}</button>
-            </>
-          }
+          </SheetActions>
+        }
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('sendTitle')}</span>
@@ -1519,14 +1518,13 @@ function OfferDetailMobileInner({ quoteId }) {
             onClose={() => setMode(null)}
             ariaLabel={isAccept ? t('actionAccept') : t('actionReject')}
             footer={
-              <>
-                <button onClick={handleChange}
+          <SheetActions onCancel={() => setMode(null)} label={tc('cancel')}>
+            <button onClick={handleChange}
                   style={{ height: 60, border: 0, borderRadius: 30, background: isAccept ? '#16A34A' : '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
                   {isAccept ? t('actionAccept') : t('actionReject')}
                 </button>
-                <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('cancel')}</button>
-              </>
-            }
+          </SheetActions>
+        }
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>

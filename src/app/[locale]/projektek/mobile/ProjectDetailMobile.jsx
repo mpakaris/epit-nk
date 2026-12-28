@@ -40,6 +40,7 @@ import InvoiceSendSheet from './detail/InvoiceSendSheet';
 import { CloseBtnDark, INPUT_STYLE } from './detail/sheetParts';
 import { InfoPod, SectionPod, SheetRowInline } from '@/components/mobile/DetailPods';
 import { PROJ_BG, CAT_COLORS } from './projectDetailShared';
+import SheetActions from '@/components/mobile/SheetActions';
 
 const PROJ_DEEP = '#0B0F17';
 
@@ -1134,11 +1135,10 @@ function ProjectDetailMobileInner({ projectId }) {
           onClose={() => setMode(null)}
           ariaLabel={t('deleteProject')}
           footer={
-            <>
-              <button onClick={handleDeleteProject} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('deleteProject')}</button>
-              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tProj('cancel')}</button>
-            </>
-          }
+          <SheetActions onCancel={() => setMode(null)} label={tProj('cancel')}>
+            <button onClick={handleDeleteProject} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{t('deleteProject')}</button>
+          </SheetActions>
+        }
         >
           <span style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 25, fontWeight: 700, lineHeight: 1.1, color: 'var(--m-ink)' }}>{t('deleteProject')}</span>
           <span style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.45, color: 'var(--m-ink)' }}>{t('deleteConfirm', { name: project.name })}</span>

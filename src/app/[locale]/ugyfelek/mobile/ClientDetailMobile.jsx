@@ -20,6 +20,7 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import { CLIENTS_BG, CLIENTS_DEEP, CLIENTS_TINT, CLIENTS_INK, CARD_SHADOW, ROW_SHADOW } from './clientStyles';
 import { SendPortalSheet } from './SendPortalSheet';
 import { EditSheet } from './ClientEditSheet';
+import SheetActions from '@/components/mobile/SheetActions';
 
 function StatCard({ label, value, sub }) {
   return (
@@ -369,15 +370,12 @@ export default function ClientDetailMobile({ clientId, onClose }) {
           ariaLabel={t('deleteConfirmTitle')}
           gap={8}
           footer={
-            <>
-              <button onClick={handleDelete} disabled={deleting} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: deleting ? 'default' : 'pointer', width: '100%' }}>
+          <SheetActions onCancel={() => setMode(null)} label={t('cancel')}>
+            <button onClick={handleDelete} disabled={deleting} style={{ height: 60, border: 0, borderRadius: 30, background: '#B71C1C', color: '#fff', fontSize: 17, fontWeight: 700, cursor: deleting ? 'default' : 'pointer', width: '100%' }}>
                 {deleting ? t('deleting') : t('deleteTitle')}
               </button>
-              <button onClick={() => setMode(null)} style={{ height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 17, fontWeight: 700, cursor: 'pointer', width: '100%' }}>
-                {t('cancel')}
-              </button>
-            </>
-          }
+          </SheetActions>
+        }
         >
           <p style={{ margin: '0 4px 4px', fontSize: 17, fontWeight: 700, color: 'var(--m-ink)' }}>{t('deleteConfirmTitle')}</p>
           <p style={{ margin: '0 4px 8px', fontSize: 15, fontWeight: 500, color: '#5A5F68', lineHeight: 1.45 }}>

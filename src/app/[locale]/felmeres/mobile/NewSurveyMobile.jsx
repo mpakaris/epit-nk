@@ -22,6 +22,7 @@ import UpgradePrompt from '@/components/UpgradePrompt';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { AiDisclaimerCard } from '@/components/mobile/AiDisclaimerCard';
+import SheetActions from '@/components/mobile/SheetActions';
 
 const PC_FIXED_QUESTIONS = [
   {
@@ -884,17 +885,13 @@ export default function NewSurveyMobile() {
           onClose={() => setPcEditingQ(null)}
           title="Kérdés szerkesztése"
           footer={
-            <div style={{ display: 'flex', gap: 10, width: '100%' }}>
-              <button type="button" onClick={() => setPcEditingQ(null)}
-                style={{ flex: 1, height: 60, border: 0, borderRadius: 30, background: '#EFEDE6', color: 'var(--m-ink)', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}>
-                {tc('cancel')}
-              </button>
-              <button type="button" onClick={handlePcSaveEditQ} disabled={!pcEditQText.trim()}
+          <SheetActions onCancel={() => setPcEditingQ(null)} label={tc('cancel')}>
+            <button type="button" onClick={handlePcSaveEditQ} disabled={!pcEditQText.trim()}
                 style={{ flex: 2, height: 60, border: 0, borderRadius: 30, background: headerBg, color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: pcEditQText.trim() ? 1 : 0.4 }}>
                 {tc('save')}
               </button>
-            </div>
-          }
+          </SheetActions>
+        }
         >
           <textarea maxLength={LIMIT.text}
             value={pcEditQText}

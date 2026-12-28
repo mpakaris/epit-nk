@@ -15,6 +15,7 @@ import { apiFetch } from '@/lib/apiFetch';
 import { ChevL, ChevR } from '@/components/mobile/websiteIcons';
 import { CheckSvg } from '@/components/mobile/CheckSvg';
 import { trackUpload } from '@/lib/uploadStatus';
+import SheetActions from '@/components/mobile/SheetActions';
 
 const BG      = '#44413B';
 const DEEP    = '#121110';
@@ -778,12 +779,11 @@ export default function ProfileMobile() {
         ariaLabel={t('deleteAccount')}
         zIndex={70}
         footer={
-          <>
+          <SheetActions onCancel={() => { setDeleteSheet(false); setDeleteWord(''); }} label={tc('cancel')}>
             <button onClick={handleDeleteAccount} disabled={deleting || deleteWord.trim() !== 'TÖRLÉS'} style={{ height: 60, border: 0, borderRadius: 30, fontSize: 17, fontWeight: 700, cursor: 'pointer', background: deleteWord.trim() === 'TÖRLÉS' ? '#B71C1C' : '#E5BFBF', color: '#fff', width: '100%' }}>
               {deleting ? t('deleting') : t('deleteAccountFinal')}
             </button>
-            <button onClick={() => { setDeleteSheet(false); setDeleteWord(''); }} style={{ height: 56, border: 0, borderRadius: 28, background: '#EFEDE6', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', width: '100%' }}>{tc('cancel')}</button>
-          </>
+          </SheetActions>
         }
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
