@@ -103,7 +103,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
 
   const totalQuoteValue = clientQuotes.reduce((sum, q) =>
     sum + quoteEntries.filter(e => e.quote_id === q.id).reduce((s, e) => s + Number(e.amount_huf || 0), 0), 0);
-  const totalInvoices = clientProjects.reduce((sum, proj) =>
+  const totalExpenses = clientProjects.reduce((sum, proj) =>
     sum + invoices.filter(inv => inv.project_id === proj.id).reduce((s, inv) => s + Number(inv.value_huf || 0), 0), 0);
 
   const portalUrl = client.email
@@ -181,7 +181,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
         <SH>{t('detailSectionOverview')}</SH>
         <div style={{ display: 'flex', gap: 10 }}>
           <StatCard label={t('detailTotalQuotes')} value={formatMoney(totalQuoteValue, userCurrency)} sub={t('detailQuotesCount', { count: clientQuotes.length })} />
-          <StatCard label={t('detailInvoiced')} value={formatMoney(totalInvoices, userCurrency)} sub={t('detailProjectsCount', { count: clientProjects.length })} />
+          <StatCard label={t('detailExpenses')} value={formatMoney(totalExpenses, userCurrency)} sub={t('detailProjectsCount', { count: clientProjects.length })} />
         </div>
 
         <SH>{t('detailSectionContact')}</SH>

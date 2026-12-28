@@ -487,7 +487,6 @@ export default function ClientsDesktop() {
                   <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
                     {[
                       { label: t('detailTotalQuotes'), value: fmt(stats.totalQuoteValue) },
-                      { label: t('detailInvoiced'),   value: fmt(0) },
                       { label: t('detailExpenses'),   value: fmt(stats.totalExpenses) },
                     ].map(({ label, value }) => (
                       <div key={label} className="dk-card" style={{ flex: 1, padding: '14px 18px', boxShadow: 'none', background: '#F4F5F8' }}>
