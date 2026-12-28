@@ -544,3 +544,5 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 - [x] Desktop: sub-items shown and edited on survey and offer; survey item prices shown again.
 - [ ] Show sub-items on offer PDF, print view, email, client portal and diary offer.
 - [ ] After 228, remove the "· lines in the note" fallback (`noteAndSteps` in `lib/itemSteps.js`).
+
+- **Owner to decide:** AI lines in an offer section are saved at once when the section is empty, and with a count only (no line preview) when it is not. Survey items now need accept or reject.
