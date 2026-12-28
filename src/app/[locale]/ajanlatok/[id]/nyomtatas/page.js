@@ -13,6 +13,7 @@ import { apiFetch } from '@/lib/apiFetch';
 import { MissingSheet, ClientSheet, CombinedMissingModal } from './PrintMissingSheets';
 import { SectionMeasurements } from './SectionMeasurements';
 import { isDocOwner } from '@/lib/docAccess';
+import { pricedLines, pricedSections } from '@/lib/clientQuoteLines';
 
 const FONT         = `-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif`;
 const SLATE        = '#0f172a';
@@ -155,10 +156,12 @@ export default function OfferPrintPage() {
   const canOwnerAct    = isOwner || isKollektivOwner;
 
   const client   = clients.find(c => c.id === quote.client_id) || null;
-  const sections = (freshSections ?? quoteSections.filter(s => s.quote_id === id)).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  const allSections = (freshSections ?? quoteSections.filter(s => s.quote_id === id)).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   const ENTRY_TYPE_ORDER = { material: 0, labour: 1, transport: 2, equipment: 3, other: 4 };
   const baseEntries = freshEntries ?? quoteEntries.filter(e => e.quote_id === id);
-  const allEntries = [...baseEntries].sort((a, b) => (ENTRY_TYPE_ORDER[a.entry_type] ?? 4) - (ENTRY_TYPE_ORDER[b.entry_type] ?? 4));
+  // The printout goes to the client: lines still at 0 are left out
+  const allEntries = pricedLines(baseEntries).sort((a, b) => (ENTRY_TYPE_ORDER[a.entry_type] ?? 4) - (ENTRY_TYPE_ORDER[b.entry_type] ?? 4));
+  const sections = pricedSections(allSections, allEntries);
 
   const netTotal   = allEntries.reduce((s, e) => s + Number(e.amount_huf || 0), 0);
   const taxRate    = Number(quote.tax_percent ?? 27);
