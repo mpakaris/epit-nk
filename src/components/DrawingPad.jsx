@@ -4,6 +4,7 @@ import React, { useRef, useState, useImperativeHandle, forwardRef } from 'react'
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import useMobile from '@/hooks/useMobile';
+import SheetActions from '@/components/mobile/SheetActions';
 
 const ReactSketchCanvas = dynamic(
   () => import('react-sketch-canvas').then(m => m.ReactSketchCanvas),
@@ -57,6 +58,17 @@ const DrawingPad = forwardRef(function DrawingPad({ onSave, onCancel, saving, ba
     if (isDirty) { setConfirmDiscard(true); return; }
     onCancel();
   };
+
+  const saveButton = (
+    <button type="button" onClick={handleSave} disabled={saving} style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: saving ? 0.7 : 1 }}>
+      {saving ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" style={{ animation: 'dpspin 1s linear infinite' }} aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0"/></svg>
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+      )}
+      {tc('save')}
+    </button>
+  );
 
   return (
     <div style={{ width: '100%', height: isMobile ? '100%' : 'auto', display: 'flex', flexDirection: 'column', padding: isMobile ? '10px 14px calc(14px + env(safe-area-inset-bottom))' : '10px 14px 14px', gap: 10, boxSizing: 'border-box' }}>
@@ -151,19 +163,16 @@ const DrawingPad = forwardRef(function DrawingPad({ onSave, onCancel, saving, ba
           </div>
         </div>
       ) : (
-        <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
-          <button type="button" onClick={handleCancel} disabled={saving} style={{ flex: 1, height: 56, border: 0, borderRadius: 28, background: '#F0F0F2', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: saving ? 0.6 : 1 }}>
-            {tc('cancel')}
-          </button>
-          <button type="button" onClick={handleSave} disabled={saving} style={{ flex: 2, height: 56, border: 0, borderRadius: 28, background: '#0E1116', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: saving ? 0.7 : 1 }}>
-            {saving ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" style={{ animation: 'dpspin 1s linear infinite' }} aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0"/></svg>
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
-            )}
-            {tc('save')}
-          </button>
-        </div>
+        isMobile ? (
+          <SheetActions onCancel={handleCancel} label={tc('cancel')}>{saveButton}</SheetActions>
+        ) : (
+          <div style={{ display: 'flex', gap: 10, flexShrink: 0 }}>
+            <button type="button" onClick={handleCancel} disabled={saving} style={{ flex: 1, height: 56, border: 0, borderRadius: 28, background: '#F0F0F2', color: '#0E1116', fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: saving ? 0.6 : 1 }}>
+              {tc('cancel')}
+            </button>
+            {saveButton}
+          </div>
+        )
       )}
       <style>{`@keyframes dpspin { to { transform: rotate(360deg); } }`}</style>
     </div>
