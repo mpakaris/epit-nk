@@ -2255,6 +2255,7 @@
     "teamBadge": "Team"
   },
   "projectDetail": {
+    "netAmount": "{amount} netto",
     "back": "Zurück zu den Projekten",
     "readOnly": "🔒 Dieses Projekt ist schreibgeschützt.",
     "myOptions": "Meine Optionen →",

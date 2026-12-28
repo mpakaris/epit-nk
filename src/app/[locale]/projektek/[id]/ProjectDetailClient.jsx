@@ -1265,8 +1265,6 @@ function ProjectDetailClientInner({
                   if (!linkedQuoteAside) return null;
                   const entries = (quoteEntries || []).filter(e => e.quote_id === linkedQuoteAside.id);
                   const netTotal = entries.reduce((s, e) => s + Number(e.amount_huf || 0), 0);
-                  const taxRate = Number(linkedQuoteAside.tax_percent ?? 27);
-                  const grossTotal = netTotal + Math.round(netTotal * taxRate / 100);
                   const sc = { draft: '#5A5F68', sent: '#d97706', accepted: '#16a34a', rejected: '#dc2626' };
                   const QUOTE_STATUS_LABELS = { draft: t('quoteDraft'), sent: t('quoteSent'), accepted: t('quoteAccepted'), rejected: t('quoteRejected') };
                   return (
@@ -1279,7 +1277,7 @@ function ProjectDetailClientInner({
                             {QUOTE_STATUS_LABELS[linkedQuoteAside.status] || linkedQuoteAside.status}
                           </span>
                           <span style={{ fontSize: 11, color: '#5A5F68' }}>·</span>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', fontFamily: 'var(--font-mono)' }}>{fmtMoney(grossTotal)}</span>
+                          <span style={{ fontSize: 13, fontWeight: 700, color: '#0E1116', fontFamily: 'var(--font-mono)' }}>{t('netAmount', { amount: fmtMoney(netTotal) })}</span>
                         </div>
                       </div>
                       <AppLink href={`/ajanlatok/${linkedQuoteAside.id}`} className="dk-btn dk-btn-l" style={{ justifyContent: 'center', fontSize: 13 }}>

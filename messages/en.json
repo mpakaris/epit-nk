@@ -2255,6 +2255,7 @@
     "teamBadge": "Team"
   },
   "projectDetail": {
+    "netAmount": "{amount} net",
     "back": "Back to projects",
     "readOnly": "🔒 This project is read-only.",
     "myOptions": "My options →",

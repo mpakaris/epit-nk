@@ -2255,6 +2255,7 @@
     "teamBadge": "Csapat"
   },
   "projectDetail": {
+    "netAmount": "nettó {amount}",
     "back": "Vissza a projektekhez",
     "readOnly": "🔒 Ez a projekt csak olvasható.",
     "myOptions": "Lehetőségeim →",

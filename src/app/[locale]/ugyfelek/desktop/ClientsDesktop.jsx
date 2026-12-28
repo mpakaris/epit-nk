@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
+import useClientInvoiced from '@/hooks/useClientInvoiced';
 
 const AVATAR_COLORS = [
   '#B8456B', '#0A7F72', '#263248', '#C2562B',
@@ -155,6 +156,7 @@ export default function ClientsDesktop() {
   const [aftersalesClient, setAftersalesClient] = useState(null);
   const tA = useTranslations('aftersales');
   const [selectedId, setSelectedId] = useState(null);
+  const invoiced = useClientInvoiced(selectedId);
   const [detailTab, setDetailTab] = useState('surveys');
   const [editClientId, setEditClientId] = useState(null);
 
@@ -487,6 +489,7 @@ export default function ClientsDesktop() {
                   <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
                     {[
                       { label: t('detailTotalQuotes'), value: fmt(stats.totalQuoteValue) },
+                      { label: t('detailInvoiced'),   value: invoiced == null ? '—' : fmt(invoiced) },
                       { label: t('detailExpenses'),   value: fmt(stats.totalExpenses) },
                     ].map(({ label, value }) => (
                       <div key={label} className="dk-card" style={{ flex: 1, padding: '14px 18px', boxShadow: 'none', background: '#F4F5F8' }}>

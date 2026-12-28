@@ -21,6 +21,7 @@ import { CLIENTS_BG, CLIENTS_DEEP, CLIENTS_TINT, CLIENTS_INK, CARD_SHADOW, ROW_S
 import { SendPortalSheet } from './SendPortalSheet';
 import { EditSheet } from './ClientEditSheet';
 import SheetActions from '@/components/mobile/SheetActions';
+import useClientInvoiced from '@/hooks/useClientInvoiced';
 
 function StatCard({ label, value, sub }) {
   return (
@@ -70,6 +71,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
     clients = [], quotes = [], quoteEntries = [], projects = [], invoices = [], surveys = [],
     userCurrency, updateClient, deleteClient, currentUser,
   } = useApp();
+  const invoiced = useClientInvoiced(clientId);
 
   const p = useCallback((path) => `${path}`, []);
 
@@ -182,6 +184,9 @@ export default function ClientDetailMobile({ clientId, onClose }) {
         <div style={{ display: 'flex', gap: 10 }}>
           <StatCard label={t('detailTotalQuotes')} value={formatMoney(totalQuoteValue, userCurrency)} sub={t('detailQuotesCount', { count: clientQuotes.length })} />
           <StatCard label={t('detailExpenses')} value={formatMoney(totalExpenses, userCurrency)} sub={t('detailProjectsCount', { count: clientProjects.length })} />
+        </div>
+        <div style={{ display: 'flex', marginTop: 10 }}>
+          <StatCard label={t('detailInvoiced')} value={invoiced == null ? '—' : formatMoney(invoiced, userCurrency)} />
         </div>
 
         <SH>{t('detailSectionContact')}</SH>
