@@ -113,6 +113,7 @@ function SurveyDetailMobileInner() {
   const t       = useTranslations('surveyDetail');
   const tM      = useTranslations('mobilePods');
   const tc      = useTranslations('common');
+  const ts      = useTranslations('surveys');
   const tD      = useTranslations('drawings');
   const { askDelete, confirmDialog } = useConfirmDelete();
 
@@ -237,7 +238,7 @@ function SurveyDetailMobileInner() {
   if (!survey) {
     return (
       <div className='m-screen-2 m-scroll' style={{ padding: '2rem 1rem', textAlign: 'center', color: '#fff', background: SURVEY_DEEP }}>
-        <p style={{ marginBottom: '1rem' }}>{t('loading')}</p>
+        <p style={{ marginBottom: '1rem' }}>{ts('notFound')}</p>
         <button type="button" onClick={() => router.push(p('/felmeres'))} style={{ border: 0, borderRadius: 24, background: '#fff', color: '#0E1116', padding: '12px 24px', fontWeight: 700, cursor: 'pointer' }}>
           {tc('back')}
         </button>
