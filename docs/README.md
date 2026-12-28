@@ -8,6 +8,7 @@
 | [architecture/](architecture/) | [Data model](architecture/data-model.md), [auth and permissions](architecture/auth-and-permissions.md), [payments](architecture/payments.md), [collectives](architecture/collectives.md), [templates](architecture/templates.md), [AI](architecture/ai.md), [knowledge and pricing DB](architecture/knowledge-and-pricing-db.md), [knowledge sources](architecture/knowledge-base-sources.md), [messaging and WhatsApp](architecture/messaging-and-whatsapp.md), [competitor notes](architecture/Innonest.md) |
 | [design/](design/) | [Mobile](design/mobile.md) and [desktop](design/desktop.md) UI guides |
 | [openTask.md](../openTask.md) | Open work |
+| [SEO-strategy.md](SEO-strategy.md) | Search ranking: on-page work and competition |
 | [refactoring/mobile-code-map.md](refactoring/mobile-code-map.md) | Mobile code cleanup backlog (size, duplication, dead code) |
 | [refactoring/mobile-error-handling.md](refactoring/mobile-error-handling.md) | Mobile error handling audit: what breaks or fails silently |
 | [refactoring/mobile-dialogs.md](refactoring/mobile-dialogs.md) | Mobile dialogs still in the old design: exchange or delete |
