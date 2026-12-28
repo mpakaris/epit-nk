@@ -1,4 +1,4 @@
-import { amountError } from '@/lib/documentInput';
+import { amountError, wholeForints } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -60,8 +60,8 @@ export async function POST(request, { params }) {
     work_description: body.work_description,
     quantity:         body.quantity         != null ? Number(body.quantity)   : null,
     unit:             body.unit             || null,
-    unit_price:       body.unit_price       != null ? Number(body.unit_price) : null,
-    amount_huf:       Number(body.amount_huf),
+    unit_price:       wholeForints(body.unit_price),
+    amount_huf:       wholeForints(body.amount_huf),
     notes:            body.notes            || '',
     ...stepsColumn(body.steps),
     section_id:            body.section_id            || null,

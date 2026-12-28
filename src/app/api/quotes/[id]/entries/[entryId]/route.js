@@ -1,4 +1,4 @@
-import { amountError } from '@/lib/documentInput';
+import { amountError, wholeForints } from '@/lib/documentInput';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -61,6 +61,7 @@ export async function PATCH(request, { params }) {
   for (const k of allowed) if (k in fields) update[k] = fields[k];
   const badAmount = 'amount_huf' in update ? amountError(update.amount_huf) : null;
   if (badAmount) return Response.json({ error: badAmount }, { status: 400 });
+  for (const k of ['amount_huf', 'unit_price']) if (k in update) update[k] = wholeForints(update[k]);
   if ('steps' in fields) update.steps = cleanSteps(fields.steps);
 
   if (!await rowBelongs(ctx.admin, 'quote_sections', update.section_id, 'quote_id', quoteId))

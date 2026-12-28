@@ -15,9 +15,17 @@ export function documentFieldError(fields) {
   return null;
 }
 
-/** Negative amounts are allowed (discounts). */
+/** Offer lines cannot be negative: the database refuses them. */
 export function amountError(value) {
   const n = Number(value ?? NaN);
   if (!Number.isFinite(n)) return 'Az összeg megadása kötelező!';
-  return Math.abs(n) > MAX_INT ? 'Túl nagy összeg.' : null;
+  if (n < 0) return 'Az összeg nem lehet negatív.';
+  return n > MAX_INT ? 'Túl nagy összeg.' : null;
+}
+
+/** Forints are whole numbers in the database; an empty price stays empty. */
+export function wholeForints(value) {
+  if (value == null || value === '') return null;
+  const n = Math.round(Number(value));
+  return Number.isFinite(n) ? n : null;
 }
