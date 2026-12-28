@@ -97,6 +97,7 @@ function ProjectRow({ project }) {
   const invoices = project.invoices || [];
   const labour   = project.labourEntries || [];
   const diary    = project.diaryEntries || [];
+  const sharedTotal = invoices.reduce((sum, i) => sum + Number(i.value_huf || 0), 0);
   const hasDetail = quotes.length + invoices.length + labour.length + diary.length > 0;
 
   return (
@@ -109,9 +110,9 @@ function ProjectRow({ project }) {
           {project.name}
           {project.description && <span style={{ fontWeight: 400, color: '#64748b', marginLeft: '0.4rem', fontSize: '0.825rem' }}>{project.description}</span>}
         </span>
-        {project.invoiceTotal > 0 && (
+        {sharedTotal > 0 && (
           <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.825rem', color: '#475569', flexShrink: 0 }}>
-            {fmtHUF(project.invoiceTotal)}
+            {fmtHUF(sharedTotal)}
           </span>
         )}
         {hasDetail && (open

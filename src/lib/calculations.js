@@ -1,6 +1,10 @@
+/** An invoice issued to the client is money asked for, not money spent. */
+export const isCostInvoice = inv => inv.invoice_target !== 'client';
+
 export function calculateProjectFinancials(project, invoices = [], labourEntries = [], members = [], currentUserId = null) {
   const projectInvoices = invoices.filter(inv => inv.project_id === project.id && !inv.deleted_at);
-  const totalCost = projectInvoices.reduce((sum, inv) => sum + Number(inv.value_huf || 0), 0);
+  const costInvoices = projectInvoices.filter(isCostInvoice);
+  const totalCost = costInvoices.reduce((sum, inv) => sum + Number(inv.value_huf || 0), 0);
 
   const projectLabour = labourEntries.filter(le => le.project_id === project.id && le.counts_as_expense !== false);
   const totalLabourValue = projectLabour.reduce((sum, le) => sum + Number(le.value_huf || 0), 0);
@@ -11,7 +15,7 @@ export function calculateProjectFinancials(project, invoices = [], labourEntries
   // settlements don't balance.
   const knownIds = new Set(members.map(m => m.id));
   const orphanIds = [...new Set([
-    ...projectInvoices.map(i => i.uploaded_by),
+    ...costInvoices.map(i => i.uploaded_by),
     ...projectLabour.map(l => l.uploaded_by),
   ].filter(id => id && !knownIds.has(id)))];
 
@@ -31,7 +35,7 @@ export function calculateProjectFinancials(project, invoices = [], labourEntries
   const equalLabourShare = Math.round(totalLabourValue / memberCount);
 
   const ownInvoices = currentUserId
-    ? projectInvoices.filter(inv => inv.uploaded_by === currentUserId)
+    ? costInvoices.filter(inv => inv.uploaded_by === currentUserId)
     : [];
   const ownPaid = ownInvoices.reduce((sum, inv) => sum + Number(inv.value_huf || 0), 0);
 
@@ -45,7 +49,7 @@ export function calculateProjectFinancials(project, invoices = [], labourEntries
   const balance = costBalance + labourBalance;
 
   const memberBreakdown = effectiveMembers.map(m => {
-    const mInvoices = projectInvoices.filter(inv => inv.uploaded_by === m.id);
+    const mInvoices = costInvoices.filter(inv => inv.uploaded_by === m.id);
     const mPaid = mInvoices.reduce((sum, inv) => sum + Number(inv.value_huf || 0), 0);
     const mLabour = projectLabour.filter(le => le.uploaded_by === m.id);
     const mLabourValue = mLabour.reduce((sum, le) => sum + Number(le.value_huf || 0), 0);
@@ -68,7 +72,7 @@ export function calculateProjectFinancials(project, invoices = [], labourEntries
   });
 
   const categoryTotals = {};
-  projectInvoices.forEach(inv => {
+  costInvoices.forEach(inv => {
     categoryTotals[inv.category] = (categoryTotals[inv.category] || 0) + Number(inv.value_huf || 0);
   });
 
@@ -113,6 +117,7 @@ export function calculateProjectFinancials(project, invoices = [], labourEntries
     labourBalance,
     balance,
     projectInvoices,
+    costInvoices,
     projectLabour,
     memberCount,
     memberBreakdown,

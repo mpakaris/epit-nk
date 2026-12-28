@@ -97,17 +97,12 @@ export async function GET(request) {
   const projectIds  = projects.map(p => p.id);
 
   const [
-    { data: rawInvoiceTotals },
     { data: rawPortalInvoices },
     { data: rawLabourEntries },
     { data: rawDiary },
     { data: rawMedia },
     { data: rawClientInvoices },
   ] = await Promise.all([
-    // All invoices for total (existing behaviour)
-    projectIds.length
-      ? admin.from('invoices').select('project_id, value_huf').in('project_id', projectIds).is('deleted_at', null)
-      : { data: [] },
     // CP-09: portal-visible invoices with full fields
     projectIds.length
       ? admin.from('invoices')
@@ -198,9 +193,6 @@ export async function GET(request) {
       .filter(p => ownerClientIds.includes(p.client_id))
       .map(p => ({
         ...p,
-        invoiceTotal: (rawInvoiceTotals || [])
-          .filter(i => i.project_id === p.id)
-          .reduce((s, i) => s + Number(i.value_huf || 0), 0),
         invoices: (rawPortalInvoices || []).filter(i => i.project_id === p.id),
         labourEntries: (rawLabourEntries || []).filter(l => l.project_id === p.id),
         media: (rawMedia || [])

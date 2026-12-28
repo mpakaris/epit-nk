@@ -20,6 +20,7 @@ import {
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import useClientInvoiced from '@/hooks/useClientInvoiced';
+import { isCostInvoice } from '@/lib/calculations';
 
 const AVATAR_COLORS = [
   '#B8456B', '#0A7F72', '#263248', '#C2562B',
@@ -108,7 +109,7 @@ export default function ClientsDesktop() {
     const quoteProjectIds = new Set(cQuotes.filter(q => q.project_id).map(q => q.project_id));
     const cProjects = projects.filter(p => p.client_id === clientId || quoteProjectIds.has(p.id));
     const totalExpenses = cProjects.reduce((sum, p) =>
-      sum + invoices.filter(inv => inv.project_id === p.id).reduce((s, inv) => s + Number(inv.value_huf || 0), 0), 0);
+      sum + invoices.filter(inv => inv.project_id === p.id && isCostInvoice(inv)).reduce((s, inv) => s + Number(inv.value_huf || 0), 0), 0);
     const cSurveys = surveys.filter(s => s.client_id === clientId);
     return {
       quotes: cQuotes, quotesCount: cQuotes.length, totalQuoteValue,
@@ -482,7 +483,7 @@ export default function ClientsDesktop() {
                       ) : (
                         <div>
                           {stats.projects.map(p => {
-                            const pCost = invoices.filter(inv => inv.project_id === p.id)
+                            const pCost = invoices.filter(inv => inv.project_id === p.id && isCostInvoice(inv))
                               .reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
                             return (
                               <AppLink

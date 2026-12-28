@@ -22,6 +22,7 @@ import { SendPortalSheet } from './SendPortalSheet';
 import { EditSheet } from './ClientEditSheet';
 import SheetActions from '@/components/mobile/SheetActions';
 import useClientInvoiced from '@/hooks/useClientInvoiced';
+import { isCostInvoice } from '@/lib/calculations';
 
 function StatCard({ label, value, sub }) {
   return (
@@ -106,7 +107,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
   const totalQuoteValue = clientQuotes.reduce((sum, q) =>
     sum + quoteEntries.filter(e => e.quote_id === q.id).reduce((s, e) => s + Number(e.amount_huf || 0), 0), 0);
   const totalExpenses = clientProjects.reduce((sum, proj) =>
-    sum + invoices.filter(inv => inv.project_id === proj.id).reduce((s, inv) => s + Number(inv.value_huf || 0), 0), 0);
+    sum + invoices.filter(inv => inv.project_id === proj.id && isCostInvoice(inv)).reduce((s, inv) => s + Number(inv.value_huf || 0), 0), 0);
 
   const portalUrl = client.email
     ? `${typeof window !== 'undefined' ? window.location.origin : ''}/portal?email=${encodeURIComponent(client.email)}`
@@ -271,7 +272,7 @@ export default function ClientDetailMobile({ clientId, onClose }) {
           {tab === 'p' && (clientProjects.length === 0 ? (
             <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: 14, textAlign: 'center', padding: '8px 0' }}>{t('noProjectsForClient')}</p>
           ) : clientProjects.map(proj => {
-            const cost = invoices.filter(inv => inv.project_id === proj.id).reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
+            const cost = invoices.filter(inv => inv.project_id === proj.id && isCostInvoice(inv)).reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
             return (
               <button key={proj.id} onClick={() => router.push(p(`/projektek/${proj.id}`))} style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', border: 0, borderRadius: 22, background: '#fff', textAlign: 'left', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, boxShadow: ROW_SHADOW }}>
                 <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 15, background: '#E3E7EE', color: '#263248', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

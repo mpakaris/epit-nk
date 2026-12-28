@@ -567,11 +567,11 @@ function ProjectDetailClientInner({
         </h2>
       <div className="grid-chart" style={{ marginBottom: 0 }}>
         <CostBreakdownCard
-          invoices={fin.projectInvoices}
+          invoices={fin.costInvoices}
           labourTotal={fin.totalLabourValue}
         />
         <BurndownCard
-          invoices={fin.projectInvoices}
+          invoices={fin.costInvoices}
           labourEntries={fin.projectLabour}
           startDate={project.start_date}
           targetAmount={quoteTotal > 0 ? quoteTotal : ((ctxProjects?.find(p => p.id === project.id) ?? project).cost_target || 0)}
@@ -591,7 +591,7 @@ function ProjectDetailClientInner({
         }
         const invoicesByRoom = {};
         const labourByRoom = {};
-        for (const inv of fin.projectInvoices) {
+        for (const inv of fin.costInvoices) {
           if (invoicesWithSplits.has(inv.id)) continue; // handled via splits
           const key = inv.room_id || 'general';
           invoicesByRoom[key] = (invoicesByRoom[key] || []);
@@ -1188,7 +1188,7 @@ function ProjectDetailClientInner({
         <div onClickCapture={ownerOnly}>
         <PortalShareSection
           project={project}
-          invoices={fin.projectInvoices.filter(i => i.is_approved !== false)}
+          invoices={fin.costInvoices.filter(i => i.is_approved !== false)}
           labourEntries={fin.projectLabour}
           diaryEntries={diaryEntriesByProject[project.id] || []}
           canManage

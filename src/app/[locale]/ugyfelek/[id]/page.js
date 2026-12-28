@@ -13,6 +13,7 @@ import { formatMoney, formatDate } from '@/lib/constants';
 import { ArrowLeft, Phone, Mail, MapPin, Percent, FolderKanban, FileText, Coins, ShieldCheck, Copy, Check, ExternalLink, Send } from 'lucide-react';
 import PageSpinner from '@/components/PageSpinner';
 import StatusBadge from '@/components/StatusBadge';
+import { isCostInvoice } from '@/lib/calculations';
 
 export default function ClientDetailPage() {
   const { id } = useParams();
@@ -62,7 +63,7 @@ export default function ClientDetailPage() {
   }, 0);
 
   const totalInvoiceValue = clientProjects.reduce((sum, p) => {
-    return sum + invoices.filter(inv => inv.project_id === p.id).reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
+    return sum + invoices.filter(inv => inv.project_id === p.id && isCostInvoice(inv)).reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
   }, 0);
 
   return (
@@ -217,7 +218,7 @@ export default function ClientDetailPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           {clientProjects.map(p => {
-            const pCost = invoices.filter(inv => inv.project_id === p.id).reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
+            const pCost = invoices.filter(inv => inv.project_id === p.id && isCostInvoice(inv)).reduce((s, inv) => s + Number(inv.value_huf || 0), 0);
             return (
               <div key={p.id} className="card" style={{ padding: '0.85rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
