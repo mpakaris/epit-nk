@@ -1883,7 +1883,11 @@
     "passwordNeedsUpper": "A jelszónak tartalmaznia kell legalább 1 nagybetűt!",
     "passwordNeedsNumber": "A jelszónak tartalmaznia kell legalább 1 számot!",
     "passwordMismatch": "A jelszavak nem egyeznek!",
-    "passwordChangeError": "Nem sikerült megváltoztatni a jelszót."
+    "passwordChangeError": "Nem sikerült megváltoztatni a jelszót.",
+    "basicSubscriptionTitle": "Alap előfizetés",
+    "basicCancelBody": "Az előfizetésed a számlázási időszak végéig aktív marad, utána nem újul meg. Addig bármikor visszaállíthatod.",
+    "basicCancelTeams": "Ezeknek a kollektíváknak az előfizetése is lemondásra kerül: {names}.",
+    "basicResumeFirst": "Prémiumra váltáshoz előbb állítsd vissza az előfizetést."
   },
   "subscription": {
     "pageTitle": "Előfizetés",
@@ -1968,7 +1972,7 @@
     "planFree": "Ingyenes csomag",
     "kickerLabel": "Fiókom",
     "sectionActiveSubscriptions": "Aktív előfizetések",
-    "sectionTiers": "Basic / Premium",
+    "sectionTiers": "Alap / Prémium",
     "sectionCollectives": "Kollektívák",
     "freeFeatures": "3 előre feltöltött dokumentum — betekintő a rendszerbe",
     "freePriceNote": "örökre",

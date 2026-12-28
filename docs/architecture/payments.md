@@ -58,7 +58,7 @@ Real IDs are `sub_...`; in `checkout.completed` it is nested at `payload.subscri
 
 ## Cancel and resume
 
-Cancel is always scheduled: access lasts until the period ends (`status = 'scheduled_cancel'`). Resume sets it back to `active`. Creating a new collective is blocked while Premium is scheduled to cancel.
+Cancel is always scheduled: access lasts until the period ends (`status = 'scheduled_cancel'`). Resume sets it back to `active`. Creating a new collective is blocked while Premium is scheduled to cancel. Cancelling Premium also cancels the user's paid collectives; cancelling Basic does so only when no other plan is left (`cancelCascades`). Basic's buttons: `BasicSubscriptionCard` / `BasicSubscriptionPod`, logic in `useBasicSubscription`.
 
 ## Environment
 

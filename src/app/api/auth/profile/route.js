@@ -1,3 +1,4 @@
+import { LIVE_STATUSES } from '@/lib/billingPlans';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit';
@@ -238,7 +239,18 @@ export async function GET(request) {
     if (anySub) resolvedPremiumSub = { ...anySub, status: 'active' };
   }
 
-  return Response.json({ profile, collectives, premiumSub: resolvedPremiumSub, ownedCollectiveSubs });
+  const { data: basicSub } = await admin
+    .from('subscriptions')
+    .select('creem_subscription_id, status, period_end')
+    .eq('user_id', user.id)
+    .eq('product_family', 'basic')
+    .in('status', LIVE_STATUSES)
+    .like('creem_subscription_id', 'sub_%')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return Response.json({ profile, collectives, premiumSub: resolvedPremiumSub, basicSub, ownedCollectiveSubs });
 }
 
 export async function PATCH(request) {

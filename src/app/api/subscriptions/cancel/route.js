@@ -6,6 +6,7 @@ import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
 import { ownsSubscription } from '@/lib/subscriptionOwnership';
+import { cancelCascades } from '@/lib/billingPlans';
 
 const CREEM_BASE = process.env.CREEM_API_KEY?.startsWith('creem_test_')
   ? 'https://test-api.creem.io'
@@ -76,6 +77,21 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Ez az előfizetés nem a tiéd.' }, { status: 403 });
   }
 
+  // Which plan is being cancelled decides the fallback and the cascade. Unknown = stop.
+  let rows = [];
+  if (!collectiveId) {
+    const { data, error } = await admin.from('subscriptions')
+      .select('creem_subscription_id, product_family, status, period_end')
+      .eq('user_id', user.id).is('collective_id', null);
+    if (error) {
+      logAudit({ userId: user.id, userName: user.email, action: 'Subscription cancel failed', targetType: 'payment', targetId: subscriptionId, details: { error: error.message } });
+      return NextResponse.json({ error: 'Lemondás sikertelen. Próbáld újra később.' }, { status: 500 });
+    }
+    rows = data || [];
+  }
+  const family = rows.find(r => r.creem_subscription_id === subscriptionId)?.product_family;
+  const isBasic = family === 'basic';
+
   // ── Helper: resolve the real Creem subscription ID ────────────────────────
   // checkout.completed stores the checkout ID (ch_xxx) in creem_subscription_id.
   // subscription.active writes the real sub ID into the subscriptions table with
@@ -128,12 +144,12 @@ export async function POST(request) {
 
       // Premium (no collectiveId): find any sub_ row for this user
       if (!collectiveId) {
-        console.log('[subscriptions/cancel] premium ch_ ID, finding real sub_ row…');
+        console.log('[subscriptions/cancel] personal ch_ ID, finding real sub_ row…');
         const { data: realRow } = await admin
           .from('subscriptions')
           .select('creem_subscription_id')
           .eq('user_id', user.id)
-          .in('product_family', ['premium', 'bundle'])
+          .in('product_family', isBasic ? ['basic'] : ['premium', 'bundle'])
           .like('creem_subscription_id', 'sub_%')
           .in('status', ['active', 'trialing', 'scheduled_cancel'])
           .order('created_at', { ascending: false })
@@ -259,7 +275,9 @@ export async function POST(request) {
       .eq('role', 'owner')
       .eq('status', 'active');
 
-    const ownedIds = (ownedMemberships || []).map(m => m.collective_id);
+    const ownedIds = cancelCascades({ family, subscriptionId: effectiveSubId, rows })
+      ? (ownedMemberships || []).map(m => m.collective_id)
+      : [];
 
     const { data: activeCollectives } = ownedIds.length > 0
       ? await admin
@@ -339,7 +357,7 @@ export async function POST(request) {
       entityId: null,
       userId: user.id,
       userName: user.email,
-      action: 'Premium subscription cancelled',
+      action: isBasic ? 'Basic subscription cancelled' : 'Premium subscription cancelled',
       targetType: 'subscription',
       targetId: effectiveSubId,
       targetName: user.email,

@@ -1964,7 +1964,11 @@
     "passwordNeedsUpper": "Das Passwort braucht mindestens einen Großbuchstaben.",
     "passwordNeedsNumber": "Das Passwort braucht mindestens eine Ziffer.",
     "passwordMismatch": "Die Passwörter stimmen nicht überein.",
-    "passwordChangeError": "Das Passwort konnte nicht geändert werden."
+    "passwordChangeError": "Das Passwort konnte nicht geändert werden.",
+    "basicSubscriptionTitle": "Basic-Abo",
+    "basicCancelBody": "Dein Abo bleibt bis zum Ende des Abrechnungszeitraums aktiv und verlängert sich danach nicht. Bis dahin kannst du es jederzeit fortsetzen.",
+    "basicCancelTeams": "Auch die Abos dieser Kollektive werden gekündigt: {names}.",
+    "basicResumeFirst": "Für den Wechsel zu Premium setze das Abo zuerst fort."
   },
   "subscription": {
     "pageTitle": "Abonnement",

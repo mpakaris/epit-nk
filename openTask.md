@@ -24,7 +24,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] **Owner, before deploy:** turn on "Confirm email" in Supabase if it is off. The billing portal finds a customer by the sign-in address, and so does trust in `email_confirmed_at`.
 - [ ] The Creem webhook also resolves a user by `profiles.email` and stores the customer ID (`webhooks/creem/route.js`): same weakness while addresses are unconfirmed.
 - [ ] `/elofizetes` shows Premium "Active" when no subscription is running, and shows only one of several parallel ones. Proposed states: Active, Canceled, Inactive.
-- [ ] Basic can be cancelled only in Creem's portal; add an in-app cancel.
+- [x] Basic can be cancelled and resumed in the app, desktop and phone (2026-12-28). Not deployed.
 - [ ] After one release, remove `/checkout-popup-success`, `/api/checkout/activate` and the `?upgraded=1` handlers on both `/elofizetes` screens.
 
 
@@ -46,8 +46,10 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [x] Signup confirmation mail: Hungarian template set in the Supabase dashboard (checked 2026-12-28).
 - [x] Phone create buttons showed the "read-only document" text instead of the upgrade prompt (`mobile/CreateGate.jsx`). Not deployed.
 - [x] Desktop hid the invite button on a suspended team; it now stays and prompts. Not deployed.
-- [ ] **Before launch:** check the Creem webhook addresses (test and live). The test one did not call the dev server, so renewals, failed payments and portal cancellations are untested.
-- [ ] Decide: Basic has no cancel button in the app; the only way is the Creem portal behind "Fizetési adatok kezelése".
+- [ ] **Before launch:** check the live Creem webhook address. Test mode: the "Localhost" one was disabled; enabled 2026-12-28, cancel and resume events arrived. Renewals, failed payments and expiry are still untested.
+- [ ] The webhook ignores `subscription.scheduled_cancel`, so a cancel made in Creem's portal does not reach our database (the subscription screen reads Creem live, other checks do not).
+- [ ] Cancelling a plan marks a paid collective cancelled even when Creem refused it, so billing could continue unseen (`subscriptions/cancel`).
+- [ ] Any Creem 400 whose text contains "canceled" sets our row to canceled, which would hide the resume button.
 - [x] The included team showed a "cancel subscription" button (it has no subscription of its own). Not deployed.
 - [ ] Desktop shows the phone bottom sheet after a purchase (`SubscriptionSuccessSheet`), and "Aktív előfizetések" is headed twice.
 - [x] Clients could be saved with an invalid email (phone) or an empty name (edit); the API refuses both now. Not deployed.

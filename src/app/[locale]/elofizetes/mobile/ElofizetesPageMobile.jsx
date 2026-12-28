@@ -1,5 +1,6 @@
 'use client';
 
+import BasicSubscriptionPod from '@/components/mobile/BasicSubscriptionPod';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from '@/navigation';
 import { useSearchParams } from 'next/navigation';
@@ -550,7 +551,7 @@ export default function ElofizetesPageMobile() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 800, fontSize: 16, color: '#0E1116' }}>{t('mySubscriptionTitle')}</div>
               <div style={{ fontSize: 13, color: '#5A5F68', marginTop: 1 }}>
-                {isPremium ? (premiumIsScheduledCancel ? tp('scheduledCancelNoDate') : (premiumRenewalAt ? tp('subNextRenewal', { date: formatDate(premiumRenewalAt) }) : tp('subRenewsMonthly'))) : (isOnTrial ? t('trialActive') : t('planFree'))}
+                {isPremium ? (premiumIsScheduledCancel ? tp('scheduledCancelNoDate') : (premiumRenewalAt ? tp('subNextRenewal', { date: formatDate(premiumRenewalAt) }) : tp('subRenewsMonthly'))) : (isOnTrial ? t('trialActive') : paid === 'basic' ? t('basic') : t('planFree'))}
               </div>
             </div>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={openPlan === 'my_subscription' ? HEADER : '#8A8F98'} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, transition: 'transform 0.22s', transform: openPlan === 'my_subscription' ? 'rotate(180deg)' : 'rotate(0deg)' }}>
@@ -608,7 +609,11 @@ export default function ElofizetesPageMobile() {
                 </button>
               )}
 
-              {/* Manage payment details — Basic subscribers cancel here */}
+              {paid === 'basic' && (
+                <BasicSubscriptionPod reloadKey={subReloadKey} teams={collectiveSubs.filter(c => !c.is_inclusive && c.subscription_status !== 'scheduled_cancel')} onChanged={() => setSubReloadKey(k => k + 1)} />
+              )}
+
+              {/* Card details and invoices are in the Creem portal */}
               {paid && (
                 <button onClick={openPortalConfirm} disabled={portalLoading} style={{ width: '100%', height: 48, border: 0, borderRadius: 24, fontSize: 14, fontWeight: 700, cursor: portalLoading ? 'default' : 'pointer', background: '#1e3a8a', color: '#fff', opacity: portalLoading ? 0.6 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   {portalLoading ? tp('portalOpening') : tp('managePayment')}

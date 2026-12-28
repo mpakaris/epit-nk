@@ -1,0 +1,9 @@
+.pod { display: flex; flex-direction: column; gap: 6px; border-radius: var(--radius-md, 16px); background: var(--bg-card, var(--m-card)); color: var(--text-primary); font-size: 14px; }
+.title { font-size: 15px; }
+.footer { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.body { font-size: 15px; line-height: 1.5; color: var(--text-primary); }
+.primary, .danger, .plain { width: 100%; min-height: 48px; border: 0; border-radius: 24px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-contrast, white); margin-top: 6px; }
+.danger { background: var(--danger); color: white; margin-top: 6px; }
+.plain { background: transparent; color: var(--text-primary); }
+.primary:disabled, .danger:disabled { opacity: 0.6; }

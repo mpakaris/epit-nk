@@ -92,6 +92,15 @@ export function revokeDecision({ family, subscriptionId, rows, now }) {
   return { action: left === 'premium' ? 'keep' : left, endedFamily };
 }
 
+/**
+ * Whether cancelling a personal plan must also cancel the user's paid collectives.
+ * Basic does only when nothing else is left; Premium (and an unknown plan) always does.
+ */
+export function cancelCascades({ family, subscriptionId, rows, now }) {
+  if (family !== 'basic') return true;
+  return revokeDecision({ family, subscriptionId, rows, now }).action === 'free';
+}
+
 /** @returns {null | { status: number, reason: string }} null when the subscription is the caller's. */
 function verifyOwner({ subscription, checkout, userId, userEmail }) {
   const owners = [subscription.metadata?.userId, checkout?.metadata?.userId].filter(Boolean);

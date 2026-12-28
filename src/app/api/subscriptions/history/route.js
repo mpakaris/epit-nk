@@ -16,6 +16,8 @@ const HISTORY_ACTIONS = [
   'Premium granted',
   'Premium revoked',
   'Basic subscription activated',
+  'Basic subscription cancelled',
+  'Basic subscription resumed',
   'Basic granted',
   'Basic revoked',
   'Premium revoked — Basic remains',

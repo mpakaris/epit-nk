@@ -73,6 +73,7 @@ export async function POST(request) {
     const err = await res.json().catch(() => ({}));
     const msg = Array.isArray(err.message) ? err.message.join(', ') : (err.message || 'Visszaállítás sikertelen');
     console.error('[subscriptions/resume] Creem error', res.status, msg);
+    logAudit({ userId: user.id, userName: user.email, action: 'Subscription resume failed', targetType: 'payment', targetId: subscriptionId, details: { error: msg, creem_status: res.status } });
     return NextResponse.json({ error: msg }, { status: res.status });
   }
 
@@ -89,14 +90,17 @@ export async function POST(request) {
       targetName: colInfo?.name || collectiveId,
     });
   } else {
-    await admin.from('subscriptions')
+    const { data: row, error: dbErr } = await admin.from('subscriptions')
       .update({ status: 'active', period_end: null, updated_at: new Date().toISOString() })
-      .eq('creem_subscription_id', subscriptionId);
+      .eq('creem_subscription_id', subscriptionId)
+      .select('product_family')
+      .maybeSingle();
+    if (dbErr) console.warn('[subscriptions/resume] subscriptions DB update skipped:', dbErr.message);
     logAudit({
       entityId: null,
       userId: user.id,
       userName: user.email,
-      action: 'Premium subscription resumed',
+      action: row?.product_family === 'basic' ? 'Basic subscription resumed' : 'Premium subscription resumed',
       targetType: 'subscription',
       targetId: subscriptionId,
       targetName: user.email,

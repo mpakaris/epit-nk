@@ -23,6 +23,7 @@ import SubscriptionSuccessSheet from '@/components/SubscriptionSuccessSheet';
 import { SubscriptionCanceledSheet, SubscriptionResumedSheet } from '@/components/SubscriptionStatusSheets';
 import { LIMIT } from '@/lib/textLimits';
 import CheckoutDialog from '@/components/desktop/CheckoutDialog';
+import BasicSubscriptionCard from '@/components/desktop/BasicSubscriptionCard';
 import { useCreemCheckout } from '@/hooks/useCreemCheckout';
 import { checkoutErrorKey } from '@/lib/checkoutPolling';
 import { apiFetch } from '@/lib/apiFetch';
@@ -567,9 +568,13 @@ export default function ElofizetesDesktop() {
         )}
 
         {/* Section 1: Active Subscriptions */}
-        {/* Basic subscribers manage and cancel their plan in the Creem portal */}
         {paid === 'basic' && (
-          <button type="button" className="dk-btn dk-btn-w" onClick={handleOpenPortal} disabled={portalLoading} style={{ alignSelf: 'flex-start' }}>
+          <BasicSubscriptionCard reloadKey={subReloadKey} teams={collectiveSubs.filter(c => !c.is_inclusive && c.subscription_status !== 'scheduled_cancel')} onChanged={() => setSubReloadKey(k => k + 1)} />
+        )}
+
+        {/* Card details and invoices are in the Creem portal */}
+        {paid === 'basic' && (
+          <button type="button" className="dk-btn dk-btn-w" onClick={handleOpenPortal} disabled={portalLoading} style={{ alignSelf: 'flex-start', flexShrink: 0 }}>
             {portalLoading ? tp('portalOpening') : tp('managePayment')}
           </button>
         )}

@@ -1964,7 +1964,11 @@
     "passwordNeedsUpper": "The password needs at least one capital letter.",
     "passwordNeedsNumber": "The password needs at least one number.",
     "passwordMismatch": "The passwords do not match.",
-    "passwordChangeError": "The password could not be changed."
+    "passwordChangeError": "The password could not be changed.",
+    "basicSubscriptionTitle": "Basic subscription",
+    "basicCancelBody": "Your plan stays active until the end of the billing period and does not renew after that. You can resume it any time before then.",
+    "basicCancelTeams": "The subscriptions of these collectives are cancelled too: {names}.",
+    "basicResumeFirst": "Resume your plan first to upgrade to Premium."
   },
   "subscription": {
     "pageTitle": "Subscription",
