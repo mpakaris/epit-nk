@@ -62,6 +62,7 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [x] Rate limits trusted a header any visitor can fake, so portal login codes could be guessed without limit; codes were also BCC'd to the owner and logged. Fixed 2026-12-28, **not deployed: deploy this first.**
 - [ ] The portal sends a login code to any address, client or not, so it can be used to mail strangers. Send only when a client record exists.
 - [ ] Portal logout only clears the cookie; a copied token keeps working for up to 48 hours.
+- [ ] Vercel has no `NEXT_PUBLIC_APP_URL` for Production, so several mail links would be broken: add `https://www.okosszaki.hu` and redeploy `main` once the team is unpaused, then check the portal login and Creem webhook.
 - [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).
 - [ ] Starter documents are Hungarian in every language.
 
