@@ -69,7 +69,6 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] Check the hosting logs for past `/naplo/` requests (the pages were open); decide on GDPR follow-up.
 - [ ] A collective contributor can still change lines of a sent quote on the phone (only the owner can put it back to draft). Check with the collective tests.
 - [ ] **Owner to decide:** no screen adds labour hours to a project, on desktop or phone (`createLabourEntry` is unused; only the WhatsApp assistant writes them). The project screens still show "Munkaóra" and "Munkadíj".
-- [ ] **Owner to decide:** no screen creates a diary share link (`/p/[token]`). Desktop loads existing links and never shows them.
 - [ ] A payment request mail sends no copy to the contractor; the expense and quote mails do.
 - [ ] **Owner to decide:** a project made from a quote takes the net total as its target (47 500 Ft) and compares it with spending entered gross, while the same screen shows the quote at 60 325 Ft. Creating the project also marks a never-sent draft quote as accepted.
 - [ ] **Owner to decide:** collective contributors can read billing items (`GET /api/payment-plan` uses `canView`, and the project page passes them to any viewer), though the screen says only the owner manages them.
@@ -241,7 +240,6 @@ Pricing questions C1-C6: see Part C in `design/desktop/PARITY_GAPS.md`.
 - **Done 2026-12-26, committed:** route removed.
 
 **S7. Hardening.** As the owner I want the remaining audit items closed.
-- `api/diary/share/resolve` uses the in-process `rateLimit`; use `globalRateLimit`.
 - `api/quotes/[id]/route.js` validates `shared_with` only for collective quotes; reject it on personal ones.
 - [unverified] God mode cookies are set client-side and readable by JS; no script CSP and no CSRF token. Assess, then propose.
 - **Done 2026-12-26, committed, not tried:** diary share limit (page and API), `shared_with` on all four survey and quote writers.

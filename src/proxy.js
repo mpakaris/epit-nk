@@ -89,7 +89,7 @@ export function proxy(request) {
 
 export const config = {
   matcher: [
-    '/((?!api|superadmin|_next/static|_next/image|.*\\.(?:webmanifest|json|webp|jpg|jpeg|png|gif|svg|ico|css|js|woff2?|ttf|txt|xml|mp4)$|pro/|clients|p/|precheck/|invitations|auth|login|change-password|impressum|adatkezeles|aszf|about|checkout-popup-success|ertekeles|portal).*)',
+    '/((?!api|superadmin|_next/static|_next/image|.*\\.(?:webmanifest|json|webp|jpg|jpeg|png|gif|svg|ico|css|js|woff2?|ttf|txt|xml|mp4)$|pro/|clients|precheck/|invitations|auth|login|change-password|impressum|adatkezeles|aszf|about|checkout-popup-success|ertekeles|portal).*)',
     '/superadmin/:path*',
     // Matcher values must be literals: 'vu_mode' is MARKER_COOKIE.
     { source: '/api/:path*', has: [{ type: 'cookie', key: 'vu_mode' }] },

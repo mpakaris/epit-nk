@@ -185,8 +185,6 @@ function ProjectDetailClientInner({
   );
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [editingPayment, setEditingPayment] = useState(null);
-  const [shareTokens, setShareTokens] = useState([]);
-  const [shareLoading, setShareLoading] = useState(false);
 
   // Pre-fetch invoice media for all invoices in this project
   React.useEffect(() => {
@@ -213,18 +211,6 @@ function ProjectDetailClientInner({
     if (!project?.id || diaryEntriesByProject[project.id]) return;
     setDiaryLoading(true);
     fetchDiaryEntries(project.id).catch(() => {}).finally(() => setDiaryLoading(false));
-  }, [project?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Load share tokens on mount (sections are always visible now).
-  React.useEffect(() => {
-    if (canManageProject && project && shareTokens.length === 0 && !shareLoading) {
-      setShareLoading(true);
-      apiFetch(`/api/diary/share?project_id=${project.id}`)
-        .then(r => r.json())
-        .then(d => { if (d.tokens) setShareTokens(d.tokens); })
-        .catch(() => {})
-        .finally(() => setShareLoading(false));
-    }
   }, [project?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const projectMemberUsers = React.useMemo(() => {

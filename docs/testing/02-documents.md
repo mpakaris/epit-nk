@@ -72,7 +72,6 @@ Plans as in the gate table; unless listed otherwise, run on Basic and Premium.
 | PRJ-07 | Send expense or payment request | Client gets mail with working link | M | A |
 | PRJ-08 | Payment plan with files | Saved, sent | D | A |
 | PRJ-09 | Diary with notes and photos | Shown in order | M D | A |
-| PRJ-10 | Share diary at `/p/[token]` | Opens without login; expired link refused | M D | A |
 | PRJ-11 | Rooms, sync from quote | Match the quote | M D | A |
 | PRJ-12 | Pause, close, reopen with reason | Reason required; closed rejects new invoices | M D | A |
 | PRJ-13 | Filters and sorting | Correct | M | A |

@@ -456,9 +456,3 @@ export const REVIEW_I18N = {
   de: { title: c => `Wie zufrieden waren Sie mit ${c}?`, rating: 'Bewertung', text: 'Ihre Meinung', name: 'Name für die Anzeige (optional)', publish: 'Ich bin einverstanden, dass meine Bewertung und der angegebene Name auf der Website des Betriebs erscheinen.', send: 'Bewertung senden', thanks: 'Vielen Dank für Ihre Bewertung!', done: 'Über diesen Link wurde bereits bewertet. Vielen Dank!', invalid: 'Dieser Link ist ungültig oder abgelaufen.', failed: 'Senden fehlgeschlagen. Bitte versuchen Sie es erneut.' },
   en: { title: c => `How satisfied were you with ${c}?`, rating: 'Rating', text: 'Your review', name: 'Name to show (optional)', publish: 'I agree that my review and the name given here may appear on the contractor\u2019s website.', send: 'Send review', thanks: 'Thank you for your review!', done: 'A review was already sent through this link. Thank you!', invalid: 'This link is invalid or has expired.', failed: 'Could not send. Please try again.' },
 };
-
-export const DIARY_I18N = {
-  hu: { tooMany: 'Túl sok kérés. Kérjük, próbálja újra egy perc múlva.' },
-  de: { tooMany: 'Zu viele Anfragen. Bitte versuchen Sie es in einer Minute erneut.' },
-  en: { tooMany: 'Too many requests. Please try again in a minute.' },
-};

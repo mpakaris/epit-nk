@@ -58,7 +58,6 @@ const ALLOWLIST_NO_AUTH = [
   '/api/auth/request-password-reset',
   '/api/auth/confirm-password-reset',
   '/api/website/slug-check',
-  '/api/diary/share/resolve',
   '/api/platform/',
   '/api/portal/',              // email-OTP flow, no cookie session
   '/api/audit/events',         // internal tool â€” TODO: add auth check
@@ -574,7 +573,6 @@ describe('Soft delete: gatekeeper ID lookups must filter deleted_at (CLAUDE.md Â
     { file: 'src/app/api/invoices/route.js',                                   table: 'projects' },
     { file: 'src/app/api/labour-entries/route.js',                             table: 'projects' },
     { file: 'src/app/api/diary/route.js',                                      table: 'projects' },
-    { file: 'src/app/api/diary/share/route.js',                                table: 'projects' },
     { file: 'src/app/api/payment-plan/route.js',                               table: 'projects' },
   ]
 

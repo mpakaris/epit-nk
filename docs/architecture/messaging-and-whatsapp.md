@@ -18,7 +18,6 @@ A contractor reaches only own clients; collective chat only its members. Team ch
 
 There is no UI to share labour entries or project media (`PortalShareSection.jsx` is not imported anywhere). The old `/clients/[id]` link no longer exists.
 
-Project diaries can also be shared by token (`/p/[token]`).
 
 ## Email
 
