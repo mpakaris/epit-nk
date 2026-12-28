@@ -547,4 +547,4 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 
 - [ ] `uploaded-quotes/generate-templates` ignores a failed insert of template lines, leaving an empty suggestion.
 
-- [ ] An offer moved back to draft after sending stays visible in the client portal, edits included. Decide whether drafts should be hidden.
+- [x] Offers moved back to draft stay in the client portal with an "Átdolgozás alatt" badge (decided 2026-12-28).

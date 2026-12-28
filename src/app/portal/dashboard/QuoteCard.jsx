@@ -10,9 +10,11 @@ import { formatQuantity } from '@/lib/constants';
 // entry sort order: material → labour → transport → equipment → other
 export const ENTRY_ORDER = { material: 0, labour: 1, transport: 2, equipment: 3, other: 4 };
 
-export const QUOTE_LEFT = { sent: '#f59e0b', accepted: '#22c55e', rejected: '#ef4444' };
+// A draft the client can see is one the contractor is working on again
+export const QUOTE_LEFT = { draft: '#3b82f6', sent: '#f59e0b', accepted: '#22c55e', rejected: '#ef4444' };
 
 export const STATUS_PILL = {
+  draft:    { bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe' },
   sent:     { bg: '#fffbeb', color: '#a16207', border: '#fde68a' },
   accepted: { bg: '#f0fdf4', color: '#15803d', border: '#bbf7d0' },
   rejected: { bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' },

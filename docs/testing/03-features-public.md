@@ -10,6 +10,7 @@
 | POR-04 | See quotes, PDF, invoices, labour, media, payments | Only shared items of this client | M D | A |
 | POR-05 | Message thread both ways | Arrives, unread count updates | D | A |
 | POR-06 | Open another client's quote ID | Refused | - | A |
+| POR-07 | Offer moved back to draft after sending | Stays visible with a "being revised" badge; client cannot accept or reject | M D | A |
 
 ## Calendar, templates, uploads
 
