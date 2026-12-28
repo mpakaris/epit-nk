@@ -11,7 +11,7 @@
     "test:watch": "node tests/seed.js && vitest",
     "test:seed": "node tests/seed.js",
     "test:gc": "node tests/gc.js",
-    "test:record": "node scripts/record-test-run.mjs",
+    "test:record": "node --no-warnings scripts/record-test-run.mjs",
     "scrape": "node scripts/scrape-pricing.mjs",
     "scrape:praktiker": "node scripts/scrape-pricing.mjs --source praktiker",
     "scrape:kezertuzep": "node scripts/scrape-pricing.mjs --source kezertuzep",
