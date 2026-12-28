@@ -144,6 +144,7 @@ export default function AdatkezelesPage() {
       <h2 style={S.h2}>5. Adatmegőrzési idők</h2>
       <ul style={S.ul}>
         <li style={S.li}><strong>Fiókadatok:</strong> a fiók törléséig, majd 30 napig (visszavonható törlés)</li>
+        <li style={S.li}><strong>Törölt fiók e-mail-címe:</strong> megőrizzük, hogy ugyanazzal a címmel ne lehessen újra regisztrálni</li>
         <li style={S.li}><strong>Feltöltött fájlok:</strong> a felhasználó által való törlésig, illetve a fiók megszűnéséig</li>
         <li style={S.li}><strong>Audit naplók:</strong> 12 hónap</li>
         <li style={S.li}><strong>Pénzügyi adatok (számlák):</strong> 8 év (a számvitelről szóló 2000. évi C. törvény alapján)</li>

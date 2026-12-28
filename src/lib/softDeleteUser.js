@@ -80,7 +80,11 @@ export async function softDeleteUser(userId) {
   // ── 2. Remove from all collectives ───────────────────────────────────────────
   await admin.from('collective_members').delete().eq('user_id', userId);
 
-  // ── 3. Anonymize profile ─────────────────────────────────────────────────────
+  // ── 3. Ban auth user (preserves UUID, blocks login) ──────────────────────────
+  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' });
+  if (banError) throw new Error(`Data removed, but sign-in is not blocked: ${banError.message}`);
+
+  // ── 4. Anonymize profile ─────────────────────────────────────────────────────
   const { error: profileError } = await admin.from('profiles').update({
     display_name:          'Törölt felhasználó',
     email:                 null,
@@ -100,8 +104,4 @@ export async function softDeleteUser(userId) {
     deleted_at:            new Date().toISOString(),
   }).eq('id', userId);
   if (profileError) throw new Error(`The account was not deleted: ${profileError.message}`);
-
-  // ── 4. Ban auth user (preserves UUID, blocks login) ──────────────────────────
-  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: '876000h' });
-  if (banError) throw new Error(`Data removed, but sign-in is not blocked: ${banError.message}`);
 }

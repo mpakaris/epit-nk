@@ -550,7 +550,6 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 - [ ] Messaging was removed from the code (2026-12-28). The `threads` and `messages` tables remain; drop them with a migration once nothing needs the old rows.
 - [ ] Website Pre-Check: no captcha yet (limits and a hidden field only); questions and the questionnaire page are Hungarian only.
 - [ ] Website enquiries have no retention period; website images stay in storage after an account is deleted.
-- [ ] A deleted account cannot register again: the sign-in is only banned, so sign-up shows "link sent" and sends nothing (AUTH-05). Owner to decide how to reopen it.
 - [ ] Uploads (MED-10): only while on Vercel, requests over 4.5 MB are refused (owner is moving off; recheck on the new host, incl. its proxy's size limit).
 
 ## Video re-coding (after the move off Vercel; new host not chosen yet)
@@ -561,3 +560,5 @@ Videos are stored as filmed, so the 10 MB limit fits only a few seconds of phone
 - [ ] The host must run ffmpeg and a background worker; check its proxy's request size limit too.
 - [ ] Decide whether to re-code the videos already stored.
 - Not recommended: re-coding in the phone's browser (support differs, slow on older phones, fails if the screen locks).
+- [ ] Deleted-address list: Gmail dots and +aliases count as new addresses; taking an address off the list means changing the auth user by hand.
+- [ ] Start page: the cookie banner covers the buttons of a pop-up until it is dismissed.

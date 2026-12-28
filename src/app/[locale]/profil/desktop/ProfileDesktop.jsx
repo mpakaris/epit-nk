@@ -764,7 +764,7 @@ export default function ProfileDesktop() {
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <p style={{ fontSize: 13, fontWeight: 700, color: '#B71C1C', margin: 0 }}>
-                    {t('deleteConfirmPrompt')} <strong>{t('deleteConfirmWord')}</strong>
+                    {t('deleteEmailKept')} {t('deleteConfirmPrompt')} <strong>{t('deleteConfirmWord')}</strong>
                   </p>
                   <input maxLength={LIMIT.name}
                     className="dk-input"

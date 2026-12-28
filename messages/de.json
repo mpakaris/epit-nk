@@ -1780,6 +1780,7 @@
     "dangerZone": "Gefahrenzone",
     "deleteAccount": "Konto löschen",
     "deleteConfirmPrompt": "Zur Bestätigung LÖSCHEN eingeben",
+    "deleteEmailKept": "Mit der E-Mail-Adresse eines gelöschten Kontos ist keine neue Registrierung möglich.",
     "deleteAccountFinal": "Konto dauerhaft löschen",
     "firstName": "Vorname",
     "lastName": "Nachname",

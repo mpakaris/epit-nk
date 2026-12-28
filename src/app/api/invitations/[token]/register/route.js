@@ -4,13 +4,14 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { getEmailContent, wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
+import { deletedAccountId } from '@/lib/deletedAccounts';
 
 // Creates a confirmed user account for an invitation without requiring email confirmation,
 // and immediately accepts the invitation — all in one atomic server-side call.
 // This avoids the race condition where the client must sign in before calling /accept,
 // which can fail if the new session hasn't propagated to the SSR cookie layer yet.
 export async function POST(req, { params }) {
-  const { allowed } = await globalRateLimit(`invite-register:${getClientIp(request)}`, { limit: 10, windowSec: 3600 });
+  const { allowed } = await globalRateLimit(`invite-register:${getClientIp(req)}`, { limit: 10, windowSec: 3600 });
   if (!allowed) return Response.json({ error: 'Túl sok kérés. Kérjük, próbáld újra később.' }, { status: 429 });
 
   const { token } = await params;
@@ -29,6 +30,9 @@ export async function POST(req, { params }) {
   const { name, password } = await req.json();
   if (!name?.trim())    return Response.json({ error: 'Name is required' }, { status: 400 });
   if (!password || password.length < 8) return Response.json({ error: 'Password must be at least 8 characters' }, { status: 400 });
+
+  // A deleted account's address may not register again
+  if (await deletedAccountId(admin, inv.email)) return Response.json({ error: 'ACCOUNT_DELETED' }, { status: 403 });
 
   // Check if account already exists
   const { data: existing } = await admin
@@ -51,7 +55,7 @@ export async function POST(req, { params }) {
     },
   });
 
-  if (createErr) return Response.json({ error: createErr.message }, { status: 500 });
+  if (createErr) return Response.json({ error: 'Hiba a regisztráció során.' }, { status: 500 });
 
   const userId = created.user.id;
 

@@ -85,6 +85,11 @@ export function makeAuthActions({
       },
     });
     if (error) throw error;
+    // Supabase ignores a sign-up for an address it knows. If that account was deleted, say so by mail.
+    if (!data.session && data.user?.identities?.length === 0) {
+      const locale = document.cookie.match(/NEXT_LOCALE=(\w+)/)?.[1] || 'hu';
+      apiFetch('/api/auth/blocked-notice', { method: 'POST', quiet: true, body: JSON.stringify({ email, locale }) }).catch(() => {});
+    }
     if (data.session) {
       const profile = await fetchProfile();
       const user = buildUser(data.user, profile);

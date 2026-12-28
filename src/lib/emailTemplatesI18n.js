@@ -46,6 +46,24 @@ export function infoBox(color, bg, iconHtml, content) {
 
 export const TEMPLATES_I18N = {
 
+  account_blocked: {
+    subject: {
+      hu: "Ezzel az e-mail címmel nem lehet újra regisztrálni – OkosSzaki",
+      de: "Mit dieser E-Mail-Adresse ist keine neue Registrierung möglich – OkosSzaki",
+      en: "This email address cannot be registered again – OkosSzaki",
+    },
+    bodyHtml: {
+      hu: () => `
+<h2 style="margin:0 0 8px;font-size:22px;font-weight:800;color:${C.ink};">Ezzel az e-mail címmel nem lehet újra regisztrálni</h2>
+<p style="margin:0;color:${C.ink};line-height:1.6;">Az ehhez az e-mail címhez tartozó OkosSzaki fiókot törölték, ezért ezzel a címmel nem hozható létre új fiók. Ha kérdésed van, írj nekünk: hello@okosszaki.hu.</p>`,
+      de: () => `
+<h2 style="margin:0 0 8px;font-size:22px;font-weight:800;color:${C.ink};">Mit dieser E-Mail-Adresse ist keine neue Registrierung möglich</h2>
+<p style="margin:0;color:${C.ink};line-height:1.6;">Das OkosSzaki-Konto zu dieser Adresse wurde gelöscht. Deshalb kann damit kein neues Konto angelegt werden. Bei Fragen schreib uns: hello@okosszaki.hu.</p>`,
+      en: () => `
+<h2 style="margin:0 0 8px;font-size:22px;font-weight:800;color:${C.ink};">This email address cannot be registered again</h2>
+<p style="margin:0;color:${C.ink};line-height:1.6;">The OkosSzaki account for this address was deleted, so no new account can be made with it. Questions? Write to us: hello@okosszaki.hu.</p>`,
+    },
+  },
   password_reset: {
     subject: {
       hu: 'Jelszó visszaállítása – OkosSzaki',

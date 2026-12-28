@@ -8,7 +8,7 @@
 | AUTH-02 | First-use setup: language, currency | Saved; currency cannot be changed later | T | M D | A |
 | AUTH-03 | New account content | 1 starter survey, quote and project | T | M D | A |
 | AUTH-04 | Sign up with an existing address | Clear translated message | - | M D | A |
-| AUTH-05 | Sign up, then delete, then sign up again | Second time starts on Free | F | M | A |
+| AUTH-05 | Sign up, delete, sign up again (email, Google, invitation) | No new account; the screen is unchanged and a mail says why | F | M | A |
 | AUTH-06 | Login: wrong password, empty fields | Translated error (known: raw English text) | P | M D | A |
 | AUTH-07 | Password reset by email | Mail arrives; new password works, old one does not | P | M D | A |
 | AUTH-08 | Reset link used twice or altered | Refused with a message | P | M | A |

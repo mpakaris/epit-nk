@@ -1699,6 +1699,7 @@
     "dangerZone": "Veszélyes zóna",
     "deleteAccount": "Fiók törlése",
     "deleteConfirmPrompt": "A megerősítéshez írd be: TÖRLÉS",
+    "deleteEmailKept": "A törölt fiók e-mail címével később nem lehet újra regisztrálni.",
     "deleteAccountFinal": "Fiók végleges törlése",
     "firstName": "Keresztnév",
     "lastName": "Vezetéknév",
