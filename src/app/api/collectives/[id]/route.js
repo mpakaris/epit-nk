@@ -150,7 +150,9 @@ export async function DELETE(req, { params }) {
     for (const m of members) {
       const email = m.profiles?.email;
       if (email && email !== callerProfile?.email) {
-        const content = getEmailContent('collective_deleted', m.profiles.locale || 'hu', vars);
+        // Only a frozen team has documents to keep
+        const kind = collectiveData.status === 'frozen' && transferDocs ? 'collective_deleted_moved' : 'collective_deleted';
+        const content = getEmailContent(kind, m.profiles.locale || 'hu', vars);
         sendEmail({ to: email, subject: content.subject, html: wrapEmail(content.bodyHtml, content.subject, m.profiles.locale || 'hu') })
           .catch(err => console.error('[collective_deleted email]', err.message));
       }

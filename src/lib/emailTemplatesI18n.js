@@ -214,6 +214,28 @@ ${BTN(C.green, '#fff', '{{manage_url}}', 'Manage members →')}`,
     },
   },
 
+  collective_deleted_moved: {
+    subject: {
+      hu: 'A(z) {{collective_name}} kollektíva megszűnt',
+      de: 'Das Kollektiv {{collective_name}} wurde aufgelöst',
+      en: 'Collective {{collective_name}} has been dissolved',
+    },
+    bodyHtml: {
+      hu: () => `
+<h2 style="margin:0 0 16px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">Kollektíva megszűnt</h2>
+<p style="margin:0 0 16px;font-size:15px;color:${C.inkMid};line-height:1.6;"><strong style="color:${C.ink};">{{owner_name}}</strong> megszüntette a(z) <strong style="color:${C.ink};">{{collective_name}}</strong> kollektívát.</p>
+<p style="margin:0;font-size:14px;color:${C.inkMute};line-height:1.6;">A kollektíva dokumentumait a tulajdonos megtartotta, ezekhez te már nem férsz hozzá. A saját fiókod és személyes adataid természetesen megmaradtak.</p>`,
+      de: () => `
+<h2 style="margin:0 0 16px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">Kollektiv aufgelöst</h2>
+<p style="margin:0 0 16px;font-size:15px;color:${C.inkMid};line-height:1.6;"><strong style="color:${C.ink};">{{owner_name}}</strong> hat das Kollektiv <strong style="color:${C.ink};">{{collective_name}}</strong> aufgelöst.</p>
+<p style="margin:0;font-size:14px;color:${C.inkMute};line-height:1.6;">Die Dokumente des Kollektivs bleiben beim Inhaber; Sie haben darauf keinen Zugriff mehr. Ihr persönliches Konto und Ihre Daten bleiben erhalten.</p>`,
+      en: () => `
+<h2 style="margin:0 0 16px;font-size:22px;font-weight:800;color:${C.ink};letter-spacing:-0.02em;">Collective dissolved</h2>
+<p style="margin:0 0 16px;font-size:15px;color:${C.inkMid};line-height:1.6;"><strong style="color:${C.ink};">{{owner_name}}</strong> has dissolved the collective <strong style="color:${C.ink};">{{collective_name}}</strong>.</p>
+<p style="margin:0;font-size:14px;color:${C.inkMute};line-height:1.6;">The owner has kept the collective's documents; you no longer have access to them. Your personal account and data remain intact.</p>`,
+    },
+  },
+
   collective_invitation: {
     subject: {
       hu: '{{inviter_name}} meghívott a(z) {{collective_name}} kollektívába',
