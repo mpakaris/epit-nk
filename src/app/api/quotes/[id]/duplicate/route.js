@@ -4,7 +4,7 @@ import { logAudit } from '@/lib/audit';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { ownerOnlyResponse, isDocOwner } from '@/lib/docAccess';
-import { stepsColumn } from '@/lib/itemSteps';
+import { copyQuoteContent } from '@/lib/quoteCopy';
 
 export async function POST(request, { params }) {
   const { id: sourceId } = await params;
@@ -106,6 +106,7 @@ export async function POST(request, { params }) {
       tax_percent:           source.tax_percent   ?? 0,
       created_by:            user.id,
       shared_with:           [],
+      attach_profile_terms:  source.attach_profile_terms,
       offer_number:          offerNumber,
       valid_until:           validUntil,
       offer_terms_text:      source.offer_terms_text      || profile.offer_terms_text      || null,
@@ -119,60 +120,13 @@ export async function POST(request, { params }) {
 
   if (quoteErr) return Response.json({ error: quoteErr.message }, { status: 500 });
 
-  // Copy sections + entries
-  if (copySections) {
-    const [{ data: sourceSections }, { data: allSourceEntries }] = await Promise.all([
-      admin.from('quote_sections').select('*').eq('quote_id', sourceId).order('created_at'),
-      admin.from('quote_entries').select('*').eq('quote_id', sourceId).order('created_at'),
-    ]);
-
-    const mapEntry = (e, newQuoteId, newSectionId) => ({
-      quote_id:                   newQuoteId,
-      user_id:                    user.id,
-      section_id:                 newSectionId,
-      entry_type:                 e.entry_type       || 'other',
-      work_description:           e.work_description,
-      quantity:                   e.quantity         != null ? Number(e.quantity)   : null,
-      unit:                       e.unit             || null,
-      unit_price:                 e.unit_price       != null ? Number(e.unit_price) : null,
-      amount_huf:                 Number(e.amount_huf || 0),
-      notes:                      e.notes            || '',
-      ...stepsColumn(e.steps),
-      created_by_name:            e.created_by_name  || null,
-      pricing_product_id:         e.pricing_product_id         || null,
-      pricing_product_name:       e.pricing_product_name       || null,
-      pricing_product_image_url:  e.pricing_product_image_url  || null,
-      pricing_product_url:        e.pricing_product_url        || null,
-    });
-
-    for (const sec of (sourceSections || [])) {
-      const { data: newSec } = await admin
-        .from('quote_sections')
-        .insert([{
-          quote_id:     newQuote.id,
-          name:         sec.name,
-          description:  sec.description  || null,
-          width_m:      sec.width_m      ?? null,
-          length_m:     sec.length_m     ?? null,
-          height_m:     sec.height_m     ?? null,
-          window_count: sec.window_count || 0,
-          door_count:   sec.door_count   || 0,
-          sort_order:   sec.sort_order   ?? 0,
-        }])
-        .select('id')
-        .single();
-
-      if (!newSec) continue;
-
-      const sectionEntries = (allSourceEntries || []).filter(e => e.section_id === sec.id);
-      if (sectionEntries.length)
-        await admin.from('quote_entries').insert(sectionEntries.map(e => mapEntry(e, newQuote.id, newSec.id)), { defaultToNull: false });
-    }
-
-    // Entries with no section
-    const unsectionedEntries = (allSourceEntries || []).filter(e => !e.section_id);
-    if (unsectionedEntries.length)
-      await admin.from('quote_entries').insert(unsectionedEntries.map(e => mapEntry(e, newQuote.id, null)), { defaultToNull: false });
+  try {
+    await copyQuoteContent(admin, { source, quote: newQuote, userId: user.id, withSections: copySections });
+  } catch (err) {
+    // No half copies: take the new quote out again and say so
+    await admin.from('quotes').update({ deleted_at: new Date().toISOString(), deleted_by: user.id }).eq('id', newQuote.id);
+    logAudit({ entityId: collectiveId || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'Ajánlat duplikálása sikertelen', targetType: 'quote', targetId: sourceId, details: { error: err.message } });
+    return Response.json({ error: 'A másolás nem sikerült. Kérjük, próbálja újra.' }, { status: 500 });
   }
 
   logAudit({

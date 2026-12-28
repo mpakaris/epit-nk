@@ -72,8 +72,6 @@ The single list of open work. Target: **launch in 1-2 weeks** (set 2026-12-25). 
 - [ ] A payment request mail sends no copy to the contractor; the expense and quote mails do.
 - [ ] **Owner to decide:** a project made from a quote takes the net total as its target (47 500 Ft) and compares it with spending entered gross, while the same screen shows the quote at 60 325 Ft. Creating the project also marks a never-sent draft quote as accepted.
 - [ ] **Owner to decide:** collective contributors can read billing items (`GET /api/payment-plan` uses `canView`, and the project page passes them to any viewer), though the screen says only the owner manages them.
-- [ ] **Owner to decide:** 'AI javaslat' on a survey section adds its items straight in; the feature list says accept/reject review.
-- [ ] **Owner to decide:** duplicating a survey copies sections and items, not photos, sketches or property data.
 - [ ] Phone sketch toolbar: the colour dots are 30 px (touch targets should be 44 px).
 - [ ] Nothing tells the contractor a new review has arrived; it only shows in the client's after-job window.
 - [ ] A room's area goes stale if only one side is changed through the API (the screens always send both).

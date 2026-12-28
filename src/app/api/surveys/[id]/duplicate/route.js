@@ -5,6 +5,7 @@ import { checkSurveyAccess } from '@/lib/surveyAccess';
 import { documentCreateBlock } from '@/lib/checkGate';
 import { checkCollectiveStatus } from '@/lib/collectiveGuard';
 import { ownerOnlyResponse } from '@/lib/docAccess';
+import { copySurveyContent, COPIED_SURVEY_FIELDS } from '@/lib/surveyCopy';
 
 export async function POST(request, { params }) {
   const { id: sourceId } = await params;
@@ -63,11 +64,10 @@ export async function POST(request, { params }) {
     .insert([{
       owner_id: user.id,
       collective_id: collectiveId,
+      ...Object.fromEntries(COPIED_SURVEY_FIELDS.map(f => [f, source[f] ?? null])),
       client_id: source.client_id || null,
       title,
-      notes: source.notes || null,
       date: new Date().toISOString().split('T')[0],
-      location: source.location || null,
       created_by: user.id,
     }])
     .select()
@@ -75,47 +75,13 @@ export async function POST(request, { params }) {
 
   if (surveyErr) return Response.json({ error: surveyErr.message }, { status: 500 });
 
-  const { data: sourceEntries } = await admin
-    .from('survey_entries')
-    .select('*')
-    .eq('survey_id', sourceId)
-    .order('sort_order')
-    .order('created_at');
-
-  if (sourceEntries?.length) {
-    for (const entry of sourceEntries) {
-      const { id: oldEntryId, survey_id, created_at, updated_at, ...entryFields } = entry;
-      const { data: newEntry } = await admin
-        .from('survey_entries')
-        .insert([{
-          ...entryFields,
-          survey_id: newSurvey.id,
-          created_by: user.id,
-          created_by_name: profile.display_name || null,
-        }])
-        .select('id')
-        .single();
-
-      if (!newEntry) continue;
-
-      const { data: sourceItems } = await admin
-        .from('survey_entry_items')
-        .select('*')
-        .eq('entry_id', oldEntryId)
-        .order('sort_order')
-        .order('created_at');
-
-      if (sourceItems?.length) {
-        const itemsToInsert = sourceItems.map(({ id, entry_id, survey_id: _sid, owner_id, created_by, created_at: _ca, updated_at: _ua, ...itemFields }) => ({
-          ...itemFields,
-          survey_id: newSurvey.id,
-          entry_id: newEntry.id,
-          owner_id: user.id,
-          created_by: user.id,
-        }));
-        await admin.from('survey_entry_items').insert(itemsToInsert);
-      }
-    }
+  try {
+    await copySurveyContent(admin, { sourceId, survey: newSurvey, userId: user.id, userName: profile.display_name || null });
+  } catch (err) {
+    // No half copies: take the new survey out again and say so
+    await admin.from('surveys').update({ deleted_at: new Date().toISOString(), deleted_by: user.id }).eq('id', newSurvey.id);
+    logAudit({ entityId: collectiveId || user.id, userId: user.id, userName: profile.display_name || user.email, action: 'Felmérés duplikálása sikertelen', targetType: 'survey', targetId: sourceId, details: { error: err.message } });
+    return Response.json({ error: 'A másolás nem sikerült. Kérjük, próbálja újra.' }, { status: 500 });
   }
 
   logAudit({
