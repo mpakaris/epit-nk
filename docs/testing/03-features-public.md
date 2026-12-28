@@ -39,6 +39,7 @@
 | MED-06 | Connection drops during upload | Message; no half record | M | A |
 | MED-07 | Delete a file | Asks first; gone from R2 | M D | A |
 | MED-09 | Delete a file that a duplicate or offer also uses | The other document still shows it; storage is emptied only when nothing uses it | M D | A |
+| MED-10 | On the live site: a 5 to 10 MB video, a 5 to 20 MB PDF, several photos at once | Uploaded, or a clear message | M D | A |
 | MED-08 | Camera, gallery, microphone permission | Works; refusal handled | M | H |
 
 ## Website, dashboard, notifications

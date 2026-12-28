@@ -4,6 +4,7 @@ import { useState, useRef, useCallback } from 'react';
 import { LIMIT } from '@/lib/textLimits';
 import { apiFetch } from '@/lib/apiFetch';
 import { trackUpload } from '@/lib/uploadStatus';
+import { prepareForRequest } from '@/lib/preCheckUpload';
 
 const ACCENT = '#0284C7';
 const DEEP   = '#0C2340';
@@ -26,6 +27,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
   const [lightbox, setLightbox]   = useState(null); // index into media[]
   const fileRef = useRef(null);
 
+  const errorBox = error && <div style={{ padding: '12px 16px', borderRadius: 16, background: 'rgba(239,68,68,0.15)', color: '#FCA5A5', fontSize: 14, fontWeight: 600 }}>{error}</div>;
   const currentQ    = step >= 1 && step <= questions.length ? questions[step - 1] : null;
   const isMediaStep = step === questions.length + 1;
 
@@ -50,12 +52,16 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
     if (!files?.length) return;
     setError('');
     try {
-      const fd = new FormData();
-      Array.from(files).forEach(f => fd.append('files', f));
-      const res = await trackUpload(() => apiFetch(`/api/check/${token}/upload`, { method: 'POST', body: fd }));
-      if (!res.ok) return; // apiFetch shows the message
-      const data = await res.json();
-      setMedia(prev => [...prev, ...data.media.map(m => ({ id: m.id, url: m.public_url, mime: m.mime_type, name: m.file_name }))]);
+      for (const picked of Array.from(files)) {
+        const { file, error: tooLarge } = await prepareForRequest(picked);
+        if (tooLarge) { setError(tooLarge); continue; }
+        const fd = new FormData();
+        fd.append('files', file);
+        const res = await trackUpload(() => apiFetch(`/api/check/${token}/upload`, { method: 'POST', body: fd }));
+        if (!res.ok) break; // apiFetch shows the message
+        const data = await res.json();
+        setMedia(prev => [...prev, ...data.media.map(m => ({ id: m.id, url: m.public_url, mime: m.mime_type, name: m.file_name }))]);
+      }
     } catch {
       // a dropped connection: apiFetch shows the message
     } finally {
@@ -331,6 +337,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
               style={{ width: '100%', height: 72, border: `2px dashed rgba(2,132,199,0.4)`, borderRadius: 20, background: 'rgba(2,132,199,0.1)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Fotók / videók hozzáadása
             </button>
+            {errorBox}
 
             <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={{ fontSize: 15, fontWeight: 700 }}>Megjegyzés (opcionális)</span>
@@ -341,7 +348,7 @@ export default function PreCheckClient({ preCheck, token, preview = false }) {
           </div>
         )}
 
-        {error && <div style={{ padding: '12px 16px', borderRadius: 16, background: 'rgba(239,68,68,0.15)', color: '#FCA5A5', fontSize: 14, fontWeight: 600 }}>{error}</div>}
+        {!isMediaStep && errorBox}
         </div>
       </div>
 

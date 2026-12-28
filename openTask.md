@@ -551,3 +551,4 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 - [ ] Website Pre-Check: no captcha yet (limits and a hidden field only); questions and the questionnaire page are Hungarian only.
 - [ ] Website enquiries have no retention period; website images stay in storage after an account is deleted.
 - [ ] A deleted account cannot register again: the sign-in is only banned, so sign-up shows "link sent" and sends nothing (AUTH-05). Owner to decide how to reopen it.
+- [ ] **Launch blocker (MED-10):** uploads pass through Vercel functions, which refuse requests over 4.5 MB, but videos (10 MB), documents and past quotes (20 MB) are allowed. Fixed for the pre-check page only. Fix: upload straight to R2 (needs a CORS rule on the bucket), or lower the limits.
