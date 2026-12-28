@@ -9,11 +9,13 @@ import useCachedJson from '@/hooks/useCachedJson';
 
 function Notice({ icon: Icon, title, meta, label, onClick }) {
   return (
-    <button type="button" className="dk-note" onClick={onClick}>
-      <Icon size={20} aria-hidden="true" />
-      <b>{title}</b>
-      <span className="dk-m">{meta}</span>
-      <span className="dk-btn dk-btn-dark">{label}</span>
+    <button type="button" className="dk-note" onClick={onClick} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Icon size={20} aria-hidden="true" style={{ flexShrink: 0 }} />
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <b>{title}</b>
+        <span className="dk-m">{meta}</span>
+      </span>
+      <span className="dk-btn dk-btn-dark" style={{ flexShrink: 0 }}>{label}</span>
     </button>
   );
 }
