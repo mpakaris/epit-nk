@@ -1,3 +1,6 @@
+import { sendDirectMessage } from '@/lib/directMessages';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { textBlock, collectiveDocBlock, clientMailBlock } from '@/lib/threadGuards';
 import { escapeHtml } from '@/lib/escapeHtml';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -17,12 +20,13 @@ export async function POST(request, { params }) {
 
   const body = await request.json().catch(() => ({}));
   const { message } = body;
-  if (!message?.trim()) return Response.json({ error: 'message is required' }, { status: 400 });
+  const badText = textBlock(message);
+  if (badText) return badText;
 
   const admin = createAdminClient();
 
   const { data: thread } = await admin.from('threads')
-    .select('id, type, owner_id, client_id, quote_id, project_id, collective_id').eq('id', id).single();
+    .select('id, type, owner_id, client_id, quote_id, project_id, collective_id, recipient_user_id').eq('id', id).single();
   if (!thread) return Response.json({ error: 'Not found' }, { status: 404 });
 
   // ── Collective thread branch ────────────────────────────────────────────────
@@ -30,6 +34,9 @@ export async function POST(request, { params }) {
     const { data: membership } = await admin.from('collective_members')
       .select('role').eq('collective_id', thread.collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
     if (!membership) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    const refused = await checkCollectiveStatus(admin, thread.collective_id)
+      ?? await collectiveDocBlock(admin, thread.collective_id, { projectId: thread.project_id, quoteId: thread.quote_id });
+    if (refused) return refused;
 
     const { data: senderProfile } = await admin.from('profiles')
       .select('display_name, company_name').eq('id', user.id).single();
@@ -65,12 +72,22 @@ export async function POST(request, { params }) {
     return Response.json({ ok: true, message: { ...msg, sender_name: senderName, sender_user_id: user.id } });
   }
 
+  // ── Direct thread branch: either of the two may reply ───────────────────────
+  if (thread.type === 'direct') {
+    const other = thread.owner_id === user.id ? thread.recipient_user_id : thread.recipient_user_id === user.id ? thread.owner_id : null;
+    if (!other) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    return sendDirectMessage(admin, { user, recipientId: other, threadId: id, message });
+  }
+
   // ── Client thread branch ────────────────────────────────────────────────────
-  if (thread.owner_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
+  if (thread.type !== 'client' || thread.owner_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
   // Fetch client for email
   const { data: client } = await admin.from('clients')
-    .select('id, name, email').eq('id', thread.client_id).single();
+    .select('id, name, email').eq('id', thread.client_id).is('deleted_at', null).maybeSingle();
+  if (!client) return Response.json({ error: 'Az ügyfél nem található.' }, { status: 404 });
+  const refused = await clientMailBlock(user.id);
+  if (refused) return refused;
 
   // Fetch quote title if thread is quote-linked
   let quoteTitle = null;

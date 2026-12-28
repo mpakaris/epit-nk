@@ -5,6 +5,8 @@
  * that the logic is never duplicated across API routes.
  */
 
+import { isUuid } from '@/lib/threadGuards';
+
 /**
  * Find or create a direct (user-to-user) thread.
  * Checks both owner→recipient and recipient→owner directions.
@@ -15,16 +17,20 @@
  * @returns {Promise<string>} Thread UUID
  */
 export async function findOrCreateDirectThread(admin, userId1, userId2) {
-  const { data: existing } = await admin.from('threads')
+  // Both ids go into a filter string below, so anything but an id could widen the match
+  if (!isUuid(userId1) || !isUuid(userId2)) throw new Error('Invalid user id');
+  const { data: existing, error: findError } = await admin.from('threads')
     .select('id')
     .eq('type', 'direct')
     .or(
       `and(owner_id.eq.${userId1},recipient_user_id.eq.${userId2}),` +
       `and(owner_id.eq.${userId2},recipient_user_id.eq.${userId1})`
     )
-    .maybeSingle();
+    .order('created_at')
+    .limit(1);
 
-  if (existing) return existing.id;
+  if (findError) throw new Error(findError.message);
+  if (existing?.length) return existing[0].id;
 
   const { data: created, error } = await admin.from('threads')
     .insert({ type: 'direct', owner_id: userId1, recipient_user_id: userId2 })

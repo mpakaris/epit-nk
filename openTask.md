@@ -548,3 +548,5 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 - [ ] `uploaded-quotes/generate-templates` ignores a failed insert of template lines, leaving an empty suggestion.
 
 - [x] Offers moved back to draft stay in the client portal with an "Átdolgozás alatt" badge (decided 2026-12-28).
+
+- [ ] Direct message threads have no unique index per pair of users; a race can create two (needs a migration).

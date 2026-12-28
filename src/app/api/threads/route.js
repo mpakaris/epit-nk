@@ -1,11 +1,14 @@
+import { sendDirectMessage } from '@/lib/directMessages';
+import { checkCollectiveStatus } from '@/lib/collectiveGuard';
+import { textBlock, collectiveDocBlock, clientMailBlock } from '@/lib/threadGuards';
 import { escapeHtml } from '@/lib/escapeHtml';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendEmail } from '@/lib/email';
 import { wrapEmail } from '@/lib/emailTemplates';
 import { logAudit } from '@/lib/audit';
-import { createNotification, createNotifications } from '@/lib/notificationService';
-import { findOrCreateDirectThread, insertMessage, truncateForNotif } from '@/lib/messageService';
+import { createNotifications } from '@/lib/notificationService';
+import { insertMessage, truncateForNotif } from '@/lib/messageService';
 
 // GET /api/threads?client_id=X              — threads with messages for a client
 // GET /api/threads?thread_id=X              — single thread with messages (any type)
@@ -231,6 +234,10 @@ export async function POST(request) {
     const { data: membership } = await admin.from('collective_members')
       .select('role').eq('collective_id', collective_id).eq('user_id', user.id).eq('status', 'active').maybeSingle();
     if (!membership) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    const refused = textBlock(message)
+      ?? await checkCollectiveStatus(admin, collective_id)
+      ?? await collectiveDocBlock(admin, collective_id, { projectId: project_id, quoteId: quote_id });
+    if (refused) return refused;
 
     const { data: senderProfile } = await admin.from('profiles')
       .select('display_name, company_name').eq('id', user.id).single();
@@ -293,43 +300,8 @@ export async function POST(request) {
   // ── Direct user-to-user thread branch ──────────────────────────────────────
   if (body.type === 'direct') {
     const { recipient_user_id, message } = body;
-    if (!recipient_user_id || !message?.trim()) {
-      return Response.json({ error: 'recipient_user_id and message are required' }, { status: 400 });
-    }
-    if (recipient_user_id === user.id) return Response.json({ error: 'Cannot message yourself' }, { status: 400 });
-
-    const { data: senderProfile } = await admin.from('profiles')
-      .select('display_name, company_name').eq('id', user.id).single();
-    const senderName = senderProfile?.company_name || senderProfile?.display_name || '—';
-
-    // Find or create thread
-    let threadId;
-    try {
-      threadId = await findOrCreateDirectThread(admin, user.id, recipient_user_id);
-    } catch (e) {
-      logAudit({ entityId: user.id, userId: user.id, userName: senderName, action: 'Direct thread creation failed', targetType: 'thread', details: { error: e.message } });
-      return Response.json({ error: e.message }, { status: 500 });
-    }
-
-    let msg;
-    try {
-      msg = await insertMessage(admin, { threadId, senderUserId: user.id, senderType: 'user', body: message.trim() });
-    } catch (e) {
-      logAudit({ entityId: user.id, userId: user.id, userName: senderName, action: 'Direct message send failed', targetType: 'thread', targetId: threadId, details: { error: e.message } });
-      return Response.json({ error: e.message }, { status: 500 });
-    }
-
-    // In-app notification to recipient (non-fatal)
-    try {
-      await createNotification(admin, {
-        userId: recipient_user_id, type: 'direct_message',
-        title: senderName, body: truncateForNotif(message.trim()),
-        link: '/uzenetek', sourceType: 'thread', sourceId: threadId,
-      });
-    } catch { /* non-fatal */ }
-
-    logAudit({ entityId: user.id, userId: user.id, userName: senderName, action: 'Direct message sent', targetType: 'thread', targetId: threadId, details: { recipient_user_id } });
-    return Response.json({ ok: true, thread_id: threadId, message: msg });
+    if (recipient_user_id === user.id) return Response.json({ error: 'Magadnak nem küldhetsz üzenetet.' }, { status: 400 });
+    return textBlock(message) ?? sendDirectMessage(admin, { user, recipientId: recipient_user_id, message });
   }
 
   // ── Client thread branch ────────────────────────────────────────────────────
@@ -341,6 +313,8 @@ export async function POST(request) {
   const { data: client } = await admin.from('clients')
     .select('id, name, email').eq('id', client_id).eq('owner_id', user.id).is('deleted_at', null).single();
   if (!client) return Response.json({ error: 'Forbidden' }, { status: 403 });
+  const refused = textBlock(message) ?? await clientMailBlock(user.id);
+  if (refused) return refused;
 
   const { data: contractor } = await admin.from('profiles')
     .select('display_name, company_name, email').eq('id', user.id).single();

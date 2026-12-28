@@ -54,6 +54,7 @@
 | DASH-02 | Combined view `/osszes` with search | Finds each type | M D | A |
 | NOT-01 | In-app list, mark read | Count updates (desktop bell does nothing: known) | M | A |
 | NOT-02 | Every mail in HU, DE, EN | Right language, names filled, no `{{ }}` | - | A |
+| NOT-03 | Direct message between collective members; reply; a stranger or former member tries | Both can write and are notified; others refused | M D | A |
 
 ## Errors and resilience
 
