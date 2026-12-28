@@ -548,6 +548,5 @@ Built on phones, surveys and offers: a "Sub-items" block in the edit sheet; one 
 
 - [x] Offers moved back to draft stay in the client portal with an "Átdolgozás alatt" badge (decided 2026-12-28).
 - [ ] Messaging was removed from the code (2026-12-28). The `threads` and `messages` tables remain; drop them with a migration once nothing needs the old rows.
-- [ ] Website enquiries are mailed to the owner, but no screen lists them (`GET /api/website/leads` works).
 - [ ] Website Pre-Check: no captcha yet (limits and a hidden field only); questions and the questionnaire page are Hungarian only.
-- [ ] Deleting an account does not erase its website enquiries (`website_contact_leads`); no retention period is set.
+- [ ] Website enquiries have no retention period; website images stay in storage after an account is deleted.

@@ -4,7 +4,7 @@ import { cancelPaidSubscriptions } from '@/lib/creemCancel';
 
 /**
  * Soft-deletes a user:
- * - Deletes their personal workspace (projects, quotes, surveys, pre-checks, clients)
+ * - Deletes their personal workspace (projects, quotes, surveys, pre-checks, clients) and public website
  * - Removes them from all collectives
  * - Anonymizes their profile (UUID kept for FK integrity)
  * - Bans them in Supabase Auth (can't log in, UUID preserved)
@@ -68,6 +68,10 @@ export async function softDeleteUser(userId) {
   }
 
   await admin.from('jobs').delete().eq('owner_id', userId).is('collective_id', null);
+
+  // Takes the public page offline; its sections and visitors' enquiries go with it (cascade)
+  const { error: siteError } = await admin.from('user_websites').delete().eq('user_id', userId);
+  if (siteError) throw new Error(`The account was not deleted: ${siteError.message}`);
 
   await admin.from('clients').delete().eq('owner_id', userId);
   // Reviews carry the reviewer's name: take them off with the account
