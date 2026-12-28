@@ -46,11 +46,12 @@
 .dk-pc-name { flex: 1; min-width: 0; padding: 0 6px; display: flex; flex-direction: column; }
 .dk-pc-name b { font-size: 16px; overflow-wrap: anywhere; }
 .dk-pc-menu { flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: #5A5F68; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.dk-pc-steps { display: flex; gap: 3px; }
+.dk-pc-steps { display: flex; }
 .dk-pc-step { flex: 1 1 0; min-width: 0; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: inherit; color: #5A5F68; font-size: 11px; cursor: pointer; }
 .dk-pc-step:disabled { cursor: default; }
 .dk-pc-step.dk-on { color: #0E1116; font-weight: 700; }
 .dk-pc-label, .dk-pc-status { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk-pc-label { font-size: 10px; letter-spacing: -0.01em; }
 .dk-pc-status { min-height: 14px; font-size: 11px; font-weight: 700; color: #3A3F48; }
 .dk-pc-dash { width: 40px; height: 4px; border-radius: 2px; background: var(--step, #CFCBC0); }
 .dk-pc-dot { width: 48px; height: 48px; border-radius: 24px; background: #E9E7E1; color: #0E1116; display: flex; align-items: center; justify-content: center; }
