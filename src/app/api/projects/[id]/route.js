@@ -87,7 +87,7 @@ export async function GET(request, { params }) {
       ? admin.from('clients').select('*').eq('id', project.client_id).is('deleted_at', null).single()
       : Promise.resolve({ data: null }),
     project.collective_id
-      ? admin.from('collective_members').select('user_id, role, profiles(id, display_name, email, role)').eq('collective_id', project.collective_id).eq('status', 'active')
+      ? admin.from('collective_members').select('user_id, role, profiles!collective_members_user_id_fkey(id, display_name, email, role)').eq('collective_id', project.collective_id).eq('status', 'active')
       : admin.from('profiles').select('id, display_name, email, role').eq('id', user.id),
   ]);
 
@@ -195,7 +195,7 @@ export async function PATCH(request, { params }) {
         if (ctx.project.collective_id) {
           const { data: members } = await ctx.admin
             .from('collective_members')
-            .select('profiles(email)')
+            .select('profiles!collective_members_user_id_fkey(email, locale)')
             .eq('collective_id', ctx.project.collective_id)
             .eq('status', 'active')
             .neq('user_id', ctx.user.id);

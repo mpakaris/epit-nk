@@ -158,7 +158,7 @@ export async function DELETE(req, { params }) {
     // Member left voluntarily — notify collective owner(s)
     const { data: owners } = await admin
       .from('collective_members')
-      .select('user_id, profiles(email)')
+      .select('user_id, profiles!collective_members_user_id_fkey(email, locale)')
       .eq('collective_id', id)
       .eq('role', 'owner')
       .eq('status', 'active');

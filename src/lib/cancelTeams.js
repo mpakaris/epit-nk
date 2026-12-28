@@ -80,7 +80,7 @@ async function cancelAtCreem(creemBase, id) {
 
 async function mailMembers(admin, team, ownerName, periodEnd) {
   const { data: members } = await admin.from('collective_members')
-    .select('profiles(email)')
+    .select('profiles!collective_members_user_id_fkey(email, locale)')
     .eq('collective_id', team.id)
     .eq('status', 'active')
     .neq('role', 'owner');

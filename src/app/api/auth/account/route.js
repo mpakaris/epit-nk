@@ -41,7 +41,7 @@ export async function DELETE() {
     const vars = { member_name: memberName, collective_name: m.collectives?.name ?? '' };
     const { data: owners } = await admin
       .from('collective_members')
-      .select('profiles(email, locale)')
+      .select('profiles!collective_members_user_id_fkey(email, locale)')
       .eq('collective_id', m.collective_id)
       .eq('role', 'owner')
       .eq('status', 'active')

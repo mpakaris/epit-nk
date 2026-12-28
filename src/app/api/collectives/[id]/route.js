@@ -52,7 +52,7 @@ export async function PATCH(req, { params }) {
   if (oldName && oldName !== data.name) {
     const { data: members } = await admin
       .from('collective_members')
-      .select('profiles(email, locale)')
+      .select('profiles!collective_members_user_id_fkey(email, locale)')
       .eq('collective_id', id)
       .eq('status', 'active');
     const vars = { old_name: oldName, new_name: data.name, manager_name: callerProfile?.display_name || user.email };
@@ -84,7 +84,7 @@ export async function DELETE(req, { params }) {
   const [{ data: collectiveData }, { data: callerProfile }, { data: members }] = await Promise.all([
     admin.from('collectives').select('name, is_inclusive, status').eq('id', id).single(),
     admin.from('profiles').select('display_name, email').eq('id', user.id).single(),
-    admin.from('collective_members').select('user_id, profiles(email)').eq('collective_id', id).eq('status', 'active'),
+    admin.from('collective_members').select('user_id, profiles!collective_members_user_id_fkey(email, locale)').eq('collective_id', id).eq('status', 'active'),
   ]);
 
   if (collectiveData?.is_inclusive) {

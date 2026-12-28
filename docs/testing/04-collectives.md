@@ -44,3 +44,4 @@ Owner `info+premium@`, co-workers `info+worker1@` and `info+worker2@`. The inclu
 | TEAM-09 | Owner loses Premium | Collective frozen, read-only for all; unfreezes correctly | S |
 | TEAM-10 | Photo limits | Follow the owner's plan | A |
 | TEAM-11 | Co-worker's AI calls | Own plan and quota | A |
+| TEAM-12 | Co-worker leaves, is removed or deletes their account | Their lines and photos in the team's documents stay; only their personal workspace goes with the account. The owner gets the "left" mail | A |
