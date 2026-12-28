@@ -1,7 +1,7 @@
 // fetch for our own API. Callers use it exactly like fetch: same Response, same throw on a
 // dropped connection. In addition, a failure is never silent and always has a readable message.
 
-import { AppError, kindOf, kindOfThrown, readableServerMessage } from '@/lib/errors';
+import { AppError, kindOf, kindOfThrown, readableServerMessage, isRawServerError } from '@/lib/errors';
 import { errorText, reportFailure } from '@/lib/feedbackBus';
 
 const READ_TIMEOUT = 30_000;
@@ -47,7 +47,7 @@ export async function apiFetch(url, { quiet = false, timeout = READ_TIMEOUT, ...
   const ownSentence = kind === 'ownerOnly' || kind === 'offerClosed';
   report(new AppError(kind, { status: res.status, body, message: (!ownSentence && readableServerMessage(res.status, body)) || errorText(kind) }));
 
-  if (body && !ownSentence) return res;
+  if (body && !ownSentence && !isRawServerError(res.status, body)) return res;
   // Callers call res.json() next: give them a message instead of a parser error.
   return new Response(JSON.stringify({ ...body, error: errorText(kind) }), { status: res.status, headers: { 'Content-Type': 'application/json' } });
 }

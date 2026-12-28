@@ -33,6 +33,11 @@ export function kindOfThrown(err, online = true) {
   return online ? 'network' : 'offline';
 }
 
+// Many routes answer a crash with the database's own English text. Ours are written in Hungarian.
+export function isRawServerError(status, body) {
+  return status >= 500 && typeof body?.error === 'string' && !/[áéíóöőúüű]/i.test(body.error);
+}
+
 // The server's own sentence, if it is one: slugs such as "too_many_members" and server
 // failures are not for people to read.
 export function readableServerMessage(status, body) {
